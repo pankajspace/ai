@@ -12452,7 +12452,7 @@ console.log(largestNumber([10, 5, 2, 8, 200])); // &quot;85220010&quot;
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">5</span>
+                                <span class="part-counter">4</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -12801,125 +12801,6 @@ console.log(findLocalMinima([3, 6, 1, 0, 9, 15, 8]));       // 0  (Binary search
                             </div>
                             <div class="worked">
                                 <b>Question 4</b>
-                                <p class="worked-q">Finding the square root of a number. | Binary Search on Array O(log
-                                    N), O(1)</p>
-                                <div class="code-tabs">
-                                    <div class="tab-pane" data-lang="python">
-                                        <pre><code data-lang="python">
-# Find the integer floor square root of a non-negative integer n using binary search
-def find_square_root(n):
-    # --- EDGE CASE HANDLING ---
-    # Negative numbers do not have a real square root
-    if n &lt; 0:
-        return -1
-
-    # Square root of 0 is 0, and square root of 1 is 1
-    if n == 0 or n == 1:
-        return n
-
-    # --- SEARCH RANGE ---
-    # The square root of n lies between 0 and n
-    low = 0
-    high = n
-
-    # 'ans' stores the largest valid integer found so far whose square is &lt;= n
-    ans = 1
-
-    while low &lt;= high:
-        # Calculate the middle point of the current search range
-        mid = low + (high - low) // 2
-
-        # --- CASE 1: EXACT MATCH ---
-        # If mid * mid equals n, n is a perfect square and mid is its exact root
-        if mid * mid == n:
-            return mid
-
-        # --- CASE 2: UNDER-SHOOT (Valid floor candidate) ---
-        # If mid * mid is less than n, mid is a valid candidate for the floor root.
-        # Save it in ans and search the right half for a potentially larger valid root.
-        elif mid * mid &lt; n:
-            ans = mid      # Store current valid guess
-            low = mid + 1  # Try to find a larger integer
-
-        # --- CASE 3: OVER-SHOOT ---
-        # If mid * mid is greater than n, mid is too large; search the left half
-        else:
-            high = mid - 1  # Eliminate the right half
-
-    # If n is not a perfect square, return the floor root saved from the last under-shoot
-    return ans
-
-
-# Test cases
-print(find_square_root(25))  # 5 (Exact match: 5 * 5 == 25)
-print(find_square_root(20))  # 4 (Floor root: 4 * 4 = 16 &lt;= 20 &lt; 25 = 5 * 5)
-print(find_square_root(1))   # 1 (Handled by base case)
-
-# Time Complexity: O(log N) - Much faster than linear search O(sqrt(N))
-# Space Complexity: O(1) - Only a constant number of variables are used
-</code></pre>
-                                    </div>
-                                    <div class="tab-pane" data-lang="javascript">
-                                        <pre><code data-lang="javascript">
-function findSquareRoot(n) {
-    // --- SEARCH RANGE ---
-    // The square root of &#x27;n&#x27; must be between 0 and &#x27;n&#x27;.
-    let low = 0;
-    let high = n;
-
-    // &#x27;ans&#x27; stores the closest valid integer found so far.
-    // We initialize it to 1 (though 0 or -1 is often safer for edge cases,
-    // the logic below handles updates correctly for n &gt;= 1).
-    let ans = 1;
-
-    while (low &lt;= high) {
-        // Calculate the middle point of the current range
-        const mid = low + Math.floor((high - low) / 2);
-
-        console.log(`low: ${low}, high: ${high}, mid: ${mid}`);
-
-        // Calculate the square of the middle number
-        const square = mid * mid;
-
-        // --- CASE 1: EXACT MATCH ---
-        // If mid * mid is exactly n, we found the perfect square root.
-        if (square === n) {
-            return mid;
-        }
-
-        // --- CASE 2: UNDER-SHOOT (Possibility) ---
-        // If mid * mid is LESS than n, then &#x27;mid&#x27; is a valid candidate for the &quot;floor&quot; root.
-        // However, there might be a larger valid number, so we search the RIGHT half.
-        else if (square &lt; n) {
-            ans = mid;      // Store current valid guess
-            low = mid + 1;  // Try to find a larger number
-        }
-
-        // --- CASE 3: OVER-SHOOT ---
-        // If mid * mid is GREATER than n, &#x27;mid&#x27; is too big.
-        // The answer must be smaller, so we search the LEFT half.
-        else {
-            high = mid - 1; // Eliminate the right half
-        }
-    }
-
-    // If no perfect square was found, return the closest integer (floor)
-    // stored in &#x27;ans&#x27; from the last valid &#x27;under-shoot&#x27;.
-    return ans;
-}
-
-console.log(findSquareRoot(9));  // 3 (Exact match found)
-console.log(findSquareRoot(10)); // 3 (3*3=9 is &lt; 10, but 4*4=16 is &gt; 10. Returns 3)
-console.log(findSquareRoot(99)); // 9 (9*9=81 is &lt; 99, but 10*10=100 is &gt; 99. Returns 9)
-
-// Time Complexity: O(log n) - Much faster than checking 1, 2, 3... (which is O(√n))
-// Space Complexity: O(1)
-</code></pre>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="worked">
-                                <b>Question 5</b>
                                 <p class="worked-q">Find a peak element | Binary Search on Array O(log N), O(1)</p>
                                 <div class="ascii">Given an array of integers A, find and return the peak element in it.
 An array element is considered a peak if it is not smaller than its neighbors.
@@ -13158,7 +13039,7 @@ console.log(findPeakWithDuplicates([1, 2, 3, 1])); // 3
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">5</span>
+                                <span class="part-counter">6</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -13170,6 +13051,125 @@ console.log(findPeakWithDuplicates([1, 2, 3, 1])); // 3
                         <div class="part-body" id="body-32-searching-2-binary-search-on-answer-questions">
                             <div class="worked">
                                 <b>Question 1</b>
+                                <p class="worked-q">Finding the square root of a number. | Binary Search on Answer O(log
+                                    N), O(1)</p>
+                                <div class="code-tabs">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">
+# Find the integer floor square root of a non-negative integer n using binary search
+def find_square_root(n):
+    # --- EDGE CASE HANDLING ---
+    # Negative numbers do not have a real square root
+    if n &lt; 0:
+        return -1
+
+    # Square root of 0 is 0, and square root of 1 is 1
+    if n == 0 or n == 1:
+        return n
+
+    # --- SEARCH RANGE ---
+    # The square root of n lies between 0 and n
+    low = 0
+    high = n
+
+    # 'ans' stores the largest valid integer found so far whose square is &lt;= n
+    ans = 1
+
+    while low &lt;= high:
+        # Calculate the middle point of the current search range
+        mid = low + (high - low) // 2
+
+        # --- CASE 1: EXACT MATCH ---
+        # If mid * mid equals n, n is a perfect square and mid is its exact root
+        if mid * mid == n:
+            return mid
+
+        # --- CASE 2: UNDER-SHOOT (Valid floor candidate) ---
+        # If mid * mid is less than n, mid is a valid candidate for the floor root.
+        # Save it in ans and search the right half for a potentially larger valid root.
+        elif mid * mid &lt; n:
+            ans = mid      # Store current valid guess
+            low = mid + 1  # Try to find a larger integer
+
+        # --- CASE 3: OVER-SHOOT ---
+        # If mid * mid is greater than n, mid is too large; search the left half
+        else:
+            high = mid - 1  # Eliminate the right half
+
+    # If n is not a perfect square, return the floor root saved from the last under-shoot
+    return ans
+
+
+# Test cases
+print(find_square_root(25))  # 5 (Exact match: 5 * 5 == 25)
+print(find_square_root(20))  # 4 (Floor root: 4 * 4 = 16 &lt;= 20 &lt; 25 = 5 * 5)
+print(find_square_root(1))   # 1 (Handled by base case)
+
+# Time Complexity: O(log N) - Much faster than linear search O(sqrt(N))
+# Space Complexity: O(1) - Only a constant number of variables are used
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane" data-lang="javascript">
+                                        <pre><code data-lang="javascript">
+function findSquareRoot(n) {
+    // --- SEARCH RANGE ---
+    // The square root of &#x27;n&#x27; must be between 0 and &#x27;n&#x27;.
+    let low = 0;
+    let high = n;
+
+    // &#x27;ans&#x27; stores the closest valid integer found so far.
+    // We initialize it to 1 (though 0 or -1 is often safer for edge cases,
+    // the logic below handles updates correctly for n &gt;= 1).
+    let ans = 1;
+
+    while (low &lt;= high) {
+        // Calculate the middle point of the current range
+        const mid = low + Math.floor((high - low) / 2);
+
+        console.log(`low: ${low}, high: ${high}, mid: ${mid}`);
+
+        // Calculate the square of the middle number
+        const square = mid * mid;
+
+        // --- CASE 1: EXACT MATCH ---
+        // If mid * mid is exactly n, we found the perfect square root.
+        if (square === n) {
+            return mid;
+        }
+
+        // --- CASE 2: UNDER-SHOOT (Possibility) ---
+        // If mid * mid is LESS than n, then &#x27;mid&#x27; is a valid candidate for the &quot;floor&quot; root.
+        // However, there might be a larger valid number, so we search the RIGHT half.
+        else if (square &lt; n) {
+            ans = mid;      // Store current valid guess
+            low = mid + 1;  // Try to find a larger number
+        }
+
+        // --- CASE 3: OVER-SHOOT ---
+        // If mid * mid is GREATER than n, &#x27;mid&#x27; is too big.
+        // The answer must be smaller, so we search the LEFT half.
+        else {
+            high = mid - 1; // Eliminate the right half
+        }
+    }
+
+    // If no perfect square was found, return the closest integer (floor)
+    // stored in &#x27;ans&#x27; from the last valid &#x27;under-shoot&#x27;.
+    return ans;
+}
+
+console.log(findSquareRoot(9));  // 3 (Exact match found)
+console.log(findSquareRoot(10)); // 3 (3*3=9 is &lt; 10, but 4*4=16 is &gt; 10. Returns 3)
+console.log(findSquareRoot(99)); // 9 (9*9=81 is &lt; 99, but 10*10=100 is &gt; 99. Returns 9)
+
+// Time Complexity: O(log n) - Much faster than checking 1, 2, 3... (which is O(√n))
+// Space Complexity: O(1)
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Question 2</b>
                                 <p class="worked-q">Painter&#x27;s Partition. Find minimum largest workload. | Binary
                                     Search on Answer O(log N), O(1)</p>
                                 <div class="ascii">Given an array containing lengths of boards called A[], there are K painters available to paint these boards.
@@ -13363,7 +13363,7 @@ console.log(minTime([4, 2, 2, 3], 2, 3)); // 8
                                 </div>
                             </div>
                             <div class="worked">
-                                <b>Question 2</b>
+                                <b>Question 3</b>
                                 <p class="worked-q">Email Response Handlers. Find minimum largest workload. | Binary
                                     Search on Answer O(log N), O(1)</p>
                                 <div class="ascii">Imagine you tasked with developing a system for evenly distributing the workload among a team of email response handlers in a customer service department. Each email is assigned a &#x27;complexity&#x27; score, which represents the estimated time and effort required to address it. The complexity scores are represented as an array, where each email corresponds to a single email.
@@ -13563,7 +13563,7 @@ console.log(minMaxSum([7, 2, 5, 10, 8], 2)); // Output: 18
                                 </div>
                             </div>
                             <div class="worked">
-                                <b>Question 3</b>
+                                <b>Question 4</b>
                                 <p class="worked-q">Aggresive Cows. Find largest minimum distance. | Binary Search on
                                     Answer O(log N), O(1)</p>
                                 <div class="ascii">Given K cows and N stalls, there is an array A[] denoting the location of stalls.
@@ -13776,7 +13776,7 @@ console.log(largestMinDistance([1, 2, 4, 8, 9], 3));
                                 </div>
                             </div>
                             <div class="worked">
-                                <b>Question 4</b>
+                                <b>Question 5</b>
                                 <p class="worked-q">Least Capacity to Ship Packages A Within B Days. Find minimum ship
                                     capacity. | Binary Search on Answer O(log N), O(1)</p>
                                 <div class="ascii">A conveyor belt has N packages that must be shipped from one port to another within B days.
@@ -13969,7 +13969,7 @@ console.log(leastCapacityToShip([1, 2, 3, 1, 1], 4)); // 3
                                 </div>
                             </div>
                             <div class="worked">
-                                <b>Question 5</b>
+                                <b>Question 6</b>
                                 <p class="worked-q">Allocate Books | Binary Search on Answer O(Nlog(Sum-Max)), O(1)</p>
                                 <div class="ascii">Given an array of integers A of size N and an integer B.
 The College library has N books. The ith book has A[i] number of pages.
