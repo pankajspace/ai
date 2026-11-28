@@ -8614,11 +8614,12 @@ console.log(findPeakWithDuplicates([1, 2, 3, 1])); // 3
 1. Painter's Partition. Find minimum largest workload. | Binary Search on Answer **O(log N), O(1)**
 
 ```text
-Given an array containing lenghts of boards called A[], there are K painters available to paint these boards.
+Given an array containing lengths of boards called A[], there are K painters available to paint these boards.
 Each painter takes T unit of time to paint 1 unit of board length.
 Calculate the minimum time required to paint all the boards under the following constraints:
-1. A painter can only paint continuous sections of board.
+1. A painter can only paint continuous sections of boards.
 2. A painter can only paint one board at a time.
+3. Two painters cannot share a board (a board cannot be painted partially by one painter and partially by another).
 ```
 
 ```python
