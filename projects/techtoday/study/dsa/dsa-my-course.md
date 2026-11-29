@@ -4,7 +4,7 @@ Title: DSA My Course | TechToday
 Description: Fast-track Scaler DSA curriculum covering time complexity, numbers, arrays, prefix sums, carry forward, contribution technique, sliding window, strings, bit manipulation, recursion, hashing, sorting, searching, linked lists, stacks, queues, trees, backtracking, heaps, DP, and graphs.
 Theme-color: #0b0d10
 Stylesheets: dsa-study.css, ../../site-header.css
-Scripts: dsa-study.js
+Scripts: dsa-my-viz.js, dsa-study.js
 Body-class: is-my
 Back-href: dsa-courses.html
 Back-label: DSA Courses
@@ -124,6 +124,9 @@ Core complexity analysis, number theory, 1D/2D arrays, prefix sums, carry forwar
 
 1. Constant Time Complexity
 
+
+> **Interactive animation:** `my-t01-q01`
+
 ```python
 import sys
 
@@ -150,6 +153,9 @@ constant(10);
 ```
 
 2. Double Logarithm complexity
+
+
+> **Interactive animation:** `my-t01-q02`
 
 ```python
 import sys
@@ -182,6 +188,9 @@ log2(128);
 ```
 
 3. Logarithm complexity (Base 2)
+
+
+> **Interactive animation:** `my-t01-q03`
 
 ```python
 import sys
@@ -216,6 +225,9 @@ log2(128);
 ```
 
 4. Square root complexity
+
+
+> **Interactive animation:** `my-t01-q04`
 
 ```python
 # Algorithm Overview:
@@ -267,6 +279,9 @@ sqrt(128);
 
 5. Linear complexity
 
+
+> **Interactive animation:** `my-t01-q05`
+
 ```python
 import sys
 
@@ -296,6 +311,9 @@ linear(10);
 ```
 
 6. Linearithmic complexity
+
+
+> **Interactive animation:** `my-t01-q06`
 
 ```python
 import sys
@@ -331,6 +349,9 @@ linearithmic(8);
 ```
 
 7. Quadratic complexity
+
+
+> **Interactive animation:** `my-t01-q07`
 
 ```python
 # Algorithm Overview:
@@ -375,6 +396,9 @@ quadratic(3);
 ```
 
 8. Cubic complexity
+
+
+> **Interactive animation:** `my-t01-q08`
 
 ```python
 # Algorithm Overview:
@@ -424,6 +448,9 @@ cubic(3);
 
 9. Exponential complexity
 
+
+> **Interactive animation:** `my-t01-q09`
+
 ```python
 # Algorithm Overview:
 # Demonstrates exponential O(2^n) time complexity by running a loop 2 ** n times
@@ -468,6 +495,9 @@ exponential3(3);
 ```
 
 10. Factorial complexity
+
+
+> **Interactive animation:** `my-t01-q10`
 
 ```python
 """
@@ -590,6 +620,9 @@ factorialComplexityRecursive(3);
 
 1. Count factors of a number. **O(sqrt(N)), O(1)**
 
+
+> **Interactive animation:** `my-t02-q01`
+
 ```python
 # Algorithm Overview:
 # Counts the total number of positive factors (divisors) of a positive integer N.
@@ -692,6 +725,9 @@ Prime number is a number that can only be divided evenly (without leaving a rema
 Thus it has exactly 2 factors. For example, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 are prime numbers.
 ```
 
+
+> **Interactive animation:** `my-t02-q02`
+
 ```python
 # Algorithm Overview:
 # Checks whether a given integer N is a prime number.
@@ -740,6 +776,9 @@ console.log(isPrime(2)); // true
 ```
 
 3. Count Prime Numbers below given number. **O(N * sqrt(N)), O(1)**
+
+
+> **Interactive animation:** `my-t02-q03`
 
 ```python
 # Algorithm Overview:
@@ -854,6 +893,9 @@ console.log(countPrimes(20)); // 8 // Prime numbers are 2, 3, 5, 7, 11, 13, 17, 
 
 1. Reversing an array involves swapping elements from the start and end. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t03-q01`
+
 ```python
 # Algorithm Overview:
 # Reverses the elements of list Arr in-place between indices 'start' and 'end' (inclusive)
@@ -927,6 +969,9 @@ console.log(reverse([1, 2, 3, 4, 5], 1, 3)); // [ 1, 4, 3, 2, 5 ]
 ```
 
 2. Rotating an array involves reversing segments of the array. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t03-q02`
 
 ```python
 # Algorithm Overview:
@@ -1039,6 +1084,9 @@ For example, in [1, 2, 3, 4, 5], if we have a subarray starting at index 2 and e
 
 1. Print all possible Subarrays of the array. No optimised solution available | Three Nested For Loops **O(N^3), O(N^3)**
 
+
+> **Interactive animation:** `my-t04-q01`
+
 ```python
 # Algorithm Overview:
 # Generates and returns all contiguous subarrays of list A using three nested loops.
@@ -1103,6 +1151,9 @@ console.log(printAllSubarrays([1, 2])); // [ [ 1 ], [ 1, 2 ], [ 2 ] ]
 ```
 
 2. Count all possible Subarrays of the array | Two Nested For Loops **O(N^2), O(1)** | Using formula **O(1), O(1)**
+
+
+> **Interactive animation:** `my-t04-q02`
 
 ```python
 # Algorithm Overview:
@@ -1192,6 +1243,9 @@ function countAllSubarrays(A) {
 
 1. Create a prefix sum array. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t05-q01`
+
 ```python
 def create_prefix_sum_array(A):
     psa = [0] * len(A)
@@ -1224,6 +1278,9 @@ console.log(createPrefixSumArray([2, 3, 1, 6, 4, 5])); // [2, 5, 6, 12, 16, 21]
 ```
 
 2. Calculate the sum of elements in an array in a given range. / Range Sum Query **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t05-q02`
 
 ```python
 def prefix_sum(A, Q):
@@ -1282,6 +1339,9 @@ console.log(prefixSum([-3, 6, 2, 4, 5, 2, 8, -9, 3, 1], [[4, 8], [3, 7], [1, 3],
 
 3. In place prefix sum. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t05-q03`
+
 ```python
 # Computes the prefix sum of list A in-place (modifying A directly).
 # After completion, A[i] holds the sum of all elements from A[0] to A[i].
@@ -1327,6 +1387,9 @@ console.log("inPlacePrefixSum", inPlacePrefixSum([1, 2, 3, 4, 5, 6])); // [1, 3,
 ### Questions
 
 1. Print Subarrays sums starting from given index | Carry Forward **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t06-q01`
 
 ```python
 # Prints the sum of every subarray starting at start_index using the carry-forward technique,
@@ -1386,6 +1449,9 @@ printSubarraysSumsFromIndex([1, 2, 3, 4], 0); // [1] [1, 2] [1, 2, 3] [1, 2, 3, 
 
 2. Sum of all Subarrays sums | Carry Forward **O(N^2), O(1)**
 
+
+> **Interactive animation:** `my-t06-q02`
+
 ```python
 # Calculates the sum of all possible subarrays of A using the carry-forward technique.
 def sum_of_all_subarrays(A):
@@ -1443,6 +1509,9 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // [1] [1, 2] [1, 2, 3] [1, 2, 3, 
 ```
 
 3. Count of pairs of two given characters in an array (AG) | Carry Forward **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t06-q03`
 
 ```python
 # Counts the number of (i, j) pairs where i < j, A[i] == 'a', and A[j] == 'g'
@@ -1504,6 +1573,9 @@ console.log("countOfPairs", countOfPairs(['a', 'g', 'a', 'a', 'a', 'a'])); // Ou
 ```
 
 4. Smallest subarray containing min & max elements | Carry Forward **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t06-q04`
 
 ```python
 # Optimised solution using the carry-forward technique to find the length of the
@@ -1690,6 +1762,9 @@ Total subarrays containing index i = (i + 1) * (n - i)
 Contribution of A[i]               = A[i] * (i + 1) * (n - i)
 ```
 
+
+> **Interactive animation:** `my-t07-q01`
+
 ```python
 # Calculates the sum of all subarrays in linear time using the contribution technique.
 def sum_of_all_subarrays_sums(A):
@@ -1839,6 +1914,9 @@ freq(i, j)         = count TL * count BR = (i+1) * (j+1) * (N-i) * (M-j)
 contribution(i, j) = freq(i, j) * mat[i][j]
 ```
 
+
+> **Interactive animation:** `my-t07-q02`
+
 ```python
 """
 Calculates the sum of all possible submatrices in a given matrix
@@ -1984,6 +2062,9 @@ console.log(sumOfSubmatricesSums([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 500
 
 1. Creating and printing a 2D Array. **O(N * M), O(N * M)**
 
+
+> **Interactive animation:** `my-t08-q01`
+
 ```python
 # Create and print a 2D list (rows x cols) initialized with zeros.
 rows = 3  # number of rows
@@ -2041,6 +2122,9 @@ for (let i = 0; i < rows; i++) {
 
 2. Given a matrix print row-wise sum. **O(N*M), O(1)**
 
+
+> **Interactive animation:** `my-t08-q02`
+
 ```python
 # Computes and prints the sum of each row in a 2D list arr, along with each row's elements.
 def row_wise_sum(arr):
@@ -2095,6 +2179,9 @@ console.log(rowWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 6 15 24
 
 3. Given a matrix print col-wise sum. **O(N*M), O(1)**
 
+
+> **Interactive animation:** `my-t08-q03`
+
 ```python
 # Computes and prints the sum of each column in a 2D list arr, along with each column's elements.
 def col_wise_sum(arr):
@@ -2148,6 +2235,9 @@ console.log(colWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 12 15 18
 
 4. Given a square matrix print principal diagonal. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t08-q04`
+
 ```python
 import sys
 
@@ -2199,6 +2289,9 @@ console.log(printMainDiagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 1 5 9
 ```
 
 5. Given a square matrix print anti-diagonal. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t08-q05`
 
 ```python
 import sys
@@ -2276,6 +2369,9 @@ console.log(printAntiDiagonal(matrix)); // 3 5 7
 ```
 
 6. Print all anti-diagonals in a rec matrix (right to left). **O(N*M), O(1)**
+
+
+> **Interactive animation:** `my-t08-q06`
 
 ```python
 import sys
@@ -2398,6 +2494,9 @@ console.log(printAntiDiagonals(matrix2));
 
 7. Transpose of a square matrix. Swap A[i][j] with A[j][i]. **O(N*N), O(1)**
 
+
+> **Interactive animation:** `my-t08-q07`
+
 ```python
 # Computes the in-place transpose of an N x N square matrix by flipping elements
 # across its main diagonal (swapping matrix[row][col] with matrix[col][row]).
@@ -2490,6 +2589,9 @@ console.log(transpose(matrix));
 ```
 
 8. Rotate a matrix 90 degree clockwise. Transpose + Reverse rows. **O(N*N), O(1)**
+
+
+> **Interactive animation:** `my-t08-q08`
 
 ```python
 # Key insight: a 90° clockwise rotation = Transpose + Reverse each row.
@@ -2615,6 +2717,9 @@ console.log(rotateMatrix(matrix));
 
 1. Count all Subarrays of given length K | Sliding Window Fixed (While Loop) **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t09-q01`
+
 ```python
 # Counts and prints the start/end index bounds of all contiguous subarrays
 # of fixed length K in list A using a sliding window.
@@ -2691,6 +2796,9 @@ console.log(countSubarraysOfLengthK([1, 2, 3, 4, 5], 3)); // 3
 ```
 
 2. Find maximum subarray sum of length K. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t09-q02`
 
 ```python
 # Finds the maximum sum of any contiguous subarray of fixed length K in list A
@@ -2779,6 +2887,9 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 ```
 
 3. Check if there is a subarray with given sum and length K. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t09-q03`
 
 ```python
 # Problem: Check whether any contiguous subarray of fixed length `subarray_length`
@@ -2887,6 +2998,9 @@ console.log(subarrayWithGivenSum([4, 3, 2, 6, 1], 3, 11)); // 1
 
 1. Maximum Subarray Sum less than or equal to given sum. Positive Numbers Only | Brute Force **O(N^2), O(1)** | Sliding Window Dynamic **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t10-q01`
+
 ```python
 # Problem: Find the maximum possible sum of a contiguous subarray of non-negative
 # integers such that the sum does not exceed `target_sum`.
@@ -2987,6 +3101,9 @@ console.log(`Max sum for [${arr2}] with limit ${targetSum2} is: ${findMaxSubarra
 ```
 
 2. Counting Subarrays with Sum less than given sum. Positive Numbers Only | Brute Force (Carry forward technique) **O(N^2), O(1)** | Sliding Window Dynamic / Two Pointers. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t10-q02`
 
 ```python
 # Approach: Sliding Window (Two Pointers)
@@ -3096,6 +3213,9 @@ console.log("Count of subarrays:", countSubarraysWithSum([1, 2, 3], 3)); // 4
 
 1. Toggling case of a string / Toggling Case of each character in a string. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t11-q01`
+
 ```python
 # Approach: ASCII Character Arithmetic
 # Toggles the case of every English letter in the string (lowercase <-> uppercase)
@@ -3176,6 +3296,9 @@ console.log(toggleCaseString("Hello")); // hELLO
 ```text
 (Better solution will be KMP -> O(N + M), O(M))
 ```
+
+
+> **Interactive animation:** `my-t11-q02`
 
 ```python
 # Approach: Fixed-Size Sliding Window
@@ -3266,6 +3389,9 @@ console.log(countOccurrences("aaaa", "aa")); // 3
 
 3. Count all the substrings of a string starting with a vowel. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t11-q03`
+
 ```python
 # Approach: Single-Pass Combinatorial Counting
 # Counts the number of substrings in 'A' that start with a vowel (modulo 10003).
@@ -3341,6 +3467,9 @@ console.log(countVowelSubstrings("baceb"));   // 6 // 'a' at index 1 -> 4 substr
 ```
 
 4. Longest common prefix in an array of strings. **O(N*M), O(1)**
+
+
+> **Interactive animation:** `my-t11-q04`
 
 ```python
 # Approach: Horizontal Scanning
@@ -3427,6 +3556,9 @@ console.log(longestCommonPrefix(["flower", "flow", "flight"])); // fl
 
 1. Checking whether the given string is palindrome or not. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t12-q01`
+
 ```python
 # Approach: Two Pointers (Converging Inward)
 # Checks whether the substring of 's' from 'start_index' to 'end_index' (inclusive)
@@ -3484,6 +3616,9 @@ console.log(isPalindrome("abccbad", 1, 4)); // true
 ```text
 Better solution will be: Manacher's Algo -> O(N), O(N)
 ```
+
+
+> **Interactive animation:** `my-t12-q02`
 
 ```python
 # Approach: Expand Around Center
@@ -3606,6 +3741,9 @@ console.log(longestPalindromeSubstring("babad"));   // 3 (Sub-palindrome: "bab" 
 
 3. Reverse vowels in a string | Two Pointers: **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t12-q03`
+
 ```python
 # Approach: Two Pointers
 # Reverses only the vowels in string 's' while keeping all non-vowel characters
@@ -3699,6 +3837,9 @@ console.log(reverseVowels("casio")); // cosia
 The cost of removing an element is the sum of the elements present in the array before removing the element.
 ```
 
+
+> **Interactive animation:** `my-t13-q01`
+
 ```python
 # Approach: Greedy + Sorting
 # Computes the minimum total cost to empty 'arr' when removing an element costs the
@@ -3762,6 +3903,9 @@ console.log(minCostToEmptyArray([3, 1, 2, 4]));
 A number is called Noble if the count of elements less than the given element is equal to the integer itself.
 ```
 
+
+> **Interactive animation:** `my-t13-q02`
+
 ```python
 def count_noble_integers(arr):
     arr.sort()  # Ascending order
@@ -3801,6 +3945,9 @@ console.log(countNobleIntegers([-3, 0, 2, 5])); // 1 // 2 is noble because count
 ```
 
 3. Find count of Nobel integers (Not Distinct) | Sorting **O(N log N), O(1)**
+
+
+> **Interactive animation:** `my-t13-q03`
 
 ```python
 # Approach: Sorting + Single Pass (Handling Duplicates)
@@ -3888,6 +4035,9 @@ console.log(countNobleIntegers([-10, 1, 1, 2, 4, 4, 4, 8, 10])); // 5 // [1, 1, 
 ```text
 Majority Element is an element that occurs more than n/2 times.
 ```
+
+
+> **Interactive animation:** `my-t14-q01`
 
 ```python
 # Boyer-Moore Majority Vote Algorithm:
@@ -4072,6 +4222,9 @@ bitwise_operations(5, 3)
 
 1. Binary to Decimal Conversion. **O(log N), O(1)**
 
+
+> **Interactive animation:** `my-t15-q01`
+
 ```javascript
 function binaryToDecimal(n) {
   let decimalNumber = 0;
@@ -4095,6 +4248,9 @@ binaryToDecimal(1101) // 13
 ```
 
 2. Decimal to Binary Conversion. **O(log N), O(1)**
+
+
+> **Interactive animation:** `my-t15-q02`
 
 ```javascript
 function decimalToBinary(n) {
@@ -4127,6 +4283,9 @@ decimalToBinary(13) // 1101
 ### Questions
 
 1. Find sum of all subarrays sums
+
+
+> **Interactive animation:** `my-t16-q01`
 
 #### 1. Find sum of all subarrays sums | Brute Force Approach: **O(N^3), O(1)**
 
@@ -4236,6 +4395,9 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
 2. Find maximum subarray sum of length K
 
+
+> **Interactive animation:** `my-t16-q02`
+
 #### 1. Find maximum subarray sum of length K | Brute Force Approach: **O(N*K), O(1)**
 
 ```javascript
@@ -4333,17 +4495,26 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
 3. Find maximum subarray sum less than or equal to sum K
 
+
+> **Interactive animation:** `my-t16-q03`
+
 #### 1. Positive Numbers Only | Sliding Window Dynamic **O(N), O(1)**
 
 #### 2. With Negative Numbers | Balanced BST **O(N log N), O(N)**
 
 4. Find the unique element in an array where every element appears twice except for one. | Binary Search on Array | Bit Manipulation **O(log N), O(1)**
 
+
+> **Interactive animation:** `my-t16-q04`
+
 #### 1. Using Binary Search on Array
 
 #### 2. Using Bit Manipulation
 
 5. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+
+
+> **Interactive animation:** `my-t16-q05`
 
 #### 1. Using Brute Force T(n^2), S(1)
 
@@ -4355,6 +4526,9 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
 6. Print Valid Parenthesis | Backtracking **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t16-q06`
+
 #### 1. Recursive Proactive Approach
 
 #### 2. Recursive Reactive Approach
@@ -4364,6 +4538,9 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 #### 4. Dynamic Programming
 
 7. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+
+
+> **Interactive animation:** `my-t16-q07`
 
 #### 1. Using Brute Force T(n^2), S(1)
 
@@ -4391,6 +4568,9 @@ Advanced array transformations, intervals, Kadane's algorithm, bit manipulation,
 ### Questions
 
 1. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Brute Force **O(N^3), O(1)**
+
+
+> **Interactive animation:** `my-t17-q01`
 
 ```python
 # Brute-Force Maximum Subarray Sum:
@@ -4456,6 +4636,9 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 ```
 
 2. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Prefix Sum **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t17-q02`
 
 ```python
 def find_maximum_subarray_sum(arr):
@@ -4526,6 +4709,9 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
 3. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Carry Forward **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t17-q03`
+
 ```python
 def find_maximum_subarray_sum(arr):
     max_sum = -float('inf')
@@ -4572,6 +4758,9 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 ```
 
 4. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Kadanes Algorithm **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t17-q04`
 
 ```python
 # Kadane's Algorithm (Optimal Maximum Subarray Sum):
@@ -4668,6 +4857,9 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
 Each zero-based query is represented as `[start, value]`. Apply all queries and return an array containing the total coins held by each beggar.
 
+
+> **Interactive animation:** `my-t18-q01`
+
 ```python
 # Range Suffix Update via Difference Array + Prefix Sum:
 # Each query [start, val] adds val to every index from start through the end of arr.
@@ -4744,6 +4936,9 @@ console.log(performQueries([0, 0, 0, 0, 0], queries2)); // [-3, -1, -1, -1, 4]
 
 Here we are stopping the donation at index j instead of going to the last beggar. Each zero-based query is represented as `[start, end, value]`. Apply all queries and return an array containing the total coins held by each beggar.
 
+
+> **Interactive animation:** `my-t18-q02`
+
 ```python
 # Bounded Range Update via Difference Array + Prefix Sum:
 # Each query [start, end, val] adds val to all indices in [start, end] (inclusive).
@@ -4810,6 +5005,9 @@ console.log(performQueries([0, 0, 0, 0, 0, 0, 0], queries)); // [4, 6, 7, 7, 5, 
 3. Zero Based Queries III (Perform multiple Queries from index i to j) (Beggars Outside Temple) when the initial array is non zero | Prefix Sum **O(N), O(N)**.
 
 Here we already have an initial array of coins for the beggars. Each zero-based query is represented as `[start, end, value]`. Apply all queries and return an array containing the total coins held by each beggar.
+
+
+> **Interactive animation:** `my-t18-q03`
 
 ```python
 from collections import defaultdict
@@ -4922,6 +5120,9 @@ Water:     0  3  1  3  0  2  0
 -----
 Total trapped water = 9 units
 ```
+
+
+> **Interactive animation:** `my-t19-q01`
 
 ```python
 # Trapping Rain Water (Two-Pointer Approach):
@@ -5065,6 +5266,9 @@ console.log(trap([5, 2, 1, 4])); // 5
 ### Questions
 
 1. Merge Overlapping Intervals. **O(N), O(1)**.
+
+
+> **Interactive animation:** `my-t20-q01`
 
 ```python
 # Merge Overlapping Intervals:
@@ -5227,6 +5431,9 @@ Use Kadane's whenever a problem asks you to find **the best contiguous subarray*
 
 1. Max Sum Contiguous Subarray / Maximum Subarray Sum. Negative numbers allowed. **O(N), O(1)**.
 
+
+> **Interactive animation:** `my-t21-q01`
+
 ```python
 # Kadane's Algorithm (Index-Based Loop):
 # Finds the maximum possible sum of a non-empty contiguous subarray in a single linear pass.
@@ -5307,6 +5514,9 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 ```
 
 2. Find the maximum subarray sum as well as the subarray itself. Negative numbers allowed. **O(N), O(1)**.
+
+
+> **Interactive animation:** `my-t21-q02`
 
 ```python
 def find_maximum_subarray_sum(arr):
@@ -5403,6 +5613,9 @@ Input : A = "000"
 Output : [1, 3]
 Explanation : Flipping the whole array will give us 111 which is the maximum number of 1s we can have.
 ```
+
+
+> **Interactive animation:** `my-t21-q03`
 
 ```python
 # Find the 1-based [L, R] range of a contiguous substring to flip ('0' <-> '1')
@@ -5515,6 +5728,9 @@ console.log(flip("111000")); // [4, 6]
 
 1. Find element in rowwise and colwise sorted matrix. | Staircase Search **O(N+M), O(1)**
 
+
+> **Interactive animation:** `my-t22-q01`
+
 ```python
 # Search for target in a 2D matrix where each row is sorted left-to-right
 # and each column is sorted top-to-bottom (staircase search).
@@ -5620,6 +5836,9 @@ console.log(findElement(mat, 20));  // false // path [ '[0, 4]', '[1, 4]', '[2, 
 
 2. Row with maximum number of ones. | Staircase Search **O(N+M), O(1)**
 
+
+> **Interactive animation:** `my-t22-q02`
+
 ```python
 # Find the 0-based index of the row with the maximum number of 1s in a binary matrix A
 # where each row is sorted (all 0s appear before all 1s). Returns -1 if no 1 exists.
@@ -5685,6 +5904,9 @@ console.log(maxOnesRow([[0, 0, 0, 0], [0, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]])
 ```
 
 3. Print Boundary Elements of a 2D Matrix in Clockwise Manner / 2D Matrix Spiral Traversal. | Boundary Traversal **O(N*M), O(1)**
+
+
+> **Interactive animation:** `my-t22-q03`
 
 ```python
 # Collect and return the outer boundary elements of a 2D matrix in clockwise order.
@@ -5785,6 +6007,9 @@ console.log(printBoundary(matrix)); // [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5]
 ```
 
 4. Lawn Mowing Problem / Print whole matrix in a clockwise manner. | Boundary Traversal **O(N*M), O(1)**
+
+
+> **Interactive animation:** `my-t22-q04`
 
 ```python
 # Return all elements of an n x n square matrix in clockwise spiral order.
@@ -5949,6 +6174,9 @@ printSpiral(mat2);
 
 1. Checking even/odd. Check if the last bit is 0, then number is even, else odd. **O(1), O(1)**
 
+
+> **Interactive animation:** `my-t23-q01`
+
 ```python
 # Check whether integer n is even using bitwise AND.
 # If the least significant bit (bit 0) is 0, n is even; if it is 1, n is odd.
@@ -5978,6 +6206,9 @@ console.log(isEven(5)); // false // 0101 & 0001 = 0001
 ```
 
 2. Power of Left Shift Operator
+
+
+> **Interactive animation:** `my-t23-q02`
 
 #### 1. Set ith bit | **O(1), O(1)**
 
@@ -6106,6 +6337,9 @@ function unsetBit(n, i) {
 
 3. Single Number 1. Every element appears twice except one. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t23-q03`
+
 ```python
 # Find the single element in arr that appears once while every other element appears twice.
 # Uses XOR properties: x ^ x = 0 and x ^ 0 = x (and XOR is commutative & associative),
@@ -6140,6 +6374,9 @@ console.log(singleNumber([2, 2, 1])); // 1
 ```
 
 4. Single Number 2. Every element appears thrice except one. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t23-q04`
 
 ```python
 # Problem: Find the unique number in an array where every other number repeats 3 times.
@@ -6261,6 +6498,9 @@ console.log(singleNumber([1, 1, 1, 4, 3, 3, 3, 5, 5, 5], 3)); // 4
 ```
 
 5. Single Number 3. Every element appears twice except two. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t23-q05`
 
 ```python
 # Problem: Find the two unique numbers in an array where every other number appears exactly twice.
@@ -6427,6 +6667,9 @@ console.log(singleNumber([1, 2])); // [1, 2]
 
 6. Number of 1 Bits. Count the number of 1 bits in binary representation. **O(1), O(1)**
 
+
+> **Interactive animation:** `my-t23-q06`
+
 ```python
 # Problem: Count the number of set bits (1s) in the binary representation of a non-negative integer `A`.
 # Approach: Inspect the least significant bit (LSB) using bitwise AND (`A & 1`),
@@ -6471,6 +6714,9 @@ console.log(numSetBits(15)); // 4 // 1111
 ```
 
 7. Set Bit. Set the A-th bit and B-th bit in 0 and return output in decimal Number System. **O(1), O(1)**
+
+
+> **Interactive animation:** `my-t23-q07`
 
 ```python
 # Problem: Return an integer whose binary representation has bits at positions `A` and `B` set to 1
@@ -6545,6 +6791,9 @@ console.log(setBits(4, 4)); // 16 // 00000000 // 1 << 4 = 00010000 = 16, 1 << 4 
   - Calculate subarrays for trailing run: `(1 * 2) / 2 = 1`.
   - `totalCount += 1` (becomes 4).
 - **Return:** `4`.
+
+
+> **Interactive animation:** `my-t23-q08`
 
 ```python
 # subarrays_with_or_0: Counts the number of subarrays where the bitwise OR is 0.
@@ -6648,6 +6897,9 @@ console.log(subarraysWithOR0([0, 1]));          // 1   (run of 1 zero  → 1*2/2
   - `totalZeroSubArrs += (1 * 2) / 2 = 1`.
   - `totalZeroSubArrs` becomes `4`.
 - **Return:** `totalSubArrs - totalZeroSubArrs = 15 - 4 = 11`.
+
+
+> **Interactive animation:** `my-t23-q09`
 
 ```python
 # subarrays_with_or_1: Counts the number of subarrays where the bitwise OR is 1
@@ -6849,6 +7101,9 @@ If we want to convert a recursive solution to an iterative one, we often use dat
 
 1. Sum of n natural numbers. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t24-q01`
+
 ```python
 def sum_n(n):
     if n == 0:
@@ -6875,6 +7130,9 @@ console.log(sum(5)); // 15
 
 2. Factorial of a number. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t24-q02`
+
 ```python
 def factorial(n):
     if n == 0:
@@ -6900,6 +7158,9 @@ console.log(factorial(5)); // 120
 ```
 
 3. Increasing order / Print 1 to N. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t24-q03`
 
 ```python
 def increasing(n):
@@ -6937,6 +7198,9 @@ Whirlpool wants to design a timer for their washing machines. This feature is a 
 Your task is to write a program that takes an integer A (the time in minutes set by the user) and then prints out each minute as it counts down to 0. The requirement is that after a user sets a timer for the washing machine for some time say A, the washing machine should display each minute after that decremented one by one till the time becomes 0.
 ```
 
+
+> **Interactive animation:** `my-t24-q04`
+
 ```python
 def decreasing(n):
     if n == 0:
@@ -6966,6 +7230,9 @@ decreasing(5); // 5 4 3 2 1
 ```
 
 5. Fibonacci series / Find Nth Fibonacci number using recursion. **O(2^n), O(n)**
+
+
+> **Interactive animation:** `my-t24-q05`
 
 ```python
 def fibonacci(n):
@@ -6999,6 +7266,9 @@ console.log(fibonacci(7)); // 13
 ```
 
 6. Fibonacci series using Memoization / Find Nth Fibonacci number using memoization. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t24-q06`
 
 ```python
 # TOP-DOWN MEMOIZATION (Recursive + Cache)
@@ -7125,6 +7395,9 @@ Total function calls: 9  (with memo)  vs  15 (without memo)
 
 7. Fibonacci series using Tabulation / Find Nth Fibonacci number using tabulation. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t24-q07`
+
 ```python
 # BOTTOM-UP TABULATION (Iterative + List)
 #
@@ -7235,6 +7508,9 @@ Key observations:
 
 8. Sum of Digits! Find the sum of digits of a given number using recursion. **O(log(n)), O(log(n))**
 
+
+> **Interactive animation:** `my-t24-q08`
+
 ```python
 # sum_of_digits: Recursively computes the sum of all decimal digits of a non-negative integer n.
 # Each recursive step peels off the last digit (n % 10) and recurses on the remaining prefix (n // 10).
@@ -7271,6 +7547,9 @@ console.log(sumOfDigits(0)); // 0
 ```
 
 9. Decreasing & Increasing in one function. / Print 1 to N and N to 1 in one function. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t24-q09`
 
 ```python
 import sys
@@ -7317,6 +7596,9 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
 
 10. Power function. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t24-q10`
+
 ```python
 def power(base, exponent):
     if exponent == 0:
@@ -7345,6 +7627,9 @@ console.log(power(2, 0)); // 1
 ```
 
 11. Fast Power function. **O(log N), O(log N)**
+
+
+> **Interactive animation:** `my-t24-q11`
 
 ```python
 # Incorrect / Sub-optimal implementation of fast power without caching the recursive subcall.
@@ -7476,6 +7761,9 @@ console.log(fastPower(3, 5)); // 243
 
 Given an n elements array, find the count of distinct elements in the array.
 
+
+> **Interactive animation:** `my-t25-q01`
+
 ```python
 def count_distinct(arr):
     # Python built-in set automatically stores unique elements
@@ -7500,6 +7788,9 @@ console.log(countDistinct(arr)); // 6
 ```
 
 2. Check if pair with sum K exists / Good Pair | Set **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t25-q02`
 
 ```python
 # Checks whether there exists a pair of distinct elements (i != j) in 'arr'
@@ -7557,6 +7848,9 @@ console.log(goodPair([-2, 1, 5, 8], 3)); // 1 (pair -2, 5)
 ```
 
 3. Check if subarray with sum 0 exists | Set & Carry Forward **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t25-q03`
 
 ```python
 # Checks if there exists a contiguous subarray with sum 0 using the Carry Forward (Prefix Sum) technique.
@@ -7662,6 +7956,9 @@ console.log(subarraySumZero([1, 2, 3, 4, 5])); // false
 ```
 
 4. Longest Substring Without Repeating Characters | Set & Two Pointers. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t25-q04`
 
 ```python
 # Finds the length of the longest substring without repeating characters
@@ -7771,6 +8068,9 @@ console.log(lengthOfLongestSubstring("abcdbefdghij")); // 8 // "cbefdghi"
 
 Given an n elements array, and q queries, find the frequency of each element in the array.
 
+
+> **Interactive animation:** `my-t26-q01`
+
 ```python
 def frequency(arr, queries):
     freq_map = {}
@@ -7816,6 +8116,9 @@ console.log(frequency([2, 6, 3, 8, 2, 8, 2, 8, 10, 6], [2, 8, 3, 5])); // [3, 3,
 ```
 
 2. Count of pairs with sum K | Map **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t26-q02`
 
 ```python
 # Counts the total number of index pairs (i, j) with i < j such that arr[i] + arr[j] == k.
@@ -7887,6 +8190,9 @@ console.log(countPairsSum([1, 2, 1, 2], 3)); // 4 // [[1, 2], [2, 1], [1, 2], [2
 ```
 
 3. Count subarrays with sum 0 | Map & Prefix Sum. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t26-q03`
 
 ```python
 from collections import defaultdict
@@ -7983,6 +8289,9 @@ console.log(countSubarraysWithSumZero([1, 2, -2, 4, -4])); // 3 // [2, -2], [4, 
 
 4. Check subarray with sum K exists | Map. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t26-q04`
+
 ```python
 # Determines whether there exists at least one contiguous subarray whose sum equals k.
 # Uses prefix sums stored in a set for O(1) average lookup. Returns True or False.
@@ -8062,6 +8371,9 @@ console.log(subarraySumK([4, 2, 3, 7, -1, 9, 15, 16, -8], 20)); // true // [2, 3
 ```
 
 5. Count subarrays with sum K | Map & Prefix Sum. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t26-q05`
 
 ```python
 # Counts the total number of contiguous subarrays whose elements sum to k.
@@ -8159,6 +8471,9 @@ console.log(countSubarraysWithSumK([4, 2, 3, 7, -1, 9, 15, 16, -8], 20)); // 1 /
 
 6. Find common elements in 2 arrays | Map **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t26-q06`
+
 ```python
 from collections import Counter
 
@@ -8255,6 +8570,9 @@ A sorting algorithm is inplace if it preserves the original array and does not r
 ### Questions
 
 1. Count sort of positive numbers | Count Sort. **O(N + K), O(K)**
+
+
+> **Interactive animation:** `my-t27-q01`
 
 ```python
 # Implementation of Counting Sort for non-negative integers.
@@ -8355,6 +8673,9 @@ console.log(countingSort([7, 6, 2, 15, 12, 12, 11, 3, 3, 2, 1, 7, 9, 11, 12]));
 
 2. Count sort of negative numbers | Count Sort. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t27-q02`
+
 ```python
 # Counting Sort implementation capable of handling negative numbers.
 # Strategy: Normalize the range of numbers to start from index 0 by using an offset (min_val).
@@ -8453,6 +8774,9 @@ console.log(countSort([-2, 1, 4, 2, -2, 6, 1, -3, 4, -1])); // [-3, -2, -2, -1, 
 
 3. Sort by color. Sort an array in such a way that same colored elements are adjacent / Dutch National Flag Problem | Count Sort. **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t27-q03`
+
 ```python
 # Sort Colors (0s, 1s, and 2s) in-place using Counting Sort.
 # Strategy: Count the occurrences of 0, 1, and 2 in a first pass,
@@ -8549,6 +8873,9 @@ mid = lo + (hi - lo) // 2
 ### Questions
 
 1. Merge two sorted arrays | Merge Sort. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t28-q01`
 
 ```python
 # Merge Two Sorted Arrays using the standard "Two Pointer" technique.
@@ -8719,6 +9046,9 @@ flowchart TD
   N5_6 -->|Step 14| N6_6
 ```
 
+
+> **Interactive animation:** `my-t28-q02`
+
 ```python
 # Helper function to merge two sorted lists ('left' and 'right') into one sorted list.
 # Uses the "Two Pointer" technique.
@@ -8858,6 +9188,9 @@ console.log(mergeSort([4, 2, 7, 7, 3, 2, 1, 8])); // [1, 2, 2, 3, 4, 7, 7, 8]
 
 1. Partition the array. All 0s on the left and all 1s on the right. | Partitioning Algorithm **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t29-q01`
+
 ```python
 # Partition a binary array (containing only 0s and 1s) in-place so all 0s come before all 1s.
 # Uses the "Two Pointer" (Lomuto-style) approach in a single pass.
@@ -8923,6 +9256,9 @@ console.log(partition([1, 0, 1, 1, 0, 0, 1, 0, 1, 0]));
 ```
 
 2. Partition the integer array with pivot. All elements less than pivot on the left and all elements greater than pivot on the right. | Quick Sort. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t29-q02`
 
 ```python
 # Partition an array around its first element as the pivot (in-place).
@@ -9013,6 +9349,9 @@ console.log(partitionArray([20, 55, 44, 31, 77, 17, 93, 26, 54])); // arr.length
 ```
 
 3. Quick Sort. | Quick Sort. **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t29-q03`
 
 ```python
 # Helper function to partition the subarray arr[low..high] using the Lomuto scheme.
@@ -9198,6 +9537,9 @@ console.log(arr);
 
 1. Sorting based on factors of the elements. | Custom Comparator **O(N log N), O(1)**
 
+
+> **Interactive animation:** `my-t30-q01`
+
 ```python
 import math
 from functools import cmp_to_key
@@ -9297,6 +9639,9 @@ console.log(sortByFactors([10, 5, 6, 2, 3, 4])); // [2, 3, 4, 5, 6, 10]
 Given an array of non negative integers, sort the array in such a way that the largest number is formed by rearranging the elements of the array.
 Return the largest number as a string.
 ```
+
+
+> **Interactive animation:** `my-t30-q02`
 
 ```python
 from functools import cmp_to_key
@@ -9414,6 +9759,9 @@ It is not necessary that the array is sorted, but it is necessary that the array
 ### Questions
 
 1. Search element K in sorted array | Binary Search on Array **O(log N), O(1)**
+
+
+> **Interactive animation:** `my-t31-q01`
 
 ```python
 # Iterative implementation of binary search on a sorted list
@@ -9533,6 +9881,9 @@ console.log(binarySearchRecursive([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 21)); /
 
 2. Find first occurrence in a sorted array | Binary Search on Array **O(log N), O(1)**
 
+
+> **Interactive animation:** `my-t31-q02`
+
 ```python
 # Find the index of the first (leftmost) occurrence of k in a sorted list with duplicates
 def find_first_occurrence(arr, k):
@@ -9596,6 +9947,9 @@ console.log(findFirstOccurrence([3, 6, 9, 9, 9, 19, 20, 23, 27, 27], 21)); // -1
 ```
 
 3. Local Minima in an Array. A local minima is an element which is smaller than its neighbours | Binary Search on Array **O(log N), O(1)**
+
+
+> **Interactive animation:** `my-t31-q03`
 
 ```python
 # Find any local minimum in a list of distinct elements using binary search
@@ -9741,6 +10095,9 @@ We can optimize this to O(log N) using Binary Search. The observation is that if
 3. If `A[mid]` is smaller than `A[mid-1]`, then a peak must exist on the left side (move `high` to `mid - 1`).
 4. If `A[mid]` is smaller than `A[mid+1]`, then a peak must exist on the right side (move `low` to `mid + 1`).
 5. Otherwise, `A[mid]` is a peak.
+
+
+> **Interactive animation:** `my-t31-q04`
 
 ```python
 # Optimized Binary Search to find a peak element (greater than or equal to its neighbors)
@@ -9928,6 +10285,9 @@ console.log(findPeakWithDuplicates([1, 2, 3, 1])); // 3
 
 1. Finding the square root of a number. | Binary Search on Answer **O(log N), O(1)**
 
+
+> **Interactive animation:** `my-t32-q01`
+
 ```python
 # Find the integer floor square root of a non-negative integer n using binary search
 def find_square_root(n):
@@ -10048,6 +10408,9 @@ Calculate the minimum time required to paint all the boards under the following 
 2. A painter can only paint one board at a time.
 3. Two painters cannot share a board (a board cannot be painted partially by one painter and partially by another).
 ```
+
+
+> **Interactive animation:** `my-t32-q02`
 
 ```python
 # PAINTER'S PARTITION PROBLEM
@@ -10235,6 +10598,9 @@ Imagine you tasked with developing a system for evenly distributing the workload
 
 The goal is to divide the array into K contiguous blocks(where k is the number of email handlers), such that the maximum sum of complexity scores in any block is minimized. The approach aims to ensure that no single email handler is overwhelmed with highly complex emails, while others are left with simpler ones.
 ```
+
+
+> **Interactive animation:** `my-t32-q03`
 
 ```python
 # MINIMIZE MAXIMUM RESPONSE COMPLEXITY (SPLIT ARRAY LARGEST SUM)
@@ -10442,6 +10808,9 @@ Problem Constraints:
 2 <= K <= N
 ```
 
+
+> **Interactive animation:** `my-t32-q04`
+
 ```python
 # AGGRESSIVE COWS (LARGEST MINIMUM DISTANCE)
 # Problem: Given `stalls` positions along a line and `cows` to place,
@@ -10643,6 +11012,9 @@ The ith package on the conveyor belt has a weight of A[i]. Each day, we load the
 Return the least weight capacity of the ship that will result in all the packages on the conveyor belt being shipped within B days.
 ```
 
+
+> **Interactive animation:** `my-t32-q05`
+
 ```python
 # CAPACITY TO SHIP PACKAGES WITHIN D DAYS
 # Problem: Given an array `weights` of packages on a conveyor belt (must be shipped
@@ -10834,6 +11206,9 @@ Each student has to be allocated at least one book.
 Allotment should be in contiguous order, for example: A student cannot be allocated book 1 and book 3, skipping book 2.
 ```
 
+
+> **Interactive animation:** `my-t32-q06`
+
 ```python
 # ALLOCATE BOOKS (MINIMUM NUMBER OF PAGES)
 # Problem: Given an array `A` where `A[i]` is the number of pages in the i-th book,
@@ -10974,6 +11349,9 @@ console.log(allocateBooks([12, 15, 78], 4)); // -1
 
 1. Given the head of a linked list, return the kth element. | Linked List **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t33-q01`
+
 ```python
 class ListNode:
     def __init__(self, val=0, next=None):
@@ -11009,6 +11387,9 @@ console.log(getKthElement(head, 2)); // 3
 ```
 
 2. Print Linked List | Linked List **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t33-q02`
 
 ```python
 class ListNode:
@@ -11079,6 +11460,9 @@ list.printList(); // 1 2 3 4
 ```text
 You are given a singly linked list and an integer k. Your task is to access the node at the k-th index (0-based indexing) in the list and return its value. If the index is out of bounds, return -1.
 ```
+
+
+> **Interactive animation:** `my-t33-q03`
 
 ```python
 # Node structure for a singly linked list
@@ -11160,6 +11544,9 @@ console.log(list.getKthElement(2)); // 5
 
 1. Simple linked list implementation. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t34-q01`
+
 ```python
 # Node structure representing a single element in a singly linked list
 class Node:
@@ -11240,6 +11627,9 @@ console.log(JSON.stringify(list.head));
 
 2. Check if value K is present in the linked list or not. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t34-q02`
+
 ```python
 # Linear search to check whether a target value k exists in a singly linked list
 def is_value_present(head, k):
@@ -11274,6 +11664,9 @@ console.log(isValuePresent(head, 5)); // true
 ```
 
 3. Insert a new node with data V at position P in the linked list. / Insert in Linked List. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t34-q03`
 
 ```python
 # Insert a new node with value v at 0-based position p in a singly linked list
@@ -11339,6 +11732,9 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 
 4. Size of the linked list. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t34-q04`
+
 ```python
 # Count and return the total number of nodes in a singly linked list
 def get_size(head):
@@ -11374,6 +11770,9 @@ console.log(getSize(head)); // Output the size of the list
 ```text
 Delete the first occurrence of value X in the linked list. If the value is not found, leave the list unchanged.
 ```
+
+
+> **Interactive animation:** `my-t34-q05`
 
 ```python
 # Delete the node at 0-based index x in a singly linked list and return the (possibly updated) head
@@ -11434,6 +11833,9 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 ```
 
 6. Reverse the linked list given the head of the linked list. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t34-q06`
 
 ```python
 # Reverse a singly linked list iteratively in-place using three pointers
@@ -11509,6 +11911,9 @@ Answer: 50.833
 ### Questions
 
 1. Implementation of Stack using static array. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t35-q01`
 
 ```python
 # Fixed-capacity stack (LIFO) backed by a pre-allocated Python list
@@ -11628,6 +12033,9 @@ stack.display(); // 10 20 30 40
 
 2. Implementation of Stack using dynamic array. **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t35-q02`
+
 ```python
 # Dynamic stack (LIFO) that grows and shrinks automatically using a Python list
 class DynamicStack:
@@ -11734,6 +12142,9 @@ stack.display(); // 10 20 30 40
 ```text
 Check whether the given sequence of parentheses is valid or not.
 ```
+
+
+> **Interactive animation:** `my-t35-q03`
 
 ```python
 # Balanced Parentheses Checker using a stack
@@ -11844,6 +12255,9 @@ Given a postfix expression, evaluate and calculate its value.
 Demonstrated how to resolve postfix expressions using a stack to store operands and apply operators in sequence.
 ```
 
+
+> **Interactive animation:** `my-t35-q04`
+
 ```python
 # Evaluate a postfix (Reverse Polish Notation) expression using a stack.
 # Operands are pushed onto the stack; operators pop the top two operands,
@@ -11940,6 +12354,9 @@ Formally, for all i, find the largest j < i such that A[j] < A[i]. If no such j 
 For each element in an array, find the nearest smaller element on the left
 ```
 
+
+> **Interactive animation:** `my-t35-q05`
+
 ```python
 # Find the index of the nearest strictly smaller element to the left of each element
 # using a monotonic increasing stack and Python's enumerate() for (index, value) pairs.
@@ -12014,6 +12431,9 @@ Given an array, find the index of the nearest greater element on the left for al
 Formally, for all i, find the largest j < i such that A[j] > A[i]. If no such j exists, return -1.
 ```
 
+
+> **Interactive animation:** `my-t35-q06`
+
 ```python
 # Find the index of the nearest strictly greater element to the left of each element
 # using a monotonic decreasing stack of indices. Returns -1 when no greater element exists.
@@ -12082,6 +12502,9 @@ console.log(nextGreaterIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, -1, 1, -1, 3, 
 Given an array, find the index of the nearest smaller element on the right for all i index in A[].
 Formally, for all i, find the smallest j > i such that A[j] < A[i]. If no such j exists, return -1.
 ```
+
+
+> **Interactive animation:** `my-t35-q07`
 
 ```python
 # Find the index of the nearest strictly smaller element to the right of each element
@@ -12153,6 +12576,9 @@ console.log(nextSmallerIndexOnRight([4, 5, 2, 10, 8, 2])); // [2, 2, -1, 4, 5, -
 Given an array, find the index of the nearest greater element on the right for all i index in A[].
 Formally, for all i, find the smallest j > i such that A[j] > A[i]. If no such j exists, return -1.
 ```
+
+
+> **Interactive animation:** `my-t35-q08`
 
 ```python
 # Find the index of the nearest strictly greater element to the right of each element
@@ -12242,6 +12668,9 @@ Implent a Queue using JavaScript Array methods.
 - IsEmpty: Check if the array is empty. O(1)
 - Size: Return the length of the array. O(1)
 ```
+
+
+> **Interactive animation:** `my-t36-q01`
 
 ```python
 from collections import deque
@@ -12349,6 +12778,9 @@ Implent a Queue using Singly Linked List.
 - IsEmpty: Check if the array is empty. O(1)
 - Size: Return the length of the array. O(1)
 ```
+
+
+> **Interactive animation:** `my-t36-q02`
 
 ```python
 # Singly linked list node storing a value and a reference to the next node.
@@ -12535,6 +12967,9 @@ Implent a Queue using Stack.
 - IsEmpty: Check if the array is empty. O(1)
 - Size: Return the length of the array. O(1)
 ```
+
+
+> **Interactive animation:** `my-t36-q03`
 
 ```python
 # ALGORITHM EXPLANATION: Queue using Two Stacks (Push-Efficient / Lazy Transfer)
@@ -12737,6 +13172,9 @@ Implent a Queue using Stack.
 - Size: Return the length of the array. O(1)
 ```
 
+
+> **Interactive animation:** `my-t36-q04`
+
 ```python
 # ALGORITHM EXPLANATION: Queue using Two Stacks (Pop-Efficient / Enqueue-Heavy)
 #
@@ -12909,6 +13347,9 @@ A Doubly Ended Queue (Deque) allows insertion and deletion of elements from both
 - IsEmpty: Check if the deque is empty. O(1)
 - Size: Get the number of elements in the deque. O(1)
 ```
+
+
+> **Interactive animation:** `my-t36-q05`
 
 ```python
 # ALGORITHM EXPLANATION: Double-Ended Queue (Deque) using collections.deque
@@ -13110,6 +13551,9 @@ console.log(dq.isEmpty());  // false
 Given an array of integers and a window size, find the maximum element in each sliding window of the given size.
 Implement the solution using Sliding Window technique with a Double Ended Queue (Deque) to achieve O(n) time complexity.
 ```
+
+
+> **Interactive animation:** `my-t36-q06`
 
 ```python
 # ALGORITHM: SLIDING WINDOW MAXIMUM (MONOTONIC QUEUE)
@@ -13578,6 +14022,9 @@ For all B consecutive sections, identify the busiest stretch to park your ice cr
 NOTE: If B > length of the array, return 1 element with the max of the array.
 ```
 
+
+> **Interactive animation:** `my-t36-q07`
+
 ```python
 # PROBLEM: PARKING ICE CREAM TRUCK (SLIDING WINDOW MAXIMUM)
 #
@@ -13729,6 +14176,9 @@ console.log(maxSlidingWindow(A2, B2)); // [7, 7, 7, 7]
 Pre-order traversal is a depth-first traversal method where the nodes are visited in the following order:
 Node -> Left Subtree -> Right Subtree
 
+
+> **Interactive animation:** `my-t37-q01`
+
 ```python
 # Pre-order Traversal (Root -> Left -> Right)
 # Visits the current node first, then recursively traverses the left subtree,
@@ -13777,6 +14227,9 @@ function preOrderTraversal(node) {
 
 In-order traversal is a depth-first traversal method where the nodes are visited in the following order:
 Left Subtree -> Node -> Right Subtree
+
+
+> **Interactive animation:** `my-t37-q02`
 
 ```python
 # In-order Traversal (Left -> Root -> Right)
@@ -13841,6 +14294,9 @@ inOrderTraversal(root); // 4 2 5 1 6 3 7
 
 Post-order traversal is a depth-first traversal method where the nodes are visited in the following order:
 Left Subtree -> Right Subtree -> Node
+
+
+> **Interactive animation:** `my-t37-q03`
 
 ```python
 # Post-order Traversal (Left -> Right -> Root)
@@ -13911,6 +14367,9 @@ State 0: Pre Area: Increase the state and add the left child to the stack if it 
 State 1: In Area: Print the data, increase the state, add the right child to the stack if it exists.
 State 2: Post Area: Simply pop the node from the stack.
 ```
+
+
+> **Interactive animation:** `my-t37-q04`
 
 ```python
 # Iterative in-order traversal (Left -> Root -> Right) of a binary tree using an explicit stack
@@ -14036,6 +14495,9 @@ Then repeat the following steps until the queue is empty:
 3. Enqueue the children of the dequeued node (left child first, then right child).
 ```
 
+
+> **Interactive animation:** `my-t37-q05`
+
 ```python
 # Level-order traversal (Breadth-First Search) of a binary tree using a queue
 from collections import deque
@@ -14150,6 +14612,9 @@ Right view is similar but viewed from the right side. We can use level order tra
 Left view can be obtained by printing the first node of each level during level order traversal.
 Right view can be obtained by printing the last node of each level.
 ```
+
+
+> **Interactive animation:** `my-t37-q06`
 
 ```python
 # Compute both the Left View and Right View of a binary tree using level-order traversal (BFS)
@@ -14288,6 +14753,9 @@ Given Root of a BST and a value K, return true if the value is present in the BS
    1   3
 ```
 
+
+> **Interactive animation:** `my-t38-q01`
+
 ```python
 # Iterative approach to search for a target value in a Binary Search Tree (BST)
 def search_bst_iterative(root, val):
@@ -14420,6 +14888,9 @@ console.log(searchInBSTRecursive(rootRecursive, 5)); // false
 ```text
 Given Root of a BST and a value K, insert the value K into the BST and return the root of the modified BST.
 ```
+
+
+> **Interactive animation:** `my-t38-q02`
 
 ```python
 # Recursive approach to insert a value into a Binary Search Tree (BST)
@@ -14608,6 +15079,9 @@ Smallest value is the leftmost node in the BST.
 - Or it will have a single right child.
 ```
 
+
+> **Interactive animation:** `my-t38-q03`
+
 ```python
 # Iterative approach to find the smallest (minimum) value in a Binary Search Tree (BST)
 def find_smallest_iterative(root):
@@ -14771,6 +15245,9 @@ Largest value is the rightmost node in the BST.
 - Either it will be the leaf node
 - Or it will have a single left child.
 ```
+
+
+> **Interactive animation:** `my-t38-q04`
 
 ```python
 # Iterative approach to find the largest value in a Binary Search Tree (BST).
@@ -14937,6 +15414,9 @@ Approach 2: (with min value in right subtree)
 2. Replace the value of the node to be deleted with the min value.
 3. Delete the min value node from the right subtree.
 ```
+
+
+> **Interactive animation:** `my-t38-q05`
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -15388,6 +15868,9 @@ console.log("Tree after deleting 4:", JSON.stringify(deleteNode(rootDelete, 4)))
 Given a sorted array, construct a balanced binary search tree (BST) from it and return the root of the BST.
 ```
 
+
+> **Interactive animation:** `my-t38-q06`
+
 ```python
 # ALGORITHM EXPLANATION:
 # Construct a height-balanced Binary Search Tree (BST) from a sorted array `nums`.
@@ -15550,6 +16033,9 @@ Given the root of a binary tree, check if it is a binary search tree (BST).
 Property of a balanced BST: In-order traversal of the BST is always sorted.
 ```
 
+
+> **Interactive animation:** `my-t38-q07`
+
 ```python
 # ALGORITHM EXPLANATION:
 # This function validates whether a binary tree is a valid Binary Search Tree (BST)
@@ -15683,6 +16169,9 @@ Given an array where elements are sorted in ascending order, convert it to a hei
 Balanced tree : a height-balanced binary tree is defined as a binary tree in which the depth of the two subtrees of every node never differ by more than 1.
 ```
 
+
+> **Interactive animation:** `my-t38-q08`
+
 ```python
 # Definition for a binary tree node.
 class TreeNode:
@@ -15813,6 +16302,9 @@ Multi-pointer techniques, backtracking explorations, loop detection, Morris trav
 ```text
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
 ```
+
+
+> **Interactive animation:** `my-t39-q01`
 
 #### 1. Using Brute Force T(n^2), S(1)
 
@@ -16059,6 +16551,9 @@ console.log(hasPairWithSum([1, 2, 3, 4, 5], 10)); // false
 
 2. Count Pairs with Sum K if array is sorted and has distinct elements | Two Pointers **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t39-q02`
+
 ```python
 # ALGORITHM EXPLANATION: Two-Pointer Technique (Distinct Elements)
 # ----------------------------------------------------------------
@@ -16205,6 +16700,9 @@ console.log(countPairsWithSum([1, 2, 3, 4, 5], 6)); // 2 (1+5, 2+4)
 ```
 
 3. Count Pairs with Sum K if array is sorted and has duplicates | Two Pointers **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t39-q03`
 
 ```python
 # ALGORITHM EXPLANATION: Two-Pointer Technique (With Duplicates)
@@ -16432,6 +16930,9 @@ Given a sorted integer array A and an integer k. Find any pair (i, j) such that 
 Note: 0-based indexing
 ```
 
+
+> **Interactive animation:** `my-t39-q04`
+
 ```python
 # ALGORITHM EXPLANATION: Two-Pointer Technique (Pair With Difference k)
 # ---------------------------------------------------------------------
@@ -16573,6 +17074,9 @@ console.log(hasPairWithDifference([1, 2, 3, 4, 5], 6)); // false
 
 5. Count Pairs with Difference K in a sorted array if array has distinct elements | Two Pointers **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t39-q05`
+
 ```python
 # ALGORITHM EXPLANATION: Two-Pointer Technique (Count Pairs With Difference k)
 # ----------------------------------------------------------------------------
@@ -16711,6 +17215,9 @@ console.log(countPairsWithDifference([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)); /
 ```
 
 6. Count Pairs with Difference K in a sorted array if array has duplicates | Two Pointers **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t39-q06`
 
 ```python
 # ==========================================================================================
@@ -17054,6 +17561,9 @@ Invalid Parentheses:
 (()()(
 ((()))]
 ```
+
+
+> **Interactive animation:** `my-t40-q01`
 
 #### Recursive Proactive Approach
 
@@ -17728,6 +18238,9 @@ printValidParenthesisDP(3); // ()()(), ()(()), (())(), (()()), ((()))
 Given an array of distinct elements, return all possible subsets using recursion.
 ```
 
+
+> **Interactive animation:** `my-t40-q02`
+
 ```python
 # ALGORITHM EXPLANATION (Backtracking / DFS):
 # -------------------------------------------
@@ -17936,6 +18449,9 @@ To mix things up, FitBit wants to show all the different ways the exercises can 
 Your challenge is to write a program for FitBit that takes a string A as input, where each character in the string represents a different exercise.
 Your program should then find and display all possible arrangements of these exercises.
 ```
+
+
+> **Interactive animation:** `my-t40-q03`
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking with Visited List / DFS):
@@ -18405,6 +18921,9 @@ Example : next_permutations in C++ / itertools.permutations in python.
 If you do, we will disqualify your submission retroactively and give you penalty points.
 ```
 
+
+> **Interactive animation:** `my-t40-q04`
+
 ```python
 # ALGORITHM EXPLANATION (In-Place Swapping Permutations):
 # -------------------------------------------------------
@@ -18495,6 +19014,9 @@ console.log(permute(input)); // [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3,
 ```text
 Given an integer A pairs of parentheses, write a function to generate all combinations of well-formed parentheses of length 2*A.
 ```
+
+
+> **Interactive animation:** `my-t40-q05`
 
 ```python
 # Generate all well-formed (balanced) parentheses combinations of length 2 * A
@@ -18595,6 +19117,9 @@ console.log(generateParentheses(3)); // ["((()))", "(()())", "(())()", "()(())",
 Given a linked list, find the middle element of the linked list.
 If there are two middle elements, return the first middle element.
 ```
+
+
+> **Interactive animation:** `my-t41-q01`
 
 ```python
 # find_middle(head)
@@ -18703,6 +19228,9 @@ console.log(JSON.stringify(findMiddle(head2)));
 ```text
 Given two sorted linked lists, merge them into a single sorted linked list.
 ```
+
+
+> **Interactive animation:** `my-t41-q02`
 
 ```python
 # Node definition for a singly linked list.
@@ -18829,6 +19357,9 @@ console.log(JSON.stringify(mergeTwoLists(l1, l2)));
 ```text
 Given a linked list, sort it using merge sort.
 ```
+
+
+> **Interactive animation:** `my-t41-q03`
 
 ```python
 # sort_list(head)
@@ -18994,6 +19525,9 @@ console.log(JSON.stringify(mergeSort(head)));
 Given a linked list, check if it is a palindrome.
 ```
 
+
+> **Interactive animation:** `my-t41-q04`
+
 ```python
 # is_palindrome_list(head)
 #
@@ -19150,6 +19684,9 @@ console.log(isPalindrome(head3)); // false
 A doubly linked list is a type of linked list where each node contains a reference to both the next node and the previous node. This allows traversal in both directions (forward and backward).
 ```
 
+
+> **Interactive animation:** `my-t42-q01`
+
 ```python
 # Node definition for a doubly linked list.
 class DLLNode:
@@ -19211,6 +19748,9 @@ console.log(head); // { data: 1, next: { data: 2,  next: { data: 3, next: null, 
 Given head and tail of DLL and reference of a node. Add that node just before the tail of Doubly LinkedList.
 Note: The node whose reference is given is not already present in DLL.
 ```
+
+
+> **Interactive animation:** `my-t42-q02`
 
 ```python
 # insert_before_tail(head, tail, val)
@@ -19331,6 +19871,9 @@ Note :
 * Node with given reference is already present in DLL.
 * Given node will definitely not be the first or last node.
 ```
+
+
+> **Interactive animation:** `my-t42-q03`
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -19453,6 +19996,9 @@ Capacity indicates the maximum number of unique keys it can hold at a time.
 
 Definition of “least recently used”: An access to an item is defined as a get or a set operation of the item. The “least recently used” item is the one with the oldest access time.
 ```
+
+
+> **Interactive animation:** `my-t42-q04`
 
 #### 1. Class Based Implementation
 
@@ -20043,6 +20589,9 @@ Given the head of a linked list, determine if it has a cycle in it. A cycle mean
 If there is a cycle, return true; otherwise, return false.
 ```
 
+
+> **Interactive animation:** `my-t42-q05`
+
 ```python
 # ALGORITHM EXPLANATION:
 # ----------------------
@@ -20116,6 +20665,9 @@ console.log(hasCycle(head)); // Output: true
 ```text
 Given the head of a linked list, if it has a cycle, find the node where the cycle begins. If there is no cycle, return null.
 ```
+
+
+> **Interactive animation:** `my-t42-q06`
 
 ```python
 # ==============================================================================
@@ -20275,6 +20827,9 @@ console.log(findCycleStart(head)); // Output: Node with value 2
 ```text
 Given the head of a linked list with a cycle, remove the cycle and return the modified linked list.
 ```
+
+
+> **Interactive animation:** `my-t42-q07`
 
 ```python
 # ==============================================================================
@@ -20467,6 +21022,9 @@ console.log(modifiedHead); // Output: Linked list without cycle
 ```text
 Given a binary search tree, and a positive integer k, find the kth smallest element in the BST.
 ```
+
+
+> **Interactive animation:** `my-t43-q01`
 
 ```python
 # ==============================================================================
@@ -20771,6 +21329,9 @@ Step  curr  pred  pred.right  Action
 Result: [40, 20, 70, 50, 80, 10, 30, 90, 60]
 ```
 
+
+> **Interactive animation:** `my-t43-q02`
+
 ```python
 # ==============================================================================
 # ALGORITHM EXPLANATION:
@@ -21018,6 +21579,9 @@ console.log(morrisInorderTraversal(root)); // [10, 30, 40, 45, 50, 60, 65, 80, 9
 Given a binary tree and a node B, find the path from the node B to the root of the tree.
 ```
 
+
+> **Interactive animation:** `my-t43-q03`
+
 ```python
 # ==============================================================================
 # ALGORITHM EXPLANATION (Node-to-Root Path via DFS + Backtracking):
@@ -21219,6 +21783,9 @@ Approach:
 2. Compare the paths to find the first uncommon node. The previous node to this uncommon node is the LCA.
 3. If either path is exhausted the previous node is the LCA.
 ```
+
+
+> **Interactive animation:** `my-t43-q04`
 
 #### 1. Path Tracing
 
@@ -21753,6 +22320,9 @@ Assume that a person can have 0, 1 or 2 children only.
 Given the Binary tree A representing the family tree, discover the earliest common family member who connects two given people B and C in a family tree.
 ```
 
+
+> **Interactive animation:** `my-t43-q05`
+
 ```python
 # ==========================================
 # ALGORITHM EXPLANATION
@@ -22009,6 +22579,9 @@ In a binary search tree (BST), the in-order traversal of the tree results in a s
 
 Given a binary search tree (BST) where exactly two nodes are swapped, you are required to recover the tree without changing its structure, i.e., by restoring the swapped nodes.
 ```
+
+
+> **Interactive animation:** `my-t43-q06`
 
 ```python
 # ==========================================
@@ -22320,6 +22893,9 @@ console.log('After :', inorderList(root)); // [1, 2, 3, 4]
 Given a binary tree and a sum, determine if the tree has a root-to-leaf path such that adding up all the values along the path equals the given sum.
 ```
 
+
+> **Interactive animation:** `my-t43-q07`
+
 ```python
 # ==========================================
 # ALGORITHM EXPLANATION
@@ -22550,6 +23126,9 @@ test(tree4, 5, 0); // no path sums to 5
 Given a binary search tree represented by root A, write a function to find the Bth smallest element in the tree.
 ```
 
+
+> **Interactive animation:** `my-t43-q08`
+
 ```python
 # Finds the k-th smallest element in a Binary Search Tree (BST).
 # Approach: Recursive inorder traversal (Left -> Node -> Right).
@@ -22703,6 +23282,9 @@ test(bst3, 2, null); // out of range
 
 9. Height of Binary Tree in terms of Edges | Recursion **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t43-q09`
+
 ```python
 # Computes the height of a binary tree measured in EDGES (longest root-to-leaf path).
 # Approach: Recursive Depth-First Search (DFS).
@@ -22789,6 +23371,9 @@ console.log("Height of Binary Tree in terms of Edges:", height);
 ```
 
 10. Height of Binary Tree in terms of Nodes | Recursion **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t43-q10`
 
 ```python
 # Computes the height of a binary tree measured in NODES (max number of nodes along any root-to-leaf path).
@@ -22883,6 +23468,9 @@ Definition of Diameter: The diameter of a binary tree is defined as the number o
 along the longest path between any two leaf nodes in the tree. This path may or may not
 pass through the root.
 ```
+
+
+> **Interactive animation:** `my-t43-q11`
 
 ```python
 # ==========================================
@@ -23145,6 +23733,9 @@ runTest("Diameter not passing through root", tree4, 4);
 
 12. Level Order Traversal of Binary Tree | Deque **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t43-q12`
+
 ```python
 from collections import deque
 
@@ -23333,6 +23924,9 @@ Given a perfect binary tree initially with all next pointers set to nullptr,
 modify the tree in-place to connect each node’s next pointer to the next node
 in the same level from left to right, following an level-order traversal.
 ```
+
+
+> **Interactive animation:** `my-t43-q13`
 
 #### 1. Level Order Traversal + Deque
 
@@ -23890,6 +24484,9 @@ printLevels(root);
 
 14. Vertical Order Traversal of Binary Tree | HashMap & Level Order Traversal **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t43-q14`
+
 ```python
 # Vertical-Order Traversal of a Binary Tree using Breadth-First Search (BFS).
 #
@@ -24139,6 +24736,9 @@ console.log("Test 5 – Complex:", verticalOrder1D(complex));
 
 15. Top View of Binary Tree | Vertical Order Traversal **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t43-q15`
+
 ```python
 # ==============================================================================
 # ALGORITHM EXPLANATION: Top View of a Binary Tree (BFS + Column Tracking)
@@ -24377,6 +24977,9 @@ console.log("Test 7 – Complex:", topView(complex));
 
 16. Bottom View of Binary Tree | Vertical Order Traversal **O(N), O(1)**
 
+
+> **Interactive animation:** `my-t43-q16`
+
 ```python
 from collections import deque
 
@@ -24604,6 +25207,9 @@ console.log("Test 4 – Complex:", bottomView(complex));
 ```
 
 17. Invert Binary Tree | Level Order Traversal
+
+
+> **Interactive animation:** `my-t43-q17`
 
 ```python
 from collections import deque
@@ -24912,6 +25518,9 @@ Queries:
 14 → true
 ```
 
+
+> **Interactive animation:** `my-t44-q01`
+
 ```python
 # Checks membership for a batch of queries against an input array using a hash set.
 #
@@ -25062,6 +25671,9 @@ Implement following methods with best time complexity possible.
 5. keySet() → All keys in list
 6. size() → int
 7. isEmpty() → boolean
+
+
+> **Interactive animation:** `my-t44-q02`
 
 ```python
 # ======================================================================================
@@ -25864,6 +26476,9 @@ Find the length of the longest subarray in the array which sums to zero.
 If there is no subarray which sums to zero then return 0.
 ```
 
+
+> **Interactive animation:** `my-t44-q03`
+
 ```python
 # ALGORITHM EXPLANATION:
 # The goal is to find the length of the longest subarray whose elements sum to 0.
@@ -26007,6 +26622,9 @@ The task is to find the restaurant with the maximum number of unique meal combin
 ]]
 ```
 
+
+> **Interactive animation:** `my-t45-q01`
+
 ```python
 # ALGORITHM EXPLANATION:
 # Find the restaurant offering the greatest variety of cuisines from a list of
@@ -26065,6 +26683,9 @@ console.log(mostVariedMealCombo([[3, 2, 2], [4, 3, 3], [1, 1, 1]])); // 1 // Res
 ```
 
 2. Check Prime Numbers. Check if a number is prime using factor counting. **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t45-q02`
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -26138,6 +26759,9 @@ console.log(isPrime(2)); // true
 ```
 
 3. Primes from 1 to N | Sieve of Eratosthenes **O(N), O(1)**
+
+
+> **Interactive animation:** `my-t45-q03`
 
 ```python
 # ALGORITHM EXPLANATION: Sieve of Eratosthenes
@@ -26276,6 +26900,9 @@ console.log(sieveOfEratosthenes(2)); // [2]
 Given an integer A. Find the list of all prime numbers in the range [1, A].
 ```
 
+
+> **Interactive animation:** `my-t45-q04`
+
 ```python
 # ALGORITHM EXPLANATION: Sieve of Eratosthenes
 # --------------------------------------------
@@ -26384,6 +27011,9 @@ console.log(findAllPrimes(12)); // [2, 3, 5, 7, 11]
 ```
 
 5. Print Pascal Triangle (nCr % M) | 2D Arrays | nCr formula
+
+
+> **Interactive animation:** `my-t45-q05`
 
 #### 1. Pascal Triangle using 2D Arrays
 
@@ -26715,6 +27345,9 @@ printPascalOptimized(5);
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
 ```
 
+
+> **Interactive animation:** `my-t46-q01`
+
 #### 1. Using Brute Force T(n^2), S(1)
 
 ```python
@@ -27026,6 +27659,9 @@ Invalid Parentheses:
 (()()(
 ((()))]
 ```
+
+
+> **Interactive animation:** `my-t46-q02`
 
 #### Recursive Proactive Approach
 
@@ -27617,6 +28253,9 @@ printValidParenthesisDP(3); // ()()(), ()(()), (())(), (()()), ((()))
 ```
 
 3. Print Pascal Triangle (nCr % M) | 2D Arrays | nCr formula
+
+
+> **Interactive animation:** `my-t46-q03`
 
 #### 1. Pascal Triangle using 2D Arrays
 
@@ -28283,6 +28922,9 @@ Now heap order is restored.
 35(7) 94(8) 13(9)
 ```
 
+
+> **Interactive animation:** `my-t47-q01`
+
 ```python
 # Insertion in Min-Heap (Manual / Array based)
 #
@@ -28498,6 +29140,9 @@ After downheapify now heap order is restored.
 ```
 
 Now heap order is restored.
+
+
+> **Interactive animation:** `my-t47-q02`
 
 ```python
 # Extraction in Min-Heap
@@ -28747,6 +29392,9 @@ console.log("Heap after removal:", heap);
 ```
 
 3. Min-Heap Class Implementation **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t47-q03`
 
 ```python
 # ALGORITHM: MIN-HEAP
@@ -29031,6 +29679,9 @@ console.log(minHeap.heap);         // Output: [10, 15, 20]
 
 4. Max-Heap Class Implementation **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t47-q04`
+
 ```python
 # ALGORITHM EXPLANATION: MAX-HEAP (VIA NEGATED MIN-HEAP)
 # ------------------------------------------------------
@@ -29258,6 +29909,9 @@ console.log(maxHeap.heap);          // Output: [5, 1, 10]
 
 5. Build a Priority Queue | Min-Heap **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t47-q05`
+
 ```python
 # ALGORITHM EXPLANATION: MIN-HEAP BASED PRIORITY QUEUE
 # ---------------------------------------------------
@@ -29406,6 +30060,9 @@ console.log(pq.size()); // 1
 ```text
 We are given an array that represents the size of different ropes. In a single operation, you can connect two ropes. Cost of connecting two ropes is sum of the length of ropes you are connecting. Find the minimum cost of connecting all the ropes.
 ```
+
+
+> **Interactive animation:** `my-t47-q06`
 
 #### 1. Insertion Sort
 
@@ -29865,6 +30522,9 @@ Given an array A of N integers, convert that array into a min heap and return th
 NOTE: A min heap is a binary tree where every node has a value less than or equal to its children.
 ```
 
+
+> **Interactive animation:** `my-t47-q07`
+
 ```python
 # ==============================================================================
 # ALGORITHM EXPLANATION: BUILD MIN-HEAP (FLOYD'S BOTTOM-UP ALGORITHM)
@@ -30073,6 +30733,9 @@ P = 2, 1 <= Q <= 109 : Insert Q into the heap.
 
 Return an integer array containing the answer for all the extract min operation. If the size of heap is 0, then extract min should return -1.
 ```
+
+
+> **Interactive animation:** `my-t47-q08`
 
 ```python
 # ==============================================================================
@@ -30301,6 +30964,9 @@ console.log(heapQueries([[2, 5], [2, 3], [2, 1], [1, -1], [1, -1]]));   // [1, 3
 
 1. Build a min-heap from an array | Down-Heapify-Min **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t48-q01`
+
 ```python
 # ==============================================================================
 # ALGORITHM EXPLANATION: BUILD MIN-HEAP USING PYTHON `heapq.heapify`
@@ -30489,6 +31155,9 @@ console.log("MIN-HEAP (array):", minHeapArr);
 
 2. Build a max-heap from an array | Down-Heapify-Max **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t48-q02`
+
 ```python
 # Algorithm Explanation (Bottom-Up Max-Heap Construction):
 # Treats the input list `arr` as a 0-indexed Complete Binary Tree where for any
@@ -30655,6 +31324,9 @@ console.log("MAX-HEAP (array):", maxHeapArr);
 ```
 
 3. Sort an Array | Heap Sort **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t48-q03`
 
 ```python
 # Algorithm Explanation (Heapsort):
@@ -30877,6 +31549,9 @@ Min-Heap (Upper): [12, 15, 20]
 
 Median = (10 + 12) / 2 = 11
 ```
+
+
+> **Interactive animation:** `my-t48-q04`
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -31147,6 +31822,9 @@ Activities: (1,2), (2,3), (3,6), (6,7), (8,9)
 Selected:   (1,2), (3,6), (6,7), (8,9)
 ```
 
+
+> **Interactive animation:** `my-t48-q05`
+
 ```python
 # Activity Selection Problem (a.k.a. Finish Maximum Jobs)
 #
@@ -31255,6 +31933,9 @@ Each item/job has an expiry (deadline) and a profit. Each job takes 1 unit of ti
 expiry: [1, 3, 3, 3, 5, 5, 6, 8]
 profit: [5, 2, 7, 1, 4, 3, 8, 1]
 ```
+
+
+> **Interactive animation:** `my-t48-q06`
 
 #### Greedy with Min-Heap (by Profit) — Deadline-Safe
 
@@ -31558,6 +32239,9 @@ print(factorial(5))  # 120
 Generate the Nth number in the Fibonacci sequence. The sequence starts with 0 and 1, and each subsequent number is the sum of the two preceding ones.
 Sequence: 0, 1, 1, 2, 3, 5, 8, 13, 21, ...
 ```
+
+
+> **Interactive animation:** `my-t49-q01`
 
 #### Explanation
 
@@ -31913,6 +32597,9 @@ To find total paths to stair 4, we add:
 
 Since this problem is a variation of Fibonacci, the most efficient solution is the space-optimized one.
 
+
+> **Interactive animation:** `my-t49-q02`
+
 ```python
 # ALGORITHM EXPLANATION:
 # This function solves the "Climbing Stairs" problem using a space-optimized
@@ -32104,6 +32791,9 @@ This shows how the main problem `n=12` is broken down. We can see overlapping su
 #### 1. Top-Down (Memoization)
 
 This solution directly translates the recursive relation into code with a cache to store results of subproblems.
+
+
+> **Interactive animation:** `my-t49-q03`
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -32416,6 +33106,9 @@ console.log(minSquaresTabulated(13)); // output: 2
 Given an integer array `nums` representing the amount of money in a row of houses, determine the maximum amount of money you can rob in one night. The only constraint is that you cannot rob two adjacent houses, as this will trigger an alarm.
 ```
 
+
+> **Interactive animation:** `my-t50-q01`
+
 #### Theory
 
 This problem has optimal substructure and overlapping subproblems, making it a perfect candidate for Dynamic Programming.
@@ -32676,6 +33369,9 @@ console.log(houseRobberSpaceOptimized(houses4)); // Expected output: 110
 ```text
 Given an `n x m` matrix, find the total number of unique paths from the top-left corner (0, 0) to the bottom-right corner (n-1, m-1). You can only move one step down or one step right at a time.
 ```
+
+
+> **Interactive animation:** `my-t50-q02`
 
 #### Theory
 
@@ -32967,6 +33663,9 @@ console.log(uniquePathsTabulation(3, 3)); // Expected output: 6
 Find the count of all A-digit positive numbers whose sum of digits equals B. The first digit cannot be zero. Since the answer can be large, return it modulo 10^9 + 7.
 ```
 
+
+> **Interactive animation:** `my-t50-q03`
+
 #### Constraints
 
 ```text
@@ -33244,6 +33943,9 @@ console.log(solution(2, 4)); // Expected Output: 4
 
 4. Catalan Numbers | 1D DP / Combinatorics **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t50-q04`
+
 #### Theory
 
 The Catalan numbers are a sequence of natural numbers that appear in many counting problems in combinatorics. They are denoted by `C_n`.
@@ -33471,6 +34173,9 @@ console.log(getCatalanNumber(8)); // 1430
 Given a number N, count the total number of unique Binary Search Trees (BSTs) that can be formed using N distinct numbers (e.g., from 1 to N).
 ```
 
+
+> **Interactive animation:** `my-t50-q05`
+
 #### Theory
 
 This is a classic combinatorial problem whose solution is the Nth Catalan number.
@@ -33625,6 +34330,9 @@ Given an integer A, return how many structurally unique Binary Search Trees (BST
 that store the values 1...A (each value used exactly once). The answer equals the A-th Catalan number.
 ```
 
+
+> **Interactive animation:** `my-t50-q06`
+
 #### Constraints
 
 ```text
@@ -33751,6 +34459,9 @@ Goal: Return the maximum achievable sum.
 Key observation: If you pick any cell in column i, you cannot pick any cell in columns i-1 or i+1,
 and you also cannot pick the other cell in the same column i.
 ```
+
+
+> **Interactive animation:** `my-t50-q07`
 
 #### Constraints
 
@@ -33966,6 +34677,9 @@ Find the count of A-digit positive numbers whose digits sum to B.
 - Return the count modulo 1,000,000,007.
 ```
 
+
+> **Interactive animation:** `my-t50-q08`
+
 #### Constraints
 
 ```text
@@ -34152,6 +34866,9 @@ There are several variations of this problem:
 ```text
 You are given a set of non-negative integers and a target sum. The task is to determine whether there exists a subset of the given set whose sum is equal to the target sum.
 ```
+
+
+> **Interactive animation:** `my-t51-q01`
 
 #### 1. Recursive (Brute-force)
 
@@ -34522,6 +35239,9 @@ The optimal solution is the maximum of these two choices. We will implement the 
 
 #### 1. Recursion (Brute Force)
 
+
+> **Interactive animation:** `my-t51-q02`
+
 ```python
 # Solves the 0/1 Knapsack problem using a brute-force recursive approach.
 # Each item can either be excluded or included at most once without exceeding capacity.
@@ -34832,6 +35552,9 @@ This greedy approach works for the fractional version because we can always top 
 
 #### Greedy Approach
 
+
+> **Interactive animation:** `my-t51-q03`
+
 ```python
 # Solves the Fractional Knapsack problem using a greedy approach.
 # Unlike 0/1 Knapsack, items may be broken into fractions, so greedily picking
@@ -34996,6 +35719,9 @@ The DP state transition for tabulation becomes:
 `dp[i][j] = max(dp[i-1][j], values[i] + dp[i][j - weights[i]])`
 
 #### 1. 2D DP (Memoization)
+
+
+> **Interactive animation:** `my-t51-q04`
 
 ```python
 # Solves the Unbounded Knapsack problem using top-down memoization.
@@ -35407,6 +36133,9 @@ Graph Adjacency Matrix (Edges):
 
 #### 1. Adjacency Matrix Implementation
 
+
+> **Interactive animation:** `my-t52-q01`
+
 ```python
 # Builds an adjacency matrix representation of a graph with vertices labeled 1..n.
 # Edge lookup `matrix[u][v]` takes O(1) time, at the cost of O(N^2) memory.
@@ -35488,6 +36217,9 @@ console.log(createGraphAdjacencyMatrix(edges, n));
 An adjacency list represents a graph as an array of lists. The size of the array is equal to the number of vertices.
   * `graph[i]` stores a list of vertices adjacent to vertex `i`.
   * For weighted graphs, the list stores pairs of `{neighbor, weight}`.
+
+
+> **Interactive animation:** `my-t52-q02`
 
 #### Diagrams
 
@@ -35621,6 +36353,9 @@ console.log(JSON.stringify(adjList));
 3. Traversal in UD Graph | Depth First Search (Undirected Graph) **O(N), O(N)**
 
 DFS is a traversal algorithm that explores as far as possible along each branch before backtracking. It often uses a stack (implicitly via recursion). To avoid infinite loops in graphs with cycles, we must keep track of visited vertices.
+
+
+> **Interactive animation:** `my-t52-q03`
 
 #### Theory / Observations
 
@@ -35766,6 +36501,9 @@ traverseGraph(dfsGraph, dfsNumVertices);
 ```
 
 4. Detect Cycle in a directed graph **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t52-q04`
 
 #### 1. Brute-force Backtracking
 This approach, suggested in the notes, involves running a full cycle check from every single node and using a single `visited` array which is reset for different paths by backtracking. This leads to a very high time complexity as many paths are re-explored.
@@ -36005,6 +36743,9 @@ console.log("Graph 2 has cycle:", hasCycle(5, acyclicEdges)); // Expected: false
 ```
 
 5. Cycle in Directed Graph | BFS | DFS Kahn's Algorithm **O(N), O(N)**
+
+
+> **Interactive animation:** `my-t52-q05`
 
 #### 1. Using Depth First Search (DFS)
 
@@ -36313,6 +37054,9 @@ To avoid infinite loops in graphs with cycles and to prevent redundant computati
 
 6. Path in Directed Graph | BFS | DFS **O(N), O(N)**
 
+
+> **Interactive animation:** `my-t52-q06`
+
 #### 1. Using Breadth-First Search (BFS)
 
 BFS is a great choice for finding if a path exists. It explores the graph layer by layer from the source node. We use a **queue** to manage the nodes to visit and a **visited** array to keep track of nodes already processed.
@@ -36574,6 +37318,9 @@ console.log(findPathDFS(5, [ [1, 2], [2, 3], [3, 4], [4, 5] ])); // 1
 Given a graph and a starting source vertex, traverse the graph using Breadth First Search.
 ```
 
+
+> **Interactive animation:** `my-t53-q01`
+
 #### Theory / Observations
 
 BFS explores the graph layer by layer, moving radially outwards from the source node. This property makes it ideal for finding the shortest path in an unweighted graph, where the "shortest path" is defined by the minimum number of edges.
@@ -36751,6 +37498,9 @@ breadthFirstSearch(adjList, 3);
 ```text
 There are N number of nodes and multiple source nodes (S1, S2, S3, ...). We need to find the length of the shortest path from a given destination node to *any one* of the source nodes.
 ```
+
+
+> **Interactive animation:** `my-t53-q02`
 
 #### Explanation
 
@@ -36930,6 +37680,9 @@ Every minute, any fresh orange that is 4-directionally adjacent to a rotten oran
 Return the minimum number of minutes that must elapse until no cell has a fresh orange. If this is impossible, return -1.
 ```
 
+
+> **Interactive animation:** `my-t53-q03`
+
 #### Explanation
 
 This problem is a perfect application of Multisource BFS. The initially "rotten oranges" are our multiple sources. The "time" it takes for a fresh orange to rot is equivalent to the "distance" from the nearest initial rotten orange. The goal is to find the maximum time taken for any fresh orange to become rotten.
@@ -37092,6 +37845,9 @@ Scenario: A company (like Flipkart) has N local distribution centers across a ci
 
 Goal: Find the minimum cost to construct roads such that all centers are connected, meaning it's possible to travel from any center to any other center.
 ```
+
+
+> **Interactive animation:** `my-t53-q04`
 
 #### Theory / Observations
 
@@ -37292,6 +38048,9 @@ There are A islands and there are M bridges connecting them. Each bridge has som
 We need to find bridges with minimal cost such that all islands are connected.
 It is guaranteed that input data will contain at least one possible scenario in which all islands are connected with each other.
 ```
+
+
+> **Interactive animation:** `my-t53-q05`
 
 #### 1. Kruskal's Algorithm
 
@@ -37780,6 +38539,9 @@ console.log(`Minimal cost for Example 2 (Prim's): ${solveCommutableIslandsPrim(A
 Find the minimum weight to travel to vertex v from vertex u in a given connected simple graph, such that the weight of any edge is either 1 or 2.
 ```
 
+
+> **Interactive animation:** `my-t54-q01`
+
 #### Theory / Observations
 
 When we need to find the shortest path in an unweighted graph (or a graph where all edge weights are equal), a standard **Breadth-First Search (BFS)** is the perfect algorithm. BFS explores the graph layer by layer, guaranteeing that we find the path with the fewest edges.
@@ -38036,6 +38798,9 @@ console.log(`Shortest path from ${source} to ${destination}:`, findShortestPathW
 There are N cities in a country, you are living in city-1. Find the minimum distance to reach every other city from city-1. We need to return the answer in the form of an array where the i-th element is the shortest distance from city-1 to city-i.
 ```
 
+
+> **Interactive animation:** `my-t54-q02`
+
 #### Theory / Observations
 
 **Dijkstra's algorithm** is a classic greedy algorithm used to find the shortest paths from a single source vertex to all other vertices in a weighted graph with **non-negative edge weights**.
@@ -38270,6 +39035,9 @@ console.log("Shortest distances from city 0:", shortestDistances);
 ```text
 Given N courses and a list of prerequisites, we have to check if it is possible to finish all the courses. For example, to take course 2, you must first take course 1. This is a prerequisite.
 ```
+
+
+> **Interactive animation:** `my-t54-q03`
 
 #### Theory / Observations
 
@@ -38657,6 +39425,9 @@ Given the total number of courses and a list of prerequisite pairs, is it possib
 Return 1 if it is possible to finish all the courses, or 0 if it is not possible to finish all the courses.
 ```
 
+
+> **Interactive animation:** `my-t54-q04`
+
 #### 1. BFS (Kahn's Algorithm for Topological Sort)
 
 ```text
@@ -39011,6 +39782,9 @@ The algorithm proceeds as follows:
 5.  **Cycle Detection**: If, after the loop, the number of nodes in our result list is less than the total number of nodes (A), it implies the graph has a cycle, and a valid topological sort is impossible. In this case, we return an empty array. Otherwise, we return the sorted result.
 ```
 
+
+> **Interactive animation:** `my-t54-q05`
+
 ```python
 import heapq
 from collections import defaultdict
@@ -39243,6 +40017,9 @@ console.log(solution(A2, B2)); // expected output: []
 ```text
 We are given an array that represents the size of different ropes. In a single operation, you can connect two ropes. Cost of connecting two ropes is sum of the length of ropes you are connecting. Find the minimum cost of connecting all the ropes.
 ```
+
+
+> **Interactive animation:** `my-t55-q01`
 
 #### 1. Insertion Sort
 
@@ -39646,6 +40423,9 @@ console.log(minCostToConnectRopes([2, 2, 3, 3])); // 20
 You are given a set of non-negative integers and a target sum. The task is to determine whether there exists a subset of the given set whose sum is equal to the target sum.
 ```
 
+
+> **Interactive animation:** `my-t55-q02`
+
 #### 1. Recursive (Brute-force)
 
 ```python
@@ -39935,45 +40715,108 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
 
 1. Minimum Meeting Rooms (Max Overlap of Meetings) | Two Pointers + Sorting **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q01`
+
+
 2. Sort a K-Sorted (Nearly Sorted) Array | Min-Heap (Priority Queue) **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q02`
+
 
 3. Minimum Distance Between Equal Elements | Hash Map (Last-Seen Index) **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q03`
+
+
 4. Minimum Window Substring | Sliding Window + Frequency Maps **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q04`
+
 
 5. Shaggy and distances | Hash Map (last-seen index) + Single Pass **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q05`
+
+
 6. K Places Apart | Min-Heap of size (B+1) **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q06`
+
 
 7. Meeting Rooms II | Two-Pointer Sweep over Sorted Start/End Times **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q07`
+
+
 8. Minimum Window Substring | Sliding Window + Frequency Counts **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q08`
+
 
 9. Number of Islands | DFS | BFS **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q09`
+
+
 10. Shortest Distance in a Maze | BFS (Dijkstra's on unweighted graph) **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q10`
+
 
 11. Minimum Jumps to Reach End | Dynamic Programming | Greedy (Optimized) **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q11`
+
+
 12. Maximum Profit from Stock Prices | Peak Valley Approach | Single One Pass **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q12`
+
 
 13. Stock Buy Sell-I (One Transaction) **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q13`
+
+
 14. Stock Buy Sell-II (Multiple Transactions) **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q14`
+
 
 15. Stock Buy Sell-III (At Most Two Transactions) **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q15`
+
+
 16. Stock Buy Sell-IV (At Most K Transactions) **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q16`
+
 
 17. Best Time to Buy and Sell Stock | Greedy Approach (Peak Valley) | Dynamic Programming **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q17`
+
+
 18. Shortest Distance in a Maze | Dijkstra's Algorithm **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q18`
+
 
 19. Number of Islands | DFS | BFS **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q19`
+
+
 20. Jump Game 2 | Dynamic Programming | Greedy Approach **O(N), O(N)**
 
+> **Interactive animation:** `my-t56-q20`
+
+
 21. Valid Path | BFS with On-the-Fly Check | BFS with Pre-computed Obstacle Grid **O(N), O(N)**
+
+> **Interactive animation:** `my-t56-q21`
+
 
 ---
 

@@ -2047,6 +2047,68 @@ const rectSVG = (x, y, w, h, cls = "", rx = 4) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="vz-rect ${cls}"/>`;
 const textSVG = (x, y, t, cls = "") => `<text x="${x}" y="${y}" class="vz-text ${cls}">${esc(t)}</text>`;
 
+const boxHTML = (x, y, w, h, label, state = "n-idle", sub = "") => {
+    const dark = state !== "n-idle" ? " n-label-dark" : "";
+    return (
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${state}" stroke-width="2"/>` +
+        `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}">${esc(label)}</text>` +
+        (sub ? `<text x="${x + w / 2}" y="${y + h + 14}" class="n-sub">${esc(sub)}</text>` : "")
+    );
+};
+
+const capHTML = (x, y, text, anchor = "middle") =>
+    `<text x="${x}" y="${y}" class="n-sub" style="text-anchor:${anchor}">${esc(text)}</text>`;
+
+const arrowHTML = (x1, y1, x2, y2, state = "e-idle", label = "") => {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - 9 * Math.cos(a);
+    const hy = y2 - 9 * Math.sin(a);
+    const wing = 5;
+    const p1x = hx - wing * Math.sin(a);
+    const p1y = hy + wing * Math.cos(a);
+    const p2x = hx + wing * Math.sin(a);
+    const p2y = hy - wing * Math.cos(a);
+    return (
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${state}"/>` +
+        `<path d="M${p1x.toFixed(1)} ${p1y.toFixed(1)} L${x2} ${y2} L${p2x.toFixed(1)} ${p2y.toFixed(1)}" class="${state}"/>` +
+        (label ? capHTML((x1 + x2) / 2, Math.min(y1, y2) - 8, label) : "")
+    );
+};
+
+const dataGridHTML = (rows, marks = {}) =>
+    `<div class="gridviz is-text" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows
+        .map((row, r) =>
+            row
+                .map((value, c) => {
+                    const cls = marks[`${r},${c}`] || "";
+                    const empty = value === "" || value === null ? " is-empty" : "";
+                    return `<div class="gcell ${cls}${empty}">${esc(value ?? "")}</div>`;
+                })
+                .join("")
+        )
+        .join("")}</div>`;
+
+const codeHTML = (lines, marks = {}) =>
+    `<div class="codeviz">${lines
+        .map((src, i) => {
+            const cls = marks[i] ? ` ${marks[i]}` : "";
+            return `<div class="cline${cls}"><span class="cline-no">${i + 1}</span><span class="cline-src">${esc(src)}</span></div>`;
+        })
+        .join("")}</div>`;
+
+const panesHTML = (panes) =>
+    `<div class="panes">${panes
+        .map((p) => {
+            const items = (p.items || []).map((it) => (typeof it === "string" ? { text: it } : it));
+            const body = items.length
+                ? `<div class="pane-items">${items
+                    .map((it) => `<div class="pane-item${it.cls ? ` ${it.cls}` : ""}">${esc(it.text)}</div>`)
+                    .join("")}</div>`
+                : `<div class="pane-empty">${esc(p.empty || "empty")}</div>`;
+            return `<div class="pane${p.stack ? " is-stack" : ""}"><div class="pane-title">${esc(p.title)}</div>${body}</div>`;
+        })
+        .join("")}</div>`;
+
 /* ---- A1. Contribution technique (1-D) ---- */
 
 VIZ["contribution-subarray"] = {
@@ -3868,6 +3930,33 @@ const mountViz = (root) => {
         observer.observe(root);
     }
 };
+
+const VIZ_API = {
+    VIZ,
+    esc,
+    clone,
+    cellsHTML,
+    barsHTML,
+    gridHTML,
+    dataGridHTML,
+    svgHTML,
+    nodeHTML,
+    edgeHTML,
+    boxHTML,
+    capHTML,
+    arrowHTML,
+    codeHTML,
+    panesHTML,
+    rowHTML,
+    stackHTML,
+    chipsHTML,
+    rectSVG,
+    textSVG,
+};
+
+if (Array.isArray(window.DSA_VIZ_PLUGINS)) {
+    window.DSA_VIZ_PLUGINS.forEach((register) => register(VIZ_API));
+}
 
 document.querySelectorAll("[data-viz]").forEach(mountViz);
 
