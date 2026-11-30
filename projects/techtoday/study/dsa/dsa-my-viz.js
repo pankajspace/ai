@@ -16027,26 +16027,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
             const render = (i, matchIdx, poppedList, note, doneAll = false) => {
                 const cMarks = {};
-                const bMarks = {};
                 const cTags = {};
                 const rMarks = {};
                 arr.forEach((_, idx) => {
                     if (doneAll) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         rMarks[idx] = "is-done";
                     } else if (idx === i) {
                         cMarks[idx] = "is-active";
-                        bMarks[idx] = "is-act";
                         cTags[idx] = "i";
                         if (res[idx] !== "—") rMarks[idx] = "is-active";
                     } else if (idx === matchIdx) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         cTags[idx] = "smaller!";
                     } else if (poppedList.includes(idx)) {
                         cMarks[idx] = "is-out";
-                        bMarks[idx] = "is-out";
                     }
                     if (!doneAll && idx < i && res[idx] !== "—") rMarks[idx] = "is-done";
                 });
@@ -16071,7 +16066,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
                 frames.push({
                     stage: stackHTML(
-                        barsHTML(arr, bMarks),
                         rowHTML("arr", cellsHTML(arr, cMarks, cTags)),
                         rowHTML("result", cellsHTML(res.slice(), rMarks)),
                         panesHTML(panes)
@@ -16142,26 +16136,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
             const render = (i, matchIdx, poppedList, note, doneAll = false) => {
                 const cMarks = {};
-                const bMarks = {};
                 const cTags = {};
                 const rMarks = {};
                 arr.forEach((_, idx) => {
                     if (doneAll) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         rMarks[idx] = "is-done";
                     } else if (idx === i) {
                         cMarks[idx] = "is-active";
-                        bMarks[idx] = "is-act";
                         cTags[idx] = "i";
                         if (res[idx] !== "—") rMarks[idx] = "is-active";
                     } else if (idx === matchIdx) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         cTags[idx] = "greater!";
                     } else if (poppedList.includes(idx)) {
                         cMarks[idx] = "is-out";
-                        bMarks[idx] = "is-out";
                     }
                     if (!doneAll && idx < i && res[idx] !== "—") rMarks[idx] = "is-done";
                 });
@@ -16186,7 +16175,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
                 frames.push({
                     stage: stackHTML(
-                        barsHTML(arr, bMarks),
                         rowHTML("arr", cellsHTML(arr, cMarks, cTags)),
                         rowHTML("result", cellsHTML(res.slice(), rMarks)),
                         panesHTML(panes)
@@ -16259,26 +16247,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
             const render = (i, matchIdx, poppedList, note, doneAll = false) => {
                 const cMarks = {};
-                const bMarks = {};
                 const cTags = {};
                 const rMarks = {};
                 arr.forEach((_, idx) => {
                     if (doneAll) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         rMarks[idx] = "is-done";
                     } else if (idx === i) {
                         cMarks[idx] = "is-active";
-                        bMarks[idx] = "is-act";
                         cTags[idx] = "i ←";
                         if (filled[idx]) rMarks[idx] = "is-active";
                     } else if (idx === matchIdx) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         cTags[idx] = "smaller!";
                     } else if (poppedList.includes(idx)) {
                         cMarks[idx] = "is-out";
-                        bMarks[idx] = "is-out";
                     }
                     if (!doneAll && idx > i && filled[idx]) rMarks[idx] = "is-done";
                 });
@@ -16303,7 +16286,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
                 frames.push({
                     stage: stackHTML(
-                        barsHTML(arr, bMarks),
                         rowHTML("arr", cellsHTML(arr, cMarks, cTags)),
                         rowHTML("result", cellsHTML(res.slice(), rMarks)),
                         panesHTML(panes)
@@ -16380,26 +16362,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
             const render = (i, matchIdx, poppedList, note, doneAll = false) => {
                 const cMarks = {};
-                const bMarks = {};
                 const cTags = {};
                 const rMarks = {};
                 arr.forEach((_, idx) => {
                     if (doneAll) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         rMarks[idx] = "is-done";
                     } else if (idx === i) {
                         cMarks[idx] = "is-active";
-                        bMarks[idx] = "is-act";
                         cTags[idx] = "i ←";
                         if (filled[idx]) rMarks[idx] = "is-active";
                     } else if (idx === matchIdx) {
                         cMarks[idx] = "is-done";
-                        bMarks[idx] = "is-done";
                         cTags[idx] = "greater!";
                     } else if (poppedList.includes(idx)) {
                         cMarks[idx] = "is-out";
-                        bMarks[idx] = "is-out";
                     }
                     if (!doneAll && idx > i && filled[idx]) rMarks[idx] = "is-done";
                 });
@@ -16424,7 +16401,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
                 frames.push({
                     stage: stackHTML(
-                        barsHTML(arr, bMarks),
                         rowHTML("arr", cellsHTML(arr, cMarks, cTags)),
                         rowHTML("result", cellsHTML(res.slice(), rMarks)),
                         panesHTML(panes)
