@@ -79,7 +79,13 @@ jobs:
             --exclude '.env*' \
             --exclude '.gitignore' \
             --exclude 'README.md' \
+            --exclude '*.md' \
             projects/techtoday/ "$PWD/site/"
+
+          # Pre-compress text assets (>1 KB) for Nginx gzip_static
+          find "$PWD/site" -type f -size +1024c \
+            \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.json' \) \
+            -exec gzip -9 -k {} +
 
       - name: Deploy static files via rsync
         run: |
@@ -87,6 +93,109 @@ jobs:
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             site/ \
             ec2-user@${{ secrets.EC2_HOST }}:/var/www/techtoday/
+
+      - name: Configure Nginx performance (HTTP/2, compression, caching)
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ec2-user@${{ secrets.EC2_HOST }} 'bash -s' <<'REMOTE_EOF'
+          set -euo pipefail
+
+          # 1. Global HTTP/2 + gzip compression (backed up & rolled back if nginx -t fails)
+          PERF_CONF=/etc/nginx/conf.d/00-performance.conf
+          PERF_BAK=""
+          if [ -f "$PERF_CONF" ]; then
+            PERF_BAK=$(mktemp)
+            sudo cp "$PERF_CONF" "$PERF_BAK"
+          fi
+
+          GZIP_STATIC_LINE=""
+          if nginx -V 2>&1 | grep -q "http_gzip_static_module"; then
+            GZIP_STATIC_LINE="gzip_static on;"
+          fi
+
+          sudo tee "$PERF_CONF" > /dev/null <<EOF
+          # Managed by .github/workflows/deploy-techtoday.yml
+          http2 on;
+
+          gzip on;
+          gzip_vary on;
+          gzip_proxied any;
+          gzip_comp_level 6;
+          gzip_min_length 1024;
+          ${GZIP_STATIC_LINE}
+          gzip_types
+              text/plain
+              text/css
+              text/xml
+              application/javascript
+              application/json
+              application/xml
+              application/rss+xml
+              image/svg+xml
+              font/ttf
+              font/otf
+              application/vnd.ms-fontobject;
+          EOF
+
+          if ! sudo nginx -t; then
+            echo "nginx -t failed after updating $PERF_CONF; rolling back" >&2
+            if [ -n "$PERF_BAK" ]; then
+              sudo mv "$PERF_BAK" "$PERF_CONF"
+            else
+              sudo rm -f "$PERF_CONF"
+            fi
+            exit 1
+          fi
+          [ -n "$PERF_BAK" ] && sudo rm -f "$PERF_BAK"
+
+          # 2. Per-site Cache-Control headers for techtoday.click
+          sudo mkdir -p /etc/nginx/conf.d/techtoday-locations
+          CACHE_CONF=/etc/nginx/conf.d/techtoday-locations/00-caching.conf
+          CACHE_BAK=""
+          if [ -f "$CACHE_CONF" ]; then
+            CACHE_BAK=$(mktemp)
+            sudo cp "$CACHE_CONF" "$CACHE_BAK"
+          fi
+
+          sudo tee "$CACHE_CONF" > /dev/null <<'EOF'
+          # Managed by .github/workflows/deploy-techtoday.yml
+          location ~* \.(?:css|js|svg|png|jpg|jpeg|webp|ico|woff2?)$ {
+              add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800";
+              try_files $uri =404;
+          }
+
+          location ~* \.html$ {
+              add_header Cache-Control "public, max-age=300, stale-while-revalidate=86400";
+              try_files $uri =404;
+          }
+          EOF
+
+          # Auto-insert include into techtoday.conf 443 server block once (same pattern as app.conf)
+          SITE_CONF=/etc/nginx/conf.d/techtoday.conf
+          SITE_BAK=""
+          if [ -f "$SITE_CONF" ] && ! grep -q "techtoday-locations/\*.conf" "$SITE_CONF"; then
+            SITE_BAK=$(mktemp)
+            sudo cp "$SITE_CONF" "$SITE_BAK"
+            sudo awk '
+              !ins && /listen[[:space:]]+443/ { print "    include /etc/nginx/conf.d/techtoday-locations/*.conf;"; ins=1 }
+              { print }
+            ' "$SITE_BAK" | sudo tee "$SITE_CONF" > /dev/null
+          fi
+
+          if sudo nginx -t; then
+            sudo systemctl reload nginx
+            [ -n "$CACHE_BAK" ] && sudo rm -f "$CACHE_BAK"
+            [ -n "$SITE_BAK" ] && sudo rm -f "$SITE_BAK"
+          else
+            echo "nginx -t failed after caching setup; rolling back" >&2
+            [ -n "$SITE_BAK" ] && sudo mv "$SITE_BAK" "$SITE_CONF"
+            if [ -n "$CACHE_BAK" ]; then
+              sudo mv "$CACHE_BAK" "$CACHE_CONF"
+            else
+              sudo rm -f "$CACHE_CONF"
+            fi
+            exit 1
+          fi
+          REMOTE_EOF
 
       - name: Configure Nginx backward compatibility redirects
         run: |
