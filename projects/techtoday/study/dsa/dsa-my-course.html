@@ -17157,10 +17157,14 @@ NOTE: If B &gt; length of the array, return 1 element with the max of the array.
 # (the number of consecutive sections you can park in), this function returns a list `ans`
 # where `ans[k]` is the maximum number of customers in the subarray `A[k : k + B]`.
 #
-# Note on edge cases:
-# - This concise single-pass implementation assumes `1 &lt;= B &lt;= len(A)`.
-#   If `B &gt; len(A)`, `i &gt;= B - 1` is never satisfied and `ans` returns `[]`
-#   (unlike variants that explicitly handle `B &gt;= len(A)` by returning `[max(A)]`).
+# Approach (Explicit `window_start` and `window_end` pointers + Monotonic Deque):
+# - Step 1: Build the monotonic decreasing deque `dq` for the first window `[0, min(B, len(A)) - 1]`
+#   and record its maximum `A[dq[0]]`. If `B &gt;= len(A)`, this naturally returns `[max(A)]`.
+# - Step 2: Slide `[window_start, window_end]` starting at `window_start = 1`, `window_end = B`:
+#   - Pop from the front of `dq` while `dq[0] &lt; window_start` (slid out of the window).
+#   - Pop from the back of `dq` while `A[dq[-1]] &lt;= A[window_end]` (dominated by newer section).
+#   - Append `window_end` to `dq` and record `A[dq[0]]` as the window's busiest section.
+#   - Advance both `window_start` and `window_end` by 1.
 #
 # Time Complexity: O(N) — each index is appended to and removed from `dq` at most once.
 # Space Complexity: O(B) for `dq` + O(N - B + 1) for `ans`.
@@ -17173,30 +17177,45 @@ from collections import deque
 # B: number of consecutive sections covered by the sliding window
 # Returns: list of maximum customer counts, one per window of length `B`
 def parking_ice_cream_truck(A, B):
-    # Same as Sliding Window Maximum
+    if not A or B &lt;= 0:
+        return []
+
     dq = deque()  # Monotonic decreasing deque of indices; `A[dq[0]]` is the current window's max
-    ans = []      # Holds the maximum customer count for each window
 
-    # Slide the right end `i` of the window from 0 to `len(A) - 1`
-    for i in range(len(A)):
-        # (a) Remove the front index if it has slid out of the current window `[i - B + 1, i]`
-        # Since `i` increments by 1 each step, at most one index at the front can expire.
-        if dq and dq[0] &lt;= i - B:
-            dq.popleft()
-
-        # (b) Remove indices from the back while `A[i]` &gt;= `A[dq[-1]]`
-        # Those earlier sections have fewer (or equal) customers and leave the window sooner,
-        # so they can never be the maximum for this or any subsequent window.
+    # Step 1: Prepare the first window `[0, min(B, len(A)) - 1]`
+    # If `B &gt;= len(A)`, this covers the entire array and returns `[max(A)]`.
+    for i in range(min(B, len(A))):
         while dq and A[dq[-1]] &lt;= A[i]:
             dq.pop()
-
-        # (c) Add the current section's index `i` to the back of the deque
         dq.append(i)
 
-        # (d) Once the first full window of size `B` is formed (`i &gt;= B - 1`),
-        # the front of `dq` holds the index of the maximum for the current window.
-        if i &gt;= B - 1:
-            ans.append(A[dq[0]])
+    # Record the busiest section for the first window
+    ans = [A[dq[0]]]
+
+    # Step 2: Slide the window `[window_start, window_end]` across the rest of `A`
+    window_start = 1
+    window_end = B
+
+    while window_end &lt; len(A):
+        # (a) Remove front indices that have slid out of `[window_start, window_end]`
+        while dq and dq[0] &lt; window_start:
+            dq.popleft()
+
+        # (b) Remove indices from the back while `A[dq[-1]] &lt;= A[window_end]`
+        # Those earlier sections have fewer (or equal) customers and leave the window sooner,
+        # so they can never be the maximum for this or any subsequent window.
+        while dq and A[dq[-1]] &lt;= A[window_end]:
+            dq.pop()
+
+        # (c) Add the current right-end index `window_end` to the back of `dq`
+        dq.append(window_end)
+
+        # (d) Record the busiest section for `[window_start, window_end]`
+        ans.append(A[dq[0]])
+
+        # (e) Slide the window forward by 1
+        window_start += 1
+        window_end += 1
 
     return ans
 
@@ -17230,49 +17249,48 @@ print(parking_ice_cream_truck([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6,
  */
 function maxSlidingWindow(A, B) {
   const n = A.length;
+  if (n === 0 || B &lt;= 0) return [];
 
-  // Edge case: if B is larger than the array length, return the max of the entire array.
-  if (B &gt;= n) {
-    let overallMax = A[0];
-    for (let i = 1; i &lt; n; i++) {
-      if (A[i] &gt; overallMax) overallMax = A[i];
-    }
-    return [overallMax];
-  }
+  const dq = []; // Deque to store indices; A[dq[0]] is the current window's max
 
-  const result = [];    // Will hold the max of each window
-  const dq = [];        // Deque to store indices; A[dq[0]] is the current window’s max
-
-  // 1. Initialize the deque for the first window (indices 0..B-1)
-  for (let i = 0; i &lt; B; i++) {
-    // Remove from back while A[i] is greater or equal—those smaller/equal can’t be max.
+  // 1. Initialize the deque for the first window [0, Math.min(B, n) - 1]
+  // Note: If B &gt;= n, this scans the entire array and returns [max(A)].
+  for (let i = 0; i &lt; Math.min(B, n); i++) {
+    // Remove from back while A[i] is greater or equal — those smaller/equal can't be max.
     while (dq.length &gt; 0 &amp;&amp; A[dq[dq.length - 1]] &lt;= A[i]) {
       dq.pop();
     }
     dq.push(i);
   }
 
-  // 2. Slide the window from i = B to i = n−1
-  for (let i = B; i &lt; n; i++) {
-    // (a) The front of deque holds the index of the max for the previous window
-    result.push(A[dq[0]]);
+  // Record the maximum for the first window
+  const result = [A[dq[0]]];
 
-    // (b) Remove indices from back while current element ≥ A[dq.back]
-    while (dq.length &gt; 0 &amp;&amp; A[dq[dq.length - 1]] &lt;= A[i]) {
-      dq.pop();
-    }
+  // 2. Slide the window [windowStart, windowEnd] across the rest of A
+  let windowStart = 1;
+  let windowEnd = B;
 
-    // (c) Add current index i to the back
-    dq.push(i);
-
-    // (d) Remove the front index if it’s out of the current window (i−B)
-    if (dq[0] &lt;= i - B) {
+  while (windowEnd &lt; n) {
+    // (a) Remove front indices that have slid out of [windowStart, windowEnd]
+    while (dq.length &gt; 0 &amp;&amp; dq[0] &lt; windowStart) {
       dq.shift();
     }
-  }
 
-  // 3. Append the maximum for the final window (ending at index n−1)
-  result.push(A[dq[0]]);
+    // (b) Remove indices from back while current element &gt;= A[dq.back]
+    while (dq.length &gt; 0 &amp;&amp; A[dq[dq.length - 1]] &lt;= A[windowEnd]) {
+      dq.pop();
+    }
+
+    // (c) Add current windowEnd index to the back
+    dq.push(windowEnd);
+
+    // (d) The front of deque holds the index of the max for [windowStart, windowEnd]
+    result.push(A[dq[0]]);
+
+    // (e) Slide the window forward by 1
+    windowStart++;
+    windowEnd++;
+  }
 
   return result;
 }
