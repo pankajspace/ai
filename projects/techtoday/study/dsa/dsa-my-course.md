@@ -13415,52 +13415,71 @@ Implement the solution using Sliding Window technique with a Double Ended Queue 
 #    a. The indices are strictly increasing (chronological order).
 #    b. The corresponding values (`nums[idx]`) are strictly decreasing.
 # 3. Logic:
-#    - For every element `(i, val)` in `nums`:
-#      - Remove indices from the FRONT of `dq` if they fall outside the current window
-#        range `[i - k + 1, i]`.
-#      - Remove indices from the BACK of `dq` whose values are smaller than or equal to `val`.
-#        (Why? Because `val` is at least as large and appears later, so those earlier elements
+#    - Step 1: Process the first window `[0, window_size - 1]` to initialize `dq` and record its max.
+#    - Step 2: Slide `[window_start, window_end]` across the rest of `nums` starting from `window_start = 1`, `window_end = window_size`:
+#      - Remove indices from the FRONT of `dq` if they are out of the current window (`dq[0] < window_start`).
+#      - Remove indices from the BACK of `dq` whose values are <= `nums[window_end]`.
+#        (Why? Because `nums[window_end]` is at least as large and newer, so those earlier elements
 #        can never be the maximum for this window or any future window.)
-#      - Append `i` to the BACK of `dq`.
-#      - Once the first full window is formed (`i >= k - 1`), the FRONT of `dq` (`dq[0]`)
-#        holds the index of the maximum element for the current window.
+#      - Append `window_end` to the BACK of `dq`.
+#      - The FRONT of `dq` (`dq[0]`) is now the index of the maximum for `[window_start, window_end]`.
 
 from collections import deque
 
 
 # Sliding Window Maximum function
 # nums: input list of numbers
-# k: size of the sliding window
-# Returns a list of the maximum value in each contiguous subarray of length k.
-def max_sliding_window(nums, k):
-    dq = deque()  # Stores candidate indices in monotonic decreasing order of their values
-    result = []   # Stores the maximum value for each completed window
+# window_size: size of the sliding window
+# Returns a list of the maximum value in each contiguous subarray of length window_size.
+def max_sliding_window(nums, window_size):
+    if not nums or window_size <= 0:
+        return []
 
-    for i, val in enumerate(nums):
-        # 1. Remove indices that fall outside the current window `[i - k + 1, i]`
-        # If the oldest index at the front is less than `i - k + 1`, it has slid out of range.
-        while dq and dq[0] < i - k + 1:
+    dq = deque()  # Stores candidate indices in monotonic decreasing order of their values
+
+    # Step 1: Prepare the first window [0, window_size - 1]
+    # Process the first `window_size` elements to set up the initial state of `dq`.
+    for i in range(min(window_size, len(nums))):
+        # Maintain the monotonic decreasing property from the back
+        while dq and nums[dq[-1]] <= nums[i]:
+            dq.pop()
+        dq.append(i)
+
+    # Record the maximum for the first window
+    result = [nums[dq[0]]]
+
+    # Step 2: Slide the window [window_start, window_end] across the rest of `nums`
+    window_start = 1
+    window_end = window_size
+
+    while window_end < len(nums):
+        # 1. Remove indices from the front that fall outside [window_start, window_end]
+        # Any index < `window_start` has slid out of the current window.
+        while dq and dq[0] < window_start:
             dq.popleft()
 
         # 2. Maintain the monotonic decreasing property from the back
-        # Pop any index whose value is <= `val`, since `val` is larger (or equal) and newer,
-        # making those older elements useless for all current and future windows.
-        while dq and nums[dq[-1]] <= val:
+        # Pop any index whose value is <= `nums[window_end]`, since `nums[window_end]` is
+        # larger (or equal) and newer, making those older elements useless for future windows.
+        while dq and nums[dq[-1]] <= nums[window_end]:
             dq.pop()
 
-        # 3. Add the current index to the back of the deque
-        dq.append(i)
+        # 3. Add the new window end index to the back of `dq`
+        dq.append(window_end)
 
-        # 4. Record the maximum once the first window of size `k` is complete (`i >= k - 1`)
+        # 4. Record the maximum for the current window [window_start, window_end]
         # By the monotonic invariant, `dq[0]` always points to the maximum in the current window.
-        if i >= k - 1:
-            result.append(nums[dq[0]])
+        result.append(nums[dq[0]])
+
+        # 5. Slide the window forward by 1
+        window_start += 1
+        window_end += 1
 
     return result
 
 
 # Example test case:
-# Input: nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3
+# Input: nums = [1, 3, -1, -3, 5, 3, 6, 7], window_size = 3
 # Windows: [1, 3, -1] -> 3, [3, -1, -3] -> 3, [-1, -3, 5] -> 5,
 #          [-3, 5, 3] -> 5, [5, 3, 6] -> 6, [3, 6, 7] -> 7
 print(max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
