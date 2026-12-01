@@ -145,7 +145,7 @@ jobs:
             fi
             exit 1
           fi
-          [ -n "$PERF_BAK" ] && sudo rm -f "$PERF_BAK"
+          if [ -n "$PERF_BAK" ]; then sudo rm -f "$PERF_BAK"; fi
 
           # 2. Per-site Cache-Control headers for techtoday.click
           sudo mkdir -p /etc/nginx/conf.d/techtoday-locations
@@ -183,11 +183,11 @@ jobs:
 
           if sudo nginx -t; then
             sudo systemctl reload nginx
-            [ -n "$CACHE_BAK" ] && sudo rm -f "$CACHE_BAK"
-            [ -n "$SITE_BAK" ] && sudo rm -f "$SITE_BAK"
+            if [ -n "$CACHE_BAK" ]; then sudo rm -f "$CACHE_BAK"; fi
+            if [ -n "$SITE_BAK" ]; then sudo rm -f "$SITE_BAK"; fi
           else
             echo "nginx -t failed after caching setup; rolling back" >&2
-            [ -n "$SITE_BAK" ] && sudo mv "$SITE_BAK" "$SITE_CONF"
+            if [ -n "$SITE_BAK" ]; then sudo mv "$SITE_BAK" "$SITE_CONF"; fi
             if [ -n "$CACHE_BAK" ]; then
               sudo mv "$CACHE_BAK" "$CACHE_CONF"
             else

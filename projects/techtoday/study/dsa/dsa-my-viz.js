@@ -17415,7 +17415,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
             frames.push({
                 stage: stackHTML(
-                    barsHTML(A, {}),
                     rowHTML("A (beach)", cellsHTML(A, {}, {})),
                     rowHTML("dq (sec:cust)", chipsHTML([])),
                     rowHTML("C (busiest)", chipsHTML([]))
@@ -17437,35 +17436,29 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 const ready = i >= B - 1;
                 if (ready) ans.push(A[dq[0]]);
 
-                const barMarks = {};
                 const cellMarks = {};
                 const tags = {};
                 for (let j = 0; j < A.length; j += 1) {
                     if (j >= winL && j <= i) {
-                        barMarks[j] = "is-cmp";
                         cellMarks[j] = "is-window";
                     } else {
                         cellMarks[j] = "is-dim";
                     }
                 }
                 if (expired !== null) {
-                    barMarks[expired] = "is-out";
                     cellMarks[expired] = "is-out";
                     tags[expired] = "slid out";
                 }
                 dominated.forEach((d) => {
                     if (d >= winL) {
-                        barMarks[d] = "is-out";
                         cellMarks[d] = "is-out";
                     }
                     tags[d] = `≤${A[i]}`;
                 });
-                barMarks[i] = "is-act";
                 cellMarks[i] = "is-active";
                 tags[i] = "i";
 
                 if (ready) {
-                    barMarks[dq[0]] = "is-done";
                     cellMarks[dq[0]] = "is-done";
                     tags[dq[0]] = dq[0] === i ? "i / max" : "busiest";
                 }
@@ -17489,7 +17482,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 const isLast = i === A.length - 1;
                 frames.push({
                     stage: stackHTML(
-                        barsHTML(A, barMarks),
                         rowHTML("A (beach)", cellsHTML(A, cellMarks, tags)),
                         rowHTML("dq (sec:cust)", chipsHTML(dqLabels, dqMarks)),
                         rowHTML("C (busiest)", chipsHTML(ans, ans.length ? { [ans.length - 1]: "is-done" } : {}))
