@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>09. Inventory Agent — AWS Deployment | AI Study | TechToday</title>
+    <meta name="description" content="Containerizing an AI agent, FastAPI serving, AWS App Runner / ECS deployment, secrets, and health checks." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-system-architecture-app-separation">1. System Architecture &amp; App Separation</a></li><li><a href="#2-tool-calling-agent-reorder-math-guardrails">2. Tool-Calling Agent, Reorder Math &amp; Guardrails</a></li><li><a href="#3-containerization-persistent-storage-pitfalls">3. Containerization &amp; Persistent Storage Pitfalls</a></li><li><a href="#4-aws-infrastructure-as-code-cloudformation-stack">4. AWS Infrastructure as Code (CloudFormation Stack)</a></li><li><a href="#5-security-defence-in-depth-design-trade-offs-cost-control">5. Security (Defence in Depth), Design Trade-Offs &amp; Cost Control</a></li><li><a href="#6-manual-deployment-lifecycle-troubleshooting">6. Manual Deployment Lifecycle &amp; Troubleshooting</a></li><li><a href="#7-cicd-automation-keyless-aws-auth-via-github-oidc">7. CI/CD Automation &amp; Keyless AWS Auth via GitHub OIDC</a></li><li><a href="#8-how-all-building-blocks-connect">8. How All Building Blocks Connect</a></li><li><a href="#9-quick-self-check-questions">9. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="09-inventory-agent-aws-deployment">09. Inventory Planning Agent — AWS Deployment<a class="headerlink" href="#09-inventory-agent-aws-deployment" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>09-inventory-agent-aws-deployment</code>. Covers how a multi-container AI agent (Gradio + FastAPI + LangChain + SQLite) is architected, containerized, deployed declaratively to AWS ECS Fargate via CloudFormation, and automated end-to-end with keyless GitHub Actions CI/CD (OIDC).</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>11 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-system-architecture-app-separation" data-topic="1-system-architecture-app-separation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-system-architecture-app-separation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-system-architecture-app-separation" class="topic-title">System Architecture &amp; App Separation<a class="headerlink" href="#1-system-architecture-app-separation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-system-architecture-app-separation">
+                    <div class="part-section is-collapsed" id="1-system-architecture-app-separation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-system-architecture-app-separation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-system-architecture-app-separation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-system-architecture-app-separation-theory">
+                            <p><strong>Reference files:</strong> <code>frontend/app.py</code>, <code>backend/api.py</code>, <code>backend/db_client.py</code>, <code>db/schema.sql</code>, <code>01-understand-the-system.html</code></p>
+<h3 id="1-system-architecture-app-separation-concept">Concept<a class="headerlink" href="#1-system-architecture-app-separation-concept" title="Permanent link">#</a></h3>
+<p>The Inventory Planning Agent is split into <strong>two independent services</strong> — a public <strong>Gradio UI</strong> (<code>frontend</code> on port <code>7860</code>) and a private <strong>FastAPI + LangChain API</strong> (<code>backend</code> on port <code>8000</code>) backed by a <strong>SQLite database</strong> (<code>inventory</code> and <code>sessions</code> tables). Splitting the UI from the agent backend mirrors real production systems: the API stays hidden from the public internet, can serve multiple clients (UI, CLI, ERP webhooks), and scales or restarts independently of the frontend.</p>
+<h3 id="1-system-architecture-app-separation-end-to-end-request-flow">End-to-End Request Flow<a class="headerlink" href="#1-system-architecture-app-separation-end-to-end-request-flow" title="Permanent link">#</a></h3>
+<div class="ascii">Browser ──HTTP :80──► Public ALB ──:7860──► Frontend Task (Gradio)
+                                                │
+                                                │ Private DNS (VPC-only)
+                                                │ http://backend.inventory-&lt;ver&gt;.local:8000
+                                                │ Header: X-API-Key
+                                                ▼
+                                            Backend Task (FastAPI + LangChain) ──HTTPS──► OpenAI API
+                                                │
+                                                │ NFS :2049 (encrypted)
+                                                ▼
+                                            EFS Volume (/app/data/inventory.db)</div>
+<h3 id="1-system-architecture-app-separation-key-mental-models">Key Mental Models<a class="headerlink" href="#1-system-architecture-app-separation-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The backend&#x27;s four endpoints (<code>backend/api.py</code>)</strong>:
+<ol>
+<li><code>GET /health</code> <em>(no API key)</em> — Returns <code>{&quot;status&quot;: &quot;ok&quot;}</code> for container and platform liveness checks.</li>
+<li><code>POST /chat</code> <em>(requires <code>X-API-Key</code>)</em> — Prepends optional <code>[SKU: ...]</code> context, invokes the LangChain agent with conversation history, logs the turn to <code>sessions</code>, and returns the reply. On LLM/tool failure it returns <strong>HTTP 502</strong> with the exception details instead of an opaque 500.</li>
+<li><code>GET /inventory/{sku_id}</code> <em>(requires <code>X-API-Key</code>)</em> — Direct database read used by the UI&#x27;s &quot;Lookup SKU&quot; panel.</li>
+<li><code>POST /inventory</code> <em>(requires <code>X-API-Key</code>)</em> — Idempotent upsert (<code>INSERT ... ON CONFLICT(sku_id) DO UPDATE</code>) for adding or modifying SKUs.</li>
+</ol></li>
+<li><strong>Stateless backend, client-held conversation memory</strong>: The backend keeps no in-memory chat state between requests. Gradio holds the conversation <code>history</code> in the browser session and sends it on every <code>POST /chat</code> call; the backend converts it into <code>HumanMessage</code>/<code>AIMessage</code> objects for the agent. This lets backend tasks restart or scale out without dropping active conversations.</li>
+<li><strong>Configuration via environment variables</strong>: Neither container hardcodes secrets or addresses. <code>BACKEND_URL</code>, <code>API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>OPENAI_MODEL</code>, <code>DB_PATH</code>, and <code>PORT</code> are injected at runtime — locally via <code>.env</code> / <code>docker-compose.yaml</code> and on AWS via ECS task definitions + SSM Parameter Store.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-system-architecture-app-separation-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-system-architecture-app-separation-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-system-architecture-app-separation-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-system-architecture-app-separation-code">
+                            <div class="code-ref-header"><span class="code-ref-title">App</span><span class="code-ref-file">inventory-agent-aws-deployment-code/frontend/app.py</span></div>
+<pre><code data-lang="python">
+import os
+import uuid
+import requests
+from dotenv import load_dotenv
+import gradio as gr
+
+load_dotenv()
+
+BACKEND_URL = os.getenv(&quot;BACKEND_URL&quot;, &quot;http://localhost:8000&quot;)
+API_KEY = os.getenv(&quot;API_KEY&quot;, &quot;dev-secret&quot;)
+HEADERS = {&quot;X-API-Key&quot;: API_KEY}
+
+# One session ID per server instance (good enough for local/single-user)
+SESSION_ID = str(uuid.uuid4())
+
+
+def chat(user_message: str, history: list, sku_id: str) -&gt; tuple[str, list]:
+    &quot;&quot;&quot;Send message to backend and return updated history.&quot;&quot;&quot;
+    # Convert gradio history format (list of dicts) to backend format
+    backend_history = []
+    for msg in history:
+        if isinstance(msg, dict):
+            backend_history.append({&quot;role&quot;: msg[&quot;role&quot;], &quot;content&quot;: msg[&quot;content&quot;]})
+        else:
+            # fallback for tuple format
+            human, assistant = msg
+            backend_history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: human})
+            if assistant:
+                backend_history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: assistant})
+
+    payload = {
+        &quot;query&quot;: user_message,
+        &quot;session_id&quot;: SESSION_ID,
+        &quot;sku_id&quot;: sku_id.strip() or None,
+        &quot;history&quot;: backend_history,
+    }
+
+    try:
+        resp = requests.post(f&quot;{BACKEND_URL}/chat&quot;, json=payload, headers=HEADERS, timeout=60)
+        resp.raise_for_status()
+        agent_reply = resp.json()[&quot;response&quot;]
+    except requests.exceptions.ConnectionError:
+        agent_reply = &quot;Error: Cannot reach the backend. Make sure the backend server is running.&quot;
+    except requests.exceptions.HTTPError as e:
+        agent_reply = f&quot;Backend error {e.response.status_code}: {e.response.text}&quot;
+    except Exception as e:
+        agent_reply = f&quot;Unexpected error: {e}&quot;
+
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message})
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: agent_reply})
+    return &quot;&quot;, history
+
+
+def lookup_sku(sku_id: str) -&gt; str:
+    if not sku_id.strip():
+        return &quot;Enter a SKU ID above and click Lookup.&quot;
+    try:
+        resp = requests.get(f&quot;{BACKEND_URL}/inventory/{sku_id.strip().upper()}&quot;, headers=HEADERS, timeout=10)
+# ... (see full file: app.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Api</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/api.py</span></div>
+<pre><code data-lang="python">
+import os
+import uuid
+from typing import Optional
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Security, Depends
+from fastapi.security.api_key import APIKeyHeader
+from pydantic import BaseModel
+
+import db_client
+import agent as agent_module
+
+load_dotenv()
+
+API_KEY = os.getenv(&quot;API_KEY&quot;, &quot;dev-secret&quot;)
+api_key_header = APIKeyHeader(name=&quot;X-API-Key&quot;, auto_error=True)
+
+app = FastAPI(title=&quot;Inventory Planning Agent API&quot;)
+
+
+# ---------------------------------------------------------------------------
+# Auth
+# ---------------------------------------------------------------------------
+
+def verify_api_key(key: str = Security(api_key_header)) -&gt; str:
+    if key != API_KEY:
+        raise HTTPException(status_code=403, detail=&quot;Invalid API key&quot;)
+    return key
+
+
+# ---------------------------------------------------------------------------
+# Startup
+# ---------------------------------------------------------------------------
+
+@app.on_event(&quot;startup&quot;)
+def startup():
+    db_client.init_db()
+    db_client.seed_sample_data()
+
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+
+class ChatRequest(BaseModel):
+    query: str
+    session_id: Optional[str] = None
+    sku_id: Optional[str] = None
+    history: Optional[list[dict]] = None  # [{&quot;role&quot;: &quot;user&quot;|&quot;assistant&quot;, &quot;content&quot;: &quot;...&quot;}]
+
+
+class ChatResponse(BaseModel):
+    session_id: str
+    response: str
+
+
+class InventoryItem(BaseModel):
+    sku_id: str
+# ... (see full file: api.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-tool-calling-agent-reorder-math-guardrails" data-topic="2-tool-calling-agent-reorder-math-guardrails">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-tool-calling-agent-reorder-math-guardrails">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-tool-calling-agent-reorder-math-guardrails" class="topic-title">Tool-Calling Agent, Reorder Math &amp; Guardrails<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-tool-calling-agent-reorder-math-guardrails">
+                    <div class="part-section is-collapsed" id="2-tool-calling-agent-reorder-math-guardrails-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tool-calling-agent-reorder-math-guardrails-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tool-calling-agent-reorder-math-guardrails-theory">
+                            <p><strong>Reference files:</strong> <code>backend/agent.py</code>, <code>backend/tools/inventory_lookup.py</code>, <code>backend/tools/reorder_calculator.py</code></p>
+<h3 id="2-tool-calling-agent-reorder-math-guardrails-concept">Concept<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-concept" title="Permanent link">#</a></h3>
+<p>Instead of letting an LLM guess stock numbers or do mental arithmetic, the agent delegates facts and math to <strong>two deterministic <code>@tool</code> functions</strong> inside a LangChain tool-calling loop (<code>create_tool_calling_agent</code> + <code>AgentExecutor</code>). The LLM handles natural-language understanding, tool orchestration, and plain-English explanation; Python handles database queries and arithmetic.</p>
+<h3 id="2-tool-calling-agent-reorder-math-guardrails-how-one-question-flows-through-the-agent">How One Question Flows Through the Agent<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-how-one-question-flows-through-the-agent" title="Permanent link">#</a></h3>
+<ol>
+<li>User asks: <em>&quot;Should I reorder SKU001?&quot;</em></li>
+<li><strong>Round 1</strong>: The LLM sees the tool schemas (function names, type hints, docstrings) and emits a tool call for <code>lookup_inventory(sku_id=&quot;SKU001&quot;)</code>.</li>
+<li>LangChain runs the Python function against SQLite and returns the SKU&#x27;s live metrics (<code>current_inventory</code>, <code>avg_demand</code>, <code>lead_time</code>, <code>safety_stock</code>).</li>
+<li><strong>Round 2</strong>: The LLM passes those exact numbers to <code>calculate_reorder(...)</code>.</li>
+<li>Python computes the deterministic formula:
+<ol>
+<li><strong>Reorder point</strong> = <code>avg_demand * lead_time + safety_stock</code>.</li>
+<li>If <code>current_inventory &lt;= reorder_point</code>: reorder is needed, with recommended quantity <code>max(0, int(reorder_point + avg_demand * lead_time - current_inventory))</code>.</li>
+<li>Otherwise: no reorder needed, and it reports estimated <code>days_until_reorder = (current_inventory - reorder_point) / avg_demand</code>.</li>
+</ol></li>
+<li><strong>Final turn</strong>: The LLM synthesizes the tool output into a concise, actionable recommendation. If the user provides numbers directly (no SKU), the agent skips <code>lookup_inventory</code> and calls <code>calculate_reorder</code> directly; if numbers are missing, the system prompt instructs it to ask.</li>
+</ol>
+<h3 id="2-tool-calling-agent-reorder-math-guardrails-four-production-guardrails-in-agentpy">Four Production Guardrails in <code>agent.py</code><a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-four-production-guardrails-in-agentpy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>temperature=0</code></strong>: Produces consistent, deterministic business recommendations rather than creative phrasing.</li>
+<li><strong><code>max_iterations=6</code></strong>: Hard cap on reasoning rounds to prevent infinite tool-calling loops and runaway token bills.</li>
+<li><strong><code>timeout=45</code> and <code>max_retries=2</code></strong>: Absorbs transient OpenAI hiccups without hanging requests indefinitely.</li>
+<li><strong>Model configurable via <code>OPENAI_MODEL</code></strong>: Defaults to <code>gpt-4o-mini</code> (cheapest reliable tool-calling model) and can be upgraded (e.g., to <code>gpt-4.1-mini</code>) via environment variable without touching code.</li>
+</ol>
+<h3 id="2-tool-calling-agent-reorder-math-guardrails-safety-choice-read-only-tools">Safety Choice: Read-Only Tools<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-safety-choice-read-only-tools" title="Permanent link">#</a></h3>
+<p>Both tools only <strong>read</strong> data or compute numbers. Keeping an agent&#x27;s toolset read-only dramatically reduces the blast radius of prompt injection; any future write tool (such as <code>place_order</code>) would require human confirmation, authorization checks, and spend caps.</p>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-tool-calling-agent-reorder-math-guardrails-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tool-calling-agent-reorder-math-guardrails-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-tool-calling-agent-reorder-math-guardrails-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tool-calling-agent-reorder-math-guardrails-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Agent</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/agent.py</span></div>
+<pre><code data-lang="python">
+import os
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain.agents import AgentExecutor, create_tool_calling_agent
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.messages import HumanMessage, AIMessage
+
+from tools.reorder_calculator import calculate_reorder
+from tools.inventory_lookup import lookup_inventory
+
+load_dotenv()
+
+SYSTEM_PROMPT = &quot;&quot;&quot;You are an expert Inventory Planning Agent. Your job is to help users manage inventory and decide when and how much to reorder.
+
+You have access to two tools:
+1. lookup_inventory — retrieves live inventory data from the database for a given SKU.
+2. calculate_reorder — computes whether a reorder is needed and the recommended quantity.
+
+Guidelines:
+- Always look up the SKU from the database first if the user mentions one.
+- Use calculate_reorder with the actual numbers (from DB or user input).
+- Explain your reasoning clearly and in plain English.
+- If information is missing (e.g., demand, lead time), ask the user for it.
+- Keep responses concise but actionable.
+&quot;&quot;&quot;
+
+TOOLS = [lookup_inventory, calculate_reorder]
+
+# OpenAI model used by the agent. gpt-4o-mini is the cheapest model with
+# reliable tool calling; set OPENAI_MODEL=gpt-4.1-mini for higher quality.
+OPENAI_MODEL = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-4o-mini&quot;)
+
+
+def build_agent() -&gt; AgentExecutor:
+    llm = ChatOpenAI(
+        model=OPENAI_MODEL,
+        temperature=0,
+        api_key=os.getenv(&quot;OPENAI_API_KEY&quot;),
+        timeout=45,
+        max_retries=2,
+    )
+
+    prompt = ChatPromptTemplate.from_messages([
+        (&quot;system&quot;, SYSTEM_PROMPT),
+        MessagesPlaceholder(variable_name=&quot;chat_history&quot;),
+        (&quot;human&quot;, &quot;{input}&quot;),
+        MessagesPlaceholder(variable_name=&quot;agent_scratchpad&quot;),
+    ])
+
+    agent = create_tool_calling_agent(llm, TOOLS, prompt)
+    return AgentExecutor(agent=agent, tools=TOOLS, verbose=True, max_iterations=6)
+
+
+# Module-level singleton
+_executor: AgentExecutor | None = None
+
+
+def get_executor() -&gt; AgentExecutor:
+# ... (see full file: agent.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Inventory Lookup</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/tools/inventory_lookup.py</span></div>
+<pre><code data-lang="python">
+from langchain_core.tools import tool
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+import db_client
+
+
+@tool
+def lookup_inventory(sku_id: str) -&gt; str:
+    &quot;&quot;&quot;
+    Look up current inventory data for a given SKU ID from the database.
+
+    Args:
+        sku_id: The unique product identifier (e.g., &#x27;SKU001&#x27;).
+
+    Returns:
+        Inventory details as a formatted string, or a not-found message.
+    &quot;&quot;&quot;
+    row = db_client.get_inventory(sku_id.upper())
+    if not row:
+        return f&quot;No inventory record found for SKU &#x27;{sku_id}&#x27;.&quot;
+
+    return (
+        f&quot;SKU: {row[&#x27;sku_id&#x27;]} | Name: {row[&#x27;name&#x27;]} | &quot;
+        f&quot;Current Inventory: {row[&#x27;current_inventory&#x27;]} units | &quot;
+        f&quot;Avg Demand: {row[&#x27;avg_demand&#x27;]} units/day | &quot;
+        f&quot;Lead Time: {row[&#x27;lead_time&#x27;]} days | &quot;
+        f&quot;Safety Stock: {row[&#x27;safety_stock&#x27;]} units&quot;
+    )
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-containerization-persistent-storage-pitfalls" data-topic="3-containerization-persistent-storage-pitfalls">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-containerization-persistent-storage-pitfalls">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-containerization-persistent-storage-pitfalls" class="topic-title">Containerization &amp; Persistent Storage Pitfalls<a class="headerlink" href="#3-containerization-persistent-storage-pitfalls" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-containerization-persistent-storage-pitfalls">
+                    <div class="part-section is-collapsed" id="3-containerization-persistent-storage-pitfalls-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-containerization-persistent-storage-pitfalls-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-containerization-persistent-storage-pitfalls-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-containerization-persistent-storage-pitfalls-theory">
+                            <p><strong>Reference files:</strong> <code>backend/Dockerfile</code>, <code>frontend/Dockerfile</code>, <code>backend/init_db.py</code>, <code>backend/db_client.py</code>, <code>docker-compose.yaml</code>, <code>README.md</code></p>
+<h3 id="3-containerization-persistent-storage-pitfalls-concept">Concept<a class="headerlink" href="#3-containerization-persistent-storage-pitfalls-concept" title="Permanent link">#</a></h3>
+<p>Docker packages the app and its exact Python dependencies (<code>python:3.11-slim</code>) into immutable images so local runs (<code>docker compose up --build</code>) behave identically to cloud tasks on AWS Fargate. Several subtle production bugs were deliberately solved in this module&#x27;s Docker setup.</p>
+<h3 id="3-containerization-persistent-storage-pitfalls-key-mental-models-pitfalls-avoided">Key Mental Models &amp; Pitfalls Avoided<a class="headerlink" href="#3-containerization-persistent-storage-pitfalls-key-mental-models-pitfalls-avoided" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Never mount a persistent volume over bundled code (<code>schema.sql</code> trap)</strong>:
+<ol>
+<li><code>db/schema.sql</code> is baked into the backend image at <code>/app/db/schema.sql</code>.</li>
+<li>The persistent volume (Docker <code>db_data</code> locally, AWS EFS in the cloud) is mounted at a <strong>separate path</strong> (<code>/app/data</code>), with <code>DB_PATH=/app/data/inventory.db</code>.</li>
+<li>Mounting the volume at <code>/app/db</code> would hide <code>schema.sql</code> inside the container and crash <code>init_db()</code> on a real cloud mount.</li>
+</ol></li>
+<li><strong>Idempotent startup (<code>init_db.py</code> + <code>INSERT OR IGNORE</code>)</strong>:
+<ol>
+<li>On startup, the backend runs <code>init_db.py</code> before launching <code>uvicorn</code> (2 workers) and also initializes on FastAPI startup.</li>
+<li>Schema creation uses <code>CREATE TABLE IF NOT EXISTS</code>, and sample SKU seeding (<code>SKU001</code>, <code>SKU002</code>, <code>SKU003</code>) uses <code>INSERT OR IGNORE</code> so user edits to inventory records survive container restarts.</li>
+</ol></li>
+<li><strong>Python health check instead of <code>curl</code></strong>: <code>python:3.11-slim</code> does not ship with <code>curl</code>. Both Docker and ECS health checks run a one-line Python <code>urllib.request.urlopen</code> call against <code>http://127.0.0.1:8000/health</code> so no extra OS packages are needed.</li>
+<li><strong>Cross-architecture builds (<code>--platform linux/amd64</code>)</strong>: Apple Silicon Macs build ARM64 images by default, but the ECS Fargate task definitions target <code>X86_64</code>. Pushing an ARM image to an x86 Fargate task fails with <code>exec format error</code>; explicitly building with <code>--platform linux/amd64</code> prevents this on any developer machine.</li>
+<li><strong>Local vs. Cloud service discovery</strong>: In <code>docker-compose.yaml</code>, <code>frontend</code> reaches the backend via Docker&#x27;s built-in DNS (<code>http://backend:8000</code>) and waits on <code>depends_on: backend (condition: service_healthy)</code>. On AWS, the exact same <code>BACKEND_URL</code> env var is switched to Cloud Map private DNS (<code>http://backend.inventory-&lt;ver&gt;.local:8000</code>).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-containerization-persistent-storage-pitfalls-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-containerization-persistent-storage-pitfalls-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-containerization-persistent-storage-pitfalls-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-containerization-persistent-storage-pitfalls-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Init Db</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/init_db.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;Run this once to initialize the database and seed sample data.&quot;&quot;&quot;
+import db_client
+
+db_client.init_db()
+db_client.seed_sample_data()
+print(&quot;Database initialized and seeded at:&quot;, db_client.DB_PATH)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Db Client</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/db_client.py</span></div>
+<pre><code data-lang="python">
+import sqlite3
+import os
+from typing import Optional
+
+DB_PATH = os.getenv(&quot;DB_PATH&quot;, &quot;../db/inventory.db&quot;)
+
+# schema.sql ships inside the image next to the backend code. The persistent
+# volume (EFS on AWS) is mounted at a *different* path (/app/data) so the
+# schema file is never hidden by the mount.
+SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;..&quot;, &quot;db&quot;, &quot;schema.sql&quot;)
+
+
+def _connect() -&gt; sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db() -&gt; None:
+    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+    os.makedirs(db_dir, exist_ok=True)
+    with open(SCHEMA_PATH) as f:
+        sql = f.read()
+    with _connect() as conn:
+        conn.executescript(sql)
+
+
+def get_inventory(sku_id: str) -&gt; Optional[dict]:
+    with _connect() as conn:
+        row = conn.execute(
+            &quot;SELECT * FROM inventory WHERE sku_id = ?&quot;, (sku_id,)
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def upsert_inventory(data: dict) -&gt; None:
+    fields = [&quot;sku_id&quot;, &quot;name&quot;, &quot;current_inventory&quot;, &quot;avg_demand&quot;, &quot;lead_time&quot;, &quot;safety_stock&quot;]
+    values = [data.get(f) for f in fields]
+    with _connect() as conn:
+        conn.execute(
+            &quot;&quot;&quot;
+            INSERT INTO inventory (sku_id, name, current_inventory, avg_demand, lead_time, safety_stock)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(sku_id) DO UPDATE SET
+                name = excluded.name,
+                current_inventory = excluded.current_inventory,
+                avg_demand = excluded.avg_demand,
+                lead_time = excluded.lead_time,
+                safety_stock = excluded.safety_stock,
+                updated_at = datetime(&#x27;now&#x27;)
+            &quot;&quot;&quot;,
+            values,
+        )
+
+
+def log_session(session_id: str, user_query: str, agent_response: str, sku_ref: Optional[str] = None) -&gt; None:
+    with _connect() as conn:
+        conn.execute(
+# ... (see full file: db_client.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-aws-infrastructure-as-code-cloudformation-stack" data-topic="4-aws-infrastructure-as-code-cloudformation-stack">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-aws-infrastructure-as-code-cloudformation-stack">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-aws-infrastructure-as-code-cloudformation-stack" class="topic-title">AWS Infrastructure as Code (CloudFormation Stack)<a class="headerlink" href="#4-aws-infrastructure-as-code-cloudformation-stack" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-aws-infrastructure-as-code-cloudformation-stack">
+                    <div class="part-section is-collapsed" id="4-aws-infrastructure-as-code-cloudformation-stack-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-aws-infrastructure-as-code-cloudformation-stack-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-aws-infrastructure-as-code-cloudformation-stack-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-aws-infrastructure-as-code-cloudformation-stack-theory">
+                            <p><strong>Reference files:</strong> <code>infra/inventory-stack.yaml</code>, <code>01-understand-the-system.html</code></p>
+<h3 id="4-aws-infrastructure-as-code-cloudformation-stack-concept">Concept<a class="headerlink" href="#4-aws-infrastructure-as-code-cloudformation-stack-concept" title="Permanent link">#</a></h3>
+<p>Rather than clicking through the AWS Console or running dozens of imperative CLI commands (one per resource), the entire AWS environment (~35 resources) is declared in a single <strong>CloudFormation template</strong> (<code>infra/inventory-stack.yaml</code>). You describe the desired end state; CloudFormation resolves dependencies, builds resources in order, tracks them as one <strong>versioned stack</strong> (<code>inventory-stack-v1</code>, <code>v2</code>, ...), and tears them all down cleanly with a single delete command.</p>
+<h3 id="4-aws-infrastructure-as-code-cloudformation-stack-the-aws-building-blocks-mapped-to-their-roles">The AWS Building Blocks (Mapped to Their Roles)<a class="headerlink" href="#4-aws-infrastructure-as-code-cloudformation-stack-the-aws-building-blocks-mapped-to-their-roles" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Networking (VPC, 2 Public Subnets, Internet Gateway, Route Table)</strong>:
+<ol>
+<li>Isolated VPC (<code>10.0.0.0/16</code>) split into two public subnets (<code>10.0.1.0/24</code>, <code>10.0.2.0/24</code>) across two Availability Zones (required by ALB).</li>
+<li>Both subnets route <code>0.0.0.0/0</code> to the Internet Gateway so tasks can pull images from ECR and call the OpenAI API without paying for a NAT Gateway.</li>
+</ol></li>
+<li><strong>Chained Security Groups (Zero-Trust Hop-by-Hop Firewall)</strong>:
+<ol>
+<li><code>AlbSecurityGroup</code> accepts HTTP <code>:80</code> from <code>0.0.0.0/0</code>.</li>
+<li><code>FrontendSecurityGroup</code> accepts <code>:7860</code> <strong>only</strong> from <code>AlbSecurityGroup</code>.</li>
+<li><code>BackendSecurityGroup</code> accepts <code>:8000</code> <strong>only</strong> from <code>FrontendSecurityGroup</code>.</li>
+<li><code>EfsSecurityGroup</code> accepts NFS <code>:2049</code> <strong>only</strong> from <code>BackendSecurityGroup</code>.</li>
+</ol></li>
+<li><strong>ECR (Elastic Container Registry)</strong>: Stores versioned Docker images (<code>inventory-backend</code>, <code>inventory-frontend</code>) shared across stack versions.</li>
+<li><strong>ECS + Fargate (Serverless Containers)</strong>:
+<ol>
+<li><strong>Cluster</strong> (<code>inventory-&lt;ver&gt;</code>) runs two <strong>Services</strong> (<code>inventory-backend</code>, <code>inventory-frontend</code>) on Fargate (no EC2 servers to patch or manage).</li>
+<li><strong>Task Definitions</strong> specify image URI, CPU/memory (backend <code>1 vCPU / 2 GiB</code>, frontend <code>0.5 vCPU / 1 GiB</code>), env vars, SSM secrets, EFS volume mount, and log driver.</li>
+<li><strong>Rolling updates + Circuit Breaker</strong>: <code>MaximumPercent: 200</code>, <code>MinimumHealthyPercent: 100</code> starts new healthy tasks before stopping old ones; <code>DeploymentCircuitBreaker</code> (<code>Enable: true</code>, <code>Rollback: true</code>) automatically reverts broken deployments.</li>
+</ol></li>
+<li><strong>Application Load Balancer (ALB)</strong>: Public entry point on port <code>80</code> forwarding to <code>FrontendTargetGroup</code> (<code>:7860</code>, target type <code>ip</code>). Uses a <strong>120-second idle timeout</strong> (to accommodate multi-step LLM responses) and <strong>sticky cookies (<code>lb_cookie</code>)</strong> so multi-replica Gradio sessions stay pinned to one task.</li>
+<li><strong>AWS Cloud Map (Private DNS)</strong>: Registers the backend task&#x27;s private IP under <code>backend.inventory-&lt;ver&gt;.local</code> inside the VPC so the frontend discovers it without exposing the backend publicly.</li>
+<li><strong>EFS + Access Point (Persistent Disk)</strong>: Encrypted network filesystem with mount targets in both subnets. An <strong>Access Point</strong> pins the root directory (<code>/inventorydb</code>) and POSIX UID/GID (<code>1000:1000</code>) so containers can always read/write SQLite regardless of container user, with transit encryption enabled.</li>
+<li><strong>SSM Parameter Store (<code>SecureString</code>)</strong>: Stores <code>OPENAI_API_KEY</code> (<code>/inventory/openai-api-key</code>) and <code>API_KEY</code> (<code>/inventory/api-key</code>) encrypted with KMS; ECS injects them as container environment variables at task launch.</li>
+<li><strong>Two Distinct IAM Roles</strong>:
+<ol>
+<li><strong><code>TaskExecutionRole</code></strong> <em>(for ECS itself)</em> — Pulls images from ECR, pushes logs to CloudWatch, and fetches/decrypts the two SSM secrets (<code>ssm:GetParameter</code> + <code>kms:Decrypt</code> scoped via <code>kms:ViaService</code>).</li>
+<li><strong><code>TaskRole</code></strong> <em>(for the running app)</em> — Grants <code>ssmmessages:*</code> (for ECS Exec debugging inside running containers) and EFS <code>ClientMount</code>/<code>ClientWrite</code>.</li>
+</ol></li>
+<li><strong>CloudWatch Logs</strong>: Captures stdout/stderr from both services (<code>/ecs/inventory-&lt;ver&gt;/backend</code> and <code>/frontend</code>) with 7-day retention.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-aws-infrastructure-as-code-cloudformation-stack-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-aws-infrastructure-as-code-cloudformation-stack-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-aws-infrastructure-as-code-cloudformation-stack-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-aws-infrastructure-as-code-cloudformation-stack-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Inventory Stack</span><span class="code-ref-file">inventory-agent-aws-deployment-code/infra/inventory-stack.yaml</span></div>
+<pre><code data-lang="yaml">
+AWSTemplateFormatVersion: &quot;2010-09-09&quot;
+Description: &gt;
+  Inventory Planning Agent - one versioned deployment (the AWS equivalent of an
+  Azure resource group). Creates: VPC + 2 public subnets, security groups,
+  EFS (persistent SQLite), ECS Fargate cluster, Cloud Map private DNS for the
+  internal backend, public ALB for the Gradio frontend, IAM roles, log groups.
+  Delete this stack to remove every resource it created.
+
+# ---------------------------------------------------------------------------
+# Parameters - all passed from the CLI (see docs/02-deploy-by-hand.html)
+# ---------------------------------------------------------------------------
+Parameters:
+  Version:
+    Type: String
+    Description: Deployment version tag (v1, v2, ...). Used in every resource name.
+    AllowedPattern: &quot;^[a-z0-9-]{1,12}$&quot;
+    ConstraintDescription: lowercase letters, digits and dashes only (max 12 chars, e.g. v1, v2, demo-3)
+
+  BackendImage:
+    Type: String
+    Description: Full ECR image URI for the backend, e.g. 123456789012.dkr.ecr.us-east-1.amazonaws.com/inventory-backend:v1
+
+  FrontendImage:
+    Type: String
+    Description: Full ECR image URI for the frontend
+
+  OpenAIKeyParameterName:
+    Type: String
+    Default: /inventory/openai-api-key
+    Description: SSM Parameter Store SecureString holding the OpenAI API key
+
+  ApiKeyParameterName:
+    Type: String
+    Default: /inventory/api-key
+    Description: SSM Parameter Store SecureString holding the internal X-API-Key
+
+  OpenAIModel:
+    Type: String
+    Default: gpt-4o-mini
+    Description: OpenAI chat model used by the agent (must support tool calling)
+
+  DesiredCount:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 3
+    Description: Number of tasks for each service (0 = stopped, like min-replicas 0)
+
+  BackendCpu:
+    Type: Number
+    Default: 1024
+    Description: Backend task CPU units (1024 = 1 vCPU)
+
+  BackendMemory:
+    Type: Number
+    Default: 2048
+    Description: Backend task memory in MiB
+
+# ... (see full file: inventory-stack.yaml)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-security-defence-in-depth-design-trade-offs-cost-control" data-topic="5-security-defence-in-depth-design-trade-offs-cost-control">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-security-defence-in-depth-design-trade-offs-cost-control">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-security-defence-in-depth-design-trade-offs-cost-control" class="topic-title">Security (Defence in Depth), Design Trade-Offs &amp; Cost Control<a class="headerlink" href="#5-security-defence-in-depth-design-trade-offs-cost-control" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-security-defence-in-depth-design-trade-offs-cost-control">
+                    <div class="part-section is-collapsed" id="5-security-defence-in-depth-design-trade-offs-cost-control-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-security-defence-in-depth-design-trade-offs-cost-control-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-security-defence-in-depth-design-trade-offs-cost-control-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-security-defence-in-depth-design-trade-offs-cost-control-theory">
+                            <p><strong>Reference files:</strong> <code>infra/inventory-stack.yaml</code>, <code>backend/api.py</code>, <code>01-understand-the-system.html</code></p>
+<h3 id="5-security-defence-in-depth-design-trade-offs-cost-control-defence-in-depth-layered-security">Defence in Depth (Layered Security)<a class="headerlink" href="#5-security-defence-in-depth-design-trade-offs-cost-control-defence-in-depth-layered-security" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Perimeter</strong>: Only the ALB is publicly reachable (port <code>80</code>); neither container accepts direct internet traffic despite having public IPs for outbound calls.</li>
+<li><strong>Network segmentation</strong>: Security groups enforce strict hop-by-hop ingress (<code>ALB → Frontend → Backend → EFS</code>).</li>
+<li><strong>Application authentication</strong>: Even though the backend has no public URL, it still requires <code>X-API-Key</code> on <code>/chat</code> and <code>/inventory</code> (defence in depth if a misconfiguration ever exposes it).</li>
+<li><strong>Secret management &amp; encryption</strong>: Secrets live in KMS-encrypted SSM Parameter Store (never in git or images); EFS encrypts data both at rest and in transit.</li>
+<li><strong>Known classroom gap</strong>: The Gradio UI itself has <strong>no user login</strong> and runs over plain <strong>HTTP</strong>. Anyone with the ALB URL can consume OpenAI credits. In production, add <strong>HTTPS via AWS Certificate Manager</strong> (redirecting HTTP → HTTPS) and authentication (e.g., <strong>Amazon Cognito</strong> or SSO on the ALB).</li>
+</ol>
+<h3 id="5-security-defence-in-depth-design-trade-offs-cost-control-key-architectural-trade-offs-interview-ready">Key Architectural Trade-Offs (Interview-Ready)<a class="headerlink" href="#5-security-defence-in-depth-design-trade-offs-cost-control-key-architectural-trade-offs-interview-ready" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Public subnets with public IPs vs. Private subnets + NAT Gateway</strong>:
+<ol>
+<li><em>Choice</em>: Tasks sit in public subnets with <code>AssignPublicIp: ENABLED</code>, while Security Groups block all unwanted inbound traffic.</li>
+<li><em>Why</em>: Saves ~\$32/month per NAT Gateway in a learning environment.</li>
+<li><em>Production upgrade</em>: Move tasks to private subnets behind a NAT Gateway (or VPC Endpoints for ECR/SSM/Logs).</li>
+</ol></li>
+<li><strong>SQLite on EFS vs. Managed RDS/Aurora</strong>:
+<ol>
+<li><em>Choice</em>: Single SQLite file on EFS (<code>timeout=30</code>).</li>
+<li><em>Why</em>: Zero database server cost/setup and identical local-to-cloud schema; fine for single-task demos.</li>
+<li><em>Production upgrade</em>: Multiple concurrent backend tasks writing to SQLite over NFS risk lock contention; switch to <strong>Amazon RDS (PostgreSQL)</strong> for multi-replica production workloads.</li>
+</ol></li>
+<li><strong>One CloudFormation stack per version (<code>v1</code>, <code>v2</code>)</strong>:
+<ol>
+<li><em>Why</em>: Gives complete blast-radius isolation (like an Azure Resource Group). You can spin up <code>v2</code> side-by-side with <code>v1</code>, verify it, and delete <code>v1</code> cleanly without leftover resources.</li>
+</ol></li>
+<li><strong>Azure Container Apps vs. AWS ECS Fargate (Key Conceptual Shifts)</strong>:
+<ol>
+<li>Azure Container Apps hides VPCs, ingress, and DNS inside a managed environment and can <strong>scale to zero</strong> automatically on idle.</li>
+<li>On AWS ECS Fargate, you explicitly declare VPC, ALB, Cloud Map, EFS, and IAM in CloudFormation, and <strong>ECS does not auto-wake from 0 tasks</strong> when HTTP traffic arrives.</li>
+</ol></li>
+</ol>
+<h3 id="5-security-defence-in-depth-design-trade-offs-cost-control-cost-control-the-rented-car-mental-model">Cost Control: The &quot;Rented Car&quot; Mental Model<a class="headerlink" href="#5-security-defence-in-depth-design-trade-offs-cost-control-cost-control-the-rented-car-mental-model" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Keep running</strong>: Paying for Fargate vCPU/RAM + ALB + public IPv4s + EFS/Logs + OpenAI tokens.</li>
+<li><strong>Pause (<code>--desired-count 0</code>)</strong>: Stops Fargate compute charges (&quot;engine off&quot;), but you still pay ~\$1/day (&quot;parking spot&quot;) for the ALB, its public IPs, and DNS. Must be manually resumed (<code>--desired-count 1</code>).</li>
+<li><strong>Delete the stack (<code>delete-stack</code>)</strong>: Returns the car — removes compute, ALB, EFS, VPC, and DNS, dropping ongoing AWS cost to nearly \$0.</li>
+<li><strong>Preventive guardrails</strong>: Always configure an <strong>AWS Budget alert</strong> (e.g., \$10/month at 80%) and an <strong>OpenAI monthly spend limit</strong>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-manual-deployment-lifecycle-troubleshooting" data-topic="6-manual-deployment-lifecycle-troubleshooting">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-manual-deployment-lifecycle-troubleshooting">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-manual-deployment-lifecycle-troubleshooting" class="topic-title">Manual Deployment Lifecycle &amp; Troubleshooting<a class="headerlink" href="#6-manual-deployment-lifecycle-troubleshooting" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-manual-deployment-lifecycle-troubleshooting">
+                    <div class="part-section is-collapsed" id="6-manual-deployment-lifecycle-troubleshooting-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-manual-deployment-lifecycle-troubleshooting-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-manual-deployment-lifecycle-troubleshooting-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-manual-deployment-lifecycle-troubleshooting-theory">
+                            <p><strong>Reference files:</strong> <code>02-deploy-by-hand.html</code>, <code>README.md</code></p>
+<h3 id="6-manual-deployment-lifecycle-troubleshooting-the-5-phases-of-the-11-step-manual-deploy">The 5 Phases of the 11-Step Manual Deploy<a class="headerlink" href="#6-manual-deployment-lifecycle-troubleshooting-the-5-phases-of-the-11-step-manual-deploy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Prepare (Steps 1–2)</strong>: Verify AWS identity (<code>sts get-caller-identity</code>), create one-time AWS service-linked roles (for ECS/ELB if absent), and create shared ECR repositories (<code>inventory-backend</code>, <code>inventory-frontend</code>).</li>
+<li><strong>Pack (Steps 3–4)</strong>: Authenticate Docker to ECR, build both images for <code>linux/amd64</code>, push them tagged with <code>$VERSION</code>, and write <code>OPENAI_API_KEY</code> + <code>API_KEY</code> into SSM Parameter Store as <code>SecureString</code>.</li>
+<li><strong>Build (Step 5)</strong>: Run one <code>aws cloudformation deploy</code> command (~7 minutes) to provision the entire versioned stack (<code>--capabilities CAPABILITY_IAM --disable-rollback</code>).</li>
+<li><strong>Verify (Steps 6–9)</strong>: Check ECS running task counts, inspect internal Cloud Map DNS, optionally exec into a running container via <strong>ECS Exec</strong> (Session Manager) to curl the private backend, open the ALB <code>FrontendURL</code>, run the chat test, and prove persistence by stopping the backend task and confirming edited SKUs survive on EFS.</li>
+<li><strong>Operate &amp; Clean Up (Steps 10–11)</strong>: Pause services (<code>--desired-count 0</code>), perform targeted rolling updates when code changes, or run <code>delete-stack</code> to remove every versioned resource.</li>
+</ol>
+<h3 id="6-manual-deployment-lifecycle-troubleshooting-the-four-question-troubleshooting-method">The Four-Question Troubleshooting Method<a class="headerlink" href="#6-manual-deployment-lifecycle-troubleshooting-the-four-question-troubleshooting-method" title="Permanent link">#</a></h3>
+<p>Whenever a deployment fails or the UI returns 503/errors, inspect in this exact order:</p>
+<ol>
+<li><strong>Did CloudFormation reject a resource?</strong> → Check failed stack events (<code>describe-stack-events</code>).</li>
+<li><strong>Did ECS fail to schedule or register tasks?</strong> → Check ECS service events (<code>describe-services</code>).</li>
+<li><strong>Why did a container exit?</strong> → Inspect stopped task reasons (<code>list-tasks --desired-status STOPPED</code> + <code>describe-tasks</code>) — catches image pull errors, SSM permission errors, or <code>exec format error</code>.</li>
+<li><strong>What did the app print before crashing?</strong> → Tail CloudWatch Logs (<code>/ecs/inventory-&lt;ver&gt;/backend</code> or <code>/frontend</code>).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-cicd-automation-keyless-aws-auth-via-github-oidc" data-topic="7-cicd-automation-keyless-aws-auth-via-github-oidc">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-cicd-automation-keyless-aws-auth-via-github-oidc">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-cicd-automation-keyless-aws-auth-via-github-oidc" class="topic-title">CI/CD Automation &amp; Keyless AWS Auth via GitHub OIDC<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-cicd-automation-keyless-aws-auth-via-github-oidc">
+                    <div class="part-section is-collapsed" id="7-cicd-automation-keyless-aws-auth-via-github-oidc-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-cicd-automation-keyless-aws-auth-via-github-oidc-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-cicd-automation-keyless-aws-auth-via-github-oidc-theory">
+                            <p><strong>Reference files:</strong> <code>infra/github-oidc.yaml</code>, <code>.github/workflows/deploy.yml</code>, <code>.github/workflows/destroy.yml</code>, <code>03-automate-with-github-actions.html</code></p>
+<h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-concept">Concept<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-concept" title="Permanent link">#</a></h3>
+<p>Manual deployments don&#x27;t scale to frequent code changes and risk human error. <code>.github/workflows/deploy.yml</code> automates the entire build → push → SSM sync → CloudFormation deploy → smoke-test pipeline on every push to <code>main</code>, using <strong>GitHub OIDC</strong> so <strong>zero long-lived AWS access keys</strong> are ever stored in GitHub.</p>
+<h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-how-keyless-oidc-authentication-works">How Keyless OIDC Authentication Works<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-how-keyless-oidc-authentication-works" title="Permanent link">#</a></h3>
+<div class="ascii">GitHub Actions Runner (permissions: id-token: write)
+        │
+        │ 1. Requests signed JWT (claims: repo, branch, aud=sts.amazonaws.com)
+        ▼
+GitHub OIDC Provider (token.actions.githubusercontent.com)
+        │
+        │ 2. Runner sends JWT to AWS STS (AssumeRoleWithWebIdentity)
+        ▼
+AWS IAM DeployRole (infra/github-oidc.yaml)
+        │  Trust policy verifies:
+        │   - aud == sts.amazonaws.com
+        │   - sub matches repo:&lt;owner&gt;/&lt;name&gt;:* (this repo ONLY)
+        ▼
+3. Returns temporary 1-hour AWS credentials to the runner</div>
+<h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-key-mental-models-in-deployyml">Key Mental Models in <code>deploy.yml</code><a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-key-mental-models-in-deployyml" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Path-filtered triggers + concurrency locking</strong>:
+<ol>
+<li>Triggers on pushes to <code>main</code> only when app/infra files change (<code>backend/**</code>, <code>frontend/**</code>, <code>db/**</code>, <code>infra/inventory-stack.yaml</code>, <code>deploy.yml</code>), plus manual <code>workflow_dispatch</code>.</li>
+<li><code>concurrency: group: deploy-&lt;version&gt;</code> with <code>cancel-in-progress: false</code> queues overlapping pushes so two runs never mutate the same CloudFormation stack simultaneously.</li>
+</ol></li>
+<li><strong>Fail-fast configuration check</strong>: Validates <code>AWS_ROLE_ARN</code> (variable) and <code>OPENAI_API_KEY</code> / <code>API_KEY</code> (secrets) in step 1 instead of failing 10 minutes into a build.</li>
+<li><strong>Immutable commit-SHA image tags (&quot;medicine batch numbers&quot;)</strong>:
+<ol>
+<li>Images are tagged with both the 7-char commit SHA (<code>${GITHUB_SHA::7}</code>) and <code>$VERSION</code>, and CloudFormation deploys the <strong>commit-SHA tag</strong>.</li>
+<li>Every deployment is traceable to an exact commit, forces ECS to roll out new task definitions cleanly, and makes rollbacks trivial (<code>git revert</code> + push, or re-run an earlier green workflow).</li>
+</ol></li>
+<li><strong>Smart rollback behavior (First Creation vs. Updates)</strong>:
+<ol>
+<li><strong>No stack yet</strong>: Uses <code>--disable-rollback</code> so failed resources stay intact for the <code>if: failure()</code> diagnostics step.</li>
+<li><strong>Previous first creation failed</strong> (<code>CREATE_FAILED</code> / <code>ROLLBACK_COMPLETE</code>): Automatically deletes the broken stack and starts clean.</li>
+<li><strong>Healthy stack exists</strong>: Updates with <strong>normal rollback enabled</strong> + ECS circuit breaker, so a bad commit never takes down the live app.</li>
+</ol></li>
+<li><strong>Automated smoke test &amp; failure diagnostics</strong>: Polls the ALB <code>FrontendURL</code> for HTTP <code>200</code> (up to 5 minutes), publishes a run summary, and on any failure automatically runs the <strong>four-question troubleshooting method</strong> in collapsible log groups.</li>
+</ol>
+<h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-safe-teardown-destroyyml-deletion-order">Safe Teardown (<code>destroy.yml</code>) &amp; Deletion Order<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-safe-teardown-destroyyml-deletion-order" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Manual-only with safety catch</strong>: <code>destroy.yml</code> runs only via <code>workflow_dispatch</code> and aborts unless the operator types <code>DELETE</code> in the confirmation box.</li>
+<li><strong>Retry loop + verification report</strong>: Retries <code>delete-stack</code> up to 3 times (60s apart) to handle AWS releasing ENIs/Cloud Map registrations, optionally deletes shared ECR repos and SSM secrets (<code>delete_shared</code>), and prints a verification audit of remaining resources.</li>
+<li><strong>Order matters when tearing everything down</strong>: Always run <code>destroy.yml</code> <strong>first</strong>, and delete the <code>github-oidc-inventory-agent</code> role stack from your laptop <strong>last</strong> — deleting the IAM role first cuts off the workflow&#x27;s ability to authenticate to AWS.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-cicd-automation-keyless-aws-auth-via-github-oidc-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-cicd-automation-keyless-aws-auth-via-github-oidc-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-cicd-automation-keyless-aws-auth-via-github-oidc-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Github Oidc</span><span class="code-ref-file">inventory-agent-aws-deployment-code/infra/github-oidc.yaml</span></div>
+<pre><code data-lang="yaml">
+AWSTemplateFormatVersion: &quot;2010-09-09&quot;
+Description: &gt;
+  One-time setup for GitHub Actions -&gt; AWS (OIDC). Creates the GitHub OIDC
+  identity provider (optional, one per account) and an IAM role that ONLY
+  workflows from the named GitHub repository can assume. No long-lived AWS
+  access keys are stored in GitHub. Delete this stack to remove both.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Description: GitHub repository allowed to deploy, as owner/name (e.g. shivank101/inventory-agent-aws)
+    AllowedPattern: &quot;^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$&quot;
+    ConstraintDescription: must be owner/name
+
+  CreateOidcProvider:
+    Type: String
+    Default: &quot;true&quot;
+    AllowedValues: [&quot;true&quot;, &quot;false&quot;]
+    Description: &gt;
+      An AWS account can hold only ONE provider for token.actions.githubusercontent.com.
+      Set to &quot;false&quot; if the first deploy fails with EntityAlreadyExists (the provider is
+      already there from another project) - the role will reuse the existing provider.
+
+  RoleName:
+    Type: String
+    Default: github-actions-inventory-agent-deploy
+    Description: Name of the IAM role GitHub Actions will assume
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOidcProvider, &quot;true&quot;]
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+      # AWS validates GitHub&#x27;s certificate chain itself; these thumbprints are
+      # the documented placeholders and are accepted as-is.
+      ThumbprintList:
+        - 6938fd4d98bab03faadb97b34396831e3780aea1
+        - 1c58a3a8518e8759bf075b76b750d4f2df264fcd
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: !Sub Assumed by GitHub Actions workflows of ${GitHubRepo} to deploy the inventory agent
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: &quot;2012-10-17&quot;
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - MakeProvider
+# ... (see full file: github-oidc.yaml)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Deploy</span><span class="code-ref-file">inventory-agent-aws-deployment-code/.github/workflows/deploy.yml</span></div>
+<pre><code data-lang="yaml">
+# =============================================================================
+# Deploy to AWS — the CI/CD version of docs/02-deploy-by-hand.html
+#
+#   push to main  ──▶  build images ──▶ push to ECR ──▶ secrets to SSM
+#                 ──▶  aws cloudformation deploy (network, EFS, ECS, ALB, services)
+#                 ──▶  print the public URL in the job summary
+#
+# Authentication: GitHub OIDC -&gt; IAM role (infra/github-oidc.yaml). No AWS keys
+# are stored in GitHub.
+#
+# Repository configuration (Settings -&gt; Secrets and variables -&gt; Actions):
+#   variables:  AWS_ROLE_ARN (required)  AWS_REGION (default us-east-1)
+#               DEPLOY_VERSION (default v1)  OPENAI_MODEL (default gpt-4o-mini)
+#   secrets:    OPENAI_API_KEY (required)  API_KEY (required)
+# =============================================================================
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - &quot;backend/**&quot;
+      - &quot;frontend/**&quot;
+      - &quot;db/**&quot;
+      - &quot;infra/inventory-stack.yaml&quot;
+      - &quot;.github/workflows/deploy.yml&quot;
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # needed to request the OIDC token for AWS
+  contents: read
+
+# never run two deployments of the same version at once
+concurrency:
+  group: deploy-${{ vars.DEPLOY_VERSION || &#x27;v1&#x27; }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || &#x27;us-east-1&#x27; }}
+  VERSION: ${{ vars.DEPLOY_VERSION || &#x27;v1&#x27; }}
+  OPENAI_MODEL: ${{ vars.OPENAI_MODEL || &#x27;gpt-4o-mini&#x27; }}
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Check repository configuration
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          missing=&quot;&quot;
+          [ -z &quot;$AWS_ROLE_ARN&quot; ]   &amp;&amp; missing=&quot;$missing AWS_ROLE_ARN(variable)&quot;
+          [ -z &quot;$OPENAI_API_KEY&quot; ] &amp;&amp; missing=&quot;$missing OPENAI_API_KEY(secret)&quot;
+# ... (see full file: deploy.yml)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-how-all-building-blocks-connect" data-topic="8-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#8-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="8-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-how-all-building-blocks-connect-theory">
+                            <p>This module progresses through three cohesive layers from code to cloud automation:</p>
+<ol>
+<li><strong>Application Layer (<code>backend/</code>, <code>frontend/</code>, <code>db/</code>)</strong>: Separates a Gradio chat UI from a stateless FastAPI backend running a deterministic two-tool LangChain agent (<code>lookup_inventory</code> + <code>calculate_reorder</code>) backed by SQLite, protected by <code>X-API-Key</code> and agent guardrails (<code>temperature=0</code>, <code>max_iterations=6</code>).</li>
+<li><strong>Packaging &amp; Infrastructure Layer (<code>Dockerfile</code>s, <code>docker-compose.yaml</code>, <code>infra/inventory-stack.yaml</code>)</strong>: Packages both services as <code>linux/amd64</code> containers with <code>/app/data</code> separated from <code>/app/db/schema.sql</code>, then maps the exact same architecture onto AWS via one versioned CloudFormation stack (VPC, chained Security Groups, ALB, Cloud Map, ECS Fargate, EFS, SSM, IAM, CloudWatch).</li>
+<li><strong>Automation &amp; Operations Layer (<code>infra/github-oidc.yaml</code>, <code>.github/workflows/deploy.yml</code>, <code>destroy.yml</code>)</strong>: Replaces manual CLI steps with keyless OIDC CI/CD, commit-SHA image tagging, safe rolling updates with circuit-breaker rollback, automated smoke testing/diagnostics, and guarded teardown.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="8-how-all-building-blocks-connect-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-how-all-building-blocks-connect-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#8-how-all-building-blocks-connect-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-how-all-building-blocks-connect-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Dockerfile</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/Dockerfile</span></div>
+<pre><code data-lang="dockerfile">
+FROM python:3.11-slim
+
+# Set working directory to app root so relative paths (../db/) work correctly
+WORKDIR /app
+
+# Copy backend source and db schema
+COPY backend/ ./backend/
+COPY db/schema.sql ./db/schema.sql
+
+WORKDIR /app/backend
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# The SQLite file lives on a persistent volume mounted at /app/data (EFS on AWS).
+# NOTE: this is deliberately NOT /app/db — mounting there would hide schema.sql.
+ENV DB_PATH=/app/data/inventory.db
+ENV PORT=8000
+
+EXPOSE 8000
+
+# Health check without curl (not installed in python:slim)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD python -c &quot;import urllib.request,os; urllib.request.urlopen(&#x27;http://127.0.0.1:&#x27; + os.environ.get(&#x27;PORT&#x27;,&#x27;8000&#x27;) + &#x27;/health&#x27;, timeout=4)&quot; || exit 1
+
+# init_db.py is idempotent: creates schema + seeds sample data if not present
+CMD [&quot;sh&quot;, &quot;-c&quot;, &quot;python init_db.py &amp;&amp; uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2&quot;]
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Docker Compose</span><span class="code-ref-file">inventory-agent-aws-deployment-code/docker-compose.yaml</span></div>
+<pre><code data-lang="yaml">
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - &quot;8000:8000&quot;
+    volumes:
+      - db_data:/app/data       # Persist SQLite db across restarts (same path as EFS on AWS)
+    env_file:
+      - .env
+    environment:
+      - DB_PATH=/app/data/inventory.db
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;python&quot;, &quot;-c&quot;, &quot;import urllib.request; urllib.request.urlopen(&#x27;http://127.0.0.1:8000/health&#x27;, timeout=4)&quot;]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - &quot;7860:7860&quot;
+    env_file:
+      - .env
+    environment:
+      - BACKEND_URL=http://backend:8000   # Overrides .env — uses Docker network name
+      - PORT=7860
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db_data:
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-quick-self-check-questions" data-topic="9-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="9-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why is the persistent volume mounted at <code>/app/data</code> instead of <code>/app/db</code>?</p>
+    <p>Because <code>db/schema.sql</code> is baked into the Docker image at <code>/app/db/schema.sql</code>. Mounting an empty EFS volume onto <code>/app/db</code> would hide <code>schema.sql</code> and crash <code>init_db()</code> on startup.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why does the backend have two different IAM roles (<code>TaskExecutionRole</code> vs. <code>TaskRole</code>)?</p>
+    <p><code>TaskExecutionRole</code> is used by the <strong>ECS platform</strong> before/around the container (pulling ECR images, writing CloudWatch logs, reading/decrypting SSM secrets). <code>TaskRole</code> is assumed by the <strong>application inside the container</strong> (EFS mount/write and ECS Exec <code>ssmmessages</code>).</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">If the backend is private (no public ALB), why does it still enforce <code>X-API-Key</code>?</p>
+    <p><strong>Defence in depth</strong>: relying solely on network boundaries means a single misconfigured security group or load balancer rule would expose the API and OpenAI bill. Checking <code>X-API-Key</code> adds an independent application-layer lock.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why do Fargate tasks in this stack sit in public subnets with public IPs instead of private subnets?</p>
+    <p>So tasks can make outbound calls (ECR image pulls, OpenAI API) through the Internet Gateway without paying ~\$32/month for a NAT Gateway, while Security Groups still block all unauthorized inbound traffic.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What is the difference between pausing ECS services (<code>--desired-count 0</code>) and deleting the CloudFormation stack?</p>
+    <p>Pausing stops Fargate compute charges, but you still pay ~\$1/day for the ALB, public IPs, and DNS (and ECS will not auto-wake on traffic). Deleting the stack removes all versioned resources and drops ongoing cost to nearly \$0.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why does <code>deploy.yml</code> tag and deploy images with the 7-character commit SHA instead of reusing <code>:v1</code>?</p>
+    <p>Commit-SHA tags make every deployment immutable and traceable to an exact git commit, force ECS to register a new task definition revision on every push, and allow exact rollbacks without overwriting previous images.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why must you run <code>destroy.yml</code> before deleting the <code>github-oidc-inventory-agent</code> CloudFormation stack?</p>
+    <p>Because <code>destroy.yml</code> assumes the IAM role created by <code>github-oidc-inventory-agent</code> via OIDC. Deleting that role stack first locks GitHub Actions out of AWS before it can delete the application stack.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="08-ai-evals-in-practice.html">&larr; 08. AI Evals in Practice</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="10-ai-agents-in-finance.html">10. AI Agents in Finance &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

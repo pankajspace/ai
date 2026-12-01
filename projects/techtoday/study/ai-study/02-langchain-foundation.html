@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>02. LangChain Foundations | AI Study | TechToday</title>
+    <meta name="description" content="Reproducible setup, LCEL chains, cloud vs. local Ollama models, AIMessage anatomy, and LangSmith tracing." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-reproducible-setup-secrets-provider-portability">1. Reproducible Setup, Secrets &amp; Provider Portability</a></li><li><a href="#2-safe-environment-verification">2. Safe Environment Verification</a></li><li><a href="#3-core-langchain-primitives-lcel-chains">3. Core LangChain Primitives &amp; LCEL Chains</a></li><li><a href="#4-cloud-vs-local-models-swapping-to-ollama">4. Cloud vs. Local Models: Swapping to Ollama</a></li><li><a href="#5-anatomy-of-the-aimessage-response-object">5. Anatomy of the `AIMessage` Response Object</a></li><li><a href="#6-zero-code-observability-with-langsmith-tracing">6. Zero-Code Observability with LangSmith Tracing</a></li><li><a href="#7-how-all-building-blocks-connect">7. How All Building Blocks Connect</a></li><li><a href="#8-quick-self-check-questions">8. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="02-langchain-foundation">02. LangChain Foundations<a class="headerlink" href="#02-langchain-foundation" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>02-langchain-foundation</code>. Focused on the core LangChain mental models — prompt templates, provider-agnostic chat models, LCEL chains, cloud vs. local trade-offs, <code>AIMessage</code> anatomy, and zero-code observability — without boilerplate code clutter.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-reproducible-setup-secrets-provider-portability" data-topic="1-reproducible-setup-secrets-provider-portability">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-reproducible-setup-secrets-provider-portability">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-reproducible-setup-secrets-provider-portability" class="topic-title">Reproducible Setup, Secrets &amp; Provider Portability<a class="headerlink" href="#1-reproducible-setup-secrets-provider-portability" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-reproducible-setup-secrets-provider-portability">
+                    <div class="part-section is-collapsed" id="1-reproducible-setup-secrets-provider-portability-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-reproducible-setup-secrets-provider-portability-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-reproducible-setup-secrets-provider-portability-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-reproducible-setup-secrets-provider-portability-theory">
+                            <p><strong>Reference files:</strong> <code>pyproject.toml</code>, <code>sample.env.example</code>, <code>sample_data.py</code></p>
+<h3 id="1-reproducible-setup-secrets-provider-portability-concept">Concept<a class="headerlink" href="#1-reproducible-setup-secrets-provider-portability-concept" title="Permanent link">#</a></h3>
+<p>Building reliable AI workflows starts before writing any prompt: you need <strong>locked dependencies</strong>, <strong>config-driven secrets and model selection</strong>, and a <strong>fixed test input</strong> so you can evaluate model changes objectively.</p>
+<h3 id="1-reproducible-setup-secrets-provider-portability-key-mental-models">Key Mental Models<a class="headerlink" href="#1-reproducible-setup-secrets-provider-portability-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Modular LangChain architecture</strong>: LangChain splits its ecosystem into focused packages rather than one monolith:
+<ol>
+<li><code>langchain-core</code> — The universal abstractions (<code>PromptTemplate</code>, <code>RunnableSequence</code>, <code>AIMessage</code>).</li>
+<li>Provider packages (<code>langchain-openai</code>, <code>langchain-ollama</code>) — Thin adapters that plug specific LLM backends into those same core interfaces.</li>
+<li><code>langchain</code> — High-level orchestration (chains and agents).</li>
+</ol></li>
+<li><strong>Provider portability via OpenAI-compatible APIs</strong>: Many cloud providers (like Groq) implement OpenAI&#x27;s HTTP schema. Changing <code>OPENAI_BASE_URL</code>, <code>OPENAI_API_KEY</code>, and <code>OPENAI_MODEL</code> in <code>.env</code> switches providers with <strong>zero Python code changes</strong>.</li>
+<li><strong>Controlled experiments with shared input</strong>: Keeping a single biography (<code>PERSON_INFORMATION</code> in <code>sample_data.py</code>) across all scripts lets you compare cloud vs. local models on the exact same input — isolating model quality from prompt or data differences.</li>
+<li><strong><code>.env</code> discipline</strong>: Never commit <code>.env</code> to Git; write <code>KEY=value</code> with no spaces around <code>=</code> and no extra quotes.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-reproducible-setup-secrets-provider-portability-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-reproducible-setup-secrets-provider-portability-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-reproducible-setup-secrets-provider-portability-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-reproducible-setup-secrets-provider-portability-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Sample Data</span><span class="code-ref-file">sample_data.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+===============================================================================
+ Future with Shivank — AI Harness
+ Section 1 · Sample input text shared by scripts 02, 03 and 04
+===============================================================================
+
+WHY THIS FILE EXISTS
+--------------------
+Every script in this section asks an LLM to summarise the SAME piece of text,
+so you can compare a cloud model (OpenAI) with a local model (Ollama) on an
+identical input. Keeping the text in one place means you only edit it once.
+
+TRY THIS
+--------
+Replace PERSON_INFORMATION with a paragraph about anyone you like (a scientist,
+a cricketer, your favourite founder) and re-run the scripts. Nothing else in
+the code needs to change — that is the power of a prompt TEMPLATE.
+===============================================================================
+&quot;&quot;&quot;
+
+# A short biography written for this course. Triple quotes let one Python
+# string span many lines.
+PERSON_INFORMATION = &quot;&quot;&quot;
+Avul Pakir Jainulabdeen Abdul Kalam (15 October 1931 – 27 July 2015) was an
+Indian aerospace scientist and statesman who served as the 11th President of
+India from 2002 to 2007. He was born into a modest family in Rameswaram, Tamil
+Nadu, and as a boy he sold newspapers to support his family&#x27;s income before
+studying physics and then aerospace engineering at the Madras Institute of
+Technology.
+
+Kalam spent most of his scientific career at the Defence Research and
+Development Organisation (DRDO) and the Indian Space Research Organisation
+(ISRO). At ISRO he was project director of SLV-III, India&#x27;s first indigenously
+developed satellite launch vehicle, which placed the Rohini satellite into
+orbit in 1980. He later led the development of several missile programmes,
+which earned him the popular title &quot;Missile Man of India&quot;, and he played a
+central organisational role in the Pokhran-II nuclear tests in 1998.
+
+He was awarded the Bharat Ratna, India&#x27;s highest civilian honour, in 1997.
+As President he became known as the &quot;People&#x27;s President&quot; because of his
+simple lifestyle and his habit of speaking directly with students across the
+country. His autobiography, &quot;Wings of Fire&quot; (1999), became a bestseller and
+remains popular with young readers. Kalam died on 27 July 2015 while
+delivering a lecture to students at the Indian Institute of Management
+Shillong, doing what he loved most: teaching.
+&quot;&quot;&quot;
+
+# ↑ Used like this in the other scripts:
+#     from sample_data import PERSON_INFORMATION
+#     chain.invoke({&quot;information&quot;: PERSON_INFORMATION})
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-safe-environment-verification" data-topic="2-safe-environment-verification">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-safe-environment-verification">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-safe-environment-verification" class="topic-title">Safe Environment Verification<a class="headerlink" href="#2-safe-environment-verification" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-safe-environment-verification">
+                    <div class="part-section is-collapsed" id="2-safe-environment-verification-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-safe-environment-verification-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-safe-environment-verification-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-safe-environment-verification-theory">
+                            <p><strong>Reference file:</strong> <code>01_hello_world_env_setup.py</code> <em>(runs with or without an API key)</em></p>
+<h3 id="2-safe-environment-verification-concept">Concept<a class="headerlink" href="#2-safe-environment-verification-concept" title="Permanent link">#</a></h3>
+<p>Before making paid network calls, a healthy AI project verifies two basics: the virtual environment is active and required secrets are loaded into <code>os.environ</code> — <strong>without ever printing raw API keys</strong> to terminals, logs, or screenshots.</p>
+<h3 id="2-safe-environment-verification-key-mental-models">Key Mental Models<a class="headerlink" href="#2-safe-environment-verification-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Load environment early</strong>: Calling <code>load_dotenv()</code> at startup populates <code>os.environ</code> from <code>.env</code> before any SDK initializes.</li>
+<li><strong>Precedence rule</strong>: Variables already exported in your terminal shell take precedence over <code>.env</code> by default — useful for temporary overrides in CI/CD or testing.</li>
+<li><strong>Safe secret verification</strong>: Rather than printing a key, inspect only its prefix (e.g., <code>&#x27;sk-proj-&#x27;</code> vs. <code>&#x27;gsk_&#x27;</code>) and character length. That confirms both presence and key type while preventing accidental credential leaks.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-safe-environment-verification-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-safe-environment-verification-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-safe-environment-verification-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-safe-environment-verification-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Hello World Env Setup</span><span class="code-ref-file">01_hello_world_env_setup.py</span></div>
+<pre><code data-lang="python">
+import os
+
+from dotenv import load_dotenv
+
+# Reads &quot;.env&quot; from the current folder (and its parents) and puts every
+# KEY=value pair into os.environ. Existing environment variables win, so a key
+# exported in your terminal overrides the one in .env.
+load_dotenv()
+
+
+# -----------------------------------------------------------------------------
+# describe_secret()
+# -----------------------------------------------------------------------------
+# Safely reports whether a secret is loaded WITHOUT printing it.
+# Never print a full API key: terminal output ends up in screenshots, screen
+# recordings and logs.
+#
+#   Input : name (str) — the environment variable to check, e.g. &quot;OPENAI_API_KEY&quot;
+#   Output: (str) a human-friendly status line
+def describe_secret(name: str) -&gt; str:
+    value = os.environ.get(name)
+    if not value:
+        return f&quot;{name} is missing ❌  → copy .env.example to .env and add your key&quot;
+    # Show only the first 8 characters, which identify the key TYPE
+    # (e.g. &#x27;sk-proj-&#x27; for an OpenAI project key) but are useless to an attacker.
+    return f&quot;{name} loaded ✅  (starts with {value[:8]!r}, {len(value)} characters)&quot;
+
+
+# ↑ Examples:
+#   describe_secret(&quot;OPENAI_API_KEY&quot;) → &quot;OPENAI_API_KEY loaded ✅  (starts with &#x27;sk-proj-&#x27;, 164 characters)&quot;
+#   describe_secret(&quot;NOT_A_REAL_VAR&quot;) → &quot;NOT_A_REAL_VAR is missing ❌  → copy .env.example ...&quot;
+
+
+def main() -&gt; None:
+    print(&quot;Hello from Future with Shivank — AI Harness!&quot;)
+
+    # Verify the key that scripts 02 and 04 need.
+    print(describe_secret(&quot;OPENAI_API_KEY&quot;))
+
+    # LangSmith tracing is optional. When LANGSMITH_TRACING=true and
+    # LANGSMITH_API_KEY are set, every LangChain call is recorded automatically
+    # (no code changes needed) and you can inspect it at https://smith.langchain.com
+    tracing = os.environ.get(&quot;LANGSMITH_TRACING&quot;, &quot;(not set)&quot;)
+    hint = (
+        &quot;→ tracing is optional, see Script 02&quot;
+        if tracing != &quot;true&quot;
+        else &quot;→ runs will appear in LangSmith&quot;
+    )
+    print(f&quot;LANGSMITH_TRACING = {tracing} {hint}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-core-langchain-primitives-lcel-chains" data-topic="3-core-langchain-primitives-lcel-chains">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-core-langchain-primitives-lcel-chains">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-core-langchain-primitives-lcel-chains" class="topic-title">Core LangChain Primitives &amp; LCEL Chains<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-core-langchain-primitives-lcel-chains">
+                    <div class="part-section is-collapsed" id="3-core-langchain-primitives-lcel-chains-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-core-langchain-primitives-lcel-chains-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-core-langchain-primitives-lcel-chains-theory">
+                            <p><strong>Reference file:</strong> <code>02_summary_chain_openai.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="3-core-langchain-primitives-lcel-chains-concept">Concept<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-concept" title="Permanent link">#</a></h3>
+<p>Instead of gluing raw strings and provider-specific HTTP calls together, LangChain models every component as a <strong><code>Runnable</code></strong> — a standard unit with a uniform interface (<code>.invoke()</code>, <code>.batch()</code>, <code>.stream()</code>). Almost every LangChain application starts by composing three primitives using <strong>LCEL (LangChain Expression Language)</strong>:</p>
+<ol>
+<li><strong><code>PromptTemplate</code></strong>: Separates reusable prompt structure (instructions + <code>{placeholder}</code> slots) from dynamic runtime data.</li>
+<li><strong>Chat Model (<code>ChatOpenAI</code>)</strong>: A standardized wrapper around an LLM provider that accepts formatted prompts and returns structured messages.</li>
+<li><strong>Chain (<code>prompt | llm</code>)</strong>: The pipe operator (<code>|</code>) composes components into a <strong><code>RunnableSequence</code></strong>, automatically feeding the output of the left step into the input of the right step.</li>
+</ol>
+<h3 id="3-core-langchain-primitives-lcel-chains-data-flow">Data Flow<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-data-flow" title="Permanent link">#</a></h3>
+<div class="ascii">{&quot;information&quot;: &quot;&lt;bio text&gt;&quot;}
+        │
+        ▼
+  PromptTemplate         fills {information} → formatted prompt
+        │
+        ▼
+  ChatOpenAI             sends prompt to model (temperature=0)
+        │
+        ▼
+  AIMessage              .text → plain string answer</div>
+<h3 id="3-core-langchain-primitives-lcel-chains-key-mental-models">Key Mental Models<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Prompt as an output contract</strong>: Specifying explicit structure (e.g., <em>&quot;1. headline, 2. three-bullet summary, 3. one interview question&quot;</em>) and grounding (<em>&quot;Using only this text&quot;</em>) keeps the <strong>shape</strong> of the output consistent even though exact LLM wording varies across runs.</li>
+<li><strong>Always read <code>response.text</code> instead of <code>response.content</code></strong>: Newer OpenAI models use the Responses API, where <code>.content</code> can be a <code>list</code> of structured content blocks rather than a string. <code>.text</code> normalizes the reply into a plain Python <code>str</code> across all providers.</li>
+<li><strong>Temperature compatibility</strong>: Setting <code>temperature=0</code> requests deterministic sampling; for reasoning models that do not accept custom temperatures, LangChain automatically drops the parameter so your code stays portable.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-core-langchain-primitives-lcel-chains-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-core-langchain-primitives-lcel-chains-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-core-langchain-primitives-lcel-chains-code">
+                            <div class="code-ref-header"><span class="code-ref-title">02 Summary Chain Openai</span><span class="code-ref-file">02_summary_chain_openai.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+===============================================================================
+ Future with Shivank — AI Harness
+ Section 1 · Script 02 · Your first LangChain chain: PromptTemplate | ChatOpenAI
+===============================================================================
+
+WHAT THIS FILE TEACHES
+----------------------
+The three building blocks you will use in EVERY later section:
+
+  1. PromptTemplate  – a prompt with {placeholders} that you fill at run time.
+  2. Chat model      – a Python object that talks to an LLM (here: OpenAI).
+  3. Chain (`|`)     – the pipe operator connects blocks, so the output of one
+                       becomes the input of the next (LCEL = LangChain
+                       Expression Language).
+
+        {&quot;information&quot;: &quot;&lt;bio text&gt;&quot;}
+                  │
+                  ▼
+        ┌───────────────────┐   fills {information} in the template
+        │  PromptTemplate   │
+        └─────────┬─────────┘
+                  │  StringPromptValue(&quot;Here is a short biography: ... interview&quot;)
+                  ▼
+        ┌───────────────────┐   sends the prompt to OpenAI
+        │    ChatOpenAI     │
+        └─────────┬─────────┘
+                  │  AIMessage(content=..., response_metadata=...)
+                  ▼
+           response.text  → the answer as a plain string
+
+PREREQUISITES (.env)
+--------------------
+    OPENAI_API_KEY=sk-...
+    OPENAI_MODEL=gpt-5.6-sol          # optional — this is the default
+    # Optional tracing (see the bottom of this docstring):
+    LANGSMITH_TRACING=true
+    LANGSMITH_API_KEY=lsv2_...
+    LANGSMITH_PROJECT=section-01-langchain-foundations
+
+HOW TO RUN
+----------
+    uv run python 02_summary_chain_openai.py
+
+EXPECTED OUTPUT (sample — the wording changes on every run)
+-----------------------------------------------------------
+    Hello from Future with Shivank — AI Harness!
+    Model: gpt-5.6-sol
+
+    1. Headline: From newspaper boy in Rameswaram to India&#x27;s &quot;Missile Man&quot; and President.
+
+    2. Summary for a 12-year-old:
+    - He was a scientist who helped India build its own rockets and put a
+      satellite into space.
+    - People called him the &quot;Missile Man of India&quot;, and later he became the
+      country&#x27;s 11th President.
+    - He loved teaching students and was giving a lecture when he died in 2015.
+
+# ... (see full file: 02_summary_chain_openai.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-cloud-vs-local-models-swapping-to-ollama" data-topic="4-cloud-vs-local-models-swapping-to-ollama">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-cloud-vs-local-models-swapping-to-ollama">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-cloud-vs-local-models-swapping-to-ollama" class="topic-title">Cloud vs. Local Models: Swapping to Ollama<a class="headerlink" href="#4-cloud-vs-local-models-swapping-to-ollama" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-cloud-vs-local-models-swapping-to-ollama">
+                    <div class="part-section is-collapsed" id="4-cloud-vs-local-models-swapping-to-ollama-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-cloud-vs-local-models-swapping-to-ollama-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-cloud-vs-local-models-swapping-to-ollama-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-cloud-vs-local-models-swapping-to-ollama-theory">
+                            <p><strong>Reference file:</strong> <code>03_summary_chain_ollama.py</code> <em>(runs locally — requires Ollama + <code>gemma3:270m</code>)</em></p>
+<h3 id="4-cloud-vs-local-models-swapping-to-ollama-concept">Concept<a class="headerlink" href="#4-cloud-vs-local-models-swapping-to-ollama-concept" title="Permanent link">#</a></h3>
+<p>Because every LangChain chat model implements the exact same <code>Runnable</code> contract, swapping a paid cloud API (<code>ChatOpenAI</code>) for a free, private local model (<code>ChatOllama</code>, talking to Ollama&#x27;s local server at <code>localhost:11434</code>) is a <strong>one-line change</strong>. The <code>PromptTemplate</code>, pipe operator (<code>|</code>), <code>.invoke()</code>, and <code>response.text</code> remain completely untouched.</p>
+<h3 id="4-cloud-vs-local-models-swapping-to-ollama-cloud-vs-local-trade-offs">Cloud vs. Local Trade-Offs<a class="headerlink" href="#4-cloud-vs-local-models-swapping-to-ollama-cloud-vs-local-trade-offs" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Why run locally (Ollama)</strong>:
+<ol>
+<li><strong>Zero per-token cost</strong> and <strong>complete data privacy</strong> (prompts never leave your machine).</li>
+<li><strong>Works offline</strong> — great for prototyping, air-gapped environments, and learning.</li>
+</ol></li>
+<li><strong>The model-size vs. instruction-following trade-off</strong>:
+<ol>
+<li>Tiny models like <code>gemma3:270m</code> (~300 MB, 270M parameters) are fast and run on almost any laptop, but frequently struggle with strict formatting contracts (e.g., returning 4 bullets instead of 3 or skipping a requested section).</li>
+<li>Larger local models (e.g., <code>gemma4</code>, ~10 GB) follow instructions far better, but require significantly more RAM/VRAM and run slower.</li>
+<li>Cloud frontier models give the strongest reasoning and instruction adherence, at the cost of API fees, latency over the internet, and sending data to a third party.</li>
+</ol></li>
+<li><strong>Common local failure modes</strong>:
+<ol>
+<li><code>ConnectionError</code> → Ollama&#x27;s background server isn&#x27;t running (<code>ollama serve</code>).</li>
+<li>Model not found → The weights haven&#x27;t been downloaded locally yet (<code>ollama pull &lt;model&gt;</code>).</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-cloud-vs-local-models-swapping-to-ollama-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-cloud-vs-local-models-swapping-to-ollama-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-cloud-vs-local-models-swapping-to-ollama-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-cloud-vs-local-models-swapping-to-ollama-code">
+                            <div class="code-ref-header"><span class="code-ref-title">03 Summary Chain Ollama</span><span class="code-ref-file">03_summary_chain_ollama.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+===============================================================================
+ Future with Shivank — AI Harness
+ Section 1 · Script 03 · Same chain, LOCAL open-weights model (Ollama)
+===============================================================================
+
+WHAT THIS FILE TEACHES
+----------------------
+LangChain gives every chat model the same interface. To move from a paid cloud
+model (OpenAI) to a free model running on YOUR laptop, you change exactly ONE
+line — the model object. The prompt, the chain and invoke() stay identical:
+
+    Script 02:  llm = ChatOpenAI(temperature=0, model=&quot;gpt-5.6-sol&quot;)
+    Script 03:  llm = ChatOllama(temperature=0, model=&quot;gemma3:270m&quot;)   ← only change
+
+Ollama is a free app that downloads open-weights models (Gemma, Qwen, Llama,
+...) and serves them on http://localhost:11434. No API key, no cost, and your
+data never leaves your machine.
+
+PREREQUISITES
+-------------
+1. Install Ollama from https://ollama.com/download and start it.
+2. Download the model once (≈300 MB for the tiny 270-million-parameter Gemma):
+       ollama pull gemma3:270m
+3. Optional — use a bigger/better local model by adding to .env:
+       OLLAMA_MODEL=gemma4          # much better answers, ≈10 GB download
+
+HOW TO RUN
+----------
+    uv run python 03_summary_chain_ollama.py
+
+EXPECTED OUTPUT (sample — small local models vary a lot)
+--------------------------------------------------------
+    Hello from Future with Shivank — AI Harness!
+    Model: gemma3:270m (local, via Ollama)
+
+    **Headline:** Abdul Kalam: The Missile Man of India
+
+    **Summary:**
+    * Abdul Kalam was a scientist who worked at ISRO and DRDO.
+    * He became the 11th President of India.
+    * He wrote a book called &quot;Wings of Fire&quot;.
+    * He was born in Rameswaram ...
+
+WHAT TO NOTICE
+--------------
+The local answer comes back FAST, but a 270M-parameter model is tiny compared
+with GPT-class models. It often ignores parts of the instructions — for
+example it may write four bullets instead of three, or forget the interview
+question. That is the
+classic trade-off: cost/privacy/speed versus quality. Try OLLAMA_MODEL=gemma4
+and compare.
+
+TROUBLESHOOTING
+---------------
+  ConnectionError / &quot;Failed to connect to Ollama&quot;  → the Ollama app is not running.
+  &quot;model &#x27;gemma3:270m&#x27; not found&quot;                  → run: ollama pull gemma3:270m
+===============================================================================
+# ... (see full file: 03_summary_chain_ollama.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-anatomy-of-the-aimessage-response-object" data-topic="5-anatomy-of-the-aimessage-response-object">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-anatomy-of-the-aimessage-response-object">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-anatomy-of-the-aimessage-response-object" class="topic-title">Anatomy of the `AIMessage` Response Object<a class="headerlink" href="#5-anatomy-of-the-aimessage-response-object" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-anatomy-of-the-aimessage-response-object">
+                    <div class="part-section is-collapsed" id="5-anatomy-of-the-aimessage-response-object-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-anatomy-of-the-aimessage-response-object-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-anatomy-of-the-aimessage-response-object-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-anatomy-of-the-aimessage-response-object-theory">
+                            <p><strong>Reference file:</strong> <code>04_inspect_the_response_object.py</code> <em>(supports OpenAI or <code>--local</code> for Ollama)</em></p>
+<h3 id="5-anatomy-of-the-aimessage-response-object-concept">Concept<a class="headerlink" href="#5-anatomy-of-the-aimessage-response-object-concept" title="Permanent link">#</a></h3>
+<p>Calling <code>chain.invoke()</code> does <strong>not</strong> return a bare string — it returns an <strong><code>AIMessage</code></strong> object. Production AI systems need far more than raw text: they need to track token spend, debug provider behavior, distinguish conversation roles, and detect when the model wants to call a tool.</p>
+<h3 id="5-anatomy-of-the-aimessage-response-object-what-lives-inside-aimessage">What Lives Inside <code>AIMessage</code><a class="headerlink" href="#5-anatomy-of-the-aimessage-response-object-what-lives-inside-aimessage" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>type</code></strong>: Always <code>&quot;ai&quot;</code> — distinguishes assistant messages from <code>&quot;human&quot;</code>, <code>&quot;system&quot;</code>, and <code>&quot;tool&quot;</code> messages in multi-turn conversations.</li>
+<li><strong><code>text</code> vs. <code>content</code></strong>:
+<ol>
+<li><code>.text</code> is the normalized plain-string reply (use this in application logic).</li>
+<li><code>.content</code> is the raw provider payload (either a <code>str</code> or a <code>list</code> of content blocks on newer Responses-API models).</li>
+</ol></li>
+<li><strong><code>tool_calls</code></strong>: An empty list <code>[]</code> for normal text replies; populated with structured tool-invocation requests when building agents. This single field is the bridge from chains to agents.</li>
+<li><strong><code>usage_metadata</code> (Standardized)</strong>: Provider-independent token counts (<code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>) used for cost estimation, rate-limit tracking, and context budgeting.</li>
+<li><strong><code>response_metadata</code> (Provider-Specific)</strong>: Raw backend details — e.g., OpenAI includes <code>model_name</code>, <code>status</code>, and <code>model_provider</code>, while Ollama includes <code>model</code>, <code>done_reason</code>, and <code>total_duration</code>.</li>
+<li><strong><code>id</code></strong>: Unique identifier for the individual model response, useful for logging and tracing.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-anatomy-of-the-aimessage-response-object-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-anatomy-of-the-aimessage-response-object-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-anatomy-of-the-aimessage-response-object-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-anatomy-of-the-aimessage-response-object-code">
+                            <div class="code-ref-header"><span class="code-ref-title">04 Inspect The Response Object</span><span class="code-ref-file">04_inspect_the_response_object.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+===============================================================================
+ Future with Shivank — AI Harness
+ Section 1 · Script 04 · What exactly comes back from an LLM call?
+===============================================================================
+
+WHAT THIS FILE TEACHES
+----------------------
+In Scripts 02/03 we only printed the answer text. But chain.invoke() returns a
+rich object called an AIMessage. Knowing its fields is essential for agents:
+in Section 2 onwards, the SAME object carries the model&#x27;s tool calls.
+
+This script prints every important field — the same things you would see if
+you put a breakpoint on `print(response.text)` and explored `response` in your
+IDE&#x27;s debugger.
+
+    AIMessage
+    ├── type               &quot;ai&quot;  (vs &quot;human&quot;, &quot;system&quot;, &quot;tool&quot;)
+    ├── content            the raw content (a string, or a list of blocks)
+    ├── text               the answer as one plain string  ← use this
+    ├── tool_calls         [] for now — filled when the model wants a tool
+    ├── usage_metadata     input / output / total tokens  → cost
+    ├── response_metadata  model name, finish reason, provider ...
+    └── id                 unique id of this response
+
+PREREQUISITES
+-------------
+    OPENAI_API_KEY in .env                (default: cloud model)
+    or Ollama running + `ollama pull gemma3:270m`   (use --local)
+
+HOW TO RUN
+----------
+    uv run python 04_inspect_the_response_object.py            # OpenAI
+    uv run python 04_inspect_the_response_object.py --local    # Ollama
+
+EXPECTED OUTPUT (sample; numbers and ids differ on every run)
+-------------------------------------------------------------
+    Calling gpt-5.6-sol ...
+
+    type(response)        : AIMessage
+    response.type         : ai
+    response.text[:80]    : 1. Headline: From newspaper boy in Rameswaram to India&#x27;s &quot;Missile Man&quot; and Presi...
+    response.tool_calls   : []
+    usage_metadata        : {&#x27;input_tokens&#x27;: 412, &#x27;output_tokens&#x27;: 386, &#x27;total_tokens&#x27;: 798, ...}
+    response_metadata keys: [&#x27;id&#x27;, &#x27;created_at&#x27;, &#x27;model&#x27;, &#x27;status&#x27;, &#x27;model_provider&#x27;, &#x27;model_name&#x27;, ...]
+    model_name            : gpt-5.6-sol
+    response.id           : resp_0a1b2c...
+    content is a          : list  (Responses-API content blocks) — that&#x27;s why we use .text
+
+With --local you will see content is a `str`, a model_name like &#x27;gemma3:270m&#x27;
+and Ollama-specific metadata such as &#x27;done_reason&#x27; and &#x27;total_duration&#x27;.
+===============================================================================
+&quot;&quot;&quot;
+
+import os
+import sys
+
+from dotenv import load_dotenv
+# ... (see full file: 04_inspect_the_response_object.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-zero-code-observability-with-langsmith-tracing" data-topic="6-zero-code-observability-with-langsmith-tracing">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-zero-code-observability-with-langsmith-tracing">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-zero-code-observability-with-langsmith-tracing" class="topic-title">Zero-Code Observability with LangSmith Tracing<a class="headerlink" href="#6-zero-code-observability-with-langsmith-tracing" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-zero-code-observability-with-langsmith-tracing">
+                    <div class="part-section is-collapsed" id="6-zero-code-observability-with-langsmith-tracing-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-zero-code-observability-with-langsmith-tracing-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-zero-code-observability-with-langsmith-tracing-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-zero-code-observability-with-langsmith-tracing-theory">
+                            <p><strong>Configuration:</strong> <code>.env</code> <em>(automatically instruments scripts <code>02</code>, <code>03</code>, and <code>04</code>)</em></p>
+<h3 id="6-zero-code-observability-with-langsmith-tracing-concept">Concept<a class="headerlink" href="#6-zero-code-observability-with-langsmith-tracing-concept" title="Permanent link">#</a></h3>
+<p>Debugging LLM apps with <code>print()</code> statements quickly becomes unmanageable once prompts grow or chains gain multiple steps. <strong>Observability</strong> lets you inspect the exact prompt sent, the latency of every step, and the token cost — and LangChain enables this natively with <strong>LangSmith</strong> via three environment variables (<code>LANGSMITH_TRACING=true</code>, <code>LANGSMITH_API_KEY</code>, <code>LANGSMITH_PROJECT</code>) and <strong>zero Python code changes</strong>.</p>
+<h3 id="6-zero-code-observability-with-langsmith-tracing-what-a-trace-shows">What a Trace Shows<a class="headerlink" href="#6-zero-code-observability-with-langsmith-tracing-what-a-trace-shows" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Top-level <code>RunnableSequence</code> trace</strong>: Groups the entire <code>chain.invoke()</code> execution as one timeline.</li>
+<li><strong>Child Step 1 — <code>PromptTemplate</code></strong>: Displays the exact rendered prompt after <code>{information}</code> substitution, so you can verify what the model actually saw.</li>
+<li><strong>Child Step 2 — <code>ChatOpenAI</code> / <code>ChatOllama</code></strong>: Records latency, input/output token counts, estimated cost, and raw response metadata.</li>
+<li><strong>Provider-agnostic comparison</strong>: Works identically for OpenAI, Groq, and local Ollama runs, allowing side-by-side quality and latency benchmarking.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-how-all-building-blocks-connect" data-topic="7-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#7-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="7-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-how-all-building-blocks-connect-theory">
+                            <ol>
+<li><strong>Safe Configuration (<code>01</code>, <code>sample.env.example</code>)</strong>: <code>load_dotenv()</code> injects secrets and model overrides from <code>.env</code> into <code>os.environ</code> without hardcoding credentials.</li>
+<li><strong>Composable Pipelines (<code>02</code>)</strong>: <code>PromptTemplate | ChatModel</code> creates a <code>RunnableSequence</code> that cleanly separates prompt structure from runtime input (<code>sample_data.py</code>).</li>
+<li><strong>Provider Abstraction (<code>03</code>)</strong>: Because every chat model shares the <code>Runnable</code> interface, swapping <code>ChatOpenAI</code> for <code>ChatOllama</code> (or rerouting to Groq via <code>OPENAI_BASE_URL</code>) leaves the rest of the pipeline unchanged.</li>
+<li><strong>Structured Responses &amp; Agent Readiness (<code>04</code>)</strong>: Every call returns an <code>AIMessage</code> carrying <code>.text</code>, standardized <code>usage_metadata</code>, provider <code>response_metadata</code>, and <code>tool_calls</code> — preparing you directly for tool-calling agents.</li>
+<li><strong>Observability (LangSmith)</strong>: Flipping <code>LANGSMITH_TRACING=true</code> in <code>.env</code> turns on full prompt, latency, and token visibility without touching code.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-quick-self-check-questions" data-topic="8-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="8-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">6</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why should <code>load_dotenv()</code> run before initializing LangChain models, and what wins if a variable is already exported in your shell?</p>
+    <p>It populates <code>os.environ</code> so SDKs automatically discover <code>OPENAI_API_KEY</code> and <code>LANGSMITH_*</code>. Already-exported shell variables win over <code>.env</code> by default.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">What does the pipe operator (<code>prompt | llm</code>) create in LangChain?</p>
+    <p>A <strong><code>RunnableSequence</code></strong> (LCEL chain) where calling <code>.invoke({...})</code> feeds the rendered prompt directly into the chat model.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">Why should you read <code>response.text</code> instead of <code>response.content</code>?</p>
+    <p>Newer OpenAI models using the Responses API can return <code>.content</code> as a <code>list</code> of content blocks; <code>.text</code> always returns a plain string across all providers.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why does switching from OpenAI to local Ollama only take one line of code, and what trade-off do you make with a tiny local model like <code>gemma3:270m</code>?</p>
+    <p>Both <code>ChatOpenAI</code> and <code>ChatOllama</code> implement LangChain&#x27;s <code>Runnable</code> interface. Tiny local models are free, private, and offline, but have weaker instruction-following and formatting reliability than larger local or cloud models.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What is the difference between <code>response.usage_metadata</code> and <code>response.response_metadata</code> on an <code>AIMessage</code>?</p>
+    <p><code>usage_metadata</code> gives standardized, provider-independent token counts (<code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>), whereas <code>response_metadata</code> contains raw provider-specific fields (like OpenAI&#x27;s <code>status</code> vs. Ollama&#x27;s <code>total_duration</code>).</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">How do you enable LangSmith tracing across all scripts without changing Python code?</p>
+    <p>Set <code>LANGSMITH_TRACING=true</code>, <code>LANGSMITH_API_KEY</code>, and <code>LANGSMITH_PROJECT</code> in <code>.env</code>.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="01-llm-system-building-blocks.html">&larr; 01. LLM System Building Blocks</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="03-ai-harness.html">03. Your First Agent (AI Harness) &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

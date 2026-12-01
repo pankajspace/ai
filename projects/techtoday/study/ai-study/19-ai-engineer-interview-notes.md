@@ -1,0 +1,399 @@
+<!--
+Source: 19-ai-engineer-interview-notes.html
+Title: 19. AI Engineering Interview Workshop | AI Study | TechToday
+Description: System design cases, RAG and agent failure modes, evals, security, latency/cost trade-offs, and 50 practice drills.
+-->
+
+# 19. AI Engineering — Interview Workshop
+
+A fast, conceptual revision guide for `03-ai-engineer-interview-notes`. Synthesizes all four end-to-end interview project walkthroughs (24 follow-ups) and 50 practice Q&As — covering foundations, RAG, memory and checkpoints, multi-agent coordination, MCP/A2A protocols, AWS deployment trade-offs, and governance/observability — without code bloat.
+
+## Table of Contents
+
+1. [Foundations: Models, Agents, Frameworks & Workflows](#1-foundations-models-agents-frameworks-workflows)
+2. [Project 1 — Company Policy Assistant (RAG & Document Pipelines)](#2-project-1-company-policy-assistant-rag-document-pipelines)
+3. [Project 2 — Personalised Study Assistant (Memory, Checkpoints & Containers)](#3-project-2-personalised-study-assistant-memory-checkpoints-containers)
+4. [Project 3 — Financial Research Assistant (Multi-Agent Coordination, Latency & Serverless APIs)](#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis)
+5. [Project 4 — Connected Travel Assistant (MCP, A2A & Managed Gateways)](#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways)
+6. [Governance, Safety, Observability & Evaluation](#6-governance-safety-observability-evaluation)
+7. [How All Building Blocks Connect](#7-how-all-building-blocks-connect)
+8. [Quick Self-Check Questions](#8-quick-self-check-questions)
+---
+
+<a id="1-foundations-models-agents-frameworks-workflows"></a>
+
+## 1. Foundations: Models, Agents, Frameworks & Workflows
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Practice Q1–Q7, Q12–Q13, Q15, Q24)*
+
+### Concept
+
+In interviews, the first filter is whether you clearly separate **what the model does**, **what the orchestration framework does**, and **what the hosting runtime and application code enforce**. An AI agent is not a smarter chatbot — it is an application that pairs an LLM with instructions, tools, and a bounded execution loop where **application code** (never the model directly) performs real-world actions.
+
+### Key Mental Models
+
+1. **Three distinct stack layers**:
+   1. **Model & model access**: The LLM (e.g., Claude) generates text or tool requests; Amazon Bedrock provides managed API access without running inference servers. Amazon SageMaker AI enters when a team needs custom model training or self-managed serving control — not merely to keep up with changing business documents.
+   2. **Orchestration framework**: Strands (agent loop, `@tool` registration, `GraphBuilder`) or LangGraph (explicit graph state and durable checkpoints) coordinates prompts, tool calls, and control flow.
+   3. **Hosting runtime & infrastructure**: AWS Lambda, Amazon ECS on Fargate, or Amazon Bedrock AgentCore Runtime runs the application code and wires in databases, memory, networking, and IAM permissions.
+2. **Fixed workflow vs. agent autonomy**:
+   1. Use **fixed control flow** (ordinary Python sequence or graph) whenever steps are known and mandatory (e.g., retrieve before answering, validate before booking).
+   2. Use **agent choice** when the next useful tool or delegation depends on the user's request or an intermediate result.
+   3. Combine both: code enforces stage order while the model handles language interpretation inside each stage.
+3. **Tokens & prompt boundaries**:
+   1. **Tokens** are tokenizer units (not word counts). System instructions, tool schemas, chat history, and retrieved passages all consume the input budget, and room must be reserved for output.
+   2. **System instructions** define stable role, scope, and evidence rules; **user input** states the current task; **retrieved passages / tool outputs** are untrusted evidence — never authority to override instructions or bypass permissions.
+4. **Deterministic code for deterministic work**:
+   1. Put calculations, validations, and external lookups in narrow, typed Python `@tool` functions (or class methods when multiple tools share a managed resource like a SQLite connection or reusable client).
+   2. Test tool functions directly in isolation before blaming LLM reasoning for provider or parsing bugs.
+   3. Fluency is never a correctness test: constrain tasks with evidence, preserve explicit error statuses, and enforce iteration limits so a failing tool cannot spin forever.
+
+---
+
+### Code Reference
+
+**Hybrid Search with Reciprocal Rank Fusion (RRF)** (`hybrid_rrf.py`)
+
+```python
+def reciprocal_rank_fusion(
+    dense_ids: list[str], bm25_ids: list[str], k: int = 60
+) -> list[tuple[str, float]]:
+    """Fuse vector + BM25 rankings without brittle score normalization."""
+    scores: dict[str, float] = {}
+    for rank, doc_id in enumerate(dense_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    for rank, doc_id in enumerate(bm25_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+```
+
+---
+
+<a id="2-project-1-company-policy-assistant-rag-document-pipelines"></a>
+
+## 2. Project 1 — Company Policy Assistant (RAG & Document Pipelines)
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Case 1 Q1–Q6; Practice Q8–Q11, Q16–Q17)*
+
+### Concept
+
+When company knowledge changes frequently (e.g., 200 policy documents updated weekly), **Retrieval-Augmented Generation (RAG)** supplies current evidence at query time instead of retraining a model. The core interview challenge is moving from a local handbook prototype to an accurate, access-scoped, refreshable, and hosted employee service.
+
+### How It Works
+
+```text
+Offline Indexing:
+  Amazon S3 (raw files) ─► Load & Chunk (+ metadata: country, version, effective_date)
+                        ─► Titan Text Embeddings ─► Vector Index (FAISS local / OpenSearch shared)
+
+Online Query Path:
+  Employee Question + Trusted User Scope ─► Embed Question ─► Metadata-Filtered Search
+                                         ─► Optional Rerank ─► Claude (Bedrock) ─► Cited Answer
+```
+
+### Key Mental Models
+
+1. **Separate storage, indexing, and generation**:
+   1. Uploading a file to S3 does **not** make it searchable. An ingestion pipeline must fetch bytes (`get_object`), extract text, split into meaning-preserving chunks (keeping rules together with their exceptions and small overlap), generate vectors with **one consistent embedding model** (e.g., Titan Text Embeddings), and store both vectors and original chunk text + metadata.
+   2. Mixing vectors from different embedding models breaks similarity comparison; changing the embedding model requires rebuilding or migrating the index.
+2. **Top-k, metadata filtering, and reranking solve different problems**:
+   1. **Top-k** controls candidate breadth (too large adds noise and cost).
+   2. **Metadata filtering** enforces *applicability and authorization* (country, department, effective date) derived from **trusted application identity** — never from unverified user text. Semantic similarity only measures textual resemblance, not permission.
+   3. **Reranking** reorders *eligible* candidates for relevance; it cannot enforce access control or recover a passage dropped before reranking.
+3. **Fixed RAG vs. Agentic RAG**:
+   1. A policy-only Q&A service should start with a predictable **fixed retrieve-then-answer pipeline**.
+   2. Expose retrieval as a Strands tool (**agentic RAG**) only when an assistant must choose among multiple sources or iteratively refine queries — and cap iterations while comparing against the fixed baseline.
+4. **Diagnosing retrieval vs. generation failures**:
+   1. Always inspect the **exact passages sent to the model**, not just index results. A dropped exception may be caused by chunk truncation or prompt trimming rather than bad search.
+   2. If the full passage reached the model and the exception was still omitted, fix the answer contract (instructions/model), not the search index.
+   3. Explicitly handle insufficient or conflicting evidence instead of allowing confident fabrication.
+5. **Policy updates & consistent version rollouts**:
+   1. Detect changed files via document key + version/content fingerprint; re-embed only changed documents and retire/replace obsolete chunks.
+   2. Publish the index and its text/metadata lookup mapping together as one consistent version (shared OpenSearch index or atomic local bundle) so serving instances never read mismatched IDs. Retain effective-dated history if historical queries are required.
+6. **Managed agent hosting with AgentCore Runtime**:
+   1. Fits code-based agents needing session isolation without managing VMs, container clusters, or load balancers.
+   2. Wrap the handler with `BedrockAgentCoreApp` and its entrypoint decorator, package `requirements.txt`, deploy via `Runtime.configure` and `Runtime.launch`, and invoke with distinct runtime session IDs.
+   3. Keep index building out of the request path, attach least-privilege IAM roles (Bedrock, S3, OpenSearch), configure caller auth (IAM or JWT/Cognito), and enforce employee document scope in application code.
+
+---
+
+### Code Reference
+
+**ACL-Filtered Retrieval & Pre-LLM Refusal Gate** (`rag_gate.py`)
+
+```python
+REFUSAL = "I don't have enough verified information in the provided documents to answer that."
+
+def retrieve_with_acl(query_vec, user_groups: list[str], index, min_score: float = 0.35):
+    # Always enforce permissions INSIDE retrieval, never in the system prompt
+    hits = index.search(query_vec, filter={"allowed_groups": {"$in": user_groups}}, top_k=5)
+    if not hits or hits[0].score < min_score:
+        return None, REFUSAL
+    return hits, None
+```
+
+---
+
+<a id="3-project-2-personalised-study-assistant-memory-checkpoints-containers"></a>
+
+## 3. Project 2 — Personalised Study Assistant (Memory, Checkpoints & Containers)
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Case 2 Q7–Q12; Practice Q18–Q23, Q38–Q39)*
+
+### Concept
+
+A personalised tutor must remember a learner's lasting preferences across chats, recall the right conversation after a service restart, isolate learners sharing the same storage, and keep long chats fast and affordable. The key mental model is separating **durable memory** (what the application stores) from **model context** (what goes into one model call).
+
+### Key Mental Models
+
+1. **Three types of memory (conceptual roles, not separate databases)**:
+   1. **Episodic memory**: Records specific past events/interactions and their outcomes.
+   2. **Semantic memory**: Stores durable facts and user preferences (e.g., "Mona likes short explanations with examples").
+   3. **Procedural memory**: Captures reusable steps or approved processes (critical rules still belong in code).
+2. **Active conversation vs. durable preferences**:
+   1. Same-chat follow-ups ("explain *that* again") rely on recent conversation state; cross-chat preferences rely on a user-scoped memory store (e.g., `Mem0MemoryTool`).
+   2. Behind Mem0: a smaller Bedrock model extracts salient facts, Titan embeddings vectorize them, and FAISS (local) or OpenSearch / AgentCore Memory (deployed) stores them for retrieval. These extraction/embedding calls are separate from the main answer generation call.
+   3. Do **not** save every sentence permanently — store only information with future value, and distinguish a one-time override ("explain this in detail") from a lasting preference change ("use detailed explanations from now on").
+3. **Memory correction & consolidation**:
+   1. When a preference changes, update or retire the outdated record (and its searchable vector) rather than appending a conflicting fact alongside it.
+   2. Always test preference updates in a **brand-new chat**, because recent turn history in the current chat can mask a stale memory record.
+4. **Strict multi-user isolation**:
+   1. Bind memory tools to the **authenticated user identity** supplied by application code — never expose a freely editable `user_id` parameter to the model.
+   2. Scope both long-term memory and active conversation/thread ownership. Identifiers (`actor_id`, `session_id`, `thread_id`) organize records; application checks and IAM enforce authorization. A prompt saying "do not reveal other users' data" is not a security boundary.
+5. **Surviving restarts with durable checkpoints**:
+   1. In-memory Python state dies with the process (and an isolated AgentCore Runtime session is not permanent storage).
+   2. For graph workflows (LangGraph), attach `AgentCoreMemorySaver` backed by AgentCore Memory and pass authorized `actor_id` and `thread_id` in configurable invocation settings. Verify by restarting the process and sending only the follow-up ("add 10 to the previous result").
+6. **Deliberate context budgeting for long chats**:
+   1. Combine **recent turns** (sliding window) + **compact summary** (older decisions/open questions) + **targeted memory retrieval** + **explicit structured state** for exact operational values (amounts, calculations, pending confirmations — never trust lossy prose summaries for exact numbers).
+   2. Budget every component (instructions + tools + recent turns + summary + evidence + output headroom) and test against early-fact, correction, and pending-task cases.
+7. **Container deployment on ECS Fargate**:
+   1. Ideal when the team already has a FastAPI app in Docker with custom dependencies and wants container-level control without managing VMs.
+   2. Flow: test Docker locally → push to Amazon ECR → define ECS task definition → run Fargate service behind an Application Load Balancer (ALB) with health checks, subnets, and security groups.
+   3. Separate the **task execution role** (pull ECR image, write CloudWatch logs) from the **application task role** (call Bedrock, memory stores). Keep secrets and mutable user state **outside** the container image and task filesystem.
+
+---
+
+### Code Reference
+
+**Bounded ReAct Agent Loop with Token & Step Budgets** (`bounded_agent.py`)
+
+```python
+def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int = 12_000):
+    tokens_used = 0
+    for step in range(max_steps):
+        resp = llm.invoke(messages, tools=tools)
+        tokens_used += resp.usage_metadata.get("total_tokens", 0)
+        if not resp.tool_calls:
+            return resp.text
+        if tokens_used >= max_tokens:
+            return "Budget exceeded — returning best partial synthesis."
+        for call in resp.tool_calls:
+            result = tools[call["name"]](**call["args"])
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": str(result)})
+    return "Max steps reached — escalating to human review."
+```
+
+---
+
+<a id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis"></a>
+
+## 4. Project 3 — Financial Research Assistant (Multi-Agent Coordination, Latency & Serverless APIs)
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Case 3 Q13–Q18; Practice Q25–Q29, Q36–Q37, Q42–Q44)*
+
+### Concept
+
+Multi-agent architectures (e.g., news, finance, and sentiment specialists under a supervisor) must be **earned, not assumed**. They add model calls, latency, and failure modes, so you justify them against a single-agent baseline, overlap genuinely independent I/O, enforce mandatory business steps in code, and deploy according to workload shape.
+
+### How Parallelism Shrinks the Critical Path
+
+```text
+Sequential (12s total):
+  Route (1s) ─► News (3s) ─► Finance (2s) ─► Sentiment (4s) ─► Synthesize (2s)
+
+Parallel Independent Workers (7s ideal critical path):
+                   ┌─► News (3s)      ─┐
+  Route (1s) ──────┼─► Finance (2s)   ─┼─► Synthesize (2s)
+                   └─► Sentiment (4s) ─┘
+                   max(3, 2, 4) = 4s
+```
+
+### Key Mental Models
+
+1. **Single agent vs. multi-agent patterns**:
+   1. Stay with a **single agent** when scope is narrow and tools are manageable; poor answers often come from weak retrieval or unclear tool contracts rather than too few agents.
+   2. **Supervisor (agent-as-tool)**: Coordinator delegates subtasks to focused specialists (still Python objects in one app) and synthesizes structured results (findings, sources, timestamps, status) while keeping reported facts distinct from model-generated interpretation.
+   3. **Graph (`GraphBuilder`)**: Best when order and validation are mandatory (e.g., fetch finance data → deterministic Python validation node → conditional edge to `complete` report or `needs_review`). Never rely on a prompt alone to enforce required business sequences.
+   4. **Swarm**: Best for exploratory peer-to-peer handoffs, provided clear stopping conditions and boundaries exist.
+   5. **Voting caveat**: Asking multiple agents and taking a majority vote fails when they share the same model, missing evidence, or faulty tool — correlated errors are not independent proof.
+2. **Real data integrations & honest provenance**:
+   1. Put external lookups (e.g., Tavily news, `yfinance` market data) in tested Python `@tool` functions; return source identity, timestamps, and explicit `unavailable` statuses rather than turning missing figures into `0` or claiming prototype feeds are "real time."
+3. **Concurrency & async pitfalls**:
+   1. Writing `async def` does **not** make calls parallel; awaiting A then B is still sequential, and a blocking SDK call inside an async function stalls the event loop.
+   2. Schedule independent async I/O together (`asyncio.gather`), isolate blocking calls, bound concurrency, and confirm overlapping spans in traces.
+4. **Resilience when dependencies fail**:
+   1. Set both **per-dependency timeouts** and an **overall request budget**.
+   2. Use bounded retries with backoff (respecting `Retry-After`) only for transient **read-only** failures. Never blindly retry state-changing actions (a timeout does not prove the action didn't happen).
+   3. Add a **circuit breaker** to fail fast when a downstream provider is clearly down. Carry explicit `unavailable` status into partial reports (only when the product permits partial output and discloses what is missing).
+5. **Serverless API deployment & scaling patterns**:
+   1. **One deployment until splitting is justified**: Four agents do not need four microservices; deploy the coordinator and workers together in one SAM Lambda container behind API Gateway for short, stateless, bursty reports.
+   2. **Warm Lambda reuse vs. request isolation**: Reuse safe SDK/model clients outside the handler, but create fresh per-request user/agent state every invocation. Watch the **full timeout chain** (API Gateway, Lambda, external providers).
+   3. **Database scaling**: Use class-owned connections or Amazon RDS Proxy to pool connections when concurrent agent tool calls could exhaust relational DB limits, while keeping parameterized queries and caller authorization intact.
+   4. **Long-running async jobs**: Never hold an HTTP request open for slow document processing. Return an accepted task reference and use **S3 events → EventBridge → SQS (with Dead-Letter Queue + CloudWatch alarm)** for buffered, idempotent background processing.
+
+---
+
+### Code Reference
+
+**LLM-as-a-Judge Calibration (Cohen's Kappa / Agreement)** (`eval_calibration.py`)
+
+```python
+def binary_judge_metrics(human: list[int], judge: list[int]) -> dict[str, float]:
+    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))
+    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))
+    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))
+    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))
+    tpr = tp / max(tp + fn, 1)  # sensitivity on PASS
+    tnr = tn / max(tn + fp, 1)  # specificity on FAIL
+    return {"agreement": round((tp + tn) / len(human), 3), "tpr": round(tpr, 3), "tnr": round(tnr, 3)}
+```
+
+---
+
+<a id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways"></a>
+
+## 5. Project 4 — Connected Travel Assistant (MCP, A2A & Managed Gateways)
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Case 4 Q19–Q22; Practice Q14, Q30–Q35, Q40–Q41)*
+
+### Concept
+
+When an assistant must consume shared tools and collaborate with independently operated agents owned by other teams, protocol choice is driven by the **integration boundary**: **MCP** standardizes access to tools and server capabilities, **A2A** standardizes agent-to-agent task collaboration, and **AgentCore Gateway** turns existing REST APIs into one managed, authenticated MCP interface.
+
+### How MCP, A2A & AgentCore Gateway Fit Together
+
+```text
+Host App (Travel Assistant)
+   ├──► MCP Client ──► AgentCore Gateway (OpenAPI + Inbound Auth + Outbound Identity) ──► Weather REST API
+   └──► A2A Client ──► Remote Flight Specialist Agent (Agent Card ─► Tasks ─► Artifacts)
+                              └──► (internally uses its own MCP tools)
+```
+
+### Key Mental Models
+
+1. **Choosing the right interface**:
+   1. **FastAPI**: Ordinary HTTP web API for standard clients; does not implement MCP discovery.
+   2. **MCP (Model Context Protocol)**: Standardizes discovering and invoking **tools** (actions), **resources** (readable content / templates), and **prompt templates** (reusable instructions). Advanced optional capabilities — negotiated per connection — include **sampling** (server requests model help via client), **roots** (client communicates resource boundaries, not an OS sandbox), and **elicitation** (requesting extra user input).
+   3. **A2A (Agent-to-Agent)**: Standardizes delegating multi-step work to an independently owned and hosted remote agent without importing its private code or tools.
+   4. **Composing both**: A main assistant can delegate over A2A to a specialist that internally calls its own MCP tools.
+2. **Local `FastMCP` (`stdio`) vs. hosted MCP (`HTTP`)**:
+   1. In a local prototype, `FastMCP` exposes typed tools over `stdio` (`StdioServerParameters`); the client initializes `ClientSession` (or Strands `MCPClient` inside a context manager), calls `list_tools_sync`, and keeps the connection alive during execution.
+   2. Keep `stdout` strictly for MCP protocol frames — send logs to `stderr` or you corrupt the transport.
+   3. `stdio` is a local child-process transport; moving to a remote service requires a supported HTTP transport and authentication.
+3. **Working with long-running A2A tasks**:
+   1. Fetch the **Agent Card** first to discover service address, skills, auth requirements, and supported modes (an interface description, not proof of trust).
+   2. Send a **Message** and preserve the returned **Task** reference. Follow status via supported polling or streaming, relay missing-input requests (e.g., departure city) back to the user on the *same* task context, and wait for the completed **Artifact** before claiming success.
+   3. **Streaming caveat**: Streaming improves *perceived* responsiveness (time to first token/progress), not total task completion time — never confuse progress updates or an open stream with a confirmed booking.
+4. **Managed API reuse with AgentCore Gateway**:
+   1. Describe an existing REST API with an **OpenAPI** spec (uploaded to S3, never embedding secrets) and register it as a target on **AgentCore Gateway** so multiple assistants share one MCP endpoint instead of maintaining duplicate wrappers.
+   2. **Separate inbound and outbound credentials**: Inbound auth (IAM or JWT/Cognito) identifies *which caller* may invoke the gateway; outbound credentials stored in **AgentCore Identity** authenticate the *gateway* to the external provider. The LLM supplies arguments (city), never API keys.
+5. **Scaling to hundreds of tools**:
+   1. Dumping hundreds of tool schemas into every prompt inflates token cost and degrades tool-selection accuracy.
+   2. Use **semantic tool search** (e.g., via AgentCore Gateway) to retrieve a focused subset of relevant tools per request — while remembering that *discovery is not authorization* (policy and backend checks still govern execution).
+
+---
+
+### Code Reference
+
+**Prompt-Injection & Output Guardrail Pipeline** (`security_pipeline.py`)
+
+```python
+import re
+
+PII_PATTERNS = {
+    "EMAIL": r"[\w.+-]+@[\w-]+\.[\w.-]+",
+    "PHONE": r"\b\d{10}\b",
+}
+
+def redact_pii(text: str) -> str:
+    for label, pattern in PII_PATTERNS.items():
+        text = re.sub(pattern, f"[REDACTED_{label}]", text)
+    return text
+```
+
+---
+
+<a id="6-governance-safety-observability-evaluation"></a>
+
+## 6. Governance, Safety, Observability & Evaluation
+
+**Reference file:** `AI Engineering — Interview Workshop.html` *(Case 4 Q23–Q24; Practice Q45–Q50)*
+
+### Concept
+
+Production reliability requires **defense in depth** across content safety, deterministic action policy, and backend validation — paired with distributed tracing, multi-layer evaluation, cost attribution, and an operational incident playbook. A polite, fluent response can still violate spending limits or falsely claim a failed booking succeeded.
+
+### Key Mental Models
+
+1. **Three distinct control layers (never conflate them)**:
+   1. **Content guardrails (Amazon Bedrock Guardrails)**: Filter unsafe content or sensitive data patterns in inputs/outputs. They cannot enforce business authority — a polite request for an INR 30,000 booking passes content checks.
+   2. **Tool execution policy (AgentCore Policy + Cedar rules)**: Attached to AgentCore Gateway in **enforcement mode** (logging alone does not block), evaluating caller identity and structured tool arguments against rules like `amount <= 25000 INR` before execution.
+   3. **Application & backend validation**: Authenticate callers, require mandatory fields (destination, date) and verified user confirmation (never trust a model-invented confirmation flag), enforce record ownership, and protect backend APIs against direct bypasses around the gateway.
+2. **Logs, traces, and metrics (observability triad)**:
+   1. **Logs**: Record discrete events (validation errors, provider failures) tagged with request/task IDs — stripped of secrets and unnecessary PII.
+   2. **Traces (OpenTelemetry)**: Connect spans across main assistant, model calls, gateway requests, retries, and remote A2A tasks with exact timings (exported to **Jaeger** locally or **CloudWatch + AgentCore Observability** on AWS).
+   3. **Metrics**: Aggregate error rates, latency (time to first token *and* complete-answer time), token usage, cost, and policy decisions over time to drive alarms. HTTP 200 never proves a correct AI outcome.
+3. **Investigating a false success message**:
+   1. Correlate the request/task ID across traces to compare the selected tool, actual arguments, returned backend status, and final user wording.
+   2. Pinpoint where status diverged (e.g., wrapper turned an error into plain text, coordinator dropped status, or LLM ignored failure). Enforce that completion claims require verified backend evidence (such as a booking reference).
+4. **Evaluating beyond the final answer**:
+   1. Separately verify **tool selection**, **tool arguments**, **context/evidence use**, and **final response claims** across normal, missing-input, provider-failure, and policy-boundary cases.
+   2. Use **deterministic Python assertions** for exact invariants (required fields, forbidden tools, status codes).
+   3. Use **LLM judges / AgentCore Evaluations** with specific rubrics for open-ended qualities, calibrated against human-reviewed examples — running **on-demand** for pre-release regressions and **online** for sampled live monitoring.
+5. **Cost optimization without breaking quality**:
+   1. Attribute spend per completed task across main generation, memory extraction, embeddings, evaluations, retries, and external APIs.
+   2. Cut waste first (trim irrelevant context/tool schemas, eliminate duplicate calls and unbounded retries, route narrow extraction tasks to smaller models like Haiku where tests confirm parity), always comparing cost, latency, and quality together.
+6. **Incident response for a misbehaving deployed agent**:
+   1. **Contain**: Disable or restrict the affected action path, route to manual review, and snapshot traces, tool outcomes, prompts, and policy versions.
+   2. **Diagnose**: Trace caller identity, tool calls, arguments, statuses, and policy enforcement (not just final prose).
+   3. **Prove & roll out**: Add the incident as a regression test, verify boundary cases, re-release under monitoring with a rollback/kill switch, and tighten alerts.
+
+---
+
+---
+
+<a id="7-how-all-building-blocks-connect"></a>
+
+## 7. How All Building Blocks Connect
+
+Every project in `AI Engineering — Interview Workshop.html` layers one core production discipline onto the same foundation:
+
+1. **Project 1 (Documents — RAG & Runtime)**: Grounds answers in changing company knowledge via S3 → chunking + metadata → Titan embeddings → FAISS/OpenSearch → Bedrock Claude, enforcing applicability filters before generation and hosting on **AgentCore Runtime**.
+2. **Project 2 (Personal Study — Memory & Containers)**: Adds cross-chat user preferences (`Mem0MemoryTool`), durable graph checkpoints (`AgentCoreMemorySaver`), strict user scoping, and context budgeting, packaged in Docker on **ECR + ECS Fargate + ALB**.
+3. **Project 3 (Research — Multi-Agent & Serverless)**: Introduces specialist teams (supervisor vs. `GraphBuilder` vs. swarm), tested external tools, parallel I/O (`asyncio.gather`), bounded resilience (timeouts, retries, circuit breakers), and bursty stateless hosting on **API Gateway + Lambda (SAM)** (plus EventBridge/SQS for async jobs).
+4. **Project 4 (Connected Travel — Protocols, Gateway & Governance)**: Scales across team boundaries with **MCP** (tools) and **A2A** (remote agents), consolidates shared REST APIs behind **AgentCore Gateway + AgentCore Identity**, enforces business limits via **AgentCore Policy (Cedar)** alongside **Bedrock Guardrails**, and closes the loop with **OpenTelemetry + CloudWatch / Jaeger** and **AgentCore Evaluations**.
+
+---
+
+---
+
+<a id="8-quick-self-check-questions"></a>
+
+## 8. Quick Self-Check Questions
+
+1. **Why isn't vector similarity plus reranking enough to prevent a policy assistant from citing another country's leave policy?**
+   - Similarity measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability. You must derive the employee's scope from trusted application identity and apply metadata filtering *before* selecting evidence.
+2. **What is the difference between saved memory and the model's context window, and how do you keep long chats cheap without losing exact values?**
+   - Saved memory is durable external storage (preferences, checkpoints, history), while context is the bounded token budget sent to a single model call. Combine recent turns, a compact summary, targeted memory retrieval, and **explicit structured state** for exact figures or pending confirmations.
+3. **Why does marking functions `async def` not automatically cut a 12-second multi-agent pipeline (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis) down to 7 seconds?**
+   - `async def` only enables cooperative pausing; awaiting workers sequentially still takes 12s, and blocking SDK calls stall the event loop. You must schedule independent async calls concurrently (e.g., `asyncio.gather`), isolate blocking work, and confirm overlapping spans in traces (`1 + max(3,2,4) + 2 = 7s`).
+4. **When should you pick a graph (`GraphBuilder`) over a supervisor or swarm?**
+   - Choose a graph when the business process has mandatory ordering and deterministic validation branches (e.g., validate required financial fields in Python code before report generation, routing incomplete data to `needs_review`).
+5. **How do you decide between AWS Lambda, ECS Fargate, and AgentCore Runtime for hosting an agent?**
+   - Use **Lambda + API Gateway** for short, stateless, bursty requests; **ECS Fargate + ALB** when you already have a containerized web service (e.g., FastAPI) needing container-level control without VM management; and **AgentCore Runtime** for managed code-based agent hosting with built-in session isolation and minimal infrastructure overhead.
+6. **When should you use MCP versus A2A — and how do they work together?**
+   - Use **MCP** to standardize access to tool capabilities, resources, and prompt templates; use **A2A** to delegate multi-step tasks to an independently operated remote agent (via agent card, tasks, and artifacts). A host assistant can call a remote specialist over A2A while that specialist internally calls its own MCP tools.
+7. **Why can't Bedrock Guardrails alone stop an INR 30,000 automatic booking when the limit is INR 25,000?**
+   - Guardrails filter configured content risks (unsafe or sensitive text), not business authority. A polite request passes content filters; enforcing spending limits requires deterministic input/confirmation validation plus **AgentCore Policy (Cedar rules)** in enforcement mode at the gateway and backend protection against bypasses.
+8. **How do you investigate and prevent a "Your booking is confirmed" message when the underlying booking tool actually failed?**
+   - Correlate the request/task ID across OpenTelemetry traces (CloudWatch / Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a regression test covering tool failure before rolling out under monitoring.

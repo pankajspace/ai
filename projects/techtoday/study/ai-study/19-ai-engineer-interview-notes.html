@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>19. AI Engineering Interview Workshop | AI Study | TechToday</title>
+    <meta name="description" content="System design cases, RAG and agent failure modes, evals, security, latency/cost trade-offs, and 50 practice drills." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-foundations-models-agents-frameworks-workflows">1. Foundations: Models, Agents, Frameworks &amp; Workflows</a></li><li><a href="#2-project-1-company-policy-assistant-rag-document-pipelines">2. Project 1 — Company Policy Assistant (RAG &amp; Document Pipelines)</a></li><li><a href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers">3. Project 2 — Personalised Study Assistant (Memory, Checkpoints &amp; Containers)</a></li><li><a href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis">4. Project 3 — Financial Research Assistant (Multi-Agent Coordination, Latency &amp; Serverless APIs)</a></li><li><a href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways">5. Project 4 — Connected Travel Assistant (MCP, A2A &amp; Managed Gateways)</a></li><li><a href="#6-governance-safety-observability-evaluation">6. Governance, Safety, Observability &amp; Evaluation</a></li><li><a href="#7-how-all-building-blocks-connect">7. How All Building Blocks Connect</a></li><li><a href="#8-quick-self-check-questions">8. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="19-ai-engineer-interview-notes">19. AI Engineering — Interview Workshop<a class="headerlink" href="#19-ai-engineer-interview-notes" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>03-ai-engineer-interview-notes</code>. Synthesizes all four end-to-end interview project walkthroughs (24 follow-ups) and 50 practice Q&amp;As — covering foundations, RAG, memory and checkpoints, multi-agent coordination, MCP/A2A protocols, AWS deployment trade-offs, and governance/observability — without code bloat.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-foundations-models-agents-frameworks-workflows" data-topic="1-foundations-models-agents-frameworks-workflows">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-foundations-models-agents-frameworks-workflows">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-foundations-models-agents-frameworks-workflows" class="topic-title">Foundations: Models, Agents, Frameworks &amp; Workflows<a class="headerlink" href="#1-foundations-models-agents-frameworks-workflows" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-foundations-models-agents-frameworks-workflows">
+                    <div class="part-section is-collapsed" id="1-foundations-models-agents-frameworks-workflows-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-foundations-models-agents-frameworks-workflows-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-foundations-models-agents-frameworks-workflows-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-foundations-models-agents-frameworks-workflows-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Practice Q1–Q7, Q12–Q13, Q15, Q24)</em></p>
+<h3 id="1-foundations-models-agents-frameworks-workflows-concept">Concept<a class="headerlink" href="#1-foundations-models-agents-frameworks-workflows-concept" title="Permanent link">#</a></h3>
+<p>In interviews, the first filter is whether you clearly separate <strong>what the model does</strong>, <strong>what the orchestration framework does</strong>, and <strong>what the hosting runtime and application code enforce</strong>. An AI agent is not a smarter chatbot — it is an application that pairs an LLM with instructions, tools, and a bounded execution loop where <strong>application code</strong> (never the model directly) performs real-world actions.</p>
+<h3 id="1-foundations-models-agents-frameworks-workflows-key-mental-models">Key Mental Models<a class="headerlink" href="#1-foundations-models-agents-frameworks-workflows-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three distinct stack layers</strong>:
+<ol>
+<li><strong>Model &amp; model access</strong>: The LLM (e.g., Claude) generates text or tool requests; Amazon Bedrock provides managed API access without running inference servers. Amazon SageMaker AI enters when a team needs custom model training or self-managed serving control — not merely to keep up with changing business documents.</li>
+<li><strong>Orchestration framework</strong>: Strands (agent loop, <code>@tool</code> registration, <code>GraphBuilder</code>) or LangGraph (explicit graph state and durable checkpoints) coordinates prompts, tool calls, and control flow.</li>
+<li><strong>Hosting runtime &amp; infrastructure</strong>: AWS Lambda, Amazon ECS on Fargate, or Amazon Bedrock AgentCore Runtime runs the application code and wires in databases, memory, networking, and IAM permissions.</li>
+</ol></li>
+<li><strong>Fixed workflow vs. agent autonomy</strong>:
+<ol>
+<li>Use <strong>fixed control flow</strong> (ordinary Python sequence or graph) whenever steps are known and mandatory (e.g., retrieve before answering, validate before booking).</li>
+<li>Use <strong>agent choice</strong> when the next useful tool or delegation depends on the user&#x27;s request or an intermediate result.</li>
+<li>Combine both: code enforces stage order while the model handles language interpretation inside each stage.</li>
+</ol></li>
+<li><strong>Tokens &amp; prompt boundaries</strong>:
+<ol>
+<li><strong>Tokens</strong> are tokenizer units (not word counts). System instructions, tool schemas, chat history, and retrieved passages all consume the input budget, and room must be reserved for output.</li>
+<li><strong>System instructions</strong> define stable role, scope, and evidence rules; <strong>user input</strong> states the current task; <strong>retrieved passages / tool outputs</strong> are untrusted evidence — never authority to override instructions or bypass permissions.</li>
+</ol></li>
+<li><strong>Deterministic code for deterministic work</strong>:
+<ol>
+<li>Put calculations, validations, and external lookups in narrow, typed Python <code>@tool</code> functions (or class methods when multiple tools share a managed resource like a SQLite connection or reusable client).</li>
+<li>Test tool functions directly in isolation before blaming LLM reasoning for provider or parsing bugs.</li>
+<li>Fluency is never a correctness test: constrain tasks with evidence, preserve explicit error statuses, and enforce iteration limits so a failing tool cannot spin forever.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-foundations-models-agents-frameworks-workflows-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-foundations-models-agents-frameworks-workflows-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-foundations-models-agents-frameworks-workflows-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-foundations-models-agents-frameworks-workflows-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Hybrid Search with Reciprocal Rank Fusion (RRF)</span><span class="code-ref-file">hybrid_rrf.py</span></div>
+<pre><code data-lang="python">
+def reciprocal_rank_fusion(
+    dense_ids: list[str], bm25_ids: list[str], k: int = 60
+) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Fuse vector + BM25 rankings without brittle score normalization.&quot;&quot;&quot;
+    scores: dict[str, float] = {}
+    for rank, doc_id in enumerate(dense_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    for rank, doc_id in enumerate(bm25_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-project-1-company-policy-assistant-rag-document-pipelines" data-topic="2-project-1-company-policy-assistant-rag-document-pipelines">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-project-1-company-policy-assistant-rag-document-pipelines">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-project-1-company-policy-assistant-rag-document-pipelines" class="topic-title">Project 1 — Company Policy Assistant (RAG &amp; Document Pipelines)<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-project-1-company-policy-assistant-rag-document-pipelines">
+                    <div class="part-section is-collapsed" id="2-project-1-company-policy-assistant-rag-document-pipelines-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-project-1-company-policy-assistant-rag-document-pipelines-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-project-1-company-policy-assistant-rag-document-pipelines-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Case 1 Q1–Q6; Practice Q8–Q11, Q16–Q17)</em></p>
+<h3 id="2-project-1-company-policy-assistant-rag-document-pipelines-concept">Concept<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines-concept" title="Permanent link">#</a></h3>
+<p>When company knowledge changes frequently (e.g., 200 policy documents updated weekly), <strong>Retrieval-Augmented Generation (RAG)</strong> supplies current evidence at query time instead of retraining a model. The core interview challenge is moving from a local handbook prototype to an accurate, access-scoped, refreshable, and hosted employee service.</p>
+<h3 id="2-project-1-company-policy-assistant-rag-document-pipelines-how-it-works">How It Works<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Offline Indexing:
+  Amazon S3 (raw files) ─► Load &amp; Chunk (+ metadata: country, version, effective_date)
+                        ─► Titan Text Embeddings ─► Vector Index (FAISS local / OpenSearch shared)
+
+Online Query Path:
+  Employee Question + Trusted User Scope ─► Embed Question ─► Metadata-Filtered Search
+                                         ─► Optional Rerank ─► Claude (Bedrock) ─► Cited Answer</div>
+<h3 id="2-project-1-company-policy-assistant-rag-document-pipelines-key-mental-models">Key Mental Models<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Separate storage, indexing, and generation</strong>:
+<ol>
+<li>Uploading a file to S3 does <strong>not</strong> make it searchable. An ingestion pipeline must fetch bytes (<code>get_object</code>), extract text, split into meaning-preserving chunks (keeping rules together with their exceptions and small overlap), generate vectors with <strong>one consistent embedding model</strong> (e.g., Titan Text Embeddings), and store both vectors and original chunk text + metadata.</li>
+<li>Mixing vectors from different embedding models breaks similarity comparison; changing the embedding model requires rebuilding or migrating the index.</li>
+</ol></li>
+<li><strong>Top-k, metadata filtering, and reranking solve different problems</strong>:
+<ol>
+<li><strong>Top-k</strong> controls candidate breadth (too large adds noise and cost).</li>
+<li><strong>Metadata filtering</strong> enforces <em>applicability and authorization</em> (country, department, effective date) derived from <strong>trusted application identity</strong> — never from unverified user text. Semantic similarity only measures textual resemblance, not permission.</li>
+<li><strong>Reranking</strong> reorders <em>eligible</em> candidates for relevance; it cannot enforce access control or recover a passage dropped before reranking.</li>
+</ol></li>
+<li><strong>Fixed RAG vs. Agentic RAG</strong>:
+<ol>
+<li>A policy-only Q&amp;A service should start with a predictable <strong>fixed retrieve-then-answer pipeline</strong>.</li>
+<li>Expose retrieval as a Strands tool (<strong>agentic RAG</strong>) only when an assistant must choose among multiple sources or iteratively refine queries — and cap iterations while comparing against the fixed baseline.</li>
+</ol></li>
+<li><strong>Diagnosing retrieval vs. generation failures</strong>:
+<ol>
+<li>Always inspect the <strong>exact passages sent to the model</strong>, not just index results. A dropped exception may be caused by chunk truncation or prompt trimming rather than bad search.</li>
+<li>If the full passage reached the model and the exception was still omitted, fix the answer contract (instructions/model), not the search index.</li>
+<li>Explicitly handle insufficient or conflicting evidence instead of allowing confident fabrication.</li>
+</ol></li>
+<li><strong>Policy updates &amp; consistent version rollouts</strong>:
+<ol>
+<li>Detect changed files via document key + version/content fingerprint; re-embed only changed documents and retire/replace obsolete chunks.</li>
+<li>Publish the index and its text/metadata lookup mapping together as one consistent version (shared OpenSearch index or atomic local bundle) so serving instances never read mismatched IDs. Retain effective-dated history if historical queries are required.</li>
+</ol></li>
+<li><strong>Managed agent hosting with AgentCore Runtime</strong>:
+<ol>
+<li>Fits code-based agents needing session isolation without managing VMs, container clusters, or load balancers.</li>
+<li>Wrap the handler with <code>BedrockAgentCoreApp</code> and its entrypoint decorator, package <code>requirements.txt</code>, deploy via <code>Runtime.configure</code> and <code>Runtime.launch</code>, and invoke with distinct runtime session IDs.</li>
+<li>Keep index building out of the request path, attach least-privilege IAM roles (Bedrock, S3, OpenSearch), configure caller auth (IAM or JWT/Cognito), and enforce employee document scope in application code.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-project-1-company-policy-assistant-rag-document-pipelines-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-project-1-company-policy-assistant-rag-document-pipelines-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-project-1-company-policy-assistant-rag-document-pipelines-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-project-1-company-policy-assistant-rag-document-pipelines-code">
+                            <div class="code-ref-header"><span class="code-ref-title">ACL-Filtered Retrieval &amp; Pre-LLM Refusal Gate</span><span class="code-ref-file">rag_gate.py</span></div>
+<pre><code data-lang="python">
+REFUSAL = &quot;I don&#x27;t have enough verified information in the provided documents to answer that.&quot;
+
+def retrieve_with_acl(query_vec, user_groups: list[str], index, min_score: float = 0.35):
+    # Always enforce permissions INSIDE retrieval, never in the system prompt
+    hits = index.search(query_vec, filter={&quot;allowed_groups&quot;: {&quot;$in&quot;: user_groups}}, top_k=5)
+    if not hits or hits[0].score &lt; min_score:
+        return None, REFUSAL
+    return hits, None
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-project-2-personalised-study-assistant-memory-checkpoints-containers" data-topic="3-project-2-personalised-study-assistant-memory-checkpoints-containers">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-project-2-personalised-study-assistant-memory-checkpoints-containers">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-project-2-personalised-study-assistant-memory-checkpoints-containers" class="topic-title">Project 2 — Personalised Study Assistant (Memory, Checkpoints &amp; Containers)<a class="headerlink" href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-project-2-personalised-study-assistant-memory-checkpoints-containers">
+                    <div class="part-section is-collapsed" id="3-project-2-personalised-study-assistant-memory-checkpoints-containers-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-project-2-personalised-study-assistant-memory-checkpoints-containers-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-project-2-personalised-study-assistant-memory-checkpoints-containers-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Case 2 Q7–Q12; Practice Q18–Q23, Q38–Q39)</em></p>
+<h3 id="3-project-2-personalised-study-assistant-memory-checkpoints-containers-concept">Concept<a class="headerlink" href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers-concept" title="Permanent link">#</a></h3>
+<p>A personalised tutor must remember a learner&#x27;s lasting preferences across chats, recall the right conversation after a service restart, isolate learners sharing the same storage, and keep long chats fast and affordable. The key mental model is separating <strong>durable memory</strong> (what the application stores) from <strong>model context</strong> (what goes into one model call).</p>
+<h3 id="3-project-2-personalised-study-assistant-memory-checkpoints-containers-key-mental-models">Key Mental Models<a class="headerlink" href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three types of memory (conceptual roles, not separate databases)</strong>:
+<ol>
+<li><strong>Episodic memory</strong>: Records specific past events/interactions and their outcomes.</li>
+<li><strong>Semantic memory</strong>: Stores durable facts and user preferences (e.g., &quot;Mona likes short explanations with examples&quot;).</li>
+<li><strong>Procedural memory</strong>: Captures reusable steps or approved processes (critical rules still belong in code).</li>
+</ol></li>
+<li><strong>Active conversation vs. durable preferences</strong>:
+<ol>
+<li>Same-chat follow-ups (&quot;explain <em>that</em> again&quot;) rely on recent conversation state; cross-chat preferences rely on a user-scoped memory store (e.g., <code>Mem0MemoryTool</code>).</li>
+<li>Behind Mem0: a smaller Bedrock model extracts salient facts, Titan embeddings vectorize them, and FAISS (local) or OpenSearch / AgentCore Memory (deployed) stores them for retrieval. These extraction/embedding calls are separate from the main answer generation call.</li>
+<li>Do <strong>not</strong> save every sentence permanently — store only information with future value, and distinguish a one-time override (&quot;explain this in detail&quot;) from a lasting preference change (&quot;use detailed explanations from now on&quot;).</li>
+</ol></li>
+<li><strong>Memory correction &amp; consolidation</strong>:
+<ol>
+<li>When a preference changes, update or retire the outdated record (and its searchable vector) rather than appending a conflicting fact alongside it.</li>
+<li>Always test preference updates in a <strong>brand-new chat</strong>, because recent turn history in the current chat can mask a stale memory record.</li>
+</ol></li>
+<li><strong>Strict multi-user isolation</strong>:
+<ol>
+<li>Bind memory tools to the <strong>authenticated user identity</strong> supplied by application code — never expose a freely editable <code>user_id</code> parameter to the model.</li>
+<li>Scope both long-term memory and active conversation/thread ownership. Identifiers (<code>actor_id</code>, <code>session_id</code>, <code>thread_id</code>) organize records; application checks and IAM enforce authorization. A prompt saying &quot;do not reveal other users&#x27; data&quot; is not a security boundary.</li>
+</ol></li>
+<li><strong>Surviving restarts with durable checkpoints</strong>:
+<ol>
+<li>In-memory Python state dies with the process (and an isolated AgentCore Runtime session is not permanent storage).</li>
+<li>For graph workflows (LangGraph), attach <code>AgentCoreMemorySaver</code> backed by AgentCore Memory and pass authorized <code>actor_id</code> and <code>thread_id</code> in configurable invocation settings. Verify by restarting the process and sending only the follow-up (&quot;add 10 to the previous result&quot;).</li>
+</ol></li>
+<li><strong>Deliberate context budgeting for long chats</strong>:
+<ol>
+<li>Combine <strong>recent turns</strong> (sliding window) + <strong>compact summary</strong> (older decisions/open questions) + <strong>targeted memory retrieval</strong> + <strong>explicit structured state</strong> for exact operational values (amounts, calculations, pending confirmations — never trust lossy prose summaries for exact numbers).</li>
+<li>Budget every component (instructions + tools + recent turns + summary + evidence + output headroom) and test against early-fact, correction, and pending-task cases.</li>
+</ol></li>
+<li><strong>Container deployment on ECS Fargate</strong>:
+<ol>
+<li>Ideal when the team already has a FastAPI app in Docker with custom dependencies and wants container-level control without managing VMs.</li>
+<li>Flow: test Docker locally → push to Amazon ECR → define ECS task definition → run Fargate service behind an Application Load Balancer (ALB) with health checks, subnets, and security groups.</li>
+<li>Separate the <strong>task execution role</strong> (pull ECR image, write CloudWatch logs) from the <strong>application task role</strong> (call Bedrock, memory stores). Keep secrets and mutable user state <strong>outside</strong> the container image and task filesystem.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-project-2-personalised-study-assistant-memory-checkpoints-containers-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-project-2-personalised-study-assistant-memory-checkpoints-containers-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-project-2-personalised-study-assistant-memory-checkpoints-containers-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-project-2-personalised-study-assistant-memory-checkpoints-containers-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Bounded ReAct Agent Loop with Token &amp; Step Budgets</span><span class="code-ref-file">bounded_agent.py</span></div>
+<pre><code data-lang="python">
+def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int = 12_000):
+    tokens_used = 0
+    for step in range(max_steps):
+        resp = llm.invoke(messages, tools=tools)
+        tokens_used += resp.usage_metadata.get(&quot;total_tokens&quot;, 0)
+        if not resp.tool_calls:
+            return resp.text
+        if tokens_used &gt;= max_tokens:
+            return &quot;Budget exceeded — returning best partial synthesis.&quot;
+        for call in resp.tool_calls:
+            result = tools[call[&quot;name&quot;]](**call[&quot;args&quot;])
+            messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: str(result)})
+    return &quot;Max steps reached — escalating to human review.&quot;
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis" data-topic="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis" class="topic-title">Project 3 — Financial Research Assistant (Multi-Agent Coordination, Latency &amp; Serverless APIs)<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis">
+                    <div class="part-section is-collapsed" id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Case 3 Q13–Q18; Practice Q25–Q29, Q36–Q37, Q42–Q44)</em></p>
+<h3 id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-concept">Concept<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-concept" title="Permanent link">#</a></h3>
+<p>Multi-agent architectures (e.g., news, finance, and sentiment specialists under a supervisor) must be <strong>earned, not assumed</strong>. They add model calls, latency, and failure modes, so you justify them against a single-agent baseline, overlap genuinely independent I/O, enforce mandatory business steps in code, and deploy according to workload shape.</p>
+<h3 id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-how-parallelism-shrinks-the-critical-path">How Parallelism Shrinks the Critical Path<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-how-parallelism-shrinks-the-critical-path" title="Permanent link">#</a></h3>
+<div class="ascii">Sequential (12s total):
+  Route (1s) ─► News (3s) ─► Finance (2s) ─► Sentiment (4s) ─► Synthesize (2s)
+
+Parallel Independent Workers (7s ideal critical path):
+                   ┌─► News (3s)      ─┐
+  Route (1s) ──────┼─► Finance (2s)   ─┼─► Synthesize (2s)
+                   └─► Sentiment (4s) ─┘
+                   max(3, 2, 4) = 4s</div>
+<h3 id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-key-mental-models">Key Mental Models<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Single agent vs. multi-agent patterns</strong>:
+<ol>
+<li>Stay with a <strong>single agent</strong> when scope is narrow and tools are manageable; poor answers often come from weak retrieval or unclear tool contracts rather than too few agents.</li>
+<li><strong>Supervisor (agent-as-tool)</strong>: Coordinator delegates subtasks to focused specialists (still Python objects in one app) and synthesizes structured results (findings, sources, timestamps, status) while keeping reported facts distinct from model-generated interpretation.</li>
+<li><strong>Graph (<code>GraphBuilder</code>)</strong>: Best when order and validation are mandatory (e.g., fetch finance data → deterministic Python validation node → conditional edge to <code>complete</code> report or <code>needs_review</code>). Never rely on a prompt alone to enforce required business sequences.</li>
+<li><strong>Swarm</strong>: Best for exploratory peer-to-peer handoffs, provided clear stopping conditions and boundaries exist.</li>
+<li><strong>Voting caveat</strong>: Asking multiple agents and taking a majority vote fails when they share the same model, missing evidence, or faulty tool — correlated errors are not independent proof.</li>
+</ol></li>
+<li><strong>Real data integrations &amp; honest provenance</strong>:
+<ol>
+<li>Put external lookups (e.g., Tavily news, <code>yfinance</code> market data) in tested Python <code>@tool</code> functions; return source identity, timestamps, and explicit <code>unavailable</code> statuses rather than turning missing figures into <code>0</code> or claiming prototype feeds are &quot;real time.&quot;</li>
+</ol></li>
+<li><strong>Concurrency &amp; async pitfalls</strong>:
+<ol>
+<li>Writing <code>async def</code> does <strong>not</strong> make calls parallel; awaiting A then B is still sequential, and a blocking SDK call inside an async function stalls the event loop.</li>
+<li>Schedule independent async I/O together (<code>asyncio.gather</code>), isolate blocking calls, bound concurrency, and confirm overlapping spans in traces.</li>
+</ol></li>
+<li><strong>Resilience when dependencies fail</strong>:
+<ol>
+<li>Set both <strong>per-dependency timeouts</strong> and an <strong>overall request budget</strong>.</li>
+<li>Use bounded retries with backoff (respecting <code>Retry-After</code>) only for transient <strong>read-only</strong> failures. Never blindly retry state-changing actions (a timeout does not prove the action didn&#x27;t happen).</li>
+<li>Add a <strong>circuit breaker</strong> to fail fast when a downstream provider is clearly down. Carry explicit <code>unavailable</code> status into partial reports (only when the product permits partial output and discloses what is missing).</li>
+</ol></li>
+<li><strong>Serverless API deployment &amp; scaling patterns</strong>:
+<ol>
+<li><strong>One deployment until splitting is justified</strong>: Four agents do not need four microservices; deploy the coordinator and workers together in one SAM Lambda container behind API Gateway for short, stateless, bursty reports.</li>
+<li><strong>Warm Lambda reuse vs. request isolation</strong>: Reuse safe SDK/model clients outside the handler, but create fresh per-request user/agent state every invocation. Watch the <strong>full timeout chain</strong> (API Gateway, Lambda, external providers).</li>
+<li><strong>Database scaling</strong>: Use class-owned connections or Amazon RDS Proxy to pool connections when concurrent agent tool calls could exhaust relational DB limits, while keeping parameterized queries and caller authorization intact.</li>
+<li><strong>Long-running async jobs</strong>: Never hold an HTTP request open for slow document processing. Return an accepted task reference and use <strong>S3 events → EventBridge → SQS (with Dead-Letter Queue + CloudWatch alarm)</strong> for buffered, idempotent background processing.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-project-3-financial-research-assistant-multi-agent-coordination-latency-serverless-apis-code">
+                            <div class="code-ref-header"><span class="code-ref-title">LLM-as-a-Judge Calibration (Cohen&#x27;s Kappa / Agreement)</span><span class="code-ref-file">eval_calibration.py</span></div>
+<pre><code data-lang="python">
+def binary_judge_metrics(human: list[int], judge: list[int]) -&gt; dict[str, float]:
+    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))
+    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))
+    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))
+    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))
+    tpr = tp / max(tp + fn, 1)  # sensitivity on PASS
+    tnr = tn / max(tn + fp, 1)  # specificity on FAIL
+    return {&quot;agreement&quot;: round((tp + tn) / len(human), 3), &quot;tpr&quot;: round(tpr, 3), &quot;tnr&quot;: round(tnr, 3)}
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways" data-topic="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways" class="topic-title">Project 4 — Connected Travel Assistant (MCP, A2A &amp; Managed Gateways)<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways">
+                    <div class="part-section is-collapsed" id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Case 4 Q19–Q22; Practice Q14, Q30–Q35, Q40–Q41)</em></p>
+<h3 id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-concept">Concept<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-concept" title="Permanent link">#</a></h3>
+<p>When an assistant must consume shared tools and collaborate with independently operated agents owned by other teams, protocol choice is driven by the <strong>integration boundary</strong>: <strong>MCP</strong> standardizes access to tools and server capabilities, <strong>A2A</strong> standardizes agent-to-agent task collaboration, and <strong>AgentCore Gateway</strong> turns existing REST APIs into one managed, authenticated MCP interface.</p>
+<h3 id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-how-mcp-a2a-agentcore-gateway-fit-together">How MCP, A2A &amp; AgentCore Gateway Fit Together<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-how-mcp-a2a-agentcore-gateway-fit-together" title="Permanent link">#</a></h3>
+<div class="ascii">Host App (Travel Assistant)
+   ├──► MCP Client ──► AgentCore Gateway (OpenAPI + Inbound Auth + Outbound Identity) ──► Weather REST API
+   └──► A2A Client ──► Remote Flight Specialist Agent (Agent Card ─► Tasks ─► Artifacts)
+                              └──► (internally uses its own MCP tools)</div>
+<h3 id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-key-mental-models">Key Mental Models<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Choosing the right interface</strong>:
+<ol>
+<li><strong>FastAPI</strong>: Ordinary HTTP web API for standard clients; does not implement MCP discovery.</li>
+<li><strong>MCP (Model Context Protocol)</strong>: Standardizes discovering and invoking <strong>tools</strong> (actions), <strong>resources</strong> (readable content / templates), and <strong>prompt templates</strong> (reusable instructions). Advanced optional capabilities — negotiated per connection — include <strong>sampling</strong> (server requests model help via client), <strong>roots</strong> (client communicates resource boundaries, not an OS sandbox), and <strong>elicitation</strong> (requesting extra user input).</li>
+<li><strong>A2A (Agent-to-Agent)</strong>: Standardizes delegating multi-step work to an independently owned and hosted remote agent without importing its private code or tools.</li>
+<li><strong>Composing both</strong>: A main assistant can delegate over A2A to a specialist that internally calls its own MCP tools.</li>
+</ol></li>
+<li><strong>Local <code>FastMCP</code> (<code>stdio</code>) vs. hosted MCP (<code>HTTP</code>)</strong>:
+<ol>
+<li>In a local prototype, <code>FastMCP</code> exposes typed tools over <code>stdio</code> (<code>StdioServerParameters</code>); the client initializes <code>ClientSession</code> (or Strands <code>MCPClient</code> inside a context manager), calls <code>list_tools_sync</code>, and keeps the connection alive during execution.</li>
+<li>Keep <code>stdout</code> strictly for MCP protocol frames — send logs to <code>stderr</code> or you corrupt the transport.</li>
+<li><code>stdio</code> is a local child-process transport; moving to a remote service requires a supported HTTP transport and authentication.</li>
+</ol></li>
+<li><strong>Working with long-running A2A tasks</strong>:
+<ol>
+<li>Fetch the <strong>Agent Card</strong> first to discover service address, skills, auth requirements, and supported modes (an interface description, not proof of trust).</li>
+<li>Send a <strong>Message</strong> and preserve the returned <strong>Task</strong> reference. Follow status via supported polling or streaming, relay missing-input requests (e.g., departure city) back to the user on the <em>same</em> task context, and wait for the completed <strong>Artifact</strong> before claiming success.</li>
+<li><strong>Streaming caveat</strong>: Streaming improves <em>perceived</em> responsiveness (time to first token/progress), not total task completion time — never confuse progress updates or an open stream with a confirmed booking.</li>
+</ol></li>
+<li><strong>Managed API reuse with AgentCore Gateway</strong>:
+<ol>
+<li>Describe an existing REST API with an <strong>OpenAPI</strong> spec (uploaded to S3, never embedding secrets) and register it as a target on <strong>AgentCore Gateway</strong> so multiple assistants share one MCP endpoint instead of maintaining duplicate wrappers.</li>
+<li><strong>Separate inbound and outbound credentials</strong>: Inbound auth (IAM or JWT/Cognito) identifies <em>which caller</em> may invoke the gateway; outbound credentials stored in <strong>AgentCore Identity</strong> authenticate the <em>gateway</em> to the external provider. The LLM supplies arguments (city), never API keys.</li>
+</ol></li>
+<li><strong>Scaling to hundreds of tools</strong>:
+<ol>
+<li>Dumping hundreds of tool schemas into every prompt inflates token cost and degrades tool-selection accuracy.</li>
+<li>Use <strong>semantic tool search</strong> (e.g., via AgentCore Gateway) to retrieve a focused subset of relevant tools per request — while remembering that <em>discovery is not authorization</em> (policy and backend checks still govern execution).</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-project-4-connected-travel-assistant-mcp-a2a-managed-gateways-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Prompt-Injection &amp; Output Guardrail Pipeline</span><span class="code-ref-file">security_pipeline.py</span></div>
+<pre><code data-lang="python">
+import re
+
+PII_PATTERNS = {
+    &quot;EMAIL&quot;: r&quot;[\w.+-]+@[\w-]+\.[\w.-]+&quot;,
+    &quot;PHONE&quot;: r&quot;\b\d{10}\b&quot;,
+}
+
+def redact_pii(text: str) -&gt; str:
+    for label, pattern in PII_PATTERNS.items():
+        text = re.sub(pattern, f&quot;[REDACTED_{label}]&quot;, text)
+    return text
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-governance-safety-observability-evaluation" data-topic="6-governance-safety-observability-evaluation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-governance-safety-observability-evaluation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-governance-safety-observability-evaluation" class="topic-title">Governance, Safety, Observability &amp; Evaluation<a class="headerlink" href="#6-governance-safety-observability-evaluation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-governance-safety-observability-evaluation">
+                    <div class="part-section is-collapsed" id="6-governance-safety-observability-evaluation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-governance-safety-observability-evaluation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-governance-safety-observability-evaluation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-governance-safety-observability-evaluation-theory">
+                            <p><strong>Reference file:</strong> <code>AI Engineering — Interview Workshop.html</code> <em>(Case 4 Q23–Q24; Practice Q45–Q50)</em></p>
+<h3 id="6-governance-safety-observability-evaluation-concept">Concept<a class="headerlink" href="#6-governance-safety-observability-evaluation-concept" title="Permanent link">#</a></h3>
+<p>Production reliability requires <strong>defense in depth</strong> across content safety, deterministic action policy, and backend validation — paired with distributed tracing, multi-layer evaluation, cost attribution, and an operational incident playbook. A polite, fluent response can still violate spending limits or falsely claim a failed booking succeeded.</p>
+<h3 id="6-governance-safety-observability-evaluation-key-mental-models">Key Mental Models<a class="headerlink" href="#6-governance-safety-observability-evaluation-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three distinct control layers (never conflate them)</strong>:
+<ol>
+<li><strong>Content guardrails (Amazon Bedrock Guardrails)</strong>: Filter unsafe content or sensitive data patterns in inputs/outputs. They cannot enforce business authority — a polite request for an INR 30,000 booking passes content checks.</li>
+<li><strong>Tool execution policy (AgentCore Policy + Cedar rules)</strong>: Attached to AgentCore Gateway in <strong>enforcement mode</strong> (logging alone does not block), evaluating caller identity and structured tool arguments against rules like <code>amount &lt;= 25000 INR</code> before execution.</li>
+<li><strong>Application &amp; backend validation</strong>: Authenticate callers, require mandatory fields (destination, date) and verified user confirmation (never trust a model-invented confirmation flag), enforce record ownership, and protect backend APIs against direct bypasses around the gateway.</li>
+</ol></li>
+<li><strong>Logs, traces, and metrics (observability triad)</strong>:
+<ol>
+<li><strong>Logs</strong>: Record discrete events (validation errors, provider failures) tagged with request/task IDs — stripped of secrets and unnecessary PII.</li>
+<li><strong>Traces (OpenTelemetry)</strong>: Connect spans across main assistant, model calls, gateway requests, retries, and remote A2A tasks with exact timings (exported to <strong>Jaeger</strong> locally or <strong>CloudWatch + AgentCore Observability</strong> on AWS).</li>
+<li><strong>Metrics</strong>: Aggregate error rates, latency (time to first token <em>and</em> complete-answer time), token usage, cost, and policy decisions over time to drive alarms. HTTP 200 never proves a correct AI outcome.</li>
+</ol></li>
+<li><strong>Investigating a false success message</strong>:
+<ol>
+<li>Correlate the request/task ID across traces to compare the selected tool, actual arguments, returned backend status, and final user wording.</li>
+<li>Pinpoint where status diverged (e.g., wrapper turned an error into plain text, coordinator dropped status, or LLM ignored failure). Enforce that completion claims require verified backend evidence (such as a booking reference).</li>
+</ol></li>
+<li><strong>Evaluating beyond the final answer</strong>:
+<ol>
+<li>Separately verify <strong>tool selection</strong>, <strong>tool arguments</strong>, <strong>context/evidence use</strong>, and <strong>final response claims</strong> across normal, missing-input, provider-failure, and policy-boundary cases.</li>
+<li>Use <strong>deterministic Python assertions</strong> for exact invariants (required fields, forbidden tools, status codes).</li>
+<li>Use <strong>LLM judges / AgentCore Evaluations</strong> with specific rubrics for open-ended qualities, calibrated against human-reviewed examples — running <strong>on-demand</strong> for pre-release regressions and <strong>online</strong> for sampled live monitoring.</li>
+</ol></li>
+<li><strong>Cost optimization without breaking quality</strong>:
+<ol>
+<li>Attribute spend per completed task across main generation, memory extraction, embeddings, evaluations, retries, and external APIs.</li>
+<li>Cut waste first (trim irrelevant context/tool schemas, eliminate duplicate calls and unbounded retries, route narrow extraction tasks to smaller models like Haiku where tests confirm parity), always comparing cost, latency, and quality together.</li>
+</ol></li>
+<li><strong>Incident response for a misbehaving deployed agent</strong>:
+<ol>
+<li><strong>Contain</strong>: Disable or restrict the affected action path, route to manual review, and snapshot traces, tool outcomes, prompts, and policy versions.</li>
+<li><strong>Diagnose</strong>: Trace caller identity, tool calls, arguments, statuses, and policy enforcement (not just final prose).</li>
+<li><strong>Prove &amp; roll out</strong>: Add the incident as a regression test, verify boundary cases, re-release under monitoring with a rollback/kill switch, and tighten alerts.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-how-all-building-blocks-connect" data-topic="7-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#7-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="7-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-how-all-building-blocks-connect-theory">
+                            <p>Every project in <code>AI Engineering — Interview Workshop.html</code> layers one core production discipline onto the same foundation:</p>
+<ol>
+<li><strong>Project 1 (Documents — RAG &amp; Runtime)</strong>: Grounds answers in changing company knowledge via S3 → chunking + metadata → Titan embeddings → FAISS/OpenSearch → Bedrock Claude, enforcing applicability filters before generation and hosting on <strong>AgentCore Runtime</strong>.</li>
+<li><strong>Project 2 (Personal Study — Memory &amp; Containers)</strong>: Adds cross-chat user preferences (<code>Mem0MemoryTool</code>), durable graph checkpoints (<code>AgentCoreMemorySaver</code>), strict user scoping, and context budgeting, packaged in Docker on <strong>ECR + ECS Fargate + ALB</strong>.</li>
+<li><strong>Project 3 (Research — Multi-Agent &amp; Serverless)</strong>: Introduces specialist teams (supervisor vs. <code>GraphBuilder</code> vs. swarm), tested external tools, parallel I/O (<code>asyncio.gather</code>), bounded resilience (timeouts, retries, circuit breakers), and bursty stateless hosting on <strong>API Gateway + Lambda (SAM)</strong> (plus EventBridge/SQS for async jobs).</li>
+<li><strong>Project 4 (Connected Travel — Protocols, Gateway &amp; Governance)</strong>: Scales across team boundaries with <strong>MCP</strong> (tools) and <strong>A2A</strong> (remote agents), consolidates shared REST APIs behind <strong>AgentCore Gateway + AgentCore Identity</strong>, enforces business limits via <strong>AgentCore Policy (Cedar)</strong> alongside <strong>Bedrock Guardrails</strong>, and closes the loop with <strong>OpenTelemetry + CloudWatch / Jaeger</strong> and <strong>AgentCore Evaluations</strong>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-quick-self-check-questions" data-topic="8-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="8-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why isn&#x27;t vector similarity plus reranking enough to prevent a policy assistant from citing another country&#x27;s leave policy?</p>
+    <p>Similarity measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability. You must derive the employee&#x27;s scope from trusted application identity and apply metadata filtering <em>before</em> selecting evidence.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">What is the difference between saved memory and the model&#x27;s context window, and how do you keep long chats cheap without losing exact values?</p>
+    <p>Saved memory is durable external storage (preferences, checkpoints, history), while context is the bounded token budget sent to a single model call. Combine recent turns, a compact summary, targeted memory retrieval, and <strong>explicit structured state</strong> for exact figures or pending confirmations.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">Why does marking functions <code>async def</code> not automatically cut a 12-second multi-agent pipeline (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis) down to 7 seconds?</p>
+    <p><code>async def</code> only enables cooperative pausing; awaiting workers sequentially still takes 12s, and blocking SDK calls stall the event loop. You must schedule independent async calls concurrently (e.g., <code>asyncio.gather</code>), isolate blocking work, and confirm overlapping spans in traces (<code>1 + max(3,2,4) + 2 = 7s</code>).</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">When should you pick a graph (<code>GraphBuilder</code>) over a supervisor or swarm?</p>
+    <p>Choose a graph when the business process has mandatory ordering and deterministic validation branches (e.g., validate required financial fields in Python code before report generation, routing incomplete data to <code>needs_review</code>).</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">How do you decide between AWS Lambda, ECS Fargate, and AgentCore Runtime for hosting an agent?</p>
+    <p>Use <strong>Lambda + API Gateway</strong> for short, stateless, bursty requests; <strong>ECS Fargate + ALB</strong> when you already have a containerized web service (e.g., FastAPI) needing container-level control without VM management; and <strong>AgentCore Runtime</strong> for managed code-based agent hosting with built-in session isolation and minimal infrastructure overhead.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">When should you use MCP versus A2A — and how do they work together?</p>
+    <p>Use <strong>MCP</strong> to standardize access to tool capabilities, resources, and prompt templates; use <strong>A2A</strong> to delegate multi-step tasks to an independently operated remote agent (via agent card, tasks, and artifacts). A host assistant can call a remote specialist over A2A while that specialist internally calls its own MCP tools.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why can&#x27;t Bedrock Guardrails alone stop an INR 30,000 automatic booking when the limit is INR 25,000?</p>
+    <p>Guardrails filter configured content risks (unsafe or sensitive text), not business authority. A polite request passes content filters; enforcing spending limits requires deterministic input/confirmation validation plus <strong>AgentCore Policy (Cedar rules)</strong> in enforcement mode at the gateway and backend protection against bypasses.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">How do you investigate and prevent a &quot;Your booking is confirmed&quot; message when the underlying booking tool actually failed?</p>
+    <p>Correlate the request/task ID across OpenTelemetry traces (CloudWatch / Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a regression test covering tool failure before rolling out under monitoring.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="18-ai-agents-finance-notes.html">&larr; 18. AI Agents in Finance &amp; NPS Analyst</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="20-codex-fullstack-engineering.html">20. Fullstack Backend Engineering with Codex &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

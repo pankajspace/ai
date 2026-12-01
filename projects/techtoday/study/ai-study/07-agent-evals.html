@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>07. Evaluating Your Agent (Agent Evals) | AI Study | TechToday</title>
+    <meta name="description" content="Prompt, RAG, tool, and router component evals, human annotation, and LLM-as-a-judge agreement metrics." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-why-evaluating-agents-is-hard-the-three-gulfs">1. Why Evaluating Agents Is Hard: The Three Gulfs</a></li><li><a href="#2-metric-categories-component-wise-evaluation">2. Metric Categories &amp; Component-Wise Evaluation</a></li><li><a href="#3-prompt-evaluation-strict-llm-as-judge">3. Prompt Evaluation &amp; Strict LLM-as-Judge</a></li><li><a href="#4-rag-evaluation-separating-retrieval-from-generation">4. RAG Evaluation: Separating Retrieval from Generation</a></li><li><a href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost">5. Tool-Use Evaluation: Invocation, Efficiency, Attribution &amp; Cost</a></li><li><a href="#6-routing-planning-evaluation-with-langgraph">6. Routing &amp; Planning Evaluation with LangGraph</a></li><li><a href="#7-synthetic-test-data-error-analysis-custom-annotators">7. Synthetic Test Data, Error Analysis &amp; Custom Annotators</a></li><li><a href="#8-human-subjectivity-judge-alignment-cohens-kappa">8. Human Subjectivity &amp; Judge Alignment (Cohen&#x27;s Kappa)</a></li><li><a href="#9-how-all-building-blocks-connect">9. How All Building Blocks Connect</a></li><li><a href="#10-quick-self-check-questions">10. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="07-agent-evals">07. Evaluating Your Agent (Agent Evals)<a class="headerlink" href="#07-agent-evals" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>07-agent-evals</code>. Focused on how to prove with evidence that an agent works — the three gulfs, reference-based vs. reference-free metrics, component-wise evaluation (prompt, RAG, tools, routing), synthetic test data, grounded-theory error analysis, human annotation, and calibrating LLM judges with Cohen&#x27;s kappa.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-why-evaluating-agents-is-hard-the-three-gulfs" data-topic="1-why-evaluating-agents-is-hard-the-three-gulfs">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-why-evaluating-agents-is-hard-the-three-gulfs">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-why-evaluating-agents-is-hard-the-three-gulfs" class="topic-title">Why Evaluating Agents Is Hard: The Three Gulfs<a class="headerlink" href="#1-why-evaluating-agents-is-hard-the-three-gulfs" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-why-evaluating-agents-is-hard-the-three-gulfs">
+                    <div class="part-section is-collapsed" id="1-why-evaluating-agents-is-hard-the-three-gulfs-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-why-evaluating-agents-is-hard-the-three-gulfs-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-why-evaluating-agents-is-hard-the-three-gulfs-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-why-evaluating-agents-is-hard-the-three-gulfs-theory">
+                            <p><strong>Reference file:</strong> <code>agent-evals-notes/evals_explained.html</code> <em>(Slides 1–4)</em></p>
+<h3 id="1-why-evaluating-agents-is-hard-the-three-gulfs-concept">Concept<a class="headerlink" href="#1-why-evaluating-agents-is-hard-the-three-gulfs-concept" title="Permanent link">#</a></h3>
+<p>Building an agent is only the first half of the job; proving with repeatable evidence that it works across realistic inputs and edge cases is the hard half. Unlike deterministic software (<code>assert add(2, 2) == 4</code>), an agent can sound confident while being factually wrong, or produce two differently worded answers to the same question.</p>
+<h3 id="1-why-evaluating-agents-is-hard-the-three-gulfs-key-mental-models">Key Mental Models<a class="headerlink" href="#1-why-evaluating-agents-is-hard-the-three-gulfs-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The Three Gulfs (where agent failures come from)</strong>:
+<ol>
+<li><strong>Gulf of Comprehension</strong> <em>(developer ↔ data)</em>: Not truly understanding your real user inputs, edge cases, or how the pipeline behaves across scenarios.</li>
+<li><strong>Gulf of Specification</strong> <em>(developer → LLM)</em>: Writing loose, vague prompts (&quot;Answer the question&quot;) that leave out domain rules, edge cases, and output expectations.</li>
+<li><strong>Gulf of Generalization</strong> <em>(data → LLM)</em>: Models behaving unpredictably on unseen or out-of-distribution production inputs, exposing biases or brittle reasoning.</li>
+</ol></li>
+<li><strong>Why traditional software and ML tests fall short</strong>:
+<ol>
+<li><strong>Non-deterministic</strong>: The same input can yield different valid phrasings across runs.</li>
+<li><strong>Subjective quality</strong>: Whether an answer is &quot;good&quot; depends on user intent, domain context, and audience (more like grading an essay than a math equation).</li>
+<li><strong>Multifaceted</strong>: A single response must simultaneously satisfy accuracy, clarity, relevance, grounding, and safety.</li>
+</ol></li>
+<li><strong>Why generic public benchmarks are not enough</strong>:
+<ol>
+<li>High scores on public leaderboards do not prove an agent knows your domain rules (e.g., accounting for in-transit purchase orders before triggering a warehouse reorder).</li>
+<li>Effective agent evals must be <strong>context-specific</strong>, <strong>evolving</strong> as users mature, and <strong>component-wise</strong> (evaluating prompts, retrieval, tools, and routing independently).</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-metric-categories-component-wise-evaluation" data-topic="2-metric-categories-component-wise-evaluation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-metric-categories-component-wise-evaluation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-metric-categories-component-wise-evaluation" class="topic-title">Metric Categories &amp; Component-Wise Evaluation<a class="headerlink" href="#2-metric-categories-component-wise-evaluation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-metric-categories-component-wise-evaluation">
+                    <div class="part-section is-collapsed" id="2-metric-categories-component-wise-evaluation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-metric-categories-component-wise-evaluation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-metric-categories-component-wise-evaluation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-metric-categories-component-wise-evaluation-theory">
+                            <p><strong>Reference file:</strong> <code>agent-evals-notes/evals_explained.html</code> <em>(Slides 5–6, 18–21)</em></p>
+<h3 id="2-metric-categories-component-wise-evaluation-concept">Concept<a class="headerlink" href="#2-metric-categories-component-wise-evaluation-concept" title="Permanent link">#</a></h3>
+<p>No single number can summarize an agent&#x27;s health. Evaluation pairs <strong>two families of metrics</strong> (reference-based vs. reference-free) with <strong>component-level measurement</strong> so you can pinpoint <em>which</em> layer failed instead of guessing from end-to-end symptoms.</p>
+<h3 id="2-metric-categories-component-wise-evaluation-key-mental-models">Key Mental Models<a class="headerlink" href="#2-metric-categories-component-wise-evaluation-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Reference-based metrics</strong> <em>(compare output against a golden answer key)</em>:
+<ol>
+<li><strong>Simple checks</strong>: Exact string matching or keyword verification when acceptable variation is small.</li>
+<li><strong>Complex checks</strong>: <strong>Execution-based</strong> (run generated SQL/code and compare results against expected outputs) and <strong>hybrid</strong> (execute first, then let an LLM judge or human verify behavior against reference intent).</li>
+<li><strong>Best used</strong>: Offline during development and regression testing before release.</li>
+</ol></li>
+<li><strong>Reference-free metrics</strong> <em>(judge output properties or rules with no answer key)</em>:
+<ol>
+<li>Checks directly whether the output obeys domain properties (e.g., no hallucinated claims outside retrieved context, no definitive financial/medical advice, clear call to action, no deprecated APIs).</li>
+<li><strong>Best used</strong>: In live production where creating ground-truth answers in real time is impractical, and for open-ended or creative tasks.</li>
+</ol></li>
+<li><strong>Practical combination across the lifecycle</strong>:
+<ol>
+<li><strong>Offline (before release)</strong>: Run reference-based evals against the full golden dataset on every prompt, model, or retrieval change.</li>
+<li><strong>Online (in production)</strong>: Run fast reference-free rule checks on every response plus an LLM judge on a sample.</li>
+<li><strong>Weekly loop</strong>: Send flagged answers to human review in the annotator, then promote hard edge cases into the golden dataset.</li>
+</ol></li>
+<li><strong>Component-wise evaluation taxonomy</strong>:
+<ol>
+<li><strong>System (Operational)</strong>: End-to-end latency, token cost, cost per successful task.</li>
+<li><strong>Prompting (Performance)</strong>: Instruction adherence, accuracy, clarity, completeness, bias.</li>
+<li><strong>RAG (Retrieval &amp; Generation)</strong>: <code>Precision@k</code>, <code>Recall@k</code>, context relevance, groundedness / hallucination rate, retrieval latency, cache hit rate.</li>
+<li><strong>Planning / Routing (Task Execution)</strong>: Routing accuracy, task completion rate, steps to completion, sub-goal success rate.</li>
+<li><strong>Tool Use (Tool Invocation)</strong>: Tool precision, tool recall, tool match accuracy, tool error rate, tool latency, attribution.</li>
+</ol></li>
+</ol>
+<h3 id="2-metric-categories-component-wise-evaluation-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-metric-categories-component-wise-evaluation-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Keyword and rule checks are blunt</strong>: A banned-word filter misses paraphrased violations (e.g., &quot;you can&#x27;t go wrong with this fund&quot;) and can false-positive on safe phrasing. Use rules as a cheap first filter, then layer an LLM judge where nuance matters.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-prompt-evaluation-strict-llm-as-judge" data-topic="3-prompt-evaluation-strict-llm-as-judge">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-prompt-evaluation-strict-llm-as-judge">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-prompt-evaluation-strict-llm-as-judge" class="topic-title">Prompt Evaluation &amp; Strict LLM-as-Judge<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-prompt-evaluation-strict-llm-as-judge">
+                    <div class="part-section is-collapsed" id="3-prompt-evaluation-strict-llm-as-judge-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-prompt-evaluation-strict-llm-as-judge-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-prompt-evaluation-strict-llm-as-judge-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/prompt_evals_inventory.py</code>, <code>agent-evals-notes/component_evals_code_explainer.html</code></p>
+<h3 id="3-prompt-evaluation-strict-llm-as-judge-concept">Concept<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge-concept" title="Permanent link">#</a></h3>
+<p>Prompt evaluation tests whether a prompt change actually closes the <strong>Gulf of Specification</strong>. Rather than eyeballing one or two replies, you run both prompt versions across a golden set of tricky domain questions and score every answer with a strict binary LLM judge.</p>
+<h3 id="3-prompt-evaluation-strict-llm-as-judge-how-it-works">How It Works<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge-how-it-works" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Golden dataset</strong>: 9 tricky warehouse inventory questions (each with a hidden edge case such as in-transit stock, single-week demand spikes, critical Class C items, perishable FEFO cycles, or zero-variability safety stock) paired with expected key points.</li>
+<li><strong>A/B prompt comparison</strong>:
+<ol>
+<li><strong>Version 1</strong>: Minimal one-line prompt (<code>&quot;You are an inventory management advisor. Answer the question.&quot;</code>).</li>
+<li><strong>Version 2</strong>: Explicit specification instructing the advisor to state the core formula/principle, contrast ideal vs. real-world cases, correct hidden misconceptions, and use concrete numbers from the question.</li>
+</ol></li>
+<li><strong>Strict binary LLM-as-judge (<code>gpt-6-luna</code>)</strong>:
+<ol>
+<li>Uses JSON mode (<code>response_format={&quot;type&quot;: &quot;json_object&quot;}</code>) to return strict <code>0</code> (Fail) or <code>1</code> (Pass) scores on three criteria: <strong>Accuracy</strong> (no errors or misleading claims), <strong>Clarity</strong> (actionable without follow-up questions), and <strong>Completeness</strong> (addresses the specific hidden edge case).</li>
+<li>Also outputs a one-line <code>Reason</code> per verdict and saves all rows to <code>prompt_eval_results.csv</code> for human review.</li>
+</ol></li>
+</ol>
+<h3 id="3-prompt-evaluation-strict-llm-as-judge-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Binary <code>0/1</code> beats 1–5 scales</strong>: Ambiguous middle scores (&quot;is this a 3 or a 4?&quot;) create noisy, inconsistent evaluations. Strict binary criteria force clear pass/fail boundaries.</li>
+<li><strong>Always record the judge&#x27;s <code>Reason</code></strong>: Aggregate pass rates tell you <em>that</em> Version 1 failed; the one-line reasons tell you <em>why</em> so you can run error analysis.</li>
+<li><strong>Do not trust an unvalidated judge</strong>: An LLM judge can be systematically stricter or looser than domain experts — always validate it against human labels (see Section 8).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-prompt-evaluation-strict-llm-as-judge-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-prompt-evaluation-strict-llm-as-judge-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-prompt-evaluation-strict-llm-as-judge-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-prompt-evaluation-strict-llm-as-judge-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Prompt Evals Inventory</span><span class="code-ref-file">agent-evals-code/prompt_evals_inventory.py</span></div>
+<pre><code data-lang="python">
+import csv
+import json
+import os
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()                                        # reads OPENAI_API_KEY from .env
+client = OpenAI()
+MODEL = &quot;gpt-6-luna&quot;
+METRICS = [&quot;Accuracy&quot;, &quot;Clarity&quot;, &quot;Completeness&quot;]
+RESULTS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;prompt_eval_results.csv&quot;)
+
+
+def evaluate_response(question, expected_answer, actual_response):
+    &quot;&quot;&quot;LLM-as-judge: strict binary scores (0 = Fail, 1 = Pass) plus a one-line reason.&quot;&quot;&quot;
+    eval_prompt = f&quot;&quot;&quot;Evaluate this inventory reorder advisor response with STRICT binary scoring (0=Fail, 1=Pass).
+
+    Question: {question}
+    Expected Key Points: {expected_answer}
+    Actual Response: {actual_response}
+
+    Be STRICT. Only give 1 if the criterion is fully met:
+    - Accuracy: Is the reorder recommendation correct with NO errors or misleading statements? (0 or 1)
+    - Clarity: Would a warehouse manager act on this WITHOUT further questions? (0 or 1)
+    - Completeness: Does it address the SPECIFIC edge case or nuance in the question? (0 or 1)
+
+    Respond ONLY with JSON in this exact shape:
+    {{&quot;Accuracy&quot;: 0 or 1, &quot;Clarity&quot;: 0 or 1, &quot;Completeness&quot;: 0 or 1, &quot;Reason&quot;: &quot;one short sentence&quot;}}&quot;&quot;&quot;
+
+    response = client.chat.completions.create(
+        model=MODEL,
+        reasoning_effort=&quot;none&quot;,
+        response_format={&quot;type&quot;: &quot;json_object&quot;},     # JSON mode: the reply is always valid JSON
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: eval_prompt}],
+    )
+    verdict = json.loads(response.choices[0].message.content)
+    scores = {m: 1 if verdict.get(m) in (1, &quot;1&quot;, True) else 0 for m in METRICS}
+    scores[&quot;Reason&quot;] = str(verdict.get(&quot;Reason&quot;, &quot;&quot;))
+    return scores
+
+
+def inventory_advisor(system_prompt, question):
+    &quot;&quot;&quot;The agent under test: answers an inventory question using the given system prompt.&quot;&quot;&quot;
+    response = client.chat.completions.create(
+        model=MODEL,
+        reasoning_effort=&quot;none&quot;,
+        messages=[
+            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question},
+        ],
+    )
+    return response.choices[0].message.content
+
+
+dataset = [
+    {
+        &quot;q&quot;: &quot;Our safety stock formula says reorder at 200 units. We have 210 units on hand and a PO arriving tomorrow. Should we reorder now?&quot;,
+# ... (see full file: prompt_evals_inventory.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-rag-evaluation-separating-retrieval-from-generation" data-topic="4-rag-evaluation-separating-retrieval-from-generation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-rag-evaluation-separating-retrieval-from-generation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-rag-evaluation-separating-retrieval-from-generation" class="topic-title">RAG Evaluation: Separating Retrieval from Generation<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-rag-evaluation-separating-retrieval-from-generation">
+                    <div class="part-section is-collapsed" id="4-rag-evaluation-separating-retrieval-from-generation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-rag-evaluation-separating-retrieval-from-generation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-rag-evaluation-separating-retrieval-from-generation-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/rag_evals_inventory.py</code>, <code>agent-evals-notes/component_evals_code_explainer.html</code></p>
+<h3 id="4-rag-evaluation-separating-retrieval-from-generation-concept">Concept<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-concept" title="Permanent link">#</a></h3>
+<p>A RAG system has two distinct failure points: <strong>finding the right passages</strong> (retrieval) and <strong>answering faithfully from them</strong> (generation). Evaluating both separately tells you whether to fix your embeddings/top-<code>k</code> retrieval or fix your generation prompt.</p>
+<h3 id="4-rag-evaluation-separating-retrieval-from-generation-how-it-works">How It Works<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Query ──► Embed (text-embedding-3-small) ──► Cosine Similarity Top-k
+                                                    │
+                    ┌───────────────────────────────┴───────────────────────────────┐
+                    ▼                                                               ▼
+        Retrieval Metric (no LLM)                                        Generation (gpt-6-luna)
+        • Recall@k vs relevant_docs                                      • Context Relevance (judge)
+                                                                         • Answer Groundedness (judge)
+                                                                         • Answer Correctness (judge)</div>
+<ol>
+<li><strong>Knowledge base &amp; golden set</strong>: 12 inventory policy passages where several concepts span multiple documents (e.g., ROP basics in Doc 0 + safety stock in Doc 1; EOQ formula in Doc 2 + sensitivity in Doc 3), paired with 10 questions carrying both <code>relevant_docs</code> and a <code>reference</code> answer.</li>
+<li><strong>Three configurations compared</strong>:
+<ol>
+<li><strong>Config A</strong>: <code>k=1</code>, minimal prompt.</li>
+<li><strong>Config B</strong>: <code>k=2</code>, structured prompt.</li>
+<li><strong>Config C</strong>: <code>k=3</code>, grounded prompt (<code>&quot;Answer using ONLY the provided context... If the context is incomplete, say what&#x27;s missing.&quot;</code>).</li>
+</ol></li>
+<li><strong>Four complementary metrics</strong> (exported to <code>rag_eval_results.csv</code>):
+<ol>
+<li><strong><code>Recall@k</code></strong> <em>(deterministic, reference-based)</em>: Fraction of required <code>relevant_docs</code> actually retrieved. (Alongside <strong><code>Precision@k</code></strong>: fraction of the <code>k</code> retrieved passages that were actually useful.)</li>
+<li><strong>Context Relevance</strong> <em>(judge)</em>: Did the retrieved context contain all facts needed to answer?</li>
+<li><strong>Answer Groundedness</strong> <em>(judge, reference-free)</em>: Is <em>every</em> claim in the answer explicitly supported by the retrieved context (zero hallucination or outside knowledge)?</li>
+<li><strong>Answer Correctness</strong> <em>(judge, reference-based)</em>: Does the generated answer match the reference answer&#x27;s key facts?</li>
+</ol></li>
+</ol>
+<h3 id="4-rag-evaluation-separating-retrieval-from-generation-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The <code>k</code> trade-off</strong>: Too small (<code>k=1</code>) starves multi-passage questions of critical caveats (low <code>Recall@k</code> and Context Relevance). Too large increases noise, hurts <code>Precision@k</code>, and adds prompt tokens.</li>
+<li><strong>Correct ≠ Grounded</strong>: An LLM can score <code>1</code> on Answer Correctness by leaking pretraining knowledge even when <code>Recall@k</code> failed — which is why <strong>Answer Groundedness</strong> must be scored strictly against the retrieved context alone.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-rag-evaluation-separating-retrieval-from-generation-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-rag-evaluation-separating-retrieval-from-generation-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-rag-evaluation-separating-retrieval-from-generation-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Rag Evals Inventory</span><span class="code-ref-file">agent-evals-code/rag_evals_inventory.py</span></div>
+<pre><code data-lang="python">
+import csv
+import json
+import os
+
+import numpy as np
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()                                        # reads OPENAI_API_KEY from .env
+client = OpenAI()
+MODEL = &quot;gpt-6-luna&quot;
+EMBED_MODEL = &quot;text-embedding-3-small&quot;
+NUM_QUESTIONS = 5                                    # set to 10 for the full run
+METRICS = [&quot;Context Relevance&quot;, &quot;Answer Groundedness&quot;, &quot;Answer Correctness&quot;]
+RESULTS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;rag_eval_results.csv&quot;)
+
+
+def evaluate_rag_response(question, retrieved_context, generated_answer, reference_answer):
+    &quot;&quot;&quot;LLM-as-judge: 3 binary scores (0/1) plus a one-line reason.&quot;&quot;&quot;
+    eval_prompt = f&quot;&quot;&quot;You are evaluating a RAG system for inventory management. Be STRICT with scoring.
+
+    Question: {question}
+    Retrieved Context: {retrieved_context}
+    Generated Answer: {generated_answer}
+    Reference Answer: {reference_answer}
+
+    Evaluate these 3 metrics:
+
+    1. Context Relevance (0 or 1):
+    Does the retrieved context contain ALL information needed to fully answer the question?
+    Score 0 if the context is missing key facts mentioned in the reference answer.
+
+    2. Answer Groundedness (0 or 1):
+    Is EVERY claim in the generated answer explicitly supported by the retrieved context?
+    Score 0 if the answer includes ANY information not found in the context.
+    Score 0 if the answer adds details or numbers beyond what the context provides.
+
+    3. Answer Correctness (0 or 1):
+    Does the generated answer match the reference answer&#x27;s key facts?
+    Score 0 if any key information is wrong or missing.
+
+    Respond ONLY with JSON in this exact shape:
+    {{&quot;Context Relevance&quot;: 0 or 1, &quot;Answer Groundedness&quot;: 0 or 1, &quot;Answer Correctness&quot;: 0 or 1, &quot;Reason&quot;: &quot;one short sentence&quot;}}&quot;&quot;&quot;
+
+    response = client.chat.completions.create(
+        model=MODEL,
+        reasoning_effort=&quot;none&quot;,
+        response_format={&quot;type&quot;: &quot;json_object&quot;},     # JSON mode: the reply is always valid JSON
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: eval_prompt}],
+    )
+    verdict = json.loads(response.choices[0].message.content)
+    scores = {m: 1 if verdict.get(m) in (1, &quot;1&quot;, True) else 0 for m in METRICS}
+    scores[&quot;Reason&quot;] = str(verdict.get(&quot;Reason&quot;, &quot;&quot;))
+    return scores
+
+
+documents = [
+    # Doc 0: Reorder point basics
+# ... (see full file: rag_evals_inventory.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-tool-use-evaluation-invocation-efficiency-attribution-cost" data-topic="5-tool-use-evaluation-invocation-efficiency-attribution-cost">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-tool-use-evaluation-invocation-efficiency-attribution-cost">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-tool-use-evaluation-invocation-efficiency-attribution-cost" class="topic-title">Tool-Use Evaluation: Invocation, Efficiency, Attribution &amp; Cost<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-tool-use-evaluation-invocation-efficiency-attribution-cost">
+                    <div class="part-section is-collapsed" id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-tool-use-evaluation-invocation-efficiency-attribution-cost-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-tool-use-evaluation-invocation-efficiency-attribution-cost-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/tool_evals_inventory.py</code>, <code>agent-evals-notes/component_evals_code_explainer.html</code></p>
+<h3 id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-concept">Concept<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-concept" title="Permanent link">#</a></h3>
+<p>When an agent has callable tools (<code>create_agent</code>), getting the final prose right is not enough: you must verify that it <strong>picked the right tools</strong>, <strong>avoided unnecessary calls</strong>, <strong>executed without errors</strong>, <strong>actually used the tool&#x27;s output</strong>, and <strong>met latency and cost targets</strong>.</p>
+<h3 id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-how-it-works">How It Works<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-how-it-works" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Test suite design (6 tools × 12 scenarios)</strong>:
+<ol>
+<li>Six <code>@tool</code> calculators/utilities (<code>reorder_point_calculator</code>, <code>eoq_calculator</code>, <code>safety_stock_calculator</code>, <code>days_of_supply_calculator</code>, <code>abc_classifier</code>, <code>inventory_date_info</code>).</li>
+<li>Four scenario categories: <strong><code>single_tool</code></strong> (6 cases), <strong><code>multi_tool</code></strong> (2 cases requiring two tools), <strong><code>ambiguous</code></strong> (2 cases where the tool is not named explicitly), and <strong><code>no_tool</code></strong> (2 conceptual questions the model should answer directly without calling tools).</li>
+</ol></li>
+<li><strong>Trace-based instrumentation</strong>: After <code>agent.invoke(...)</code>, the evaluator inspects <code>AIMessage.tool_calls</code>, <code>AIMessage.usage_metadata</code> (real input/output tokens), and <code>ToolMessage</code> results/errors directly from the message history.</li>
+</ol>
+<h3 id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-key-mental-models">Key Mental Models<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Tool Invocation Accuracy</strong>:
+<ol>
+<li><strong>Tool Precision</strong>: Correct tool calls ÷ total tool calls made (catches wrong or unnecessary calls).</li>
+<li><strong>Tool Recall</strong>: Expected tools actually called ÷ total expected tools (catches missed tools).</li>
+</ol></li>
+<li><strong>Call Efficiency</strong>:
+<ol>
+<li>Tracks average calls per task and classifies each task against <code>optimal_tool_count</code> as <strong>optimal</strong>, <strong>over-calling</strong> (excess calls), or <strong>under-calling</strong> (too few calls).</li>
+</ol></li>
+<li><strong>Execution &amp; Attribution</strong>:
+<ol>
+<li><strong>Tool Success Rate</strong>: Share of tool invocations that completed without runtime/status errors.</li>
+<li><strong>Attribution Rate</strong>: Checks whether the primary number returned by a tool actually appears in the agent&#x27;s final answer — catching agents that call a calculator and then ignore or hallucinate over its result.</li>
+</ol></li>
+<li><strong>Operational Economics</strong>:
+<ol>
+<li><strong>Average Latency</strong> (end-to-end wall time per task) and <strong>Cost per Successful Task</strong> (LLM input/output token cost + per-call tool cost ÷ successful tasks), classified into Low / Moderate / High tiers.</li>
+</ol></li>
+</ol>
+<h3 id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Always include <code>no_tool</code> and <code>ambiguous</code> scenarios</strong>: Testing only explicit single-tool prompts hides over-eager tool calling and poor tool-description matching.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-tool-use-evaluation-invocation-efficiency-attribution-cost-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-tool-use-evaluation-invocation-efficiency-attribution-cost-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-tool-use-evaluation-invocation-efficiency-attribution-cost-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-tool-use-evaluation-invocation-efficiency-attribution-cost-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Tool Evals Inventory</span><span class="code-ref-file">agent-evals-code/tool_evals_inventory.py</span></div>
+<pre><code data-lang="python">
+import math
+import re
+import time
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any, Dict, List, Optional
+
+import pandas as pd
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_core.messages import AIMessage, ToolMessage
+from langchain_openai import ChatOpenAI
+
+load_dotenv()                                        # reads OPENAI_API_KEY from .env
+
+# gpt-6-luna list prices, USD per 1M tokens (openai.com/api/pricing, Nov 2026). Update if they change.
+INPUT_PRICE_PER_1M = 0.10
+OUTPUT_PRICE_PER_1M = 0.50
+TOOL_COST_PER_CALL = 0.0                             # these tools run locally, so they&#x27;re free; set a price for paid APIs
+
+
+# ---------------------------------------------------------------------------
+# 1. Tools
+# ---------------------------------------------------------------------------
+@tool
+def reorder_point_calculator(avg_daily_demand: float, lead_time_days: float, safety_stock: float = 0) -&gt; str:
+    &quot;&quot;&quot;Calculate reorder point: ROP = (avg_daily_demand * lead_time_days) + safety_stock.&quot;&quot;&quot;
+    rop = avg_daily_demand * lead_time_days + safety_stock
+    return f&quot;Reorder Point = {rop:.1f} units (demand {avg_daily_demand}/day × {lead_time_days} days lead time + {safety_stock} safety stock)&quot;
+
+
+@tool
+def eoq_calculator(annual_demand: float, ordering_cost: float, holding_cost_per_unit: float) -&gt; str:
+    &quot;&quot;&quot;Calculate Economic Order Quantity: EOQ = sqrt(2 * D * S / H).&quot;&quot;&quot;
+    if holding_cost_per_unit &lt;= 0:
+        return &quot;Error: holding cost must be &gt; 0&quot;
+    eoq = math.sqrt(2 * annual_demand * ordering_cost / holding_cost_per_unit)
+    return f&quot;EOQ = {eoq:.1f} units (D={annual_demand}, S=${ordering_cost}, H=${holding_cost_per_unit})&quot;
+
+
+@tool
+def safety_stock_calculator(z_score: float, demand_std_dev: float, lead_time_days: float) -&gt; str:
+    &quot;&quot;&quot;Calculate safety stock: SS = Z * σ_demand * sqrt(lead_time).&quot;&quot;&quot;
+    ss = z_score * demand_std_dev * math.sqrt(lead_time_days)
+    return f&quot;Safety Stock = {ss:.1f} units (Z={z_score}, σ={demand_std_dev}, LT={lead_time_days} days)&quot;
+
+
+@tool
+def days_of_supply_calculator(on_hand_units: float, avg_daily_demand: float) -&gt; str:
+    &quot;&quot;&quot;Calculate days of supply remaining: DoS = on_hand / avg_daily_demand.&quot;&quot;&quot;
+    if avg_daily_demand &lt;= 0:
+        return &quot;Error: daily demand must be &gt; 0&quot;
+    dos = on_hand_units / avg_daily_demand
+    return f&quot;Days of Supply = {dos:.1f} days ({on_hand_units} units ÷ {avg_daily_demand} units/day)&quot;
+
+
+@tool
+# ... (see full file: tool_evals_inventory.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-routing-planning-evaluation-with-langgraph" data-topic="6-routing-planning-evaluation-with-langgraph">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-routing-planning-evaluation-with-langgraph">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-routing-planning-evaluation-with-langgraph" class="topic-title">Routing &amp; Planning Evaluation with LangGraph<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-routing-planning-evaluation-with-langgraph">
+                    <div class="part-section is-collapsed" id="6-routing-planning-evaluation-with-langgraph-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-routing-planning-evaluation-with-langgraph-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-routing-planning-evaluation-with-langgraph-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/langgraph_router.py</code>, <code>agent-evals-notes/component_evals_code_explainer.html</code></p>
+<h3 id="6-routing-planning-evaluation-with-langgraph-concept">Concept<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-concept" title="Permanent link">#</a></h3>
+<p>In multi-specialist architectures, a <strong>router</strong> decides which downstream specialist handles a query. Because a misrouted question fails before the right specialist ever sees it, routing should be evaluated as its own standalone classification component.</p>
+<h3 id="6-routing-planning-evaluation-with-langgraph-how-it-works">How It Works<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">User Query ──► [router node: with_structured_output(Route)]
+                      │
+                      ├── &quot;reorder&quot;  ──► [reorder specialist]  ──► END
+                      ├── &quot;forecast&quot; ──► [forecast specialist] ──► END
+                      └── &quot;supplier&quot; ──► [supplier specialist] ──► END</div>
+<ol>
+<li><strong>Constrained structured output</strong>: A Pydantic <code>Route</code> schema with <code>Literal[&quot;reorder&quot;, &quot;forecast&quot;, &quot;supplier&quot;]</code> bound via <code>llm.with_structured_output(Route)</code> forces the router to emit exactly one valid category label.</li>
+<li><strong>Conditional graph edges</strong>: LangGraph&#x27;s <code>StateGraph</code> wires <code>add_conditional_edges(&quot;router&quot;, route_edge, ...)</code> to dispatch each query to the matching specialist node, where each specialist uses the same base model with a tailored system prompt.</li>
+<li><strong>Isolated evaluation</strong>: Because <code>state[&quot;category&quot;]</code> is recorded cleanly in the graph state, you can measure <strong>routing accuracy</strong> directly against expected labels before ever grading the specialist&#x27;s prose.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-routing-planning-evaluation-with-langgraph-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-routing-planning-evaluation-with-langgraph-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-routing-planning-evaluation-with-langgraph-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Langgraph Router</span><span class="code-ref-file">agent-evals-code/langgraph_router.py</span></div>
+<pre><code data-lang="python">
+from typing import Literal, TypedDict
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, StateGraph
+from pydantic import BaseModel
+
+load_dotenv()                                        # reads OPENAI_API_KEY from .env
+
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
+
+
+def ask(system, user):
+    &quot;&quot;&quot;One model call with a system prompt; returns the reply as plain text.&quot;&quot;&quot;
+    return llm.invoke([SystemMessage(content=system), HumanMessage(content=user)]).text
+
+
+# ---------- 1. The router: the model must pick exactly one of three labels ----------
+class Route(BaseModel):
+    category: Literal[&quot;reorder&quot;, &quot;forecast&quot;, &quot;supplier&quot;]
+
+
+router_llm = llm.with_structured_output(Route)       # the reply is parsed into a Route object
+
+
+class State(TypedDict):
+    query: str
+    category: str
+    response: str
+
+
+def router(state):
+    decision = router_llm.invoke([
+        SystemMessage(content=&quot;Route the inventory query to one of: reorder, forecast, or supplier.\n&quot;
+                              &quot;- reorder: reorder point, EOQ, safety stock, when to order\n&quot;
+                              &quot;- forecast: demand prediction, adjusting forecasts\n&quot;
+                              &quot;- supplier: comparing suppliers, lead times, vendor costs&quot;),
+        HumanMessage(content=state[&quot;query&quot;]),
+    ])
+    return {&quot;category&quot;: decision.category}
+
+
+# ---------- 2. Three specialists: same model, different system prompts ----------
+def reorder_node(state):
+    answer = ask(&quot;You are an inventory reorder specialist. Answer concisely using inventory &quot;
+                 &quot;principles like ROP, EOQ, and safety stock.&quot;, state[&quot;query&quot;])
+    return {&quot;response&quot;: answer}
+
+
+def forecast_node(state):
+    answer = ask(&quot;You are a demand forecasting specialist. Answer concisely using concepts like &quot;
+                 &quot;rolling averages, seasonality, and trend.&quot;, state[&quot;query&quot;])
+    return {&quot;response&quot;: answer}
+
+
+def supplier_node(state):
+    answer = ask(&quot;You are a supplier management specialist. Answer concisely using concepts like &quot;
+# ... (see full file: langgraph_router.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-synthetic-test-data-error-analysis-custom-annotators" data-topic="7-synthetic-test-data-error-analysis-custom-annotators">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-synthetic-test-data-error-analysis-custom-annotators">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-synthetic-test-data-error-analysis-custom-annotators" class="topic-title">Synthetic Test Data, Error Analysis &amp; Custom Annotators<a class="headerlink" href="#7-synthetic-test-data-error-analysis-custom-annotators" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-synthetic-test-data-error-analysis-custom-annotators">
+                    <div class="part-section is-collapsed" id="7-synthetic-test-data-error-analysis-custom-annotators-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-synthetic-test-data-error-analysis-custom-annotators-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-synthetic-test-data-error-analysis-custom-annotators-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-synthetic-test-data-error-analysis-custom-annotators-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/annotator.html</code>, <code>agent-evals-notes/evals_explained.html</code> <em>(Slides 7–9, 22–24)</em></p>
+<h3 id="7-synthetic-test-data-error-analysis-custom-annotators-concept">Concept<a class="headerlink" href="#7-synthetic-test-data-error-analysis-custom-annotators-concept" title="Permanent link">#</a></h3>
+<p>Before launch you rarely have real user logs, and after running evals you need a disciplined way to turn messy failure traces into targeted fixes. Three practices close this loop: <strong>structured synthetic query generation</strong>, <strong>grounded-theory error analysis</strong>, and <strong>custom human annotation UIs</strong>.</p>
+<h3 id="7-synthetic-test-data-error-analysis-custom-annotators-key-mental-models">Key Mental Models<a class="headerlink" href="#7-synthetic-test-data-error-analysis-custom-annotators-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Structured Synthetic Test Queries (two-step generation)</strong>:
+<ol>
+<li><strong>Pitfall</strong>: Asking an LLM directly to &quot;generate 50 test questions&quot; produces repetitive, generic variants of the easiest case.</li>
+<li><strong>Step 1 — Define dimensions &amp; tuples</strong>: Identify the axes of user variation (e.g., for a portfolio manager: <em>Asset Type</em> × <em>Goal</em> × <em>Action</em>; for support: <em>Issue Type</em> × <em>Mood</em> × <em>Order Context</em>), target known failure modes, write ~20 manual tuples, then scale tuple combinations in code.</li>
+<li><strong>Step 2 — Convert tuples to natural queries</strong>: Ask the LLM in small batches <em>only</em> to phrase each tuple as a realistic user question (keeping unusual and risky tuples to test edge-case handling), and pair each query with expected behavior.</li>
+<li>Replace synthetic queries with anonymized real user logs once in production, while keeping the dimensions to spot coverage gaps.</li>
+</ol></li>
+<li><strong>Error Analysis &amp; Grounded Theory</strong>:
+<ol>
+<li><strong>Why traditional quantitative reasoning falls short</strong>: Hypothesis-first testing assumes you already know what categories to measure. With agent outputs, you often do not know the failure modes until you read the failures.</li>
+<li><strong>Grounded Theory (bottom-up coding)</strong>:
+<ol>
+<li><strong>Open coding</strong>: Read failed outputs and attach short descriptive labels to each mistake (e.g., <em>&quot;ignores in-transit stock&quot;</em>, <em>&quot;accepts user&#x27;s wrong formula&quot;</em>).</li>
+<li><strong>Axial coding</strong>: Group related open codes into failure categories (e.g., <em>&quot;Misses the hidden edge case&quot;</em>, <em>&quot;Not actionable&quot;</em>).</li>
+<li><strong>Selective coding</strong>: Synthesize the core root cause (e.g., <em>&quot;The advisor trusts the user&#x27;s framing of the question&quot;</em>).</li>
+</ol></li>
+<li><strong>Evidence-driven iteration</strong>: Count failure frequencies, fix the most common root cause first (rather than the last bug you noticed), and rerun the full eval set to verify improvement without regressions.</li>
+</ol></li>
+<li><strong>Custom Data Annotator (<code>annotator.html</code>)</strong>:
+<ol>
+<li>Reviewing hundreds of long responses inside spreadsheet cells causes fatigue and sloppy labels.</li>
+<li>A lightweight single-file review screen (<code>annotator.html</code>) loads <code>prompt_eval_results.csv</code> or <code>rag_eval_results.csv</code>, displays one item at a time with keyboard shortcuts (<code>P</code> = pass, <code>F</code> = fail, <code>←</code>/<code>→</code> navigate, <code>Ctrl+Enter</code> submit), hides the reference answer behind a toggle, captures qualitative feedback notes, and exports <code>..._feedback.csv</code>.</li>
+<li><strong>Critical design rule</strong>: Deliberately <strong>hide the LLM judge&#x27;s scores</strong> during human review so reviewers are not anchored by the judge and provide an independent second opinion.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-human-subjectivity-judge-alignment-cohens-kappa" data-topic="8-human-subjectivity-judge-alignment-cohens-kappa">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-human-subjectivity-judge-alignment-cohens-kappa">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-human-subjectivity-judge-alignment-cohens-kappa" class="topic-title">Human Subjectivity &amp; Judge Alignment (Cohen&#x27;s Kappa)<a class="headerlink" href="#8-human-subjectivity-judge-alignment-cohens-kappa" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-human-subjectivity-judge-alignment-cohens-kappa">
+                    <div class="part-section is-collapsed" id="8-human-subjectivity-judge-alignment-cohens-kappa-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-human-subjectivity-judge-alignment-cohens-kappa-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-human-subjectivity-judge-alignment-cohens-kappa-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-human-subjectivity-judge-alignment-cohens-kappa-theory">
+                            <p><strong>Reference files:</strong> <code>agent-evals-code/judge_agreement.py</code>, <code>agent-evals-notes/evals_explained.html</code> <em>(Slides 10–16)</em></p>
+<h3 id="8-human-subjectivity-judge-alignment-cohens-kappa-concept">Concept<a class="headerlink" href="#8-human-subjectivity-judge-alignment-cohens-kappa-concept" title="Permanent link">#</a></h3>
+<p>Quality is subjective — two reviewers (or a human and an LLM judge) can look at the same response and disagree. Reliable evaluation requires turning taste into a written rubric and measuring <strong>chance-corrected agreement</strong> with <strong>Cohen&#x27;s kappa</strong> before trusting a judge to scale.</p>
+<h3 id="8-human-subjectivity-judge-alignment-cohens-kappa-key-mental-models">Key Mental Models<a class="headerlink" href="#8-human-subjectivity-judge-alignment-cohens-kappa-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Two ways to handle reviewer subjectivity</strong>:
+<ol>
+<li><strong>Collaborative evaluation</strong>: Assemble domain experts → write an initial rubric → label a shared sample independently → measure Inter-Annotator Agreement (IAA) → hold an alignment session on disagreements → refine the rubric and re-label → finalize the rubric and golden dataset. Best when multiple teams share ownership.</li>
+<li><strong>Benevolent dictator</strong>: One trusted domain expert defines the rubric and makes final label calls. Faster and more consistent for small teams with a clear domain lead.</li>
+</ol></li>
+<li><strong>Why raw agreement % misleads</strong>:
+<ol>
+<li>If two raters both mark &quot;pass&quot; 90% of the time, they will agree on $0.9 \times 0.9 + 0.1 \times 0.1 = 82\%$ of items purely by chance — even if they label randomly.</li>
+</ol></li>
+<li><strong>Cohen&#x27;s Kappa ($\kappa$)</strong>:
+<ol>
+<li>Formula: $\kappa = \frac{p_o - p_e}{1 - p_e}$, where $p_o$ is observed raw agreement and $p_e$ is expected agreement by chance based on each rater&#x27;s label frequencies.</li>
+<li>Example from the lecture: Rater 1 passes 60%, Rater 2 passes 65% → chance agreement $p_e = (0.60 \times 0.65) + (0.40 \times 0.35) = 0.53$. With 80% raw agreement, the gap above chance is 27 percentage points, and $\kappa = \frac{0.80 - 0.53}{1 - 0.53} = 0.57$ (moderate agreement).</li>
+<li><strong>Landis &amp; Koch interpretation</strong> <em>(used in <code>judge_agreement.py</code>)</em>: <code>≤ 0.00</code> poor, <code>≤ 0.20</code> slight, <code>≤ 0.40</code> fair, <code>≤ 0.60</code> moderate, <code>≤ 0.80</code> substantial, <code>&gt; 0.80</code> almost perfect.</li>
+</ol></li>
+<li><strong>Calibrating an LLM Judge (<code>judge_agreement.py</code>)</strong>:
+<ol>
+<li>Reads the human-annotated <code>..._feedback.csv</code> from <code>annotator.html</code>.</li>
+<li>Treats the LLM judge as &quot;pass&quot; only when <strong>every</strong> score column (<code>accuracy</code>, <code>clarity</code>, <code>completeness</code> or <code>context_relevance</code>, <code>answer_groundedness</code>, <code>answer_correctness</code>) equals <code>1</code>.</li>
+<li>Prints the 2×2 confusion matrix, raw agreement, chance agreement, Cohen&#x27;s kappa, and <strong>every disagreement</strong> (side-by-side judge reason vs. human feedback note).</li>
+<li>Each disagreement becomes a concrete rule to add to the judge prompt, after which you rerun and re-check kappa.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="8-human-subjectivity-judge-alignment-cohens-kappa-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-human-subjectivity-judge-alignment-cohens-kappa-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#8-human-subjectivity-judge-alignment-cohens-kappa-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-human-subjectivity-judge-alignment-cohens-kappa-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Judge Agreement</span><span class="code-ref-file">agent-evals-code/judge_agreement.py</span></div>
+<pre><code data-lang="python">
+import csv
+import sys
+
+SCORE_COLUMNS = [&quot;accuracy&quot;, &quot;clarity&quot;, &quot;completeness&quot;,                                  # prompt evals
+                 &quot;context_relevance&quot;, &quot;answer_groundedness&quot;, &quot;answer_correctness&quot;]       # RAG evals
+
+
+def cohens_kappa(a, b):
+    &quot;&quot;&quot;Agreement between two raters, after removing the agreement expected by chance.&quot;&quot;&quot;
+    n = len(a)
+    observed = sum(x == y for x, y in zip(a, b)) / n
+    labels = set(a) | set(b)
+    chance = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
+    kappa = (observed - chance) / (1 - chance) if chance &lt; 1 else 1.0
+    return observed, chance, kappa
+
+
+def describe(k):
+    &quot;&quot;&quot;Common reading of kappa values (Landis &amp; Koch).&quot;&quot;&quot;
+    for limit, word in [(0, &quot;poor&quot;), (0.20, &quot;slight&quot;), (0.40, &quot;fair&quot;), (0.60, &quot;moderate&quot;), (0.80, &quot;substantial&quot;)]:
+        if k &lt;= limit:
+            return word
+    return &quot;almost perfect&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    path = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;prompt_eval_results_feedback.csv&quot;
+    with open(path, encoding=&quot;utf-8&quot;) as f:
+        rows = [r for r in csv.DictReader(f) if r.get(&quot;human_label&quot;) in (&quot;pass&quot;, &quot;fail&quot;)]
+    if not rows:
+        sys.exit(&quot;No rows with a human_label of pass/fail. Annotate the file in annotator.html first.&quot;)
+
+    scores = [c for c in SCORE_COLUMNS if c in rows[0]]
+    judge = [&quot;pass&quot; if all(r[c] == &quot;1&quot; for c in scores) else &quot;fail&quot; for r in rows]
+    human = [r[&quot;human_label&quot;] for r in rows]
+
+    print(f&quot;File: {path}  ({len(rows)} reviewed answers)&quot;)
+    print(f&quot;Judge passes an answer when all of these are 1: {&#x27;, &#x27;.join(scores)}\n&quot;)
+
+    print(&quot;                 Human: pass   Human: fail&quot;)
+    for j in (&quot;pass&quot;, &quot;fail&quot;):
+        cells = [sum(1 for x, y in zip(judge, human) if x == j and y == h) for h in (&quot;pass&quot;, &quot;fail&quot;)]
+        print(f&quot;  Judge: {j:&lt;5}   {cells[0]:&gt;10}   {cells[1]:&gt;11}&quot;)
+
+    observed, chance, kappa = cohens_kappa(judge, human)
+    print(f&quot;\nRaw agreement        : {observed:.0%}&quot;)
+    print(f&quot;Agreement by chance  : {chance:.0%}   (judge passes {judge.count(&#x27;pass&#x27;)}/{len(rows)}, &quot;
+          f&quot;human passes {human.count(&#x27;pass&#x27;)}/{len(rows)})&quot;)
+    print(f&quot;Cohen&#x27;s kappa        : {kappa:.2f}  → {describe(kappa)} agreement&quot;)
+
+    disagreements = [(r, j, h) for r, j, h in zip(rows, judge, human) if j != h]
+    if disagreements:
+        print(f&quot;\nDisagreements to discuss ({len(disagreements)}):&quot;)
+        for r, j, h in disagreements:
+            tag = r.get(&quot;prompt_version&quot;) or r.get(&quot;config&quot;) or &quot;&quot;
+            print(f&quot;  • [{tag}] {r[&#x27;question&#x27;][:70]}...&quot;)
+            print(f&quot;      judge: {j:&lt;4} ({r.get(&#x27;judge_reason&#x27;, &#x27;&#x27;)})&quot;)
+            print(f&quot;      human: {h:&lt;4} ({r.get(&#x27;human_feedback&#x27;) or &#x27;no note&#x27;})&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-how-all-building-blocks-connect" data-topic="9-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#9-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="9-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-how-all-building-blocks-connect-theory">
+                            <p>Every file in <code>07-agent-evals</code> fits into one continuous, evidence-driven improvement loop around the warehouse inventory advisor:</p>
+<div class="ascii">1. Build Test Data ──► Dimensions → Tuples → Natural Queries + Golden Reference Answers
+                                            │
+2. Run Component Evals                      ▼
+   ├── langgraph_router.py         (Routing accuracy across reorder / forecast / supplier)
+   ├── prompt_evals_inventory.py   (Prompt V1 vs V2 → prompt_eval_results.csv)
+   ├── rag_evals_inventory.py      (k=1/2/3 + prompts → Recall@k + 3 judge metrics → rag_eval_results.csv)
+   └── tool_evals_inventory.py     (Precision, recall, efficiency, attribution, latency, cost)
+                                            │
+3. Human Review &amp; Error Analysis            ▼
+   └── annotator.html              (Blind 👍/👎 + qualitative notes → ..._feedback.csv)
+                                   (Open → Axial → Selective coding to find top root cause)
+                                            │
+4. Validate &amp; Calibrate Judge               ▼
+   └── judge_agreement.py          (Cohen&#x27;s kappa + disagreement audit → refine judge rubric)
+                                            │
+5. Iterate ─────────────────────────────────┘ (Fix top failure mode, rerun full eval suite)</div>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-quick-self-check-questions" data-topic="10-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="10-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Your prompt says &quot;Answer the question,&quot; and the agent gives technically accurate replies that miss hidden edge cases. Which of the Three Gulfs is this?</p>
+    <p>The <strong>Gulf of Specification</strong> — your expectations (handling hidden assumptions and real-world caveats) were not explicitly written into the prompt.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">When should you use reference-based metrics vs. reference-free metrics?</p>
+    <p>Use <strong>reference-based</strong> metrics offline during development when you have a golden answer key (for regression testing). Use <strong>reference-free</strong> metrics in live production (and for open-ended tasks) where ground truth isn&#x27;t available and you must check output properties like groundedness or policy compliance directly.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">In RAG evaluation, why can an answer score <code>1</code> on Answer Correctness yet <code>0</code> on Answer Groundedness?</p>
+    <p>Because the LLM can answer correctly using its own pretraining knowledge even when the retrieved context lacked those facts. Groundedness strictly checks that <em>every</em> claim is supported by the retrieved passages.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">What does Tool Attribution Rate measure in <code>tool_evals_inventory.py</code>, and why does it matter?</p>
+    <p>It checks whether the key numeric result returned by a tool actually appears in the agent&#x27;s final response — catching agents that invoke the right calculator but ignore or overwrite its output.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">Why should synthetic query generation separate tuple creation from natural-language phrasing?</p>
+    <p>Asking an LLM directly for many test queries produces repetitive variations of the easiest scenarios. Generating structured <code>(dimension_1, dimension_2, ...)</code> tuples first guarantees systematic coverage across edge cases before the LLM phrases each tuple into natural language.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why does <code>annotator.html</code> hide the LLM judge&#x27;s scores while a human is reviewing answers?</p>
+    <p>To prevent anchoring bias. If reviewers see &quot;Judge: PASS&quot; first, they subconsciously defer to it, destroying the independent ground truth needed to audit the judge.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Two reviewers agree 85% of the time, and both mark 90% of answers as &quot;pass.&quot; Is this strong agreement?</p>
+    <p>No. Expected chance agreement is $0.90 \times 0.90 + 0.10 \times 0.10 = 0.82$, giving Cohen&#x27;s kappa $\kappa = \frac{0.85 - 0.82}{1 - 0.82} \approx 0.17$ — only <strong>slight</strong> agreement beyond random chance.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="06-observability-and-guardrails.html">&larr; 06. Observability &amp; Guardrails</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="08-ai-evals-in-practice.html">08. AI Evals in Practice &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

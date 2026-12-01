@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>04. Agentic Bug Fixing | AI Study | TechToday</title>
+    <meta name="description" content="Autonomous code debugging loops, safe tool sandboxing, test-driven verification, and bounded retries." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-the-self-healing-agent-loop-langgraph-architecture">1. The Self-Healing Agent Loop &amp; LangGraph Architecture</a></li><li><a href="#2-shared-state-iterative-repair-mechanics">2. Shared State &amp; Iterative Repair Mechanics</a></li><li><a href="#3-prompting-defensive-code-loading">3. Prompting &amp; Defensive Code Loading</a></li><li><a href="#4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes">4. Interactive Diff Viewer &amp; Failure Modes (Silent Bugs vs. Crashes)</a></li><li><a href="#5-production-readiness-safety-sandboxing-inference-optimization">5. Production Readiness: Safety, Sandboxing &amp; Inference Optimization</a></li><li><a href="#6-how-all-building-blocks-connect">6. How All Building Blocks Connect</a></li><li><a href="#7-quick-self-check-questions">7. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="04-agentic-bug-fixing">04. Agentic Bug Fixing<a class="headerlink" href="#04-agentic-bug-fixing" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>04-agentic-bug-fixing</code>. Focused on how a self-healing coding agent works in LangGraph — the execute–fix–retest loop, shared Pydantic state, defensive handling of LLM-generated code, diff visualization, silent bugs, sandboxing, and inference-cost trade-offs — without boilerplate code clutter.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>1 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-the-self-healing-agent-loop-langgraph-architecture" data-topic="1-the-self-healing-agent-loop-langgraph-architecture">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-the-self-healing-agent-loop-langgraph-architecture">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-the-self-healing-agent-loop-langgraph-architecture" class="topic-title">The Self-Healing Agent Loop &amp; LangGraph Architecture<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-the-self-healing-agent-loop-langgraph-architecture">
+                    <div class="part-section is-collapsed" id="1-the-self-healing-agent-loop-langgraph-architecture-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-the-self-healing-agent-loop-langgraph-architecture-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-the-self-healing-agent-loop-langgraph-architecture-theory">
+                            <p><strong>Reference files:</strong> <code>agentic-bug-fixing-code/agentic_bug_fixing_openai.py</code>, <code>agentic-bug-fixing-notes/agentic_bug_fixing_code_explainer.html</code></p>
+<h3 id="1-the-self-healing-agent-loop-langgraph-architecture-concept">Concept<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture-concept" title="Permanent link">#</a></h3>
+<p>An <strong>agentic bug fixer</strong> runs a Python function with given inputs, catches any runtime crash, asks an LLM to rewrite the function so it handles the error, dynamically loads the rewritten version, and re-runs it — repeating until it succeeds or hits a retry cap. This <strong>&quot;test → fix → re-test → stop after N tries&quot;</strong> loop is the core pattern behind modern coding agents.</p>
+<h3 id="1-the-self-healing-agent-loop-langgraph-architecture-how-the-graph-works">How the Graph Works<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture-how-the-graph-works" title="Permanent link">#</a></h3>
+<div class="ascii">START
+  │
+  ▼
+[code_execution_node] ── error_router: no error OR attempts &gt;= 3 ──► END
+  ▲         │
+  │         │ error_router: crashed AND attempts &lt; 3
+  │         ▼
+  └── [code_fix_node] (ask GPT for fix → clean → load new function)</div>
+<h3 id="1-the-self-healing-agent-loop-langgraph-architecture-key-mental-models">Key Mental Models<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The four anatomy parts of any agent</strong>:
+<ol>
+<li><strong>Brain</strong>: The LLM (<code>ChatOpenAI(model=&quot;gpt-5-mini&quot;)</code>) inside <code>code_fix_node</code> that diagnoses the crash and writes replacement code.</li>
+<li><strong>Hands (tools)</strong>: Executing the target function and dynamically loading code with <code>exec()</code>.</li>
+<li><strong>Memory</strong>: The shared <code>State</code> object passed between nodes.</li>
+<li><strong>Loop + brakes</strong>: LangGraph edges (<code>add_edge</code>, <code>add_conditional_edges</code>), <code>error_router</code>, and <code>MAX_FIX_ATTEMPTS = 3</code>.</li>
+</ol></li>
+<li><strong>The car service centre analogy</strong>:
+<ol>
+<li><strong>Nodes</strong> are workstations (<code>code_execution_node</code> test-drives the car; <code>code_fix_node</code> repairs it).</li>
+<li><strong>State</strong> is the shared job card each workstation reads from and writes updates to.</li>
+<li><strong>Conditional edge (<code>error_router</code>)</strong> is the supervisor who inspects the job card and routes either to <code>END</code> or back to repairs — without mutating the state itself.</li>
+<li><strong>Fixed edge</strong> (<code>code_fix_node</code> → <code>code_execution_node</code>) guarantees every proposed fix is verified before finishing.</li>
+</ol></li>
+<li><strong>Observing a single trace</strong>: Using <code>agent.graph.stream(state, stream_mode=&quot;updates&quot;)</code>, a one-shot fix takes <strong>3 node runs and 1 LLM call</strong>: <code>code_execution_node</code> (crashes) → <code>code_fix_node</code> (<code>attempts=1</code>, loads new function) → <code>code_execution_node</code> (succeeds, saves <code>result</code>) → <code>END</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-the-self-healing-agent-loop-langgraph-architecture-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-the-self-healing-agent-loop-langgraph-architecture-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-the-self-healing-agent-loop-langgraph-architecture-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-the-self-healing-agent-loop-langgraph-architecture-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Agentic Bug Fixing Openai</span><span class="code-ref-file">agentic-bug-fixing-code/agentic_bug_fixing_openai.py</span></div>
+<pre><code data-lang="python">
+# ---------------------------------------------------------------------------
+# STEP 0: Imports and settings
+# ---------------------------------------------------------------------------
+import ast          # reads Python code as a tree, so we can find the &quot;def&quot; name
+import difflib      # makes a git-style &quot;before vs after&quot; diff
+import html         # escapes text so it is safe to show inside HTML
+import inspect      # gets the source code (text) of a Python function
+import json         # parses the arguments the user types in the UI, e.g. [10, 0]
+import re           # regex, used to strip ```python fences from GPT&#x27;s reply
+import sys          # reads the --ui command-line flag
+import textwrap     # removes extra indentation from code
+from typing import Any, Callable
+
+from dotenv import load_dotenv                         # loads OPENAI_API_KEY from the .env file
+from langchain_core.prompts import ChatPromptTemplate  # a prompt with {blanks} to fill
+from langchain_openai import ChatOpenAI                # &lt;-- the OpenAI chat model (was ChatGroq)
+from langgraph.graph import StateGraph, END            # builds the agent&#x27;s flowchart
+from pydantic import BaseModel                         # defines the shape of our &quot;State&quot;
+
+load_dotenv()
+
+MODEL_NAME = &quot;gpt-5-mini&quot;   # the OpenAI model that writes the fixes
+MAX_FIX_ATTEMPTS = 3        # safety brake: never ask GPT more than 3 times for one function
+
+
+# ---------------------------------------------------------------------------
+# STEP 1: The State  =  the &quot;job card&quot; every node reads from and writes into
+# ---------------------------------------------------------------------------
+class State(BaseModel):
+    function: Callable              # the actual Python function object we will run
+    function_string: str            # the ORIGINAL source code, as text
+    arguments: list                 # inputs to call the function with, e.g. [10, 0]
+    error: bool = False             # did the last run crash?
+    error_description: str = &quot;&quot;     # the crash message, e.g. &quot;ZeroDivisionError: division by zero&quot;
+    new_function_string: str = &quot;&quot;   # the fixed code written by GPT (&quot;&quot; = no fix needed)
+    attempts: int = 0               # how many times we have asked GPT to fix it
+    result: Any = None              # what the function returned on its last good run
+
+
+# ---------------------------------------------------------------------------
+# STEP 2: The prompt we send to GPT
+# ---------------------------------------------------------------------------
+# Words inside {curly braces} are blanks that get filled in at run time.
+FIX_PROMPT = ChatPromptTemplate.from_template(
+    &quot;You are fixing a Python function that crashed.\n\n&quot;
+    &quot;Function:\n{function_string}\n\n&quot;
+    &quot;It was called with these arguments: {arguments}\n&quot;
+    &quot;It raised this error: {error_description}\n\n&quot;
+    &quot;Rewrite the function so it handles this error gracefully by returning an &quot;
+    &quot;error message (a string) instead of crashing.\n&quot;
+    &quot;Rules:\n&quot;
+    &quot;- Use the exact same function name and parameters.\n&quot;
+    &quot;- Return only the function definition: no explanation, no markdown, no ``` fences.&quot;
+)
+
+
+# ---------------------------------------------------------------------------
+# STEP 3: Small helper functions
+# ... (see full file: agentic_bug_fixing_openai.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-shared-state-iterative-repair-mechanics" data-topic="2-shared-state-iterative-repair-mechanics">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-shared-state-iterative-repair-mechanics">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-shared-state-iterative-repair-mechanics" class="topic-title">Shared State &amp; Iterative Repair Mechanics<a class="headerlink" href="#2-shared-state-iterative-repair-mechanics" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-shared-state-iterative-repair-mechanics">
+                    <div class="part-section is-collapsed" id="2-shared-state-iterative-repair-mechanics-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-shared-state-iterative-repair-mechanics-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-shared-state-iterative-repair-mechanics-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-shared-state-iterative-repair-mechanics-theory">
+                            <p><strong>Reference files:</strong> <code>agentic-bug-fixing-code/agentic_bug_fixing_openai.py</code>, <code>agentic-bug-fixing-notes/agentic_bug_fixing_code_explainer.html</code></p>
+<h3 id="2-shared-state-iterative-repair-mechanics-concept">Concept<a class="headerlink" href="#2-shared-state-iterative-repair-mechanics-concept" title="Permanent link">#</a></h3>
+<p>In LangGraph, <code>StateGraph(State)</code> passes a single structured state object around the graph. Each node returns <strong>only the fields it changed</strong>, and LangGraph merges those partial updates into the state. Defining <code>State</code> as a Pydantic <code>BaseModel</code> enforces field names, types, and defaults so typos fail loudly instead of silently.</p>
+<h3 id="2-shared-state-iterative-repair-mechanics-key-mental-models">Key Mental Models<a class="headerlink" href="#2-shared-state-iterative-repair-mechanics-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Why <code>State</code> holds both <code>function</code> and <code>function_string</code></strong>:
+<ol>
+<li><code>function</code> is the live, callable Python object that <code>code_execution_node</code> runs.</li>
+<li><code>function_string</code> is the original source text (extracted via <code>inspect.getsource()</code> + <code>textwrap.dedent()</code>) that GPT reads and the UI diffs against.</li>
+</ol></li>
+<li><strong>Iterative improvement across retries</strong>:
+<ol>
+<li><code>code_fix_node</code> sends <code>state.new_function_string or state.function_string</code> to GPT.</li>
+<li>On attempt 2+, GPT sees its <strong>latest attempt</strong> instead of starting over from the original broken code.</li>
+</ol></li>
+<li><strong>Rich error context improves fix quality</strong>:
+<ol>
+<li>Recording <code>f&quot;{type(e).__name__}: {e}&quot;</code> instead of <code>str(e)</code> gives GPT the exception class (e.g., <code>KeyError: &#x27;INVALID&#x27;</code> rather than just <code>&#x27;INVALID&#x27;</code>).</li>
+<li>Passing serialized <code>arguments</code> (<code>json.dumps(...)</code>) shows GPT the exact input that triggered the failure.</li>
+</ol></li>
+<li><strong>Separation of concerns between fixing and running</strong>:
+<ol>
+<li><code>code_fix_node</code> only generates and loads the new function — it never executes it.</li>
+<li>Re-running happens exclusively in <code>code_execution_node</code>, so a broken fix is caught cleanly by the graph loop instead of crashing the agent process.</li>
+</ol></li>
+<li><strong>Store <code>result</code> in <code>State</code> to prevent duplicate runs</strong>:
+<ol>
+<li>Saving <code>result</code> on a successful execution lets <code>run()</code> and <code>execute()</code> return the answer directly without invoking the function a second time — critical if the function has side effects (e.g., charging a card or sending an email).</li>
+</ol></li>
+</ol>
+<h3 id="2-shared-state-iterative-repair-mechanics-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-shared-state-iterative-repair-mechanics-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Unbounded loops burn money</strong>: Without <code>MAX_FIX_ATTEMPTS</code>, a stubborn bug loops until LangGraph&#x27;s recursion limit, making paid LLM calls on every lap.</li>
+<li><strong>Silent state corruption</strong>: Using an untyped dictionary instead of Pydantic <code>BaseModel</code> makes misspelled keys (e.g., <code>erorr</code>) invisible bugs.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-prompting-defensive-code-loading" data-topic="3-prompting-defensive-code-loading">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-prompting-defensive-code-loading">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-prompting-defensive-code-loading" class="topic-title">Prompting &amp; Defensive Code Loading<a class="headerlink" href="#3-prompting-defensive-code-loading" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-prompting-defensive-code-loading">
+                    <div class="part-section is-collapsed" id="3-prompting-defensive-code-loading-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-prompting-defensive-code-loading-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-prompting-defensive-code-loading-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-prompting-defensive-code-loading-theory">
+                            <p><strong>Reference files:</strong> <code>agentic-bug-fixing-code/agentic_bug_fixing_openai.py</code>, <code>agentic-bug-fixing-notes/agentic_bug_fixing_code_explainer.html</code></p>
+<h3 id="3-prompting-defensive-code-loading-concept">Concept<a class="headerlink" href="#3-prompting-defensive-code-loading-concept" title="Permanent link">#</a></h3>
+<p><code>FIX_PROMPT</code> is a <code>ChatPromptTemplate</code> piped into the model via LangChain&#x27;s LCEL syntax (<code>FIX_PROMPT | self.llm</code>). Because LLMs are probabilistic text generators, <strong>prompt instructions are requests, not guarantees</strong> — the host program must defensively sanitize, parse, and load whatever text the model returns.</p>
+<h3 id="3-prompting-defensive-code-loading-how-text-becomes-a-callable-function">How Text Becomes a Callable Function<a class="headerlink" href="#3-prompting-defensive-code-loading-how-text-becomes-a-callable-function" title="Permanent link">#</a></h3>
+<div class="ascii">LLM reply.content ──► clean_llm_code() ──► exec(code, namespace) ──► namespace[name]
+                      (strip ``` fences     (defines function in      (callable object
+                       + textwrap.dedent)    isolated dict)            for next run)</div>
+<h3 id="3-prompting-defensive-code-loading-key-mental-models">Key Mental Models<a class="headerlink" href="#3-prompting-defensive-code-loading-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Prompts are part of your code contract</strong>:
+<ol>
+<li>Instructing GPT to keep the <strong>exact same function name and parameters</strong> is essential because <code>load_function_from_code()</code> looks up the new function by its original name (<code>state.function.__name__</code>).</li>
+</ol></li>
+<li><strong>Defensive output cleaning (<code>clean_llm_code</code>)</strong>:
+<ol>
+<li>Even when told &quot;no markdown, no ```<code> </code>`<code> </code>``` fences&quot;, LLMs frequently wrap code in fenced blocks or indent it.</li>
+<li>Regex extraction strips fences and <code>textwrap.dedent()</code> removes shared leading indentation (which would otherwise cause <code>IndentationError</code> inside <code>exec()</code>).</li>
+</ol></li>
+<li><strong>AST parsing (<code>first_function_name</code>) beats naive inspection</strong>:
+<ol>
+<li><code>ast.parse(code)</code> reads Python syntax as a tree <strong>without executing it</strong>, reliably finding the first top-level <code>def</code> / <code>async def</code> even when pasted code contains imports or helper classes.</li>
+</ol></li>
+<li><strong>Recovering from unloadable LLM output</strong>:
+<ol>
+<li>If <code>exec()</code> fails (e.g., syntax error or renamed function), <code>code_fix_node</code> catches the exception, increments <code>attempts</code>, and keeps the previous function so the loop can retry cleanly up to <code>MAX_FIX_ATTEMPTS</code>.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes" data-topic="4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes" class="topic-title">Interactive Diff Viewer &amp; Failure Modes (Silent Bugs vs. Crashes)<a class="headerlink" href="#4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes">
+                    <div class="part-section is-collapsed" id="4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-theory">
+                            <p><strong>Reference files:</strong> <code>agentic-bug-fixing-code/agentic_bug_fixing_openai.py</code>, <code>agentic-bug-fixing-notes/agentic_bug_fixing_code_explainer.html</code></p>
+<h3 id="4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-concept">Concept<a class="headerlink" href="#4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-concept" title="Permanent link">#</a></h3>
+<p>The script supports both a quick terminal demo and a Gradio browser app (<code>--ui</code> flag) where users paste code and JSON arguments, run the agent, and inspect a GitHub-style red/green unified diff (<code>difflib.unified_diff</code> + <code>html.escape</code>) alongside original code, fixed code, and execution result. The 7 built-in examples illustrate both what exception-driven agents excel at and where they fundamentally fail.</p>
+<h3 id="4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-key-mental-models">Key Mental Models<a class="headerlink" href="#4-interactive-diff-viewer-failure-modes-silent-bugs-vs-crashes-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>What the 7 built-in examples test</strong>:
+<ol>
+<li><strong>Crashing bugs (6 examples)</strong>: <code>ZeroDivisionError</code> (direct division, unused <code>margin</code> on 100% discount, unused <code>avg_discount</code> on zero quantity), <code>KeyError</code> (invalid coupon), <code>IndexError</code> (out-of-range product ID), and <code>TypeError</code> (formatting <code>None</code> price). All raise exceptions, so the agent detects and patches them.</li>
+<li><strong>Silent bug (1 example — <code>get_inventory_count</code>)</strong>: Looking up a missing SKU with <code>dict.get(sku)</code> returns <code>None</code> without raising an exception. The agent reports <strong>&quot;No errors detected&quot;</strong>.</li>
+</ol></li>
+<li><strong>Silent bugs require test assertions, not just crash detection</strong>:
+<ol>
+<li>An agent that only watches for exceptions cannot catch wrong return values or logic bugs.</li>
+<li>Detecting silent bugs requires <strong>expected outputs / test suites</strong> (e.g., checking <code>result != expected</code> or running multiple test cases). This is why production coding agents run automated test suites rather than just executing code.</li>
+</ol></li>
+<li><strong>&quot;Fixed&quot; is not always &quot;correct&quot;</strong>:
+<ol>
+<li>Because <code>FIX_PROMPT</code> tells GPT to return an error string instead of crashing, a numeric function like <code>divide_two_numbers</code> now returns a <code>str</code> on failure.</li>
+<li>Downstream callers expecting a <code>float</code> may now break elsewhere. In real engineering, you must decide whether to raise a typed domain exception, return a sentinel/<code>None</code>, or log and alert — <strong>your prompt encodes your architectural contract</strong>.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-production-readiness-safety-sandboxing-inference-optimization" data-topic="5-production-readiness-safety-sandboxing-inference-optimization">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-production-readiness-safety-sandboxing-inference-optimization">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-production-readiness-safety-sandboxing-inference-optimization" class="topic-title">Production Readiness: Safety, Sandboxing &amp; Inference Optimization<a class="headerlink" href="#5-production-readiness-safety-sandboxing-inference-optimization" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-production-readiness-safety-sandboxing-inference-optimization">
+                    <div class="part-section is-collapsed" id="5-production-readiness-safety-sandboxing-inference-optimization-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-production-readiness-safety-sandboxing-inference-optimization-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-production-readiness-safety-sandboxing-inference-optimization-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-production-readiness-safety-sandboxing-inference-optimization-theory">
+                            <p><strong>Reference files:</strong> <code>agentic-bug-fixing-code/agentic_bug_fixing_openai.py</code>, <code>agentic-bug-fixing-notes/agentic_bug_fixing_code_explainer.html</code>, <code>agentic-bug-fixing-code/.env.example</code></p>
+<h3 id="5-production-readiness-safety-sandboxing-inference-optimization-concept">Concept<a class="headerlink" href="#5-production-readiness-safety-sandboxing-inference-optimization-concept" title="Permanent link">#</a></h3>
+<p>Running LLM-written code with <code>exec()</code> on a developer&#x27;s machine works for a classroom demo, but shipping a real self-healing agent requires <strong>execution sandboxing</strong>, <strong>provider portability</strong>, and <strong>cost/latency engineering</strong>.</p>
+<h3 id="5-production-readiness-safety-sandboxing-inference-optimization-safety-sandboxing-pitfalls">Safety &amp; Sandboxing Pitfalls<a class="headerlink" href="#5-production-readiness-safety-sandboxing-inference-optimization-safety-sandboxing-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>exec()</code> runs with full host permissions</strong>: Untrusted or hallucinated AI-generated code can delete files, exfiltrate <code>.env</code> secrets, make outbound network calls, or hang forever (<code>while True:</code>).</li>
+<li><strong>Never expose the Gradio UI publicly</strong>: Anyone with access to the UI can execute arbitrary Python on the host machine.</li>
+<li><strong>Production requirement</strong>: Execute AI-generated code inside an isolated sandbox (Docker container, E2B, locked-down VM, or timeout-bounded subprocess) with <strong>no secrets, no network access, and strict CPU/time limits</strong>.</li>
+</ol>
+<h3 id="5-production-readiness-safety-sandboxing-inference-optimization-provider-portability-inference-optimization">Provider Portability &amp; Inference Optimization<a class="headerlink" href="#5-production-readiness-safety-sandboxing-inference-optimization-provider-portability-inference-optimization" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Provider swap in two lines</strong>: Only <code>ChatOpenAI</code> is OpenAI-specific; switching from Groq (<code>ChatGroq</code>) to OpenAI or a self-hosted <strong>vLLM</strong> server (by setting <code>OPENAI_BASE_URL</code> in <code>.env</code>) leaves the graph, state, and UI untouched.</li>
+<li><strong>Cost per request &amp; hidden retry costs</strong>: Every fix attempt is 1 LLM call (up to <code>MAX_FIX_ATTEMPTS = 3</code> calls per function). Tracking <code>reply.usage_metadata</code> exposes true token spend; retry caps protect your budget.</li>
+<li><strong>Model choice trade-off</strong>: Patching small Python functions rarely needs a frontier flagship model — smaller models (<code>gpt-5-mini</code>) optimize the quality/speed/cost triangle.</li>
+<li><strong>Agent latency vs. model latency</strong>: User-visible latency is the sum of execution + LLM call + code load + re-execution, multiplied across retries.</li>
+<li><strong>Caching &amp; streaming</strong>:
+<ol>
+<li><strong>Response caching</strong>: Hashing <code>(code + error)</code> (<code>sha256</code>) avoids repeat LLM calls for identical crashes.</li>
+<li><strong>Streaming &amp; TTFT</strong>: Streaming via <code>self.fix_chain.stream(...)</code> improves perceived responsiveness (Time To First Token) in the UI instead of blocking until the full rewrite completes.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-how-all-building-blocks-connect" data-topic="6-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#6-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="6-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-how-all-building-blocks-connect-theory">
+                            <p>Every piece of <code>04-agentic-bug-fixing</code> fits into one cohesive self-healing architecture:</p>
+<ol>
+<li><strong>Configuration &amp; Model (<code>ChatOpenAI</code> + <code>.env</code>)</strong>: Supplies a swappable LLM brain with secrets kept outside source code.</li>
+<li><strong>Typed Memory (<code>State(BaseModel)</code>)</strong>: Tracks the live callable, original and latest source strings, inputs, exception type/message, attempt counter, and final result.</li>
+<li><strong>Cyclic Graph (<code>StateGraph</code>)</strong>: Connects <code>code_execution_node</code> → <code>error_router</code> → <code>code_fix_node</code> → <code>code_execution_node</code> with <code>MAX_FIX_ATTEMPTS = 3</code> as the safety brake.</li>
+<li><strong>Defensive Code Pipeline (<code>FIX_PROMPT | self.llm</code> → <code>clean_llm_code</code> → <code>ast.parse</code> → <code>exec</code>)</strong>: Bridges probabilistic LLM text back into executable Python without crashing the agent loop on malformed output.</li>
+<li><strong>Observability &amp; UX (Terminal trace + Gradio diff viewer)</strong>: Surfaces exactly what changed (<code>difflib.unified_diff</code>) and highlights the boundary between crash-fixing and test-driven verification.</li>
+<li><strong>Production Guardrails (Sandboxing + Inference Optimization)</strong>: Identifies what must be hardened — isolated execution, test suites, caching, streaming, and token/retry budgets — before deploying beyond a demo.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-quick-self-check-questions" data-topic="7-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="7-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why does <code>State</code> store both <code>function</code> (callable) and <code>function_string</code> (text)?</p>
+    <p>Python needs the live callable object to execute the function, while GPT needs the source text to read and rewrite it (and the UI needs the original text to compute the diff).</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why should <code>code_fix_node</code> only load the new function instead of executing it directly?</p>
+    <p>If the new function still crashes, letting <code>code_execution_node</code> run it keeps error handling, state updates, and retry routing cleanly inside the LangGraph loop instead of crashing <code>code_fix_node</code>.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">On retry attempt 2, should the agent send the original code or the latest failed fix to GPT?</p>
+    <p>The <strong>latest failed fix</strong> (<code>state.new_function_string or state.function_string</code>), so the model iterates on its previous attempt instead of repeating the same mistake from scratch.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why does <code>code_execution_node</code> record <code>f&quot;{type(e).__name__}: {e}&quot;</code> instead of <code>str(e)</code>?</p>
+    <p>Some exceptions have minimal messages (e.g., <code>str(KeyError(&#x27;INVALID&#x27;))</code> is just <code>&#x27;INVALID&#x27;</code>). Including the exception class name (<code>KeyError: &#x27;INVALID&#x27;</code>) gives the LLM far clearer diagnostic signal.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">Why does the agent report &quot;No errors detected&quot; on the <code>get_inventory_count</code> missing-SKU example?</p>
+    <p><code>dict.get(sku)</code> quietly returns <code>None</code> without raising an exception. Crash-driven agents cannot detect <strong>silent bugs</strong>; catching them requires assertions or test suites with expected outputs.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why is &quot;fixed&quot; not always the same as &quot;correct&quot; in this demo?</p>
+    <p>The prompt instructs GPT to return an error string on failure, which changes the function&#x27;s return type (e.g., returning <code>str</code> instead of <code>float</code>) and can break downstream callers expecting a number.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why is running <code>exec()</code> directly on the host unsafe in production, and how should it be hardened?</p>
+    <p><code>exec()</code> runs AI-written code with the host process&#x27;s full permissions (file access, <code>.env</code> secrets, network, infinite loops). Production systems must execute generated code in an isolated sandbox (container/VM/subprocess) with no secrets, no network, and a strict timeout.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="03-ai-harness.html">&larr; 03. Your First Agent (AI Harness)</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="05-memory-and-mcp.html">05. Memory &amp; Model Context Protocol (MCP) &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

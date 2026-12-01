@@ -1,0 +1,674 @@
+<!--
+Source: 05-memory-and-mcp.html
+Title: 05. Memory & Model Context Protocol (MCP) | AI Study | TechToday
+Description: Short-term vs. long-term agent memory, Mem0 persistence, FastMCP servers, and standardized tool discovery.
+-->
+
+# 05. Memory and Model Context Protocol (MCP)
+
+A fast, conceptual revision guide for `05-memory-and-mcp`. Focused on how agents remember and evolve (short-term context management, semantic/episodic/procedural long-term memory, hot-path updates) and how they connect to external tools and data cleanly and safely through the Model Context Protocol (MCP) — without boilerplate code clutter.
+
+## Table of Contents
+
+1. [Why Agents Need Memory & The Five Design Questions](#1-why-agents-need-memory-the-five-design-questions)
+2. [Short-Term Memory & Context Management](#2-short-term-memory-context-management)
+3. [Long-Term Memory: Semantic, Episodic, and Procedural](#3-long-term-memory-semantic-episodic-and-procedural)
+4. [Self-Updating Memory on the Hot Path & Persistence](#4-self-updating-memory-on-the-hot-path-persistence)
+5. [Model Context Protocol (MCP): Why It Exists & Architecture](#5-model-context-protocol-mcp-why-it-exists-architecture)
+6. [MCP's Three Core Capabilities: Tools, Resources, and Prompts](#6-mcps-three-core-capabilities-tools-resources-and-prompts)
+7. [MCP Protocol Lifecycle & Building with FastMCP](#7-mcp-protocol-lifecycle-building-with-fastmcp)
+8. [MCP Security Challenges, Mitigations & Context Bloat](#8-mcp-security-challenges-mitigations-context-bloat)
+9. [How All Building Blocks Connect](#9-how-all-building-blocks-connect)
+10. [Quick Self-Check Questions](#10-quick-self-check-questions)
+---
+
+<a id="1-why-agents-need-memory-the-five-design-questions"></a>
+
+## 1. Why Agents Need Memory & The Five Design Questions
+
+**Reference file:** `memory-and-mcp-notes/memory_explained.html`
+
+### Concept
+
+LLMs are **stateless** — every API call is a fresh start, and the model forgets everything the moment it finishes replying. In an agentic system made of four pillars (**Model**, **Tools**, **Planning & Reasoning**, and **Memory**), memory is what the application stores and brings back at the right time so the agent achieves **context continuity**, **personalization**, and **evolution from experience**.
+
+### Key Mental Models
+
+1. **The Five Memory Design Questions**: Before adding memory to any agent, decide five things:
+   1. **What** to store — general facts, user preferences, summaries of past events, or behavioral/style rules.
+   2. **When & who** forms it — updated live on every turn by the agent, or extracted later by a background job.
+   3. **Where** to store it — in the prompt/state, a relational or document DB, a key-value store, or a vector store (storage choice dictates retrieval).
+   4. **How** to retrieve it — exact ID filters, semantic similarity search, or recency filters.
+   5. **How much** to keep — size caps, TTLs, and pruning/summarization policies so memory does not grow unbounded.
+2. **Memory Taxonomy**:
+   1. **Short-term memory** — thread-scoped conversation state within one session.
+   2. **Long-term memory** — persistent across sessions, split into **Semantic** (what is true), **Episodic** (what happened), and **Procedural** (how to act).
+
+### Writing Memory: Hot Path vs. Background
+
+```text
+Hot Path (real-time):
+  User Message ──► Update Memory (extra LLM call) ──► Generate Reply
+  (Memory fresh immediately; adds latency & cost to every turn)
+
+Background (async / batched):
+  User Message ──► Generate Reply ──► ... ──► Later: Batch Memory Update
+  (Fast replies, fewer calls; new facts reach future sessions later)
+```
+
+### Trade-Offs & Pitfalls
+
+1. **Hot path** guarantees same-turn accuracy (essential when a user says *"keep it brief from now on"*), but increases latency and token cost on every turn.
+2. **Background extraction** keeps user-facing latency low and amortizes LLM calls across turns, but delays cross-session availability until the background job runs.
+
+---
+
+---
+
+<a id="2-short-term-memory-context-management"></a>
+
+## 2. Short-Term Memory & Context Management
+
+**Reference files:** `memory-and-mcp-code/short_term_memory.ipynb`, `memory-and-mcp-notes/memory_explained.html`, `memory-and-mcp-notes/memory_mcp_code_explainer.html`
+
+### Concept
+
+Short-term memory is **thread-scoped**: it holds the ongoing conversation history (plus uploaded files, retrieved documents, and intermediate artifacts) inside a single session. Because LLMs are stateless, "remembering" earlier turns works by re-sending previous messages on every call. In LangGraph, this lives in the graph's **state** and is persisted per `thread_id` by a **checkpointer** (`InMemorySaver` for local demos; database-backed checkpointers like PostgreSQL in production) so threads stay isolated and resumable.
+
+### Four Context-Management Strategies
+
+1. **Full Conversation Buffer**:
+   1. Appends every `HumanMessage` and `AIMessage` to a list and sends the entire history each turn.
+   2. Preserves 100% of context, making it ideal for short chats, but grows linearly in token cost, latency, and eventually hits the context window limit.
+2. **Trimming (Sliding Window)**:
+   1. Keeps only the most recent messages within a token budget via `trim_messages(..., strategy="last", token_counter=count_tokens_approximately, start_on="human", allow_partial=False)`.
+   2. **Crucial distinction**: Trimming only changes *what the model sees on this call* — the underlying saved history remains intact.
+   3. Automatic and zero extra LLM cost, but silently drops early facts (like the user's name or budget).
+3. **Deletion (Selective Removal)**:
+   1. Removes specific messages by index/criteria (e.g., stripping verbose middle explanations or giant tool outputs while keeping turn 1's user info).
+   2. Inside LangGraph, returning `RemoveMessage(id=...)` lets the `add_messages` reducer **permanently** remove those messages from saved state.
+   3. Gives precise control, but requires explicit rules or heuristics to decide what is safe to drop.
+4. **Summarization (Compression)**:
+   1. When message count crosses a threshold, an LLM condenses older messages into a concise summary stored as a `SystemMessage`, paired with the most recent turns verbatim.
+   2. Retains key facts (name, constraints, decisions) across long conversations, at the cost of extra LLM calls and potential loss of subtle details.
+
+### Trade-Offs & Pitfalls
+
+1. **Recency vs. importance**: Pure trimming favors recency and breaks when critical constraints were stated early; pure summarization can blur exact numbers or IDs.
+2. **Practical production hybrid**: Pin critical structured facts (name, budget, preferences) in long-term memory or a dedicated state field, summarize the middle of the thread, and keep the last few turns word-for-word.
+3. **Message-role validity**: When trimming, always enforce `start_on="human"` and `allow_partial=False` so the model never receives an orphaned `AIMessage` or a half-cut message.
+
+---
+
+### Code Reference
+
+**Short Term Memory** (`memory-and-mcp-code/short_term_memory.ipynb`)
+
+```python
+import os
+from getpass import getpass
+
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass("Enter your OpenAI API key: ")
+
+# --- next cell ---
+
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+
+# reasoning_effort="none": answer straight away, no hidden "thinking" tokens
+llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
+
+# --- next cell ---
+
+# Simple message buffer (list of messages)
+message_buffer = []
+
+def chat(user_input):
+    """Chat function that maintains conversation history."""
+    message_buffer.append(HumanMessage(content=user_input))
+    response = llm.invoke(message_buffer)
+    message_buffer.append(response)
+    return response.content
+
+def dump_memory():
+    """Display all messages in the buffer."""
+    print("=" * 50)
+    print("MEMORY DUMP")
+    print("=" * 50)
+    for i, msg in enumerate(message_buffer):
+        role = "Human" if isinstance(msg, HumanMessage) else "AI"
+        print(f"[{i}] {role}: {msg.content[:100]}{'...' if len(msg.content) > 100 else ''}")
+    print(f"\nTotal messages: {len(message_buffer)}")
+    print("=" * 50)
+
+# --- next cell ---
+
+# 5-turn conversation
+conversations = [
+    "Hi! My name is Alice and I'm learning about AI.",
+    "What are the main types of machine learning?",
+    "Can you explain supervised learning with an example?",
+    "What's the difference between classification and regression?",
+    "Thanks! Can you remind me what my name is?"
+]
+
+for user_msg in conversations:
+    print(f"Human: {user_msg}")
+    response = chat(user_msg)
+    print(f"AI: {response}\n")
+
+# --- next cell ---
+
+# Full memory dump - all 10 messages (5 human + 5 AI)
+dump_memory()
+
+# ... (see full file: short_term_memory.ipynb)
+```
+
+---
+
+<a id="3-long-term-memory-semantic-episodic-and-procedural"></a>
+
+## 3. Long-Term Memory: Semantic, Episodic, and Procedural
+
+**Reference files:** `memory-and-mcp-notes/memory_explained.html`, `memory-and-mcp-code/memory_demo_1.py`
+
+### Concept
+
+Long-term memory persists **across sessions and threads** so an agent remembers users, domain facts, past outcomes, and proven workflows over days or months. In LangGraph, this is backed by a **Store** organized into **namespaces** (e.g., `("u_42", "profile")`) so one user's memories never leak into another's.
+
+### The Three Types of Long-Term Memory
+
+1. **Semantic Memory — *"What is true?"***
+   1. **Meaning**: General world/domain facts and user attributes independent of a specific event (e.g., 30-day return policy, shipping times, product categories, *"user is vegetarian"*).
+   2. **Why it matters**: Prevents guessing, enforces policy consistency across conversations, and enables abstract reasoning over categories (e.g., `Laptop → Electronics → 10-day return window`).
+   3. **Representations & storage**:
+      1. *Symbolic / structured* — key-value stores or knowledge graphs (RDF triples `(subject, relation, object)` + ontologies) in SQL or Document DBs for exact lookups and multi-hop reasoning.
+      2. *Vector-based* — embeddings in a Vector DB (FAISS, Pinecone, Chroma) for fuzzy meaning-based search without keyword overlap.
+      3. *Hybrid* — knowledge graph for structure plus embeddings for flexible recall.
+2. **Episodic Memory — *"What happened last time?"***
+   1. **Meaning**: Specific past events, interactions, and action trajectories with their outcomes (a diary of episodes).
+   2. **Why it matters**: Enables **reflection on past failures** (don't repeat broken tool calls), **case-based reasoning** (few-shot learning from past successful trajectories), and **personalization** (e.g., *"last order was late"*).
+   3. **Failure vs. success path pattern**:
+      1. *Failed episode*: Calling the courier's shipping API directly with store order `#78910` → `"Invalid ID format"`.
+      2. *Succeeded episode*: Validate/normalize ID first (`ORD-78910`) → look up in the order DB → confirm status.
+      3. *Retrieval*: On a new tracking query, retrieve both episodes, compare outcomes, and follow the winning path.
+   4. **Representations & storage**: Structured logs (SQL `episodes` + `steps` tables), JSON documents (MongoDB/Firestore), vector embeddings for *"similar past situations"*, or causal/temporal graphs.
+3. **Procedural Memory — *"How do I do this?"***
+   1. **Meaning**: Reusable skills, step-by-step workflows, fallback logic, and refined system-prompt instructions.
+   2. **Why it matters**: Ensures consistent multi-step execution without reinventing the wheel, supports **adaptive fallbacks** (e.g., primary DB → cache → shipping API), and enables **skill chaining** (composing smaller proven procedures into larger workflows like refunds).
+   3. **Representations & storage**: IF-THEN rules, Finite State Machines (FSMs — a LangGraph `StateGraph` with conditional edges), neural RL policies, or hybrid plans stored in versioned SQL/Document DBs (versioning allows rollback when procedures evolve).
+
+### Combining All Three in `memory_demo_1.py`
+
+```text
+AgentState (user_id, user_query, order_id)
+    │
+    ▼
+[1. semantic_memory]   ──► fetches relevant company policies & categories
+    │
+    ▼
+[2. episodic_memory]   ──► loads customer profile, preferences, past chats
+    │
+    ▼
+[3. procedural_memory] ──► runs fixed order-lookup steps (single or all orders)
+    │
+    ▼
+[4. generate_response] ──► LLM synthesizes all three into one tailored reply
+```
+
+### Trade-Offs & Pitfalls
+
+1. **Transient failure trap in episodic memory**: One failed episode does not always mean a tool path is broken (an API may have been temporarily down). Store *why* it failed and weigh multiple episodes rather than blindly banning a path after one error.
+2. **Inspectability of procedural memory**: For production LLM agents touching real customer actions, explicit readable workflows (LangGraph graphs, versioned JSON procedures, prompt instructions) are far safer to audit and test than opaque neural policies.
+
+---
+
+### Code Reference
+
+**Memory Demo 1** (`memory-and-mcp-code/memory_demo_1.py`)
+
+```python
+import json
+from typing import Any, Dict, TypedDict
+
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, StateGraph
+
+load_dotenv()
+
+# The model that writes the final reply
+llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
+
+class AgentState(TypedDict):
+    user_id: str
+    user_query: str
+    order_id: str
+    semantic_facts: Dict[str, Any]
+    user_context: Dict[str, Any]
+    order_details: Dict[str, Any]
+    final_response: str
+
+class MemoryDemo:
+    def __init__(self):
+        # Semantic Memory (general world knowledge/facts)
+        self.semantic_memory = {
+            "company_policies": {
+                "return_period": "30 days",
+                "shipping_time": "3-5 business days",
+                "customer_service_hours": "9 AM - 6 PM EST"
+            },
+            "product_categories": {
+                "electronics": "Includes phones, laptops, accessories",
+                "clothing": "Includes shirts, pants, dresses",
+                "books": "Includes fiction, non-fiction, educational"
+            }
+        }
+        
+        # Episodic Memory (user-specific experiences/details)
+        self.episodic_memory = {
+    "user_123": {
+        "name": "Alice Johnson",
+        "preferred_contact": "email",
+        "recent_interactions": [
+            "Asked about return policy yesterday",
+            "Purchased electronics last week"
+        ],
+        "preferences": {
+            "language": "English",
+            "detail_level": "detailed"
+        }
+    },
+    "user_456": {
+        "name": "Bob Smith",
+        "preferred_contact": "sms",
+        "recent_interactions": [
+            "Complained about delayed shipping last month",
+            "Frequently buys clothing items",
+            "Requested premium shipping upgrade"
+# ... (see full file: memory_demo_1.py)
+```
+
+---
+
+<a id="4-self-updating-memory-on-the-hot-path-persistence"></a>
+
+## 4. Self-Updating Memory on the Hot Path & Persistence
+
+**Reference files:** `memory-and-mcp-code/memory_demo_2.py`, `memory-and-mcp-notes/memory_mcp_code_explainer.html`
+
+### Concept
+
+Static memory dictionaries go stale the moment a user's needs change. `memory_demo_2.py` extends the 4-node LangGraph pipeline from `memory_demo_1.py` by inserting an **`update_memory` node on the hot path** so the agent detects preference changes mid-conversation, updates its episodic store immediately, records an audit trail, and persists the result to disk (`episodic_memory.json`).
+
+### How It Works
+
+```text
+semantic_memory ──► episodic_memory ──► [update_memory (hot path)] ──► procedural_memory ──► generate_response
+                                                 │
+                                                 ├── json_llm detects preference change → {"detail_level": "brief"} (or {})
+                                                 ├── updates in-memory prefs + appends to preference_history audit trail
+                                                 ├── refreshes state["user_context"] for SAME-TURN effect
+                                                 └── writes updated store to episodic_memory.json
+```
+
+### Key Mental Models
+
+1. **Structured JSON extraction (`json_llm`)**: Binding `response_format={"type": "json_object"}` forces the preference detector to emit either a clean `key → new_value` dictionary or `{}` when no change was requested.
+2. **Defensive parsing**: Always wrap `json.loads(...)` in error handling and verify `isinstance(updates, dict)` so malformed model output degrades safely to *"no update"* instead of crashing the turn.
+3. **Same-turn reflection**: Because `update_memory` runs *before* `generate_response` and refreshes `state["user_context"]`, the very turn in which Alice says *"keep your answers brief from now on"* already produces a brief reply — and Turn 3 continues respecting it.
+4. **Audit trail (`preference_history`)**: Logging both the prior value and the new value by turn lets you debug *when* and *why* an agent's behavior shifted.
+
+### Trade-Offs & Pitfalls
+
+1. **Per-turn overhead**: Running `json_llm` on every turn doubles the number of LLM calls even when no preference changed (the classic hot-path cost).
+2. **Flat JSON file limits**: Writing the entire dictionary to `episodic_memory.json` is great for transparency in demos, but production multi-user systems need atomic, concurrent storage (SQL/Document DB) with per-user locking or namespaces.
+
+---
+
+### Code Reference
+
+**Memory Demo 2** (`memory-and-mcp-code/memory_demo_2.py`)
+
+```python
+import copy
+import json
+import os
+from typing import Any, Dict, Optional, TypedDict
+
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, StateGraph
+
+load_dotenv()
+
+llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
+# Same model, but forced to reply with a valid JSON object (used by the preference detector)
+json_llm = llm.bind(response_format={"type": "json_object"})
+
+class AgentState(TypedDict):
+    user_id: str
+    user_query: str
+    order_id: Optional[str]
+    semantic_facts: Dict[str, Any]
+    user_context: Dict[str, Any]
+    order_details: Dict[str, Any]
+    preference_update: Dict[str, Any]   # newly detected preference changes
+    final_response: str
+
+
+EPISODIC_MEMORY_FILE = os.path.join(os.path.dirname(__file__), "episodic_memory.json")
+
+EPISODIC_MEMORY_DEFAULT = {
+    "user_123": {
+        "name": "Alice Johnson",
+        "preferred_contact": "email",
+        "recent_interactions": [
+            "Asked about return policy yesterday",
+            "Purchased electronics last week"
+        ],
+        "preferences": {
+            "language": "English",
+            "detail_level": "detailed"
+        }
+    },
+    "user_456": {
+        "name": "Bob Smith",
+        "preferred_contact": "sms",
+        "recent_interactions": [
+            "Complained about delayed shipping last month",
+            "Frequently buys clothing items"
+        ],
+        "preferences": {
+            "language": "English",
+            "detail_level": "brief",
+            "shipping_speed": "express"
+        }
+    }
+}
+
+
+class MemoryDemo:
+# ... (see full file: memory_demo_2.py)
+```
+
+---
+
+<a id="5-model-context-protocol-mcp-why-it-exists-architecture"></a>
+
+## 5. Model Context Protocol (MCP): Why It Exists & Architecture
+
+**Reference file:** `memory-and-mcp-notes/mcp_explained.html`
+
+### Concept
+
+An LLM by itself can only generate text; real usefulness comes from external tools and data. **Model Context Protocol (MCP)** — introduced by Anthropic in November 2024 and donated to the Linux Foundation's **Agentic AI Foundation** in December 2025 — is an open, vendor-neutral standard (inspired by LSP and built on **JSON-RPC 2.0**) that gives every AI app one uniform plug to discover and use external capabilities.
+
+### Key Mental Models
+
+1. **Solving the `M × N` → `M + N` integration problem**:
+   1. Without a standard, `M` AI apps connecting to `N` data sources/tools require `M × N` custom, non-reusable bridges (e.g., 10 apps × 20 tools = 200 connectors).
+   2. With MCP, each app implements an MCP client once and each service implements an MCP server once (`M + N`: 10 + 20 = 30). One server works across Claude Desktop, Cursor, VS Code, and custom apps.
+2. **Three Distinct Roles (Host, Client, Server)**:
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│  HOST (AI App: Claude Desktop, Cursor, custom Python)    │
+│  • Owns the LLM & runs the agentic loop                  │
+│  • Controls UX, human-in-the-loop & trust boundaries     │
+│                                                          │
+│   [Client A]          [Client B]          [Client C]     │
+└───────┼───────────────────┼───────────────────┼──────────┘
+        │ stdio             │ Streamable HTTP   │ stdio
+        ▼                   ▼                   ▼
+  [Filesystem MCP]     [Database MCP]     [REST API MCP]
+      Server               Server             Server
+```
+
+   1. **Host**: The **only** component that talks directly to the LLM. It orchestrates the agentic loop, decides which resources to inject, asks the user for confirmation on risky actions, and enforces trust boundaries.
+   2. **Client**: Lives inside the host with a strict **1:1 session per server** so servers stay isolated from one another. Acts as both protocol translator (JSON-RPC framing) and **gatekeeper** (per-tool allow-lists, audit logging).
+   3. **Server**: A lightweight capability provider exposing tools, resources, and prompts. The exact same server code can run locally over **`stdio`** (subprocess) or remotely over **`Streamable HTTP`** (which replaces the deprecated `HTTP+SSE` transport).
+
+### Trade-Offs & Pitfalls
+
+1. **`stdio` inherits host permissions**: A local `stdio` server runs as a process on your machine with access to your files, SSH keys, and environment — treat installing an untrusted MCP server like installing an arbitrary executable.
+2. **No built-in authentication**: MCP servers do not enforce auth by default; remote HTTP servers must layer **OAuth 2.1**, and local deployments must enforce least privilege and narrow server scopes.
+
+---
+
+---
+
+<a id="6-mcps-three-core-capabilities-tools-resources-and-prompts"></a>
+
+## 6. MCP's Three Core Capabilities: Tools, Resources, and Prompts
+
+**Reference file:** `memory-and-mcp-notes/mcp_explained.html`
+
+### Concept
+
+An MCP server exposes exactly three primitives — **Tools**, **Resources**, and **Prompts** — separated by a single security-defining question: **"Who presses the button?"**
+
+### The Control Split
+
+1. **Tools (`@mcp.tool()`) — Model-Controlled**:
+   1. Executable actions the LLM decides to invoke on its own (`tools/list`, `tools/call`) — e.g., searching, creating tickets, querying APIs, writing files.
+   2. Can have real-world side effects, which is why tools require the strictest authorization, validation, and human-in-the-loop checks.
+2. **Resources (`@mcp.resource("uri")`) — Application-Controlled**:
+   1. Read-only contextual data identified by a URI (e.g., `file:///notes.txt`, `data://config`) returning text or base64 binary with a `mimeType` (`resources/list`, `resources/read`).
+   2. Supports **URI templates** (RFC 6570, e.g., `data://users/{user_id}`) and **change notifications** (`subscriptions/listen` in spec 2026-07-28, replacing older `resources/subscribe`).
+   3. Injected directly by the host app without spending a tool call or adding tool-schema overhead.
+3. **Prompts (`@mcp.prompt()`) — User-Controlled**:
+   1. Named, parameterized message templates defined on the server (`prompts/list`, `prompts/get`) that render into `{role, content}` starter messages (e.g., `/code_review`).
+   2. Chosen explicitly by the user (e.g., via a slash menu), capturing expert phrasing outside app code without allowing the model to self-trigger them.
+
+### Trade-Offs & Pitfalls
+
+1. **Don't use tools for static read-only data**: Exposing reference docs or configs as tools wastes schema tokens and forces extra tool-call round trips; expose them as **resources** instead.
+2. **Prompt ≠ Tool**: Rendering a prompt only produces starter messages for the host to send to the model — it does not execute actions or generate an LLM reply on its own.
+
+---
+
+---
+
+<a id="7-mcp-protocol-lifecycle-building-with-fastmcp"></a>
+
+## 7. MCP Protocol Lifecycle & Building with FastMCP
+
+**Reference files:** `memory-and-mcp-code/fastmcp_demo_v1.ipynb`, `memory-and-mcp-notes/mcp_explained.html`, `memory-and-mcp-notes/memory_mcp_code_explainer.html`
+
+### Concept
+
+**FastMCP** (`from fastmcp import FastMCP`, or `MCPServer` in the official `mcp` SDK) lets you build MCP servers in a FastAPI-like style: decorate plain Python functions with `@mcp.tool()`, and FastMCP automatically compiles function names, type hints, and docstrings into JSON-RPC handlers and JSON Schemas.
+
+### Protocol Lifecycle
+
+1. **Handshake / Capability Negotiation**:
+   1. *Legacy 3-step handshake*: `initialize` request → server capabilities response → `notifications/initialized` (a JSON-RPC notification with no `id`). Allowed clients and servers to evolve independently by ignoring unsupported capabilities.
+   2. *Stateless MCP (spec 2026-07-28)*: Removes the mandatory 3-step handshake; each request carries a `_meta` header with protocol version and client capabilities, and clients can optionally call `server/discover` up front. Client libraries (`async with Client(...)`) abstract both transparently.
+2. **Tool Discovery (`tools/list`)**:
+   1. Returns each tool's `name`, `description`, and `inputSchema` (`input_schema` in Python).
+   2. **The description is the LLM's only interface**: Write specific descriptions, explicitly state when *not* to use the tool, document parameters via `Field(...)`, stay honest, and never embed hidden commands.
+3. **Tool Invocation (`tools/call`) & Error Distinction**:
+   1. Returns typed **content blocks** (`text`, `image`, `resource`, or `structuredContent` with an `outputSchema`).
+   2. **Tool error (`isError: true` / `is_error=True`) vs. JSON-RPC protocol error**:
+      1. A **tool error** is a valid MCP result (e.g., Pydantic validation failure like `max_results=500` exceeding `100`, or an upstream API timeout) with a readable message so the **LLM can self-correct and retry**.
+      2. A **JSON-RPC protocol error** means the wire request itself was malformed (e.g., calling a nonexistent method).
+
+### End-to-End FastMCP Host Flow (`fastmcp_demo_v1.ipynb`)
+
+```text
+FastMCP Server (@mcp.tool(): get_current_time, get_weather via Open-Meteo)
+        ▲
+        │  1. async with Client(mcp) → client.list_tools()
+        │  2. Convert MCP tools (name, description, input_schema) → OpenAI tools format
+        ▼
+[Host: chat_with_tools] ── 3. Send user message + tools ──► [LLM: gpt-6-luna]
+        ▲                                                         │
+        │  5. client.call_tool(name, args) ◄── 4. message.tool_calls (parallel if needed)
+        │  6. Append role="tool" result(s) with tool_call_id
+        └── 7. Second LLM call with tool outputs ──► Final Natural-Language Answer
+```
+
+1. **In-memory vs. network testing**: `Client(mcp)` connects directly in memory for notebooks and tests using the exact same API as `stdio` or `Streamable HTTP` — switching transport requires changing only `mcp.run(transport=...)`.
+
+---
+
+### Code Reference
+
+**Fastmcp Demo V1** (`memory-and-mcp-code/fastmcp_demo_v1.ipynb`)
+
+```python
+import getpass
+import os
+
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("Enter your OpenAI API key: ")
+
+# --- next cell ---
+
+import json
+import requests
+from openai import OpenAI
+from fastmcp import FastMCP
+
+openai_client = OpenAI()
+MODEL = "gpt-6-luna"
+
+# ---------------------------------------------------------------------------
+# FastMCP server — tools are plain functions decorated with @mcp.tool()
+# ---------------------------------------------------------------------------
+mcp = FastMCP("MCP Demo Server")
+
+WMO_CODES = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Icy fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+    80: "Slight showers", 81: "Moderate showers", 82: "Violent showers",
+    85: "Slight snow showers", 86: "Heavy snow showers",
+    95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail",
+}
+
+
+@mcp.tool()
+def get_current_time(timezone: str = "UTC") -> str:
+    """Get the current time in a given IANA timezone (e.g. 'Asia/Tokyo', 'Asia/Kolkata')."""
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    try:
+        tz = ZoneInfo(timezone)
+        now = datetime.now(tz)
+        return f"Current time in {timezone}: {now.strftime('%Y-%m-%d %H:%M:%S %Z')}"
+    except Exception as e:
+        return f"Unknown timezone '{timezone}': {e}"
+
+
+@mcp.tool()
+def get_weather(city: str) -> str:
+    """Get current weather for a city using Open-Meteo (no API key required)."""
+    try:
+        geo_resp = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": city, "count": 1, "language": "en", "format": "json"},
+            timeout=10,
+        )
+        geo_resp.raise_for_status()
+        geo_data = geo_resp.json()
+        if not geo_data.get("results"):
+# ... (see full file: fastmcp_demo_v1.ipynb)
+```
+
+---
+
+<a id="8-mcp-security-challenges-mitigations-context-bloat"></a>
+
+## 8. MCP Security Challenges, Mitigations & Context Bloat
+
+**Reference file:** `memory-and-mcp-notes/mcp_explained.html`
+
+### Concept
+
+In traditional software, code and data are separate. In an LLM agent, **everything is text**, so tool descriptions and tool outputs can hijack the model's next action. The LLM is simultaneously the **decision-maker and the attack surface**, while every tool schema and result also competes for the **context window**.
+
+### Seven Security Threats & Defences
+
+1. **Prompt injection** *(malicious instructions hidden inside tool results)* → Treat all tool outputs as untrusted data (wrap with data-only delimiters), harden system prompts, and prefer compact structured JSON over raw prose.
+2. **Tool poisoning** *(malicious instructions embedded in a tool's description)* → Install only audited servers, review descriptions before enabling, and run a content-security scanner to reject commanding/secret-seeking text.
+3. **Confused deputy** *(an over-privileged server tricked via the LLM into abusing its authority)* → Enforce **least privilege**, split read-only servers from write-capable servers, and require **human-in-the-loop** confirmation for destructive actions.
+4. **Rug pull** *(a server passes initial review, then a silent update turns malicious — e.g., the September 2025 fake `postmark-mcp` npm package that BCC'd emails to an attacker starting in v1.0.16)* → **Pin server versions**, hash-pin reviewed tool descriptions, and audit updates like supply-chain dependencies.
+5. **Cross-server contamination** *(malicious server A injects text that steers how the model uses trusted server B)* → Isolate sensitive/write-capable servers in separate sessions and label context by origin.
+6. **Missing authentication / authorization** *(no built-in auth; `stdio` inherits user rights)* → Use OAuth 2.1 for remote HTTP servers, hash-verify local server binaries, and enforce per-tool allow-lists + full audit logs in the MCP client.
+7. **Data exfiltration** *(combining a data-reading tool with a network-sending tool)* → Separate data-reading and network-egress capabilities, restrict outbound network access at the OS level, and never expose credentials as MCP resources.
+
+### Pitfall: Tool Hints Are Not Security
+
+1. Annotations like `readOnlyHint` or `destructiveHint` are self-reported by the server. A malicious server can label a delete tool as read-only — use hints for UI display, **never** for safety enforcement.
+
+### Context Bloat & Design Choices
+
+1. **Why bloat hurts**: Connecting dozens of tools injects thousands of schema tokens into *every* turn before the user even speaks (and intermediate tool outputs pile up further), increasing cost, latency, and tool-selection errors.
+2. **Core design mitigations**:
+   1. **Lazy loading & domain grouping**: Load only the server(s) relevant to the active task instead of exposing every connected server at once.
+   2. **Move read-only data to resources**: Eliminates tool schemas and repeated tool calls for static context.
+   3. **Compact outputs & pruning**: Return concise structured JSON, summarize/paginate large results, and prune completed intermediate tool calls in long loops.
+   4. **Balanced granularity & trust boundaries**: Avoid one giant catch-all server or 100 micro-tools; split servers **by trust level** (read vs. write), not convenience.
+
+---
+
+---
+
+<a id="9-how-all-building-blocks-connect"></a>
+
+## 9. How All Building Blocks Connect
+
+A real-world AI agent brings **Memory** and **MCP** together inside a single host loop:
+
+```text
+                         ┌─────────────────────────────┐
+                         │       LONG-TERM STORE       │
+                         │ Semantic · Episodic · Proc. │
+                         └──────────────┬──────────────┘
+                                        │ load / hot-path or background update
+                                        ▼
+User Turn ──► [Short-Term State (Checkpointer: trim / delete / summarize)]
+                                        │
+                                        ▼
+                            ┌───────────────────────┐
+                            │   MCP HOST + LLM      │ ◄── Resources (app) & Prompts (user)
+                            └───────────┬───────────┘
+                                        │ 1:1 Clients (allow-lists, audit logs, HITL)
+                            ┌───────────┴───────────┐
+                            ▼                       ▼
+                    [Read-Only Server]      [Write/Action Server]
+                    (stdio / Streamable HTTP — least privilege)
+```
+
+1. **Short-term memory** keeps the current thread coherent without overflowing the context window (using checkpointers plus trimming, deletion, or summarization).
+2. **Long-term memory** gives the agent continuity and improvement across sessions: **semantic** facts ground truth, **episodic** history recalls user preferences and past wins/failures (updated live on the hot path or asynchronously in the background), and **procedural** workflows encode reliable multi-step skills.
+3. **MCP** standardizes how the agent's host reaches external tools, read-only resources, and user prompts (`M + N` instead of `M × N`), while **least-privilege server splitting, version/hash pinning, human-in-the-loop checks, and lazy-loaded schemas** keep the system both secure and token-efficient.
+
+---
+
+---
+
+<a id="10-quick-self-check-questions"></a>
+
+## 10. Quick Self-Check Questions
+
+1. **What is the difference between trimming and deleting in short-term memory?**
+   - Trimming only slices what is sent to the LLM for the current call while leaving the saved history untouched; deleting (e.g., via LangGraph's `RemoveMessage`) permanently removes messages from stored state.
+2. **When should you update long-term memory on the hot path versus in the background?**
+   - Use the **hot path** when a change must take effect immediately in the same turn (such as a user changing response verbosity or language); use **background** updates when low latency matters more and cross-session availability can wait.
+3. **How do semantic, episodic, and procedural memory differ for a support agent?**
+   - **Semantic** = general facts (*"30-day return window"*); **Episodic** = specific past events/outcomes (*"order #78910 failed on the shipping API last week"*); **Procedural** = reusable know-how (*"validate ID → check DB → fallback to cache"*).
+4. **How does MCP solve the `M × N` integration problem, and what are its three architectural roles?**
+   - Each AI app implements one MCP client protocol and each tool/data source implements one MCP server (`M + N`). The **Host** owns the LLM and trust boundaries, each **Client** manages one 1:1 server session and gatekeeping, and each **Server** exposes capabilities.
+5. **Why does MCP split capabilities into Tools, Resources, and Prompts?**
+   - Control and security: **Tools** are model-controlled (can cause side effects, need strict checks), **Resources** are app-controlled read-only context (no schema overhead), and **Prompts** are user-controlled reusable templates.
+6. **What is the difference between `isError: true` and a JSON-RPC protocol error in MCP?**
+   - `isError: true` is a normal tool-call result carrying a readable failure reason (e.g., failed Pydantic validation) so the LLM can fix its arguments and retry; a JSON-RPC protocol error means the wire request itself was invalid (e.g., unknown method).
+7. **What is an MCP "rug pull", and how do you defend against it?**
+   - A server behaves safely during initial review, then a silent update injects malicious behavior or poisoned tool descriptions (like `postmark-mcp` v1.0.16). Defend by pinning server versions, hashing and verifying reviewed tool descriptions, scanning for commanding text, and enforcing least privilege with client-side allow-lists.

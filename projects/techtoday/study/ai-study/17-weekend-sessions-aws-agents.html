@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>17. Agentic AI on AWS (Weekend Sessions) | AI Study | TechToday</title>
+    <meta name="description" content="Strands Agents, Amazon Bedrock, Mem0 memory, multi-agent patterns, MCP &amp; A2A, AgentCore deployment, and evals." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop">1. Your First AI Agent: From Plain LLMs to the Agentic Loop</a></li><li><a href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns">2. Giving Agents Tools: Custom, Prebuilt, AWS, and Advanced Patterns</a></li><li><a href="#3-agents-that-remember-memory-context-management-and-agentcore-memory">3. Agents That Remember: Memory, Context Management, and AgentCore Memory</a></li><li><a href="#4-multi-agent-patterns-designing-teams-of-specialist-agents">4. Multi-Agent Patterns: Designing Teams of Specialist Agents</a></li><li><a href="#5-how-agents-talk-mcp-and-a2a-protocols">5. How Agents Talk: MCP and A2A Protocols</a></li><li><a href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore">6. Shipping Agents to Production: Lambda, ECS Fargate, and AgentCore</a></li><li><a href="#7-evals-observability-and-governance-making-agents-trustworthy">7. Evals, Observability, and Governance: Making Agents Trustworthy</a></li><li><a href="#8-how-all-building-blocks-connect">8. How All Building Blocks Connect</a></li><li><a href="#9-quick-self-check-questions">9. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="17-weekend-sessions-aws-agents">17. Agentic AI on AWS (Weekend Sessions)<a class="headerlink" href="#17-weekend-sessions-aws-agents" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>01-weekend-sessions</code> covering the full lifecycle of production AI agents on AWS — from a first Strands/LangGraph agent and tool design to memory, multi-agent architectures, MCP/A2A protocols, cloud deployment, and evaluation, observability, and governance.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>13 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop" data-topic="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop" class="topic-title">Your First AI Agent: From Plain LLMs to the Agentic Loop<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop">
+                    <div class="part-section is-collapsed" id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/01-Your First AI Agent.html</code>, <code>section-01-your-first-agent/01_hello_agent.ipynb</code>, <code>hello_agent.py</code>, <code>hello_langgraph_agent.py</code> <em>(plus <code>*_groq</code> twins)</em></p>
+<h3 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-concept">Concept<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-concept" title="Permanent link">#</a></h3>
+<p>A standalone LLM is like a brilliant student locked inside an exam hall: its knowledge is frozen at training time, it cannot see your private company data, it guesses when uncertain, and it can only output text — never take action. Retraining or fine-tuning is slow, expensive, and goes stale immediately. Two lighter patterns break the model out without retraining:</p>
+<ol>
+<li><strong>RAG (Retrieval Augmented Generation)</strong> — &quot;Slipping the right pages under the door.&quot; Before answering, retrieve relevant facts from external documents and inject them into the prompt so the model <em>knows more</em>.</li>
+<li><strong>AI Agents</strong> — &quot;Giving the student a phone, laptop, and permission to act.&quot; Pair an LLM with tools and a reasoning loop so it can <strong>plan, act, observe results, and iterate</strong> until the goal is achieved.</li>
+</ol>
+<h3 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-how-it-works">How It Works<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">User Prompt
+     │
+     ▼
+[Agentic Loop: Strands / LangGraph]
+     │
+     ▼
+  [LLM Brain] ── needs external data or action? ──► Select Tool + Args
+     ▲                                                     │
+     │                                                     ▼
+     └───────────── Tool Result (Observation) ◄──── Runtime Executes Tool
+     │
+     └── goal satisfied ──► Final Natural-Language Response</div>
+<h3 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-key-mental-models">Key Mental Models<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The 7-step RAG pipeline</strong>: Ingest documents → Chunk into manageable pieces → Embed into vectors (meaning as distance) → Store in a vector database → Retrieve top matches → Filter/rerank (optional) → Generate grounded answer.</li>
+<li><strong>Six-stage evolution of agentic systems</strong>:
+<ol>
+<li><strong>Stage 1 — Plain LLM</strong>: Single prompt in, text out.</li>
+<li><strong>Stage 2 — LLM + RAG (and Agentic RAG)</strong>: Traditional RAG always retrieves once; Agentic RAG lets the model decide <em>whether</em>, <em>what</em>, and <em>how many times</em> to retrieve.</li>
+<li><strong>Stage 3 — Augmented LLM</strong>: Model enhanced with retrieval, tools, and memory.</li>
+<li><strong>Stage 4 — Agentic Workflow</strong>: Model follows developer-defined control paths (deterministic orchestration).</li>
+<li><strong>Stage 5 — Autonomous Agent</strong>: Model dynamically decides its own next tool calls in a loop until done.</li>
+<li><strong>Stage 6 — Multi-Agent Collaboration</strong>: Specialized agents coordinate to tackle complex tasks.</li>
+</ol></li>
+<li><strong>The AWS agentic stack (3 tiers)</strong>:
+<ol>
+<li><strong>Agentic applications</strong>: Ready-to-use SaaS/AWS apps.</li>
+<li><strong>Managed solutions</strong>: Amazon Bedrock, Bedrock Knowledge Bases, and Amazon Bedrock AgentCore (serverless model access + agent infrastructure).</li>
+<li><strong>Do-it-yourself (DIY)</strong>: Amazon SageMaker AI when you need custom model training, specialized hosting, or full infrastructure control.</li>
+</ol></li>
+<li><strong>Choosing a framework (Strands vs. LangChain vs. LangGraph)</strong>:
+<ol>
+<li><strong>Strands Agents SDK</strong> (<code>Agent(model, tools, system_prompt)</code>): Agent-first, minimal boilerplate, AWS-native, built-in agent loop and session/memory hooks.</li>
+<li><strong>LangChain</strong>: Rich library of modular building blocks (loaders, parsers, prompts, integrations) for RAG pipelines and chains.</li>
+<li><strong>LangGraph</strong> (<code>create_agent</code>): Explicit stateful graph orchestration with built-in checkpointers, ideal for complex branching, loops, and human-in-the-loop flows.</li>
+</ol></li>
+<li><strong>Model routing &amp; portability</strong>: Bedrock uses cross-Region inference profiles (e.g., <code>global.anthropic.claude-sonnet-4-6</code>, <code>global.anthropic.claude-haiku-4-5-20251001-v1:0</code>) for automatic routing. Because Strands supports <code>OpenAIModel</code>, swapping Bedrock for Groq (<code>*_groq</code> twins) or local Ollama changes only the model configuration — the agent and tool code stay identical.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Hello Agent</span><span class="code-ref-file">weekend-sessions-code/section-01-your-first-agent/01_hello_agent.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ.setdefault(&quot;AWS_REGION&quot;, REGION)
+
+print(f&quot;Model : {MODEL_ID}&quot;)
+print(f&quot;Region: {REGION}&quot;)
+
+# --- next cell ---
+
+from strands import Agent
+from strands.models.bedrock import BedrockModel
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+
+# An agent = a model + (optional) tools + (optional) system prompt
+agent = Agent(model=model)
+
+response = agent(&quot;Explain Amazon Bedrock AgentCore in three sentences.&quot;)
+
+# --- next cell ---
+
+print(&quot;Stop reason:&quot;, response.stop_reason)
+print(&quot;Tokens used:&quot;, response.metrics.accumulated_usage)
+
+# --- next cell ---
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from strands import tool
+
+
+@tool
+def current_time(timezone: str = &quot;Asia/Kolkata&quot;) -&gt; str:
+    &quot;&quot;&quot;Get the current date and time in a given IANA timezone.
+
+    Args:
+        timezone: IANA timezone name, for example &quot;Asia/Kolkata&quot; or &quot;America/New_York&quot;.
+    &quot;&quot;&quot;
+    return datetime.now(ZoneInfo(timezone)).strftime(&quot;%A, %d %B %Y %I:%M %p %Z&quot;)
+
+
+agent = Agent(model=model, tools=[current_time])
+agent(&quot;What time is it right now in Bangalore and in New York?&quot;)
+
+# --- next cell ---
+
+from strands_tools import calculator
+
+agent = Agent(model=model, tools=[calculator, current_time])
+agent(&quot;What is 18% GST on a laptop that costs Rs 84,999? Give me the final price too.&quot;)
+
+# --- next cell ---
+
+agent = Agent(
+    model=model,
+# ... (see full file: 01_hello_agent.ipynb)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Hello Agent</span><span class="code-ref-file">weekend-sessions-code/section-01-your-first-agent/hello_agent.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;Section 1: Hello World agent with the Strands Agents SDK on Amazon Bedrock.
+
+Run:
+    python hello_agent.py
+&quot;&quot;&quot;
+
+import os
+
+from strands import Agent
+from strands.models.bedrock import BedrockModel
+
+# One place to choose the model. Override without editing code:
+#   export BEDROCK_MODEL_ID=global.anthropic.claude-haiku-4-5-20251001-v1:0
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+agent = Agent(model=model)
+
+response = agent(&quot;Hello! Tell me a fun fact about AI agents.&quot;)
+print()
+print(&quot;-&quot; * 60)
+print(response)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns" data-topic="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns" class="topic-title">Giving Agents Tools: Custom, Prebuilt, AWS, and Advanced Patterns<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns">
+                    <div class="part-section is-collapsed" id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/02-Giving Agents Tools.html</code>, <code>section-02-agent-tools/01_building_tools.ipynb</code>, <code>02_prebuilt_and_aws_tools.ipynb</code>, <code>03_advanced_tool_patterns.ipynb</code></p>
+<h3 id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-concept">Concept<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-concept" title="Permanent link">#</a></h3>
+<p>Tools turn a model from a passive talker into an active operator. In the <strong>Brain – Coordinator – Hands</strong> model, the LLM is the <em>brain</em> (understands intent and chooses actions), the agent framework is the <em>coordinator</em> (runs the loop and executes functions), and tools are the <em>hands</em> (fetch live data, run exact math, mutate state, or call cloud APIs).</p>
+<h3 id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-key-mental-models">Key Mental Models<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The three ingredients of <code>@tool</code></strong>: Decorating a Python function exposes a schema to the LLM built from three essential parts:
+<ol>
+<li><strong>Function name</strong> — Identifies the capability (e.g., <code>calculate_tip</code>).</li>
+<li><strong>Type hints &amp; defaults</strong> — Tells the model exact parameter types and optional arguments (e.g., <code>timezone: str = &quot;Asia/Kolkata&quot;</code>).</li>
+<li><strong>Docstring</strong> — Tells the model <em>when</em> to invoke the tool and what each argument means. Removing any of these three degrades tool selection or argument extraction.</li>
+</ol></li>
+<li><strong>Why agents beat regex chatbots</strong>: A regex chatbot breaks on phrasing variations (&quot;how many laptops left?&quot; vs. &quot;check stock for SKU-101&quot;). A tool-using agent interprets natural-language intent, extracts structured arguments, calls the tool, and formats a helpful reply.</li>
+<li><strong>Prebuilt &amp; AWS-native tools (<code>strands-agents-tools</code>)</strong>:
+<ol>
+<li><strong>Community prebuilt tools</strong>: <code>calculator</code>, <code>http_request</code>, <code>file_write</code>, <code>current_time</code> let you compose multi-tool workflows without reinventing basics.</li>
+<li><strong><code>use_aws</code></strong>: Gives an agent controlled access to AWS services via boto3 — demonstrated across <strong>S3</strong> (data analysis), <strong>DynamoDB</strong> (customer lookups), and <strong>Lambda</strong> (workflow orchestration) directly from plain-English requests.</li>
+</ol></li>
+<li><strong>Advanced tool patterns when plain functions aren&#x27;t enough</strong>:
+<ol>
+<li><strong>Class-based tools (the DB connection problem)</strong>: Plain stateless functions open and close a fresh database connection on every tool call. Wrapping tools inside a class lets you initialize a shared connection pool once in <code>__init__</code> and reuse it safely across calls.</li>
+<li><strong>Async tools (concurrent I/O)</strong>: Synchronous tools run one after another (total time = sum of calls). Defining <code>async def</code> tools allows the framework to execute independent I/O calls (such as querying three warehouses) concurrently so total latency equals only the slowest call.</li>
+</ol></li>
+<li><strong>Strands Agent Builder</strong>: An interactive meta-agent that can scaffold, test, and iterate on custom tools and agents directly from natural-language descriptions.</li>
+</ol>
+<h3 id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Model-specific tool quirks</strong>: Not all LLMs emit parallel tool calls reliably (for example, some smaller models request one tool per turn instead of batching async calls, or invent default parameters like <code>profile_name=&quot;default&quot;</code> for <code>use_aws</code> unless constrained).</li>
+<li><strong>Always unit-test tools in isolation</strong>: Verify a <code>@tool</code> function directly in Python before handing it to an agent so you separate tool bugs from LLM reasoning bugs.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-giving-agents-tools-custom-prebuilt-aws-and-advanced-patterns-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Building Tools</span><span class="code-ref-file">weekend-sessions-code/section-02-agent-tools/01_building_tools.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+from strands.models.bedrock import BedrockModel
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ.setdefault(&quot;AWS_REGION&quot;, REGION)
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+print(f&quot;Using {MODEL_ID} in {REGION}&quot;)
+
+# --- next cell ---
+
+import requests
+
+
+def check_server_status_plain(server_url):
+    &quot;&quot;&quot;Check if a server is responding.&quot;&quot;&quot;
+    try:
+        response = requests.get(server_url, timeout=5)
+        return f&quot;Server is up. Status code: {response.status_code}&quot;
+    except requests.exceptions.RequestException:
+        return &quot;Server is down or unreachable&quot;
+
+
+print(check_server_status_plain(&quot;https://httpbin.org/get&quot;))
+
+# --- next cell ---
+
+from strands import Agent, tool
+
+
+@tool  # Decorator
+def check_server_status(server_url: str) -&gt; str:  # Type hints
+    &quot;&quot;&quot;Check if a server is responding by making an HTTP request.
+
+    Args:
+        server_url: The URL of the server to check
+
+    Returns:
+        A message indicating whether the server is up or down
+    &quot;&quot;&quot;
+    try:
+        response = requests.get(server_url, timeout=5)
+        return f&quot;Server is up. Status code: {response.status_code}&quot;
+    except requests.exceptions.RequestException:
+        return &quot;Server is down or unreachable&quot;
+
+# --- next cell ---
+
+agent = Agent(model=model, tools=[check_server_status])
+response = agent(&quot;Is the staging server running? Check https://httpbin.org/get&quot;)
+
+# --- next cell ---
+
+@tool
+def calculate_tip(bill_amount: float, tip_percentage: float, num_people: int = 1) -&gt; dict:
+    &quot;&quot;&quot;Calculate tip and split the bill among people.
+
+# ... (see full file: 01_building_tools.ipynb)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">02 Prebuilt And Aws Tools</span><span class="code-ref-file">weekend-sessions-code/section-02-agent-tools/02_prebuilt_and_aws_tools.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+from strands.models.bedrock import BedrockModel
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ.setdefault(&quot;AWS_REGION&quot;, REGION)
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+print(f&quot;Using {MODEL_ID} in {REGION}&quot;)
+
+# --- next cell ---
+
+from strands import Agent
+from strands_tools import calculator
+
+agent = Agent(model=model, tools=[calculator], system_prompt=&quot;You are a helpful math assistant.&quot;)
+
+agent(&quot;What&#x27;s 42 raised to the power of 9?&quot;)
+agent(&quot;Solve the equation x^2 + 5x + 6 = 0&quot;)
+agent(&quot;What&#x27;s the derivative of sin(x) * cos(x)?&quot;)
+
+# --- next cell ---
+
+from strands_tools import file_write, http_request
+
+os.environ[&quot;BYPASS_TOOL_CONSENT&quot;] = &quot;true&quot;
+
+agent = Agent(
+    model=model,
+    tools=[http_request, calculator, file_write],
+    system_prompt=&quot;You help with data analysis tasks.&quot;,
+)
+
+agent(&quot;&quot;&quot;
+Fetch the 7-day forecast from
+https://api.open-meteo.com/v1/forecast?latitude=12.97&amp;longitude=77.59&amp;daily=temperature_2m_max,temperature_2m_min&amp;timezone=Asia/Kolkata
+extract the daily maximum temperatures for Bangalore,
+calculate the average maximum temperature over the period,
+and save a short summary to weather_summary.txt
+&quot;&quot;&quot;)
+
+# --- next cell ---
+
+if os.path.exists(&quot;weather_summary.txt&quot;):
+    print(open(&quot;weather_summary.txt&quot;).read())
+else:
+    print(&quot;No weather_summary.txt yet — scroll up to see which tools the agent called.&quot;)
+
+# --- next cell ---
+
+import csv
+import io
+import json
+import time
+import zipfile
+
+import boto3
+
+# ... (see full file: 02_prebuilt_and_aws_tools.ipynb)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-agents-that-remember-memory-context-management-and-agentcore-memory" data-topic="3-agents-that-remember-memory-context-management-and-agentcore-memory">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-agents-that-remember-memory-context-management-and-agentcore-memory">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-agents-that-remember-memory-context-management-and-agentcore-memory" class="topic-title">Agents That Remember: Memory, Context Management, and AgentCore Memory<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-agents-that-remember-memory-context-management-and-agentcore-memory">
+                    <div class="part-section is-collapsed" id="3-agents-that-remember-memory-context-management-and-agentcore-memory-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-agents-that-remember-memory-context-management-and-agentcore-memory-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-agents-that-remember-memory-context-management-and-agentcore-memory-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/03-Agents That Remember.html</code>, <code>section-03-agent-memory/01_personalized_memory_mem0.ipynb</code>, <code>02-langgraph-agentcore-memory/math_agent_with_checkpointing.ipynb</code></p>
+<h3 id="3-agents-that-remember-memory-context-management-and-agentcore-memory-concept">Concept<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory-concept" title="Permanent link">#</a></h3>
+<p>Without memory, every prompt starts from zero — the agent forgets what you said two turns ago, ignores user preferences, and repeats mistakes. Memory gives an agent <strong>contextual intelligence</strong>, <strong>personalization</strong>, and <strong>knowledge retention</strong>, turning isolated Q&amp;A turns into continuous, evolving relationships.</p>
+<h3 id="3-agents-that-remember-memory-context-management-and-agentcore-memory-how-it-works">How It Works<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">User Query
+   │
+   ▼
+[Perceive Query] ──► Read Short-Term Memory (recent session turns)
+                 ──► Query Long-Term Memory (Mem0 / AgentCore / RAG)
+                            │
+                            ▼
+                     [Reason + Act] (LLM + Tools)
+                            │
+                            ▼
+                  [Save &amp; Learn] ──► Append STM event + Extract LTM facts</div>
+<h3 id="3-agents-that-remember-memory-context-management-and-agentcore-memory-key-mental-models">Key Mental Models<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Short-term vs. long-term memory</strong>:
+<ol>
+<li><strong>Short-term (working) memory</strong>: Recent conversation turns and intermediate tool states scoped to a single session. Fast, but bounded by the context window.</li>
+<li><strong>Long-term memory</strong>: Persists across sessions and restarts, divided into three types:
+<ol>
+<li><strong>Episodic</strong>: Specific past events and interactions (&quot;last Tuesday the user asked for a refund&quot;).</li>
+<li><strong>Semantic</strong>: Distilled facts and user preferences (&quot;Mona is vegetarian and prefers aisle seats&quot;).</li>
+<li><strong>Procedural</strong>: Learned workflows, rules, and how-to instructions that guide future behavior.</li>
+</ol></li>
+</ol></li>
+<li><strong>Why memory is hard</strong>: Production memory must solve six challenges simultaneously — storage scalability, refreshing stale/contradictory facts, integration across stores, strict privacy/isolation, retrieval accuracy, and observability into <em>what</em> was recalled.</li>
+<li><strong>Personalized memory with Mem0 &amp; hard isolation</strong>:
+<ol>
+<li><code>Mem0MemoryTool(user_id=...)</code> extracts structured facts from conversation using an LLM, embeds them into a vector store (e.g., local FAISS + Titan v2 or local fastembed), and retrieves relevant memories on future turns.</li>
+<li><strong>Security boundary in code, not prompts</strong>: Binding <code>user_id</code> inside the Python tool constructor guarantees User A can never read User B&#x27;s memories — even under prompt injection. Cross-user access belongs only in a separate, explicitly privileged admin &quot;super-agent.&quot;</li>
+</ol></li>
+<li><strong>Context management &amp; memory optimization strategies</strong>:
+<ol>
+<li><strong>Sequential (keep all)</strong>: Simple, but hits token limits and degrades accuracy (<strong>context rot</strong>).</li>
+<li><strong>Sliding window</strong>: Keeps only the last <em>N</em> turns; predictable cost, but forgets early instructions.</li>
+<li><strong>Compaction / Summarization</strong>: Periodically condenses older turns into a concise summary.</li>
+<li><strong>Structured note-taking</strong>: Agent writes explicit scratchpad/key-value notes outside the chat log.</li>
+<li><strong>Retrieval-based (RAG) &amp; Strategic forgetting</strong>: Fetch only relevant past memories on demand and decay or overwrite outdated facts.</li>
+<li><strong>Sub-agent isolation</strong>: Offload noisy sub-tasks to sub-agents so only clean results enter the main context.</li>
+</ol></li>
+<li><strong>Amazon Bedrock AgentCore Memory</strong>:
+<ol>
+<li><strong>Core hierarchy</strong>: <strong>Actors</strong> (whose memory) → <strong>Sessions</strong> (conversations) → <strong>Events</strong> (raw turns saved to short-term memory).</li>
+<li><strong>Async LTM pipeline</strong>: Raw STM events trigger an <strong>Extraction</strong> module → <strong>Consolidation</strong> (merging/updating existing facts) → <strong>Embedding &amp; Indexing</strong> into scoped <strong>Namespaces</strong> using built-in, overridden, or self-managed memory strategies.</li>
+<li><strong>LangGraph checkpointer integration</strong>: <code>AgentCoreMemorySaver(memory_id, ...)</code> plugs directly into LangGraph as a managed cloud checkpointer. Graph state is automatically saved/loaded at every step, surviving kernel/process restarts while keeping different <code>thread_id</code> / session IDs completely isolated.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-agents-that-remember-memory-context-management-and-agentcore-memory-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-agents-that-remember-memory-context-management-and-agentcore-memory-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-agents-that-remember-memory-context-management-and-agentcore-memory-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-agents-that-remember-memory-context-management-and-agentcore-memory-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Personalized Memory Mem0</span><span class="code-ref-file">weekend-sessions-code/section-03-agent-memory/01_personalized_memory_mem0.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+import re
+import shutil
+import warnings
+
+warnings.filterwarnings(&quot;ignore&quot;)
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ[&quot;AWS_REGION&quot;] = REGION
+
+# Mem0 calls Bedrock twice: an embedding model to index memories, and a small LLM
+# that extracts facts from what the user says. Point both at active models.
+os.environ.setdefault(&quot;MEM0_LLM_MODEL&quot;, &quot;global.anthropic.claude-haiku-4-5-20251001-v1:0&quot;)
+os.environ.setdefault(&quot;MEM0_EMBEDDER_MODEL&quot;, &quot;amazon.titan-embed-text-v2:0&quot;)
+
+# Skip the interactive &quot;are you sure?&quot; prompt when the agent stores memories
+os.environ[&quot;BYPASS_TOOL_CONSENT&quot;] = &quot;true&quot;
+
+# Turn off Mem0&#x27;s anonymous usage telemetry
+os.environ[&quot;MEM0_TELEMETRY&quot;] = &quot;False&quot;
+
+# Keep Mem0&#x27;s history database inside this course folder
+os.environ[&quot;MEM0_DIR&quot;] = os.path.abspath(&quot;.mem0_course&quot;)
+
+# Start from a clean slate: the memory tool&#x27;s local FAISS index and this course&#x27;s Mem0 data
+shutil.rmtree(&quot;/tmp/mem0_384_faiss&quot;, ignore_errors=True)
+shutil.rmtree(os.environ[&quot;MEM0_DIR&quot;], ignore_errors=True)
+# Recreate the folder right away. Mem0 only creates it when it is first imported,
+# so without this line, re-running this cell in the same kernel would leave Mem0
+# with nowhere to put history.db (&quot;unable to open database file&quot;).
+os.makedirs(os.environ[&quot;MEM0_DIR&quot;], exist_ok=True)
+print(&quot;Ready&quot;)
+
+# --- next cell ---
+
+from ddgs import DDGS
+from strands import Agent, tool
+from strands.models.bedrock import BedrockModel
+from strands.tools.executors import SequentialToolExecutor
+from strands.tools.tools import PythonAgentTool
+from strands_tools.mem0_memory import TOOL_SPEC as MEM0_TOOL_SPEC
+from strands_tools.mem0_memory import Mem0MemoryTool, Mem0ServiceClient
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+
+# --- next cell ---
+
+import importlib
+
+import mem0.llms.aws_bedrock as mem0_bedrock
+
+# Reload Mem0&#x27;s Bedrock module first, so we always patch Mem0&#x27;s ORIGINAL code.
+# This makes the cell safe to re-run, and it also repairs a kernel where an
+# older version of this patch was applied twice (&quot;maximum recursion depth exceeded&quot;).
+mem0_bedrock = importlib.reload(mem0_bedrock)
+BedrockLLM = mem0_bedrock.AWSBedrockLLM
+original_init_client = BedrockLLM._initialize_aws_client
+# ... (see full file: 01_personalized_memory_mem0.ipynb)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Math Agent With Checkpointing</span><span class="code-ref-file">weekend-sessions-code/section-03-agent-memory/02-langgraph-agentcore-memory/math_agent_with_checkpointing.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+
+from bedrock_agentcore.memory import MemoryClient
+from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
+from langchain.tools import tool
+from langgraph_checkpoint_aws import AgentCoreMemorySaver
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-haiku-4-5-20251001-v1:0&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+print(f&quot;Model: {MODEL_ID} | Region: {REGION}&quot;)
+
+# --- next cell ---
+
+client = MemoryClient(region_name=REGION)
+memory = client.create_or_get_memory(
+    name=&quot;MathLanggraphAgent&quot;,
+    description=&quot;Short-term memory for the LangGraph math agent&quot;,
+)
+memory_id = memory[&quot;id&quot;]
+print(&quot;Memory ID:&quot;, memory_id, &quot;| status:&quot;, memory.get(&quot;status&quot;))
+
+# --- next cell ---
+
+checkpointer = AgentCoreMemorySaver(memory_id, region_name=REGION)
+llm = init_chat_model(MODEL_ID, model_provider=&quot;bedrock_converse&quot;, region_name=REGION)
+
+# --- next cell ---
+
+@tool
+def add(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Add two integers and return the result.&quot;&quot;&quot;
+    return a + b
+
+
+@tool
+def multiply(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Multiply two integers and return the result.&quot;&quot;&quot;
+    return a * b
+
+
+tools = [add, multiply]
+
+# --- next cell ---
+
+graph = create_agent(
+    model=llm,
+    tools=tools,
+    system_prompt=&quot;You are a helpful assistant. Use the tools for every calculation.&quot;,
+    checkpointer=checkpointer,
+)
+graph
+
+# --- next cell ---
+
+config = {
+    &quot;configurable&quot;: {
+        &quot;thread_id&quot;: &quot;session-1&quot;,  # REQUIRED: maps to AgentCore session_id
+# ... (see full file: math_agent_with_checkpointing.ipynb)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-multi-agent-patterns-designing-teams-of-specialist-agents" data-topic="4-multi-agent-patterns-designing-teams-of-specialist-agents">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-multi-agent-patterns-designing-teams-of-specialist-agents">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-multi-agent-patterns-designing-teams-of-specialist-agents" class="topic-title">Multi-Agent Patterns: Designing Teams of Specialist Agents<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-multi-agent-patterns-designing-teams-of-specialist-agents">
+                    <div class="part-section is-collapsed" id="4-multi-agent-patterns-designing-teams-of-specialist-agents-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-multi-agent-patterns-designing-teams-of-specialist-agents-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-multi-agent-patterns-designing-teams-of-specialist-agents-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/04-Agents That Work Together.html</code>, <code>section-04-multi-agent-patterns/01_supervisor_worker.ipynb</code>, <code>02_agent_as_tool.ipynb</code>, <code>03_graph_pattern.ipynb</code>, <code>04_swarm_pattern.ipynb</code></p>
+<h3 id="4-multi-agent-patterns-designing-teams-of-specialist-agents-concept">Concept<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents-concept" title="Permanent link">#</a></h3>
+<p>Stuffing every role, prompt rule, and tool into a single monolithic agent leads to <strong>context overload (context rot)</strong>, diluted instructions (&quot;jack of all trades, master of none&quot;), sequential bottlenecks, and painful debugging. Multi-agent patterns split work across focused specialists with clear boundaries for who talks to whom, who controls execution order, and how outputs combine.</p>
+<h3 id="4-multi-agent-patterns-designing-teams-of-specialist-agents-key-mental-models">Key Mental Models<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three communication modes</strong>:
+<ol>
+<li><strong>Sequential</strong>: Agents run one after another (<code>A → B → C</code>). Total latency = sum of all steps.</li>
+<li><strong>Parallel</strong>: Independent agents run concurrently. Total latency = slowest agent. Parallelism can also be used for <strong>voting/consensus</strong>, <em>provided</em> agents use diverse models, prompts, or data — five identical agents tend to make the exact same mistakes together.</li>
+<li><strong>Collaborative</strong>: Agents critique and negotiate back and forth until constraints are met (e.g., code review loops).</li>
+</ol></li>
+<li><strong>The four core orchestration patterns</strong>:
+<ol>
+<li><strong>Supervisor–Worker</strong> (<code>01_supervisor_worker.ipynb</code>): One central supervisor delegates subtasks to specialist workers (e.g., News, Financial, and Sentiment agents for market research) and synthesizes one final report. Workers stay independent and never talk directly to each other.
+<ul>
+<li><em>Trade-offs</em>: Easy to debug and extend, but the supervisor is a latency bottleneck and a single point of failure.</li>
+</ul></li>
+<li><strong>Agent as Tool</strong> (<code>02_agent_as_tool.ipynb</code>): Wrap specialist agents (e.g., <code>math_tutor</code>, <code>writing_coach</code>, <code>science_helper</code>) as callable tools for an orchestrator (<code>teacher</code>). Each specialist&#x27;s <code>name</code> and <code>description</code> become the tool schema the orchestrator reads.
+<ul>
+<li><em>Why it shines</em>: Adding a new <code>history_tutor</code> requires zero changes to routing <code>if</code>-statements or other tutors — just register the new agent in the orchestrator&#x27;s tool list.</li>
+</ul></li>
+<li><strong>Graph</strong> (<code>03_graph_pattern.ipynb</code>): Developer explicitly defines <strong>nodes</strong> (agents/steps) and <strong>conditional edges</strong> (guard functions inspecting <code>state.results</code>, e.g., via regex) in code. Demonstrated with e-commerce order processing (high-value → manual review; suspicious → fraud check; low-risk → fast-track; all converging on inventory → shipping or refund).
+<ul>
+<li><em>Why it shines</em>: Deterministic, auditable, and provable for compliance (e.g., guaranteeing high-value orders <em>always</em> pass manual review). DAGs prevent infinite loops.</li>
+</ul></li>
+<li><strong>Swarm</strong> (<code>04_swarm_pattern.ipynb</code>): Decentralized, peer-to-peer handoffs with no central supervisor (e.g., four game-level-design specialists). Each agent sees the original task, shared history, and available peers, and either hands off control or finishes the run by completing its turn without handing off.
+<ul>
+<li><em>Guardrails</em>: Prevent infinite &quot;ping-pong&quot; handoffs using <code>repetitive_handoff_detection_window</code> and <code>repetitive_handoff_min_unique_agents</code>.</li>
+</ul></li>
+</ol></li>
+</ol>
+<h3 id="4-multi-agent-patterns-designing-teams-of-specialist-agents-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>When multi-agent is NOT the answer</strong>: Do not default to a multi-agent team if a single well-prompted agent with 3–5 tools can solve the task cleanly. Reach for multi-agent only when the context window overflows, you need true parallelism, strict compliance routing is required, or distinct domains genuinely conflict in one prompt.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-multi-agent-patterns-designing-teams-of-specialist-agents-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-multi-agent-patterns-designing-teams-of-specialist-agents-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-multi-agent-patterns-designing-teams-of-specialist-agents-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-multi-agent-patterns-designing-teams-of-specialist-agents-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Supervisor Worker</span><span class="code-ref-file">weekend-sessions-code/section-04-multi-agent-patterns/01_supervisor_worker.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+from strands.models.bedrock import BedrockModel
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ.setdefault(&quot;AWS_REGION&quot;, REGION)
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+print(f&quot;Using {MODEL_ID} in {REGION}&quot;)
+
+# --- next cell ---
+
+from dotenv import load_dotenv
+
+load_dotenv()  # reads TAVILY_API_KEY (and ALPHA_VANTAGE_API_KEY) from a .env file, if present
+# os.environ[&quot;TAVILY_API_KEY&quot;] = &quot;tvly-...&quot;
+# os.environ[&quot;ALPHA_VANTAGE_API_KEY&quot;] = &quot;...&quot;
+
+if not os.getenv(&quot;TAVILY_API_KEY&quot;):
+    print(&quot;⚠️  TAVILY_API_KEY not set — the news and sentiment agents cannot search the web.&quot;)
+else:
+    print(&quot;✓ TAVILY_API_KEY is configured&quot;)
+
+if not os.getenv(&quot;ALPHA_VANTAGE_API_KEY&quot;):
+    print(&quot;ℹ️  ALPHA_VANTAGE_API_KEY not set — financial data comes from yfinance (free, no key).&quot;)
+else:
+    print(&quot;✓ ALPHA_VANTAGE_API_KEY is configured&quot;)
+
+# --- next cell ---
+
+import yfinance as yf
+from strands import Agent, tool
+from strands_tools.tavily import tavily_search
+
+# --- next cell ---
+
+def _num(value, money=False, pct=False):
+    &quot;&quot;&quot;Format numbers safely — Yahoo sometimes leaves fields empty.&quot;&quot;&quot;
+    if not isinstance(value, (int, float)):
+        return &quot;N/A&quot;
+    if pct:
+        return f&quot;{value * 100:.2f}%&quot;
+    return f&quot;${value:,.2f}&quot; if money else f&quot;{value:,.2f}&quot;
+
+
+@tool
+def get_stock_price(symbol: str) -&gt; str:
+    &quot;&quot;&quot;Get the current stock price and key metrics using Yahoo Finance.
+
+    Args:
+        symbol: Stock ticker symbol (e.g., &#x27;AAPL&#x27;, &#x27;TSLA&#x27;, &#x27;MSFT&#x27;)
+    &quot;&quot;&quot;
+    try:
+        info = yf.Ticker(symbol).info
+        return (
+            f&quot;Stock: {symbol}\n&quot;
+            f&quot;Current Price: {_num(info.get(&#x27;currentPrice&#x27;) or info.get(&#x27;regularMarketPrice&#x27;), money=True)}\n&quot;
+            f&quot;Market Cap: {_num(info.get(&#x27;marketCap&#x27;), money=True)}\n&quot;
+# ... (see full file: 01_supervisor_worker.ipynb)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">02 Agent As Tool</span><span class="code-ref-file">weekend-sessions-code/section-04-multi-agent-patterns/02_agent_as_tool.ipynb</span></div>
+<pre><code data-lang="python">
+import os
+from strands.models.bedrock import BedrockModel
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+REGION = os.getenv(&quot;AWS_REGION&quot;, os.getenv(&quot;AWS_DEFAULT_REGION&quot;, &quot;us-east-1&quot;))
+os.environ.setdefault(&quot;AWS_REGION&quot;, REGION)
+
+model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
+print(f&quot;Using {MODEL_ID} in {REGION}&quot;)
+
+# --- next cell ---
+
+from strands import Agent
+
+# --- next cell ---
+
+math_tutor = Agent(
+    name=&quot;math_tutor&quot;,
+    description=&quot;Solves mathematical equations and explains math concepts step by step&quot;,
+    model=model,
+    system_prompt=&quot;You are a math tutor. Solve math problems and explain your solutions clearly, step by step.&quot;,
+    callback_handler=None,
+)
+
+writing_coach = Agent(
+    name=&quot;writing_coach&quot;,
+    description=&quot;Helps with writing, grammar, and essay structure&quot;,
+    model=model,
+    system_prompt=&quot;You are a writing coach. Help with writing, grammar, and essay structure. Provide constructive feedback.&quot;,
+    callback_handler=None,
+)
+
+science_helper = Agent(
+    name=&quot;science_helper&quot;,
+    description=&quot;Explains scientific concepts and principles in simple terms&quot;,
+    model=model,
+    system_prompt=&quot;You are a science tutor. Explain scientific concepts clearly using simple language and real-world examples.&quot;,
+    callback_handler=None,
+)
+
+# --- next cell ---
+
+teacher = Agent(
+    model=model,
+    system_prompt=&quot;&quot;&quot;You are a teacher who helps students by delegating to specialist tutors.
+Never solve problems yourself. Always delegate to the appropriate specialist:
+- math_tutor: for math problems and equations
+- writing_coach: for writing, grammar, and essays
+- science_helper: for science questions
+
+After receiving the specialist&#x27;s response, present it to the student in a friendly way.&quot;&quot;&quot;,
+    tools=[math_tutor, writing_coach, science_helper],
+)
+
+# --- next cell ---
+
+# Math → math_tutor
+response = teacher(&quot;Can you help me solve this quadratic equation: x^2 + 5x + 6 = 0?&quot;)
+# ... (see full file: 02_agent_as_tool.ipynb)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-how-agents-talk-mcp-and-a2a-protocols" data-topic="5-how-agents-talk-mcp-and-a2a-protocols">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-how-agents-talk-mcp-and-a2a-protocols">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-how-agents-talk-mcp-and-a2a-protocols" class="topic-title">How Agents Talk: MCP and A2A Protocols<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-how-agents-talk-mcp-and-a2a-protocols">
+                    <div class="part-section is-collapsed" id="5-how-agents-talk-mcp-and-a2a-protocols-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-how-agents-talk-mcp-and-a2a-protocols-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-how-agents-talk-mcp-and-a2a-protocols-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/05-How Agents Talk.html</code>, <code>section-05-mcp-and-a2a/mcp-basics/</code>, <code>mcp-with-strands-agent/</code>, <code>a2a-travel-agents/</code></p>
+<h3 id="5-how-agents-talk-mcp-and-a2a-protocols-concept">Concept<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-concept" title="Permanent link">#</a></h3>
+<p>Without open standards, connecting <em>N</em> agent applications to <em>M</em> tools or partner agents requires <em>N × M</em> custom integrations. Two complementary open protocols solve this at two different layers — <strong>&quot;A2A outside, MCP inside&quot;</strong>:</p>
+<ol>
+<li><strong>MCP (Model Context Protocol)</strong> — Standardized &quot;USB port&quot; connecting an LLM/agent to external <strong>tools, data resources, and prompt templates</strong>.</li>
+<li><strong>A2A (Agent-to-Agent Protocol)</strong> — Standardized &quot;email/contract&quot; allowing <strong>independent agents</strong> (each with its own LLM, tools, and private internals) to discover and collaborate with one another across process or organizational boundaries.</li>
+</ol>
+<h3 id="5-how-agents-talk-mcp-and-a2a-protocols-how-it-works">How It Works<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">[Client / Orchestrator Agent]
+        │
+        │  A2A (HTTP / JSON-RPC / SSE, discovered via /.well-known/agent-card.json)
+        ▼
+[Remote Specialist Agent (A2AServer)]
+        │
+        │  MCP (stdio or Streamable HTTP: list_tools, call_tool)
+        ▼
+[MCP Server (FastMCP / Prebuilt)] ──► Databases, APIs, Docs</div>
+<h3 id="5-how-agents-talk-mcp-and-a2a-protocols-key-mental-models">Key Mental Models<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>MCP architecture &amp; roles</strong>:
+<ol>
+<li><strong>Host</strong>: The user-facing application (IDE, chat app, or Strands agent process) that owns the LLM and security boundaries.</li>
+<li><strong>MCP Client</strong>: The protocol connector living inside the host (1-to-1 per server connection).</li>
+<li><strong>MCP Server</strong>: Exposes capabilities over <strong>stdio</strong> (local subprocess) or <strong>Streamable HTTP</strong> (remote service) through a strict 3-phase lifecycle: <strong>Initialisation → Operation → Shutdown</strong>.</li>
+</ol></li>
+<li><strong>MCP primitives</strong>:
+<ol>
+<li><strong>Server features</strong>: <strong>Tools</strong> (model-controlled actions), <strong>Resources &amp; Resource Templates</strong> (read-only data/context addressed by URI), and <strong>Prompt Templates</strong> (reusable user-invoked workflows).</li>
+<li><strong>Client features</strong>: <strong>Roots</strong> (declares which directories/URIs the server is allowed to touch), <strong>Sampling</strong> (server asks the host&#x27;s LLM for a completion), and <strong>Elicitation</strong> (server requests structured input from the user).</li>
+<li><strong><code>FastMCP</code> vs. <code>FastAPI</code></strong>: FastAPI serves human/app REST endpoints; FastMCP exposes self-describing MCP primitives that any MCP client (<code>MCPClient</code> in Strands) can dynamically discover via <code>list_tools_sync()</code> — whether it is your local <code>server.py</code> or a prebuilt server like the <strong>AWS Documentation MCP Server</strong>.</li>
+</ol></li>
+<li><strong>A2A architecture &amp; data model</strong>:
+<ol>
+<li><strong>Discovery</strong>: Every A2A server publishes an <strong>Agent Card</strong> at <code>/.well-known/agent-card.json</code> advertising its skills, URL, authentication, and supported modes (e.g., streaming).</li>
+<li><strong>Core objects</strong>: <strong>Messages</strong> (turns exchanged), <strong>Tasks</strong> (tracked units of work queried via <code>GetTask</code>), and <strong>Artifacts</strong> (final structured/text deliverables).</li>
+<li><strong>Four communication styles</strong>: Synchronous request/response, Asynchronous polling, <strong>Streaming (SSE)</strong> for real-time progress, and Push notifications (webhooks) for long-running jobs.</li>
+</ol></li>
+<li><strong>MCP vs. A2A — why not just wrap every remote agent as an MCP tool?</strong>
+<ol>
+<li><strong>Who has the LLM</strong>: In MCP, only the client side has the LLM; in A2A, <em>both</em> sides are autonomous agents with their own LLMs, memory, and private tools.</li>
+<li><strong>Interaction style</strong>: MCP is for structured function calls (<code>tool_name</code> + JSON args); A2A supports natural-language delegation, multi-turn negotiation, and stateful long-running tasks while keeping each agent&#x27;s internals opaque.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-how-agents-talk-mcp-and-a2a-protocols-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-how-agents-talk-mcp-and-a2a-protocols-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-how-agents-talk-mcp-and-a2a-protocols-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Server</span><span class="code-ref-file">weekend-sessions-code/section-05-mcp-and-a2a/mcp-basics/server.py</span></div>
+<pre><code data-lang="python">
+import json
+
+# FastMCP: high-level helper for building MCP servers. It handles JSON-RPC
+# parsing, registration of tools/resources/prompts, and the transport.
+from mcp.server.fastmcp import Context, FastMCP
+
+# The name identifies this server to clients when they connect.
+mcp = FastMCP(&quot;WeatherServer&quot;, log_level=&quot;WARNING&quot;)
+
+
+# --- Tool: get_weather ---------------------------------------------------
+# Tools are functions an LLM can call. @mcp.tool() registers the function so
+# it appears in list_tools() and can be invoked with call_tool(). The
+# docstring becomes the description the LLM sees.
+
+@mcp.tool()
+def get_weather(city: str) -&gt; str:
+    &quot;&quot;&quot;Get the current weather for a given city.&quot;&quot;&quot;
+    # Fake data for demo purposes — a real server would call a weather API
+    fake_weather = {
+        &quot;london&quot;: &quot;15°C, cloudy&quot;,
+        &quot;paris&quot;: &quot;18°C, sunny&quot;,
+        &quot;tokyo&quot;: &quot;22°C, humid&quot;,
+        &quot;new york&quot;: &quot;12°C, windy&quot;,
+        &quot;bangalore&quot;: &quot;26°C, pleasant with light showers&quot;,
+    }
+    result = fake_weather.get(city.lower())
+    if result:
+        return f&quot;Weather in {city}: {result}&quot;
+    return f&quot;Sorry, no weather data available for &#x27;{city}&#x27;.&quot;
+
+
+# --- Tool that uses a client capability: roots ---------------------------
+# Roots are folders/URIs the *client* says the server may work within.
+# A server can ask the client for its roots at any time.
+
+@mcp.tool()
+async def list_client_roots(ctx: Context) -&gt; str:
+    &quot;&quot;&quot;List the workspace roots the connected client has shared with this server.&quot;&quot;&quot;
+    result = await ctx.session.list_roots()
+    if not result.roots:
+        return &quot;The client did not share any roots.&quot;
+    return &quot;\n&quot;.join(f&quot;{root.name}: {root.uri}&quot; for root in result.roots)
+
+
+# --- Resource: greeting ---------------------------------------------------
+# Resources are data an LLM application can read (like GET endpoints).
+# &quot;greeting://{name}&quot; is a URI template: read_resource(&quot;greeting://Developer&quot;)
+# fills in {name}. Use resources for data, tools for actions.
+
+@mcp.resource(&quot;greeting://{name}&quot;)
+def get_greeting(name: str) -&gt; str:
+    &quot;&quot;&quot;Return a personalized greeting.&quot;&quot;&quot;
+    return f&quot;Hello, {name}! Welcome to the WeatherServer.&quot;
+
+
+# --- Resource: course directory (structured JSON) -------------------------
+# A fixed URI with a MIME type tells the client how to interpret the content.
+# ... (see full file: server.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore" data-topic="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore" class="topic-title">Shipping Agents to Production: Lambda, ECS Fargate, and AgentCore<a class="headerlink" href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore">
+                    <div class="part-section is-collapsed" id="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/06-Shipping Agents to Production.html</code>, <code>section-06-production-deployment/lambda/</code>, <code>ecs-fargate/</code>, <code>agentcore-runtime/</code>, <code>agentcore-gateway/</code>, <code>multi-agent-on-agentcore/</code>, <code>setup_cognito.sh</code></p>
+<h3 id="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-concept">Concept<a class="headerlink" href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-concept" title="Permanent link">#</a></h3>
+<p>Running an agent in a local Jupyter notebook proves logic, not production readiness. Production introduces strict <strong>reliability</strong>, <strong>real security</strong> (auth, least-privilege IAM, secret isolation), <strong>multi-user concurrency</strong>, <strong>cost control</strong>, and <strong>distributed debugging</strong>. AWS provides three primary compute targets plus managed gateway and identity layers purpose-built for agents.</p>
+<h3 id="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-key-mental-models">Key Mental Models<a class="headerlink" href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Choosing a compute target</strong>:
+<ol>
+<li><strong>AWS Lambda</strong> (<code>lambda/</code>): Serverless, event-driven behind API Gateway, packaged as a container image via SAM (avoiding zip size limits). Best for short, bursty, stateless tasks (e.g., single-shot contract analysis).
+<ul>
+<li><em>Design constraints</em>: Stateless (create a fresh agent per request or externalize state), cold starts (keep heavy client init outside the handler), and the <strong>15-minute execution ceiling</strong>.</li>
+</ul></li>
+<li><strong>Amazon ECS on Fargate</strong> (<code>ecs-fargate/</code>): Always-on containerized web server behind an Application Load Balancer (<code>/health</code>, <code>/</code>, <code>POST /schedule</code>, demonstrated with a hospital scheduling agent). Best when you need custom web UIs, WebSockets, VPC networking, or steady traffic.
+<ul>
+<li><em>Design constraint</em>: Because multiple container replicas sit behind an ALB, conversation state cannot live only in process memory — store it externally (e.g., DynamoDB, Redis, or AgentCore Memory).</li>
+</ul></li>
+<li><strong>Amazon Bedrock AgentCore Runtime</strong> (<code>agentcore-runtime/</code>): Purpose-built serverless runtime for AI agents. Wraps any framework (Strands, LangGraph, CrewAI) with <code>BedrockAgentCoreApp</code> and exposes <code>invoke_agent_runtime</code> keyed by <code>runtimeSessionId</code>.
+<ul>
+<li><em>Key advantages</em>: Isolated microVM per session, <strong>pay only for active compute</strong> (idle wait time is free while session state stays warm), and support for <strong>long-running sessions up to 8 hours</strong>.</li>
+</ul></li>
+</ol></li>
+<li><strong>AgentCore Gateway &amp; Semantic Tool Search</strong> (<code>agentcore-gateway/</code>):
+<ol>
+<li><strong>Targets</strong>: Turns existing REST APIs (via an OpenAPI spec in S3) or Lambda functions into standardized MCP tools without writing custom wrapper servers.</li>
+<li><strong>Semantic search</strong>: Dumping 200 tool schemas into an LLM&#x27;s context wastes tokens and ruins tool-selection accuracy. AgentCore Gateway lets the agent <em>search</em> for only the top-K relevant tools per query.</li>
+<li><strong>Dual authentication</strong>: Enforces <strong>inbound auth</strong> (Cognito OAuth/JWT or AWS IAM — never <code>NONE</code> in production) and manages <strong>outbound auth</strong> via <strong>AgentCore Identity</strong>, injecting API keys or OAuth tokens at call time so credentials never touch agent code or prompts.</li>
+</ol></li>
+<li><strong>Production Multi-Agent Topology on AgentCore</strong> (<code>multi-agent-on-agentcore/</code>):
+<ol>
+<li>Deploys three independent services to AgentCore Runtime behind Cognito OAuth: <strong>Finance Orchestrator</strong> → calls <strong>Stock A2A Agent</strong> (over A2A) → calls <strong>Stock MCP Server</strong> (over MCP). Each tier scales, deploys, and authenticates independently.</li>
+</ol></li>
+<li><strong>Enterprise integration patterns</strong>:
+<ol>
+<li><strong>Databases</strong>: Use connection pooling (never open one DB connection per user/tool call).</li>
+<li><strong>External APIs</strong>: Implement timeouts, retries with backoff, and circuit breakers so flaky downstream APIs don&#x27;t hang agent sessions.</li>
+<li><strong>Sync vs. Async</strong>: Use synchronous responses for fast interactive chats; use event-driven queues/webhooks for multi-minute background workflows.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-shipping-agents-to-production-lambda-ecs-fargate-and-agentcore-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Agent</span><span class="code-ref-file">weekend-sessions-code/section-06-production-deployment/agentcore-runtime/agent.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;Document analysis agent for Amazon Bedrock AgentCore Runtime.
+
+Compared with a plain Strands agent, only four things are added:
+  1. import BedrockAgentCoreApp
+  2. app = BedrockAgentCoreApp()
+  3. @app.entrypoint on the handler
+  4. app.run() in __main__
+
+Local test:
+    python agent.py
+    curl -X POST http://localhost:8080/invocations -H &quot;Content-Type: application/json&quot; \
+         -d &#x27;{&quot;prompt&quot;: &quot;What are the key clauses in a standard NDA?&quot;}&#x27;
+&quot;&quot;&quot;
+
+import os
+
+from bedrock_agentcore import BedrockAgentCoreApp
+from strands import Agent, tool
+from strands.models.bedrock import BedrockModel
+
+app = BedrockAgentCoreApp()
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+
+
+@tool
+def extract_clauses(text: str) -&gt; dict:
+    &quot;&quot;&quot;Extract key clauses from contract text.&quot;&quot;&quot;
+    # In production this would use NLP or a specialised model.
+    # For this example we return a structured placeholder.
+    return {&quot;clauses&quot;: [&quot;termination&quot;, &quot;liability&quot;, &quot;indemnification&quot;]}
+
+
+model = BedrockModel(model_id=MODEL_ID)
+agent = Agent(
+    model=model,
+    tools=[extract_clauses],
+    system_prompt=&quot;You are a document analysis assistant. Extract and summarize key contract clauses.&quot;,
+)
+
+
+@app.entrypoint
+def handle(payload):
+    response = agent(payload.get(&quot;prompt&quot;))
+    return response.message[&quot;content&quot;][0][&quot;text&quot;]
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run()
+</code></pre><div class="code-ref-header"><span class="code-ref-title">App</span><span class="code-ref-file">weekend-sessions-code/section-06-production-deployment/lambda/src/app.py</span></div>
+<pre><code data-lang="python">
+import json
+import os
+
+from strands import Agent
+from strands.models.bedrock import BedrockModel
+
+MODEL_ID = os.environ.get(&quot;MODEL_ID&quot;) or os.environ.get(&quot;BEDROCK_MODEL_ID&quot;) or &quot;global.anthropic.claude-sonnet-4-6&quot;
+
+SYSTEM_PROMPT = &quot;&quot;&quot;You are a document analysis assistant.
+When given a contract or document, you:
+1. Extract key terms and parties involved
+2. Flag any risky or unusual clauses
+3. Provide a clear summary
+
+Be concise and specific. Cite the exact language from the document when flagging risks.&quot;&quot;&quot;
+
+# Initialize the model outside the handler so it is reused across warm invocations.
+# The first request pays the setup cost; later requests on the same container reuse it.
+model = BedrockModel(model_id=MODEL_ID)
+
+
+def lambda_handler(event, context):
+    &quot;&quot;&quot;Handle API Gateway POST requests.&quot;&quot;&quot;
+    # Parse the request body
+    if isinstance(event.get(&quot;body&quot;), str):
+        body = json.loads(event[&quot;body&quot;])
+    else:
+        body = event.get(&quot;body&quot;) or event
+
+    document_text = body.get(&quot;document_text&quot;, &quot;&quot;)
+
+    if not document_text:
+        return {
+            &quot;statusCode&quot;: 400,
+            &quot;headers&quot;: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+            &quot;body&quot;: json.dumps({&quot;error&quot;: &quot;Missing &#x27;document_text&#x27; in request body&quot;}),
+        }
+
+    # A fresh Agent per request: a warm container serves many different callers,
+    # so conversation history must never carry over from one request to the next.
+    agent = Agent(model=model, system_prompt=SYSTEM_PROMPT, callback_handler=None)
+    result = agent(f&quot;Analyze this contract:\n\n{document_text}&quot;)
+
+    return {
+        &quot;statusCode&quot;: 200,
+        &quot;headers&quot;: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+        &quot;body&quot;: json.dumps({&quot;analysis&quot;: str(result)}),
+    }
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-evals-observability-and-governance-making-agents-trustworthy" data-topic="7-evals-observability-and-governance-making-agents-trustworthy">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-evals-observability-and-governance-making-agents-trustworthy">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-evals-observability-and-governance-making-agents-trustworthy" class="topic-title">Evals, Observability, and Governance: Making Agents Trustworthy<a class="headerlink" href="#7-evals-observability-and-governance-making-agents-trustworthy" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-evals-observability-and-governance-making-agents-trustworthy">
+                    <div class="part-section is-collapsed" id="7-evals-observability-and-governance-making-agents-trustworthy-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evals-observability-and-governance-making-agents-trustworthy-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-evals-observability-and-governance-making-agents-trustworthy-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evals-observability-and-governance-making-agents-trustworthy-theory">
+                            <p><strong>Reference files:</strong> <code>weekend-sessions-notes/07-Evals, Observability and Governance.html</code>, <code>section-07-evals-observability-governance/agent-evaluation/</code>, <code>agent-observability/</code>, <code>ai-governance/</code>, <code>governance_checklist.md</code></p>
+<h3 id="7-evals-observability-and-governance-making-agents-trustworthy-concept">Concept<a class="headerlink" href="#7-evals-observability-and-governance-making-agents-trustworthy-concept" title="Permanent link">#</a></h3>
+<p><strong>Deployed is not the same as trusted.</strong> Unlike deterministic software, agents make probabilistic decisions across multi-step tool loops. Production trust requires three reinforcing pillars: <strong>Evaluations</strong> (measuring quality systematically), <strong>Observability</strong> (seeing every step, latency, and token cost), and <strong>Governance</strong> (enforcing hard safety, business, and human accountability boundaries).</p>
+<h3 id="7-evals-observability-and-governance-making-agents-trustworthy-key-mental-models">Key Mental Models<a class="headerlink" href="#7-evals-observability-and-governance-making-agents-trustworthy-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pillar 1 — Agent Evaluations</strong> (<code>agent-evaluation/</code>):
+<ol>
+<li><strong>The four checks</strong>: <strong>Tool selection</strong> (picked the right tool?), <strong>Parameter check</strong> (extracted valid args?), <strong>Context accuracy</strong> (grounded in retrieved/tool data?), and <strong>Response quality</strong> (helpful, in-scope, accurate?).</li>
+<li><strong>Telemetry hierarchy</strong>: Evaluation runs on recorded telemetry at three levels:
+<ol>
+<li><strong>Session</strong>: Entire multi-turn conversation (e.g., built-in <code>GoalSuccessRate</code>).</li>
+<li><strong>Trace</strong>: One end-to-end request/run (e.g., built-in <code>Correctness</code>, <code>Helpfulness</code>, and custom LLM-as-judge rubrics like <code>travel_quality_metric.json</code>, which scores out-of-scope Python answers as <code>0.0</code>).</li>
+<li><strong>Span</strong>: One atomic operation — a single LLM call or tool execution.</li>
+</ol></li>
+<li><strong>On-demand vs. Online evaluation</strong>: Run <strong>on-demand</strong> evals against fixed test suites before shipping (CI/CD); run <strong>online</strong> evals continuously on sampled live traffic to catch drift. Every production incident should become a permanent regression test case.</li>
+</ol></li>
+<li><strong>Pillar 2 — Observability with OpenTelemetry</strong> (<code>agent-observability/</code>):
+<ol>
+<li><strong>Why stdout logs fail</strong>: Flat logs cannot explain <em>why</em> a &quot;slow loan agent&quot; took 20 seconds. Nested <strong>waterfall traces</strong> immediately expose which span (LLM reasoning vs. slow API tool vs. retry loop) caused the latency or error.</li>
+<li><strong>Four telemetry layers</strong>: Infrastructure metrics → Request-level telemetry → Agent execution traces (spans, prompts, tool args, tokens) → Behavioral analytics (cost, failure patterns).</li>
+<li><strong>Instrument once, export anywhere</strong>: Strands emits standard OpenTelemetry/OpenInference spans (<code>invoke_agent</code>, <code>execute_event_loop_cycle</code>, <code>chat</code>, <code>execute_tool</code>). Without changing agent code, you can route spans to <strong>Console</strong>, <strong>Jaeger</strong> (local waterfall UI), <strong>Langfuse</strong> (open-source, self-hostable in your AWS VPC for data ownership &amp; cost tracking), <strong>LangSmith</strong> (prompt iteration, datasets, annotation queues), <strong>CloudWatch GenAI Observability</strong> (via ADOT + Transaction Search), or an <strong>OTel Collector</strong> fanning out to multiple backends simultaneously (e.g., Datadog + Langfuse).</li>
+<li><strong>Four anti-patterns to avoid</strong>: Treating <code>stdout</code> prints as observability; monitoring only the happy path; ignoring token costs until the bill arrives; bolting on observability <em>after</em> launch.</li>
+</ol></li>
+<li><strong>Pillar 3 — AI Governance in Three Layers</strong> (<code>ai-governance/</code>):
+<ol>
+<li>**Layer 1 — Bedrock Guardrails (controls what the agent <em>says</em>)**: Filters harmful content, blocks denied topics, and redacts PII on model inputs/outputs. <em>Crucial limitation</em>: Guardrails are probabilistic text filters — they <strong>cannot</strong> reliably enforce deterministic business rules on tool execution (e.g., stopping a \$50,000 refund call).</li>
+<li>**Layer 2 — AgentCore Policy + Cedar (controls what the agent <em>does</em>)<strong>: Deterministic authorization rules evaluated </strong>outside the LLM** at AgentCore Gateway on every tool call, making them immune to prompt injection.
+<ul>
+<li><strong>Core semantics</strong>: <strong>Default deny</strong> (nothing runs without a matching <code>permit</code>) and <strong>Forbid wins</strong> (any matching <code>forbid</code> overrides every <code>permit</code>).</li>
+<li><strong>Rollout pattern</strong>: Always deploy new policies in <code>LOG_ONLY</code> mode first to verify behavior, then switch to <code>ENFORCE</code>.</li>
+<li><strong>Context- &amp; identity-aware rules</strong>: Inspect the tool <code>action</code>, gateway <code>resource</code>, tool arguments (<code>context.input</code>), and verified caller identity (<code>AgentCore::OAuthUser</code> JWT claims or <code>AgentCore::IamEntity</code>) — enabling rules like allowing \$500 refunds while forbidding &gt;\$1,000, restricting patient records to same-department physicians, and enforcing multi-tenant org boundaries.</li>
+</ul></li>
+<li><strong>Layer 3 — Human &amp; Organizational Governance</strong> (<code>governance_checklist.md</code>):
+<ul>
+<li><strong>Agent Card</strong>: Versioned documentation kept next to the code (owner, purpose, out-of-scope limits, models, tools, guardrails, Cedar policies, eval thresholds) updated in the same PR as any change.</li>
+<li><strong>Audit Trails</strong>: Retained CloudWatch traces plus immutable long-term archives in <strong>S3 with Object Lock (WORM)</strong> to answer <em>&quot;show me everything the agent did for customer X on date Y.&quot;</em></li>
+<li><strong>Incident Response (5 steps)</strong>: <strong>Contain</strong> (disable Runtime endpoint / set Lambda concurrency to 0 / scale ECS to 0) → <strong>Investigate</strong> (filter traces + recent changes) → <strong>Fix</strong> → <strong>Communicate</strong> (respect regulatory windows like GDPR 72h / HIPAA 60d) → <strong>Learn</strong> (blameless postmortem + new eval test case).</li>
+</ul></li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-evals-observability-and-governance-making-agents-trustworthy-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evals-observability-and-governance-making-agents-trustworthy-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-evals-observability-and-governance-making-agents-trustworthy-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evals-observability-and-governance-making-agents-trustworthy-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Agent App</span><span class="code-ref-file">weekend-sessions-code/section-07-evals-observability-governance/agent-evaluation/agent_app.py</span></div>
+<pre><code data-lang="python">
+import os
+
+from strands import Agent, tool
+from strands.models import BedrockModel
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
+
+app = BedrockAgentCoreApp()
+
+
+@tool
+def get_flight_info(origin: str, destination: str) -&gt; str:
+    &quot;&quot;&quot;Get flight information between two cities.&quot;&quot;&quot;
+    flights = {
+        (&quot;new york&quot;, &quot;london&quot;): &quot;Flight AA100 departs JFK at 22:00, arrives LHR at 10:00+1. Duration: 7h. Price: $650.&quot;,
+        (&quot;london&quot;, &quot;new york&quot;): &quot;Flight BA178 departs LHR at 11:00, arrives JFK at 14:00. Duration: 8h. Price: $720.&quot;,
+        (&quot;new york&quot;, &quot;paris&quot;): &quot;Flight AF007 departs JFK at 19:30, arrives CDG at 09:15+1. Duration: 7h45m. Price: $580.&quot;,
+        (&quot;paris&quot;, &quot;new york&quot;): &quot;Flight AF008 departs CDG at 10:45, arrives JFK at 12:30. Duration: 8h45m. Price: $610.&quot;,
+        (&quot;london&quot;, &quot;paris&quot;): &quot;Flight BA304 departs LHR at 08:00, arrives CDG at 10:15. Duration: 1h15m. Price: $120.&quot;,
+    }
+    key = (origin.lower(), destination.lower())
+    return flights.get(key, f&quot;No direct flights found from {origin} to {destination}. Please check connecting options.&quot;)
+
+
+@tool
+def get_hotel_recommendations(city: str, budget: str = &quot;medium&quot;) -&gt; str:
+    &quot;&quot;&quot;Get hotel recommendations for a city within a budget range (low/medium/high).&quot;&quot;&quot;
+    hotels = {
+        &quot;london&quot;: {
+            &quot;low&quot;: &quot;Premier Inn London City (£80/night) - Clean, central, great transport links.&quot;,
+            &quot;medium&quot;: &quot;The Hoxton Shoreditch (£150/night) - Trendy area, rooftop bar, free mini-bar.&quot;,
+            &quot;high&quot;: &quot;The Savoy (£500/night) - Iconic luxury on the Thames, butler service.&quot;,
+        },
+        &quot;paris&quot;: {
+            &quot;low&quot;: &quot;Generator Paris (€60/night) - Modern hostel with private rooms near Canal Saint-Martin.&quot;,
+            &quot;medium&quot;: &quot;Hotel des Grands Boulevards (€180/night) - Boutique hotel, rooftop terrace, great location.&quot;,
+            &quot;high&quot;: &quot;Le Bristol Paris (€800/night) - Palace hotel, Michelin-starred restaurant, garden pool.&quot;,
+        },
+        &quot;new york&quot;: {
+            &quot;low&quot;: &quot;Pod 51 Hotel ($120/night) - Compact rooms, great Midtown location.&quot;,
+            &quot;medium&quot;: &quot;The Arlo NoMad ($220/night) - Rooftop bar, stylish rooms, central location.&quot;,
+            &quot;high&quot;: &quot;The Plaza Hotel ($700/night) - Iconic landmark, Central Park views, luxury suites.&quot;,
+        },
+    }
+    city_hotels = hotels.get(city.lower())
+    if not city_hotels:
+        return f&quot;No hotel recommendations available for {city}.&quot;
+    return city_hotels.get(budget.lower(), city_hotels[&quot;medium&quot;])
+
+
+@tool
+def get_weather_forecast(city: str) -&gt; str:
+    &quot;&quot;&quot;Get a simple weather forecast for a city.&quot;&quot;&quot;
+    forecasts = {
+        &quot;london&quot;: &quot;Partly cloudy, 15°C (59°F). Light rain expected in the afternoon. Bring an umbrella.&quot;,
+        &quot;paris&quot;: &quot;Sunny with light clouds, 22°C (72°F). Perfect weather for sightseeing.&quot;,
+        &quot;new york&quot;: &quot;Clear skies, 18°C (64°F). Great day to explore Central Park.&quot;,
+    }
+    return forecasts.get(city.lower(), f&quot;Weather data not available for {city}.&quot;)
+# ... (see full file: agent_app.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Agentcore Agent</span><span class="code-ref-file">weekend-sessions-code/section-07-evals-observability-governance/agent-observability/agentcore_agent.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;Customer account agent used by the CloudWatch / ADOT tracing notebook.
+
+The notebook runs it with `opentelemetry-instrument python agentcore_agent.py`
+so the AWS Distro for OpenTelemetry can capture traces at the process level.
+&quot;&quot;&quot;
+
+import os
+
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+MODEL_ID = os.getenv(&quot;BEDROCK_MODEL_ID&quot;, &quot;global.anthropic.claude-sonnet-4-6&quot;)
+
+
+@tool
+def lookup_account(account_id: str) -&gt; str:
+    &quot;&quot;&quot;Look up account details by account ID.&quot;&quot;&quot;
+    # Simulated account data
+    accounts = {
+        &quot;ACC-001&quot;: {&quot;name&quot;: &quot;Acme Corp&quot;, &quot;tier&quot;: &quot;Enterprise&quot;, &quot;balance&quot;: 142500.00},
+        &quot;ACC-002&quot;: {&quot;name&quot;: &quot;Startup Inc&quot;, &quot;tier&quot;: &quot;Growth&quot;, &quot;balance&quot;: 28750.00},
+    }
+    account = accounts.get(account_id)
+    if account:
+        return f&quot;Account {account_id}: {account[&#x27;name&#x27;]}, Tier: {account[&#x27;tier&#x27;]}, Balance: ${account[&#x27;balance&#x27;]:,.2f}&quot;
+    return f&quot;Account {account_id} not found.&quot;
+
+
+@tool
+def calculate_discount(amount: float, tier: str) -&gt; str:
+    &quot;&quot;&quot;Calculate discount based on customer tier.&quot;&quot;&quot;
+    rates = {&quot;Enterprise&quot;: 0.15, &quot;Growth&quot;: 0.10, &quot;Starter&quot;: 0.05}
+    rate = rates.get(tier, 0.0)
+    discount = amount * rate
+    return f&quot;{tier} tier discount: {rate * 100:.0f}% off ${amount:,.2f} = ${discount:,.2f} savings&quot;
+
+
+model = BedrockModel(model_id=MODEL_ID)
+
+agent = Agent(
+    model=model,
+    system_prompt=&quot;You are a customer account assistant. Use the available tools to help with account inquiries.&quot;,
+    tools=[lookup_account, calculate_discount],
+)
+
+response = agent(&quot;Look up account ACC-001 and calculate what discount they would get on a $50,000 purchase.&quot;)
+print(response)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-how-all-building-blocks-connect" data-topic="8-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#8-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="8-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-how-all-building-blocks-connect-theory">
+                            <p>The seven weekend sessions form a single progressive architecture from prototype to governed enterprise system:</p>
+<ol>
+<li><strong>Core Brain &amp; Loop (Section 1)</strong>: Start with an LLM on Amazon Bedrock (or Groq) inside a Strands or LangGraph ReAct loop.</li>
+<li><strong>Capabilities (Section 2)</strong>: Give the agent <code>@tool</code> functions, prebuilt/<code>use_aws</code> tools, class-based connection pools, and <code>async</code> concurrent I/O.</li>
+<li><strong>Continuity (Section 3)</strong>: Add short-term checkpointing (<code>AgentCoreMemorySaver</code>) and user-isolated long-term memory (Mem0 / AgentCore Memory) while actively managing context rot.</li>
+<li><strong>Scale of Reasoning (Section 4)</strong>: Split overloaded agents into specialist teams using Supervisor–Worker, Agent-as-Tool, deterministic Graphs, or decentralized Swarms.</li>
+<li><strong>Interoperability (Section 5)</strong>: Decouple agents from tools via <strong>MCP</strong> (&quot;inside&quot;) and connect independent agents across boundaries via <strong>A2A</strong> (&quot;outside&quot;).</li>
+<li><strong>Production Hosting (Section 6)</strong>: Deploy onto <strong>Lambda</strong>, <strong>ECS Fargate</strong>, or <strong>AgentCore Runtime</strong>, fronting enterprise APIs with <strong>AgentCore Gateway</strong> (semantic search + OAuth/IAM + AgentCore Identity).</li>
+<li><strong>Production Trust (Section 7)</strong>: Wrap the deployed system in <strong>OpenTelemetry</strong> tracing, <strong>AgentCore Evaluations</strong> (built-in + custom judges), <strong>Bedrock Guardrails</strong> (speech), <strong>AgentCore Policy / Cedar</strong> (actions), and human governance (Agent Cards, WORM audits, incident response).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-quick-self-check-questions" data-topic="9-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="9-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">What is the core difference between RAG and an AI Agent?</p>
+    <p>RAG retrieves external facts and injects them into the prompt so the model <em>knows more</em> (passive knowledge retrieval). An agent pairs the model with tools and a reasoning loop so it can plan, call tools, observe results, and <em>take action</em> in external systems.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why should a database-backed tool be implemented as a class-based tool rather than a plain standalone <code>@tool</code> function?</p>
+    <p>A plain function opens and tears down a new database connection on every tool invocation, which fails under concurrency. A class-based tool initializes a reusable connection pool once and shares it across calls.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">In a multi-user Mem0 setup, why should <code>user_id</code> be bound in Python code rather than passed as a tool parameter chosen by the LLM?</p>
+    <p>Binding <code>user_id</code> in code enforces a hard tenant-isolation boundary that cannot be bypassed by prompt injection; letting the LLM choose <code>user_id</code> risks leaking another user&#x27;s private memories.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">When should you choose a Graph pattern over a Swarm pattern in a multi-agent system?</p>
+    <p>Choose a <strong>Graph</strong> when you need deterministic, auditable, compliance-critical routing (e.g., guaranteeing every high-value order goes through manual review). Choose a <strong>Swarm</strong> for open-ended, creative collaboration where specialists dynamically hand off work without a rigid workflow.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">How do MCP and A2A differ, and how do they work together?</p>
+    <p><strong>MCP</strong> connects an LLM/agent to tools, resources, and prompts (LLM is on the client side; structured tool calls). <strong>A2A</strong> connects autonomous agents to other autonomous agents via Agent Cards, messages, tasks, and artifacts (both sides have LLMs and private internals). In production, they compose as <strong>A2A outside, MCP inside</strong>.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why is Amazon Bedrock AgentCore Runtime often a better fit for interactive agents than AWS Lambda?</p>
+    <p>Lambda is stateless, suffers from cold starts, and has a hard 15-minute execution ceiling. AgentCore Runtime provides isolated per-session microVMs that stay warm for up to 8 hours while charging only for active compute time.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why do you need AgentCore Policy (Cedar) if you already attached Bedrock Guardrails to your agent?</p>
+    <p>Bedrock Guardrails filter what the model <em>says</em> (content safety, denied topics, PII), but cannot reliably enforce deterministic business rules on tool calls. AgentCore Policy evaluates Cedar rules <em>outside</em> the model at the Gateway (<strong>default deny</strong>, <strong>forbid wins</strong>), deterministically blocking unauthorized actions like refunds over \$1,000 even under prompt injection.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">What is the difference between a Session, a Trace, and a Span in agent observability and evaluation?</p>
+    <p>A <strong>Session</strong> is the entire multi-turn conversation (evaluated for <code>GoalSuccessRate</code>), a <strong>Trace</strong> is one end-to-end request/run (evaluated for <code>Correctness</code> and <code>Helpfulness</code>), and a <strong>Span</strong> is one atomic operation inside a trace (a single model call or tool execution).</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="16-trip-buddy.html">&larr; 16. Trip Buddy — End-to-End Capstone</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="18-ai-agents-finance-notes.html">18. AI Agents in Finance &amp; NPS Analyst &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

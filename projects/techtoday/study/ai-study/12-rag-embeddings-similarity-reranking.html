@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>12. RAG: Embeddings, Similarity &amp; Reranking | AI Study | TechToday</title>
+    <meta name="description" content="Dense embeddings, cosine vs. dot-product similarity, bi-encoder retrieval, and cross-encoder reranking." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-word-embeddings-semantic-vector-space">1. Word Embeddings &amp; Semantic Vector Space</a></li><li><a href="#2-cosine-similarity-measuring-meaning-by-direction">2. Cosine Similarity: Measuring Meaning by Direction</a></li><li><a href="#3-sentence-embeddings-top-k-similarity-search">3. Sentence Embeddings &amp; Top-K Similarity Search</a></li><li><a href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking">4. Two-Stage Retrieval: Bi-Encoder vs. Cross-Encoder Reranking</a></li><li><a href="#5-relevance-vs-truth-retrieval-bottlenecks">5. Relevance vs. Truth &amp; Retrieval Bottlenecks</a></li><li><a href="#6-how-all-building-blocks-connect">6. How All Building Blocks Connect</a></li><li><a href="#7-quick-self-check-questions">7. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="12-rag-embeddings-similarity-reranking">12. RAG Foundations — Embeddings, Similarity Search &amp; Reranking<a class="headerlink" href="#12-rag-embeddings-similarity-reranking" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>12-rag-embeddings-similarity-reranking</code>. Focused on the <strong>&quot;R&quot; (Retrieval) in RAG</strong> — how text becomes meaning-preserving vectors, why cosine similarity measures direction rather than length, how Top-K semantic search beats keyword matching, and why production systems pair fast bi-encoders with precise cross-encoder rerankers.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-word-embeddings-semantic-vector-space" data-topic="1-word-embeddings-semantic-vector-space">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-word-embeddings-semantic-vector-space">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-word-embeddings-semantic-vector-space" class="topic-title">Word Embeddings &amp; Semantic Vector Space<a class="headerlink" href="#1-word-embeddings-semantic-vector-space" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-word-embeddings-semantic-vector-space">
+                    <div class="part-section is-collapsed" id="1-word-embeddings-semantic-vector-space-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-word-embeddings-semantic-vector-space-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-word-embeddings-semantic-vector-space-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-word-embeddings-semantic-vector-space-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/1_word_embeddings.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/1_word_embeddings.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(runs locally, no API key needed)</em></p>
+<h3 id="1-word-embeddings-semantic-vector-space-concept">Concept<a class="headerlink" href="#1-word-embeddings-semantic-vector-space-concept" title="Permanent link">#</a></h3>
+<p>Computers cannot read words or grasp meaning directly — they only operate on numbers. An <strong>embedding</strong> maps a piece of text to a dense list of floating-point numbers (a <strong>vector</strong>) learned from large text corpora so that words used in similar contexts land near each other in vector space. In Exercise 1.1, <code>glove-wiki-gigaword-50</code> (loaded via <code>gensim</code>) maps 400,000 lower-case English words to 50-dimensional vectors (<code>shape = (50,)</code>).</p>
+<h3 id="1-word-embeddings-semantic-vector-space-key-mental-models">Key Mental Models<a class="headerlink" href="#1-word-embeddings-semantic-vector-space-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The &quot;giant map of meanings&quot; analogy</strong>: Imagine every word or sentence as a pin on a multi-dimensional map. Related concepts (<em>king</em>, <em>prince</em>, <em>queen</em>, <em>emperor</em>) cluster tightly together, while unrelated ones (<em>king</em> vs. <em>banana</em>) sit far apart.</li>
+<li><strong>Meaning lives in the pattern, not individual numbers</strong>: No single coordinate out of the 50 numbers means &quot;royalty&quot; or &quot;gender&quot;. Meaning is distributed across the entire vector pattern.</li>
+<li><strong>Semantic relationships are directions (&quot;word maths&quot;)</strong>: Because contexts encode relationships geometrically, vector arithmetic captures analogies:
+<ol>
+<li><strong>Gender shift</strong>: <code>king − man + woman ≈ queen</code> (start at <em>king</em>, subtract the <em>man</em> direction, add the <em>woman</em> direction).</li>
+<li><strong>Capital-of shift</strong>: <code>paris − france + india ≈ delhi</code> (the model learned a &quot;capital of&quot; direction purely from reading Wikipedia and news text).</li>
+</ol></li>
+</ol>
+<h3 id="1-word-embeddings-semantic-vector-space-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#1-word-embeddings-semantic-vector-space-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The raw vector search gotcha</strong>: If you manually compute <code>model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]</code> and run a plain nearest-neighbour lookup (<code>similar_by_vector</code>), the #1 result is usually <strong><code>king</code> itself</strong> because the vector only moved slightly from where it started. <code>most_similar(positive=[...], negative=[...])</code> solves this by automatically excluding the input words.</li>
+<li><strong>Fixed, lower-case vocabulary</strong>: Static word models like GloVe only know words seen during training (all lower-case). Looking up an unknown or capitalized word raises a <code>KeyError</code>, and a single word gets one static vector regardless of context.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-word-embeddings-semantic-vector-space-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-word-embeddings-semantic-vector-space-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-word-embeddings-semantic-vector-space-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-word-embeddings-semantic-vector-space-code">
+                            <div class="code-ref-header"><span class="code-ref-title">1 Word Embeddings</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/1_word_embeddings.ipynb</span></div>
+<pre><code data-lang="python">
+# Libraries:
+#   numpy  -&gt; maths on lists of numbers (vectors)
+#   gensim -&gt; gives us ready-made word vectors (GloVe)
+import numpy as np
+import gensim.downloader as api
+
+# &quot;glove-wiki-gigaword-50&quot; = GloVe vectors trained on Wikipedia + news text.
+# Every word in its vocabulary (400,000 words) becomes a list of 50 numbers.
+model = api.load(&quot;glove-wiki-gigaword-50&quot;)
+print(&quot;Words in vocabulary:&quot;, len(model.key_to_index))
+
+# --- next cell ---
+
+# ----- TODO 1: Get the vector for the word &quot;king&quot; and print its shape and first 5 numbers -----
+# Hint: The model works like a dictionary: model[&quot;some_word&quot;]
+# Hint: A numpy array has a .shape attribute
+v_king = None  # replace None with your code
+print(&quot;Shape of the &#x27;king&#x27; vector:&quot;, v_king.shape)  # expect (50,)
+print(&quot;First 5 numbers:&quot;, v_king[:5])
+
+# --- next cell ---
+
+for word, score in model.most_similar(&quot;king&quot;, topn=5):
+    print(f&quot;{word:&lt;10} {score:.3f}&quot;)
+
+# --- next cell ---
+
+# ----- TODO 2: Use word maths to answer &quot;king - man + woman = ?&quot; -----
+# Hint: model.most_similar(positive=[words to add], negative=[words to subtract], topn=1)
+answer = None  # replace None with your code
+print(&quot;king - man + woman =&quot;, answer)
+
+# --- next cell ---
+
+# The same maths done &quot;by hand&quot; with numpy, to see the gotcha for yourself
+new_vector = model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]
+print(&quot;Raw vector search (input words NOT removed):&quot;, model.similar_by_vector(new_vector, topn=3))
+
+# --- next cell ---
+
+# ----- TODO 3: Capital cities: &quot;paris - france + india = ?&quot; -----
+# Hint: Same pattern as TODO 2. Words to add: paris, india. Word to subtract: france
+answer_2 = None  # replace None with your code
+print(&quot;paris - france + india =&quot;, answer_2)
+
+# --- next cell ---
+
+# ----- TODO 4: Write a cosine_similarity(a, b) function using numpy -----
+# Hint: np.dot(a, b) gives a · b
+# Hint: np.linalg.norm(a) gives |a|
+def cosine_similarity(a, b):
+    return 0.0  # replace with the formula
+
+pairs = [(&quot;king&quot;, &quot;queen&quot;), (&quot;cricket&quot;, &quot;football&quot;), (&quot;king&quot;, &quot;banana&quot;)]
+for w1, w2 in pairs:
+    mine = cosine_similarity(model[w1], model[w2])
+    library = model.similarity(w1, w2)  # gensim&#x27;s own answer, to check yours
+    print(f&quot;{w1:&gt;8} vs {w2:&lt;9} -&gt; my answer: {mine:.3f} | gensim: {library:.3f}&quot;)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">1 Word Embeddings</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/1_word_embeddings.ipynb</span></div>
+<pre><code data-lang="python">
+# Libraries:
+#   numpy  -&gt; maths on lists of numbers (vectors)
+#   gensim -&gt; gives us ready-made word vectors (GloVe)
+import numpy as np
+import gensim.downloader as api
+
+# &quot;glove-wiki-gigaword-50&quot; = GloVe vectors trained on Wikipedia + news text.
+# Every word in its vocabulary (400,000 words) becomes a list of 50 numbers.
+model = api.load(&quot;glove-wiki-gigaword-50&quot;)
+print(&quot;Words in vocabulary:&quot;, len(model.key_to_index))
+
+# --- next cell ---
+
+# ----- TODO 1 (solved): Get the vector for the word &quot;king&quot; and print its shape and first 5 numbers -----
+v_king = model[&quot;king&quot;]
+print(&quot;Shape of the &#x27;king&#x27; vector:&quot;, v_king.shape)  # expect (50,)
+print(&quot;First 5 numbers:&quot;, v_king[:5])
+
+# --- next cell ---
+
+for word, score in model.most_similar(&quot;king&quot;, topn=5):
+    print(f&quot;{word:&lt;10} {score:.3f}&quot;)
+
+# --- next cell ---
+
+# ----- TODO 2 (solved): Use word maths to answer &quot;king - man + woman = ?&quot; -----
+answer = model.most_similar(positive=[&quot;king&quot;, &quot;woman&quot;], negative=[&quot;man&quot;], topn=1)
+print(&quot;king - man + woman =&quot;, answer)
+
+# --- next cell ---
+
+# The same maths done &quot;by hand&quot; with numpy, to see the gotcha for yourself
+new_vector = model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]
+print(&quot;Raw vector search (input words NOT removed):&quot;, model.similar_by_vector(new_vector, topn=3))
+
+# --- next cell ---
+
+model.similar_by_vector(model[&quot;india&quot;] - model[&quot;bengali&quot;], topn=5)
+
+# --- next cell ---
+
+# ----- TODO 3 (solved): Capital cities: &quot;paris - france + india = ?&quot; -----
+answer_2 = model.most_similar(positive=[&quot;paris&quot;, &quot;india&quot;], negative=[&quot;france&quot;], topn=1)
+print(&quot;paris - france + india =&quot;, answer_2)
+
+# --- next cell ---
+
+# ----- TODO 4 (solved): Write a cosine_similarity(a, b) function using numpy -----
+def cosine_similarity(a, b):
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+pairs = [(&quot;king&quot;, &quot;queen&quot;), (&quot;cricket&quot;, &quot;football&quot;), (&quot;king&quot;, &quot;banana&quot;)]
+for w1, w2 in pairs:
+    mine = cosine_similarity(model[w1], model[w2])
+    library = model.similarity(w1, w2)  # gensim&#x27;s own answer, to check yours
+    print(f&quot;{w1:&gt;8} vs {w2:&lt;9} -&gt; my answer: {mine:.3f} | gensim: {library:.3f}&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-cosine-similarity-measuring-meaning-by-direction" data-topic="2-cosine-similarity-measuring-meaning-by-direction">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-cosine-similarity-measuring-meaning-by-direction">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-cosine-similarity-measuring-meaning-by-direction" class="topic-title">Cosine Similarity: Measuring Meaning by Direction<a class="headerlink" href="#2-cosine-similarity-measuring-meaning-by-direction" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-cosine-similarity-measuring-meaning-by-direction">
+                    <div class="part-section is-collapsed" id="2-cosine-similarity-measuring-meaning-by-direction-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-cosine-similarity-measuring-meaning-by-direction-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-cosine-similarity-measuring-meaning-by-direction-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-cosine-similarity-measuring-meaning-by-direction-theory">
+                            <p><strong>Reference files:</strong> <code>2_SHARE_AFTER_Solution_Code/1_word_embeddings.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/2_similarity_search_app.py</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="2-cosine-similarity-measuring-meaning-by-direction-concept">Concept<a class="headerlink" href="#2-cosine-similarity-measuring-meaning-by-direction-concept" title="Permanent link">#</a></h3>
+<p>Once text is converted into vectors, we need a mathematical way to measure how close two meanings are. Almost every RAG and semantic search system uses <strong>cosine similarity</strong>, defined as <code>cosine(a, b) = (a · b) / (|a| × |b|)</code> — computed with <code>np.dot</code> and <code>np.linalg.norm</code> (or batch-computed via <code>sklearn.metrics.pairwise.cosine_similarity</code>).</p>
+<h3 id="2-cosine-similarity-measuring-meaning-by-direction-key-mental-models">Key Mental Models<a class="headerlink" href="#2-cosine-similarity-measuring-meaning-by-direction-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Direction carries meaning; length does not</strong>:
+<ol>
+<li>The dot product (<code>a · b</code>) is large when two vectors rise and fall together.</li>
+<li>Dividing by both vector magnitudes (<code>|a| × |b|</code>) normalizes away length, leaving only the <strong>angle</strong> between the vectors.</li>
+<li>Why not just subtract the numbers (Euclidean distance)? A short sentence and a long sentence about the exact same topic can have very different vector magnitudes while still pointing in the same direction.</li>
+</ol></li>
+<li><strong>Interpreting the score range (<code>-1</code> to <code>1</code>)</strong>:
+<ol>
+<li><strong>Near <code>1</code></strong>: Very similar meaning (e.g., <code>king</code> vs. <code>queen</code> ≈ <code>0.784</code>, <code>cricket</code> vs. <code>football</code> ≈ <code>0.696</code>).</li>
+<li><strong>Near <code>0</code></strong>: Unrelated topics (e.g., <code>king</code> vs. <code>banana</code> ≈ <code>0.221</code>).</li>
+<li><strong>Negative</strong>: Pointing in opposite directions.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-cosine-similarity-measuring-meaning-by-direction-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-cosine-similarity-measuring-meaning-by-direction-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-cosine-similarity-measuring-meaning-by-direction-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-cosine-similarity-measuring-meaning-by-direction-code">
+                            <div class="code-ref-header"><span class="code-ref-title">2 Similarity Search App</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/2_similarity_search_app.py</span></div>
+<pre><code data-lang="python">
+import gradio as gr
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+# A small, free embedding model that runs on your laptop (no API key needed).
+# It turns any sentence into a list of 384 numbers.
+# The first run downloads it (about 90 MB).
+model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+SAMPLE_DOCS = &quot;&quot;&quot;The cat sat on the mat.
+A dog ran in the park.
+The stock market crashed today.
+Bananas are a great source of potassium.
+Apples and oranges are healthy fruits.
+Sensex fell 800 points after the RBI announcement.
+Virat Kohli scored a century in the final.&quot;&quot;&quot;
+
+
+# ----- TODO 1 (solved): Write the cosine similarity formula -----
+def cosine_similarity(a, b):
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+
+def retrieve_top_k(documents_text, query, k):
+    &quot;&quot;&quot;Return the top-k documents as rows: [document, score].&quot;&quot;&quot;
+    # 1. One document per non-empty line
+    docs = [line.strip() for line in documents_text.strip().splitlines() if line.strip()]
+    if not docs or not query.strip():
+        return []
+
+    # ----- TODO 2 (solved): Embed all documents and the query -----
+    doc_embeddings = model.encode(docs)
+    query_embedding = model.encode([query.strip()])[0]
+
+    # ----- TODO 3 (solved): Score every document against the query and sort best-first -----
+    scores = [(doc, cosine_similarity(query_embedding, emb)) for doc, emb in zip(docs, doc_embeddings)]
+    scores.sort(key=lambda pair: pair[1], reverse=True)
+
+    # 4. Keep only the first k results and format the score nicely for the table
+    top = scores[: min(int(k), len(docs))]
+    return [[doc, f&quot;{score:.4f}&quot;] for doc, score in top]
+
+
+# ----------------------------------------------------------------------------
+# The web page (Gradio builds it for us from Python)
+# ----------------------------------------------------------------------------
+with gr.Blocks(title=&quot;Similarity Search&quot;) as demo:
+    gr.Markdown(&quot;# Similarity Search (Top-K)\nCreated by Shivank Agarwal&quot;)
+    gr.Markdown(&quot;Enter documents (one per line), type a query, and get the K most similar documents.&quot;)
+
+    with gr.Row():
+        documents_input = gr.Textbox(label=&quot;Documents (one per line)&quot;, lines=12, value=SAMPLE_DOCS, scale=2)
+        with gr.Column(scale=1):
+            query_input = gr.Textbox(label=&quot;Query&quot;, value=&quot;fruit and nutrition&quot;, lines=2)
+            k_input = gr.Slider(label=&quot;K — number of results&quot;, value=3, minimum=1, maximum=20, step=1)
+            retrieve_btn = gr.Button(&quot;Retrieve Top K&quot;, variant=&quot;primary&quot;)
+
+    results_table = gr.Dataframe(headers=[&quot;Document&quot;, &quot;Similarity Score&quot;], label=&quot;Top-K Results&quot;, interactive=False, wrap=True)
+# ... (see full file: 2_similarity_search_app.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-sentence-embeddings-top-k-similarity-search" data-topic="3-sentence-embeddings-top-k-similarity-search">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-sentence-embeddings-top-k-similarity-search">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-sentence-embeddings-top-k-similarity-search" class="topic-title">Sentence Embeddings &amp; Top-K Similarity Search<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-sentence-embeddings-top-k-similarity-search">
+                    <div class="part-section is-collapsed" id="3-sentence-embeddings-top-k-similarity-search-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-sentence-embeddings-top-k-similarity-search-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-sentence-embeddings-top-k-similarity-search-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/2_similarity_search_app.py</code>, <code>2_SHARE_AFTER_Solution_Code/2_similarity_search_app.py</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="3-sentence-embeddings-top-k-similarity-search-concept">Concept<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-concept" title="Permanent link">#</a></h3>
+<p>Real search and RAG systems rarely search single words — they search sentences, paragraphs, or document chunks. Exercise 1.2 upgrades from 50-number GloVe word vectors to a local <strong>sentence-embedding model</strong> (<code>sentence-transformers/all-MiniLM-L6-v2</code>), which converts any sentence into a 384-dimensional vector, and wraps <strong>Top-K semantic retrieval</strong> inside a Gradio web app.</p>
+<h3 id="3-sentence-embeddings-top-k-similarity-search-how-it-works">How It Works<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Documents (one per line) ──► SentenceTransformer (384-d) ──► Document Vectors
+                                                                    │
+                                                                    ▼
+User Query ────────────────► SentenceTransformer (384-d) ──► Cosine Similarity
+                                                                    │
+                                                                    ▼
+                                                        Sort Best-First ──► Top-K Docs</div>
+<h3 id="3-sentence-embeddings-top-k-similarity-search-key-mental-models">Key Mental Models<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Semantic search beats keyword search</strong>: For the query <code>&quot;fruit and nutrition&quot;</code>, <em>&quot;Bananas are a great source of potassium.&quot;</em> ranks at the top even though it shares <strong>zero words</strong> with the query. Similarly, <code>&quot;share prices falling&quot;</code> retrieves both the stock market and Sensex/RBI sentences.</li>
+<li><strong>This is the &quot;R&quot; in RAG</strong>: Everything a basic RAG retriever does at its core is embed documents, embed the user&#x27;s question, score every document against the question with cosine similarity, sort descending, and return the top <code>K</code>.</li>
+<li><strong>Interactive verification with Gradio</strong>: <code>gr.Blocks()</code> wires Python functions directly to UI inputs (document box, query box, <code>K</code> slider) and output tables (<code>gr.Dataframe</code>), letting you test how queries and <code>K</code> affect retrieval order without writing HTML or JavaScript.</li>
+</ol>
+<h3 id="3-sentence-embeddings-top-k-similarity-search-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Exact scores vary slightly across environments</strong>: Hardware and library versions can shift decimal places slightly — always judge retrieval quality by <strong>ranking order</strong>, not exact floating-point scores.</li>
+<li><strong>Superficial topical overlap can fool embedding search</strong>: Because the query and each document are compressed into separate vectors independently, short documents that merely echo the query&#x27;s words can outscore longer, actually informative answers. This motivates Stage 2 (reranking).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-sentence-embeddings-top-k-similarity-search-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-sentence-embeddings-top-k-similarity-search-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-sentence-embeddings-top-k-similarity-search-code">
+                            <div class="code-ref-header"><span class="code-ref-title">2 Similarity Search App</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/2_similarity_search_app.py</span></div>
+<pre><code data-lang="python">
+import gradio as gr
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+# A small, free embedding model that runs on your laptop (no API key needed).
+# It turns any sentence into a list of 384 numbers.
+# The first run downloads it (about 90 MB).
+model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+SAMPLE_DOCS = &quot;&quot;&quot;The cat sat on the mat.
+A dog ran in the park.
+The stock market crashed today.
+Bananas are a great source of potassium.
+Apples and oranges are healthy fruits.
+Sensex fell 800 points after the RBI announcement.
+Virat Kohli scored a century in the final.&quot;&quot;&quot;
+
+
+# ----- TODO 1: Write the cosine similarity formula -----
+# Hint: cosine(a, b) = (a · b) / (|a| × |b|)
+# Hint: np.dot(a, b) and np.linalg.norm(a) are all you need
+def cosine_similarity(a, b):
+    return 0.0  # replace with the formula
+
+
+def retrieve_top_k(documents_text, query, k):
+    &quot;&quot;&quot;Return the top-k documents as rows: [document, score].&quot;&quot;&quot;
+    # 1. One document per non-empty line
+    docs = [line.strip() for line in documents_text.strip().splitlines() if line.strip()]
+    if not docs or not query.strip():
+        return []
+
+    # ----- TODO 2: Embed all documents and the query -----
+    # Hint: model.encode(list_of_texts) returns one vector per text
+    # Hint: Encode the query as a list with one item, then take [0]
+    doc_embeddings = []      # replace with your code
+    query_embedding = None   # replace with your code
+
+    # ----- TODO 3: Score every document against the query and sort best-first -----
+    # Hint: Build a list of (doc, score) pairs with zip(docs, doc_embeddings)
+    # Hint: list.sort(key=lambda pair: pair[1], reverse=True) puts the highest score first
+    scores = []  # replace with your code
+
+    # 4. Keep only the first k results and format the score nicely for the table
+    top = scores[: min(int(k), len(docs))]
+    return [[doc, f&quot;{score:.4f}&quot;] for doc, score in top]
+
+
+# ----------------------------------------------------------------------------
+# The web page (Gradio builds it for us from Python)
+# ----------------------------------------------------------------------------
+with gr.Blocks(title=&quot;Similarity Search&quot;) as demo:
+    gr.Markdown(&quot;# Similarity Search (Top-K)\nCreated by Shivank Agarwal&quot;)
+    gr.Markdown(&quot;Enter documents (one per line), type a query, and get the K most similar documents.&quot;)
+
+    with gr.Row():
+        documents_input = gr.Textbox(label=&quot;Documents (one per line)&quot;, lines=12, value=SAMPLE_DOCS, scale=2)
+        with gr.Column(scale=1):
+# ... (see full file: 2_similarity_search_app.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking" data-topic="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking" class="topic-title">Two-Stage Retrieval: Bi-Encoder vs. Cross-Encoder Reranking<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking">
+                    <div class="part-section is-collapsed" id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/3_reranking_app.py</code>, <code>2_SHARE_AFTER_Solution_Code/3_reranking_app.py</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-concept">Concept<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-concept" title="Permanent link">#</a></h3>
+<p>Production RAG and search systems rarely rely on a single model. Instead, they use a <strong>two-stage pipeline</strong> (&quot;Retrieve, then Rerank&quot;) that combines a fast, coarse <strong>bi-encoder</strong> (<code>sentence-transformers/all-MiniLM-L6-v2</code>) with a slow, high-precision <strong>cross-encoder</strong> (<code>cross-encoder/ms-marco-MiniLM-L6-v2</code>, trained on MS MARCO web search query–passage pairs).</p>
+<h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-how-it-works">How It Works<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">All Documents (potentially millions)
+        │
+        ▼
+[Stage 1: Bi-Encoder Retrieval]  ── fast, rough (pre-computed vectors + cosine)
+        │
+        ▼  Top-K candidates (e.g., 20–50)
+[Stage 2: Cross-Encoder Rerank]  ── slow, precise (reads query + doc together)
+        │
+        ▼
+Final Ranked Results (best 3–5 sent to LLM)</div>
+<h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-key-mental-models">Key Mental Models<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The hiring analogy</strong>:
+<ol>
+<li><strong>Stage 1 (Bi-encoder)</strong> is the <strong>resume filter</strong> — scans 5,000 resumes in seconds and keeps the top 20.</li>
+<li><strong>Stage 2 (Cross-encoder)</strong> is the <strong>interview</strong> — slow and thorough, only worth running on those 20 finalists.</li>
+</ol></li>
+<li><strong>Bi-encoder vs. Cross-encoder architecture</strong>:
+<ol>
+<li><strong>Bi-encoder</strong>: Encodes the query and each document <strong>separately</strong> into fixed vectors, then compares them with cosine similarity. Document vectors can be pre-computed once and indexed in a vector database, making search over millions of documents take milliseconds — but the model never sees the query and document words interact.</li>
+<li><strong>Cross-encoder</strong>: Feeds <code>(query, document)</code> together as <strong>one joint input</strong> and directly outputs a relevance score (<code>cross_encoder.predict(pairs)</code>). Every word of the query attends to every word of the document, producing far sharper relevance judgments — but nothing can be pre-computed, requiring a full model forward pass per candidate at query time.</li>
+</ol></li>
+<li><strong>Why reranking fixes the COVID-19 example</strong>:
+<ol>
+<li><strong>Before reranking (bi-encoder)</strong>: Empty echoes like <em>&quot;COVID-19 has many symptoms.&quot;</em> and <em>&quot;COVID-19 symptoms are bad.&quot;</em> score near the top because their vectors closely match the phrase <code>&quot;COVID-19 Symptoms&quot;</code>.</li>
+<li><strong>After reranking (cross-encoder)</strong>: Passages that actually <em>list</em> symptoms (fever, chills, cough, sore throat, loss of smell/taste) jump to the top, while unrelated passages (like Dementia) stay near the bottom.</li>
+</ol></li>
+</ol>
+<h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Cross-encoder scores are unnormalized logits, not probabilities</strong>: Unlike cosine similarity, <code>ms-marco-MiniLM-L6-v2</code> outputs raw relevance scores that are <strong>not bounded between 0 and 1</strong> and can even be <strong>negative</strong>. Only the relative ordering matters (higher = more relevant).</li>
+<li><strong>Never run a cross-encoder over the full corpus</strong>: Running a full transformer pass over 1,000,000 <code>(query, doc)</code> pairs for every user question is prohibitively slow. Always narrow the pool with a bi-encoder first.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-code">
+                            <div class="code-ref-header"><span class="code-ref-title">3 Reranking App</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/3_reranking_app.py</span></div>
+<pre><code data-lang="python">
+import gradio as gr
+import pandas as pd
+from sentence_transformers import CrossEncoder, SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Bi-encoder: turns each text into a vector on its own (fast, good for searching many documents)
+bi_encoder = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+# Cross-encoder: looks at (query, document) as a pair and scores how well the document answers the query.
+# It was trained on MS MARCO, a large dataset of real search queries and answers.
+cross_encoder = CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)
+
+SAMPLE_DOCS = &quot;&quot;&quot;COVID-19 has many symptoms.
+COVID-19 symptoms are bad.
+COVID-19 symptoms are not nice
+COVID-19 symptoms are really bad.
+COVID-19 is a disease caused by a virus. The most common symptoms are fever, chills, and sore throat, but there are a range of others.
+COVID-19 symptoms can include: a high temperature or shivering (chills); a new, continuous cough; a loss or change to your sense of smell or taste; and many more
+Dementia has the following symptom: Experiencing memory loss, poor judgment, and confusion.
+COVID-19 has the following symptom: Experiencing memory loss, poor judgment, and confusion.&quot;&quot;&quot;
+
+
+# ----------------------------------------------------------------------------
+# Core search logic (no UI code here)
+# ----------------------------------------------------------------------------
+def get_top_k(query: str, documents: list[str], k: int) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Step 1: bi-encoder retrieval. Returns [(document, cosine_score), ...] best first.&quot;&quot;&quot;
+    # ----- TODO 1: Embed the documents and the query, score them with cosine similarity, sort, keep top k -----
+    # Hint: bi_encoder.encode(documents) -&gt; matrix (one row per document)
+    # Hint: bi_encoder.encode([query]) -&gt; matrix with ONE row
+    # Hint: cosine_similarity(query_matrix, doc_matrix)[0] -&gt; one score per document
+    return []  # replace with your code
+
+
+def rerank(query: str, documents: list[str]) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Step 2: cross-encoder reranking. Returns [(document, relevance_score), ...] best first.&quot;&quot;&quot;
+    # ----- TODO 2: Score every (query, document) pair with the cross-encoder and sort best first -----
+    # Hint: Build pairs like [(query, doc1), (query, doc2), ...]
+    # Hint: cross_encoder.predict(pairs) -&gt; one score per pair (higher = more relevant)
+    return []  # replace with your code
+
+
+# ----------------------------------------------------------------------------
+# Button handlers (connect the UI to the logic above)
+# ----------------------------------------------------------------------------
+def to_table(results):
+    return pd.DataFrame([(doc, round(float(score), 4)) for doc, score in results], columns=[&quot;Document&quot;, &quot;Score&quot;])
+
+
+def on_retrieve(documents_text, query, k):
+    docs = [line.strip() for line in documents_text.splitlines() if line.strip()]
+    if not docs or not query.strip():
+        raise gr.Error(&quot;Please enter some documents and a query.&quot;)
+    return to_table(get_top_k(query.strip(), docs, int(k)))
+
+
+def on_rerank(query, top_k_table):
+    # We rerank exactly the documents shown in the Top-K table
+# ... (see full file: 3_reranking_app.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">3 Reranking App</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/3_reranking_app.py</span></div>
+<pre><code data-lang="python">
+import gradio as gr
+import pandas as pd
+from sentence_transformers import CrossEncoder, SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Bi-encoder: turns each text into a vector on its own (fast, good for searching many documents)
+bi_encoder = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+# Cross-encoder: looks at (query, document) as a pair and scores how well the document answers the query.
+# It was trained on MS MARCO, a large dataset of real search queries and answers.
+cross_encoder = CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)
+
+SAMPLE_DOCS = &quot;&quot;&quot;COVID-19 has many symptoms.
+COVID-19 symptoms are bad.
+COVID-19 symptoms are not nice
+COVID-19 symptoms are really bad.
+COVID-19 is a disease caused by a virus. The most common symptoms are fever, chills, and sore throat, but there are a range of others.
+COVID-19 symptoms can include: a high temperature or shivering (chills); a new, continuous cough; a loss or change to your sense of smell or taste; and many more
+Dementia has the following symptom: Experiencing memory loss, poor judgment, and confusion.
+COVID-19 has the following symptom: Experiencing memory loss, poor judgment, and confusion.&quot;&quot;&quot;
+
+
+# ----------------------------------------------------------------------------
+# Core search logic (no UI code here)
+# ----------------------------------------------------------------------------
+def get_top_k(query: str, documents: list[str], k: int) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Step 1: bi-encoder retrieval. Returns [(document, cosine_score), ...] best first.&quot;&quot;&quot;
+    # ----- TODO 1 (solved): Embed the documents and the query, score them with cosine similarity, sort, keep top k -----
+    doc_embeddings = bi_encoder.encode(documents)
+    query_embedding = bi_encoder.encode([query])
+    scores = cosine_similarity(query_embedding, doc_embeddings)[0]
+
+    pairs = list(zip(documents, scores))
+    pairs.sort(key=lambda pair: pair[1], reverse=True)
+    return pairs[:k]
+
+
+def rerank(query: str, documents: list[str]) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Step 2: cross-encoder reranking. Returns [(document, relevance_score), ...] best first.&quot;&quot;&quot;
+    # ----- TODO 2 (solved): Score every (query, document) pair with the cross-encoder and sort best first -----
+    pairs = [(query, doc) for doc in documents]
+    scores = cross_encoder.predict(pairs)
+
+    ranked = list(zip(documents, scores))
+    ranked.sort(key=lambda pair: pair[1], reverse=True)
+    return ranked
+
+
+# ----------------------------------------------------------------------------
+# Button handlers (connect the UI to the logic above)
+# ----------------------------------------------------------------------------
+def to_table(results):
+    return pd.DataFrame([(doc, round(float(score), 4)) for doc, score in results], columns=[&quot;Document&quot;, &quot;Score&quot;])
+
+
+def on_retrieve(documents_text, query, k):
+    docs = [line.strip() for line in documents_text.splitlines() if line.strip()]
+    if not docs or not query.strip():
+# ... (see full file: 3_reranking_app.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-relevance-vs-truth-retrieval-bottlenecks" data-topic="5-relevance-vs-truth-retrieval-bottlenecks">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-relevance-vs-truth-retrieval-bottlenecks">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-relevance-vs-truth-retrieval-bottlenecks" class="topic-title">Relevance vs. Truth &amp; Retrieval Bottlenecks<a class="headerlink" href="#5-relevance-vs-truth-retrieval-bottlenecks" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-relevance-vs-truth-retrieval-bottlenecks">
+                    <div class="part-section is-collapsed" id="5-relevance-vs-truth-retrieval-bottlenecks-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-relevance-vs-truth-retrieval-bottlenecks-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-relevance-vs-truth-retrieval-bottlenecks-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-relevance-vs-truth-retrieval-bottlenecks-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Exercise_Questions.html</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code>, <code>2_SHARE_AFTER_Solution_Code/3_reranking_app.py</code></p>
+<h3 id="5-relevance-vs-truth-retrieval-bottlenecks-concept">Concept<a class="headerlink" href="#5-relevance-vs-truth-retrieval-bottlenecks-concept" title="Permanent link">#</a></h3>
+<p>Even with a strong two-stage retrieve-and-rerank pipeline, two fundamental system-design limits govern RAG accuracy: <strong>a reranker cannot verify facts</strong>, and <strong>a reranker cannot rescue documents that Stage 1 missed</strong>.</p>
+<h3 id="5-relevance-vs-truth-retrieval-bottlenecks-key-mental-models">Key Mental Models<a class="headerlink" href="#5-relevance-vs-truth-retrieval-bottlenecks-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Rerankers judge relevance, not truth</strong>:
+<ol>
+<li>In Exercise 1.3, one sample document falsely claims: <em>&quot;COVID-19 has the following symptom: Experiencing memory loss, poor judgment, and confusion.&quot;</em></li>
+<li>The cross-encoder does <strong>not</strong> push this sentence to the bottom — because it matches the right topic and has the exact shape of a direct answer to <code>&quot;COVID-19 Symptoms&quot;</code>.</li>
+<li><strong>Takeaway for RAG</strong>: Reranking optimizes <em>relevance to the query</em>, never factual accuracy. Data quality and trusted knowledge-base curation are non-negotiable because an LLM fed a high-scoring false chunk will confidently repeat it.</li>
+</ol></li>
+<li><strong>Stage 1 (<code>K</code>) is the recall ceiling for Stage 2</strong>:
+<ol>
+<li>In <code>3_reranking_app.py</code>, clicking <strong>Rerank</strong> only re-orders the exact rows returned in the Top-K table.</li>
+<li>If you set <code>K = 2</code> and the true best document ranked #5 in bi-encoder retrieval, the cross-encoder <strong>never sees it</strong> and can never surface it.</li>
+<li><strong>Production rule of thumb</strong>: Retrieve generously in Stage 1 (e.g., <code>K = 20–50</code> for high recall), then rerank down to the best <code>3–5</code> chunks for high precision before passing context to the LLM.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-how-all-building-blocks-connect" data-topic="6-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#6-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="6-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-how-all-building-blocks-connect-theory">
+                            <p>Each exercise in <code>12-rag-embeddings-similarity-reranking</code> builds one layer of the modern RAG retrieval stack:</p>
+<ol>
+<li><strong>Exercise 1.1 (<code>1_word_embeddings.ipynb</code>)</strong>: Establishes the core intuition — text becomes dense vectors (<code>glove-wiki-gigaword-50</code>), meaning is geometry (analogies via vector arithmetic), and closeness is measured by direction (<code>cosine_similarity</code>).</li>
+<li><strong>Exercise 1.2 (<code>2_similarity_search_app.py</code>)</strong>: Scales from single words to whole sentences (<code>all-MiniLM-L6-v2</code>, 384 dimensions) and implements Top-K semantic retrieval — finding relevant documents even with zero shared keywords.</li>
+<li><strong>Exercise 1.3 (<code>3_reranking_app.py</code>)</strong>: Solves bi-encoder blindness to superficial word repetition by adding a Stage 2 cross-encoder (<code>ms-marco-MiniLM-L6-v2</code>) that reads <code>(query, document)</code> pairs jointly, while demonstrating both the <code>K</code> recall bottleneck and the difference between relevance and factual truth.</li>
+</ol>
+<div class="ascii">Word Vectors + Cosine (1.1) ──► Sentence Bi-Encoder Top-K (1.2) ──► Retrieve + Cross-Encoder Rerank (1.3)
+      [Math Foundation]               [Fast Recall / Stage 1]            [High Precision / Stage 2]</div>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-quick-self-check-questions" data-topic="7-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="7-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why does raw vector search on <code>model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]</code> return <code>king</code> as the #1 match?</p>
+    <p>Subtracting <em>man</em> and adding <em>woman</em> shifts the vector only slightly, so it remains closest to the starting point (<code>king</code>). <code>most_similar(positive=..., negative=...)</code> fixes this by excluding the input words from candidate results.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why do RAG systems use cosine similarity instead of subtracting vector coordinates (Euclidean distance)?</p>
+    <p>Cosine similarity normalizes by vector length and measures only the <strong>angle (direction)</strong> between vectors. A short phrase and a long paragraph about the same topic point in the same direction even if their lengths differ.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">How can semantic search retrieve <em>&quot;Bananas are a great source of potassium.&quot;</em> for the query <code>&quot;fruit and nutrition&quot;</code> with zero overlapping words?</p>
+    <p>A sentence-embedding model (<code>all-MiniLM-L6-v2</code>) maps both texts into nearby regions of 384-dimensional meaning space, giving them a high cosine similarity despite having no shared keywords.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why not skip the bi-encoder and run a cross-encoder on all 1,000,000 documents directly?</p>
+    <p>A cross-encoder must run a full model forward pass on every <code>(query, document)</code> pair at query time because nothing can be pre-computed. A bi-encoder pre-computes document vectors once so Stage 1 search takes milliseconds, leaving only <code>K</code> candidates for the cross-encoder.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What does it mean if a cross-encoder outputs a negative score like <code>-2.4</code>?</p>
+    <p>Cross-encoder outputs (such as from <code>ms-marco-MiniLM-L6-v2</code>) are raw relevance scores, not probabilities bounded between <code>0</code> and <code>1</code>. Negative scores are normal; only the relative ranking order (higher = more relevant) matters.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">In Exercise 1.3, why didn&#x27;t the cross-encoder sink the false sentence <em>&quot;COVID-19 has the following symptom: Experiencing memory loss...&quot;</em> to the bottom?</p>
+    <p>Because a reranker judges <strong>relevance</strong> (topic + answer shape), not <strong>factual truth</strong>. Preventing misinformation in RAG requires curating trusted source documents in the knowledge base.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">If you set <code>K = 2</code> in Stage 1, can Stage 2 reranking still find the best document in your corpus?</p>
+    <p>Only if Stage 1 already placed that document inside the top 2. A reranker can only re-order the candidates it receives, which is why real systems retrieve a wider pool (e.g., <code>K = 20–50</code>) and rerank down to the top <code>3–5</code>.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="11-rag-setup.html">&larr; 11. RAG &amp; Tool Calling Setup</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="13-rag-chunking-strategies.html">13. RAG Chunking Strategies &amp; HyDE &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

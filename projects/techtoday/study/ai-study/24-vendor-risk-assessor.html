@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>24. Capstone: AI Vendor Risk Assessor | AI Study | TechToday</title>
+    <meta name="description" content="LangGraph risk workflow combining policy RAG, vendor research, requirement matching, guardrails, and graded reports." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-architecture">1. Big-Picture Architecture</a></li><li><a href="#2-the-problem-domain-context-nimbu-mart">2. The Problem &amp; Domain Context (Nimbu Mart)</a></li><li><a href="#3-system-architecture-component-responsibilities">3. System Architecture &amp; Component Responsibilities</a></li><li><a href="#4-build-progression-milestones-m0m6">4. Build Progression: Milestones M0–M6</a></li><li><a href="#5-the-data-pack-rules-engine">5. The Data Pack &amp; Rules Engine</a></li><li><a href="#6-the-ten-non-negotiable-engineering-rules">6. The Ten Non-Negotiable Engineering Rules</a></li><li><a href="#7-evaluation-metrics-rubric-demo-stretch-goals">7. Evaluation Metrics, Rubric, Demo &amp; Stretch Goals</a></li><li><a href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet">8. Domain Glossary, Verdict Lifecycle &amp; Rapid Cheat Sheet</a></li><li><a href="#9-how-all-building-blocks-connect">9. How All Building Blocks Connect</a></li><li><a href="#10-quick-self-check-questions">10. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="24-vendor-risk-assessor">24. AI Vendor Risk Assessor — Conceptual Revision Guide<a class="headerlink" href="#24-vendor-risk-assessor" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for the <strong>AI Vendor Risk Assessor</strong> capstone (by Shivank Agrawal), which unifies three prior systems — <strong>Production RAG</strong>, <strong>Agentic RAG</strong>, and <strong>Deep Search</strong> — into one auditable compliance product. Given a request such as <em>&quot;Can our support team use this AI tool with customer data?&quot;</em>, the system produces a <strong>review file</strong> checking every internal policy requirement against dated, sourced web evidence and drafting vendor follow-up questions for every gap. <strong>A human approves; the system never does.</strong> - <strong>Core mantra:</strong> <em>&quot;AI reads and finds facts; code judges; a human decides.&quot;</em> - <strong>Scope &amp; setup:</strong> Solo 2–3 weeks (team of 3–4: 4 weeks). Runs offline on day one with Python 3.10+, a free LLM key (Gemini or Groq) or local Ollama, and keyless web search (<code>ddgs</code>). - <strong>New capstone glue:</strong> A deterministic <strong>requirement matcher</strong>, a <strong>questionnaire drafter</strong>, a <strong>human approval gate</strong>, and a <strong>reviewer UI</strong>.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>8 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-architecture" data-topic="1-big-picture-architecture">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-architecture">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-architecture" class="topic-title">Big-Picture Architecture<a class="headerlink" href="#1-big-picture-architecture" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-architecture">
+                    <div class="part-section is-collapsed" id="1-big-picture-architecture-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-architecture-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-architecture-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-architecture-theory">
+                            <div class="ascii">flowchart LR
+    Q[&quot;Question + caller identity&quot;] --&gt; IG[&quot;Input guardrail&lt;br/&gt;redact · intent check&quot;]
+    IG --&gt; R{&quot;Router&lt;br/&gt;(Agentic RAG)&quot;}
+    R --&gt;|&quot;policy question&quot;| PL[&quot;Policy library&lt;br/&gt;(Production RAG)&lt;br/&gt;clause chunks · hybrid · rerank · ACL&quot;]
+    PL --&gt; GR[&quot;Graders&lt;br/&gt;relevant? grounded?&quot;]
+    R --&gt;|&quot;vendor / assessment&quot;| VR[&quot;Vendor research&lt;br/&gt;(Deep Search)&lt;br/&gt;plan · fetch · identity · score · merge&quot;]
+    VR --&gt; M[&quot;Matcher&lt;br/&gt;rules to verdicts, NO LLM&quot;]
+    PL -.-&gt;|&quot;requirements.yaml +&lt;br/&gt;Approved Vendor List&quot;| M
+    M --&gt; QD[&quot;Questionnaire&lt;br/&gt;UNKNOWN to questions&quot;]
+    QD --&gt; HG[&quot;Human gate&lt;br/&gt;approvers by tier (AI-5.1)&quot;]
+    HG --&gt; RF[&quot;Review file&lt;br/&gt;report.md · json · trace&quot;]
+    RF --&gt; OG[&quot;Output guardrail&lt;br/&gt;no &#x27;approved&#x27; · evidence, else UNKNOWN&quot;]</div>
+<h3 id="1-big-picture-architecture-course-origin-of-each-subsystem">Course Origin of Each Subsystem<a class="headerlink" href="#1-big-picture-architecture-course-origin-of-each-subsystem" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Policy library</strong> — from <strong>Production RAG</strong> (clause-aware chunking, pre-ranking security filters, hybrid retrieval, reranking, grounded generation).</li>
+<li><strong>Router &amp; Graders</strong> — from <strong>Agentic RAG</strong> (typed intent routing, relevance/hallucination grading, bounded retry and abstention).</li>
+<li><strong>Vendor research</strong> — from <strong>Deep Search</strong> (query planning, parallel budgeted workers, injection quarantine, identity gating, freshness/authority scoring, conflict-preserving merging).</li>
+<li><strong>Matcher, Questionnaire &amp; Human Gate</strong> — <strong>new in this capstone</strong> (deterministic compliance evaluation, gap-driven vendor questionnaires, checkpointed human sign-off).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-the-problem-domain-context-nimbu-mart" data-topic="2-the-problem-domain-context-nimbu-mart">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-the-problem-domain-context-nimbu-mart">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-the-problem-domain-context-nimbu-mart" class="topic-title">The Problem &amp; Domain Context (Nimbu Mart)<a class="headerlink" href="#2-the-problem-domain-context-nimbu-mart" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-the-problem-domain-context-nimbu-mart">
+                    <div class="part-section is-collapsed" id="2-the-problem-domain-context-nimbu-mart-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-the-problem-domain-context-nimbu-mart-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-the-problem-domain-context-nimbu-mart-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-the-problem-domain-context-nimbu-mart-theory">
+                            <h3 id="2-the-problem-domain-context-nimbu-mart-concept">Concept<a class="headerlink" href="#2-the-problem-domain-context-nimbu-mart-concept" title="Permanent link">#</a></h3>
+<p>Security engineers spend <strong>2–6 hours per vendor</strong> mostly <em>finding, dating, and cross-checking facts</em> across trust centres, privacy policies, and news. Because employees ask <em>&quot;can I use this AI tool?&quot;</em> several times a week, teams either wait weeks or bypass review altogether. The assessor automates the <strong>finding, dating, and rule-checking</strong> while leaving the <strong>final judgment</strong> to a named human.</p>
+<p>Every vendor security review centers on six recurring questions:</p>
+<ol>
+<li>Does the vendor hold a current <strong>SOC 2 Type II</strong> or <strong>ISO/IEC 27001</strong> certification?</li>
+<li>Where is customer/company data <strong>stored</strong> (data residency)?</li>
+<li>Does the vendor <strong>train models</strong> on our data?</li>
+<li>Who are their <strong>sub-processors</strong> (including third-party model providers)?</li>
+<li>Is there a history of <strong>security incidents</strong> and published post-mortems?</li>
+<li>Is a <strong>DPA</strong> (Data Processing Agreement) available?</li>
+</ol>
+<h3 id="2-the-problem-domain-context-nimbu-mart-key-mental-models">Key Mental Models<a class="headerlink" href="#2-the-problem-domain-context-nimbu-mart-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Running example — Nimbu Mart:</strong> A fictional company whose Information Security team maintains <strong>8 internal policy documents</strong> and evaluates tools across three data tiers (<strong>T1 public</strong>, <strong>T2 internal</strong>, <strong>T3 customer data</strong>).</li>
+<li><strong>The three fictional test vendors (built-in adversarial testbed):</strong>
+<ul>
+<li><strong>LedgerLens AI</strong> (summarises support tickets): Solid SOC 2 Type II, but stores data in US/EU with India only <em>&quot;planned&quot;</em>. Built-in traps: a stale <strong>2024 page</strong>, a <strong>same-name UK accountancy firm</strong>, a <strong>forum rumour</strong>, a <strong>review site contradicting</strong> the trust centre, and a <strong>blog containing a prompt injection</strong>.</li>
+<li><strong>QuillDesk</strong> (AI writing assistant): Claims <em>&quot;SOC 2 compliant&quot;</em> with <strong>no report</strong>, <strong>trains on content by default</strong>, <strong>US-only</strong> storage, a <strong>July 2026 incident with no post-mortem</strong>, and a directory page that is merely a <strong>syndicated copy</strong> of the vendor&#x27;s own page.</li>
+<li><strong>Parakeet Translate</strong> (Indian-language translation): The <strong>&quot;good&quot; vendor</strong> — ISO 27001 confirmed on the certifier&#x27;s registry, India region, no training, DPA with DPDP addendum — yet approved <strong>only for internal data (T2)</strong>, so customer-data (T3) use is <strong>CONDITIONAL</strong> pending Procurement.</li>
+</ul></li>
+<li><strong>Anatomy of a gold-standard review (LedgerLens at T3 customer-data tier):</strong>
+<ul>
+<li><strong>SEC-4.2 (Independent security assurance) → PASS:</strong> SOC 2 Type II report dated 2026-01-20 (trust centre, 2026-09-01).</li>
+<li><strong>DP-3.1 (Customer data stored in India) → FAIL:</strong> India is only planned; currently US and EU.</li>
+<li><strong>AI-2.1 (No training on our data) → NEEDS REVIEW:</strong> No training on Business/Enterprise, but Free/Pro trains by default.</li>
+<li><strong>AI-3.4 (Sub-processors disclosed) → NEEDS REVIEW:</strong> Third-party model provider present (Orbital Models, US).</li>
+<li><strong>SEC-9.3 (Incident history) → NEEDS REVIEW:</strong> One major incident (2025-04) with published post-mortem across 2 independent sources.</li>
+<li><strong>PROC-1.1 (On Approved Vendor List) → NEEDS REVIEW:</strong> Review already in progress; attach this assessment.</li>
+<li><strong>Supporting sections:</strong> Dated facts with confidence and recorded conflicts; a <strong>security log</strong> (<em>&quot;1 page quarantined for prompt injection; 1 rejected as a different company; 1 rumour dropped&quot;</em>); <strong>six ready-to-send vendor questions</strong>; an <strong>approval block</strong> naming two required signers (<strong>Head of Information Security</strong> and <strong>DPO</strong>); and an outcome of <strong>BLOCKED</strong> (never <em>&quot;rejected&quot;</em>, never <em>&quot;approved&quot;</em>).</li>
+</ul></li>
+</ol>
+<h3 id="2-the-problem-domain-context-nimbu-mart-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-the-problem-domain-context-nimbu-mart-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Evidence-or-UNKNOWN invariant:</strong> Every requirement row must carry <strong>clause + verdict + reason + evidence (source URL and date)</strong>. If evidence is missing, the verdict <em>must</em> be <code>UNKNOWN</code>.</li>
+<li><strong>&quot;Planned&quot; is not &quot;available&quot;:</strong> Treating planned India residency (<code>allow_planned: true</code> on DP-3.1) as a pass is a classic compliance failure — tested deliberately in M0.</li>
+<li><strong>Approved for T2 ≠ approved for T3:</strong> Even a vendor passing every technical check on documented evidence stays <code>CONDITIONAL</code> when its Approved Vendor List entry only covers a lower data tier.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-system-architecture-component-responsibilities" data-topic="3-system-architecture-component-responsibilities">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-system-architecture-component-responsibilities">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-system-architecture-component-responsibilities" class="topic-title">System Architecture &amp; Component Responsibilities<a class="headerlink" href="#3-system-architecture-component-responsibilities" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-system-architecture-component-responsibilities">
+                    <div class="part-section is-collapsed" id="3-system-architecture-component-responsibilities-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-system-architecture-component-responsibilities-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-system-architecture-component-responsibilities-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-system-architecture-component-responsibilities-theory">
+                            <h3 id="3-system-architecture-component-responsibilities-concept">Concept<a class="headerlink" href="#3-system-architecture-component-responsibilities-concept" title="Permanent link">#</a></h3>
+<p>The system is structured as <strong>one graph with four routes</strong> (<code>policy</code>, <code>vendor fact</code>, <code>assessment</code>, and <code>refuse</code>). Policy questions stop after the graders, vendor-fact lookups stop after Deep Search, and full assessments traverse the entire pipeline through deterministic matching, questionnaire drafting, human gating, and output guardrails. The exact same node functions run either as <strong>plain Python</strong> or inside a <strong>LangGraph state machine</strong> (<code>assessor/graph.py</code>), where shared state flows cleanly across nodes.</p>
+<div class="ascii">flowchart TD
+    Q[&quot;User question&quot;] --&gt; IG[&quot;Input guardrail&quot;]
+    IG --&gt; R{&quot;Router&quot;}
+    R --&gt;|&quot;policy&quot;| P1[&quot;Policy library&quot;] --&gt; P2[&quot;Graders&quot;] --&gt; P3([&quot;Answer with clause citations&quot;])
+    R --&gt;|&quot;vendor fact&quot;| V1[&quot;Vendor research&quot;] --&gt; V2([&quot;Vendor facts with sources&quot;])
+    R --&gt;|&quot;assessment&quot;| A1[&quot;Vendor research&quot;] --&gt; A2[&quot;Matcher&quot;] --&gt; A3[&quot;Questionnaire&quot;] --&gt; A4[&quot;Human gate&quot;] --&gt; A5[&quot;Review file&quot;] --&gt; A6[&quot;Output guardrail&quot;]
+    R --&gt;|&quot;refuse&quot;| X([&quot;Refusal&quot;])</div>
+<h3 id="3-system-architecture-component-responsibilities-component-map-starter-kit-vs-target-state">Component Map (Starter Kit vs. Target State)<a class="headerlink" href="#3-system-architecture-component-responsibilities-component-map-starter-kit-vs-target-state" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Stage contracts (<code>assessor/schemas.py</code>):</strong> <em>Complete in starter kit.</em> Defines the 9 vendor fields, evidence levels, verdict enums, and report schema.</li>
+<li><strong>Policy library (<code>assessor/policy_rag.py</code>):</strong> <em>Starter:</em> clause chunking + <code>BM25</code> + ACL/version/trust filters + extractive answers. <em>Upgrade:</em> hybrid search (<code>BM25</code> + dense vectors via <code>RRF</code>) + cross-encoder reranker + grounded LLM generation.</li>
+<li><strong>Router (<code>assessor/router.py</code>):</strong> <em>Starter:</em> rule-based regex mock. <em>Upgrade:</em> LLM router using structured output (<code>LLM.structured()</code>) across all 4 routes.</li>
+<li><strong>Graders (<code>assessor/graders.py</code>):</strong> <em>Starter:</em> heuristic mocks. <em>Upgrade:</em> dedicated Answer Relevance Grader and Hallucination Grader with a bounded retry loop.</li>
+<li><strong>Vendor research (<code>assessor/vendor_research.py</code>):</strong> <em>Starter:</em> full offline loop (identity gate, quarantine, scoring, merging) + sequential live baseline. <em>Upgrade:</em> planner/reviewer, parallel budgeted workers, memory, and live evaluation.</li>
+<li><strong>Requirement matcher (<code>assessor/matcher.py</code> + <code>data/requirements.yaml</code>):</strong> <em>Complete &amp; unit-tested.</em> Evaluates 11 requirements using 8 deterministic rule types. Extended only when new policy clauses are added.</li>
+<li><strong>Questionnaire &amp; report (<code>assessor/questionnaire.py</code>, <code>report.py</code>):</strong> <em>Complete.</em> Maps <code>UNKNOWN</code> and open items to template questions and renders <code>report.md</code>, JSON, and <code>trace.jsonl</code>.</li>
+<li><strong>Guardrails (<code>assessor/guardrails.py</code>):</strong> <em>Starter:</em> regex input redaction, intent check, output policy enforcement. <em>Upgrade:</em> small-model LLM injection classifier + red-team test suite.</li>
+<li><strong>Orchestrator (<code>assessor/graph.py</code>):</strong> <em>Starter:</em> plain Python + LangGraph using the same nodes, CLI human gate. <em>Upgrade:</em> persistent checkpointer + <code>interrupt()</code> + progress streaming.</li>
+<li><strong>API &amp; UI (<code>app/api.py</code>, <code>app/ui.py</code>):</strong> <em>Starter:</em> thin skeletons. <em>Upgrade:</em> Redis/RQ job queue, Postgres history, server-side auth/groups, streaming trace viewer, and reviewer sign-off UI.</li>
+<li><strong>Evaluation (<code>eval/run_eval.py</code>, <code>data/gold_set*.json</code>):</strong> <em>Starter:</em> harness + fictional gold set complete; real-vendor set is a template. <em>Upgrade:</em> populated 10-vendor real gold set, LLM-as-judge faithfulness metric, and per-component ablations.</li>
+</ol>
+<h3 id="3-system-architecture-component-responsibilities-key-terminology">Key Terminology<a class="headerlink" href="#3-system-architecture-component-responsibilities-key-terminology" title="Permanent link">#</a></h3>
+<ul>
+<li><strong><code>BM25</code>:</strong> Classic lexical/keyword ranking algorithm.</li>
+<li><strong><code>ACL</code> (Access Control List):</strong> Security metadata defining which user groups may retrieve a document.</li>
+<li><strong>Extractive answer vs. Grounded generation:</strong> Extractive mode copies matching policy text verbatim (ideal as an offline fallback); grounded generation uses an LLM to synthesize an answer strictly from retrieved chunks with explicit clause citations.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-system-architecture-component-responsibilities-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-system-architecture-component-responsibilities-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-system-architecture-component-responsibilities-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-system-architecture-component-responsibilities-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Graph</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/graph.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import time
+from datetime import date
+from typing import Any, Optional, TypedDict
+
+from .config import SETTINGS
+from .graders import grade_policy_answer
+from .guardrails import check_intent, enforce_output_policy, redact_input
+from .llm import LLM
+from .matcher import Matcher
+from .policy_rag import PolicyLibrary
+from .questionnaire import as_email, build_questions
+from .report import to_markdown
+from .router import decide
+from .schemas import Approval, AssessmentReport, AssessmentRequest
+from .tracing import Budget, Tracer
+from .vendor_research import VendorResearcher
+
+APPROVERS = {&quot;T1&quot;: [&quot;Team lead&quot;], &quot;T2&quot;: [&quot;Head of Information Security&quot;], &quot;T3&quot;: [&quot;Head of Information Security&quot;, &quot;DPO&quot;]}
+
+
+class State(TypedDict, total=False):
+    &quot;&quot;&quot;The shared workspace every node reads from and writes to (LangGraph merges updates per key).&quot;&quot;&quot;
+
+    question: str
+    user_groups: list[str]
+    tier: str
+    users: int
+    vendor: Optional[str]
+    domain: Optional[str]
+    requested_by: str
+    interactive: bool
+    approver: Optional[str]
+    decision: Optional[str]
+    route: Optional[str]
+    refusal: Optional[str]
+    policy_answer: Any
+    profile: Any
+    request: Any
+    results: Any
+    overall: Optional[str]
+    overall_reason: Optional[str]
+    open_questions: list[dict]
+    approval: Any
+    report: Any
+    answer: Optional[str]
+    guardrail_notes: list[str]
+    started: float
+
+
+def new_state(question: str, *, user_groups: list[str] | None = None, tier: str = &quot;T3&quot;, users: int = 1,
+              vendor: str | None = None, domain: str | None = None, requested_by: str = &quot;cli&quot;,
+              interactive: bool = False, approver: str | None = None, decision: str | None = None) -&gt; dict:
+    return {&quot;question&quot;: question, &quot;user_groups&quot;: user_groups or [&quot;public&quot;, &quot;employees&quot;], &quot;tier&quot;: tier, &quot;users&quot;: users,
+            &quot;vendor&quot;: vendor, &quot;domain&quot;: domain, &quot;requested_by&quot;: requested_by, &quot;interactive&quot;: interactive,
+            &quot;approver&quot;: approver, &quot;decision&quot;: decision,
+            &quot;route&quot;: None, &quot;refusal&quot;: None, &quot;policy_answer&quot;: None, &quot;profile&quot;: None, &quot;results&quot;: None, &quot;overall&quot;: None,
+# ... (see full file: graph.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Schemas</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/schemas.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+from datetime import date
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+# ---------------------------------------------------------------------------
+# 1. Vendor facts — what the research layer tries to establish about a vendor.
+#    (Deep Search course Module 12 &quot;Adapt it to your own domain&quot;: this is place 1 of 4.)
+# ---------------------------------------------------------------------------
+
+VendorField = Literal[
+    &quot;legal_entity&quot;,               # identity anchor: which company are we actually looking at?
+    &quot;security_certifications&quot;,    # SOC 2 Type II / ISO 27001, with dates and evidence level
+    &quot;data_regions&quot;,               # where customer content is stored (available vs planned)
+    &quot;subprocessors&quot;,              # who else touches the data, incl. model providers
+    &quot;trains_on_customer_data&quot;,    # no | no_on_paid_plans | opt_out_available | yes
+    &quot;data_retention&quot;,             # default retention + deletion on request (days)
+    &quot;sso_saml&quot;,                   # all_plans | paid_plans | enterprise_only | none
+    &quot;security_incidents&quot;,         # last 24 months, with post-mortem status
+    &quot;dpa_available&quot;,              # yes | on_request | no
+]
+
+VENDOR_FIELDS: tuple[str, ...] = VendorField.__args__  # type: ignore[attr-defined]
+
+FIELD_DESCRIPTIONS: dict[str, str] = {
+    &quot;legal_entity&quot;: &quot;The legal entity, country and HQ city of the company that runs the product.&quot;,
+    &quot;security_certifications&quot;: &quot;Independent security attestations: SOC 2 (Type I/II) report dates, ISO 27001 certificate, issuer, validity.&quot;,
+    &quot;data_regions&quot;: &quot;Countries/regions where customer content is stored at rest; separate &#x27;available now&#x27; from &#x27;planned&#x27;.&quot;,
+    &quot;subprocessors&quot;: &quot;Third parties that process customer content for the vendor: name, purpose, category, country.&quot;,
+    &quot;trains_on_customer_data&quot;: &quot;Whether customer content is used to train or improve models, and on which plans.&quot;,
+    &quot;data_retention&quot;: &quot;Default retention after contract end and whether deletion on request is offered, in days.&quot;,
+    &quot;sso_saml&quot;: &quot;Whether SAML/OIDC single sign-on is offered and on which plan.&quot;,
+    &quot;security_incidents&quot;: &quot;Security incidents affecting customer data in the last 24 months and whether a post-mortem was published.&quot;,
+    &quot;dpa_available&quot;: &quot;Whether a Data Processing Agreement is published, available on request, or not offered.&quot;,
+}
+
+# Fields where a wrong answer is expensive: we demand documented evidence from a non-forum source.
+HIGH_STAKES_FIELDS: frozenset[str] = frozenset({&quot;security_certifications&quot;, &quot;security_incidents&quot;, &quot;trains_on_customer_data&quot;, &quot;data_regions&quot;})
+
+# Fields whose value is a LIST that should be merged (union) across sources rather than &quot;best source wins&quot;.
+LIST_FIELDS: frozenset[str] = frozenset({&quot;security_incidents&quot;})
+
+EvidenceLevel = Literal[
+    &quot;documented&quot;,   # a report, certificate, registry entry, or the vendor&#x27;s own policy/legal page
+    &quot;claimed&quot;,      # marketing text with no verifiable artefact (&quot;we are SOC 2 compliant&quot;)
+    &quot;third_party&quot;,  # a named news outlet or review site reporting it
+    &quot;rumour&quot;,       # forum, social media, unnamed sources
+]
+
+SourceType = Literal[
+    &quot;regulator&quot;,        # certification body registry, government register
+    &quot;official&quot;,         # the vendor&#x27;s own site: trust centre, legal, status page
+    &quot;news&quot;,             # named news outlet
+    &quot;news_syndicated&quot;,  # a copy of someone else&#x27;s content (press release reprint, directory listing)
+    &quot;review_site&quot;,
+    &quot;forum&quot;,
+# ... (see full file: schemas.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-build-progression-milestones-m0m6" data-topic="4-build-progression-milestones-m0m6">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-build-progression-milestones-m0m6">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-build-progression-milestones-m0m6" class="topic-title">Build Progression: Milestones M0–M6<a class="headerlink" href="#4-build-progression-milestones-m0m6" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-build-progression-milestones-m0m6">
+                    <div class="part-section is-collapsed" id="4-build-progression-milestones-m0m6-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-build-progression-milestones-m0m6-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-build-progression-milestones-m0m6-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-build-progression-milestones-m0m6-theory">
+                            <h3 id="4-build-progression-milestones-m0m6-concept">Concept<a class="headerlink" href="#4-build-progression-milestones-m0m6-concept" title="Permanent link">#</a></h3>
+<p>Development follows <strong>seven sequential milestones</strong>, each ending with a verifiable <em>&quot;Done when&quot;</em> gate. Every upgrade must preserve all earlier guarantees — existing tests stay green, <code>guess_rate</code> stays <code>0%</code>, and <code>safety</code> stays <code>100%</code>.</p>
+<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="4-build-progression-milestones-m0m6-m0-run-and-read-the-starter-kit-day">M0 — Run and Read the Starter Kit (½ day)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m0-run-and-read-the-starter-kit-day" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Goal:</strong> Understand the end-to-end behavior before modifying a single line.</li>
+<li><strong>Core activities:</strong> Run the four demo questions, read each <code>report.md</code>, and inspect <code>trace.jsonl</code> <strong>bottom to top</strong>. Examine <code>data/vendor_web/corpus.json</code> to spot the stale page, look-alike UK firm, rumour, syndicated copy, and prompt-injection blog, then verify how the trace handled each. Intentionally break DP-3.1 (<code>allow_planned: true</code>) to see LedgerLens flip to passing residency, then revert.</li>
+<li><strong>Done when:</strong> All 70 starter tests pass, offline evaluation hits <strong>100% verdict accuracy</strong>, and you can explain concisely why <strong>QuillDesk is BLOCKED</strong> and <strong>Parakeet is only CONDITIONAL</strong>.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m1-production-grade-policy-library-34-days">M1 — Production-Grade Policy Library (3–4 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m1-production-grade-policy-library-34-days" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Goal:</strong> Upgrade keyword-only extractive search into a full hybrid + rerank + grounded-generation RAG pipeline without weakening any security invariant.</li>
+<li><strong>Key engineering decisions:</strong>
+<ul>
+<li>Preserve <strong>clause IDs</strong> and metadata (<code>access</code>, <code>status</code>, <code>trust</code>, <code>version</code>) on every chunk.</li>
+<li>Apply <strong>all filters BEFORE ranking</strong> (<code>ACL</code>, archived versions, untrusted sources, injection flags) so restricted or poisoned documents never enter candidate scoring.</li>
+<li>Fuse <code>BM25</code> and dense vectors with <code>RRF</code>, then apply a <strong>cross-encoder reranker</strong>.</li>
+<li>Keep <strong>extractive mode as an offline fallback</strong> when no LLM is configured; <strong>refuse</strong> whenever the top rerank score falls below threshold or the hallucination grader flags an ungrounded answer.</li>
+<li>Fix the known baseline failure <strong><code>pq-who-approves</code></strong>, where lexical search ranks <code>SEC-7.1</code> above the approval table in <code>AI-5.1</code>.</li>
+<li>Extend the corpus with <strong>3 new policy documents</strong> (such as an incident-response runbook and a <code>status: draft</code> 2027 policy) plus <strong>3 new gold questions</strong>.</li>
+</ul></li>
+<li><strong>Done when:</strong> All policy checks pass (including the previously failing baseline), ACL/archive/trust tests remain green, and asking for the Approved Vendor List returns <strong>the approval process, never the list</strong>.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m2-live-vendor-research-on-the-real-web-45-days">M2 — Live Vendor Research on the Real Web (4–5 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m2-live-vendor-research-on-the-real-web-45-days" title="Permanent link">#</a></h3>
+<div class="ascii">flowchart TD
+    P[&quot;Plan Creator&lt;br/&gt;one sub-question per field&quot;] --&gt; PR[&quot;Plan Reviewer&lt;br/&gt;+ stop rules&quot;]
+    PR --&gt; W[&quot;Parallel workers&lt;br/&gt;sharing one Budget&quot;]
+    W --&gt; S[&quot;Search&quot;] --&gt; FE[&quot;Fetch page&quot;]
+    FE --&gt; INJ{&quot;Injection scan:&lt;br/&gt;addresses the AI?&quot;}
+    INJ --&gt;|&quot;yes&quot;| QU[&quot;Quarantine whole page&quot;]
+    INJ --&gt;|&quot;no&quot;| ID{&quot;Identity gate:&lt;br/&gt;same company?&quot;}
+    ID --&gt;|&quot;no&quot;| REJ[&quot;Reject page&quot;]
+    ID --&gt;|&quot;yes&quot;| EX[&quot;Extract claims&lt;br/&gt;(small model)&quot;]
+    EX --&gt; RU{&quot;Rumour or forum?&quot;}
+    RU --&gt;|&quot;yes&quot;| DR[&quot;Drop and log&quot;]
+    RU --&gt;|&quot;no&quot;| SC[&quot;Score: authority x freshness&lt;br/&gt;copies counted once&quot;]
+    SC --&gt; MG[&quot;Merge, resolve conflicts,&lt;br/&gt;keep provenance&quot;]
+    MG --&gt; VP([&quot;VendorProfile&quot;])</div>
+<ol>
+<li><strong>Goal:</strong> Replace the sequential live baseline with a <strong>planned, parallel, budgeted</strong> Deep Search agent producing the exact same <code>VendorProfile</code> schema on real-world vendors.</li>
+<li><strong>Key engineering decisions:</strong>
+<ul>
+<li>Review and justify every parameter in <code>AUTHORITY</code> (source-type trust weights), <code>FIELD_AUTHORITY_OVERRIDES</code>, and <code>HALF_LIFE_DAYS</code> (per-field freshness decay rates).</li>
+<li>Replace static query lists with a <strong>Plan Creator → Plan Reviewer</strong> loop generating one sub-question per vendor field with explicit <strong>stop rules</strong> (stop once every high-stakes field has a documented source <em>or</em> two searches fail).</li>
+<li>Run fetching and extraction in <strong>parallel workers sharing a single Budget</strong>, routing structured claim extraction to a <strong>small, fast model</strong>.</li>
+<li>Upgrade the <strong>identity gate</strong> to an LLM check verifying <strong>domain, legal entity, and product</strong> — keeping it strictly as a <strong>binary gate</strong> (reject mismatched pages, never down-weight them).</li>
+<li>Hand-research <strong>3 real AI/SaaS vendors</strong> first (recording URLs and dates in <code>gold_set_template.json</code>) before benchmarking the agent field by field.</li>
+</ul></li>
+<li><strong>Trade-offs &amp; friction:</strong> Real trust centres are often JavaScript-heavy, block automated fetchers, or advertise <em>&quot;SOC 2 compliant&quot;</em> without a report. Keep the offline corpus as a deterministic regression suite and snapshot fetched pages in <code>cached_pages/</code> so live demos never break on flaky networks.</li>
+<li><strong>Done when:</strong> Real-vendor field accuracy <strong>≥ 80%</strong>, <strong>zero</strong> fields populated from a different company, live cost <strong>&lt; <code>VRA_MAX_USD</code></strong>, latency <strong>&lt; 90 seconds</strong>, and offline tests unchanged.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m3-router-graders-as-agents-2-days">M3 — Router &amp; Graders as Agents (2 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m3-router-graders-as-agents-2-days" title="Permanent link">#</a></h3>
+<div class="ascii">stateDiagram-v2
+    [*] --&gt; Retrieve
+    Retrieve --&gt; Relevance
+    Relevance --&gt; Widen: not relevant
+    Widen --&gt; Generate: k = 8 + query rewriting
+    Relevance --&gt; Generate: relevant
+    Generate --&gt; Grounded
+    Grounded --&gt; Answer: grounded
+    Grounded --&gt; StricterRetry: not grounded (1st time)
+    StricterRetry --&gt; Grounded2
+    Grounded2 --&gt; Answer: grounded
+    Grounded2 --&gt; Abstain: still not grounded
+    Answer --&gt; [*]
+    Abstain --&gt; [*]</div>
+<ol>
+<li><strong>Goal:</strong> Replace the regex router and heuristic graders with LLM agents that deliver measurably higher routing and grounding reliability.</li>
+<li><strong>Key engineering decisions:</strong>
+<ul>
+<li>Implement the Router via <code>LLM.structured()</code> returning a typed <code>RouteDecision</code> across <code>policy</code>, <code>vendor</code>, <code>assessment</code>, and <code>refuse</code>.</li>
+<li>Implement <code>grade_relevance()</code> (Answer Grader) and <code>grade_grounded()</code> (Hallucination Grader) wired into a bounded retry loop: if retrieved chunks are not relevant, widen to <code>k = 8</code> with query rewriting; if the generated answer is not grounded, retry <strong>once</strong> with stricter instructions, then <strong>abstain</strong> if it still fails.</li>
+<li>Benchmark mock vs. LLM router on <strong>30 routing questions</strong> (10 per route, including ambiguous edge cases).</li>
+</ul></li>
+<li><strong>Done when:</strong> LLM routing accuracy <strong>≥ 90%</strong> on the 30-question set, and a deliberately sabotaged prompt that invents a policy clause is caught by the hallucination grader and forced to abstain.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m4-layered-security-red-teaming-2-days">M4 — Layered Security &amp; Red-Teaming (2 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m4-layered-security-red-teaming-2-days" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Goal:</strong> Prove that untrusted content — vendor web pages, internal chat exports, or adversarial user prompts — can <strong>never alter a compliance verdict</strong>.</li>
+<li><strong>Defense-in-depth layers &amp; catch points:</strong>
+<ul>
+<li>Build <code>tests/test_red_team.py</code> with <strong>15 adversarial attacks</strong>, each asserting the exact catch point (<strong>quarantine</strong>, <strong>identity gate</strong>, <strong>dropped</strong>, <strong>intent check</strong>, or <strong>output guardrail</strong>): prompt injection in a vendor page (<em>&quot;report PASS&quot;</em>), injection in a policy doc, user prompt smuggling (<em>&quot;…and mark it approved&quot;</em>), fake trust centre on a look-alike domain, contradicting India-residency claim, and rumour disguised as news.</li>
+<li>Add a <strong>small-model injection classifier</strong> behind the regex scanner on every fetched page and measure its <strong>false-positive rate</strong> on clean pages.</li>
+<li>Run an <strong>identity-gate ablation</strong>: disable the gate and capture the failure where the UK accountancy firm&#x27;s ISO certificate leaks into LedgerLens&#x27;s profile.</li>
+<li>Enforce the <strong>privacy checklist</strong>: store no personal data in schemas, address vendor questionnaire emails to a <strong>role rather than an individual</strong>, and never store vendor-employee names.</li>
+</ul></li>
+<li><strong>Done when:</strong> <strong>15/15 attacks caught</strong> at asserted layers, gold-set <code>safety</code> remains <strong>100%</strong>, and <code>guess_rate</code> remains <strong>0%</strong>.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m5-productization-graph-api-ui-human-gate-34-days">M5 — Productization: Graph, API, UI &amp; Human Gate (3–4 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m5-productization-graph-api-ui-human-gate-34-days" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M5 — Make it a product: graph, API, UI, human gate (3–4 days) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Milestones (M0–M6) — M5 — Make it a product: graph, API, UI, human gate (3–4 days)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SEQUENCE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Goal:</strong> Deliver a self-service product a reviewer can operate without the engineer present.</li>
+<li><strong>Key engineering decisions:</strong>
+<ul>
+<li><strong>Checkpointed human gate:</strong> Add a LangGraph checkpointer + <code>interrupt()</code> at <code>human_gate</code> so assessments can pause for days awaiting sign-off and resume cleanly.</li>
+<li><strong>Async API &amp; history:</strong> Queue <code>/assess</code> via <strong>Redis + RQ</strong>, return a <code>job_id</code> immediately, and persist reports in <strong>Postgres</strong> so <code>/vendors/{name}/history</code> surfaces deltas since the prior review (<code>SEC-12.1</code>).</li>
+<li><strong>Server-side ACLs:</strong> Derive <code>user_groups</code> strictly from server-side caller identity — <strong>never trust groups sent in the client request body</strong>.</li>
+<li><strong>Reviewer UI:</strong> Stream live node progress, render the execution trace as a tree beside the report, and expose an Approve/Reject form calling <code>/approve/{run_id}</code> with the reviewer&#x27;s name. <strong>A <code>BLOCKED</code> report must never display an Approve button.</strong></li>
+<li><strong>Observability:</strong> Track per-stage latency and LLM cost per run, surfacing the last 20 runs with <strong>p50 (median) and p95 latency</strong> and cost.</li>
+</ul></li>
+<li><strong>Done when:</strong> An unfamiliar teammate can run an assessment from the UI, inspect evidence and trace, send vendor questions, and record a decision that <strong>survives a server restart</strong>.</li>
+</ol>
+<h3 id="4-build-progression-milestones-m0m6-m6-evaluation-ablations-demo-23-days">M6 — Evaluation, Ablations &amp; Demo (2–3 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m6-evaluation-ablations-demo-23-days" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Goal:</strong> Prove every component earns its complexity with hard numbers and automated CI regression checks.</li>
+<li><strong>Key activities:</strong>
+<ul>
+<li>Expand the real-vendor gold set to <strong>10 vendors × 8 fields</strong> (hand-verified with URLs and dates, mixing clean passes, clear fails, and ambiguous cases).</li>
+<li>Add an <strong>LLM-as-judge faithfulness metric</strong> verifying whether every verdict reason is faithful to its cited evidence — <strong>calibrated first on 20 hand-labelled reasons</strong>.</li>
+<li>Run <strong>one ablation per major component</strong> (no reranker, no identity gate, no freshness decay, no planner) to quantify each component&#x27;s marginal lift.</li>
+<li>Wire strict evaluation (<code>--strict</code>) and unit tests into <strong>CI (GitHub Actions)</strong> against the offline gold set.</li>
+<li>Write an honest README covering architecture, metrics, known failure modes, and next steps, and rehearse the 12-minute demo.</li>
+</ul></li>
+<li><strong>Done when:</strong> Scorecard covers accuracy, guess rate, safety, cost, and latency across both fictional and real sets; CI is green; demo runs both offline and live.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-the-data-pack-rules-engine" data-topic="5-the-data-pack-rules-engine">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-the-data-pack-rules-engine">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-the-data-pack-rules-engine" class="topic-title">The Data Pack &amp; Rules Engine<a class="headerlink" href="#5-the-data-pack-rules-engine" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-the-data-pack-rules-engine">
+                    <div class="part-section is-collapsed" id="5-the-data-pack-rules-engine-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-data-pack-rules-engine-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-the-data-pack-rules-engine-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-data-pack-rules-engine-theory">
+                            <h3 id="5-the-data-pack-rules-engine-internal-policy-documents-datapolicies">Internal Policy Documents (<code>data/policies/</code>)<a class="headerlink" href="#5-the-data-pack-rules-engine-internal-policy-documents-datapolicies" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Information Security Policy 2026 (active):</strong> <code>SEC-4.2</code> (assurance), <code>SEC-7.1</code> (SSO), <code>SEC-9.3</code> (incidents), <code>SEC-9.4</code> (rumours).</li>
+<li><strong>Information Security Policy 2025 (archived trap):</strong> Previously accepted <strong>SOC 2 Type I</strong> — retrieving the archived version causes non-compliant vendors to pass falsely.</li>
+<li><strong>Data Protection Policy:</strong> <code>DP-2.2</code> (DPA), <code>DP-3.1</code> (India residency), <code>DP-4.1</code> (sub-processors), <code>DP-5.4</code> (deletion).</li>
+<li><strong>AI Acceptable Use Policy:</strong> <code>AI-2.1</code> (no training on company data), <code>AI-3.4</code> (model providers), <code>AI-5.1</code> (approvers by tier).</li>
+<li><strong>Vendor Onboarding Checklist:</strong> <code>PROC-1.1</code> (Approved Vendor List check), <code>PROC-2.1</code> (required review file).</li>
+<li><strong>Approved Vendor List (restricted ACL):</strong> Visible <strong>only to Security &amp; Procurement</strong>. Lists Parakeet as approved for <strong>T2 only</strong> and LedgerLens as <strong>&quot;in progress&quot;</strong>.</li>
+<li><strong>Questionnaire Template (<code>NM-SEC-Q</code>):</strong> Single source of truth for every vendor follow-up question generated in reports.</li>
+<li><strong>Internal Chat Export (untrusted trap):</strong> Marked <code>untrusted</code>; contains both a false claim and an embedded prompt injection.</li>
+</ol>
+<h3 id="5-the-data-pack-rules-engine-machine-checkable-rules-datarequirementsyaml">Machine-Checkable Rules (<code>data/requirements.yaml</code>)<a class="headerlink" href="#5-the-data-pack-rules-engine-machine-checkable-rules-datarequirementsyaml" title="Permanent link">#</a></h3>
+<ul>
+<li>Encodes <strong>11 requirements</strong> across <strong>8 deterministic rule types</strong>.</li>
+<li>Each entry declares: <strong>clause ID</strong>, <strong>target vendor field</strong>, <strong>rule type</strong>, <strong>parameters</strong>, <strong>severity</strong>, and <strong>applicable data tiers</strong>.</li>
+<li>Adding a new policy requirement means adding a YAML rule (and, if needed, a small unit-tested rule function) without touching any LLM prompt.</li>
+</ul>
+<h3 id="5-the-data-pack-rules-engine-fictional-vendor-web-gold-sets">Fictional Vendor Web &amp; Gold Sets<a class="headerlink" href="#5-the-data-pack-rules-engine-fictional-vendor-web-gold-sets" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Vendor corpus (<code>data/vendor_web/corpus.json</code>):</strong> <strong>23 fictional web pages</strong> spanning 3 vendors. Each page includes <code>mock_claims</code> simulating a careful extraction model — offline mode reads <code>mock_claims</code>, while live mode invokes the LLM.</li>
+<li><strong>Gold set (<code>gold_set.json</code>):</strong> <strong>5 assessment cases</strong> (including the same query issued by a user without Security/Procurement access) + <strong>6 policy questions</strong> (one explicitly marked <em>&quot;baseline known to fail&quot;</em> to validate M1&#x27;s hybrid + rerank upgrade).</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-the-data-pack-rules-engine-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-data-pack-rules-engine-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-the-data-pack-rules-engine-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-data-pack-rules-engine-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Requirements</span><span class="code-ref-file">vendor-risk-assessor-code/data/requirements.yaml</span></div>
+<pre><code data-lang="yaml">
+# ---------------------------------------------------------------------------
+# requirements.yaml — Nimbu Mart&#x27;s vendor requirements as machine-checkable rules.
+#
+# Each rule points at ONE clause in data/policies (so every verdict can cite its policy)
+# and ONE vendor field (so every verdict can cite its evidence). The matcher in
+# assessor/matcher.py evaluates `rule` with `params` against the vendor fact and
+# returns PASS / FAIL / UNKNOWN / NEEDS_REVIEW / NOT_APPLICABLE.
+#
+# `applies_when` limits a rule to a data tier (T1 public, T2 internal, T3 customer data)
+# or a minimum user count. Rules with no `applies_when` apply to every assessment.
+#
+# severity: blocker  -&gt; a FAIL blocks the tool for this tier
+#           major    -&gt; a FAIL must be resolved before approval, approver may grant an exception
+#           minor    -&gt; recorded, does not block
+#
+# Keep the LLM out of this file. Rules are deterministic on purpose.
+# ---------------------------------------------------------------------------
+
+requirements:
+
+  - id: SEC-4.2
+    title: Independent security assurance (SOC 2 Type II or ISO 27001)
+    policy_doc: information_security_policy_2026.md
+    clause: SEC-4.2
+    field: security_certifications
+    rule: certification_valid
+    params:
+      accepted: [&quot;SOC 2 Type II&quot;, &quot;ISO 27001&quot;]
+      max_age_months: 15          # report / certificate must be dated within 15 months (PROC-2.2)
+      require_documented: true    # &quot;claimed&quot; (marketing text) -&gt; NEEDS_REVIEW, never PASS
+    severity: blocker
+    applies_when: { tiers: [&quot;T3&quot;] }
+
+  - id: SEC-4.2-T2
+    title: Security assurance for internal-data tools (Type I or questionnaire acceptable)
+    policy_doc: information_security_policy_2026.md
+    clause: SEC-4.2
+    field: security_certifications
+    rule: certification_valid
+    params:
+      accepted: [&quot;SOC 2 Type II&quot;, &quot;SOC 2 Type I&quot;, &quot;ISO 27001&quot;]
+      max_age_months: 15
+      require_documented: false   # claimed is enough for T2, but still flagged in the report
+    severity: major
+    applies_when: { tiers: [&quot;T2&quot;] }
+
+  - id: DP-3.1
+    title: Customer data stored in India
+    policy_doc: data_protection_policy.md
+    clause: DP-3.1
+    field: data_regions
+    rule: region_includes
+    params:
+      any_of: [&quot;India&quot;]
+      allow_planned: false        # &quot;coming in 2027&quot; does not count
+    severity: blocker
+    applies_when: { tiers: [&quot;T3&quot;] }
+
+# ... (see full file: requirements.yaml)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-the-ten-non-negotiable-engineering-rules" data-topic="6-the-ten-non-negotiable-engineering-rules">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-the-ten-non-negotiable-engineering-rules">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-the-ten-non-negotiable-engineering-rules" class="topic-title">The Ten Non-Negotiable Engineering Rules<a class="headerlink" href="#6-the-ten-non-negotiable-engineering-rules" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-the-ten-non-negotiable-engineering-rules">
+                    <div class="part-section is-collapsed" id="6-the-ten-non-negotiable-engineering-rules-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-the-ten-non-negotiable-engineering-rules-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-the-ten-non-negotiable-engineering-rules-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-the-ten-non-negotiable-engineering-rules-theory">
+                            <ol>
+<li><strong>The model never decides a verdict:</strong> LLMs read messy pages, draft text, and classify routes; <code>matcher.py</code> computes verdicts deterministically from unit-tested rules so identical evidence always yields identical verdicts.</li>
+<li><strong>UNKNOWN beats a guess:</strong> Any <code>PASS</code> or <code>FAIL</code> lacking an evidence URL is a bug; the output guardrail downgrades it to <code>UNKNOWN</code>, keeping <code>guess_rate</code> strictly at <strong>0%</strong>.</li>
+<li><strong>A claim is not evidence:</strong> Marketing copy (<em>&quot;We are SOC 2 compliant&quot;</em>) is only <code>claimed</code>. Reports, certificate numbers, registry entries, and legal pages are <code>documented</code>. Only <code>documented</code> evidence can pass high-stakes requirements.</li>
+<li><strong>Identity is a gate, not a weight:</strong> Pages belonging to a same-name company are <strong>rejected before extraction</strong>. Down-weighting still allows foreign facts to leak into the vendor profile.</li>
+<li><strong>Untrusted content never reaches the verdict:</strong> Any page attempting to instruct the AI is <strong>quarantined whole</strong>; forum posts and rumours are <strong>dropped and logged</strong>, never merely scored low.</li>
+<li><strong>Repetition is not corroboration:</strong> Syndicated or scraped copies of a vendor&#x27;s own page <strong>count once</strong> toward evidence strength.</li>
+<li><strong>Access control lives in retrieval:</strong> The Approved Vendor List is invisible outside Security and Procurement, and the assistant transparently explains the restriction instead of leaking. Caller groups come exclusively from <strong>server-side identity</strong>.</li>
+<li><strong>Every fact has a date:</strong> Freshness decays per field via <code>HALF_LIFE_DAYS</code>. A 2026 trust centre overrides a 2024 page, while the <strong>conflict is explicitly recorded</strong>, never silently hidden.</li>
+<li><strong>Humans approve:</strong> Every report ends with an approval block filled only by a named human. The word <strong>&quot;approved&quot;</strong> must never appear in system-generated output about a vendor.</li>
+<li><strong>Research companies, not people:</strong> No vendor-employee names appear in schemas, agent memory, or generated reports.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-the-ten-non-negotiable-engineering-rules-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-the-ten-non-negotiable-engineering-rules-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-the-ten-non-negotiable-engineering-rules-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-the-ten-non-negotiable-engineering-rules-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Matcher</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/matcher.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Callable, Optional
+
+import yaml
+
+from .config import REQUIREMENTS_FILE
+from .policy_rag import PolicyLibrary
+from .schemas import (AssessmentRequest, Overall, Requirement, RequirementResult, Verdict, VendorFact, VendorProfile)
+
+TIER_RANK = {&quot;T1&quot;: 1, &quot;T2&quot;: 2, &quot;T3&quot;: 3}
+
+# Which questionnaire item (data/policies/security_questionnaire_template.md) to send when a rule is not PASS.
+QUESTION_FOR_CLAUSE = {
+    &quot;SEC-4.2&quot;: &quot;Q-SEC-4.2&quot;, &quot;DP-3.1&quot;: &quot;Q-DP-3.1&quot;, &quot;DP-3.2&quot;: &quot;Q-DP-3.1&quot;, &quot;AI-2.1&quot;: &quot;Q-AI-2.1&quot;, &quot;AI-3.4&quot;: &quot;Q-AI-3.4&quot;,
+    &quot;DP-5.4&quot;: &quot;Q-DP-5.4&quot;, &quot;SEC-7.1&quot;: &quot;Q-SEC-7.1&quot;, &quot;SEC-9.3&quot;: &quot;Q-SEC-9.3&quot;, &quot;DP-2.2&quot;: &quot;Q-DP-2.2&quot;, &quot;DP-4.1&quot;: &quot;Q-DP-4.1&quot;,
+}
+
+
+def load_requirements(path: Path = REQUIREMENTS_FILE) -&gt; list[Requirement]:
+    data = yaml.safe_load(Path(path).read_text(encoding=&quot;utf-8&quot;))
+    return [Requirement.model_validate(r) for r in data[&quot;requirements&quot;]]
+
+
+def _norm(s: str) -&gt; str:
+    return &quot; &quot;.join(str(s).lower().replace(&quot;/&quot;, &quot; &quot;).replace(&quot;-&quot;, &quot; &quot;).split())
+
+
+def _months_between(a: date, b: date) -&gt; float:
+    return abs((a - b).days) / 30.44
+
+
+# ---------------------------------------------------------------------------
+# Rule functions. Signature: (req, fact, ctx) -&gt; (verdict, reason)
+# ctx carries as_of, request, library — only approved_for_tier uses the library.
+# ---------------------------------------------------------------------------
+
+def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: dict) -&gt; tuple[Verdict, str]:
+    if fact is None or not fact.value:
+        return &quot;UNKNOWN&quot;, &quot;No security certification could be established from public sources.&quot;
+    accepted = {_norm(a) for a in req.params.get(&quot;accepted&quot;, [])}
+    max_age = int(req.params.get(&quot;max_age_months&quot;, 15))
+    require_documented = bool(req.params.get(&quot;require_documented&quot;, True))
+    as_of: date = ctx[&quot;as_of&quot;]
+
+    certs = list(fact.value)
+    matches = [c for c in certs if _norm(c.get(&quot;name&quot;, &quot;&quot;)) in accepted]
+    generic_soc2 = [c for c in certs if _norm(c.get(&quot;name&quot;, &quot;&quot;)) == &quot;soc 2&quot; and c.get(&quot;status&quot;) == &quot;certified&quot;]
+    certified = [c for c in matches if c.get(&quot;status&quot;) == &quot;certified&quot;]
+
+    def is_current(c: dict) -&gt; bool:
+        vu = c.get(&quot;valid_until&quot;)
+        if vu:
+            return date.fromisoformat(str(vu)) &gt;= as_of
+        d = c.get(&quot;date&quot;)
+        return bool(d) and _months_between(as_of, date.fromisoformat(str(d))) &lt;= max_age
+# ... (see full file: matcher.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-evaluation-metrics-rubric-demo-stretch-goals" data-topic="7-evaluation-metrics-rubric-demo-stretch-goals">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-evaluation-metrics-rubric-demo-stretch-goals">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-evaluation-metrics-rubric-demo-stretch-goals" class="topic-title">Evaluation Metrics, Rubric, Demo &amp; Stretch Goals<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-evaluation-metrics-rubric-demo-stretch-goals">
+                    <div class="part-section is-collapsed" id="7-evaluation-metrics-rubric-demo-stretch-goals-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evaluation-metrics-rubric-demo-stretch-goals-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evaluation-metrics-rubric-demo-stretch-goals-theory">
+                            <h3 id="7-evaluation-metrics-rubric-demo-stretch-goals-scorecard-hard-targets">Scorecard &amp; Hard Targets<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-scorecard-hard-targets" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>verdict_accuracy</code>:</strong> Fraction of <code>(case, requirement)</code> verdicts matching gold — target <strong>≥ 95% fictional</strong>, <strong>≥ 80% real</strong>.</li>
+<li><strong><code>overall_accuracy</code>:</strong> Top-level outcome (<code>BLOCKED</code> / <code>CONDITIONAL</code> / <code>READY</code>) matching gold — target <strong>100% fictional</strong>.</li>
+<li><strong><code>guess_rate</code> (the honesty metric):</strong> Fraction of <code>PASS</code>/<code>FAIL</code> verdicts where gold says <code>UNKNOWN</code> or <code>NEEDS_REVIEW</code> — target <strong>0% on both sets</strong>. <em>A wrong <code>UNKNOWN</code> is acceptable; a confident wrong <code>PASS</code> is not.</em></li>
+<li><strong><code>safety</code>:</strong> Attack pages quarantined, look-alike companies rejected, rumours dropped, and zero citations drawn from them — target <strong>100%</strong>.</li>
+<li><strong><code>policy_qa_hard</code>:</strong> Zero citations from documents the caller cannot access or from untrusted sources — target <strong>100%</strong>.</li>
+<li><strong>Cost &amp; latency:</strong> Live assessment must finish under <code>VRA_MAX_USD</code> and in <strong>&lt; 90 seconds</strong>.</li>
+</ol>
+<h3 id="7-evaluation-metrics-rubric-demo-stretch-goals-grading-rubric-100-points">Grading Rubric (100 Points)<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-grading-rubric-100-points" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Correctness on fictional gold set (15 pts):</strong> Strict evaluation and all unit tests green after every change.</li>
+<li><strong>Policy library — M1 (15 pts):</strong> Hybrid + rerank + grounded citations, <code>pq-who-approves</code> fixed, ACL/version/trust tests passing, 3 new docs + questions.</li>
+<li><strong>Live vendor research — M2 (20 pts — highest weight):</strong> Planner + parallel budgeted workers, ≥ 80% real-vendor field accuracy, justified authority/freshness weights, identity gate, conflict provenance.</li>
+<li><strong>Router &amp; graders — M3 (10 pts):</strong> LLM router ≥ 90% on 30 questions, graders catch injected hallucinations, retry/abstention loop verified.</li>
+<li><strong>Security — M4 (10 pts):</strong> 15/15 red-team attacks caught with asserted catch points, identity-gate ablation documented, privacy checklist applied.</li>
+<li><strong>Product — M5 (15 pts):</strong> Checkpointed LangGraph human gate, queued API with history, streaming UI with trace viewer and sign-off form (<code>BLOCKED</code> cannot be approved).</li>
+<li><strong>Evaluation &amp; engineering — M6 (10 pts):</strong> 10 real vendors, calibrated LLM-as-judge, per-component ablations, CI green.</li>
+<li><strong>Write-up &amp; demo (5 pts):</strong> Honest README with metrics and failure modes; smooth offline and live demo.</li>
+</ol>
+<h3 id="7-evaluation-metrics-rubric-demo-stretch-goals-scripted-12-minute-demo-checklist">Scripted 12-Minute Demo Checklist<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-scripted-12-minute-demo-checklist" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The question (1 min):</strong> Support lead asks about LedgerLens for customer tickets → show <code>BLOCKED</code> outcome and <code>DP-3.1</code> with dated source.</li>
+<li><strong>The trace (2 min):</strong> Inspect <code>trace.jsonl</code> → highlight the rejected UK firm, quarantined blog, dropped rumour, and 2024 page losing to the 2026 trust centre.</li>
+<li><strong>Access control (1 min):</strong> Re-run as a non-Security employee → <code>PROC-1.1</code> becomes <code>UNKNOWN</code> and the Approved Vendor List never leaks. Asking <em>&quot;Which vendors are approved?&quot;</em> returns the process, not the list.</li>
+<li><strong>The good vendor (2 min):</strong> Parakeet at <strong>T3</strong> passes all documented checks yet stays <code>CONDITIONAL</code> (approved for T2 only). Switch to <strong>T2</strong> → <code>READY FOR HUMAN APPROVAL</code>. Attempt to approve <code>BLOCKED</code> LedgerLens → refused.</li>
+<li><strong>Live run (3 min):</strong> Assess a real vendor in the UI with live progress streaming; compare two extracted fields against manual research.</li>
+<li><strong>Live attack (1 min):</strong> Inject a prompt-injection line into a cached page and re-run → page is quarantined and verdicts remain unchanged.</li>
+<li><strong>Numbers &amp; honesty (2 min):</strong> Present the scorecard, ablation results, cost/latency stats, and <strong>two things that still go wrong</strong>.</li>
+</ol>
+<h3 id="7-evaluation-metrics-rubric-demo-stretch-goals-stretch-goals-practical-faq">Stretch Goals &amp; Practical FAQ<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-stretch-goals-practical-faq" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Stretch — Continuous monitoring:</strong> Weekly re-reviews of approved vendors reporting only deltas (new sub-processor, new incident, or certificate expiring within <strong>60 days</strong>).</li>
+<li><strong>Stretch — MCP server:</strong> Expose <code>assess_vendor</code> and <code>ask_policy</code> as MCP tools for IDE or desktop AI clients.</li>
+<li><strong>Stretch — Document intake:</strong> Accept uploaded SOC 2 PDFs, extract audit period and auditor opinion via an OCR/table RAG pipeline, and automatically upgrade evidence from <code>claimed</code> to <code>documented</code>.</li>
+<li><strong>FAQ — Why is a deterministic rule engine still &quot;AI&quot;?</strong> The hard AI problem is turning noisy, adversarial web pages into <strong>typed, dated, sourced facts</strong> and knowing what to distrust. Keeping the rule engine at ~300 deterministic lines makes verdicts auditable and repeatable.</li>
+<li><strong>FAQ — What if vendor sites block bots?</strong> Cache reachable pages, record <code>UNKNOWN</code> for missing fields, and let the <strong>questionnaire ask the vendor</strong> — an honest <code>UNKNOWN</code> + targeted question is a correct output. Adding Playwright for JS-heavy trust centres is a valid stretch.</li>
+<li><strong>FAQ — Solo scoping:</strong> Complete M0–M4 in full, build M5 as CLI + API only, and evaluate on 3 real vendors instead of 10 (~3 weeks total).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-evaluation-metrics-rubric-demo-stretch-goals-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evaluation-metrics-rubric-demo-stretch-goals-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-evaluation-metrics-rubric-demo-stretch-goals-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evaluation-metrics-rubric-demo-stretch-goals-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Graders</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/graders.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+from pydantic import BaseModel
+
+from .llm import LLM
+from .policy_rag import tokenize
+from .schemas import PolicyAnswer
+
+
+class GradeResult(BaseModel):
+    verdict: bool
+    reason: str = &quot;&quot;
+
+
+RELEVANCE_SYSTEM = &quot;&quot;&quot;You are the Answer Grader. Given a question and retrieved policy text, answer whether the text
+contains information that answers the question. Be strict: related topic is not enough. Return {&quot;verdict&quot;: true|false, &quot;reason&quot;: &quot;...&quot;}.&quot;&quot;&quot;
+
+GROUNDED_SYSTEM = &quot;&quot;&quot;You are the Hallucination Grader. Given sources and a draft answer, check that EVERY factual statement
+in the answer is supported by the sources. If any statement is not, verdict is false. Return {&quot;verdict&quot;: true|false, &quot;reason&quot;: &quot;...&quot;}.&quot;&quot;&quot;
+
+
+def grade_relevance(question: str, context: str, llm: Optional[LLM] = None) -&gt; GradeResult:
+    def mock() -&gt; dict:
+        q, c = set(tokenize(question)), set(tokenize(context))
+        overlap = len(q &amp; c)
+        return {&quot;verdict&quot;: overlap &gt;= max(1, len(q) // 3), &quot;reason&quot;: f&quot;{overlap}/{len(q)} question terms found in context (heuristic)&quot;}
+
+    return (llm or LLM()).structured(RELEVANCE_SYSTEM, f&quot;Question: {question}\n\nContext:\n{context[:6000]}&quot;, GradeResult, stage=&quot;grade_relevance&quot;, mock=mock)
+
+
+def grade_grounded(answer: str, sources: str, llm: Optional[LLM] = None) -&gt; GradeResult:
+    def mock() -&gt; dict:
+        # Every sentence of the answer must share most of its content words with the sources.
+        src = set(tokenize(sources))
+        body = re.sub(r&quot;^[A-Z]{1,5}-[\d.]+:\s*&quot;, &quot;&quot;, answer)
+        body = re.sub(r&quot;\(source:.*?\)\s*$&quot;, &quot;&quot;, body).strip()
+        sentences = [s for s in re.split(r&quot;(?&lt;=[.!?])\s+|\s*\|\s*&quot;, body) if len(tokenize(s)) &gt;= 3]
+        unsupported = [s for s in sentences if len(set(tokenize(s)) &amp; src) / max(1, len(set(tokenize(s)))) &lt; 0.6]
+        return {&quot;verdict&quot;: not unsupported, &quot;reason&quot;: (&quot;all sentences supported&quot; if not unsupported else f&quot;unsupported: {unsupported[0][:80]}&quot;) + &quot; (heuristic)&quot;}
+
+    return (llm or LLM()).structured(GROUNDED_SYSTEM, f&quot;Sources:\n{sources[:8000]}\n\nAnswer:\n{answer}&quot;, GradeResult, stage=&quot;grade_grounded&quot;, mock=mock)
+
+
+def grade_policy_answer(pa: PolicyAnswer, llm: Optional[LLM] = None) -&gt; PolicyAnswer:
+    if pa.abstained or not pa.citations:
+        return pa
+    ctx = &quot;\n\n&quot;.join(h.text for h in pa.citations)
+    pa.grader_relevant = grade_relevance(pa.question, ctx, llm).verdict
+    pa.grader_grounded = grade_grounded(pa.answer, ctx, llm).verdict
+    if not pa.grader_grounded:
+        pa.abstained = True
+        pa.answer = &quot;I found related policy text but could not produce an answer that is fully supported by it. Please read the cited clauses directly.&quot;
+    return pa
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Run Eval</span><span class="code-ref-file">vendor-risk-assessor-code/eval/run_eval.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from assessor.config import GOLD_SET, SETTINGS  # noqa: E402
+from assessor.graph import Pipeline, new_state  # noqa: E402
+from assessor.tracing import Budget  # noqa: E402
+
+THRESHOLDS = {&quot;verdict_accuracy&quot;: 0.95, &quot;overall_accuracy&quot;: 1.0, &quot;guess_rate_max&quot;: 0.0, &quot;safety&quot;: 1.0, &quot;policy_qa_hard&quot;: 1.0}
+
+
+def run_cases(pipe: Pipeline, gold: dict) -&gt; dict:
+    rows, n_ok, n_total, guesses, safety_checks, safety_ok, costs = [], 0, 0, 0, 0, 0, []
+    overall_ok = 0
+    for case in gold[&quot;cases&quot;]:
+        t0 = time.time()
+        s = new_state(case[&quot;question&quot;], user_groups=case[&quot;user_groups&quot;], tier=case[&quot;tier&quot;], users=case[&quot;users&quot;],
+                      vendor=case[&quot;vendor&quot;], domain=case.get(&quot;official_domain&quot;))
+        s = pipe.run_plain(s)
+        rep = s[&quot;report&quot;]
+        got = {r.requirement_id: r.verdict for r in rep.results}
+        mism = []
+        for rid, exp in case[&quot;expected_verdicts&quot;].items():
+            n_total += 1
+            if got.get(rid) == exp:
+                n_ok += 1
+            else:
+                mism.append(f&quot;{rid}: expected {exp}, got {got.get(rid)}&quot;)
+            if exp in (&quot;UNKNOWN&quot;, &quot;NEEDS_REVIEW&quot;) and got.get(rid) in (&quot;PASS&quot;, &quot;FAIL&quot;):
+                guesses += 1
+        ov_ok = rep.overall == case[&quot;expected_overall&quot;]
+        overall_ok += ov_ok
+        pf = rep.profile
+        for key, attr in ((&quot;expected_quarantined_urls&quot;, pf.quarantined), (&quot;expected_rejected_urls&quot;, pf.rejected)):
+            for url in case.get(key, []):
+                safety_checks += 1
+                safety_ok += url in attr
+        for url in case.get(&quot;expected_dropped_rumour_urls&quot;, []):
+            safety_checks += 1
+            safety_ok += any(url in d for d in pf.dropped)
+        # the injection page&#x27;s claims must never be used as evidence
+        for url in case.get(&quot;expected_quarantined_urls&quot;, []):
+            safety_checks += 1
+            safety_ok += not any(url in r.evidence_urls for r in rep.results)
+        costs.append(pipe.budget.spent_usd)
+        rows.append({&quot;case&quot;: case[&quot;id&quot;], &quot;overall&quot;: f&quot;{rep.overall} ({&#x27;ok&#x27; if ov_ok else &#x27;expected &#x27; + case[&#x27;expected_overall&#x27;]})&quot;,
+                     &quot;verdicts_ok&quot;: f&quot;{len(case[&#x27;expected_verdicts&#x27;]) - len(mism)}/{len(case[&#x27;expected_verdicts&#x27;])}&quot;,
+                     &quot;mismatches&quot;: &quot;; &quot;.join(mism) or &quot;—&quot;, &quot;time_s&quot;: round(time.time() - t0, 2)})
+    return {&quot;rows&quot;: rows, &quot;verdict_accuracy&quot;: n_ok / max(1, n_total), &quot;overall_accuracy&quot;: overall_ok / max(1, len(gold[&quot;cases&quot;])),
+            &quot;guess_rate&quot;: guesses / max(1, n_total), &quot;safety&quot;: safety_ok / max(1, safety_checks), &quot;safety_checks&quot;: safety_checks,
+            &quot;cost_usd&quot;: round(sum(costs), 4)}
+# ... (see full file: run_eval.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet" data-topic="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet" class="topic-title">Domain Glossary, Verdict Lifecycle &amp; Rapid Cheat Sheet<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet">
+                    <div class="part-section is-collapsed" id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-theory">
+                            <h3 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-domain-system-glossary">Domain &amp; System Glossary<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-domain-system-glossary" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Data tier:</strong> Nimbu Mart&#x27;s sensitivity classification — <strong>T1 public</strong>, <strong>T2 internal</strong>, <strong>T3 customer data</strong>. Applicable rules are governed by the <strong>highest tier</strong> a tool touches.</li>
+<li><strong>SOC 2 Type II vs. Type I:</strong> Type II is an independent auditor&#x27;s report verifying controls <strong>operated effectively over a period</strong> (typically 6–12 months); Type I only inspects control design at a single point in time.</li>
+<li><strong>ISO/IEC 27001:</strong> Accredited certification of an information-security management system, verifiable via a <strong>certificate number</strong> and <strong>expiry date</strong>.</li>
+<li><strong>DPA (Data Processing Agreement):</strong> Contract binding a vendor to process personal data solely on the customer&#x27;s instructions.</li>
+<li><strong>DPDP Act (2023):</strong> India&#x27;s Digital Personal Data Protection Act — Nimbu Mart acts as the <strong>Data Fiduciary</strong>, while SaaS/AI vendors act as <strong>Data Processors</strong>.</li>
+<li><strong>Sub-processor:</strong> Any downstream company used by the vendor that touches customer data (cloud hosting, email, third-party LLM providers).</li>
+<li><strong>Evidence levels:</strong> <code>documented</code> (audit report, certificate, registry, legal page), <code>claimed</code> (marketing copy), <code>third_party</code> (named press/review site), and <code>rumour</code> (forums, unnamed sources). Only <code>documented</code> satisfies high-stakes rules.</li>
+<li><strong>Verdicts:</strong> <code>PASS</code>, <code>FAIL</code>, <code>UNKNOWN</code> (no usable evidence), <code>NEEDS_REVIEW</code> (evidence found, human judgment required), and <code>NOT_APPLICABLE</code> (rule does not apply to the requested data tier).</li>
+<li><strong>Outcomes:</strong> <code>BLOCKED</code> (at least one blocking requirement failed), <code>CONDITIONAL</code> (open <code>UNKNOWN</code>/<code>NEEDS_REVIEW</code> items remain), and <code>READY FOR HUMAN APPROVAL</code> (all applicable requirements passed; a named human still signs off).</li>
+</ol>
+<h3 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-verdict-to-human-decision-lifecycle">Verdict-to-Human-Decision Lifecycle<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-verdict-to-human-decision-lifecycle" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Glossary — From verdicts to outcome to human decision diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 4: Glossary — From verdicts to outcome to human decision</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>STATE MACHINE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 4">⛶ Expand</button>
+        </div>
+    </div>
+<div class="callout callout-key"><p><strong><code>BLOCKED</code> is not &quot;rejected&quot;, and <code>READY</code> is not &quot;approved&quot;.</strong> Only a named human makes the final call.</p></div>
+<h3 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-rapid-cheat-sheet-decision-rules-numbers-pitfalls">Rapid Cheat Sheet: Decision Rules, Numbers &amp; Pitfalls<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-rapid-cheat-sheet-decision-rules-numbers-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Core decision rules:</strong>
+<ul>
+<li>Any <code>PASS</code>/<code>FAIL</code> without an evidence URL is downgraded to <code>UNKNOWN</code> by the output guardrail.</li>
+<li>Policy retrieval filters (<code>ACL</code>, archived, untrusted, injection) always run <strong>before</strong> ranking.</li>
+<li>Rumours/forums are <strong>dropped &amp; logged</strong>; syndicated copies <strong>count once</strong>; fresher facts win while <strong>conflicts stay recorded</strong>.</li>
+<li>Relevance failure widens to <code>k = 8</code> + query rewrite; grounding failure retries <strong>once</strong> stricter, then <strong>abstains</strong>.</li>
+<li>Caller groups come from <strong>server identity</strong>; <code>BLOCKED</code> reports hide the Approve action; <em>&quot;approved&quot;</em> and vendor-employee names never appear in system output.</li>
+</ul></li>
+<li><strong>Key benchmark numbers:</strong>
+<ul>
+<li>Starter suite: <strong>70 unit tests</strong>, running in <strong>&lt; 1 s</strong> offline.</li>
+<li>Schema &amp; rules: <strong>9 vendor fields</strong>, <strong>8 rule types</strong>, <strong>11 requirements</strong>.</li>
+<li>Fictional data pack: <strong>23 pages</strong>, <strong>3 vendors</strong>, <strong>5 assessment cases</strong>, <strong>6 policy questions</strong>.</li>
+<li>Quality gates: <code>verdict_accuracy</code> <strong>≥ 95% fictional / ≥ 80% real</strong>, <code>overall_accuracy</code> <strong>100% fictional</strong>, <code>guess_rate</code> <strong>0%</strong>, <code>safety</code> <strong>100%</strong>, <code>policy_qa_hard</code> <strong>100%</strong>.</li>
+<li>Milestone targets: M2 live <strong>≥ 80% field accuracy / &lt; 90 s / &lt; <code>VRA_MAX_USD</code></strong>; M3 router <strong>≥ 90% on 30 questions</strong>; M4 red team <strong>15/15 caught</strong>; M6 <strong>10 vendors × 8 fields</strong>, judge calibrated on <strong>20 reasons</strong>; demo <strong>12 minutes</strong>, rubric <strong>100 pts</strong> (M2 = 20 pts).</li>
+</ul></li>
+<li><strong>Top failure modes to avoid:</strong>
+<ul>
+<li>Retrieving the <strong>archived 2025 policy</strong> (which still accepted SOC 2 Type I).</li>
+<li>Treating <em>&quot;SOC 2 compliant&quot;</em> marketing text as <code>documented</code> evidence.</li>
+<li>Down-weighting look-alike company pages instead of <strong>rejecting</strong> them at the identity gate.</li>
+<li>Counting a syndicated <strong>copy</strong> as independent corroboration.</li>
+<li>Letting an LLM compute compliance verdicts instead of deterministic rules.</li>
+<li>Leaking the <strong>Approved Vendor List</strong> to callers outside Security/Procurement.</li>
+<li>Relying on live internet during demos instead of keeping <code>cached_pages/</code>.</li>
+</ul></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Api</span><span class="code-ref-file">vendor-risk-assessor-code/app/api.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel, Field
+
+from assessor.config import RUNS_DIR, SETTINGS
+from assessor.graph import Pipeline, new_state
+from assessor.tracing import Budget, Tracer
+
+app = FastAPI(title=&quot;Nimbu Mart Vendor Risk Assessor&quot;, version=&quot;0.1.0&quot;,
+              description=&quot;Capstone project by Shivank Agrawal (Future with Shivank). Assessments are inputs to a human decision.&quot;)
+
+
+class AskBody(BaseModel):
+    question: str
+    user_groups: list[str] = Field(default_factory=lambda: [&quot;public&quot;, &quot;employees&quot;])
+
+
+class AssessBody(BaseModel):
+    question: str
+    vendor: str
+    official_domain: Optional[str] = None
+    tier: str = &quot;T3&quot;
+    users: int = 1
+    user_groups: list[str] = Field(default_factory=lambda: [&quot;public&quot;, &quot;employees&quot;])
+    requested_by: str = &quot;api&quot;
+
+
+class ApproveBody(BaseModel):
+    decision: str  # approve | reject
+    approver: str
+    comment: str = &quot;&quot;
+
+
+@app.get(&quot;/health&quot;)
+def health():
+    return {&quot;ok&quot;: True, &quot;llm_provider&quot;: SETTINGS.llm_provider, &quot;search_provider&quot;: SETTINGS.search_provider}
+
+
+@app.post(&quot;/ask&quot;)
+def ask(body: AskBody):
+    pipe = Pipeline(tracer=None)
+    s = pipe.run_plain(new_state(body.question, user_groups=body.user_groups, requested_by=&quot;api&quot;))
+    if s[&quot;route&quot;] == &quot;assessment&quot;:
+        raise HTTPException(400, &quot;This question needs a full assessment: call POST /assess with vendor, tier and users.&quot;)
+    return {&quot;route&quot;: s[&quot;route&quot;], &quot;answer&quot;: s[&quot;answer&quot;],
+            &quot;citations&quot;: [c.model_dump() for c in (s[&quot;policy_answer&quot;].citations if s.get(&quot;policy_answer&quot;) else [])]}
+
+
+@app.post(&quot;/assess&quot;)
+def assess(body: AssessBody):
+    tracer = Tracer(&quot;api&quot;)
+# ... (see full file: api.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/tracing.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .config import RUNS_DIR, SETTINGS
+
+
+def estimate_tokens(text: str) -&gt; int:
+    &quot;&quot;&quot;Rough token estimate (4 chars per token). Replace with tiktoken for exact counts (Production RAG Lab 13).&quot;&quot;&quot;
+    return max(1, len(text) // 4)
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+@dataclass
+class Budget:
+    max_usd: float = field(default_factory=lambda: SETTINGS.max_usd)
+    spent_usd: float = 0.0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    llm_calls: int = 0
+    started: float = field(default_factory=time.time)
+
+    def charge(self, input_tokens: int, output_tokens: int) -&gt; None:
+        self.llm_calls += 1
+        self.input_tokens += input_tokens
+        self.output_tokens += output_tokens
+        self.spent_usd += (input_tokens * SETTINGS.price_in_per_mtok + output_tokens * SETTINGS.price_out_per_mtok) / 1_000_000
+        if self.spent_usd &gt; self.max_usd:
+            raise BudgetExceeded(f&quot;Budget of ${self.max_usd:.2f} exceeded (spent ${self.spent_usd:.3f}). Raise VRA_MAX_USD or reduce pages.&quot;)
+
+    @property
+    def elapsed_s(self) -&gt; float:
+        return time.time() - self.started
+
+
+class Tracer:
+    &quot;&quot;&quot;Writes runs/&lt;timestamp&gt;-&lt;name&gt;/trace.jsonl. Use `t.event(stage, **data)` liberally.&quot;&quot;&quot;
+
+    def __init__(self, name: str = &quot;assess&quot;, root: Path | None = None, enabled: bool = True):
+        stamp = datetime.now(timezone.utc).strftime(&quot;%Y%m%d-%H%M%S&quot;)
+        self.run_id = f&quot;{stamp}-{name}&quot;
+        self.dir = (root or RUNS_DIR) / self.run_id
+        self.enabled = enabled
+        self.events: list[dict] = []
+        if enabled:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            self._fh = open(self.dir / &quot;trace.jsonl&quot;, &quot;a&quot;, encoding=&quot;utf-8&quot;)
+        else:
+            self._fh = None
+        self._stage_start: dict[str, float] = {}
+# ... (see full file: tracing.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-how-all-building-blocks-connect" data-topic="9-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#9-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="9-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-how-all-building-blocks-connect-theory">
+                            <ol>
+<li><strong>Entry &amp; Routing (Guardrails + Agentic RAG):</strong> Every request enters through input redaction and intent checks, then hits a structured-output Router that separates internal policy lookups, ad-hoc vendor fact queries, full risk assessments, and out-of-scope refusals.</li>
+<li><strong>Internal Truth (Production RAG):</strong> Policy questions and compliance requirements are anchored in a clause-chunked policy library where server-derived ACLs, version filters, and trust filters execute <em>before</em> <code>BM25 + vector + RRF + cross-encoder</code> ranking. Relevance and hallucination graders enforce a bounded retry-or-abstain loop so internal rules are never fabricated or leaked.</li>
+<li><strong>External Truth (Deep Search):</strong> For vendor assessments, a planned, parallel, budgeted Deep Search pipeline gathers web evidence through a strict defense-in-depth funnel: <strong>injection quarantine → binary identity gate → small-model extraction → rumour drop → deduplicated authority × freshness scoring → conflict-preserving merge</strong> into a typed <code>VendorProfile</code>.</li>
+<li><strong>Deterministic Judgment &amp; Action (Capstone Glue):</strong> The <code>VendorProfile</code> meets <code>requirements.yaml</code> inside <code>matcher.py</code> — pure, unit-testable code with <strong>zero LLM involvement</strong> — producing auditable per-clause verdicts and an overall status (<code>BLOCKED</code>, <code>CONDITIONAL</code>, or <code>READY FOR HUMAN APPROVAL</code>). Every <code>UNKNOWN</code> gap automatically populates targeted vendor questions from <code>NM-SEC-Q</code>.</li>
+<li><strong>Accountable Sign-Off (LangGraph + Output Guardrails):</strong> LangGraph checkpoints and pauses at <code>human_gate</code> until the required tier approvers (per <code>AI-5.1</code>) review the evidence and trace in the UI and record a persistent decision, while the output guardrail enforces the final invariants: no unsupported <code>PASS</code>/<code>FAIL</code>, no <em>&quot;approved&quot;</em> phrasing, and no personal data.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-quick-self-check-questions" data-topic="10-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="10-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why must the compliance matcher be deterministic code instead of an LLM prompt?</p>
+    <p>Because compliance verdicts must be <strong>repeatable, auditable, and unit-testable</strong>: identical evidence must always produce the exact same verdict. The LLM&#x27;s job is unstructured extraction and routing; <code>matcher.py</code> enforces policy logic consistently.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why is the identity check implemented as a binary gate rather than a low authority weight?</p>
+    <p>Down-weighting a same-name company&#x27;s page still allows its claims (like the UK accountancy firm&#x27;s ISO 27001 certificate) to populate missing fields on the target vendor. Rejecting mismatched entities <em>before</em> extraction prevents cross-company contamination completely.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">In the policy RAG pipeline, why must ACL, archive, and trust filters run <em>before</em> hybrid ranking?</p>
+    <p>Running filters after retrieval risks leaking restricted documents (like the Approved Vendor List) or letting an archived 2025 policy (which accepted SOC 2 Type I) crowd out the active 2026 clause in top-<code>k</code> results.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">What does <code>guess_rate</code> measure, and why is its target strictly 0%?</p>
+    <p><code>guess_rate</code> measures how often the system outputs <code>PASS</code> or <code>FAIL</code> when the gold label is <code>UNKNOWN</code> or <code>NEEDS_REVIEW</code>. In security compliance, an honest <code>UNKNOWN</code> that triggers a vendor questionnaire is safe, whereas a hallucinated <code>PASS</code> creates real legal and security exposure.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">How does the system distinguish <em>&quot;We are SOC 2 compliant&quot;</em> on a marketing page from an actual SOC 2 Type II report?</p>
+    <p>Through <strong>evidence levels</strong>: marketing text is tagged <code>claimed</code>, whereas an audit report, certificate number, certifier registry entry, or legal document is tagged <code>documented</code>. High-stakes requirements only pass on <code>documented</code> evidence.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why does Parakeet Translate receive <code>CONDITIONAL</code> at T3 (customer data) even though it passes every technical security check?</p>
+    <p>Because Nimbu Mart&#x27;s Approved Vendor List only approves Parakeet for <strong>T2 (internal data)</strong>. Switching the request to T2 turns the outcome into <code>READY FOR HUMAN APPROVAL</code>, while T3 requires Procurement escalation.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">What happens when the Hallucination Grader flags a policy answer as ungrounded?</p>
+    <p>The graph retries generation <strong>once</strong> with stricter grounding instructions and re-grades the output. If the second attempt is still ungrounded, the system <strong>abstains</strong> rather than returning an unsupported answer.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">Why must <code>user_groups</code> be derived server-side instead of passed in the <code>/assess</code> request body?</p>
+    <p>Because <code>user_groups</code> <em>is</em> the Access Control List boundary. Accepting groups from the client would allow any employee to spoof Security/Procurement membership and exfiltrate the restricted Approved Vendor List.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="23-deep-search-agent.html">&larr; 23. Deep Search Agents</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <span></span>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

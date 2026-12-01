@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>13. RAG Chunking Strategies &amp; HyDE | AI Study | TechToday</title>
+    <meta name="description" content="Fixed-size, recursive, semantic, and document-aware chunking plus Hypothetical Document Embeddings (HyDE)." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-why-chunking-matters-finding-the-right-chunk-size">1. Why Chunking Matters &amp; Finding the Right Chunk Size</a></li><li><a href="#2-fixed-length-chunking-its-structural-blind-spot">2. Fixed-Length Chunking &amp; Its Structural Blind Spot</a></li><li><a href="#3-semantic-chunking-splitting-on-meaning-shifts">3. Semantic Chunking (Splitting on Meaning Shifts)</a></li><li><a href="#4-structure-based-chunking-markdown-headers-metadata">4. Structure-Based Chunking (Markdown Headers &amp; Metadata)</a></li><li><a href="#5-hyde-hypothetical-document-embeddings">5. HyDE — Hypothetical Document Embeddings</a></li><li><a href="#6-strategy-selection-practical-pitfalls">6. Strategy Selection &amp; Practical Pitfalls</a></li><li><a href="#7-how-all-building-blocks-connect">7. How All Building Blocks Connect</a></li><li><a href="#8-quick-self-check-questions">8. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="13-rag-chunking-strategies">13. RAG Chunking Strategies &amp; HyDE<a class="headerlink" href="#13-rag-chunking-strategies" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>13-rag-chunking-strategies</code>. Focused on how chunk size, fixed-length splitting, semantic chunking, structure-based Markdown splitting, and HyDE (Hypothetical Document Embeddings) shape retrieval quality in RAG pipelines — without boilerplate code clutter.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>2 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-why-chunking-matters-finding-the-right-chunk-size" data-topic="1-why-chunking-matters-finding-the-right-chunk-size">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-why-chunking-matters-finding-the-right-chunk-size">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-why-chunking-matters-finding-the-right-chunk-size" class="topic-title">Why Chunking Matters &amp; Finding the Right Chunk Size<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-why-chunking-matters-finding-the-right-chunk-size">
+                    <div class="part-section is-collapsed" id="1-why-chunking-matters-finding-the-right-chunk-size-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-why-chunking-matters-finding-the-right-chunk-size-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-why-chunking-matters-finding-the-right-chunk-size-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(Part 2.1 — requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="1-why-chunking-matters-finding-the-right-chunk-size-concept">Concept<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-concept" title="Permanent link">#</a></h3>
+<p>A RAG system does not feed an entire book or manual into the LLM; it retrieves only the top-<code>k</code> pieces that match a user&#x27;s question. Those pieces — <strong>chunks</strong> — are the atomic &quot;units of knowledge&quot; your retriever can find. How you slice a document directly determines whether the right fact is retrieved cleanly, shattered across fragments, or drowned inside noisy surrounding text.</p>
+<h3 id="1-why-chunking-matters-finding-the-right-chunk-size-how-it-works">How It Works<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Document ──► Split (50 / 150 / 400 chars, 10% overlap) ──► Embed (text-embedding-3-small)
+                                                                     │
+                                                                     ▼
+Same query ──► db.similarity_search(query, k) ◄── Separate Chroma collection per size</div>
+<ol>
+<li><strong><code>RecursiveCharacterTextSplitter</code> as the default baseline</strong>: Rather than cutting blindly, it tries natural boundaries in priority order — paragraph breaks first, then line breaks, then spaces, and only splits inside a word as a last resort.</li>
+<li><strong>Controlled comparison on the heart article</strong>: Splitting the same short text into <code>chunk_size</code> values of <code>50</code>, <code>150</code>, and <code>400</code> characters (with <code>10%</code> <code>chunk_overlap</code>) produces <code>16</code>, <code>6</code>, and <code>2</code> chunks respectively, each stored in its own <code>Chroma</code> collection (<code>heart_chunks_{size}</code>) so experiments do not cross-contaminate.</li>
+</ol>
+<h3 id="1-why-chunking-matters-finding-the-right-chunk-size-key-mental-models">Key Mental Models<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The sticky-note analogy</strong>: Think of chunks as exam study notes.
+<ol>
+<li><strong>Too small (<code>50</code> chars)</strong> — Notes torn mid-sentence. A single idea is fragmented across multiple chunks, so no individual chunk scores cleanly against the query.</li>
+<li><strong>Just right (<code>150</code> chars for this short article)</strong> — One sticky note per complete idea. Retrieval returns whole, self-contained sentences that directly answer the question.</li>
+<li><strong>Too large (<code>400</code> chars)</strong> — Half the article on one card. Multiple topics blur the chunk&#x27;s embedding vector, bury the actual answer, and waste LLM context tokens.</li>
+</ol></li>
+<li><strong>Why overlap (<code>10%</code>–<code>20%</code>) exists</strong>: If a key sentence falls right across a chunk boundary, zero overlap leaves only two incomplete halves. Repeating a small tail of each chunk at the start of the next ensures boundary sentences remain intact in at least one chunk.</li>
+<li><strong>Production starting point</strong>: There is no universal best chunk size; for real-world documents, start around <code>500</code>–<code>1,000</code> characters with <code>10%</code>–<code>20%</code> overlap, then evaluate with real user questions.</li>
+</ol>
+<h3 id="1-why-chunking-matters-finding-the-right-chunk-size-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Idempotent indexing with explicit <code>ids</code></strong>: Passing deterministic <code>ids</code> (e.g., <code>f&quot;{size}-{i}&quot;</code>) to <code>Chroma.from_documents(...)</code> updates existing records on re-runs instead of inserting duplicates that make the same chunk appear multiple times in top-<code>k</code> results.</li>
+<li><strong>Guarding <code>k</code> against small collections</strong>: Requesting <code>k=3</code> from a collection with only <code>2</code> chunks triggers a warning; capping with <code>k=min(k, len(chunks))</code> keeps retrieval clean.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-why-chunking-matters-finding-the-right-chunk-size-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-why-chunking-matters-finding-the-right-chunk-size-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-why-chunking-matters-finding-the-right-chunk-size-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-why-chunking-matters-finding-the-right-chunk-size-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Chunking Strategies</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</span></div>
+<pre><code data-lang="python">
+# Run this once if the libraries are not installed yet (remove the # first):
+# %pip install -q -r ../../00_Setup/requirements.txt
+
+# --- next cell ---
+
+import os
+import getpass
+from dotenv import load_dotenv
+
+load_dotenv()  # reads OPENAI_API_KEY from a .env file if you have one
+if not os.getenv(&quot;OPENAI_API_KEY&quot;):
+    os.environ[&quot;OPENAI_API_KEY&quot;] = getpass.getpass(&quot;Enter your OpenAI API key: &quot;)
+print(&quot;API key loaded:&quot;, bool(os.getenv(&quot;OPENAI_API_KEY&quot;)))
+
+# --- next cell ---
+
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+document_text = &quot;&quot;&quot;
+The human heart is a muscular organ that pumps blood through the circulatory system.
+This blood delivers oxygen and nutrients to the body and removes metabolic waste. The heart
+has four chambers: the right atrium, the right ventricle, the left atrium, and the left ventricle.
+The average adult heart beats about 60 to 100 times per minute. The circulatory system consists of the heart,
+blood vessels, and blood. It is a vital part of the human body, responsible for transporting essential substances.
+A healthy lifestyle, including regular exercise and a balanced diet, is crucial for cardiovascular health.
+&quot;&quot;&quot;
+
+# Wrap the text in a LangChain Document (text + metadata)
+documents = [Document(page_content=document_text, metadata={&quot;source&quot;: &quot;heart_article&quot;})]
+
+chunk_sizes = [50, 150, 400]   # small, medium, large (in characters)
+chunked_documents = {}         # size -&gt; list of chunks
+
+for size in chunk_sizes:
+    # ----- TODO 1: Split the document with RecursiveCharacterTextSplitter (10% overlap) and store the chunks -----
+    # Hint: RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=int(size * 0.1))
+    # Hint: splitter.split_documents(documents) returns a list of smaller Documents
+    chunks = []  # replace with your code
+    chunked_documents[size] = chunks
+    print(f&quot;chunk_size={size:&lt;4} -&gt; {len(chunks)} chunks&quot;)
+
+print(&quot;\nThe medium (150) chunks look like this:&quot;)
+for i, chunk in enumerate(chunked_documents.get(150, []), start=1):
+    print(f&quot;  [{i}] {chunk.page_content!r}&quot;)
+
+# --- next cell ---
+
+from langchain_chroma import Chroma
+from langchain_openai import OpenAIEmbeddings
+
+# OpenAI embedding model: turns each chunk into a list of 1,536 numbers
+embeddings = OpenAIEmbeddings(model=&quot;text-embedding-3-small&quot;)
+
+vector_dbs = {}  # size -&gt; Chroma vector store
+
+for size, chunks in chunked_documents.items():
+    # ----- TODO 2: Store the chunks of this size in their own Chroma collection -----
+# ... (see full file: chunking_strategies.ipynb)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Chunking Strategies</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</span></div>
+<pre><code data-lang="python">
+# Run this once if the libraries are not installed yet (remove the # first):
+# %pip install -q -r ../../00_Setup/requirements.txt
+
+# --- next cell ---
+
+import os
+import getpass
+from dotenv import load_dotenv
+
+load_dotenv()  # reads OPENAI_API_KEY from a .env file if you have one
+if not os.getenv(&quot;OPENAI_API_KEY&quot;):
+    os.environ[&quot;OPENAI_API_KEY&quot;] = getpass.getpass(&quot;Enter your OpenAI API key: &quot;)
+print(&quot;API key loaded:&quot;, bool(os.getenv(&quot;OPENAI_API_KEY&quot;)))
+
+# --- next cell ---
+
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+document_text = &quot;&quot;&quot;
+The human heart is a muscular organ that pumps blood through the circulatory system.
+This blood delivers oxygen and nutrients to the body and removes metabolic waste. The heart
+has four chambers: the right atrium, the right ventricle, the left atrium, and the left ventricle.
+The average adult heart beats about 60 to 100 times per minute. The circulatory system consists of the heart,
+blood vessels, and blood. It is a vital part of the human body, responsible for transporting essential substances.
+A healthy lifestyle, including regular exercise and a balanced diet, is crucial for cardiovascular health.
+&quot;&quot;&quot;
+
+# Wrap the text in a LangChain Document (text + metadata)
+documents = [Document(page_content=document_text, metadata={&quot;source&quot;: &quot;heart_article&quot;})]
+
+chunk_sizes = [50, 150, 400]   # small, medium, large (in characters)
+chunked_documents = {}         # size -&gt; list of chunks
+
+for size in chunk_sizes:
+    # ----- TODO 1 (solved): Split the document with RecursiveCharacterTextSplitter (10% overlap) and store the chunks -----
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=int(size * 0.1))
+    chunks = text_splitter.split_documents(documents)
+    chunked_documents[size] = chunks
+    print(f&quot;chunk_size={size:&lt;4} -&gt; {len(chunks)} chunks&quot;)
+
+print(&quot;\nThe medium (150) chunks look like this:&quot;)
+for i, chunk in enumerate(chunked_documents.get(150, []), start=1):
+    print(f&quot;  [{i}] {chunk.page_content!r}&quot;)
+
+# --- next cell ---
+
+from langchain_chroma import Chroma
+from langchain_openai import OpenAIEmbeddings
+
+# OpenAI embedding model: turns each chunk into a list of 1,536 numbers
+embeddings = OpenAIEmbeddings(model=&quot;text-embedding-3-small&quot;)
+
+vector_dbs = {}  # size -&gt; Chroma vector store
+
+for size, chunks in chunked_documents.items():
+    # ----- TODO 2 (solved): Store the chunks of this size in their own Chroma collection -----
+    db = Chroma.from_documents(
+# ... (see full file: chunking_strategies.ipynb)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-fixed-length-chunking-its-structural-blind-spot" data-topic="2-fixed-length-chunking-its-structural-blind-spot">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-fixed-length-chunking-its-structural-blind-spot">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-fixed-length-chunking-its-structural-blind-spot" class="topic-title">Fixed-Length Chunking &amp; Its Structural Blind Spot<a class="headerlink" href="#2-fixed-length-chunking-its-structural-blind-spot" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-fixed-length-chunking-its-structural-blind-spot">
+                    <div class="part-section is-collapsed" id="2-fixed-length-chunking-its-structural-blind-spot-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-fixed-length-chunking-its-structural-blind-spot-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-fixed-length-chunking-its-structural-blind-spot-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-fixed-length-chunking-its-structural-blind-spot-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(Part 2.2)</em></p>
+<h3 id="2-fixed-length-chunking-its-structural-blind-spot-concept">Concept<a class="headerlink" href="#2-fixed-length-chunking-its-structural-blind-spot-concept" title="Permanent link">#</a></h3>
+<p>Fixed-length chunking (<code>CharacterTextSplitter</code>) is the simplest splitting strategy: pack characters up to a hard budget (<code>chunk_size</code>). Comparing pure character slicing against line-break slicing exposes both why boundary awareness matters and why character counting alone still breaks document structure.</p>
+<h3 id="2-fixed-length-chunking-its-structural-blind-spot-key-mental-models">Key Mental Models<a class="headerlink" href="#2-fixed-length-chunking-its-structural-blind-spot-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pure fixed-length (<code>separator=&quot;&quot;</code>)</strong>: Cuts strictly every <code>N</code> characters (<code>chunk_size=100</code>, <code>chunk_overlap=0</code>), slicing right through the middle of words (e.g., <code>enable|s</code>, <code>M|achine</code>) and destroying token/meaning integrity.</li>
+<li><strong>Line-aware fixed-length (<code>separator=&quot;\n&quot;</code>)</strong>: Treats <code>chunk_size=200</code> as a ceiling and packs whole lines until the next line would exceed the limit, with <code>chunk_overlap=20</code>. Words stay intact, producing cleaner chunks.</li>
+<li><strong>Pre-chunking text hygiene (<code>textwrap.dedent</code>)</strong>: Indented multiline strings carry leading spaces on every line. Character-based splitters count those spaces toward <code>chunk_size</code>, wasting budget and polluting stored chunks, so normalizing whitespace before splitting is an essential habit.</li>
+</ol>
+<h3 id="2-fixed-length-chunking-its-structural-blind-spot-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-fixed-length-chunking-its-structural-blind-spot-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Headings get orphaned from their content</strong>: Even with <code>separator=&quot;\n&quot;</code>, a character budget does not understand document hierarchy. In the Machine Learning example, Chunk 3 ends with <code>### Unsupervised Learning</code>, while the explanation of unsupervised learning lands in Chunk 4.</li>
+<li><strong>When it works vs. when it fails</strong>: Fast, zero-cost, and predictable for flat plain text, but blind to both topic shifts and section boundaries — the exact gap solved by semantic and structure-based chunking.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-semantic-chunking-splitting-on-meaning-shifts" data-topic="3-semantic-chunking-splitting-on-meaning-shifts">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-semantic-chunking-splitting-on-meaning-shifts">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-semantic-chunking-splitting-on-meaning-shifts" class="topic-title">Semantic Chunking (Splitting on Meaning Shifts)<a class="headerlink" href="#3-semantic-chunking-splitting-on-meaning-shifts" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-semantic-chunking-splitting-on-meaning-shifts">
+                    <div class="part-section is-collapsed" id="3-semantic-chunking-splitting-on-meaning-shifts-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-semantic-chunking-splitting-on-meaning-shifts-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-semantic-chunking-splitting-on-meaning-shifts-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-semantic-chunking-splitting-on-meaning-shifts-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(Part 2.3 — requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="3-semantic-chunking-splitting-on-meaning-shifts-concept">Concept<a class="headerlink" href="#3-semantic-chunking-splitting-on-meaning-shifts-concept" title="Permanent link">#</a></h3>
+<p>Instead of counting characters or relying on formatting, <strong>semantic chunking</strong> (<code>SemanticChunker</code>) uses embeddings to detect where the <em>meaning</em> of the text shifts, placing chunk boundaries at natural topic jumps.</p>
+<h3 id="3-semantic-chunking-splitting-on-meaning-shifts-how-it-works">How It Works<a class="headerlink" href="#3-semantic-chunking-splitting-on-meaning-shifts-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Raw text ──► Split into sentences ──► Embed each sentence (text-embedding-3-small)
+                                                    │
+                                                    ▼
+        Start new chunk at jumps ◄── Measure distance between adjacent sentences
+         (default: &gt; 95th percentile gap)</div>
+<ol>
+<li>Break the document into individual sentences.</li>
+<li>Embed every sentence into a vector using <code>OpenAIEmbeddings(model=&quot;text-embedding-3-small&quot;)</code>.</li>
+<li>Compute the semantic distance between each pair of adjacent sentences.</li>
+<li>Insert a chunk boundary wherever the distance spikes above a statistical threshold (by default, larger than 95% of all gaps in the document; configurable via parameters such as <code>breakpoint_threshold_type=&quot;standard_deviation&quot;</code>).</li>
+</ol>
+<h3 id="3-semantic-chunking-splitting-on-meaning-shifts-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-semantic-chunking-splitting-on-meaning-shifts-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Variable-length, topic-coherent chunks</strong>: Chunks naturally expand or shrink to match one coherent topic rather than an arbitrary character limit.</li>
+<li><strong>One-time indexing cost &amp; latency</strong>: Requires embedding every sentence during ingestion, making indexing slower and more expensive than character splitters. Because indexing happens once while queries happen repeatedly, this cost is often worth paying for unstructured, topic-drifting text like meeting transcripts or long articles.</li>
+<li><strong>Non-deterministic cut points</strong>: Exact boundaries depend on embedding geometry and threshold statistics, so minor variations across runs or models are normal.</li>
+<li><strong>Library lifecycle note</strong>: <code>SemanticChunker</code> currently lives in <code>langchain-experimental</code> (which emits a <code>DeprecationWarning</code>), but the four-step algorithm itself is simple enough to implement directly if needed.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-structure-based-chunking-markdown-headers-metadata" data-topic="4-structure-based-chunking-markdown-headers-metadata">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-structure-based-chunking-markdown-headers-metadata">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-structure-based-chunking-markdown-headers-metadata" class="topic-title">Structure-Based Chunking (Markdown Headers &amp; Metadata)<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-structure-based-chunking-markdown-headers-metadata">
+                    <div class="part-section is-collapsed" id="4-structure-based-chunking-markdown-headers-metadata-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-structure-based-chunking-markdown-headers-metadata-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-structure-based-chunking-markdown-headers-metadata-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(Part 2.4)</em></p>
+<h3 id="4-structure-based-chunking-markdown-headers-metadata-concept">Concept<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata-concept" title="Permanent link">#</a></h3>
+<p>Many real-world documents — policies, manuals, wikis, technical docs, Markdown, and HTML — already encode their own logical boundaries through headings (<code>#</code>, <code>##</code>, <code>###</code>). <strong>Structure-based chunking</strong> (<code>MarkdownHeaderTextSplitter</code>) splits directly along those headings and attaches the full heading path to each chunk as structured <strong>metadata</strong>.</p>
+<h3 id="4-structure-based-chunking-markdown-headers-metadata-how-it-works">How It Works<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata-how-it-works" title="Permanent link">#</a></h3>
+<ol>
+<li>Define a mapping of heading markers to metadata keys via <code>headers_to_split_on</code> (<code>#</code> → <code>Header 1</code>, <code>##</code> → <code>Header 2</code>, <code>###</code> → <code>Header 3</code>).</li>
+<li><code>MarkdownHeaderTextSplitter.split_text(...)</code> outputs <code>Document</code> objects where each chunk contains one clean section and <code>.metadata</code> records its exact &quot;address&quot; in the document (e.g., <code>Header 1: Machine Learning Fundamentals</code> → <code>Header 2: Types of Machine Learning</code> → <code>Header 3: Unsupervised Learning</code>).</li>
+</ol>
+<h3 id="4-structure-based-chunking-markdown-headers-metadata-key-mental-models">Key Mental Models<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Metadata turns chunks into addressable knowledge</strong>: Carrying the section hierarchy in <code>.metadata</code> unlocks three high-value RAG capabilities:
+<ol>
+<li><strong>Prepending context before embedding</strong>: Injecting the heading path into the chunk text helps embeddings understand what a chunk is about (e.g., linking <em>clustering</em> explicitly to <em>Unsupervised Learning</em>).</li>
+<li><strong>Metadata filtering</strong>: Restricting retrieval to a specific chapter or policy section before or during similarity search.</li>
+<li><strong>Clean source citations</strong>: Showing users exactly where an answer came from (e.g., <code>Leave Policy → Maternity Leave</code>).</li>
+</ol></li>
+<li><strong>Two-stage hybrid chunking for real documents</strong>: For long structured documents (like a 300-page HR policy PDF with headings), split by structure first so headings stay attached as metadata, then pass any oversized section through <code>RecursiveCharacterTextSplitter</code> to enforce a maximum chunk size.</li>
+</ol>
+<h3 id="4-structure-based-chunking-markdown-headers-metadata-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-structure-based-chunking-markdown-headers-metadata-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Requires real structural markers</strong>: If you pass plain text without <code>#</code> headings (such as a naively extracted PDF converted to raw text), <code>MarkdownHeaderTextSplitter</code> returns only <code>1</code> giant chunk.</li>
+<li><strong>Unbounded section sizes</strong>: A single Markdown section can span thousands of words, which is why combining structure-based splitting with a secondary recursive splitter is standard practice.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-hyde-hypothetical-document-embeddings" data-topic="5-hyde-hypothetical-document-embeddings">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-hyde-hypothetical-document-embeddings">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-hyde-hypothetical-document-embeddings" class="topic-title">HyDE — Hypothetical Document Embeddings<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-hyde-hypothetical-document-embeddings">
+                    <div class="part-section is-collapsed" id="5-hyde-hypothetical-document-embeddings-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-hyde-hypothetical-document-embeddings-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-hyde-hypothetical-document-embeddings-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code> <em>(Part 2.5 — requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="5-hyde-hypothetical-document-embeddings-concept">Concept<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings-concept" title="Permanent link">#</a></h3>
+<p><strong>HyDE (Hypothetical Document Embeddings)</strong> is a <strong>retrieval-time technique, not a chunking strategy</strong>. It solves the <strong>vocabulary and style mismatch</strong> between short, vague user queries and real indexed documents: instead of searching with the user&#x27;s raw question, an LLM first imagines a <em>hypothetical answer</em> written in the style of the target documents, and the retriever searches using that imagined text.</p>
+<h3 id="5-hyde-hypothetical-document-embeddings-how-it-works">How It Works<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Shopper query (&quot;I want running shoes&quot;)
+        │
+        ▼
+LLM (ChatOpenAI, reasoning_effort=&quot;none&quot;)
+        │  generates 4 hypothetical product titles
+        │  (&quot;Nike Air Zoom Pegasus...&quot;, &quot;Adidas Ultraboost...&quot;, ...)
+        ▼
+Combine: query + hypothetical answer
+        │
+        ▼
+Search index (BM25Okapi keyword search  OR  vector db.similarity_search)
+        │
+        ▼
+Top real matching documents returned</div>
+<ol>
+<li><strong>The mismatch without HyDE</strong>: A shopper searches <code>&quot;I want running shoes&quot;</code>, while the catalog lists <code>&quot;Nike Air Zoom Pegasus trainers&quot;</code>, <code>&quot;Asics Gel-Kayano stability trainers&quot;</code>, and <code>&quot;New Balance Fresh Foam trail trainers&quot;</code>. Classic keyword search (<code>BM25Okapi</code>) finds only <code>1</code> item (<code>Adidas Ultraboost sneakers for men , Marathon Shoes</code>, score <code>1.59</code>) purely because it happens to contain the word <code>Shoes</code>.</li>
+<li><strong>The bridge with HyDE</strong>: Prompting <code>ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)</code> to invent 4 realistic shoe-store titles produces domain-native terms (<code>Pegasus</code>, <code>Ultraboost</code>, <code>Fresh Foam</code>, <code>Gel-Kayano</code>, <code>trainers</code>). Searching BM25 with <code>shopper_query + &quot; &quot; + hyde_answer</code> lifts top scores from <code>~1.6</code> to <code>~9–10</code> and retrieves all three real running products.</li>
+<li><strong>BM25 vs. Vector Search</strong>: The notebook uses <code>BM25Okapi</code> so word overlap is immediately visible, while the original HyDE pattern embeds the hypothetical document and runs <code>db.similarity_search(hyde_answer)</code> — converting harder <em>question-to-answer</em> vector matching into <em>answer-to-answer</em> matching.</li>
+</ol>
+<h3 id="5-hyde-hypothetical-document-embeddings-key-mental-models">Key Mental Models<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Hallucinations in the fake document are harmless</strong>: The hypothetical answer is <strong>never shown to the user</strong>. Even if the LLM invents a shoe model that does not exist in your store, its vocabulary and semantic &quot;shape&quot; still steer the retriever toward the right <em>real</em> documents, and the final grounded answer comes strictly from those retrieved documents.</li>
+<li><strong>Fast, non-thinking generation</strong>: Setting <code>reasoning_effort=&quot;none&quot;</code> keeps the extra LLM call fast and direct because HyDE only needs plausible domain phrasing, not deep multi-step reasoning.</li>
+</ol>
+<h3 id="5-hyde-hypothetical-document-embeddings-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-hyde-hypothetical-document-embeddings-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Extra latency and cost per query</strong>: Unlike chunking (a one-time indexing step), HyDE adds an LLM call on <em>every</em> user search, increasing response time and API spend.</li>
+<li><strong>Best reserved for hard queries</strong>: Most valuable for short, vague, or differently-worded user queries; unnecessary when users already search with exact domain terminology.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-strategy-selection-practical-pitfalls" data-topic="6-strategy-selection-practical-pitfalls">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-strategy-selection-practical-pitfalls">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-strategy-selection-practical-pitfalls" class="topic-title">Strategy Selection &amp; Practical Pitfalls<a class="headerlink" href="#6-strategy-selection-practical-pitfalls" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-strategy-selection-practical-pitfalls">
+                    <div class="part-section is-collapsed" id="6-strategy-selection-practical-pitfalls-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-strategy-selection-practical-pitfalls-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-strategy-selection-practical-pitfalls-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-strategy-selection-practical-pitfalls-theory">
+                            <p><strong>Reference files:</strong> <code>2_SHARE_AFTER_Solution_Explainer.html</code>, <code>.env.example</code></p>
+<h3 id="6-strategy-selection-practical-pitfalls-concept">Concept<a class="headerlink" href="#6-strategy-selection-practical-pitfalls-concept" title="Permanent link">#</a></h3>
+<p>No single chunking or retrieval technique wins everywhere. Choosing well means matching the splitter to your document&#x27;s structure and adding retrieval-time enhancements like HyDE only where query-document mismatch hurts recall.</p>
+<h3 id="6-strategy-selection-practical-pitfalls-choosing-the-right-strategy">Choosing the Right Strategy<a class="headerlink" href="#6-strategy-selection-practical-pitfalls-choosing-the-right-strategy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Recursive / Fixed-Length (<code>RecursiveCharacterTextSplitter</code>, <code>CharacterTextSplitter</code>)</strong>:
+<ol>
+<li><strong>Best for</strong>: Plain text, quick prototypes, general-purpose baselines, and as a second-pass cap on oversized sections.</li>
+<li><strong>Watch out for</strong>: Can split headings away from their body text if used alone on structured docs.</li>
+</ol></li>
+<li><strong>Semantic (<code>SemanticChunker</code>)</strong>:
+<ol>
+<li><strong>Best for</strong>: Long, unstructured text that drifts across topics (meeting transcripts, essays, long-form articles) where retrieval quality outweighs one-time indexing cost.</li>
+<li><strong>Watch out for</strong>: One embedding call per sentence increases indexing time and cost.</li>
+</ol></li>
+<li><strong>Structure-Based (<code>MarkdownHeaderTextSplitter</code>)</strong>:
+<ol>
+<li><strong>Best for</strong>: Documents with explicit hierarchy — policies, manuals, Markdown, HTML — where section metadata aids citations and filtering.</li>
+<li><strong>Watch out for</strong>: Single sections can still be huge (follow up with a recursive splitter), and plain-text extractions without <code>#</code> markers will not split at all.</li>
+</ol></li>
+<li><strong>HyDE (Retrieval-time enhancement)</strong>:
+<ol>
+<li><strong>Best for</strong>: Short, vague, or colloquial queries whose phrasing differs from the indexed corpus.</li>
+<li><strong>Watch out for</strong>: Adds one extra LLM call (latency + cost) on every query.</li>
+</ol></li>
+</ol>
+<h3 id="6-strategy-selection-practical-pitfalls-common-operational-pitfalls">Common Operational Pitfalls<a class="headerlink" href="#6-strategy-selection-practical-pitfalls-common-operational-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Duplicate search results</strong>: Re-running <code>Chroma.from_documents(...)</code> without explicit <code>ids</code> appends duplicate copies of every chunk.</li>
+<li><strong>Retriever <code>k</code> exceeding chunk count</strong>: Passing <code>k=3</code> to a 2-chunk store triggers a warning; use <code>min(k, len(chunks))</code>.</li>
+<li><strong>Single-chunk output from Markdown splitter</strong>: Usually means the input lacks <code>#</code> heading syntax (e.g., raw PDF text extraction).</li>
+<li><strong>API &amp; model configuration</strong>: Missing/invalid <code>OPENAI_API_KEY</code> in <code>.env</code> causes <code>AuthenticationError</code> (401), and account-restricted model names (like <code>gpt-6-luna</code>) raise <code>NotFoundError</code> requiring a fallback model.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-how-all-building-blocks-connect" data-topic="7-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#7-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="7-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-how-all-building-blocks-connect-theory">
+                            <p>Chunking and HyDE operate on opposite sides of the RAG pipeline, and strong systems pair them cleanly:</p>
+<div class="ascii">INDEXING TIME (once per document)
+  Raw Doc ──► Clean whitespace ──► Choose Chunker:
+                                     • Structure-based (+ Recursive cap) for headed docs
+                                     • Semantic for unstructured topic-drifting text
+                                     • Recursive + 10–20% overlap as general baseline
+                                         │
+                                         ▼
+                              Embed chunks + preserve metadata ──► Store with deterministic IDs
+
+QUERY TIME (every user question)
+  User Query ──► [Optional HyDE: LLM drafts hypothetical doc] ──► Search (Vector / BM25)
+                                                                          │
+                                                                          ▼
+                                                     Top-k real chunks ──► Grounded LLM Answer</div>
+<ol>
+<li><strong>Chunking shapes what can be found</strong> by defining clean, well-sized, metadata-rich units of knowledge at ingestion time.</li>
+<li><strong>HyDE shapes how you search for it</strong> by bridging the phrasing gap between a user&#x27;s question and those stored chunks at query time.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-quick-self-check-questions" data-topic="8-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="8-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why do we add 10%–20% overlap between chunks, and what breaks with zero overlap?</p>
+    <p>Without overlap, a sentence straddling a chunk boundary is split into two incomplete halves, neither of which matches a user&#x27;s query well. Overlap repeats the boundary text so the full sentence stays intact in at least one chunk.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why did <code>chunk_size=150</code> outperform both <code>50</code> and <code>400</code> on the short heart article?</p>
+    <p><code>50</code> characters fragmented single facts across multiple pieces, while <code>400</code> characters packed half the article into one blurry block with unnecessary tokens. <code>150</code> characters kept roughly one complete idea per chunk.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">What is the structural flaw in <code>CharacterTextSplitter(separator=&quot;\n&quot;)</code> even though it avoids breaking words?</p>
+    <p>It only tracks character counts and line breaks, not document hierarchy — so a heading (like <code>### Unsupervised Learning</code>) can end up at the bottom of one chunk while its explanation lands in the next.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">You are building a RAG system over a 300-page HR policy PDF with clear section headings. Which chunking approach should you use?</p>
+    <p>Two-stage chunking: split by structure/headings first so every chunk stays aligned to a section and carries its heading path in metadata (useful for filtering and citations), then apply <code>RecursiveCharacterTextSplitter</code> to any section that is still too long.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">When is the extra cost of <code>SemanticChunker</code> justified?</p>
+    <p>When documents lack headings or structural markers but shift topics frequently (such as meeting transcripts or long articles) and retrieval quality matters more than a one-time indexing cost.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">How does <code>MarkdownHeaderTextSplitter</code> metadata help answer a specific query like &quot;What is clustering?&quot;</p>
+    <p>The chunk carries <code>Header 3: Unsupervised Learning</code> (plus parent headers) in <code>.metadata</code>, which you can prepend to the chunk before embedding for stronger retrieval, use to filter by section, or display as a clear source citation.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">HyDE&#x27;s hypothetical document can contain made-up facts or nonexistent product names. Why doesn&#x27;t that corrupt the final RAG answer?</p>
+    <p>The hypothetical document is never shown to the user; it is used solely as a richer search query whose vocabulary and style match real indexed documents. The final answer is still generated strictly from the real retrieved documents.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="12-rag-embeddings-similarity-reranking.html">&larr; 12. RAG: Embeddings, Similarity &amp; Reranking</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="14-rag-tool-calling-basics.html">14. Tool Calling Basics &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

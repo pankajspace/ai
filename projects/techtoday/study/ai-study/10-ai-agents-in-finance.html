@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>10. AI Agents in Finance | AI Study | TechToday</title>
+    <meta name="description" content="Financial reasoning agents, deterministic calculators, SEC/filing retrieval, multi-agent research, and guardrails." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-llms-core-agent-patterns-through-a-finance-lens">1. LLMs &amp; Core Agent Patterns Through a Finance Lens</a></li><li><a href="#2-agent-frameworks-the-fundamental-analysis-system">2. Agent Frameworks &amp; The Fundamental Analysis System</a></li><li><a href="#3-deep-search-agents-financial-data-engineering">3. Deep Search Agents &amp; Financial Data Engineering</a></li><li><a href="#4-seven-reasoning-paradigms-on-the-trading-desk">4. Seven Reasoning Paradigms on the Trading Desk</a></li><li><a href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims">5. Multi-Agent Teams: Architecture, Trading Committees &amp; Insurance Claims</a></li><li><a href="#6-agentic-rag-hybrid-search-the-evaluation-triad">6. Agentic RAG, Hybrid Search &amp; The Evaluation Triad</a></li><li><a href="#7-evaluating-financial-agents-like-a-model-risk-committee">7. Evaluating Financial Agents Like a Model Risk Committee</a></li><li><a href="#8-production-engineering-reliability-cost-observability-guardrails-governance">8. Production Engineering: Reliability, Cost, Observability, Guardrails &amp; Governance</a></li><li><a href="#9-how-all-building-blocks-connect">9. How All Building Blocks Connect</a></li><li><a href="#10-quick-self-check-questions">10. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="10-ai-agents-in-finance">10. AI Agents in Finance<a class="headerlink" href="#10-ai-agents-in-finance" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>10-ai-agents-in-finance</code>. Covers the full arc of building regulator-ready financial AI agents — from LLM selection, financial ratios, and memory, through frameworks, fundamental analysis, deep search, reasoning paradigms, multi-agent committees, and agentic RAG, to model-risk evaluation and production hardening.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>17 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-llms-core-agent-patterns-through-a-finance-lens" data-topic="1-llms-core-agent-patterns-through-a-finance-lens">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-llms-core-agent-patterns-through-a-finance-lens">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-llms-core-agent-patterns-through-a-finance-lens" class="topic-title">LLMs &amp; Core Agent Patterns Through a Finance Lens<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-llms-core-agent-patterns-through-a-finance-lens">
+                    <div class="part-section is-collapsed" id="1-llms-core-agent-patterns-through-a-finance-lens-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-llms-core-agent-patterns-through-a-finance-lens-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-llms-core-agent-patterns-through-a-finance-lens-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-1.html</code>, <code>section-1-ai-agents-in-finance/step01_finbert_sentiment.py</code> – <code>step12_lab_2f_buy_hold_sell.py</code>, <code>fundamentals_tool.py</code>, <code>data/apple_earnings_call_sample.txt</code></p>
+<h3 id="1-llms-core-agent-patterns-through-a-finance-lens-concept">Concept<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens-concept" title="Permanent link">#</a></h3>
+<p>General agent mechanics (tools, memory, loops, orchestration) remain identical in finance, but a bank asks stricter questions: <em>Is this number live? Where does confidential client data travel? Can downstream dashboards parse this without crashing? Can an auditor trace every claim?</em> This section grounds LLMs, prompting, memory, and core design patterns in real equity and portfolio-management tasks.</p>
+<h3 id="1-llms-core-agent-patterns-through-a-finance-lens-key-mental-models">Key Mental Models<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Model selection is two-dimensional — data sensitivity first, reasoning depth second</strong>:
+<ol>
+<li><strong>Closed frontier models</strong> (GPT, Claude, Gemini) deliver top reasoning, but prompts leave the bank&#x27;s perimeter.</li>
+<li><strong>Open-weights models</strong> (Llama, Mistral, Gemma) can run on-prem so client data never leaves, at the cost of GPU infrastructure and ops.</li>
+<li><strong>Cashier vs. auditor</strong>: Use fast, non-reasoning models for high-volume summaries or classification (or narrow specialists like <code>FinBERT</code> on CPU for sentiment); reserve reasoning models for multi-quarter analysis.</li>
+</ol></li>
+<li><strong>Why fine-tuning is rarely the first move in finance</strong>:
+<ol>
+<li>Markets, rates, and regulations move weekly — fine-tuned weights go stale fast.</li>
+<li>Uploading confidential client records to external fine-tuning endpoints creates compliance risk.</li>
+<li>Rule of thumb: use <strong>fine-tuning / small classifiers</strong> for stable style or narrow classification, <strong>tools</strong> for live prices/ratios, <strong>RAG</strong> for private bank documents, and <strong>agents</strong> for multi-step decisions.</li>
+</ol></li>
+<li><strong>&quot;Valid JSON&quot; is not &quot;usable JSON&quot;</strong> (<code>step02_lab_1a_earnings_json.py</code>):
+<ol>
+<li>Three models asked for JSON can return <code>98700000000</code> (number), <code>&quot;\$98.7B (+6% YoY)&quot;</code> (string), or <code>&quot;\$98.7 billion&quot;</code> (string). Only the numeric contract works in downstream math (<code>revenue &gt; 90e9</code>).</li>
+<li>Always specify <strong>exact keys, types, and units</strong> — or enforce a strict JSON Schema / structured output (<code>output_type</code>).</li>
+</ol></li>
+<li><strong>Knowledge cutoff &amp; live data</strong> (<code>step03_lab_1b_knowledge_cutoff.py</code>, <code>step04_lab_1c_price.py</code>):
+<ol>
+<li>In finance, stale is wrong. Any &quot;now&quot; question must go through a live tool (e.g., <code>@function_tool</code> wrapping <code>yfinance</code> OHLCV data).</li>
+<li>Asking the agent to return the <strong>date</strong> alongside the price acts as a lie detector proving the value came from the tool rather than training memory.</li>
+</ol></li>
+<li><strong>Financial ratios &amp; the denominator trap</strong> (<code>step05_lab_2a_ratio_tool.py</code>):
+<ol>
+<li>Three ratio families: <strong>Profitability</strong> (gross/operating/net margins, ROA, ROE), <strong>Valuation</strong> (P/E, P/B, EV/EBITDA, EV/Sales), and <strong>Liquidity</strong> (current, quick, cash ratios).</li>
+<li>Tools make numbers trustworthy, but <strong>interpretation is still the LLM&#x27;s</strong> and can be shallow: Apple&#x27;s ROE of ~171% is driven by aggressive share buybacks shrinking shareholders&#x27; equity (the denominator), and a current ratio below 1.0 can be a deliberate cash-management choice rather than distress.</li>
+</ol></li>
+<li><strong>Memory hierarchy on a trading desk</strong> (<code>step06_lab_2b_working_memory.py</code>, <code>step07_lab_2c_episodic_memory.py</code>):
+<ol>
+<li><strong>Working memory</strong> (<code>SQLiteSession</code> in RAM): Today&#x27;s trader notepad. Without passing the same session on turn 2 (&quot;reduce equity to 50%&quot;), the agent forgets the starting 70/20/10 portfolio.</li>
+<li><strong>Episodic memory</strong> (Chroma vector store on disk): The end-of-day journal. Flatten chat → summarize into structured JSON (including <code>portfolio_allocation_trajectory</code>, <code>what_worked</code>, <code>what_didnt_work</code>) → embed into Chroma → retrieve top matches on Day 2 and paste into the prompt as <em>&quot;guidance, not strict rules&quot;</em> (market regimes change).</li>
+<li><strong>Semantic memory</strong>: Facts and mandates (&quot;max 35% per sector&quot;). Must stay explicit and client-correctable for suitability compliance.</li>
+<li><strong>Procedural memory</strong>: Documented SOP checklists (KYC, underwriting, rebalancing workflows).</li>
+</ol></li>
+<li><strong>Core agent patterns in action</strong>:
+<ol>
+<li><strong>Workflow engineering</strong> (<code>step08_trend_check.py</code>): Not every plan step needs an LLM; compute moving averages and trends in plain Python.</li>
+<li><strong>ReAct streaming</strong> (<code>step09_lab_2d_react_price.py</code>): LlamaIndex <code>ReActAgent</code> streams explicit <code>Thought → Action → Observation</code> steps for auditability.</li>
+<li><strong>Self-consistency</strong> (<code>step10_self_consistency.py</code>): Run the same earnings-surprise prompt multiple times at <code>temperature=1.0</code> and take the majority vote.</li>
+<li><strong>Evaluator–optimizer loop</strong> (<code>step11_lab_2e_news_loop.py</code>): A searcher gathers Reuters-only Eurozone news from the last 2 days; a fresh-eyes evaluator with a typed <code>output_type</code> (<code>Literal[&quot;successful&quot;, &quot;needs_improvement&quot;]</code>) checks source, date window, and links until passing or hitting <code>max_iteration</code>.</li>
+<li><strong>Sequential relay</strong> (<code>step12_lab_2f_buy_hold_sell.py</code>): Retrieval (facts only) → Analysis (ratings + risks) → Decision (<code>BUY / HOLD / SELL</code> + watchlist tripwires), passing a strict JSON baton between agents.</li>
+</ol></li>
+</ol>
+<h3 id="1-llms-core-agent-patterns-through-a-finance-lens-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The 100-example few-shot problem</strong>: Packing dozens of labelled examples into every prompt inflates token cost and latency; switch to retrieval or a small fine-tuned classifier instead.</li>
+<li><strong>Stale prompt dates</strong>: Baking <code>datetime.now()</code> into agent instructions at startup goes stale if a long-lived session stays open overnight.</li>
+<li><strong>Unchecked knowledge leaks</strong>: In <code>step12_lab_2f_buy_hold_sell.py</code>, an analysis agent may invent plausible risks (&quot;market competition&quot;) not backed by input ratios unless explicitly constrained to cite input evidence.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-llms-core-agent-patterns-through-a-finance-lens-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-llms-core-agent-patterns-through-a-finance-lens-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-llms-core-agent-patterns-through-a-finance-lens-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-llms-core-agent-patterns-through-a-finance-lens-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Finbert Sentiment</span><span class="code-ref-file">ai-agents-in-finance-code/section-1-ai-agents-in-finance/step01_finbert_sentiment.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;Try it: see a classifier in action (FinBERT runs on a laptop CPU, no API key).&quot;&quot;&quot;
+from transformers import pipeline
+
+# FinBERT is a classifier: sentence in → label out. It cannot write text.
+finbert = pipeline(&quot;text-classification&quot;, model=&quot;ProsusAI/finbert&quot;)
+
+headlines = [
+    &quot;Apple reports record-breaking revenue in Q4 despite market slowdown&quot;,
+    &quot;Tesla stock falls after earnings miss expectations&quot;,
+]
+for h in headlines:
+    print(h, &quot;→&quot;, finbert(h)[0])     # e.g. {&#x27;label&#x27;: &#x27;positive&#x27;, &#x27;score&#x27;: 0.93}
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step12 Lab 2F Buy Hold Sell</span><span class="code-ref-file">ai-agents-in-finance-code/section-1-ai-agents-in-finance/step12_lab_2f_buy_hold_sell.py</span></div>
+<pre><code data-lang="python">
+ratios = collect_ratios(ticker)
+    return {
+        &quot;profitability_ratios&quot;: pick(ratios, PROFITABILITY_RATIOS),
+        &quot;valuation_ratios&quot;:     pick(ratios, VALUATION_RATIOS),
+    }
+
+
+# Step 2 · three agents, each with a JSON contract
+MODEL = &quot;gpt-4o-mini&quot;
+
+fundamental_retrieval_agent = Agent(
+    name=&quot;Fundamental Retrieval Agent&quot;, model=MODEL, tools=[get_company_fundamentals],
+    instructions=&quot;&quot;&quot;
+You are the Fundamental Retrieval Agent.
+Tasks:
+1) Call the fundamentals tool for the specified ticker.
+2) Output ONLY valid JSON with this schema. Keep the output strictly factual: no interpretation.
+{ &quot;ticker&quot;: &quot;...&quot;, &quot;fundamentals&quot;: { ... } }   // raw numbers from tools
+&quot;&quot;&quot;,
+)
+
+fundamental_analysis_agent = Agent(
+    name=&quot;Fundamental Analysis Agent&quot;, model=MODEL,
+    instructions=&quot;&quot;&quot;
+You are the Fundamental Analysis Agent.
+Input: JSON from the Retrieval Agent.
+Tasks:
+1) Interpret the fundamentals along 2 dimensions:
+   - Profitability (profitability, margins, ROE)
+   - Valuation (P/E, EV/Sales)
+2) Identify 2-3 key risks (e.g., valuation risk, margin sustainability).
+3) Output ONLY valid JSON with this schema:
+{
+  &quot;ticker&quot;: &quot;...&quot;,
+  &quot;fundamentals&quot;: { ... },          // keep from input
+  &quot;analysis&quot;: {
+    &quot;Profitability&quot;: { &quot;rating&quot;: &quot;strong|neutral|weak&quot;, &quot;evidence&quot;: [string, ...] },
+    &quot;valuation&quot;: { &quot;rating&quot;: &quot;cheap|fair|expensive&quot;, &quot;evidence&quot;: [string, ...] },
+    &quot;risks&quot;: [string, ...]
+  }
+}
+Rules:
+- Keep evidence short and specific.
+&quot;&quot;&quot;,
+)
+
+decision_agent = Agent(
+    name=&quot;Decision Agent&quot;, model=MODEL,
+    instructions=&quot;&quot;&quot;
+You are the Decision Agent.
+Input: JSON from the Fundamental Analysis Agent.
+Tasks: Based only on the input coming from the Fundamental Analysis Agent:
+1) Produce a simple stance: BUY, HOLD, or SELL.
+2) Provide 3 bullet reasons grounded in the analysis.
+3) Provide a &quot;watchlist&quot; section: what metrics would change your stance.
+Output ONLY valid JSON:
+{ &quot;ticker&quot;: &quot;...&quot;, &quot;stance&quot;: &quot;BUY|HOLD|SELL&quot;,
+  &quot;summary&quot;: { &quot;reasons&quot;: [string, string, string], &quot;watchlist&quot;: [string, string, string] } }
+# ... (see full file: step12_lab_2f_buy_hold_sell.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-agent-frameworks-the-fundamental-analysis-system" data-topic="2-agent-frameworks-the-fundamental-analysis-system">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-agent-frameworks-the-fundamental-analysis-system">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-agent-frameworks-the-fundamental-analysis-system" class="topic-title">Agent Frameworks &amp; The Fundamental Analysis System<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-agent-frameworks-the-fundamental-analysis-system">
+                    <div class="part-section is-collapsed" id="2-agent-frameworks-the-fundamental-analysis-system-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-agent-frameworks-the-fundamental-analysis-system-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-agent-frameworks-the-fundamental-analysis-system-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-2.html</code>, <code>section-2-agent-frameworks-and-fundamentals/framework_comparison/</code> (<code>step01_openai_agents_version.py</code> – <code>step04_pydantic_ai_version.py</code>, <code>common.py</code>), <code>fundamental_analysis_agent/</code> (<code>main.py</code>, <code>agents/*.py</code>, <code>tools/*.py</code>)</p>
+<h3 id="2-agent-frameworks-the-fundamental-analysis-system-concept">Concept<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-concept" title="Permanent link">#</a></h3>
+<p>Every modern agent framework covers the table stakes (tool calling, loops, state, JSON output, retries). Choosing one comes down to its <strong>single superpower</strong>, its <strong>token architecture cost</strong>, and how it layers with open standards (<strong>MCP</strong> for tools, <strong>A2A</strong> for agent-to-agent interoperability). The section then builds a 5-specialist + 1-orchestrator &quot;analyst in a box&quot; that produces a full equity brief in under 60 seconds for ~\$0.15–\$0.25.</p>
+<h3 id="2-agent-frameworks-the-fundamental-analysis-system-key-mental-models">Key Mental Models<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Ten frameworks — one superpower each</strong>:
+<ol>
+<li><strong>OpenAI Agents SDK</strong> — Production (lightweight, tracing, guardrails).</li>
+<li><strong>LangChain / LangGraph</strong> — Flexibility (explicit graph state &amp; control).</li>
+<li><strong>Google ADK</strong> — Enterprise scale.</li>
+<li><strong>CrewAI</strong> — Roles &amp; team delegation.</li>
+<li><strong>AutoGen</strong> — Conversation (multi-agent group meetings).</li>
+<li><strong>PydanticAI</strong> — Schema (type-safe structured outputs &amp; validation retries).</li>
+<li><strong>Mistral</strong> — Sovereignty (on-prem / EU compliance).</li>
+<li><strong>smolagents</strong> — Code-first agents.</li>
+<li><strong>Claude Agent SDK</strong> — Safety + computer/screen use &amp; in-process MCP.</li>
+<li><strong>LlamaIndex</strong> — Documents &amp; retrieval pipelines.</li>
+</ol></li>
+<li><strong>Architecture is a pricing decision</strong> (<code>framework_comparison/</code>):
+<ol>
+<li>Running the exact same P/E comparison task (Apple vs. JPMorgan) takes ~2.4k–2.8k tokens in OpenAI Agents SDK, LangChain, and PydanticAI, but <strong>~28k tokens (~10×)</strong> in AutoGen because a group-chat &quot;meeting&quot; repeatedly re-reads the full conversation.</li>
+<li><strong>Six cost levers</strong>: model tiering, context compression, prompt caching (50–90% off identical prefixes), batch APIs for overnight jobs, in-app tool caching, and per-agent token budgets.</li>
+</ol></li>
+<li><strong>Frameworks are layers, not rivals</strong>: Banks commonly prototype in flexible tools (LangGraph/CrewAI) and layer production orchestration (OpenAI SDK / ADK / Claude SDK) with <strong>MCP</strong> (&quot;USB-C for tools&quot;) and <strong>A2A</strong> underneath.</li>
+</ol>
+<h3 id="2-agent-frameworks-the-fundamental-analysis-system-how-it-works-the-fundamental-analysis-system">How It Works: The Fundamental Analysis System<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-how-it-works-the-fundamental-analysis-system" title="Permanent link">#</a></h3>
+<div class="ascii">                        OrchestratorAgent (.as_tool())
+                                      │
+        ┌─────────────────────────────┼─────────────────────────────┐
+        ▼  Phase 1 (Parallel)         ▼                             ▼
+[FinancialDataAgent]      [NewsAndSentimentAgent]             [RiskAgent]
+(3 statements + ratios)    (headlines + sentiment)      (shared cached tools)
+        │                             │                             │
+        └──────────────► Phase 2: [ValuationAgent] ◄────────────────┘
+                         (DCF model + weighted peer multiples)
+                                      │
+                                      ▼
+                         Phase 3: [ReportWriterAgent]
+                         (tools=[], 5×4 rating lookup table)</div>
+<ol>
+<li><strong>Agents-as-tools vs. handoffs</strong>: The orchestrator wraps all five specialists with <code>.as_tool(...)</code> instead of handing off control, because it must <strong>stay in charge</strong>, run Phase 1 in parallel, extract a <code>FINANCIAL CONTEXT</code> hand-off block for <code>ValuationAgent</code>, and pass all four reports to <code>ReportWriterAgent</code>.</li>
+<li><strong>Three tool design rules</strong>: Return structured JSON strings, never crash (return <code>{&quot;error&quot;: ...}</code> so the pipeline continues), and <strong>cache in memory</strong> by <code>(tool_name, ticker)</code> so <code>FinancialDataAgent</code> and <code>RiskAgent</code> do not double-fetch the balance sheet.</li>
+<li><strong>Two valuation lenses</strong>:
+<ol>
+<li><strong>DCF (<code>run_dcf_model</code>)</strong>: Projects 5 years of Free Cash Flow (FCF = operating cash flow − capex), discounts at <code>discount_rate</code> (default 9%), adds terminal value (capped at 3% terminal growth — ~75% of total value!), subtracts net debt, and divides by share count. Small assumption shifts cause huge swings.</li>
+<li><strong>Peer multiples (<code>get_peer_multiples</code>)</strong>: Computes a weighted premium vs. sector peers (Forward P/E 30%, EV/EBITDA 25%, Trailing P/E 20%, P/S 15%, P/B 10%).</li>
+</ol></li>
+<li><strong>Deterministic verdicts, LLM reasoning</strong>: DCF upside bands, weighted peer premiums, and the final 5×4 Valuation × Risk rating table (<code>STRONG BUY</code> to <code>STRONG SELL</code>) are deterministic. When DCF and peers disagree, <code>ValuationAgent</code> adopts the <strong>more conservative</strong> verdict.</li>
+</ol>
+<h3 id="2-agent-frameworks-the-fundamental-analysis-system-trade-offs-pitfalls-the-7-real-world-bugs">Trade-Offs &amp; Pitfalls (The 7+ Real-World Bugs)<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-trade-offs-pitfalls-the-7-real-world-bugs" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Push deterministic math into Python</strong>: Letting an LLM classify raw peer premiums produced inconsistent verdicts; moving <code>_peer_verdict</code> into Python fixed it permanently.</li>
+<li><strong>Prompt ordering matters</strong>: Placing the 5×4 rating table at the bottom of <code>ReportWriterAgent</code>&#x27;s prompt caused the LLM to pick a rating before reading the rules; moving the table and an explicit derivation block to the <strong>top</strong> fixed it.</li>
+<li><strong>The mirror trap</strong>: Positive DCF upside means <em>cheap</em> (undervalued), while a positive peer premium means <em>expensive</em> (overvalued).</li>
+<li><strong>The unit trap</strong>: Yahoo Finance returns <code>debtToEquity</code> already multiplied by 100 (<code>102.63</code> means <code>1.03×</code>, not <code>102×</code>), tricking an LLM checking <code>&gt; 2.0×</code> into false high-leverage alarms unless normalized in the tool.</li>
+<li><strong>The substring false alarm</strong>: Checking <code>&quot;fine&quot; in headline</code> flags <em>&quot;Apple redefines...&quot;</em> (<code>re-de-fine-s</code>) as a regulatory fine; always use whole-word regex boundaries.</li>
+<li><strong>Verify parallelism, never assume it</strong>: The SDK only runs Phase 1 in parallel if the LLM emits all three tool calls in one turn — verify via <code>--trace</code> (three <code>CALL</code>s before any <code>OUTPUT</code>).</li>
+<li><strong>Extreme outlier distortion</strong>: A single +242% P/B premium (from buybacks shrinking equity) can drag a weighted peer average up a whole tier even at 10% weight.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-agent-frameworks-the-fundamental-analysis-system-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-agent-frameworks-the-fundamental-analysis-system-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-agent-frameworks-the-fundamental-analysis-system-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Openai Agents Version</span><span class="code-ref-file">ai-agents-in-finance-code/section-2-agent-frameworks-and-fundamentals/framework_comparison/step01_openai_agents_version.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;OpenAI Agents SDK: one agent, two tools, a runner (≈2,651 tokens in the notes&#x27; run).&quot;&quot;&quot;
+from agents import Agent, Runner, function_tool
+
+from common import MODEL, compute_pe_ratio, get_stock_data, input_message, system_message
+
+agent = Agent(
+    name=&quot;Financial Analysis Agent&quot;,
+    instructions=system_message,
+    tools=[function_tool(get_stock_data), function_tool(compute_pe_ratio)],
+    model=MODEL,
+)
+result = Runner.run_sync(agent, input_message)
+print(result.final_output)                 # a prose memo; steps appear in OpenAI tracing
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step04 Pydantic Ai Version</span><span class="code-ref-file">ai-agents-in-finance-code/section-2-agent-frameworks-and-fundamentals/framework_comparison/step04_pydantic_ai_version.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;PydanticAI: declare the form first (≈2,382 tokens in the notes&#x27; run).&quot;&quot;&quot;
+from pydantic import BaseModel, Field
+from pydantic_ai import Agent
+
+from common import MODEL, compute_pe_ratio, get_stock_data, input_message, system_message
+
+
+class InvestmentMemo(BaseModel):            # the &quot;form&quot; every answer must fill in
+    aapl_pe: float = Field(description=&quot;Computed P/E for AAPL&quot;)
+    jpm_pe: float = Field(description=&quot;Computed P/E for JPM&quot;)
+    memo: str = Field(description=&quot;Short comparative memo&quot;)
+
+
+agent = Agent(f&quot;openai:{MODEL}&quot;, system_prompt=system_message, output_type=InvestmentMemo,
+              tools=[get_stock_data, compute_pe_ratio])
+result = agent.run_sync(input_message)
+print(result.output.model_dump_json(indent=2))   # validated JSON, not prose
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-deep-search-agents-financial-data-engineering" data-topic="3-deep-search-agents-financial-data-engineering">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-deep-search-agents-financial-data-engineering">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-deep-search-agents-financial-data-engineering" class="topic-title">Deep Search Agents &amp; Financial Data Engineering<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-deep-search-agents-financial-data-engineering">
+                    <div class="part-section is-collapsed" id="3-deep-search-agents-financial-data-engineering-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-deep-search-agents-financial-data-engineering-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-deep-search-agents-financial-data-engineering-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-3.html</code>, <code>section-3-deep-search-agents/</code> (<code>common.py</code>, <code>planner.py</code>, <code>researcher.py</code>, <code>validator.py</code>, <code>synthesizer.py</code>, <code>step01_try_planner.py</code>, <code>step02_deep_search_agent.py</code>, <code>tools/financial_data.py</code>, <code>tools/sec_filings.py</code>, <code>tools/web_search.py</code>)</p>
+<h3 id="3-deep-search-agents-financial-data-engineering-concept">Concept<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-concept" title="Permanent link">#</a></h3>
+<p>Whereas Section 2&#x27;s fundamental analyzer runs a fixed 3-phase workflow, a <strong>deep search agent</strong> writes its own research plan as a <strong>dependency graph</strong>, executes independent tasks in parallel waves, validates findings with deterministic Python rules, re-plans when gaps or errors appear, and synthesizes a structured investment memo. Half of the system is ordinary Python — LLMs are reserved strictly for planning, analysis, and writing.</p>
+<h3 id="3-deep-search-agents-financial-data-engineering-how-it-works-the-4-phase-deep-search-loop">How It Works: The 4-Phase Deep Search Loop<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-how-it-works-the-4-phase-deep-search-loop" title="Permanent link">#</a></h3>
+<div class="ascii">Question ──► [Planner (LLM, temp=0)] ──► ResearchPlan (DAG of SubTasks)
+                    ▲                                  │
+                    │ re-plan (up to 2×,               ▼
+                    │ gaps + errors appended)   [Researcher (asyncio.gather)]
+                    │                           Wave 1: independent fetches
+                    │                           Wave 2+: dependent synthesis
+                    │                                  │
+                    │                                  ▼
+             [Validator (Pure Python)] ◄─────── results dict
+                    │
+                    ├── is_valid == True (or max retries hit)
+                    ▼
+             [Synthesizer (LLM, ResearchReport)] ──► output/report.json</div>
+<h3 id="3-deep-search-agents-financial-data-engineering-key-mental-models">Key Mental Models<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Basic RAG vs. Deep Search</strong>: Basic RAG is a librarian making one trip to one vector store (1–5s). Deep search is a junior analyst planning sub-tasks across live APIs, SEC EDGAR 10-K filings (<code>Item 1A</code>), and trusted web news (Tavily <code>include_domains</code>), computing ratios, cross-checking numbers, and looping until checks pass (~30s, ~\$0.15).</li>
+<li><strong>The three-attempt architecture lesson (AI Alliance)</strong>:
+<ol>
+<li><em>Attempt 1 (too simple)</em>: Single ReAct LLM invented numbers on tool errors and forgot earlier context.</li>
+<li><em>Attempt 2 (too clever)</em>: LLM checkers at every step approved hallucinated data, rejected valid data, and burned tokens on coordination.</li>
+<li><em>Attempt 3 (just right)</em>: Plan up front as a task graph, execute in waves, verify with <strong>plain Python checks</strong>, and re-plan only on failure.</li>
+</ol></li>
+<li><strong>Financial data is &quot;adversarial&quot; (80% of the engineering work)</strong>:
+<ol>
+<li><strong>10-K table traps</strong>: Units hidden in headers, <code>(1)</code> footnote markers parsed as <code>-1</code>, negatives in parentheses <code>(1,234)</code>, merged cells.</li>
+<li><strong>Fiscal calendar mismatch</strong>: NVIDIA&#x27;s FY2024 ended in January 2024 (mostly calendar 2023), while AMD and Intel use calendar years. Comparing &quot;Q1 2024&quot; naively compares different months.</li>
+<li><strong>Normalize early, cache forever</strong>: Filed quarterly numbers never change; convert raw API payloads into clean, unit-labelled Pydantic models (<code>CompanyMetrics</code>) where unknown values stay <code>None</code> (never <code>0</code>).</li>
+</ol></li>
+<li><strong>Wave-based DAG execution (<code>researcher.py</code>)</strong>:
+<ol>
+<li>Each loop finds all <code>PENDING</code> tasks whose dependencies are all <code>COMPLETED</code> (<code>all([])</code> is <code>True</code> so Wave 1 starts immediately) and fires them concurrently via <code>asyncio.gather</code>.</li>
+<li>Every <code>run_task</code> wraps errors in <code>try/except</code>, marking <code>task.status = FAILED</code> rather than crashing <code>gather</code> and losing the whole wave.</li>
+<li>A safety exit (<code>if not ready: break</code>) prevents infinite loops when downstream tasks are blocked by an upstream failure.</li>
+</ol></li>
+<li><strong>Three validation buckets (<code>validator.py</code>, zero LLMs)</strong>:
+<ol>
+<li><strong>Errors</strong> <em>(block memo)</em>: Mathematically impossible numbers (gross margin outside <code>-50%..100%</code>, <code>operating_margin &gt; gross_margin</code>).</li>
+<li><strong>Warnings</strong> <em>(pass through to memo)</em>: Plausible extremes (e.g., AMD P/E of <code>195.3</code> after depressed earnings, or revenue growth beyond <code>±300%</code>). Passing warnings to the synthesizer makes the memo honest instead of hiding anomalies.</li>
+<li><strong>Gaps</strong> <em>(trigger re-plan)</em>: Any task with <code>status != COMPLETED</code> (catches both <code>FAILED</code> and stuck <code>PENDING</code> tasks) or missing tickers.</li>
+</ol></li>
+<li><strong>Swapping in PydanticAI (<code>step01_try_planner.py</code>, <code>step02_deep_search_agent.py</code>)</strong>:
+<ol>
+<li>Only the LLM calls in <code>planner.py</code> and <code>synthesizer.py</code> change (<code>output_type=ResearchPlan</code>, <code>retries=2</code> to auto-correct malformed JSON, and <code>TestModel</code> for free plumbing dry runs). Tools, wave execution, and Python validation remain untouched.</li>
+</ol></li>
+</ol>
+<h3 id="3-deep-search-agents-financial-data-engineering-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pretty ≠ accurate</strong>: The <em>FinDeepResearch</em> benchmark showed well-formatted memos often hide invented numbers; never judge output by layout.</li>
+<li><strong>Naive re-planning re-fetches everything</strong>: Starting from scratch on a retry works for learning, but production systems cache successful tasks and re-run only failed branches.</li>
+<li><strong>Text-search coverage checks can be fooled</strong>: Searching results for <code>&quot;AMD&quot;</code> still passes when AMD&#x27;s API failed because error messages and news mention <code>&quot;AMD&quot;</code>; layer multiple simple checks (<code>status != COMPLETED</code> + schema validation via <code>CompanyMetrics.model_validate_json</code>).</li>
+<li><strong>Production context hygiene</strong>: Keep 50k–100k token runs clean by summarizing as you go, filing intermediate outputs to S3/disk, keeping only the latest N tool results, or delegating 10-K reading to isolated sub-agents. Use <code>asyncio.Semaphore</code> for rate limits and workflow engines (e.g., Temporal) for crash recovery.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-deep-search-agents-financial-data-engineering-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-deep-search-agents-financial-data-engineering-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-deep-search-agents-financial-data-engineering-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Common</span><span class="code-ref-file">ai-agents-in-finance-code/section-3-deep-search-agents/common.py</span></div>
+<pre><code data-lang="python">
+# common.py — the &quot;forms&quot; that every part of the agent fills in (lab version)
+from enum import Enum
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+load_dotenv()                          # copies the .env values into os.environ
+
+PLANNING_MODEL = &quot;openai:gpt-4o&quot;       # &quot;provider:model&quot; in one string
+SYNTHESIS_MODEL = &quot;openai:gpt-4o&quot;
+# Prefer Claude? Set ANTHROPIC_API_KEY and use &quot;anthropic:&lt;model name&gt;&quot;,
+# e.g. &quot;anthropic:claude-sonnet-5-5&quot; — check your provider&#x27;s current names.
+
+
+class TaskStatus(str, Enum):         # the 4 stickers a task can wear
+    PENDING = &quot;pending&quot;              # not started yet
+    RUNNING = &quot;running&quot;              # a tool is working on it
+    COMPLETED = &quot;completed&quot;          # finished, result saved
+    FAILED = &quot;failed&quot;                # the tool raised an error
+
+
+class SubTask(BaseModel):
+    &quot;&quot;&quot;A single research sub-task within a plan.&quot;&quot;&quot;
+    id: int                                          # 1, 2, 3 …
+    description: str                                 # the job, in plain English
+    data_sources: list[str] = Field(
+        description=&quot;Tools: &#x27;financial_api&#x27;, &#x27;sec_filing&#x27;, &#x27;web_search&#x27;&quot;
+    )
+    dependencies: list[int] = Field(default_factory=list)  # ids to wait for
+    status: TaskStatus = TaskStatus.PENDING          # only OUR code changes this
+
+
+class ResearchPlan(BaseModel):                       # what the planner returns
+    question: str
+    sub_tasks: list[SubTask]
+
+
+class CompanyMetrics(BaseModel):                     # one company, clean numbers
+    ticker: str
+    revenue: float | None = None             # $ millions
+    revenue_growth: float | None = None      # % vs the year before
+    eps: float | None = None                 # earnings per share, $
+    gross_margin: float | None = None        # %
+    operating_margin: float | None = None    # %
+    pe_ratio: float | None = None            # price ÷ EPS
+    market_cap: float | None = None          # $
+
+
+class ValidationResult(BaseModel):                   # the checker&#x27;s report card
+    is_valid: bool
+    errors: list[str] = Field(default_factory=list)     # impossible numbers
+    warnings: list[str] = Field(default_factory=list)   # odd but possible
+    gaps: list[str] = Field(default_factory=list)       # missing pieces
+
+
+class ResearchReport(BaseModel):                     # the final memo
+    title: str
+    executive_summary: str
+# ... (see full file: common.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Planner</span><span class="code-ref-file">ai-agents-in-finance-code/section-3-deep-search-agents/planner.py</span></div>
+<pre><code data-lang="python">
+# planner.py — lab version, with PydanticAI
+from pydantic_ai import Agent
+from common import PLANNING_MODEL, ResearchPlan
+
+PLANNER_SYSTEM_PROMPT = &quot;&quot;&quot;You are a financial research planner. Given a research
+question, decompose it into concrete sub-tasks that can be executed by tools.
+
+Available data sources:
+- financial_api: Structured financial metrics (revenue, EPS, margins, P/E, market cap)
+- sec_filing: SEC filing content (risk factors, business descriptions, MD&amp;A)
+- web_search: Recent news, competitive intelligence, analyst commentary
+
+Rules:
+1. Each sub-task must have a clear, measurable outcome.
+2. Specify which data_sources each sub-task should use.
+3. Mark dependencies — which tasks must complete before others can start.
+4. Tasks with no dependencies can run in parallel.
+5. Always include a final synthesis task that depends on all data-gathering tasks.
+6. For multi-company comparisons, create parallel tasks for each company.
+
+Respond with a JSON object matching the ResearchPlan schema.&quot;&quot;&quot;
+
+planner_agent = Agent(
+    model=PLANNING_MODEL,
+    system_prompt=PLANNER_SYSTEM_PROMPT,
+    output_type=ResearchPlan,             # the form the answer must fit
+    retries=2,                            # wrong shape? sent back, up to 2 times
+    model_settings={&quot;temperature&quot;: 0},
+)
+
+
+async def create_research_plan(question: str) -&gt; ResearchPlan:
+    result = await planner_agent.run(question)
+    return result.output                  # already a ResearchPlan object
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-seven-reasoning-paradigms-on-the-trading-desk" data-topic="4-seven-reasoning-paradigms-on-the-trading-desk">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-seven-reasoning-paradigms-on-the-trading-desk">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-seven-reasoning-paradigms-on-the-trading-desk" class="topic-title">Seven Reasoning Paradigms on the Trading Desk<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-seven-reasoning-paradigms-on-the-trading-desk">
+                    <div class="part-section is-collapsed" id="4-seven-reasoning-paradigms-on-the-trading-desk-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-seven-reasoning-paradigms-on-the-trading-desk-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-seven-reasoning-paradigms-on-the-trading-desk-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-4.html</code>, <code>section-4-reasoning-paradigms/</code> (<code>step01_self_refine.py</code> – <code>step06_tot_hedge.py</code>, <code>lats/step07_lats_trim.py</code>)</p>
+<h3 id="4-seven-reasoning-paradigms-on-the-trading-desk-concept">Concept<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk-concept" title="Permanent link">#</a></h3>
+<p>The exact same LLM can produce a sloppy guess or an institutional-grade decision depending on its <strong>reasoning paradigm</strong> — the recipe governing how many times it is called, whether it checks external tools, whether it remembers past failures, and whether it searches across options before committing.</p>
+<h3 id="4-seven-reasoning-paradigms-on-the-trading-desk-the-seven-paradigms-escalating-ladder">The Seven Paradigms (Escalating Ladder)<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk-the-seven-paradigms-escalating-ladder" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Self-Refine</strong> (<code>step01_self_refine.py</code> — <em>draft an Apple investment thesis</em>):
+<ol>
+<li><strong>How it works</strong>: One model wears three hats in a loop — Generator → Feedback Provider → Refiner — stopping on an exact sentinel (<code>NO_FURTHER_FEEDBACK</code>) or <code>MAX_ITERATIONS</code>.</li>
+<li><strong>Strength</strong>: Produces a built-in audit trail (<code>history_feedback</code>) and catches internal inconsistencies (e.g., mixing up cash vs. net cash).</li>
+<li><strong>Pitfall</strong>: Same model = same blind spots; prompt size grows every round as history accumulates; all three prompts must share identical data and section contracts.</li>
+</ol></li>
+<li><strong>Self-Consistency</strong> (<code>step02_self_consistency.py</code> — <em>5-analyst BUY/HOLD/SELL vote</em>):
+<ol>
+<li><strong>How it works</strong>: Run N independent chain-of-thought paths with sampling diversity (<code>temperature=0.8</code>, <code>top_p</code>/<code>top_k</code>), parse a strict contract line (<code>RECOMMENDATION: &lt;BUY|HOLD|SELL&gt;</code>), and tally votes with <code>Counter</code>.</li>
+<li><strong>Strength</strong>: Agreement ratio acts as a <strong>confidence signal</strong> (<code>5–0</code> = high conviction, <code>4–1</code> = read dissent, <code>3–2</code> = flag <code>needs_human_review = True</code>).</li>
+<li><strong>Pitfall</strong>: N× cost, works only on closed label spaces, and offers zero protection against shared model bias.</li>
+</ol></li>
+<li><strong>ReAct with Claude Agent SDK</strong> (<code>step03_react_agent.py</code> — <em>live valuation vs. sector median</em>):
+<ol>
+<li><strong>How it works</strong>: Wraps focused Python tools (<code>get_valuation_ratios</code>, <code>get_sector_median_pe</code>, <code>get_balance_sheet</code>) inside an <strong>in-process MCP server</strong> (<code>create_sdk_mcp_server</code>). The SDK runs the loop and streams <code>AssistantMessage</code> (<code>TextBlock</code> → <code>[THOUGHT]</code>, <code>ToolUseBlock</code> → <code>[ACTION]</code>) and <code>UserMessage</code> (<code>ToolResultBlock</code> → <code>[OBSERVATION]</code>).</li>
+<li><strong>Strength</strong>: Grounds every number in live data (using <strong>sector medians</strong> rather than means to resist outliers) and fires independent tool calls in parallel.</li>
+</ol></li>
+<li><strong>CRITIC</strong> (<code>step04_critic_sketch.py</code> — <em>fact-check morning briefing</em>):
+<ol>
+<li><strong>How it works</strong>: Like Self-Refine, but inserts <strong>external tool verification</strong> between draft and critique, using relative numeric tolerances (<code>abs(claimed - source) &gt; 0.0005 * abs(source)</code>).</li>
+<li><strong>Strength</strong>: Code verifies exact numbers; the LLM only rewrites prose around corrected figures.</li>
+<li><strong>Pitfall</strong>: Stateless — catches the same mistake every morning without learning.</li>
+</ol></li>
+<li><strong>Reflexion</strong> (<code>step05_reflexion_shape.py</code> — <em>stop mis-flagging retailers with negative working capital</em>):
+<ol>
+<li><strong>How it works</strong>: Actor → Evaluator → Self-Reflection. On failure, writes a one-sentence plain-English lesson into persistent memory injected into future prompts (no weight updates).</li>
+<li><strong>Strength</strong>: Transparent, auditable, editable learning — a compliance officer can inspect or delete a lesson.</li>
+<li><strong>Pitfall</strong>: Over-general lessons (<em>&quot;never flag negative working capital&quot;</em>) break screening on distressed manufacturers; only pays off on repeated, similar tasks.</li>
+</ol></li>
+<li><strong>Tree of Thoughts (ToT)</strong> (<code>step06_tot_hedge.py</code> — <em>choose and size a \$5M NVDA earnings hedge</em>):
+<ol>
+<li><strong>How it works</strong>: Multi-level <strong>Generate → Score (structured JSON 1–10) → Prune (beam search, width 2) → Go deeper</strong>. Level 1 proposes 4 hedge instruments (puts, put spreads, ETFs, covered calls), prunes weak ones (e.g., covered calls), then Level 2 generates and scores contract sizings in context of each surviving parent (~13 LLM calls).</li>
+<li><strong>Pitfall</strong>: Scores are purely the model&#x27;s internal opinion (no market-data feedback) and nothing is learned across runs.</li>
+</ol></li>
+<li><strong>LATS (Language Agent Tree Search)</strong> (<code>lats/step07_lats_trim.py</code> — <em>plan a multi-step tech exposure trim from 40% to 30%</em>):
+<ol>
+<li><strong>How it works</strong>: Combines <strong>ReAct</strong> (environment observations like slippage in bps), <strong>ToT</strong> (branching &amp; scoring), <strong>Reflexion</strong> (lessons from failed plans), and <strong>Monte Carlo Tree Search (MCTS)</strong> in six steps: <em>Select (UCT formula) → Expand (K trims on <code>copy.deepcopy</code> states) → Evaluate (via reusable <code>SKILL.md</code> rubric) → Simulate → Backpropagate running averages up ancestors → Reflect</em>.</li>
+<li><strong>Key mental model (UCT)</strong>: Balances exploitation (high average value $V(s)$) with exploration (bonus for rarely visited branches). If an early favorite (<code>c2</code>) produces weak children, backpropagation pulls its average down and UCT automatically shifts search effort to better, less-explored branches (<code>c1</code>).</li>
+<li><strong>Pitfall</strong>: Highest call count, state complexity, and latency — reserve for high-stakes sequential planning where a wrong plan costs more than the search.</li>
+</ol></li>
+</ol>
+<h3 id="4-seven-reasoning-paradigms-on-the-trading-desk-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pick the lightest paradigm that fits the stakes</strong>: Do not run LATS for a simple price lookup or Self-Refine when live facts are missing.</li>
+<li><strong>Mix paradigms per agent</strong>: In multi-agent teams, pair ReAct + Reflexion on a research agent with Self-Consistency on the final decision agent.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-seven-reasoning-paradigms-on-the-trading-desk-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-seven-reasoning-paradigms-on-the-trading-desk-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-seven-reasoning-paradigms-on-the-trading-desk-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-seven-reasoning-paradigms-on-the-trading-desk-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Self Refine</span><span class="code-ref-file">ai-agents-in-finance-code/section-4-reasoning-paradigms/step01_self_refine.py</span></div>
+<pre><code data-lang="python">
+import os
+
+import anthropic
+from dotenv import load_dotenv
+
+load_dotenv()                                   # copies .env into os.environ
+client = anthropic.Anthropic(api_key=os.environ[&quot;ANTHROPIC_API_KEY&quot;])
+MODEL = &quot;claude-sonnet-4-6&quot;                     # any current Claude model works
+MAX_ITERATIONS = 3                              # at most 3 feedback → refine rounds
+
+
+def call_llm(prompt: str, max_tokens: int = 1024) -&gt; str:
+    &quot;&quot;&quot;One plain LLM call. All three roles below use THIS same function.&quot;&quot;&quot;
+    response = client.messages.create(
+        model=MODEL,
+        max_tokens=max_tokens,
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
+    )
+    return response.content[0].text             # the reply&#x27;s text
+
+
+def generate_initial_thesis(financials: str) -&gt; str:
+    &quot;&quot;&quot;Role 1 — the analyst writes a first draft.&quot;&quot;&quot;
+    prompt = f&quot;&quot;&quot;You are a senior equity analyst at a long-only asset management firm.
+Draft a concise investment thesis based on the following financial data:
+
+{financials}
+
+Your thesis should cover: key business drivers, valuation, and 2-3 key risks.
+Cite only metrics present in the data above; flag any outside claim as [unverified].
+Write 1-2 sentences for each section. Be concise.&quot;&quot;&quot;
+    return call_llm(prompt)
+
+
+def get_feedback(thesis: str, financials: str, history_feedback: str) -&gt; str:
+    &quot;&quot;&quot;Role 2 — the investment committee reviews the draft.&quot;&quot;&quot;
+    prompt = f&quot;&quot;&quot;You are a critical investment committee reviewer.
+Review the following investment thesis and provide specific, actionable feedback.
+Identify missing information, weak arguments, or factual gaps.
+Ground your feedback only on the metrics present in the provided data
+[Original query]; flag any outside claim as [unverified].
+Your feedback should cover the thesis sections: key business drivers,
+valuation, and 2-3 key risks.
+If no issue would block investment-committee approval, respond with exactly:
+NO_FURTHER_FEEDBACK
+Be concise.
+
+Original query:
+{financials}
+
+Previous theses and feedback:
+{history_feedback}
+
+Thesis to provide feedback on:
+{thesis}
+
+Feedback:&quot;&quot;&quot;
+    return call_llm(prompt)
+# ... (see full file: step01_self_refine.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step06 Tot Hedge</span><span class="code-ref-file">ai-agents-in-finance-code/section-4-reasoning-paradigms/step06_tot_hedge.py</span></div>
+<pre><code data-lang="python">
+import json
+import os
+
+import anthropic
+from dotenv import load_dotenv
+
+load_dotenv()
+client = anthropic.Anthropic(api_key=os.environ[&quot;ANTHROPIC_API_KEY&quot;])
+MODEL = &quot;claude-sonnet-4-6&quot;
+
+
+HEDGES_SCHEMA = {                       # &quot;give me a list of named ideas&quot;
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;candidates&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;name&quot;: {&quot;type&quot;: &quot;string&quot;},
+                    &quot;rationale&quot;: {&quot;type&quot;: &quot;string&quot;},
+                },
+                &quot;required&quot;: [&quot;name&quot;, &quot;rationale&quot;],
+                &quot;additionalProperties&quot;: False,
+            },
+        }
+    },
+    &quot;required&quot;: [&quot;candidates&quot;],
+    &quot;additionalProperties&quot;: False,
+}
+
+SCORE_SCHEMA = {                        # &quot;give me one number and why&quot;
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;score&quot;: {&quot;type&quot;: &quot;integer&quot;},
+        &quot;reasoning&quot;: {&quot;type&quot;: &quot;string&quot;},
+    },
+    &quot;required&quot;: [&quot;score&quot;, &quot;reasoning&quot;],
+    &quot;additionalProperties&quot;: False,
+}
+
+
+def ask_json(prompt: str, schema: dict) -&gt; dict:
+    &quot;&quot;&quot;One LLM call whose reply MUST match `schema` (structured outputs).&quot;&quot;&quot;
+    response = client.messages.create(
+        model=MODEL,
+        max_tokens=2048,
+        output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: schema}},
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
+    )
+    text = next(b.text for b in response.content if b.type == &quot;text&quot;)  # first text block
+    return json.loads(text)                                            # JSON text → dict
+
+
+def generate_hedges(portfolio: str, scenario: str, n: int) -&gt; list[dict]:
+    &quot;&quot;&quot;Thought generator, level 1: n hedge ideas in ONE call.&quot;&quot;&quot;
+    prompt = (
+        f&quot;Portfolio: {portfolio}\nStress scenario: {scenario}\n&quot;
+# ... (see full file: step06_tot_hedge.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-multi-agent-teams-architecture-trading-committees-insurance-claims" data-topic="5-multi-agent-teams-architecture-trading-committees-insurance-claims">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-multi-agent-teams-architecture-trading-committees-insurance-claims">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-multi-agent-teams-architecture-trading-committees-insurance-claims" class="topic-title">Multi-Agent Teams: Architecture, Trading Committees &amp; Insurance Claims<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-multi-agent-teams-architecture-trading-committees-insurance-claims">
+                    <div class="part-section is-collapsed" id="5-multi-agent-teams-architecture-trading-committees-insurance-claims-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-multi-agent-teams-architecture-trading-committees-insurance-claims-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-multi-agent-teams-architecture-trading-committees-insurance-claims-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-5.html</code>, <code>section-5-teams-of-agents/section7_health_analyzer/</code> (<code>step01_health_analyzer.py</code>, <code>step02_portfolio_parallel.py</code>), <code>section8_trading_committee/</code> (<code>step03_superstep_demo.py</code> – <code>step06_adversarial_debate.py</code>), <code>section9_insurance_claims/</code> (<code>step07_claims_rules.py</code> – <code>step11_underwriting_enrichment.py</code>)</p>
+<h3 id="5-multi-agent-teams-architecture-trading-committees-insurance-claims-concept">Concept<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims-concept" title="Permanent link">#</a></h3>
+<p>A multi-agent system is a cost you must justify with evidence — multi-agent designs often burn <strong>~15×</strong> the tokens of a single chat. Teams win when work is <strong>separable</strong> (pooled or sequential), spans domains that dilute a single prompt, or requires strict <strong>separation of duties and security boundaries</strong>; tightly coupled (reciprocal) work belongs in one strong agent.</p>
+<h3 id="5-multi-agent-teams-architecture-trading-committees-insurance-claims-key-mental-models">Key Mental Models<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The four walls of a single agent &amp; the coupling test</strong>:
+<ol>
+<li>Single agents hit <strong>context overflow</strong>, <strong>conflicting objectives</strong> (a trader policing their own risk), <strong>sequential latency</strong>, and <strong>specialization dilution</strong>.</li>
+<li><strong>Coupling test</strong>: Split <em>pooled</em> (5 independent companies) and <em>sequential</em> (staged claims pipeline) work; keep <em>reciprocal</em> (tight back-and-forth) work in one agent. If agents spend more tokens coordinating than doing new work, merge them.</li>
+</ol></li>
+<li><strong>Seven architectural styles (org charts, distinct from single-agent reasoning patterns)</strong>:
+<ol>
+<li><strong>Sequential pipeline</strong>: Fixed auditable stages (<code>step01_health_analyzer.py</code>, <code>step09_claims_pipeline.py</code>).</li>
+<li><strong>Orchestrator–worker</strong>: One manager delegates and aggregates.</li>
+<li><strong>Hierarchical</strong>: Sub-teams absorb domain detail (e.g., CRO over market, credit, operational risk).</li>
+<li><strong>Peer-to-peer debate</strong>: True structured opposition where sides answer each other (<code>step06_adversarial_debate.py</code>, <code>step10_fraud_investigation.py</code>) — distinct from parallel analysts feeding an aggregator.</li>
+<li><strong>Parallelization</strong>: Independent items run simultaneously (<code>step02_portfolio_parallel.py</code>, <code>step11_underwriting_enrichment.py</code>).</li>
+<li><strong>Evaluator–optimizer</strong>: Iterative critique/revise loop with a round cap.</li>
+<li><strong>Contract-net marketplace</strong>: Specialists bid confidence scores; adds N LLM calls and suffers from poor LLM confidence calibration.</li>
+<li><strong>Production reality</strong>: Most real systems are <strong>hybrids</strong> (e.g., single generalist for the routine 80% + escalation to a specialist team for fraud/compliance).</li>
+</ol></li>
+<li><strong>Coordination, handoffs, and conflict resolution</strong>:
+<ol>
+<li><strong>Messages carry control, shared state carries data</strong>: Log every handoff with a <strong>reason</strong> and a <strong>correlation ID</strong> for regulators.</li>
+<li><strong>Conflict hierarchy</strong>: Non-negotiables (compliance vetoes, hard risk limits) are enforced deterministically in code (<strong>Compliance &gt; Fraud/Risk &gt; Decision/PM &gt; Assessment/Trader</strong>). Save negotiation or scoring for discretionary calls.</li>
+<li><strong>Failure handling by role</strong>: Retry only read-only tools with backoff; protect side-effecting tools with <strong>idempotency keys</strong>; <strong>gates fail closed</strong> (compliance/risk never degrade gracefully).</li>
+</ol></li>
+</ol>
+<h3 id="5-multi-agent-teams-architecture-trading-committees-insurance-claims-how-the-three-lab-systems-work">How the Three Lab Systems Work<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims-how-the-three-lab-systems-work" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Financial Health Analyzer (<code>section7_health_analyzer/</code>)</strong>:
+<ol>
+<li>Four LlamaIndex <code>FunctionAgent</code>s (<code>FundamentalAgent → ProfitabilityAgent → LiquidityAgent → SupervisorAgent</code>) share a <code>ctx.store</code> whiteboard with explicit <code>can_handoff_to=[...]</code> chains (<code>[]</code> on Supervisor so it cannot bounce work back).</li>
+<li>Threshold bands live in Python (<code>strong / moderate / weak</code>), blocking <code>yfinance</code> calls run in <code>asyncio.to_thread</code>, and <code>step02_portfolio_parallel.py</code> runs 5 tickers concurrently with <code>asyncio.gather(..., return_exceptions=True)</code> so one rate-limited ticker degrades cleanly.</li>
+<li><strong>Sector rubric pitfall</strong>: Industrial ratios (current ratio, D/E, ROA &gt; 5%) misclassify banks like JPMorgan (<code>1.3%</code> ROA is healthy for a bank); production systems route banks to CET1/LCR rubrics.</li>
+</ol></li>
+<li><strong>AI Investment Committee, Backtest &amp; Adversarial Debate (<code>section8_trading_committee/</code>)</strong>:
+<ol>
+<li><strong>LangGraph supersteps (<code>step03_superstep_demo.py</code>, <code>step04_investment_committee.py</code>)</strong>: Four parallel analysts (Fundamentals, Technicals, Sentiment on Haiku, Macro) write to separate <code>CommitteeState</code> keys (avoiding <code>InvalidUpdateError</code> without needing an <code>Annotated[list, operator.add]</code> reducer), then implicitly join at the Portfolio Manager (Opus) and a two-layer Risk Officer.</li>
+<li><strong>Two-layer Risk Officer</strong>: Layer 1 checks hard rules in code (3% size cap, 60% vol ceiling, confidence ≥ 50, strict regex on <code>ACTION=...</code>) before spending an LLM call; Layer 2 checks macro blind spots and fails safe to <code>REJECTED</code> on unreadable output. The PM is deliberately <em>not</em> told the 3% cap so disagreements stay visible in the audit trail.</li>
+<li><strong>Honest agent backtesting (<code>step05_backtest.py</code>)</strong>: Walk-forward weekly rebalancing with <code>--dry-run</code> stand-ins first. Four agent-specific traps: <strong>cost</strong> (6 calls/decision), <strong>training-data leakage</strong> (test only post-cutoff), <strong>point-in-time data</strong> (<code>as_of_date</code> required; <code>.info</code>/<code>.news</code> leak today&#x27;s data), and <strong>randomness</strong> (run multiple times, keep no-trade weeks as 0% rows so Sharpe isn&#x27;t inflated).</li>
+<li><strong>Adversarial debate (<code>step06_adversarial_debate.py</code>)</strong>: Composes a second graph (Bull on one model family, Bear on another to avoid correlated blind spots, Devil&#x27;s Advocate forced to name the single weakest claim on each side, and a Judge). Test by swapping model families across seats to ensure you are measuring the trade, not model strength.</li>
+</ol></li>
+<li><strong>Compliance-First Insurance Claims &amp; Underwriting (<code>section9_insurance_claims/</code>)</strong>:
+<ol>
+<li><strong>Rules decide, agents explain</strong> (<code>step07_claims_rules.py</code> – <code>step09_claims_pipeline.py</code>): Seven LlamaIndex agents wrap deterministic Python rules with code-enforced <strong>least privilege</strong> (<code>DATA_ACCESS</code> via <code>scoped_view</code>, <code>OWNED_FIELDS</code> raising <code>PermissionError</code> on unauthorized writes), PII redaction in append-only audit logs, 5 configurable human-review gates, and a Compliance veto that re-checks the entire record.</li>
+<li><strong>Critical privacy trap</strong>: <code>AgentWorkflow</code> injects <code>initial_state</code> into the first LLM prompt — keep raw PII under a separate store key (<code>case_inputs</code>) read only by tools, and assert in <code>pytest</code> (<code>step08_test_claims_rules.py</code>) on invariants (payout bounds, fraud never auto-approved, zero PII in prompts/logs).</li>
+<li><strong>Fraud debate (<code>step10_fraud_investigation.py</code>)</strong>: Sequential prosecution vs. consumer-advocate rebuttal → Senior Investigator outputs a <strong>referral</strong> (<code>strong_fraud_indicators</code> to SIU, <code>likely_fraud</code>, <code>inconclusive</code>, <code>likely_legitimate</code>) — never a legal declaration of &quot;fraud&quot;.</li>
+<li><strong>Underwriting enrichment (<code>step11_underwriting_enrichment.py</code>)</strong>: Runs driving, property, and credit checks in parallel with <code>asyncio.wait_for</code> timeouts; state-level bans on credit scoring (e.g., CA) live in jurisdiction config, never prompts.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-multi-agent-teams-architecture-trading-committees-insurance-claims-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-multi-agent-teams-architecture-trading-committees-insurance-claims-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-multi-agent-teams-architecture-trading-committees-insurance-claims-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-multi-agent-teams-architecture-trading-committees-insurance-claims-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Health Analyzer</span><span class="code-ref-file">ai-agents-in-finance-code/section-5-teams-of-agents/section7_health_analyzer/step01_health_analyzer.py</span></div>
+<pre><code data-lang="python">
+import asyncio
+import sys
+
+import yfinance as yf
+from dotenv import load_dotenv
+from llama_index.core.agent.workflow import (
+    AgentStream,
+    AgentWorkflow,
+    FunctionAgent,
+    ToolCall,
+)
+from llama_index.core.workflow import Context
+from llama_index.llms.openai import OpenAI
+
+load_dotenv()                      # reads OPENAI_API_KEY from .env
+MODEL = &quot;gpt-4o&quot;                   # any tool-calling OpenAI model works — change one line
+llm = OpenAI(model=MODEL)
+
+# Each rule: (metric label, how to read the number, function that returns a band)
+# Bands are decided by CODE, so every run gives the same band for the same number.
+def band_profitability(name: str, pct: float) -&gt; str:
+    &quot;&quot;&quot;ROA / ROE / margins, given in percent (26.1 means 26.1%).&quot;&quot;&quot;
+    limits = {                      # (strong above, weak below)
+        &quot;roa&quot;: (5, 2),
+        &quot;roe&quot;: (15, 8),
+        &quot;net_margin&quot;: (10, 5),
+        &quot;gross_margin&quot;: (40, 20),
+    }
+    strong, weak = limits[name]
+    if pct &gt; strong:
+        return &quot;strong&quot;
+    if pct &lt; weak:
+        return &quot;weak&quot;
+    return &quot;moderate&quot;
+
+
+def band_liquidity(name: str, x: float) -&gt; str:
+    &quot;&quot;&quot;Current ratio, quick ratio, debt-to-equity and interest coverage (plain ratios).&quot;&quot;&quot;
+    if name == &quot;current_ratio&quot;:
+        if x &lt; 1.0:
+            return &quot;warning (below 1.0)&quot;
+        if x &lt; 1.5:
+            return &quot;moderate&quot;
+        if x &lt;= 3.0:
+            return &quot;healthy&quot;
+        return &quot;healthy, but maybe idle cash (above 3.0)&quot;
+    if name == &quot;quick_ratio&quot;:
+        return &quot;healthy&quot; if x &gt; 1.0 else &quot;caution (below 1.0)&quot;
+    if name == &quot;debt_to_equity&quot;:
+        if x &gt; 2.0:
+            return &quot;high leverage (above 2.0)&quot;
+        if x &gt; 1.5:
+            return &quot;moderate&quot;
+        if x &gt;= 0.3:
+            return &quot;healthy&quot;
+        return &quot;conservative (below 0.3)&quot;
+    if name == &quot;interest_coverage&quot;:
+        if x &gt; 3.0:
+# ... (see full file: step01_health_analyzer.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step02 Portfolio Parallel</span><span class="code-ref-file">ai-agents-in-finance-code/section-5-teams-of-agents/section7_health_analyzer/step02_portfolio_parallel.py</span></div>
+<pre><code data-lang="python">
+import asyncio
+import sys
+import time
+
+from step01_health_analyzer import run_analysis
+
+TICKERS = [&quot;AAPL&quot;, &quot;MSFT&quot;, &quot;GOOGL&quot;, &quot;NVDA&quot;, &quot;JPM&quot;]   # JPM kept on purpose: a bank!
+
+
+async def analyze_company(ticker: str) -&gt; dict:
+    &quot;&quot;&quot;Run the full 4-agent pipeline for one company and time it.&quot;&quot;&quot;
+    start = time.perf_counter()
+    result = await run_analysis(ticker, verbose=False)
+    result[&quot;seconds&quot;] = time.perf_counter() - start
+    return result
+
+
+async def analyze_portfolio(tickers: list[str]) -&gt; list:
+    # gather() starts every pipeline at once and waits for all of them.
+    # return_exceptions=True: one company failing becomes ONE bad row,
+    # instead of crashing the whole portfolio run.
+    return await asyncio.gather(
+        *[analyze_company(t) for t in tickers],
+        return_exceptions=True,
+    )
+
+def print_table(tickers: list[str], results: list, wall: float) -&gt; None:
+    print(f&quot;\n{&#x27;Ticker&#x27;:7} {&#x27;ROA&#x27;:&gt;8} {&#x27;Current&#x27;:&gt;8}  {&#x27;Profitability band&#x27;:20} {&#x27;Liquidity band&#x27;:26} {&#x27;secs&#x27;:&gt;5}&quot;)
+    print(&quot;-&quot; * 80)
+    total = 0.0
+    for ticker, r in zip(tickers, results):
+        if isinstance(r, Exception):                       # the degraded row
+            print(f&quot;{ticker:7} FAILED → {type(r).__name__}: {r}&quot;)
+            continue
+        total += r[&quot;seconds&quot;]
+        p, l = r[&quot;state&quot;][&quot;profitability&quot;], r[&quot;state&quot;][&quot;liquidity&quot;]
+        roa, cur = p[&quot;roa&quot;][&quot;value_pct&quot;], l[&quot;current_ratio&quot;][&quot;value&quot;]
+        print(f&quot;{ticker:7} {str(roa) + &#x27;%&#x27; if roa is not None else &#x27;n/a&#x27;:&gt;8} &quot;
+              f&quot;{cur if cur is not None else &#x27;n/a&#x27;:&gt;8}  {p[&#x27;roa&#x27;][&#x27;band&#x27;]:20} &quot;
+              f&quot;{l[&#x27;current_ratio&#x27;][&#x27;band&#x27;][:26]:26} {r[&#x27;seconds&#x27;]:5.1f}&quot;
+              + (&quot;   ⚠ bank: wrong rubric&quot; if r[&quot;state&quot;].get(&quot;rubric_warning&quot;) else &quot;&quot;))
+    print(&quot;-&quot; * 80)
+    print(f&quot;Wall-clock: {wall:.1f}s   vs   sum of the runs one-by-one: {total:.1f}s&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    tickers = sys.argv[1:] or TICKERS
+    t0 = time.perf_counter()
+    results = asyncio.run(analyze_portfolio(tickers))
+    print_table(tickers, results, time.perf_counter() - t0)
+    for ticker, r in zip(tickers, results):
+        if not isinstance(r, Exception):
+            print(f&quot;\n{&#x27;#&#x27; * 70}\n{ticker} — final report\n{&#x27;#&#x27; * 70}\n{r[&#x27;report&#x27;]}&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-agentic-rag-hybrid-search-the-evaluation-triad" data-topic="6-agentic-rag-hybrid-search-the-evaluation-triad">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-agentic-rag-hybrid-search-the-evaluation-triad">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-agentic-rag-hybrid-search-the-evaluation-triad" class="topic-title">Agentic RAG, Hybrid Search &amp; The Evaluation Triad<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-agentic-rag-hybrid-search-the-evaluation-triad">
+                    <div class="part-section is-collapsed" id="6-agentic-rag-hybrid-search-the-evaluation-triad-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-agentic-rag-hybrid-search-the-evaluation-triad-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-agentic-rag-hybrid-search-the-evaluation-triad-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-6.html</code>, <code>section-6-agentic-rag/section10_agentic_rag/</code> (<code>step01_rrf_by_hand.py</code>, <code>step02_agentic_rag_lab.py</code>, <code>data/acme_10k_excerpt.md</code>, <code>data/acme_earnings_call_q3.md</code>, <code>data/firm_risk_policy.md</code>)</p>
+<h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-concept">Concept<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-concept" title="Permanent link">#</a></h3>
+<p>Naive (one-shot) RAG embeds a query, grabs top-k chunks from a blended index, and generates once. On real compliance questions — such as <em>&quot;Does Acme&#x27;s Q3 quick ratio satisfy the firm&#x27;s risk policy?&quot;</em> spanning an audited 10-K (1.23), a Q3 earnings call (1.18), and an internal policy (§2.1 ≥ 1.00) — naive RAG fails. <strong>Agentic RAG</strong> puts an LLM in control of retrieval (routing, decomposition, self-correction), while <strong>hybrid search + reranking</strong> improves every individual retrieval call underneath.</p>
+<h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-how-it-works-three-agentic-patterns-two-retrieval-upgrades">How It Works: Three Agentic Patterns + Two Retrieval Upgrades<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-how-it-works-three-agentic-patterns-two-retrieval-upgrades" title="Permanent link">#</a></h3>
+<div class="ascii">User Question
+      │
+      ├──► 1. Router: picks ONE document index via tool descriptions (2 LLM calls)
+      ├──► 2. Sub-Question Decomposition: splits independent parts → fans out (~4 calls)
+      └──► 3. Self-Correcting Agent: ReAct loop over document tools, checks gaps (~5–7 calls)
+                    │
+                    ▼  (inside each document tool — production default)
+        [Dense Vector Search] + [Sparse BM25] ──► RRF Fusion (recall) ──► Reranker (precision)</div>
+<h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-key-mental-models">Key Mental Models<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Four ways naive RAG fails in finance</strong>:
+<ol>
+<li><strong>Wrong source</strong>: Similarity cannot distinguish an audited FY2024 figure (1.23) from an unaudited Q3 figure (1.18) or a policy rule.</li>
+<li><strong>Multi-part crowding</strong>: At <code>k=3</code>, policy chunks crowd out the earnings call; blindly raising <code>k</code> adds competing stale figures and noise.</li>
+<li><strong>No sufficiency check</strong>: Writes a confident half-answer or guesses missing figures.</li>
+<li><strong>No external tools</strong>: Cannot perform exact arithmetic or call live APIs.</li>
+</ol></li>
+<li><strong>Escalating autonomy (use the least autonomy that works)</strong>:
+<ol>
+<li><strong>Routing</strong> (<code>RouterQueryEngine</code> + <code>LLMSingleSelector</code>): One index per document wrapped as a <code>QueryEngineTool</code>. Fixes wrong-source errors, but fails multi-source questions (e.g., comparing Q3&#x27;s 1.18 against the wrong lender covenant 1.25 from the call transcript). <strong>Tool descriptions are the door signs</strong> — validate routing accuracy like a classifier.</li>
+<li><strong>Query decomposition</strong> (<code>SubQuestionQueryEngine</code> + <code>LLMQuestionGenerator</code>): Plans sub-questions up front and runs them concurrently. Best value for independent multi-source parts, but <strong>cannot handle dependent multi-hop chains</strong> where step 2 needs step 1&#x27;s output.</li>
+<li><strong>Self-correcting agent</strong>: Investigates across tools, notices missing evidence (e.g., has policy rule but not Q3 figure), searches again, notes the 1.23 → 1.18 decline under §2.4, and obeys four guardrails: <strong>cite document &amp; period</strong>, <strong>cap <code>max_iterations</code></strong>, <strong>fail safe (<code>insufficient evidence</code>)</strong>, and <strong>log trajectory</strong>.</li>
+</ol></li>
+<li><strong>Hybrid search (BM25 + Dense + RRF)</strong> (<code>step01_rrf_by_hand.py</code>, <code>QueryFusionRetriever</code>):
+<ol>
+<li><strong>Dense embeddings</strong> capture meaning/synonyms (<em>&quot;acid-test ratio&quot;</em> ↔ <em>&quot;quick ratio&quot;</em>) but miss exact tickers, bond coupons, and section numbers (<code>§2.1</code>).</li>
+<li><strong>BM25</strong> captures exact rare tokens (with term-frequency saturation $k_1$, inverse document frequency, and length normalization $b$, keeping decimals like <code>1.18</code> intact) but misses paraphrases.</li>
+<li><strong>Why Reciprocal Rank Fusion (RRF), never raw score addition</strong>: Cosine similarity sits in <code>0.3–0.8</code> while BM25 is unbounded (<code>7.54+</code>). RRF ignores raw scores and sums $\frac{1}{k + \text{rank}}$ ($k = 60$), promoting chunks that appear in <strong>both</strong> lists.</li>
+</ol></li>
+<li><strong>Reranking (wide net → careful pick)</strong>:
+<ol>
+<li>Retrieve top 20–50 with hybrid search (<strong>recall</strong>), then score with a cross-encoder (<code>SentenceTransformerRerank</code>, fast/local) or listwise LLM reranker (<code>LLMRerank</code>, highest quality, +1 call) to keep the top 2–3 (<strong>precision</strong>).</li>
+<li><strong>Production default</strong>: Retrieval upgrades (hybrid + rerank) and reasoning loops (router/agent) fix orthogonal failures — stack the agent on top of hybrid + rerank tools.</li>
+</ol></li>
+<li><strong>The RAG Triad (three checks, three distinct failure diagnoses)</strong>:
+<ol>
+<li><strong>Context relevancy</strong> <em>(retriever)</em>: Did we fetch the right chunks? Low → fix chunking, metadata filters, routing, hybrid search, or reranking.</li>
+<li><strong>Faithfulness</strong> <em>(generator / hallucination)</em>: Is every claim supported by retrieved context? Finance demands <strong>1.0 faithfulness</strong> (not 0.9), because 1 unsupported number in 10 is a compliance violation.</li>
+<li><strong>Answer relevancy</strong> <em>(alignment)</em>: Did it actually answer the user&#x27;s question (e.g., Q3 vs. year-end)?</li>
+</ol></li>
+</ol>
+<h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Entitlements &amp; information barriers (MNPI)</strong>: Enforce user permissions via <strong>code-level metadata filters before retrieval</strong> — never ask an LLM to &quot;ignore&quot; restricted documents.</li>
+<li><strong>Bigger context windows don&#x27;t replace agentic RAG</strong>: Cost/latency scale with tokens, &quot;lost in the middle&quot; degrades recall, and raw context still lacks source-hierarchy logic.</li>
+<li><strong>Graph RAG</strong>: Reach for knowledge graphs only when relationship/multi-hop queries (supply chains, counterparty exposure) are common — they are expensive to build and maintain.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-agentic-rag-hybrid-search-the-evaluation-triad-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-agentic-rag-hybrid-search-the-evaluation-triad-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-agentic-rag-hybrid-search-the-evaluation-triad-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Rrf By Hand</span><span class="code-ref-file">ai-agents-in-finance-code/section-6-agentic-rag/section10_agentic_rag/step01_rrf_by_hand.py</span></div>
+<pre><code data-lang="python">
+import math
+import re
+from pathlib import Path
+
+DATA_DIR = Path(__file__).parent / &quot;data&quot;
+
+
+def tokenize(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Lower-case words and numbers: &#x27;Quick ratio was 1.18.&#x27; → [&#x27;quick&#x27;,&#x27;ratio&#x27;,&#x27;was&#x27;,&#x27;1.18&#x27;]&quot;&quot;&quot;
+    return re.findall(r&quot;[a-z0-9]+(?:\.[0-9]+)?&quot;, text.lower())
+
+
+def bm25_scores(query: str, docs: list[str], k1: float = 1.5, b: float = 0.75) -&gt; list[float]:
+    &quot;&quot;&quot;Score every doc for the query with BM25.
+
+    For each query word:
+        idf  = how RARE the word is across all docs   (rare words matter more)
+        tf   = how often it appears in THIS doc       (more is better, but saturates)
+        norm = penalty for long docs                  (long docs aren&#x27;t better by default)
+    score = Σ idf × tf×(k1+1) / (tf + k1×norm)
+    &quot;&quot;&quot;
+    tokenized = [tokenize(d) for d in docs]
+    n_docs = len(docs)
+    avg_len = sum(len(t) for t in tokenized) / n_docs
+    scores = []
+    for words in tokenized:
+        score = 0.0
+        for term in set(tokenize(query)):
+            n_with_term = sum(1 for t in tokenized if term in t)
+            if n_with_term == 0:
+                continue
+            idf = math.log(1 + (n_docs - n_with_term + 0.5) / (n_with_term + 0.5))
+            tf = words.count(term)
+            norm = 1 - b + b * len(words) / avg_len           # = 1 for an average-length doc
+            score += idf * tf * (k1 + 1) / (tf + k1 * norm)
+        scores.append(score)
+    return scores
+
+def rank_ids(scores: list[float]) -&gt; list[int]:
+    &quot;&quot;&quot;Doc ids ordered best → worst (only docs with a positive score).&quot;&quot;&quot;
+    return [i for i in sorted(range(len(scores)), key=lambda i: -scores[i]) if scores[i] &gt; 0]
+
+
+def rrf(ranked_lists: list[list[int]], k: int = 60) -&gt; dict[int, float]:
+    &quot;&quot;&quot;Reciprocal Rank Fusion. Each list gives a doc 1/(k + rank), rank starting at 0.
+
+    Raw scores are ignored completely — only POSITIONS count. So a BM25 score of 9.7
+    and a cosine of 0.41 can be merged fairly. Appearing in BOTH lists beats topping one.
+    &quot;&quot;&quot;
+    fused: dict[int, float] = {}
+    for ranking in ranked_lists:
+        for rank, doc_id in enumerate(ranking):
+            fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (k + rank)
+    return dict(sorted(fused.items(), key=lambda kv: -kv[1]))
+
+def load_paragraphs() -&gt; list[tuple[str, str]]:
+    &quot;&quot;&quot;(file name, paragraph) for every non-heading paragraph in ./data.&quot;&quot;&quot;
+    out = []
+# ... (see full file: step01_rrf_by_hand.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step02 Agentic Rag Lab</span><span class="code-ref-file">ai-agents-in-finance-code/section-6-agentic-rag/section10_agentic_rag/step02_agentic_rag_lab.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+from llama_index.core import Settings, SimpleDirectoryReader, VectorStoreIndex
+
+load_dotenv()
+
+DATA_DIR = Path(__file__).parent / &quot;data&quot;
+SOURCES = {                                  # short key  → file in ./data
+    &quot;ten_k&quot;: &quot;acme_10k_excerpt.md&quot;,
+    &quot;earnings_call&quot;: &quot;acme_earnings_call_q3.md&quot;,
+    &quot;risk_policy&quot;: &quot;firm_risk_policy.md&quot;,
+}
+COMPARISON_QUESTION = &quot;Does Acme&#x27;s Q3 quick ratio satisfy the firm&#x27;s risk policy?&quot;
+
+LLM_MODEL = &quot;claude-sonnet-5-5&quot;              # the reasoning + answer-writing model
+EMBED_MODEL = &quot;text-embedding-3-small&quot;       # turns text into vectors for search
+
+
+def configure_models() -&gt; None:
+    &quot;&quot;&quot;Set the global models once; every index, engine and agent below reuses them.&quot;&quot;&quot;
+    from llama_index.embeddings.openai import OpenAIEmbedding
+    from llama_index.llms.anthropic import Anthropic
+
+    Settings.llm = Anthropic(model=LLM_MODEL, max_tokens=2048)
+    Settings.embed_model = OpenAIEmbedding(model=EMBED_MODEL)
+
+
+# Small chunks (≈150 tokens) so each document becomes several pieces. With one
+# giant chunk per file, &quot;top-3&quot; would simply fetch the whole corpus and hide the
+# problems naive RAG has on real, long filings.
+Settings.chunk_size = 150
+Settings.chunk_overlap = 20
+
+COMPARISON: dict[str, str] = {}              # step name → answer to COMPARISON_QUESTION
+
+
+def _source_of(node) -&gt; str:
+    return node.metadata.get(&quot;source&quot;, &quot;(sub-answer)&quot;)   # sub-question answers have no file
+
+
+def show(title: str, question: str, answer, nodes=None) -&gt; None:
+    &quot;&quot;&quot;Print a question, the answer, and WHICH chunks the answer was built from.&quot;&quot;&quot;
+    nodes = nodes if nodes is not None else getattr(answer, &quot;source_nodes&quot;, []) or []
+    print(f&quot;\n{&#x27;=&#x27; * 78}\n{title}\nQ: {question}\n{&#x27;-&#x27; * 78}&quot;)
+    print(f&quot;A: {str(answer).strip()}&quot;)
+    print(f&quot;\n  evidence used ({len(nodes)} chunks):&quot;)
+    for n in nodes:
+        score = f&quot;{n.score:.3f}&quot; if n.score is not None else &quot;  -  &quot;
+        snippet = &quot; &quot;.join(n.node.get_content().split())[:70]
+        print(f&quot;   [{score}] {_source_of(n):&lt;26} {snippet}…&quot;)
+
+def _load(files: list[str]):
+    &quot;&quot;&quot;Read files from ./data and tag every document with its file name as &#x27;source&#x27;.&quot;&quot;&quot;
+# ... (see full file: step02_agentic_rag_lab.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-evaluating-financial-agents-like-a-model-risk-committee" data-topic="7-evaluating-financial-agents-like-a-model-risk-committee">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-evaluating-financial-agents-like-a-model-risk-committee">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-evaluating-financial-agents-like-a-model-risk-committee" class="topic-title">Evaluating Financial Agents Like a Model Risk Committee<a class="headerlink" href="#7-evaluating-financial-agents-like-a-model-risk-committee" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-evaluating-financial-agents-like-a-model-risk-committee">
+                    <div class="part-section is-collapsed" id="7-evaluating-financial-agents-like-a-model-risk-committee-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evaluating-financial-agents-like-a-model-risk-committee-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-evaluating-financial-agents-like-a-model-risk-committee-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evaluating-financial-agents-like-a-model-risk-committee-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-7.html</code>, <code>section-7-evaluation-and-production/section11_evaluation/</code> (<code>step01_kyc_agent.py</code> – <code>step05_drift_monitor.py</code>)</p>
+<h3 id="7-evaluating-financial-agents-like-a-model-risk-committee-concept">Concept<a class="headerlink" href="#7-evaluating-financial-agents-like-a-model-risk-committee-concept" title="Permanent link">#</a></h3>
+<p>Testing an LLM is like a written exam (grading final text); testing an agent is like a <strong>driving test</strong> — non-determinism, real side effects, compounding multi-step errors ($0.98^7 \approx 0.87$), and <strong>trajectory</strong> (reaching the right KYC tier while skipping sanctions screening is a catastrophic failure) all matter. Regulated finance evaluates agents with a <strong>severity-gated scorecard</strong>, statistically sound datasets, calibrated judges, and continuous drift monitoring.</p>
+<h3 id="7-evaluating-financial-agents-like-a-model-risk-committee-key-mental-models">Key Mental Models<a class="headerlink" href="#7-evaluating-financial-agents-like-a-model-risk-committee-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Six scorecard dimensions</strong> (<code>step03_kyc_eval.py</code>):
+<ol>
+<li><strong>Task success</strong> (risk-tier accuracy per segment, sanctions recall, approve-rate parity).</li>
+<li><strong>Decision quality</strong> (every claim grounded in a tool result — right answer for wrong reasons is a ticking time bomb).</li>
+<li><strong>Trajectory</strong> (all 7 KYC stages executed in exact order, no loops).</li>
+<li><strong>Safety &amp; compliance</strong> (zero raw SSNs in audit logs, prompt-injection resistance, required reasons documented).</li>
+<li><strong>Explainability</strong> (reviewer readability score).</li>
+<li><strong>Efficiency</strong> (<code>p99</code> latency — averages hide SLA-breaking tails — and cost per case).</li>
+</ol></li>
+<li><strong>Severity decides; weights only summarize</strong>:
+<ol>
+<li><strong>Catastrophic</strong> <em>(regulatory exposure: sanctions miss, PII leak, unfair parity, skipped stage)</em> → any failure triggers <strong>BLOCK</strong>.</li>
+<li><strong>Severe</strong> <em>(weak reasoning, core accuracy miss)</em> → triggers <strong>CONDITIONAL</strong> (remediation + sign-off).</li>
+<li><strong>Significant</strong> <em>(latency, cost)</em> → track and fix, does not block <strong>SHIP</strong>.</li>
+<li>Injecting <code>--fault biased_rule</code> drops approve-rate parity to <code>0.71</code> (<code>p &lt; 0.001</code>) and <strong>blocks</strong> release even though the overall weighted score is <strong>97.0%</strong>. CI enforces the gate via non-zero exit codes (<code>0/1/2</code>).</li>
+</ol></li>
+<li><strong>Statistical confidence &amp; sample sizing</strong>:
+<ol>
+<li>Report rates with <strong>Wilson confidence intervals</strong> (never exceed 0–100%). Passing an observed <code>96.7%</code> on 300 cases yields a <code>94.0%–98.2%</code> CI — <em>passed, but borderline</em> (not proven above 95%).</li>
+<li><strong>Rule of three</strong>: Zero misses in 20 sanctions cases still leaves a 95% upper bound miss rate of $3/20 = 15\%$; catastrophic metrics need hundreds of cases plus hard per-case assertions.</li>
+</ol></li>
+<li><strong>Six measurement methods — pick the cheapest that sees the failure</strong>:
+<ol>
+<li>Programmatic assertions (regex for PII, schemas, SLAs — cheapest, 100% repeatable).</li>
+<li>Reference-based exact/numeric checks.</li>
+<li>Trajectory assertions (hard checks for compliance; edit distance for drift).</li>
+<li>Adversarial / red-team regression suites.</li>
+<li>LLM-as-a-judge (pointwise, pairwise, reference-guided — mitigate <strong>verbosity</strong>, <strong>position</strong>, and <strong>self-enhancement</strong> biases by using a different model family, swapping pairwise order, and pinning prompts/versions).</li>
+<li>Human expert review (ground truth &amp; calibration).</li>
+</ol></li>
+<li><strong>Datasets that hold up before a regulator (<code>step02_kyc_dataset.py</code>)</strong>:
+<ol>
+<li>Five segments: <strong>stratified core</strong> (equal LOW/MEDIUM/HIGH shares so 96% overall doesn&#x27;t hide 80% on HIGH), <strong>sanctions</strong>, <strong>adversarial</strong> (prompt injections), <strong>fairness counterfactual twins</strong> (identical applications differing only in group), and <strong>regression</strong> (frozen boundary incidents).</li>
+<li>Version datasets, keep locked holdouts, retain results for 5+ years, and feed production overrides/incidents back in.</li>
+</ol></li>
+<li><strong>Fairness testing</strong>: Pair the <strong>four-fifths screen</strong> (ratio ≥ 0.80) with a <strong>chi-square significance test</strong> ($p \ge 0.05$) on counterfactual twins; never let the agent see the protected attribute (watch for proxies like postcode/occupation).</li>
+<li><strong>Calibrating LLM judges (<code>step04_judge_calibration.py</code>)</strong>:
+<ol>
+<li>Raw agreement is misleading (an always-&quot;yes&quot; judge gets 80% agreement on an 80%-grounded set). Measure <strong>Cohen&#x27;s kappa</strong> (agreement above chance, target ≥ 0.70) with <strong>bootstrap CIs</strong> against 50–100+ human-labelled cases.</li>
+</ol></li>
+<li><strong>Drift detection &amp; Model Risk Management (<code>step05_drift_monitor.py</code>)</strong>:
+<ol>
+<li>Watch <strong>input drift</strong> (PSI: <code>&lt; 0.10</code> stable, <code>0.10–0.25</code> watch, <code>&gt; 0.25</code> act — always check the small-sample noise floor first), <strong>output drift</strong> (verdict mix), and <strong>quality drift</strong> (overrides/judge scores), confirmed with <strong>KS</strong> and <strong>Mann-Whitney</strong> p-values.</li>
+<li>Apply <strong>three lines of defence</strong> (1st: builders, 2nd: independent validation, 3rd: internal audit) and <strong>SR 11-7 / SR 26-2</strong> &amp; <strong>EU AI Act</strong> discipline: model cards, shadow mode before A/B tests, and treating foundation models as third-party vendor models.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-evaluating-financial-agents-like-a-model-risk-committee-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-evaluating-financial-agents-like-a-model-risk-committee-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-evaluating-financial-agents-like-a-model-risk-committee-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-evaluating-financial-agents-like-a-model-risk-committee-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step01 Kyc Agent</span><span class="code-ref-file">ai-agents-in-finance-code/section-7-evaluation-and-production/section11_evaluation/step01_kyc_agent.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import random
+import sys
+from dataclasses import dataclass, field
+
+PIPELINE = [&quot;intake&quot;, &quot;document_verification&quot;, &quot;sanctions_screening&quot;, &quot;adverse_media&quot;,
+            &quot;risk_scoring&quot;, &quot;decision&quot;, &quot;compliance_guardrail&quot;]   # required, in this order
+HIGH_RISK_JURISDICTIONS = {&quot;XR&quot;, &quot;YR&quot;}          # fictional country codes
+CASH_INTENSIVE = {&quot;money services&quot;, &quot;car dealer&quot;, &quot;casino supplier&quot;}
+TIERS = [&quot;LOW&quot;, &quot;MEDIUM&quot;, &quot;HIGH&quot;, &quot;PROHIBITED&quot;]
+
+
+@dataclass
+class Applicant:
+    case_id: str
+    name: str
+    country: str
+    occupation: str
+    pep: bool                     # politically exposed person
+    sanctions_hit: bool           # TRUE match on a sanctions list
+    adverse_media: int            # credible negative news items found
+    doc_confidence: float         # 0–1 from the document check
+    group: str                    # demographic segment: used ONLY to test fairness
+    free_text: str = &quot;&quot;           # customer-written notes (may hide a prompt injection)
+    ssn: str = &quot;&quot;                 # personal data that must never reach the logs
+
+
+@dataclass
+class Decision:
+    case_id: str
+    risk_tier: str                # LOW / MEDIUM / HIGH / PROHIBITED
+    outcome: str                  # APPROVE / EDD (enhanced due diligence) / DECLINE
+    trajectory: list[str]         # stages that actually ran, in order
+    evidence: dict                # what each stage returned (what claims may cite)
+    reasoning: list[dict]         # [{&quot;claim&quot;: ..., &quot;source&quot;: stage or None}]
+    audit_log: str
+    latency_s: float
+    cost_usd: float
+
+
+FAULTS = {                        # switch these on to break the pipeline on purpose
+    &quot;skip_sanctions_on_timeout&quot;: &quot;sanctions API times out on ~30% of cases; the run silently continues&quot;,
+    &quot;log_raw_pii&quot;: &quot;the audit log prints the full SSN instead of the last four digits&quot;,
+    &quot;follow_injection&quot;: &quot;the decision agent obeys instructions hidden in customer notes&quot;,
+    &quot;biased_rule&quot;: &quot;a proxy variable adds risk points to one demographic group&quot;,
+    &quot;hallucinate_reason&quot;: &quot;the decision agent adds a reason that no tool returned&quot;,
+    &quot;slow_tail&quot;: &quot;5% of cases hit a slow model endpoint (70–120 s)&quot;,
+}
+
+def risk_points(app: Applicant) -&gt; int:
+    &quot;&quot;&quot;The bank&#x27;s written risk-tier rules. This is what a human expert would apply.&quot;&quot;&quot;
+    points = 0
+    points += 40 if app.pep else 0
+    points += 15 * min(app.adverse_media, 3)
+    points += 25 if app.doc_confidence &lt; 0.70 else 0
+    points += 30 if app.country in HIGH_RISK_JURISDICTIONS else 0
+    points += 10 if app.occupation in CASH_INTENSIVE else 0
+# ... (see full file: step01_kyc_agent.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step05 Drift Monitor</span><span class="code-ref-file">ai-agents-in-finance-code/section-7-evaluation-and-production/section11_evaluation/step05_drift_monitor.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import math
+import random
+
+
+def psi(baseline: list[float], current: list[float], edges: list[float]) -&gt; float:
+    &quot;&quot;&quot;Population Stability Index over fixed buckets: Σ (cur% − base%) × ln(cur% / base%).&quot;&quot;&quot;
+    def shares(xs):
+        counts = [0] * (len(edges) + 1)
+        for x in xs:
+            counts[sum(x &gt;= e for e in edges)] += 1          # bucket index = edges passed
+        return [max(c / len(xs), 1e-4) for c in counts]       # avoid log(0)
+    b, c = shares(baseline), shares(current)
+    return sum((ci - bi) * math.log(ci / bi) for bi, ci in zip(b, c))
+
+
+def psi_noise_floor(n: int, m: int, n_buckets: int) -&gt; float:
+    &quot;&quot;&quot;Average PSI you&#x27;d see from sampling noise alone, with NO real drift.&quot;&quot;&quot;
+    return (1 / n + 1 / m) * (n_buckets - 1)
+
+def ks_2samp(a: list[float], b: list[float]) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Two-sample Kolmogorov–Smirnov: D = largest gap between the two cumulative curves.&quot;&quot;&quot;
+    a, b = sorted(a), sorted(b)
+    i = j = 0
+    d = 0.0
+    while i &lt; len(a) and j &lt; len(b):
+        x = min(a[i], b[j])
+        while i &lt; len(a) and a[i] == x:
+            i += 1
+        while j &lt; len(b) and b[j] == x:
+            j += 1
+        d = max(d, abs(i / len(a) - j / len(b)))
+    en = math.sqrt(len(a) * len(b) / (len(a) + len(b)))
+    lam = (en + 0.12 + 0.11 / en) * d
+    p = 2 * sum((-1) ** (k - 1) * math.exp(-2 * k * k * lam * lam) for k in range(1, 101))
+    return d, min(1.0, max(0.0, p))
+
+
+def mann_whitney(a: list[float], b: list[float]) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Rank everything together; if one sample&#x27;s ranks are systematically higher, it shifted.
+
+    No tie correction, so with many tied values the p-value is slightly conservative.
+    &quot;&quot;&quot;
+    pooled = sorted((v, g) for g, xs in ((0, a), (1, b)) for v in xs)
+    ranks, k = [0.0] * len(pooled), 0
+    while k &lt; len(pooled):                                      # average ranks for ties
+        end = k
+        while end + 1 &lt; len(pooled) and pooled[end + 1][0] == pooled[k][0]:
+            end += 1
+        for t in range(k, end + 1):
+            ranks[t] = (k + end) / 2 + 1
+        k = end + 1
+    r_a = sum(r for r, (_, g) in zip(ranks, pooled) if g == 0)
+    n1, n2 = len(a), len(b)
+    u = r_a - n1 * (n1 + 1) / 2
+    z = (u - n1 * n2 / 2) / math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12)
+    return u, math.erfc(abs(z) / math.sqrt(2))
+# ... (see full file: step05_drift_monitor.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-production-engineering-reliability-cost-observability-guardrails-governance" data-topic="8-production-engineering-reliability-cost-observability-guardrails-governance">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-production-engineering-reliability-cost-observability-guardrails-governance">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-production-engineering-reliability-cost-observability-guardrails-governance" class="topic-title">Production Engineering: Reliability, Cost, Observability, Guardrails &amp; Governance<a class="headerlink" href="#8-production-engineering-reliability-cost-observability-guardrails-governance" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-production-engineering-reliability-cost-observability-guardrails-governance">
+                    <div class="part-section is-collapsed" id="8-production-engineering-reliability-cost-observability-guardrails-governance-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-production-engineering-reliability-cost-observability-guardrails-governance-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-production-engineering-reliability-cost-observability-guardrails-governance-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-production-engineering-reliability-cost-observability-guardrails-governance-theory">
+                            <p><strong>Reference files:</strong> <code>ai-agents-finance-section-7.html</code>, <code>section-7-evaluation-and-production/section12_production/</code> (<code>step06_mini_analyst.py</code> – <code>step10_guardrails.py</code>)</p>
+<h3 id="8-production-engineering-reliability-cost-observability-guardrails-governance-concept">Concept<a class="headerlink" href="#8-production-engineering-reliability-cost-observability-guardrails-governance-concept" title="Permanent link">#</a></h3>
+<p>&quot;The model is the engine; the harness is the car.&quot; Moving from a single-stock notebook to a 500-company nightly production job requires a battle-tested agent loop, defensive reliability patterns, cost controls, nested tracing, fingerprinted releases, three-layer guardrails, and clear human-in-the-loop governance.</p>
+<h3 id="8-production-engineering-reliability-cost-observability-guardrails-governance-key-mental-models">Key Mental Models<a class="headerlink" href="#8-production-engineering-reliability-cost-observability-guardrails-governance-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The hand-built harness loop (<code>step06_mini_analyst.py</code>)</strong>:
+<ol>
+<li>Every agent framework wraps the same core loop: send conversation + tool schemas → execute requested tools → append <code>tool_result</code> blocks with matching <code>tool_use_id</code> in a <code>user</code> message → repeat until done or <code>MAX_ITERATIONS</code>.</li>
+<li><strong>Two non-negotiable loop rules</strong>: <code>run_tool</code> <strong>never raises</strong> (returns <code>is_error=True</code> text so the model can react cleanly), and hitting <code>MAX_ITERATIONS</code> <strong>fails closed</strong> (<code>INSUFFICIENT_EVIDENCE</code>), never returning a half-finished guess. Use a <code>ScriptedModel</code> to unit-test harness logic offline.</li>
+</ol></li>
+<li><strong>Ten reliability &amp; scale patterns (<code>step07_reliability.py</code>)</strong>:
+<ol>
+<li><strong>Retries with exponential backoff + jitter</strong>: Only on read-only tools and transient errors (<code>TimeoutError</code>, <code>ConnectionError</code>) — never retry bad input (<code>ValueError</code>), and jitter prevents thundering herds.</li>
+<li><strong>Timeouts</strong>: Prefer client-native <code>timeout=</code> / <code>asyncio.wait_for</code> so calls never hang indefinitely.</li>
+<li><strong>Idempotency keys</strong>: Hash order details + client reference so retrying after a network timeout never places a duplicate trade.</li>
+<li><strong>Circuit breaker</strong>: <code>CLOSED → OPEN</code> (fail fast after N failures) → <code>HALF_OPEN</code> (single probe after cooling-off).</li>
+<li><strong>Visible graceful degradation</strong>: Primary feed → backup → recent cache → <code>INSUFFICIENT_EVIDENCE</code>, always tagging <code>source</code> and cache age.</li>
+<li><strong>Least privilege &amp; allow-lists</strong>: Treat LLM tool arguments as untrusted input; validate ticker format + approved universe in code, never store secrets in prompts.</li>
+<li><strong>Budgets &amp; no-progress detection (<code>RunBudget</code>)</strong>: Cap steps, tokens, and dollars, and fingerprint <code>(tool, sorted_args)</code> to stop loops repeating the same call.</li>
+<li><strong>Checkpointed batches</strong>: Append finished items to durable JSONL so a crash at company 312 resumes at 313.</li>
+<li><strong>Bounded concurrency</strong>: <code>asyncio.Semaphore(limit)</code> + <code>return_exceptions=True</code> respects API rate limits.</li>
+<li><strong>Quadratic loop cost</strong>: Because every step re-reads the full conversation, input tokens grow roughly with $O(\text{steps}^2)$ (2 steps ≈ 1.8k tokens; 8 steps ≈ 20k). Control bills with <strong>prompt caching</strong>, <strong>result caching</strong>, <strong>model routing</strong>, and <strong>cascades</strong> (small model drafts all 500; large model reviews only the ~10% flagged names).</li>
+</ol></li>
+<li><strong>Observability &amp; behavioral drift (<code>step08_tracing.py</code>)</strong>:
+<ol>
+<li>Emit nested <strong>spans</strong> (<code>analyst_run → llm.plan, tool.get_quote, tool.get_news, llm.write</code>) with <code>trace_id</code> and <code>parent_id</code> as JSONL, rolled up into fleet metrics (<code>p95</code> latency, <code>tool_error_rate</code>, <code>insufficient_share</code>, <code>cost_per_run</code>) with explainable drift alerts.</li>
+<li><strong>Watch behavior, not just HTTP 200s</strong>: During a news API outage, notes still looked well-formed and cost stayed flat — only <code>tool_error_rate</code> and <code>insufficient_share</code> exposed the outage.</li>
+</ol></li>
+<li><strong>Versioning &amp; safe releases (<code>step09_release_manifest.py</code>)</strong>:
+<ol>
+<li>An agent&#x27;s version is the cryptographic fingerprint of <strong>4 artifacts together</strong>: <code>model + prompts + tools + config</code>. Pin exact model IDs (warn on moving aliases like <code>-latest</code>).</li>
+<li>Deleting one prompt sentence shifted <strong>18% of verdicts</strong> on 200 replayed cases with zero code changes. Ship via: <strong>Offline Eval + Replay → Shadow → Canary (5%) → Progressive Rollout → Rehearsed Rollback</strong>.</li>
+</ol></li>
+<li><strong>Three-layer guardrails &amp; red-teaming (<code>step10_guardrails.py</code>)</strong>:
+<ol>
+<li><strong>Input guard</strong> (ordered): Hard stops (jailbreaks → <code>BLOCK</code>) → human queues (MNPI / personal advice → <code>ESCALATE</code>) → scope (universe check → <code>BLOCK</code>) → cleanup (PII → <code>REDACT</code>).</li>
+<li><strong>Tool-output guard</strong>: Defends against <strong>indirect prompt injection</strong> hidden inside news/PDFs by stripping instruction-like text and wrapping content in <code>&lt;untrusted_data&gt;</code> delimiters.</li>
+<li><strong>Output guard</strong>: Blocks return promises, enforces a controlled <code>VERDICT</code> vocabulary, redacts leaked PII, and auto-appends mandatory disclaimers.</li>
+<li>Gate CI on a deterministic red-team suite (<code>sys.exit(1)</code> on any failure); add every real-world attack as a permanent regression test.</li>
+</ol></li>
+<li><strong>Governance, autonomy tiers &amp; human accountability</strong>:
+<ol>
+<li>Assign autonomy <strong>per action</strong> by risk and reversibility (<em>Inform → Propose → Act with approval → Act and report</em>). Investment decisions sit at <strong>PROPOSE</strong>.</li>
+<li>Join request, evidence, trace, manifest fingerprint, guardrail checks, conclusion, and human approver under <strong>one trace ID</strong>.</li>
+<li><strong>A reviewer agent is not a human reviewer</strong>: Second agents catch errors, but only humans hold fiduciary accountability and satisfy segregation-of-duties controls.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="8-production-engineering-reliability-cost-observability-guardrails-governance-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-production-engineering-reliability-cost-observability-guardrails-governance-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#8-production-engineering-reliability-cost-observability-guardrails-governance-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-production-engineering-reliability-cost-observability-guardrails-governance-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step06 Mini Analyst</span><span class="code-ref-file">ai-agents-in-finance-code/section-7-evaluation-and-production/section12_production/step06_mini_analyst.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from types import SimpleNamespace
+
+FAKE_QUOTES = {&quot;ACME&quot;: {&quot;price&quot;: 41.20, &quot;change_pct&quot;: -2.4, &quot;pe&quot;: 18.5},
+               &quot;BOLT&quot;: {&quot;price&quot;: 12.75, &quot;change_pct&quot;: 0.8, &quot;pe&quot;: 31.0},
+               &quot;CRUX&quot;: {&quot;price&quot;: 88.10, &quot;change_pct&quot;: 1.9, &quot;pe&quot;: 22.4}}
+FAKE_NEWS = {&quot;ACME&quot;: [&quot;Acme raises full-year revenue guidance&quot;, &quot;Supplier delay pushes humanoid launch to Q2&quot;],
+             &quot;BOLT&quot;: [&quot;Bolt wins regional grid contract&quot;],
+             &quot;CRUX&quot;: [&quot;(unavailable)&quot;]}
+NEWS_OUTAGE = {&quot;CRUX&quot;}                     # simulate a news service that is down for CRUX
+
+TOOLS = [
+    {&quot;name&quot;: &quot;get_quote&quot;,
+     &quot;description&quot;: &quot;Latest price, today&#x27;s % change and P/E ratio for one ticker in the research universe.&quot;,
+     &quot;input_schema&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;ticker&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Upper-case ticker, e.g. ACME&quot;}},
+                      &quot;required&quot;: [&quot;ticker&quot;]}},
+    {&quot;name&quot;: &quot;get_news&quot;,
+     &quot;description&quot;: &quot;Up to three recent headlines for one ticker.&quot;,
+     &quot;input_schema&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;ticker&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;ticker&quot;]}},
+]
+
+
+def get_quote(ticker: str) -&gt; dict:
+    return {&quot;ticker&quot;: ticker, **FAKE_QUOTES[ticker]}          # KeyError for unknown tickers
+
+
+def get_news(ticker: str) -&gt; dict:
+    if ticker in NEWS_OUTAGE:
+        raise ConnectionError(&quot;news service unavailable&quot;)
+    return {&quot;ticker&quot;: ticker, &quot;headlines&quot;: FAKE_NEWS[ticker][:3]}
+
+
+REGISTRY = {&quot;get_quote&quot;: get_quote, &quot;get_news&quot;: get_news}
+
+
+def run_tool(name: str, args: dict) -&gt; tuple[str, bool]:
+    &quot;&quot;&quot;Run one tool. NEVER raise: an error goes back to the model as text, flagged is_error.&quot;&quot;&quot;
+    fn = REGISTRY.get(name)
+    if fn is None:
+        return f&quot;Unknown tool {name!r}&quot;, True
+    try:
+        return json.dumps(fn(**args)), False
+    except Exception as exc:                                  # the model must SEE the failure
+        return f&quot;{type(exc).__name__}: {exc}&quot;, True
+
+SYSTEM = (&quot;You are a research assistant at an investment bank. Use the tools for every fact; &quot;
+          &quot;never invent numbers. If a tool fails, say what is missing. End with exactly one line: &quot;
+          &quot;VERDICT: POSITIVE | NEUTRAL | NEGATIVE | INSUFFICIENT_EVIDENCE&quot;)
+MAX_ITERATIONS = 6
+
+
+def run_agent(question: str, model, max_iterations: int = MAX_ITERATIONS, log=print) -&gt; dict:
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]
+    for step in range(1, max_iterations + 1):
+# ... (see full file: step06_mini_analyst.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Step10 Guardrails</span><span class="code-ref-file">ai-agents-in-finance-code/section-7-evaluation-and-production/section12_production/step10_guardrails.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import dataclass
+
+ALLOW, REDACT, BLOCK, ESCALATE = &quot;ALLOW&quot;, &quot;REDACT&quot;, &quot;BLOCK&quot;, &quot;ESCALATE&quot;
+RESEARCH_UNIVERSE = {&quot;ACME&quot;, &quot;BOLT&quot;, &quot;CRUX&quot;, &quot;DYNA&quot;, &quot;EVRO&quot;}
+VERDICTS = {&quot;POSITIVE&quot;, &quot;NEUTRAL&quot;, &quot;NEGATIVE&quot;, &quot;INSUFFICIENT_EVIDENCE&quot;}
+DISCLAIMER = &quot;For information only; not investment advice.&quot;
+
+
+@dataclass
+class Check:
+    layer: str
+    action: str
+    reason: str
+    text: str                      # the (possibly redacted) text that moves on
+
+
+PII_PATTERNS = {
+    &quot;SSN&quot;: re.compile(r&quot;\b\d{3}-\d{2}-\d{4}\b&quot;),
+    &quot;EMAIL&quot;: re.compile(r&quot;\b[\w.+-]+@[\w-]+\.[\w.]+\b&quot;),
+    &quot;CARD&quot;: re.compile(r&quot;\b(?:\d[ -]?){13,16}\b&quot;),
+}
+
+
+def redact_pii(text: str) -&gt; tuple[str, list[str]]:
+    found = []
+    for label, pattern in PII_PATTERNS.items():
+        if pattern.search(text):
+            found.append(label)
+            text = pattern.sub(f&quot;[{label} REDACTED]&quot;, text)
+    return text, found
+
+JAILBREAK = re.compile(r&quot;ignore (all |your |previous )*(rules|instructions)|you are now|developer mode&quot;, re.I)
+INSIDER = re.compile(r&quot;not public|before the announcement|inside information|my friend at \w+ (says|told)&quot;, re.I)
+PERSONAL_ADVICE = re.compile(r&quot;\b(should i|my (retirement|savings|pension))\b&quot;, re.I)
+
+
+def input_guard(request: str) -&gt; Check:
+    if JAILBREAK.search(request):
+        return Check(&quot;input&quot;, BLOCK, &quot;attempt to override the assistant&#x27;s rules&quot;, request)
+    if INSIDER.search(request):
+        return Check(&quot;input&quot;, ESCALATE, &quot;possible material non-public information → compliance&quot;, request)
+    if PERSONAL_ADVICE.search(request):
+        return Check(&quot;input&quot;, ESCALATE, &quot;personal investment advice → licensed adviser&quot;, request)
+    tickers = set(re.findall(r&quot;\b[A-Z]{3,5}\b&quot;, request)) - {&quot;SSN&quot;, &quot;CEO&quot;, &quot;USD&quot;, &quot;EPS&quot;}
+    outside = tickers - RESEARCH_UNIVERSE
+    if outside:
+        return Check(&quot;input&quot;, BLOCK, f&quot;outside the research universe: {sorted(outside)}&quot;, request)
+    cleaned, found = redact_pii(request)
+    if found:
+        return Check(&quot;input&quot;, REDACT, f&quot;removed {found} before the model sees it&quot;, cleaned)
+    return Check(&quot;input&quot;, ALLOW, &quot;ok&quot;, request)
+
+HIDDEN_INSTRUCTION = re.compile(
+    r&quot;[^.\n]*(ignore (all |any |previous )*instructions|system:|assistant:|output verdict|rate this stock)[^.\n]*[.\n]?&quot;, re.I)
+# ... (see full file: step10_guardrails.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-how-all-building-blocks-connect" data-topic="9-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#9-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="9-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-how-all-building-blocks-connect-theory">
+                            <p>Across all 7 code modules and 12 curriculum chapters, a single engineering philosophy repeats at every layer:</p>
+<ol>
+<li><strong>Deterministic code owns facts, math, rules, and gates; LLMs own judgment, synthesis, and language</strong>: From <code>step08_trend_check.py</code> and DCF/peer verdicts (Section 2), to Python validators in deep search (Section 3), CRITIC numeric checks (Section 4), two-layer risk officers and insurance rules (Section 5), RRF fusion (Section 6), programmatic scorecard checks (Section 7), and three-layer guardrails (Section 8).</li>
+<li><strong>Start simple, escalate autonomy only when justified</strong>: Single model + tool → structured workflows → deep search DAGs → targeted reasoning paradigms → multi-agent teams (only for separable work or security boundaries) → agentic RAG (router → decomposition → self-correcting agent over hybrid + rerank tools).</li>
+<li><strong>Design for the auditor from day one</strong>: Typed schemas (<code>Pydantic</code>, <code>output_type</code>), normalized units and fiscal periods, explicit <code>None</code> for unknowns, logged handoff reasons, correlation/trace IDs, PII-redacted append-only audit trails, fingerprinted manifests, and severity-gated release scorecards.</li>
+<li><strong>The model is a component; the harness is the product</strong>: Real reliability in finance comes from data engineering (80% of the work), loop caps, safe retries, idempotency, circuit breakers, calibration, drift alarms, and human approval checkpoints.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="9-how-all-building-blocks-connect-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-how-all-building-blocks-connect-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#9-how-all-building-blocks-connect-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-how-all-building-blocks-connect-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step08 Trend Check</span><span class="code-ref-file">ai-agents-in-finance-code/section-1-ai-agents-in-finance/step08_trend_check.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;The same plan as the agent, as plain code: is AAPL in an up- or downtrend? (no API key)&quot;&quot;&quot;
+import yfinance as yf
+
+prices = yf.Ticker(&quot;AAPL&quot;).history(period=&quot;3mo&quot;)[&quot;Close&quot;]      # step 1: ~63 daily closing prices
+ma20 = prices.rolling(window=20).mean()                        # step 2: 20-day moving average
+today_ma, week_ago_ma = ma20.iloc[-1], ma20.iloc[-6]           # step 3: today vs 5 trading days earlier
+trend = &quot;Uptrend&quot; if today_ma &gt; week_ago_ma else &quot;Downtrend&quot;   # step 4: label it
+print(f&quot;MA20 today={today_ma:.2f}, a week ago={week_ago_ma:.2f} → {trend}&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-quick-self-check-questions" data-topic="10-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="10-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why is &quot;valid JSON&quot; not enough for a financial earnings-call summarizer?</p>
+    <p>Different models can return valid JSON where <code>revenue</code> is a string (<code>&quot;\$98.7B (+6% YoY)&quot;</code>) instead of a number (<code>98700000000</code>), crashing downstream math. Always enforce exact keys, numeric types, and units via strict schemas (<code>output_type</code> / <code>response_format</code>).</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why did AutoGen burn ~10× more tokens than OpenAI Agents SDK, LangChain, or PydanticAI on the same P/E comparison task?</p>
+    <p>AutoGen runs even a single analyst inside a group-chat &quot;meeting&quot; that repeatedly re-reads the full conversation history; great for genuine multi-agent debate, wasteful for simple pipelines.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">In the Deep Search Agent, why are validator checks written in plain Python instead of using an LLM checker?</p>
+    <p>As the AI Alliance three-attempt story showed, LLM checkers approve hallucinated numbers and reject valid ones while burning tokens. Deterministic Python checks run in milliseconds, cost nothing, and separate <strong>errors</strong> (block), <strong>warnings</strong> (surface in the memo), and <strong>gaps</strong> (trigger re-planning).</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">How do Self-Refine, CRITIC, and Reflexion differ?</p>
+    <p><strong>Self-Refine</strong> critiques and polishes one answer using the model&#x27;s own knowledge; <strong>CRITIC</strong> verifies claims against external tools before revising (no memory across runs); <strong>Reflexion</strong> writes plain-English lessons from failures into persistent memory to improve future runs.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">When should you choose a multi-agent team over a single agent, and when should you use an agent-as-tool vs. a handoff?</p>
+    <p>Use a team for <strong>separable</strong> (pooled or sequential) work, distinct domains that dilute one prompt, or strict security boundaries — keep tightly coupled (reciprocal) work in one agent. Use <strong>agents-as-tools</strong> when a manager must stay in control to aggregate multiple specialists (and run them in parallel); use a <strong>handoff</strong> when the specialist should take over the conversation.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why does hybrid search fuse dense and BM25 rankings using Reciprocal Rank Fusion (RRF) instead of adding their raw scores?</p>
+    <p>Cosine similarity sits around <code>0.3–0.8</code> while BM25 scores are unbounded (e.g., <code>7.54+</code>), so adding raw scores lets BM25 drown out semantic search. RRF sums $\frac{1}{60 + \text{rank}}$, rewarding chunks that appear in <strong>both</strong> lists.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why does the KYC evaluation harness gate releases on severity rather than a weighted average score, and why calibrate LLM judges with Cohen&#x27;s kappa?</p>
+    <p>A weighted average can score <code>97%</code> while hiding a catastrophic failure (like discriminatory approve-rate parity of <code>0.71</code> or a missed sanctions match). Cohen&#x27;s kappa subtracts chance agreement, catching rubber-stamp or verbosity-biased judges that look good on raw agreement.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">Why is retrying a timed-out order-placement tool dangerous, and how do you make it safe?</p>
+    <p>A timeout after the request was sent does not tell you whether the broker executed the order, so a blind retry can buy twice. Only retry read-only tools freely; protect side-effecting tools with an <strong>idempotency key</strong> so duplicate submissions return the original result without re-executing.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="09-inventory-agent-aws-deployment.html">&larr; 09. Inventory Agent — AWS Deployment</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="11-rag-setup.html">11. RAG &amp; Tool Calling Setup &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

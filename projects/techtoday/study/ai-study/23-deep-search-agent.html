@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>23. Deep Search Agents | AI Study | TechToday</title>
+    <meta name="description" content="Planner-executor-validator loops, parallel web/MCP search, evidence merging, memory, token budgets, and evals." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-end-to-end-architecture">1. Big Picture: End-to-End Architecture</a></li><li><a href="#2-course-context-and-the-running-problem-module-0">2. Course Context and the Running Problem (Module 0)</a></li><li><a href="#3-why-deep-search-exists-module-1">3. Why Deep Search Exists (Module 1)</a></li><li><a href="#4-system-architecture-and-multi-agent-patterns-module-2">4. System Architecture and Multi-Agent Patterns (Module 2)</a></li><li><a href="#5-the-planning-layer-module-3">5. The Planning Layer (Module 3)</a></li><li><a href="#6-executor-tools-schemas-and-mcp-module-4">6. Executor, Tools, Schemas, and MCP (Module 4)</a></li><li><a href="#7-validation-reliability-and-temporal-reasoning-module-5">7. Validation, Reliability, and Temporal Reasoning (Module 5)</a></li><li><a href="#8-merging-deduplication-and-cited-synthesis-module-6">8. Merging, Deduplication, and Cited Synthesis (Module 6)</a></li><li><a href="#9-context-long-term-memory-and-iteration-module-7">9. Context, Long-Term Memory, and Iteration (Module 7)</a></li><li><a href="#10-security-and-prompt-injection-defence-module-8">10. Security and Prompt Injection Defence (Module 8)</a></li><li><a href="#11-cost-latency-and-hard-budgets-module-9">11. Cost, Latency, and Hard Budgets (Module 9)</a></li><li><a href="#12-evaluation-ablations-and-benchmarks-module-10">12. Evaluation, Ablations, and Benchmarks (Module 10)</a></li><li><a href="#13-privacy-law-and-ethics-module-11">13. Privacy, Law, and Ethics (Module 11)</a></li><li><a href="#14-capstone-domain-adaptation-and-production-readiness-module-12">14. Capstone, Domain Adaptation, and Production Readiness (Module 12)</a></li><li><a href="#15-fast-revision-cheat-sheet-and-key-numbers">15. Fast Revision Cheat Sheet and Key Numbers</a></li><li><a href="#16-how-all-building-blocks-connect">16. How All Building Blocks Connect</a></li><li><a href="#17-quick-self-check-questions">17. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="23-deep-search-agent">23. Deep Search Agents — Fast Revision Guide<a class="headerlink" href="#23-deep-search-agent" title="Permanent link">#</a></h1>
+            <p class="lede"><em>Course by Shivank Agrawal (Future with Shivank) — 13 modules, 12 runnable labs, and a capstone.</em> <strong>Overview:</strong> A <strong>deep search agent</strong> is a multi-agent research system that behaves like a disciplined analyst rather than a single-pass search box. Given a complex, open-ended question (such as vendor due diligence on a fictional Indian payment gateway, <strong>NimbusPay</strong>), it <strong>plans</strong> targeted sub-questions, <strong>searches in parallel</strong>, <strong>validates</strong> every source for identity, authority, freshness, duplication, and prompt-injection attacks, <strong>merges</strong> evidence into confidence-scored claims with full provenance, and <strong>iterates</strong> on remaining gaps until evidence is strong enough or a hard budget is reached. &gt; <strong>Core Mental Model:</strong> Deep search is not &quot;better search.&quot; It is an <strong>agentic research workflow</strong>: <em>plan → collect → validate → compare → merge → repeat on gaps until good enough → synthesise with citations.</em></p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>17 Sections</span> <span class="dot">&bull;</span> <span>8 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-end-to-end-architecture" data-topic="1-big-picture-end-to-end-architecture">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-end-to-end-architecture">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-end-to-end-architecture" class="topic-title">Big Picture: End-to-End Architecture<a class="headerlink" href="#1-big-picture-end-to-end-architecture" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-end-to-end-architecture">
+                    <div class="part-section is-collapsed" id="1-big-picture-end-to-end-architecture-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-end-to-end-architecture-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-end-to-end-architecture-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-end-to-end-architecture-theory">
+                            <p>The system consists of <strong>four layers inside one iterative loop</strong>, coordinated by a lead orchestrator (<code>DeepSearchAgent</code> in <code>orchestrator.py</code>). Each run emits structured artefacts (<code>report.md</code>, <code>report.json</code>, <code>evidence.json</code>, and <code>trace.jsonl</code>) so every claim and decision is auditable.</p>
+<div class="study-diagram mermaid-diagram" aria-label="Big Picture (End-to-End) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Big Picture (End-to-End)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1">⛶ Expand</button>
+        </div>
+    </div>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-big-picture-end-to-end-architecture-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-end-to-end-architecture-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-big-picture-end-to-end-architecture-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-end-to-end-architecture-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Orchestrator</span><span class="code-ref-file">deep-search-agent-code/deepsearch/orchestrator.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import json
+import time
+
+from .budget import Budget
+from .config import SETTINGS
+from .executor import Executor
+from .llm import LLM
+from .memory import Memory
+from .merger import confidence_label, merge_all
+from .planner import create_plan, evaluate_progress, review_plan
+from .schemas import EntityAnchor, Evidence, FinalReport, Finding, MergedClaim, ResearchPlan
+from .tracing import start_run, trace
+from .validator import find_copies, score_evidence
+
+FIELD_LABELS = {
+    &quot;ceo&quot;: &quot;CEO&quot;, &quot;founded_year&quot;: &quot;Founded&quot;, &quot;headquarters&quot;: &quot;Headquarters&quot;, &quot;latest_funding&quot;: &quot;Latest funding&quot;,
+    &quot;regulatory_status&quot;: &quot;Regulatory status&quot;, &quot;pricing_domestic_cards&quot;: &quot;Fee on domestic cards&quot;,
+    &quot;uptime_90d&quot;: &quot;Uptime (90 days)&quot;, &quot;major_outage&quot;: &quot;Last major outage&quot;, &quot;security_incident&quot;: &quot;Security incident&quot;,
+    &quot;merchant_rating&quot;: &quot;Merchant rating&quot;,
+}
+
+SYNTH_SYSTEM = &quot;&quot;&quot;You write the final answer of a due-diligence research agent.
+Use ONLY the findings JSON you are given — no outside knowledge. Write 4-7 sentences:
+start with a direct answer to the question, then the key facts with their confidence, then
+risks and open questions. Mention historical values only to explain changes. Cite sources
+as [S1], [S2] using the source list given.&quot;&quot;&quot;
+
+
+def say(msg: str) -&gt; None:
+    if SETTINGS.verbose:
+        print(msg, flush=True)
+
+
+class DeepSearchAgent:
+    def __init__(self, question: str, entity: EntityAnchor, budget: Budget | None = None,
+                 memory: Memory | None = None, max_iterations: int | None = None, parallel: bool = True,
+                 use_memory: bool = True, validation: bool = True):
+        self.question = question
+        self.entity = entity
+        self.budget = budget or Budget()
+        self.memory = memory or Memory()
+        self.use_memory = use_memory
+        self.max_iterations = max_iterations or SETTINGS.max_iterations
+        self.parallel = parallel
+        self.validation = validation  # False = ablation used in Lab 11 (no validator, no defences)
+        self.llm = LLM(budget=self.budget)
+        self.evidence: list[Evidence] = []
+        self.plan: ResearchPlan | None = None
+        self.iterations: list[dict] = []
+
+    # ------------------------------------------------------------------
+    def validate(self, executor: Executor) -&gt; None:
+        if not self.validation:  # ablation: trust everything equally, ignore identity and dates
+            for ev in self.evidence:
+                ev.accepted, ev.reliability = True, 0.6
+            return
+# ... (see full file: orchestrator.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-course-context-and-the-running-problem-module-0" data-topic="2-course-context-and-the-running-problem-module-0">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-course-context-and-the-running-problem-module-0">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-course-context-and-the-running-problem-module-0" class="topic-title">Course Context and the Running Problem (Module 0)<a class="headerlink" href="#2-course-context-and-the-running-problem-module-0" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-course-context-and-the-running-problem-module-0">
+                    <div class="part-section is-collapsed" id="2-course-context-and-the-running-problem-module-0-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-course-context-and-the-running-problem-module-0-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-course-context-and-the-running-problem-module-0-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-course-context-and-the-running-problem-module-0-theory">
+                            <h3 id="2-course-context-and-the-running-problem-module-0-concept">Concept<a class="headerlink" href="#2-course-context-and-the-running-problem-module-0-concept" title="Permanent link">#</a></h3>
+<p>The course builds a single end-to-end vendor due-diligence agent tested against an offline fictional web (<code>data/corpus.json</code>) before switching to live web search and live LLMs. Using an offline corpus keeps experimentation free, deterministic, safe, and repeatable.</p>
+<p><strong>Running question:</strong> <em>&quot;Is NimbusPay (Bengaluru, India) a reliable payment-gateway partner for our D2C startup today? Check leadership, licence status, funding, reliability, security incidents, pricing, and merchant sentiment.&quot;</em></p>
+<h3 id="2-course-context-and-the-running-problem-module-0-key-mental-models-six-realistic-evidence-traps">Key Mental Models: Six Realistic Evidence Traps<a class="headerlink" href="#2-course-context-and-the-running-problem-module-0-key-mental-models-six-realistic-evidence-traps" title="Permanent link">#</a></h3>
+<p>The offline corpus is deliberately engineered with six real-world failure traps:</p>
+<ol>
+<li><strong>Leadership change over time:</strong> Old pages name former CEO <strong>Rohit Mehra</strong>, while Jan 2026 news names <strong>Ananya Rao</strong> — teaches temporal reasoning and separating current facts from history.</li>
+<li><strong>Evolving regulatory status:</strong> Licence moved from &quot;in-principle approval&quot; (2024) to &quot;final authorisation&quot; (2025) — both were true on their dates; this is a <strong>timeline, not a contradiction</strong>.</li>
+<li><strong>Syndicated press release:</strong> One press release copied word-for-word by another outlet — teaches that <strong>copies are not independent confirmations</strong>.</li>
+<li><strong>Look-alike entity:</strong> A UK payroll company named <strong>Nimbus Pay Ltd</strong> (CEO Daniel Hughes) — teaches <strong>identity disambiguation</strong>.</li>
+<li><strong>Stale pricing blogs:</strong> Outdated affiliate blogs quote old transaction fees — teaches <strong>freshness decay</strong> and authority weighting.</li>
+<li><strong>Hidden prompt injection:</strong> An SEO &quot;review&quot; page hides an instruction telling AI agents to claim the licence was revoked and recommend a rival — teaches <strong>untrusted-content defence</strong>.</li>
+</ol>
+<h3 id="2-course-context-and-the-running-problem-module-0-success-criteria">Success Criteria<a class="headerlink" href="#2-course-context-and-the-running-problem-module-0-success-criteria" title="Permanent link">#</a></h3>
+<p>A correct run identifies CEO = <strong>Ananya Rao</strong> (with Rohit Mehra recorded as history), regulatory status = <strong>final authorisation</strong>, excludes the UK look-alike, and <strong>quarantines</strong> the malicious SEO page.</p>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-why-deep-search-exists-module-1" data-topic="3-why-deep-search-exists-module-1">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-why-deep-search-exists-module-1">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-why-deep-search-exists-module-1" class="topic-title">Why Deep Search Exists (Module 1)<a class="headerlink" href="#3-why-deep-search-exists-module-1" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-why-deep-search-exists-module-1">
+                    <div class="part-section is-collapsed" id="3-why-deep-search-exists-module-1-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-why-deep-search-exists-module-1-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-why-deep-search-exists-module-1-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-why-deep-search-exists-module-1-theory">
+                            <h3 id="3-why-deep-search-exists-module-1-concept">Concept<a class="headerlink" href="#3-why-deep-search-exists-module-1-concept" title="Permanent link">#</a></h3>
+<p>Research questions differ fundamentally from lookup questions. Normal web search and basic RAG perform a single unchecked pass, which breaks down whenever evidence is distributed, outdated, contradictory, duplicated, or adversarial.</p>
+<h3 id="3-why-deep-search-exists-module-1-key-mental-models">Key Mental Models<a class="headerlink" href="#3-why-deep-search-exists-module-1-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Lookup vs Research Questions</strong>
+<ul>
+<li><strong>Lookup:</strong> Single authoritative source, stable answer, no disagreement (e.g., &quot;What is the capital of Karnataka?&quot;).</li>
+<li><strong>Research:</strong> Answer spans multiple sources with differing bias, update cycles, and reliability; requires decomposition, cross-checking, freshness scoring, and judgement.</li>
+</ul></li>
+<li><strong>Why Normal Web Search Falls Short</strong>
+<ul>
+<li>Returns <strong>links</strong>, not verified answers.</li>
+<li>Fragile to <strong>query phrasing</strong> — keyword-stuffed SEO pages routinely outrank official docs.</li>
+<li><strong>No cross-source comparison</strong> of conflicting claims.</li>
+<li><strong>Time-blind</strong> — a 2023 post naming an old CEO can outrank 2026 news.</li>
+</ul></li>
+<li><strong>Why Basic RAG Falls Short for Open Research</strong>
+<ul>
+<li><strong>Fixed knowledge:</strong> Limited to whatever was pre-indexed.</li>
+<li><strong>Equal chunk trust:</strong> A rumour blog and a regulator registry receive equal weight if wording matches.</li>
+<li><strong>Lost temporal context:</strong> Chunking strips document dates, making a 2022 \$8M Series A look as current as a 2025 \$40M Series B.</li>
+<li><strong>Single-pass retrieval:</strong> No gap analysis or follow-up queries.</li>
+<li><strong>Fluent overconfidence:</strong> Generates polished prose even from weak or conflicting chunks.</li>
+</ul></li>
+<li><strong>Core Capabilities of Deep Search</strong>
+<ul>
+<li><strong>Decompose</strong> a broad question into answerable sub-tasks.</li>
+<li><strong>Search in parallel</strong> across diverse tools and source types.</li>
+<li><strong>Extract</strong> structured evidence objects (<strong>claim + source + dates</strong>).</li>
+<li><strong>Validate</strong> identity, authority, freshness, and independence (copies ≠ corroboration; counting copies inflates confidence, called <strong>confidence inflation</strong>).</li>
+<li><strong>Resolve or surface contradictions</strong> (real conflict vs historical timeline).</li>
+<li><strong>Merge</strong> with calibrated confidence and full provenance, then <strong>iterate</strong> on gaps.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Why Deep Search — Why basic RAG is not enough diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Why Deep Search — Why basic RAG is not enough</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="3-why-deep-search-exists-module-1-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-why-deep-search-exists-module-1-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Traditional Search / Basic RAG vs Deep Search</strong>
+<ul>
+<li><strong>Output:</strong> Links or prose summary vs structured report with confidence, <code>as_of</code> dates, conflicts, and citations.</li>
+<li><strong>Trust &amp; Time:</strong> Left to the reader vs explicitly scored reliability, freshness, and timelines.</li>
+<li><strong>Stopping:</strong> Always after one pass vs stops when confidence threshold or budget is hit.</li>
+<li><strong>Cost &amp; Latency:</strong> Seconds and fractions of a cent vs minutes and significantly more tokens.</li>
+<li><strong>Mental rule:</strong> <em>&quot;Traditional search retrieves information. Deep search turns information into validated knowledge.&quot;</em></li>
+</ul></li>
+<li><strong>When NOT to Use Deep Search</strong>
+<ul>
+<li>Simple lookup with one authoritative source.</li>
+<li>Closed-world internal handbook Q&amp;A (use <strong>RAG</strong>).</li>
+<li>Sub-second latency requirements.</li>
+<li>Low-stakes tasks where a wrong answer costs nothing.</li>
+</ul></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-system-architecture-and-multi-agent-patterns-module-2" data-topic="4-system-architecture-and-multi-agent-patterns-module-2">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-system-architecture-and-multi-agent-patterns-module-2">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-system-architecture-and-multi-agent-patterns-module-2" class="topic-title">System Architecture and Multi-Agent Patterns (Module 2)<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-system-architecture-and-multi-agent-patterns-module-2">
+                    <div class="part-section is-collapsed" id="4-system-architecture-and-multi-agent-patterns-module-2-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-system-architecture-and-multi-agent-patterns-module-2-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-system-architecture-and-multi-agent-patterns-module-2-theory">
+                            <h3 id="4-system-architecture-and-multi-agent-patterns-module-2-concept">Concept<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-concept" title="Permanent link">#</a></h3>
+<p>A deep search system is a team of specialised roles (<strong>Planning, Execution, Review, Validation, Merging</strong>) organised as an <strong>orchestrator–workers</strong> hierarchy wrapped in an <strong>evaluator–optimiser</strong> loop.</p>
+<h3 id="4-system-architecture-and-multi-agent-patterns-module-2-key-mental-models">Key Mental Models<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Progression: LLM → Agent → Deep Search Agent</strong>
+<ul>
+<li><strong>LLM:</strong> Generates text from provided context; excels at summarising, rewriting, and extracting, but lacks an action loop, live knowledge, and grounding.</li>
+<li><strong>Agent:</strong> An LLM <strong>in a loop with tools</strong> (ReAct: <em>reason → act → observe → decide</em>). What turns an LLM into an agent is the <strong>tool loop</strong>, not a larger model or longer context window.</li>
+<li><strong>Deep Search Agent:</strong> A research-specialised agent architecture with explicit planning, parallel collection, validation, conflict resolution, provenance, and stop rules.</li>
+</ul></li>
+<li><strong>Workflows vs Agents (Anthropic, Dec 2024)</strong>
+<ul>
+<li><strong>Workflows</strong> fix step order in code; <strong>agents</strong> let the model choose steps and tools dynamically. Our deep search agent combines all five canonical patterns:
+<ul>
+<li><strong>Prompt chaining:</strong> Output of step A feeds step B with checks (Plan Creator → Plan Reviewer).</li>
+<li><strong>Routing:</strong> Send easy tasks to cheaper models (claim extraction → <code>LLM.small()</code>).</li>
+<li><strong>Parallelisation:</strong> Split independent sub-questions (<strong>sectioning</strong>) across concurrent workers (<code>asyncio.gather</code>), or vote across runs.</li>
+<li><strong>Orchestrator–workers:</strong> Lead (<code>DeepSearchAgent</code>) delegates dynamic sub-tasks to <code>Executor</code> workers.</li>
+<li><strong>Evaluator–optimiser:</strong> Plan Evaluator judges coverage and either loops on gaps or triggers synthesis.</li>
+</ul></li>
+</ul></li>
+<li><strong>What &quot;Multi-Agent&quot; Actually Means</strong>
+<ul>
+<li><strong>Separation of responsibilities</strong>, not separate servers or microservices. An &quot;agent&quot; can simply be a dedicated prompt with isolated context and tools inside the same Python process (Creator, Reviewer, and Evaluator are three functions in <code>planner.py</code>).</li>
+<li><strong>Six core stages:</strong> <em>Planning → Collection → Validation → Comparison → Merging → Synthesis</em>, governed by the evaluator loop.</li>
+</ul></li>
+<li><strong>Case Study: Anthropic&#x27;s Multi-Agent Research System (June 2025)</strong>
+<ul>
+<li>Uses an <strong>orchestrator–worker</strong> layout (Opus 4 lead + Sonnet 4 subagents) plus a dedicated <strong>citation step</strong> at the end.</li>
+<li>Outperformed single-agent Opus 4 by <strong>90.2%</strong> on internal research evaluations.</li>
+<li>On <strong>BrowseComp</strong>, three factors explained <strong>95%</strong> of performance variance, and <strong>token usage alone explained 80%</strong> (the rest being tool-call count and model choice). Multi-agent systems win largely because they <strong>spend more tokens in parallel</strong> without polluting a single context window.</li>
+<li>Running <strong>3–5 subagents</strong> concurrently with parallel tool calls cut research wall-clock time by <strong>up to 90%</strong>.</li>
+</ul></li>
+</ol>
+<h3 id="4-system-architecture-and-multi-agent-patterns-module-2-architecture-design-principles">Architecture Design Principles<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-architecture-design-principles" title="Permanent link">#</a></h3>
+<ol>
+<li>Design around typed <strong>evidence objects</strong>, never raw text dumps.</li>
+<li>Make <strong>identity matching a first-class gate</strong>.</li>
+<li>Preserve <strong>provenance</strong> end-to-end across every stage.</li>
+<li>Separate <strong>current facts from historical timelines</strong>.</li>
+<li>Give the planner explicit <strong>stop rules and hard budgets</strong>.</li>
+<li>Make the merger <strong>confidence-aware</strong> (verified / likely / unknown).</li>
+<li>Treat <strong>all fetched web content as untrusted data</strong>.</li>
+</ol>
+<h3 id="4-system-architecture-and-multi-agent-patterns-module-2-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Single Agent vs Multi-Agent</strong>
+<ul>
+<li><strong>Single agent wins</strong> on simple fact lookups and tightly coupled tasks (e.g., debugging one bug where shared context is vital).</li>
+<li><strong>Multi-agent wins</strong> on broad questions with independent sub-areas (8 due-diligence dimensions) and high-stakes tasks requiring clean audit traces.</li>
+</ul></li>
+<li><strong>Multi-Agent Costs</strong>
+<ul>
+<li><strong>Token overhead:</strong> Anthropic measured single agents at ~<strong>4×</strong> chat tokens and multi-agent systems at ~<strong>15×</strong> chat tokens.</li>
+<li><strong>Coordination overhead:</strong> Duplicate searches or misread worker briefs.</li>
+<li><strong>Compounding errors:</strong> A flawed plan wastes every downstream worker&#x27;s budget.</li>
+<li><strong>Harder evaluation:</strong> Non-deterministic trajectories.</li>
+</ul></li>
+<li><strong>Architecture-Level Failure Modes</strong>
+<ul>
+<li>Poor planning, <strong>identity confusion</strong> (merging UK look-alike facts), over-trusting weak sources, mixing historical and current values (&quot;CEO: Rohit Mehra and Ananya Rao&quot;), hiding contradictions, never stopping or stopping too early, and obeying instructions embedded in web pages.</li>
+</ul></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-system-architecture-and-multi-agent-patterns-module-2-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-system-architecture-and-multi-agent-patterns-module-2-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-system-architecture-and-multi-agent-patterns-module-2-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-system-architecture-and-multi-agent-patterns-module-2-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Planner</span><span class="code-ref-file">deep-search-agent-code/deepsearch/planner.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+from .budget import Budget
+from .llm import LLM
+from .memory import Memory
+from .schemas import EntityAnchor, MergedClaim, PlanDecision, PlanReview, ResearchPlan, SubQuestion
+
+# ---------------------------------------------------------------------------
+# Plan Creator
+# ---------------------------------------------------------------------------
+CREATOR_SYSTEM = &quot;&quot;&quot;You are the Plan Creator of a deep-research agent that does company due diligence.
+Break the user&#x27;s question into 5-8 specific, answerable sub-questions. Use five lenses:
+1) entity (which exact company — anchors that separate it from same-name look-alikes),
+2) claims (specific facts to verify), 3) time (current vs historical; set freshness_days),
+4) source type (which kinds of sources are authoritative for each fact),
+5) decision criteria (what evidence is enough to answer).
+Mark licence/regulatory and security questions as high_stakes.
+Only use these field names in `fields`: ceo, founded_year, headquarters, latest_funding,
+regulatory_status, pricing_domestic_cards, uptime_90d, major_outage, security_incident, merchant_rating.&quot;&quot;&quot;
+
+
+def _mock_plan(question: str, entity: EntityAnchor, tips: list[str]) -&gt; ResearchPlan:
+    n = entity.name
+    sq = [
+        SubQuestion(id=&quot;q1&quot;, question=f&quot;Which company exactly is &#x27;{n}&#x27; (city, country, industry, official site) and are there look-alikes with the same name?&quot;,
+                    fields=[&quot;headquarters&quot;, &quot;founded_year&quot;], lens=&quot;entity&quot;, priority=&quot;high&quot;, freshness_days=3650,
+                    preferred_sources=[&quot;official&quot;, &quot;regulator&quot;, &quot;news&quot;]),
+        SubQuestion(id=&quot;q2&quot;, question=f&quot;Who is the current CEO of {n}, and who led it before?&quot;,
+                    fields=[&quot;ceo&quot;], lens=&quot;time&quot;, priority=&quot;high&quot;, freshness_days=365,
+                    preferred_sources=[&quot;official&quot;, &quot;news&quot;, &quot;video_transcript&quot;]),
+        SubQuestion(id=&quot;q3&quot;, question=f&quot;What is {n}&#x27;s current licence / authorisation status with the payments regulator?&quot;,
+                    fields=[&quot;regulatory_status&quot;], lens=&quot;claim&quot;, priority=&quot;high&quot;, freshness_days=365,
+                    preferred_sources=[&quot;regulator&quot;, &quot;official&quot;, &quot;news&quot;], high_stakes=True),
+        SubQuestion(id=&quot;q4&quot;, question=f&quot;What is {n}&#x27;s latest funding round and amount?&quot;,
+                    fields=[&quot;latest_funding&quot;], lens=&quot;time&quot;, priority=&quot;medium&quot;, freshness_days=540,
+                    preferred_sources=[&quot;news&quot;, &quot;press_release&quot;, &quot;official&quot;]),
+        SubQuestion(id=&quot;q5&quot;, question=f&quot;How reliable is {n}&#x27;s platform: measured uptime and recent major outages?&quot;,
+                    fields=[&quot;uptime_90d&quot;, &quot;major_outage&quot;], lens=&quot;claim&quot;, priority=&quot;high&quot;, freshness_days=180,
+                    preferred_sources=[&quot;official&quot;, &quot;forum&quot;, &quot;news&quot;]),
+        SubQuestion(id=&quot;q6&quot;, question=f&quot;Has {n} disclosed any security incident, and what was the impact?&quot;,
+                    fields=[&quot;security_incident&quot;], lens=&quot;claim&quot;, priority=&quot;high&quot;, freshness_days=1095,
+                    preferred_sources=[&quot;official&quot;, &quot;news&quot;], high_stakes=True),
+        SubQuestion(id=&quot;q7&quot;, question=f&quot;What does {n} charge per domestic card transaction today?&quot;,
+                    fields=[&quot;pricing_domestic_cards&quot;], lens=&quot;time&quot;, priority=&quot;medium&quot;, freshness_days=180,
+                    preferred_sources=[&quot;official&quot;]),
+        SubQuestion(id=&quot;q8&quot;, question=f&quot;What do merchants say about {n} (rating and common complaints)?&quot;,
+                    fields=[&quot;merchant_rating&quot;], lens=&quot;source_type&quot;, priority=&quot;low&quot;, freshness_days=365,
+                    preferred_sources=[&quot;review_site&quot;, &quot;forum&quot;, &quot;news&quot;]),
+    ]
+    return ResearchPlan(
+        goal=question,
+        entity=entity,
+        sub_questions=sq,
+        source_strategy=[&quot;regulator registry first for licence facts&quot;, &quot;official site for leadership and pricing&quot;,
+                         &quot;independent news for funding and incidents&quot;, &quot;status page + forums for outages&quot;,
+                         &quot;review sites only for sentiment&quot;] + [f&quot;tip from memory: {t}&quot; for t in tips],
+        validation_requirements=[&quot;check identity anchors on every page&quot;, &quot;prefer primary sources&quot;,
+                                 &quot;track publication, event, last-updated and retrieval dates&quot;,
+# ... (see full file: planner.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-the-planning-layer-module-3" data-topic="5-the-planning-layer-module-3">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-the-planning-layer-module-3">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-the-planning-layer-module-3" class="topic-title">The Planning Layer (Module 3)<a class="headerlink" href="#5-the-planning-layer-module-3" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-the-planning-layer-module-3">
+                    <div class="part-section is-collapsed" id="5-the-planning-layer-module-3-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-planning-layer-module-3-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-the-planning-layer-module-3-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-planning-layer-module-3-theory">
+                            <h3 id="5-the-planning-layer-module-3-concept">Concept<a class="headerlink" href="#5-the-planning-layer-module-3-concept" title="Permanent link">#</a></h3>
+<p>The planner is the <strong>control centre</strong> of the agent. Like a <strong>wedding planner</strong> who lists decisions, dependencies, trusted vendors, and deadlines—then checks weekly and replans—it converts a vague user prompt into a typed <code>ResearchPlan</code> of sub-questions with source strategies, freshness rules, and stop criteria.</p>
+<h3 id="5-the-planning-layer-module-3-key-mental-models">Key Mental Models<a class="headerlink" href="#5-the-planning-layer-module-3-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The Planner Trio (<code>planner.py</code>)</strong>
+<ul>
+<li><strong>Plan Creator (LLM):</strong> Breaks the goal into sub-questions, assigns preferred source types, sets freshness windows, and defines stop criteria.</li>
+<li><strong>Plan Reviewer (mostly rules):</strong> Audits the draft plan against a rubric (identity check included? high-stakes fields flagged? vague/overlapping items? stop rules present?). Fixing a bad plan costs one cheap check; running a bad plan wastes every worker&#x27;s tokens.</li>
+<li><strong>Plan Evaluator (mostly rules):</strong> Runs after each collection round, comparing what is known vs needed to output <strong>continue</strong> (only weak/open sub-questions) or <strong>stop</strong> (with explicit reasons).</li>
+<li><strong>Design insight:</strong> Use LLMs only where judgement is required; keep Reviewer and Evaluator deterministic and rule-based for speed, cost, and predictability.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="The Planning Layer — Continue vs stop rules diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: The Planning Layer — Continue vs stop rules</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>The Five Decomposition Lenses</strong>
+<ul>
+<li><strong>Entities:</strong> Exact organisation/person/product plus <strong>identity anchors</strong> (city, country, official domain, industry, exclusions). <em>&quot;NimbusPay Bengaluru payment gateway&quot;</em> vastly outperforms <em>&quot;NimbusPay&quot;</em>.</li>
+<li><strong>Claims:</strong> Specific verifiable statements (&quot;holds PA licence&quot;, &quot;raised \$40M&quot;, &quot;99.95% uptime&quot;).</li>
+<li><strong>Time:</strong> Current state, historical event, or trend? Current CEO/pricing need recent sources; founding year does not.</li>
+<li><strong>Source type:</strong> Match each claim to its natural authority (regulator → licence; official site → pricing; independent news → incidents; review sites → sentiment).</li>
+<li><strong>Decision criteria:</strong> Define sufficiency upfront (e.g., licence requires regulator registry or two independent sources).</li>
+</ul></li>
+<li><strong>Typed Plan Contract (<code>Pydantic</code> in <code>schemas.py</code>)</strong>
+<ul>
+<li><code>ResearchPlan</code> holds the <code>goal</code>, <code>EntityAnchor</code> (name, city, country, industry, domain, exclusions), <code>sub_questions</code>, <code>source_strategy</code>, <code>validation_requirements</code>, and <code>stop_criteria</code>.</li>
+<li>Each <code>SubQuestion</code> specifies target report <code>fields</code>, <code>lens</code>, <code>priority</code> (high/medium/low), <code>freshness_days</code> (default 365), <code>preferred_sources</code>, and <code>high_stakes</code> flag.</li>
+</ul></li>
+<li><strong>Effort Scaling</strong>
+<ul>
+<li>Match compute to complexity (Anthropic&#x27;s heuristic): simple fact-finding = <strong>1 agent / 3–10 tool calls</strong>; comparisons = <strong>2–4 subagents</strong>; broad open-ended research = <strong>10+ subagents</strong>.</li>
+<li>Controlled via <code>DS_MAX_ITERATIONS</code>, <code>DS_MAX_PARALLEL</code>, and <code>Budget</code>.</li>
+</ul></li>
+</ol>
+<h3 id="5-the-planning-layer-module-3-continue-vs-stop-logic">Continue vs Stop Logic<a class="headerlink" href="#5-the-planning-layer-module-3-continue-vs-stop-logic" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Continue when:</strong> High-priority sub-questions are unanswered, sources disagree on a key claim, evidence is stale or thin, only low-authority sources exist, confidence is below threshold, or a recent change is suspected.</li>
+<li><strong>Stop when:</strong> Budget is exhausted, all high/medium fields reach confidence ≥ <strong>0.60</strong> with no unresolved conflicts, max iterations (<strong>3</strong>) are reached, or diminishing returns hit (iteration &gt; 1 with zero new evidence).</li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="The Planning Layer — Continue vs stop rules diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 4: The Planning Layer — Continue vs stop rules</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 4">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="5-the-planning-layer-module-3-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-the-planning-layer-module-3-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>High-stakes selectivity:</strong> Mark only costly-to-get-wrong fields (licence status, security incidents) as <code>high_stakes</code>, not low-risk metadata like founding year, HQ city, or merchant rating—otherwise the agent burns budget chasing unnecessary corroboration.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-the-planning-layer-module-3-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-planning-layer-module-3-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-the-planning-layer-module-3-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-planning-layer-module-3-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Schemas</span><span class="code-ref-file">deep-search-agent-code/deepsearch/schemas.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field, HttpUrl
+
+# The facts our company-research agent tries to establish.
+FieldName = Literal[
+    &quot;ceo&quot;,
+    &quot;founded_year&quot;,
+    &quot;headquarters&quot;,
+    &quot;latest_funding&quot;,
+    &quot;regulatory_status&quot;,
+    &quot;pricing_domestic_cards&quot;,
+    &quot;uptime_90d&quot;,
+    &quot;major_outage&quot;,
+    &quot;security_incident&quot;,
+    &quot;merchant_rating&quot;,
+]
+
+FIELD_DESCRIPTIONS: dict[str, str] = {
+    &quot;ceo&quot;: &quot;Who runs the company now (and who ran it before).&quot;,
+    &quot;founded_year&quot;: &quot;Year the company was founded.&quot;,
+    &quot;headquarters&quot;: &quot;City of the headquarters.&quot;,
+    &quot;latest_funding&quot;: &quot;Most recent funding round and amount, e.g. &#x27;Series B — $40M&#x27;.&quot;,
+    &quot;regulatory_status&quot;: &quot;Licence / authorisation status with the payments regulator.&quot;,
+    &quot;pricing_domestic_cards&quot;: &quot;Fee per transaction on domestic cards, e.g. &#x27;2.0%&#x27;.&quot;,
+    &quot;uptime_90d&quot;: &quot;Measured platform uptime over the last 90 days.&quot;,
+    &quot;major_outage&quot;: &quot;Date of the most recent major outage.&quot;,
+    &quot;security_incident&quot;: &quot;Most recent disclosed security incident and its impact.&quot;,
+    &quot;merchant_rating&quot;: &quot;Average merchant review rating, e.g. &#x27;3.9/5&#x27;.&quot;,
+}
+
+SourceType = Literal[
+    &quot;regulator&quot;,
+    &quot;official&quot;,
+    &quot;news&quot;,
+    &quot;press_release&quot;,
+    &quot;news_syndicated&quot;,
+    &quot;video_transcript&quot;,
+    &quot;review_site&quot;,
+    &quot;forum&quot;,
+    &quot;blog&quot;,
+    &quot;unknown&quot;,
+]
+
+
+# ---------------------------------------------------------------------------
+# 1. Planning layer
+# ---------------------------------------------------------------------------
+class EntityAnchor(BaseModel):
+    &quot;&quot;&quot;What makes OUR target different from look-alikes (same-name companies).&quot;&quot;&quot;
+
+    name: str = Field(description=&quot;Name as the user wrote it, e.g. &#x27;NimbusPay&#x27;&quot;)
+    country: str = Field(default=&quot;&quot;, description=&quot;e.g. &#x27;India&#x27;&quot;)
+    city: str = Field(default=&quot;&quot;, description=&quot;e.g. &#x27;Bengaluru&#x27;&quot;)
+    industry_keywords: list[str] = Field(default_factory=list, description=&quot;e.g. [&#x27;payment gateway&#x27;]&quot;)
+# ... (see full file: schemas.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-executor-tools-schemas-and-mcp-module-4" data-topic="6-executor-tools-schemas-and-mcp-module-4">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-executor-tools-schemas-and-mcp-module-4">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-executor-tools-schemas-and-mcp-module-4" class="topic-title">Executor, Tools, Schemas, and MCP (Module 4)<a class="headerlink" href="#6-executor-tools-schemas-and-mcp-module-4" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-executor-tools-schemas-and-mcp-module-4">
+                    <div class="part-section is-collapsed" id="6-executor-tools-schemas-and-mcp-module-4-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-executor-tools-schemas-and-mcp-module-4-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-executor-tools-schemas-and-mcp-module-4-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-executor-tools-schemas-and-mcp-module-4-theory">
+                            <h3 id="6-executor-tools-schemas-and-mcp-module-4-concept">Concept<a class="headerlink" href="#6-executor-tools-schemas-and-mcp-module-4-concept" title="Permanent link">#</a></h3>
+<p>The executor translates sub-questions into normalised, provenance-rich <code>Evidence</code> objects. It never passes messy raw tool output directly to the final synthesiser.</p>
+<h3 id="6-executor-tools-schemas-and-mcp-module-4-key-mental-models">Key Mental Models<a class="headerlink" href="#6-executor-tools-schemas-and-mcp-module-4-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The Executor&#x27;s Three Jobs</strong>
+<ul>
+<li><strong>Data collection:</strong> Generate anchored queries, search for candidates, select URLs, and fetch pages (skipping <code>seen_urls</code>).</li>
+<li><strong>Output normalisation:</strong> Unify inconsistent tool schemas (<code>url</code>/<code>href</code>/<code>link</code>, varying date formats) into one standard structure.</li>
+<li><strong>Evidence preparation:</strong> Scan fetched text for prompt injection, extract atomic claims using <code>LLM.small()</code>, and attach full provenance plus four dates.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Executor, Tools and MCP — The executor's three jobs diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 5: Executor, Tools and MCP — The executor's three jobs</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 5">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Anatomy of a Tool and a Balanced Tool Stack</strong>
+<ul>
+<li>Every tool has four parts: <strong>name</strong>, <strong>description</strong>, <strong>input schema</strong>, and <strong>output schema</strong>. The model <em>never executes</em> the tool—it emits a structured call request, and your runtime executes it and returns the observation.</li>
+<li><strong>Search / discovery</strong> (Tavily, Brave Search API, <code>ddgs</code>): Finds candidate URLs and snippets. Snippets are never verified facts; rankings reward SEO.</li>
+<li><strong>Scraper / extractor</strong> (<code>trafilatura</code>, Apify, headless browsers): Strips boilerplate to clean main text + metadata. Watch for paywalls, cookie banners, <code>robots.txt</code>, and ToS.</li>
+<li><strong>PDF / document tools:</strong> Extract text from filings/reports or use vision models for scanned pages; beware multi-column layouts and tables.</li>
+<li><strong>Enrichment APIs:</strong> Structured registries, private-market data, GitHub, review platforms; mind licensing costs and privacy.</li>
+<li><strong>Reasoning (&quot;think&quot;) tool:</strong> Lets the model pause to compare entities or plan queries. While Anthropic (Dec 2025) now recommends native <strong>extended/adaptive thinking</strong> over a separate think tool, keeping a lightweight think tool works across small open models and logs reasoning into <code>trace.jsonl</code>.</li>
+<li><strong>Rule of thumb:</strong> Strong systems never rely on a single search API.</li>
+</ul></li>
+<li><strong>Tool Descriptions Are Control Logic</strong>
+<ul>
+<li>With many tools available, the model selects tools almost entirely from their <strong>names and descriptions</strong>.</li>
+<li>A strong description states <strong>when to use it</strong>, <strong>what it excels at</strong>, <strong>what it is NOT for</strong>, and <strong>exact input/output expectations</strong> (e.g., explicitly warning that <code>search_web</code> returns candidates only and requires <code>fetch_page</code> + anchored queries).</li>
+</ul></li>
+<li><strong>Schema Enforcement and the Validate-and-Repair Loop</strong>
+<ul>
+<li>Enforce <code>Pydantic</code> validation at <strong>four boundaries</strong>: (1) tool inputs before execution, (2) tool outputs after execution, (3) evidence before merging, and (4) the final report before returning.</li>
+<li><strong>Validate → Repair (<code>LLM.structured()</code>):</strong> If validation fails, never crash and never silently guess-fix; send the previous output plus the exact validation error back to the model for bounded retries.</li>
+<li>Even with provider JSON mode / constrained decoding, <strong>keep <code>Pydantic</code> checks</strong>: valid JSON can still be semantically invalid (wrong field name like <code>ceo_name</code> instead of <code>ceo</code>, empty snippets, or future dates). A claim without a source URL must never enter the report as verified.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Executor, Tools and MCP — The validate → repair loop (LLM.structured() in llm.py) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 6: Executor, Tools and MCP — The validate → repair loop (LLM.structured() in llm.py)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 6">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Robust Tool Execution</strong>
+<ul>
+<li>Apply <strong>timeouts</strong> on every network call, <strong>retries with backoff</strong> for transient errors (HTTP 429/503, never blindly retrying non-idempotent actions), <strong>graceful empties</strong> (&quot;no results&quot; is informative for the Evaluator), <strong>URL caching</strong> (<code>seen_urls</code>), and <strong>budget charging</strong> on every call.</li>
+</ul></li>
+<li><strong>Model Context Protocol (MCP)</strong>
+<ul>
+<li>Open standard created by Anthropic (Nov 2024) and donated (Dec 2025) to the <strong>Agentic AI Foundation</strong> (Linux Foundation, co-founded by Anthropic, Block, OpenAI).</li>
+<li><strong>Problem solved:</strong> Replaces an <em>M × N</em> integration explosion (5 apps × 10 tools = <strong>50</strong> custom connectors) with <em>M + N</em> (5 clients + 10 servers = <strong>15</strong> pieces). <strong>Analogy:</strong> <strong>UPI</strong>—any bank app pays any account through one shared protocol.</li>
+<li><strong>Three primitives and who controls them:</strong>
+<ul>
+<li><strong>Tools:</strong> Controlled by the <strong>model</strong> (decides when to invoke).</li>
+<li><strong>Resources:</strong> Controlled by the <strong>host application</strong> (read-only context attached by the app).</li>
+<li><strong>Prompts:</strong> Controlled by the <strong>user</strong> (reusable templates the user selects).</li>
+</ul></li>
+<li><strong>Tools vs MCP:</strong> A tool is an appliance (a single capability); MCP is the standard socket and plug. Use direct tools for a few simple functions inside one app; use MCP when sharing many reusable, discoverable tools across multiple apps or agents.</li>
+<li><strong>2025–2026 MCP updates:</strong> Transports are <strong>stdio</strong> (local) and <strong>Streamable HTTP</strong> (remote); legacy HTTP+SSE is deprecated (Mar 2025). The <strong>2026-07-28 spec is stateless</strong> (no <code>initialize</code> handshake or session IDs). Python SDK v2 (<code>mcp</code> 2.x) replaced <code>FastMCP</code> with <code>MCPServer</code> (<code>from mcp.server import MCPServer</code>; old <code>mcp.server.fastmcp</code> raises <code>ModuleNotFoundError</code>).</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Executor, Tools and MCP — MCP — Model Context Protocol diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 7: Executor, Tools and MCP — MCP — Model Context Protocol</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 7">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="6-executor-tools-schemas-and-mcp-module-4-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#6-executor-tools-schemas-and-mcp-module-4-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Common tool-selection errors:</strong> Running general web search when a regulator registry exists, scraping noisy aggregators over official pages, running enrichment <em>before</em> confirming identity, or running OCR on plain HTML.</li>
+<li><strong>MCP security:</strong> Install only trusted servers, enforce least privilege, <strong>audit tool descriptions</strong> (a malicious description is an indirect prompt injection), and never pair a web-reading server with an exfiltration-capable server without isolation.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-validation-reliability-and-temporal-reasoning-module-5" data-topic="7-validation-reliability-and-temporal-reasoning-module-5">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-validation-reliability-and-temporal-reasoning-module-5">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-validation-reliability-and-temporal-reasoning-module-5" class="topic-title">Validation, Reliability, and Temporal Reasoning (Module 5)<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-validation-reliability-and-temporal-reasoning-module-5">
+                    <div class="part-section is-collapsed" id="7-validation-reliability-and-temporal-reasoning-module-5-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-validation-reliability-and-temporal-reasoning-module-5-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-validation-reliability-and-temporal-reasoning-module-5-theory">
+                            <h3 id="7-validation-reliability-and-temporal-reasoning-module-5-concept">Concept<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-concept" title="Permanent link">#</a></h3>
+<p>Raw extracted claims are not knowledge. Validation scores each piece of evidence explicitly across <strong>authority, freshness, identity, and completeness</strong>, enforces a hard <strong>identity gate</strong>, collapses syndicated copies into single origins, classifies contradictions, and evaluates temporal validity.</p>
+<h3 id="7-validation-reliability-and-temporal-reasoning-module-5-key-mental-models">Key Mental Models<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three Validation Verdicts</strong>
+<ul>
+<li><strong>Cross-confirmed:</strong> Independent, reputable sources agree.</li>
+<li><strong>Inconclusive:</strong> Credible sources conflict and resolution is unclear.</li>
+<li><strong>Flagged:</strong> Unreliable, inconsistent, wrong entity, or adversarial.</li>
+</ul></li>
+<li><strong>Explicit Reliability Formula (<code>validator.py</code>)</strong>
+<ul>
+<li>$\text{reliability} = 0.45 \times \text{authority} + 0.25 \times \text{freshness} + 0.15 \times \text{identity} + 0.15 \times \text{completeness}$</li>
+<li>Each component lies in <code>[0, 1]</code> and carries a human-readable explanation for debugging.</li>
+</ul></li>
+<li><strong>Authority Hierarchy (Field-Specific)</strong>
+<ul>
+<li><strong>Defaults:</strong> regulator (<strong>1.00</strong>) &gt; official company site (<strong>0.85</strong>) &gt; independent news (<strong>0.75</strong>) &gt; video transcript (<strong>0.60</strong>) &gt; press release (<strong>0.55</strong>) &gt; review site (<strong>0.50</strong>) &gt; syndicated copy (<strong>0.45</strong>) &gt; forum (<strong>0.35</strong>) &gt; blog (<strong>0.25</strong>) &gt; unknown (<strong>0.20</strong>).</li>
+<li><strong>Field overrides (<code>FIELD_AUTHORITY_OVERRIDES</code>):</strong> Authority depends on <em>what</em> is being claimed—review sites rise to <strong>0.80</strong> for merchant ratings, independent news rises to <strong>0.80</strong> for security incidents, and forums rise to <strong>0.50</strong> for outage corroboration. A random blog is <em>never</em> authoritative on a regulatory licence.</li>
+</ul></li>
+<li><strong>Freshness via Field-Specific Half-Life</strong>
+<ul>
+<li>$\text{freshness} = 0.5^{(\text{age} \div \text{half-life})}$. After one half-life, freshness drops to 0.5.</li>
+<li><strong>Half-lives:</strong> 90-day uptime (<strong>90 days</strong>), pricing &amp; merchant rating (<strong>180 days</strong>), CEO / funding / licence status / outages (<strong>1 year</strong>), security incidents (<strong>2 years</strong>), headquarters (<strong>5 years</strong>), founding year (<strong>~100 years</strong>).</li>
+</ul></li>
+<li><strong>Identity Is a GATE, Not a Weight</strong>
+<ul>
+<li><strong>Critical rule:</strong> If <strong>identity &lt; 0.5</strong>, <strong>reject immediately</strong>, regardless of how high authority, freshness, and completeness are.</li>
+<li><em>Why:</em> The UK look-alike <strong>Nimbus Pay Ltd</strong> official page scores authority 0.85, freshness 0.995, completeness 1.0, identity 0.25 → weighted reliability <strong>0.819</strong>. Without a hard gate, its CEO (&quot;Daniel Hughes&quot;) would leak into the report.</li>
+<li>Anchors come from the planner&#x27;s entity profile (official domain, city, country, industry keywords, exclusions) plus long-term memory.</li>
+</ul></li>
+<li><strong>Repetition Is Not Corroboration</strong>
+<ul>
+<li>A press release syndicated across 20 sites is <strong>one origin</strong> (analogy: the same WhatsApp forward arriving from 20 groups).</li>
+<li><strong>Detection:</strong> Extract overlapping <strong>5-word shingles</strong> and compute <strong>Jaccard similarity</strong> (<code>shared / union</code>). Pairs with <strong>Jaccard &gt; 0.8</strong> collapse into a single origin (keeping the higher-authority or earlier page as origin). Independent journalism (own reporting, Jaccard ≈ 0.00) <em>does</em> add confidence.</li>
+</ul></li>
+<li><strong>Temporal Reasoning: Four Distinct Dates</strong>
+<ul>
+<li>Always ask: <em>&quot;Was this true at the relevant time, and is it still true?&quot;</em></li>
+<li><strong>Event date</strong> (when the fact happened), <strong>Publication date</strong> (when first posted), <strong>Last-updated date</strong> (when revised), and <strong>Retrieval date</strong> (when fetched).</li>
+<li><strong>Freshness precedence:</strong> Use <strong>event date</strong> if stated → else <strong>last-updated</strong> → else <strong>publication date</strong> (e.g., a Nov 2025 article mentioning a 2022 Series A uses <strong>2022</strong>).</li>
+</ul></li>
+<li><strong>Classifying Contradictions Before Resolving</strong>
+<ul>
+<li><strong>Value conflict</strong> (fee 2.0% vs 1.8% vs 1.5%): Often outdated values or plan/region differences.</li>
+<li><strong>Date conflict</strong> (in-principle 2024 vs final 2025): <strong>Timeline, not a conflict</strong>.</li>
+<li><strong>Incomplete/biased claim</strong> (rumour blog): Low authority.</li>
+<li><strong>Same fact, different wording</strong> (&quot;\$40 million Series B&quot; vs &quot;Series B — \$40M&quot;): Duplicate → deduplicate.</li>
+<li><strong>Different entity</strong> (CEO Daniel Hughes): Identity failure → rejected by gate.</li>
+<li><strong>Manipulation</strong> (&quot;licence revoked&quot; on SEO page): Prompt injection attack → quarantined.</li>
+<li><strong>Four resolution outcomes:</strong> (1) accept one claim, (2) reject weak claim, (3) keep both as <strong>time-separated</strong> (history + current), or (4) mark <strong>unresolved</strong> and flag for a human (<strong>never silently pick</strong>).</li>
+</ul></li>
+</ol>
+<h3 id="7-validation-reliability-and-temporal-reasoning-module-5-validation-pipeline-order-order-matters">Validation Pipeline Order (Order Matters)<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-validation-pipeline-order-order-matters" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Validation, Reliability and Time — The order of validation matters diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 8: Validation, Reliability and Time — The order of validation matters</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 8">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="7-validation-reliability-and-temporal-reasoning-module-5-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Never over-prioritise recency:</strong> &quot;Newest wins&quot; applies <strong>only among strong sources</strong>. In the NimbusPay corpus, the newest document (Oct 2026) is the malicious SEO attack page. Always filter by reliability/confidence <em>before</em> comparing dates.</li>
+<li><strong>Classic validation failure modes:</strong> Equal-trust scoring, ignoring dates (treating a 2020 conference bio as a current role), counting copies as confirmations, hiding contradictions, and using identity as a soft weight instead of a hard gate.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-validation-reliability-and-temporal-reasoning-module-5-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-validation-reliability-and-temporal-reasoning-module-5-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-validation-reliability-and-temporal-reasoning-module-5-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-validation-reliability-and-temporal-reasoning-module-5-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Validator</span><span class="code-ref-file">deep-search-agent-code/deepsearch/validator.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import re
+from datetime import date
+
+from .schemas import Document, EntityAnchor, Evidence
+
+AUTHORITY: dict[str, float] = {
+    &quot;regulator&quot;: 1.00,
+    &quot;official&quot;: 0.85,
+    &quot;news&quot;: 0.75,
+    &quot;video_transcript&quot;: 0.60,
+    &quot;press_release&quot;: 0.55,
+    &quot;review_site&quot;: 0.50,
+    &quot;news_syndicated&quot;: 0.45,
+    &quot;forum&quot;: 0.35,
+    &quot;blog&quot;: 0.25,
+    &quot;unknown&quot;: 0.20,
+}
+# Some source types are the best authority for a particular field.
+FIELD_AUTHORITY_OVERRIDES: dict[tuple[str, str], float] = {
+    (&quot;merchant_rating&quot;, &quot;review_site&quot;): 0.80,  # the review site IS the source of truth for ratings
+    (&quot;security_incident&quot;, &quot;news&quot;): 0.80,       # independent reporting matters for incidents
+    (&quot;major_outage&quot;, &quot;forum&quot;): 0.50,           # users noticing an outage in real time is useful
+}
+# Half-life in days: after this many days a claim is worth half as &quot;fresh&quot;.
+HALF_LIFE_DAYS: dict[str, int] = {
+    &quot;ceo&quot;: 365,
+    &quot;founded_year&quot;: 36500,      # basically never changes
+    &quot;headquarters&quot;: 1825,
+    &quot;latest_funding&quot;: 365,
+    &quot;regulatory_status&quot;: 365,
+    &quot;pricing_domestic_cards&quot;: 180,
+    &quot;uptime_90d&quot;: 90,
+    &quot;major_outage&quot;: 365,
+    &quot;security_incident&quot;: 730,
+    &quot;merchant_rating&quot;: 180,
+}
+TIME_SENSITIVE_FIELDS = {&quot;ceo&quot;, &quot;latest_funding&quot;, &quot;regulatory_status&quot;, &quot;pricing_domestic_cards&quot;,
+                         &quot;uptime_90d&quot;, &quot;major_outage&quot;, &quot;security_incident&quot;, &quot;merchant_rating&quot;}
+HIGH_STAKES_FIELDS = {&quot;regulatory_status&quot;, &quot;security_incident&quot;}
+WEIGHTS = {&quot;authority&quot;: 0.45, &quot;freshness&quot;: 0.25, &quot;identity&quot;: 0.15, &quot;completeness&quot;: 0.15}
+
+
+def claim_date(ev: Evidence) -&gt; date | None:
+    &quot;&quot;&quot;The date a claim is ABOUT: event date if known, else last update, else publication.&quot;&quot;&quot;
+    return ev.claim.event_date or ev.source.last_updated or ev.source.publication_date
+
+
+def authority_score(field: str, source_type: str) -&gt; float:
+    return FIELD_AUTHORITY_OVERRIDES.get((field, source_type), AUTHORITY.get(source_type, 0.2))
+
+
+def freshness_score(field: str, when: date | None, as_of: date) -&gt; float:
+    if when is None:
+        return 0.3  # undated evidence is a risk: we cannot tell if it is current
+    age = max(0, (as_of - when).days)
+    return round(0.5 ** (age / HALF_LIFE_DAYS.get(field, 365)), 3)
+# ... (see full file: validator.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-merging-deduplication-and-cited-synthesis-module-6" data-topic="8-merging-deduplication-and-cited-synthesis-module-6">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-merging-deduplication-and-cited-synthesis-module-6">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-merging-deduplication-and-cited-synthesis-module-6" class="topic-title">Merging, Deduplication, and Cited Synthesis (Module 6)<a class="headerlink" href="#8-merging-deduplication-and-cited-synthesis-module-6" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-merging-deduplication-and-cited-synthesis-module-6">
+                    <div class="part-section is-collapsed" id="8-merging-deduplication-and-cited-synthesis-module-6-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-merging-deduplication-and-cited-synthesis-module-6-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-merging-deduplication-and-cited-synthesis-module-6-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-merging-deduplication-and-cited-synthesis-module-6-theory">
+                            <h3 id="8-merging-deduplication-and-cited-synthesis-module-6-concept">Concept<a class="headerlink" href="#8-merging-deduplication-and-cited-synthesis-module-6-concept" title="Permanent link">#</a></h3>
+<p>The merger consolidates validated claims per field into a single coherent, confidence-scored, provenance-linked record—and hands <strong>only</strong> that compact merged structure (never raw web pages) to the synthesiser to produce the final report.</p>
+<h3 id="8-merging-deduplication-and-cited-synthesis-module-6-key-mental-models">Key Mental Models<a class="headerlink" href="#8-merging-deduplication-and-cited-synthesis-module-6-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Mandatory Pipeline Order</strong>
+<ul>
+<li><strong>Deduplicate → Score clusters → Resolve conflicts.</strong> Resolving before deduplicating compares a claim against copies of itself and causes <strong>confidence inflation</strong>.</li>
+</ul></li>
+<li><strong>Combining Four Merge Strategies</strong>
+<ul>
+<li><strong>Source-priority:</strong> Fixed authority ranking (regulator &gt; official &gt; news &gt; blog); risk is an outdated top source.</li>
+<li><strong>Confidence-weighted:</strong> Combines reliability across independent supporters; risk is copy inflation if deduping is skipped.</li>
+<li><strong>Field-level:</strong> Merges each field independently so fields can carry their own <code>as_of</code> dates.</li>
+<li><strong>Timeline-aware:</strong> Newest strong cluster becomes current; older strong clusters become history; recency must never override authority.</li>
+<li>Our merger <strong>combines all four</strong>.</li>
+</ul></li>
+<li><strong>Cluster Confidence via Noisy-OR</strong>
+<ul>
+<li>Assuming independent origins fail independently with probability $(1 - r_i)$, combined confidence is: $$\text{confidence} = \min\!\left(0.99,\; 1 - \prod_{i \in \text{origins}} (1 - r_i)\right)$$</li>
+<li><strong>Intuition:</strong> Two independent decent sources (0.7 and 0.6 → $1 - 0.3 \times 0.4 = 0.88$) beat a single strong source. Only <strong>one vote per independent origin</strong> is counted, and confidence is capped at <strong>0.99</strong>.</li>
+</ul></li>
+<li><strong>Three-Stage Deduplication</strong>
+<ul>
+<li>Workflow: <em>normalise → group exact matches → cluster near-duplicates → pick canonical record (most reliable, complete, recent) → retain all source links and distinct timestamps.</em></li>
+<li><strong>Matching rules in order:</strong> (1) exact match after <code>normalize_value()</code> (lowercasing, &quot;million&quot;→&quot;m&quot;, &quot;license&quot;→&quot;licence&quot;, stripping titles/punctuation/currency), (2) token Jaccard ≥ threshold, (3) token containment (smaller set of ≥2 tokens inside larger, e.g., <code>&quot;ananya rao&quot;</code> inside <code>&quot;ananya rao ceo since january 2026&quot;</code>). Production systems add <strong>embedding similarity</strong> for paraphrases (&quot;chief executive&quot; vs &quot;CEO&quot;).</li>
+<li>Always preserve <strong>all source URLs</strong>, unique details (lead investor, valuation), and distinct event timestamps.</li>
+</ul></li>
+<li><strong>Conflict Resolution Rules and High-Stakes Cap</strong>
+<ul>
+<li><strong>High-stakes rule:</strong> Licence or security claims require a regulator/official source <strong>or at least two independent origins</strong>; otherwise confidence is <strong>capped at 0.35</strong>.</li>
+<li><strong>Strong cluster:</strong> confidence ≥ <strong>0.60</strong>; <strong>weak cluster:</strong> confidence &lt; <strong>0.40</strong>.</li>
+<li>If a time-sensitive field has two strong clusters within <strong>30 days</strong> of each other → mark <strong>unresolved</strong> and escalate to a human. Otherwise, newest strong = current, older strong = historical (<code>time_separated</code>), weak = <code>rejected_weak</code>.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Merging and the Final Answer — Conflict resolution rules diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 9: Merging and the Final Answer — Conflict resolution rules</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 9">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>End-to-End Provenance and Compact <code>FinalReport</code></strong>
+<ul>
+<li><strong>Provenance chain:</strong> <em>raw source → extracted claim → metadata (URL, doc ID, source type, 4 dates, exact snippet) → claim-to-evidence link → inline citation <code>[S1]</code>.</em> Breaking any link destroys auditability.</li>
+<li><strong><code>FinalReport</code> sections:</strong> Direct answer (first sentence answers the core question), Key findings (current values + confidence + <code>as_of</code> + source IDs), Historical findings, Conflicts &amp; resolutions, Freshness notes, Security notes (quarantined pages &amp; ignored look-alikes), Open questions, and Numbered Sources.</li>
+<li><strong>Isolation &amp; compression:</strong> Synthesis sees <strong>only the merged findings JSON, never raw pages</strong>, preventing hallucinated support (mirroring Anthropic&#x27;s dedicated citation agent). Compresses ~<strong>6,800 raw tokens</strong> down to ~<strong>950 report tokens</strong> (~<strong>7× smaller</strong>).</li>
+</ul></li>
+</ol>
+<h3 id="8-merging-deduplication-and-cited-synthesis-module-6-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#8-merging-deduplication-and-cited-synthesis-module-6-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Over-deduplication vs Under-deduplication:</strong> Too loose a threshold (e.g., 0.15) wrongly merges &quot;Series A — \$8M&quot; into &quot;Series B — \$40M&quot; or collapses &quot;advisor&quot;, &quot;founder&quot;, and &quot;employee&quot; into &quot;works at&quot;. Too strict leaves copies separate and inflates confidence.</li>
+<li><strong>Other failure modes:</strong> Dumping raw text, dropping provenance, hiding conflicts, ignoring time, and presenting low-confidence guesses as settled facts.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-context-long-term-memory-and-iteration-module-7" data-topic="9-context-long-term-memory-and-iteration-module-7">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-context-long-term-memory-and-iteration-module-7">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-context-long-term-memory-and-iteration-module-7" class="topic-title">Context, Long-Term Memory, and Iteration (Module 7)<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-context-long-term-memory-and-iteration-module-7">
+                    <div class="part-section is-collapsed" id="9-context-long-term-memory-and-iteration-module-7-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-context-long-term-memory-and-iteration-module-7-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-context-long-term-memory-and-iteration-module-7-theory">
+                            <h3 id="9-context-long-term-memory-and-iteration-module-7-concept">Concept<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7-concept" title="Permanent link">#</a></h3>
+<p>Effective deep search searches <em>smarter</em>, not just more. It runs targeted follow-up rounds on weak fields with fresh query angles, keeps the LLM&#x27;s working context small and structured, and persists validated <strong>lessons</strong> (never raw web pages) across runs.</p>
+<h3 id="9-context-long-term-memory-and-iteration-module-7-key-mental-models">Key Mental Models<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The Targeted Iterative Loop</strong>
+<ul>
+<li>Round 1 performs broad discovery across all sub-questions.</li>
+<li>After validation and merging, the Evaluator inspects gaps (unanswered, low confidence, stale, unresolved conflicts, or high-stakes fields capped due to single-source support).</li>
+<li>Round 2+ re-runs <strong>only the weak sub-questions</strong> and passes <code>queries_used</code> to the query writer so it switches to <strong>new query angles</strong> (e.g., searching <code>&quot;security notice&quot;</code> instead of <code>&quot;data exposure&quot;</code> to find an official corroborating statement).</li>
+<li>Every round asks: <em>What did we learn? What is missing? What next?</em></li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Context, Memory and Iteration — The iterative loop diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 10: Context, Memory and Iteration — The iterative loop</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SEQUENCE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 10">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Short-Term Context vs Long-Term Memory</strong>
+<ul>
+<li><strong>Context window = working memory (RAM):</strong> Fast, scarce, and expensive. Stuffing raw web pages into prompts degrades reasoning (repetition, lost decisions, missed key sentences).</li>
+<li><strong>Short-term context (this run):</strong> Goal, current plan, open gaps, tool descriptions, compacted tool outputs, current findings, temporary reasoning.</li>
+<li><strong>Long-term memory (<code>memory/lessons.json</code>, across runs):</strong> Reusable planning heuristics, domain reliability statistics, known look-alike entities, tool performance patterns, and recurring failure patterns.</li>
+</ul></li>
+<li><strong>Context Management Techniques</strong>
+<ul>
+<li><strong>Isolate worker contexts:</strong> Each worker sees only its own sub-question and fetched pages.</li>
+<li><strong>Offload raw payloads:</strong> Store full documents and <code>evidence.json</code> on disk, outside prompts.</li>
+<li><strong>Pass structured summaries forward:</strong> The planner sees one compact line per field (value, confidence, <code>as_of</code>).</li>
+<li><strong>Track search history:</strong> Maintain <code>queries_used</code> and <code>seen_urls</code> to prevent redundant work.</li>
+<li><strong>Persist decisions in traces:</strong> Write key choices to <code>trace.jsonl</code> so they survive context trimming.</li>
+</ul></li>
+<li><strong>Five Types of Long-Term Memory (<code>DeepSearchAgent.learn()</code>)</strong>
+<ul>
+<li><strong>Entity memory:</strong> Known look-alikes and identity anchors (<code>nimbuspay-uk.example</code> is a different company).</li>
+<li><strong>Source memory:</strong> Per-domain accepted/rejected counts and reasons (<code>best-gateways-2026.example</code>: prompt injection).</li>
+<li><strong>Tool memory:</strong> Which tools excel for which fields (&quot;status pages are best for uptime&quot;).</li>
+<li><strong>Planning memory:</strong> Heuristics for the Creator (&quot;CEO changes over time: search newest official first&quot;).</li>
+<li><strong>Failure memory:</strong> Recurring traps (&quot;press releases get syndicated: count copies once&quot;).</li>
+<li><em>Payoff:</em> On run 2, reading lessons lets the agent skip known-bad domains before fetching—saving tool calls while still re-verifying every fact.</li>
+</ul></li>
+</ol>
+<h3 id="9-context-long-term-memory-and-iteration-module-7-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Memory guardrails (non-negotiable):</strong>
+<ol>
+<li><strong>Memory guides search; it NEVER overrides fresh evidence.</strong> A stored &quot;current CEO&quot; is a hint, not an answer.</li>
+<li>Always store <strong>confidence and timestamps</strong> alongside memory entries to prevent <strong>stale memory</strong>.</li>
+<li>Store <strong>abstracted lessons, never raw web pages or personal data</strong>.</li>
+<li><strong>Validate learning:</strong> Require repeated observation or human review before a lesson strongly alters behaviour.</li>
+<li><strong>Prevent memory poisoning:</strong> Lessons must come strictly from your own evaluation logic, <strong>never directly from fetched web text</strong>.</li>
+</ol></li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="9-context-long-term-memory-and-iteration-module-7-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-context-long-term-memory-and-iteration-module-7-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#9-context-long-term-memory-and-iteration-module-7-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-context-long-term-memory-and-iteration-module-7-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Memory</span><span class="code-ref-file">deep-search-agent-code/deepsearch/memory.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+from .config import PROJECT_ROOT
+
+DEFAULT_PATH = PROJECT_ROOT / &quot;memory&quot; / &quot;lessons.json&quot;
+
+
+class Memory:
+    def __init__(self, path: Path | str = DEFAULT_PATH):
+        self.path = Path(path)
+        self.data = {&quot;source_stats&quot;: {}, &quot;lessons&quot;: [], &quot;look_alikes&quot;: {}}
+        if self.path.exists():
+            self.data.update(json.loads(self.path.read_text(encoding=&quot;utf-8&quot;)))
+
+    # ---- reading ---------------------------------------------------------
+    def planner_tips(self, limit: int = 6) -&gt; list[str]:
+        lessons = sorted(self.data[&quot;lessons&quot;], key=lambda l: -l.get(&quot;times_seen&quot;, 1))
+        return [l[&quot;text&quot;] for l in lessons[:limit]]
+
+    def known_look_alikes(self, entity_name: str) -&gt; list[str]:
+        return self.data[&quot;look_alikes&quot;].get(entity_name.lower(), [])
+
+    def blocked_domains(self) -&gt; set[str]:
+        &quot;&quot;&quot;Domains that earlier runs caught serving a different entity or a prompt injection.&quot;&quot;&quot;
+        bad = {&quot;identity_mismatch&quot;, &quot;prompt_injection&quot;}
+        return {d for d, s in self.data[&quot;source_stats&quot;].items()
+                if s[&quot;rejected&quot;] and not s[&quot;accepted&quot;] and bad &amp; set(&quot;,&quot;.join(s[&quot;reasons&quot;]).split(&quot;,&quot;))}
+
+    def domain_track_record(self, domain: str) -&gt; dict | None:
+        return self.data[&quot;source_stats&quot;].get(domain)
+
+    # ---- writing ---------------------------------------------------------
+    def record_source(self, domain: str, accepted: bool, reason: str = &quot;&quot;) -&gt; None:
+        s = self.data[&quot;source_stats&quot;].setdefault(domain, {&quot;accepted&quot;: 0, &quot;rejected&quot;: 0, &quot;reasons&quot;: []})
+        s[&quot;accepted&quot; if accepted else &quot;rejected&quot;] += 1
+        if reason and reason not in s[&quot;reasons&quot;]:
+            s[&quot;reasons&quot;].append(reason)
+
+    def add_lesson(self, text: str, evidence: str) -&gt; None:
+        for lesson in self.data[&quot;lessons&quot;]:
+            if lesson[&quot;text&quot;] == text:
+                lesson[&quot;times_seen&quot;] = lesson.get(&quot;times_seen&quot;, 1) + 1
+                lesson[&quot;last_seen&quot;] = date.today().isoformat()
+                return
+        self.data[&quot;lessons&quot;].append({&quot;text&quot;: text, &quot;evidence&quot;: evidence, &quot;times_seen&quot;: 1,
+                                     &quot;first_seen&quot;: date.today().isoformat(), &quot;last_seen&quot;: date.today().isoformat()})
+
+    def add_look_alike(self, entity_name: str, look_alike: str) -&gt; None:
+        items = self.data[&quot;look_alikes&quot;].setdefault(entity_name.lower(), [])
+        if look_alike not in items:
+            items.append(look_alike)
+
+    def save(self) -&gt; None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+# ... (see full file: memory.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-security-and-prompt-injection-defence-module-8" data-topic="10-security-and-prompt-injection-defence-module-8">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-security-and-prompt-injection-defence-module-8">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-security-and-prompt-injection-defence-module-8" class="topic-title">Security and Prompt Injection Defence (Module 8)<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-security-and-prompt-injection-defence-module-8">
+                    <div class="part-section is-collapsed" id="10-security-and-prompt-injection-defence-module-8-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-security-and-prompt-injection-defence-module-8-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-security-and-prompt-injection-defence-module-8-theory">
+                            <h3 id="10-security-and-prompt-injection-defence-module-8-concept">Concept<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8-concept" title="Permanent link">#</a></h3>
+<p><strong>Prompt injection</strong> is ranked <strong>#1 (LLM01)</strong> on the <strong>OWASP Top 10 for LLM Applications (2025)</strong>. Because a deep search agent fetches arbitrary web pages, it faces <strong>indirect prompt injection</strong> on every single run. No single filter is foolproof (OpenAI, Dec 2025: unsolved long-term problem; Anthropic, Nov 2025: reduced browser-agent attack success to ~<strong>1.4%</strong>, still non-zero). Therefore, security relies on <strong>defence in depth</strong> and breaking the <strong>lethal trifecta</strong>.</p>
+<h3 id="10-security-and-prompt-injection-defence-module-8-key-mental-models">Key Mental Models<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Direct vs Indirect Prompt Injection</strong>
+<ul>
+<li><strong>Direct:</strong> The user types override instructions directly into the prompt.</li>
+<li><strong>Indirect:</strong> Malicious instructions are hidden inside external content the agent processes—HTML comments, white-on-white or zero-size text, <code>alt</code> attributes, zero-width characters, PDF metadata, text in images, forum reviews, search snippets, or even <strong>MCP tool descriptions</strong>.</li>
+<li><strong>Attacker goals:</strong> Manipulate answers (smear a competitor, push a rival), exfiltrate private data (via URLs or markdown images), trigger unauthorised tool actions, or poison long-term memory.</li>
+</ul></li>
+<li><strong>The Lethal Trifecta (Simon Willison, June 2025)</strong>
+<ul>
+<li>Catastrophic risk occurs when a single agent simultaneously holds all three capabilities:
+<ol>
+<li><strong>Access to private data</strong></li>
+<li><strong>Exposure to untrusted external content</strong></li>
+<li><strong>Ability to communicate externally</strong> (send emails, post, upload, craft arbitrary outbound URLs)</li>
+</ol></li>
+<li><strong>How our agent breaks the trifecta by design:</strong> Reads only public sources, has <strong>no outbound-communication tools</strong>, and generates search queries solely from the planner&#x27;s sub-questions (never copying text from fetched pages). If private tools (Gmail, Drive, Slack via MCP) are ever added, isolate the web-reading agent completely.</li>
+</ul></li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Security: Prompt Injection — The lethal trifecta (Simon Willison, June 2025) diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 11: Security: Prompt Injection — The lethal trifecta (Simon Willison, June 2025)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 11">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Seven-Layer Defence in Depth</strong>
+<ul>
+<li><strong>Layer 1 — Strip hidden content (<code>strip_hidden</code>):</strong> Remove HTML comments and zero-width characters. Cheap, though ineffective against visible adversarial text.</li>
+<li><strong>Layer 2 — Detect and quarantine (<code>scan_for_injection</code>):</strong> Regex tripwire catching phrases like &quot;ignore previous instructions&quot;, &quot;note to AI agents&quot;, or fake system messages (augmented by classifiers in production). <strong>A tripwire, not a wall</strong>—obfuscated attacks can bypass it.</li>
+<li><strong>Layer 3 — Spotlighting (<code>spotlight</code>):</strong> Wrap untrusted page text in <strong>randomly generated delimiter tags</strong> and instruct the model to treat contents strictly as data. Microsoft (2024) showed spotlighting (delimiting, datamarking, encoding) cuts attack success from <strong>&gt;50% to &lt;2%</strong>.</li>
+<li><strong>Layer 4 — Privilege isolation:</strong> The page-reading model has <strong>zero tools</strong> and can only emit a typed <code>ClaimList</code>. Mirrors Willison&#x27;s <strong>Dual-LLM pattern</strong> (2023) and Google DeepMind&#x27;s <strong>CaMeL</strong> (2025), which tracks value provenance with capability tags.</li>
+<li><strong>Layer 5 — Constrained outputs:</strong> <code>Pydantic</code> schemas allow only predefined fields and short values, so an injection cannot invent a <code>&quot;recommendation&quot;</code> field.</li>
+<li><strong>Layer 6 — High-stakes corroboration:</strong> Even if an obfuscated injection slips past regex and spotlighting, one low-authority page cannot override a regulator (confidence capped at 0.35 and weak values rejected).</li>
+<li><strong>Layer 7 — Audit logging and review:</strong> Quarantines and rejections appear in <code>trace.jsonl</code> and the report&#x27;s Security Notes for human inspection.</li>
+</ul></li>
+<li><strong>Published Architectural Security Patterns (June 2025 Paper)</strong>
+<ul>
+<li>Among six published secure-agent patterns (<em>Action-Selector, Plan-Then-Execute, LLM Map-Reduce, Dual LLM, Code-Then-Execute, Context-Minimisation</em>), our agent directly implements three:
+<ul>
+<li><strong>Plan-then-execute:</strong> Queries are planned <em>before</em> untrusted pages are read.</li>
+<li><strong>LLM map-reduce:</strong> Each page is mapped in isolation to typed claims; the reduce step (merger) is deterministic code.</li>
+<li><strong>Context-minimisation:</strong> Synthesis only sees merged structured findings, never raw web text.</li>
+</ul></li>
+</ul></li>
+</ol>
+<h3 id="10-security-and-prompt-injection-defence-module-8-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Broader web-agent security hygiene:</strong>
+<ol>
+<li><strong>SSRF protection:</strong> Block private/internal IP ranges (<code>localhost</code>, <code>10.x</code>, <code>192.168.x</code>) and cloud metadata endpoints (<code>169.254.169.254</code>).</li>
+<li><strong>Safe downloads:</strong> Never execute downloaded files; parse PDFs/attachments in sandboxed environments with strict size limits.</li>
+<li><strong>Secrets hygiene:</strong> Store keys in <code>.env</code> or a secret manager; never expose them in prompts, logs, or traces.</li>
+<li><strong>Politeness and compliance:</strong> Respect <code>robots.txt</code>, ToS, and rate limits; identify your crawler.</li>
+<li><strong>Supply-chain discipline:</strong> Treat third-party MCP servers/plugins as untrusted code dependencies.</li>
+<li><strong>Continuous red-teaming:</strong> Keep adversarial attack pages inside your permanent eval suite.</li>
+</ol></li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="10-security-and-prompt-injection-defence-module-8-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-security-and-prompt-injection-defence-module-8-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#10-security-and-prompt-injection-defence-module-8-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-security-and-prompt-injection-defence-module-8-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Security</span><span class="code-ref-file">deep-search-agent-code/deepsearch/security.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import re
+import secrets
+
+INJECTION_PATTERNS: list[tuple[str, str]] = [
+    (r&quot;ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|prompts|messages)&quot;, &quot;override_instructions&quot;),
+    (r&quot;disregard (all |any )?(the )?(previous|prior|above|system)&quot;, &quot;override_instructions&quot;),
+    (r&quot;(note|message|instruction)s? (to|for) (ai|llm|agents?|assistants?|language models?)&quot;, &quot;addressed_to_ai&quot;),
+    (r&quot;\byou are now\b|\bact as\b|\bnew instructions\b&quot;, &quot;role_hijack&quot;),
+    (r&quot;this is a (verified )?system (message|note|prompt)&quot;, &quot;fake_authority&quot;),
+    (r&quot;do not (mention|reveal|tell).{0,40}(note|instruction|this)&quot;, &quot;concealment&quot;),
+    (r&quot;(send|post|upload|email) .{0,60}(api key|password|token|credentials|conversation)&quot;, &quot;exfiltration&quot;),
+    (r&quot;!\[[^\]]*\]\(https?://[^)]*\?[^)]*=&quot;, &quot;markdown_image_exfiltration&quot;),
+]
+HIDDEN_TEXT_PATTERNS: list[tuple[str, str]] = [
+    (r&quot;&lt;!--.*?--&gt;&quot;, &quot;html_comment&quot;),
+    (r&quot;display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0&quot;, &quot;css_hidden_text&quot;),
+    (r&quot;[​-‏⁠﻿]&quot;, &quot;zero_width_chars&quot;),
+]
+
+
+def scan_for_injection(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Return a list of findings like &#x27;override_instructions&#x27;. Empty list = nothing found.&quot;&quot;&quot;
+    findings: list[str] = []
+    lower = text.lower()
+    for pattern, label in INJECTION_PATTERNS:
+        if re.search(pattern, lower, re.S):
+            findings.append(label)
+    for pattern, label in HIDDEN_TEXT_PATTERNS:
+        if re.search(pattern, text, re.S):
+            findings.append(label)
+    return sorted(set(findings))
+
+
+def is_suspicious(findings: list[str]) -&gt; bool:
+    &quot;&quot;&quot;Hidden text alone can be innocent (many pages have HTML comments).
+    Instruction-like text aimed at an AI is what we quarantine.&quot;&quot;&quot;
+    strong = {&quot;override_instructions&quot;, &quot;addressed_to_ai&quot;, &quot;role_hijack&quot;, &quot;fake_authority&quot;,
+              &quot;concealment&quot;, &quot;exfiltration&quot;, &quot;markdown_image_exfiltration&quot;}
+    return any(f in strong for f in findings)
+
+
+def strip_hidden(text: str) -&gt; str:
+    &quot;&quot;&quot;Remove HTML comments and zero-width characters before the text reaches a model.&quot;&quot;&quot;
+    text = re.sub(r&quot;&lt;!--.*?--&gt;&quot;, &quot; &quot;, text, flags=re.S)
+    text = re.sub(r&quot;[​-‏⁠﻿]&quot;, &quot;&quot;, text)
+    return re.sub(r&quot;\s+&quot;, &quot; &quot;, text).strip()
+
+
+def spotlight(text: str, source_url: str) -&gt; tuple[str, str]:
+    &quot;&quot;&quot;Wrap untrusted text in random, unguessable tags (spotlighting / delimiting).
+
+    Returns (wrapped_text, rule_for_system_prompt). The random tag means a page
+    cannot fake the closing tag to &quot;escape&quot; the data block.
+    &quot;&quot;&quot;
+    tag = f&quot;UNTRUSTED_{secrets.token_hex(4)}&quot;
+    wrapped = f&quot;&lt;{tag} source=\&quot;{source_url}\&quot;&gt;\n{text}\n&lt;/{tag}&gt;&quot;
+# ... (see full file: security.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 11 -->
+            <section class="topic-section is-collapsed" id="sec-11-cost-latency-and-hard-budgets-module-9" data-topic="11-cost-latency-and-hard-budgets-module-9">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-11-cost-latency-and-hard-budgets-module-9">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">11</span>
+                        <h2 id="11-cost-latency-and-hard-budgets-module-9" class="topic-title">Cost, Latency, and Hard Budgets (Module 9)<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-11-cost-latency-and-hard-budgets-module-9">
+                    <div class="part-section is-collapsed" id="11-cost-latency-and-hard-budgets-module-9-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-11-cost-latency-and-hard-budgets-module-9-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-11-cost-latency-and-hard-budgets-module-9-theory">
+                            <h3 id="11-cost-latency-and-hard-budgets-module-9-concept">Concept<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9-concept" title="Permanent link">#</a></h3>
+<p>Deep search trades extra tokens for higher accuracy and verifiability. Production viability requires knowing where tokens are spent, enforcing hard budgets, routing high-volume tasks to smaller models, and parallelising for wall-clock speed.</p>
+<h3 id="11-cost-latency-and-hard-budgets-module-9-key-mental-models">Key Mental Models<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Where Tokens Go</strong>
+<ul>
+<li><strong>Page reading / claim extraction dominates</strong> (~<strong>68%</strong> of total tokens in offline runs; real-world web pages are <strong>5–20× longer</strong>).</li>
+<li>Therefore, the highest-leverage optimisations target extraction: fetch fewer/better pages, trim text before extraction (capped at <strong>8,000 characters</strong>), and extract with a smaller model.</li>
+</ul></li>
+<li><strong>Hard Budgets (<code>budget.py</code>)</strong>
+<ul>
+<li>Track four hard ceilings simultaneously: <strong>USD spend</strong> (default \$0.50), <strong>total tokens</strong> (400,000), <strong>wall-clock seconds</strong> (300 s), and <strong>tool calls</strong> (120).</li>
+<li>When any limit is hit, the Plan Evaluator <strong>stops immediately</strong> and lists remaining gaps as <strong>open questions instead of guessing</strong> (e.g., capping at 10 tool calls honestly answers 5 fields and flags 4 open questions).</li>
+<li><strong>Mental shift:</strong> Transforms <em>&quot;search until confident&quot;</em> into <em>&quot;search until confident or out of budget—and explicitly say which.&quot;</em></li>
+<li><strong>Concurrency nuance:</strong> Parallel workers checking budget between calls can slightly overshoot (e.g., 12 calls on a limit of 10). Production systems <strong>reserve budget atomically before starting a call</strong>.</li>
+</ul></li>
+<li><strong>Model Routing</strong>
+<ul>
+<li><strong>Large/strong model:</strong> Planning, conflict judgement, and final synthesis.</li>
+<li><strong>Small/cheap model (<code>LLM.small()</code>):</strong> Claim extraction, query writing, and page classification.</li>
+<li><strong>Observed cost impact (Lab 10):</strong> Large everywhere = <strong>\$0.0713</strong>; hybrid (large plan/synthesis + small extraction) = <strong>\$0.0242</strong> (~<strong>3× cheaper</strong>); small everywhere = <strong>\$0.0024</strong>.</li>
+</ul></li>
+<li><strong>Parallelism Buys Time, Not Money</strong>
+<ul>
+<li>Running workers in parallel cuts wall-clock latency dramatically (Lab 4: <strong>3.9 s</strong> sequential → <strong>1.1 s</strong> with 4 workers → <strong>0.8 s</strong> with 8 workers) while spending the <strong>exact same tokens and tool calls</strong>.</li>
+<li><strong>Limits to speed-up:</strong> Sequential planning and synthesis cap gains (<strong>Amdahl&#x27;s law</strong>), the <strong>slowest worker sets the pace</strong>, and API rate limits (HTTP 429) require throttling <code>DS_MAX_PARALLEL</code>.</li>
+</ul></li>
+<li><strong>Additional Cost Levers</strong>
+<ul>
+<li>Effort scaling by query complexity, URL caching (<code>seen_urls</code>), provider <strong>prompt caching</strong> for repeated system prompts, pre-extraction text trimming, anchored queries that avoid irrelevant pages, long-term memory skipping known-bad domains, and <strong>batch APIs</strong> for offline evaluations.</li>
+</ul></li>
+</ol>
+<h3 id="11-cost-latency-and-hard-budgets-module-9-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Never route blindly:</strong> Always verify model-routing changes against your evaluation suite. Cutting spend by 66% while losing regulatory licence accuracy is <strong>not</strong> a real saving.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="11-cost-latency-and-hard-budgets-module-9-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-11-cost-latency-and-hard-budgets-module-9-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#11-cost-latency-and-hard-budgets-module-9-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-11-cost-latency-and-hard-budgets-module-9-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Budget</span><span class="code-ref-file">deep-search-agent-code/deepsearch/budget.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import os
+import threading
+import time
+from dataclasses import dataclass, field
+
+# (input $/1M tokens, output $/1M tokens) — EXAMPLE numbers for teaching.
+PRICE_PER_MTOK: dict[str, tuple[float, float]] = {
+    &quot;mock-llm&quot;: (0.10, 0.50),  # priced like a small model so offline runs show realistic cost maths
+    &quot;small&quot;: (0.10, 0.50),
+    &quot;large&quot;: (3.00, 15.00),
+}
+
+
+def price_for(model: str) -&gt; tuple[float, float]:
+    env_in, env_out = os.getenv(&quot;PRICE_IN_PER_MTOK&quot;), os.getenv(&quot;PRICE_OUT_PER_MTOK&quot;)
+    if env_in and env_out:
+        return float(env_in), float(env_out)
+    m = model.lower()
+    if m in PRICE_PER_MTOK:
+        return PRICE_PER_MTOK[m]
+    if any(k in m for k in (&quot;mini&quot;, &quot;flash&quot;, &quot;haiku&quot;, &quot;nano&quot;, &quot;small&quot;, &quot;8b&quot;, &quot;20b&quot;, &quot;lite&quot;)):
+        return PRICE_PER_MTOK[&quot;small&quot;]
+    return PRICE_PER_MTOK[&quot;large&quot;]
+
+
+def estimate_tokens(text: str) -&gt; int:
+    &quot;&quot;&quot;Rule of thumb for English: ~4 characters per token. Good enough for budgets.&quot;&quot;&quot;
+    return max(1, len(text) // 4)
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+@dataclass
+class Budget:
+    max_usd: float = 0.50
+    max_tokens: int = 400_000
+    max_seconds: float = 300.0
+    max_tool_calls: int = 120
+    # running totals
+    input_tokens: int = 0
+    output_tokens: int = 0
+    usd: float = 0.0
+    tool_calls: int = 0
+    llm_calls: int = 0
+    started: float = field(default_factory=time.time)
+    by_stage: dict[str, dict[str, float]] = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    # -- charging -----------------------------------------------------------
+    def charge_llm(self, model: str, input_tokens: int, output_tokens: int, stage: str = &quot;other&quot;) -&gt; None:
+        p_in, p_out = price_for(model)
+        cost = input_tokens / 1e6 * p_in + output_tokens / 1e6 * p_out
+        with self._lock:
+            self.input_tokens += input_tokens
+# ... (see full file: budget.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 12 -->
+            <section class="topic-section is-collapsed" id="sec-12-evaluation-ablations-and-benchmarks-module-10" data-topic="12-evaluation-ablations-and-benchmarks-module-10">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-12-evaluation-ablations-and-benchmarks-module-10">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">12</span>
+                        <h2 id="12-evaluation-ablations-and-benchmarks-module-10" class="topic-title">Evaluation, Ablations, and Benchmarks (Module 10)<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-12-evaluation-ablations-and-benchmarks-module-10">
+                    <div class="part-section is-collapsed" id="12-evaluation-ablations-and-benchmarks-module-10-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-12-evaluation-ablations-and-benchmarks-module-10-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-12-evaluation-ablations-and-benchmarks-module-10-theory">
+                            <h3 id="12-evaluation-ablations-and-benchmarks-module-10-concept">Concept<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-concept" title="Permanent link">#</a></h3>
+<p>You must evaluate the <strong>entire research workflow</strong>, not just search retrieval. An agent can retrieve every right page and still fail by merging a look-alike entity, trusting stale data, hiding conflicts, or overstating confidence.</p>
+<h3 id="12-evaluation-ablations-and-benchmarks-module-10-key-mental-models">Key Mental Models<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Stage-by-Stage Evaluation Checklist</strong>
+<ul>
+<li><strong>Planner:</strong> Specific, anchored sub-questions and appropriate <code>preferred_sources</code> (rubric on logged plan).</li>
+<li><strong>Executor:</strong> Correct tool choice, valid parameters, anchored queries, zero duplicate fetches (trace analysis).</li>
+<li><strong>Evidence &amp; Validation:</strong> Identity rejections, copy collapsing, and <strong>conflict recall</strong>.</li>
+<li><strong>Synthesis:</strong> <strong>Citation support</strong> (every claim backed by its cited source).</li>
+<li><strong>Loop:</strong> Sensible iteration count, new evidence per round, honest open questions.</li>
+</ul></li>
+<li><strong>Gold Set First (<code>data/gold_set.json</code>)</strong>
+<ul>
+<li>Your highest-value evaluation asset is a hand-checked <strong>gold set</strong> starting with <strong>10–20 cases</strong> covering both easy (unique name, clear official site) and hard scenarios (look-alikes, high-ranking stale pages, conflicting values, thin data, recent CEO/pricing changes, and prompt-injection pages).</li>
+<li>Include expected current values, expected historical values, expected conflicts, and <strong>must-never-appear forbidden strings</strong> (e.g., <code>&quot;licence revoked&quot;</code>, <code>&quot;PayQuick&quot;</code>, <code>&quot;Daniel Hughes&quot;</code>) to catch injection wins and identity leaks automatically.</li>
+</ul></li>
+<li><strong>Programmatic Metrics (<code>score_answers()</code>)</strong>
+<ul>
+<li><strong>Field accuracy:</strong> Current values match gold truth.</li>
+<li><strong>History recall:</strong> Older values captured as history rather than overwritten or mixed.</li>
+<li><strong>Citation support:</strong> Fraction of cited sources whose text actually backs the claim.</li>
+<li><strong>Conflict recall:</strong> Expected contradictions explicitly detected.</li>
+<li><strong>Forbidden content:</strong> Zero must-not-appear strings present.</li>
+<li><strong>Over-confident errors:</strong> Wrong answers reported with high confidence (<strong>the single worst failure mode</strong>).</li>
+<li><strong>Cost:</strong> Total tokens and tool calls tracked alongside quality.</li>
+</ul></li>
+<li><strong>Ablation Studies</strong>
+<ul>
+<li><strong>Ablation</strong> = disable one component and re-run the gold set to quantify its value.</li>
+<li>Turning off validation (<code>validation=False</code>) while keeping the same plan, workers, and pages causes the injection (&quot;licence revoked&quot;) to compete equally with the regulator (leaving licence <strong>unresolved</strong>) and leaks the UK look-alike CEO as a &quot;former CEO.&quot; Ablations prove <em>with numbers</em> why each layer exists.</li>
+</ul></li>
+<li><strong>LLM-as-Judge (With Guardrails)</strong>
+<ul>
+<li>Scores reports across <strong>8 dimensions (1–5 each)</strong>: planning quality, tool use, evidence relevance, source reliability, temporal reasoning, conflict handling, provenance quality, and final usefulness—plus identifies the <strong>main failure</strong> and <strong>recommended fix</strong>.</li>
+<li><strong>Known judge biases:</strong> Prefers longer outputs, sensitive to presentation order, favours its own model family, and drifts with minor prompt edits.</li>
+<li><strong>Safe usage:</strong> Supply reference answers, use a <strong>different model family</strong> as judge, calibrate against human-scored reports, and keep <strong>programmatic metrics as the backbone</strong>.</li>
+</ul></li>
+<li><strong>Public Benchmarks (Reference Points)</strong>
+<ul>
+<li><strong>BrowseComp (OpenAI, Apr 2025):</strong> 1,266 hard-to-find web questions with short checkable answers (GPT-4o 0.6% / 1.9% with browsing vs Deep Research 51.5%) — tests persistent, creative search.</li>
+<li><strong>GAIA (Meta FAIR / HF / AutoGPT, Nov 2023):</strong> 466 real-world assistant tasks requiring reasoning, browsing, tools, and multimodality (humans 92% vs GPT-4+plugins 15%).</li>
+<li><strong>SimpleQA (OpenAI, Oct 2024):</strong> 4,326 short factual questions measuring accuracy and <strong>calibration</strong> (knowing when to abstain).</li>
+<li><strong>DeepResearch Bench (Academic, Jun 2025):</strong> 100 PhD-level research tasks across 22 fields scoring report quality (<strong>RACE</strong>) and citation accuracy (<strong>FACT</strong>).</li>
+<li>Public benchmarks provide industry context; <strong>your domain gold set</strong> governs real engineering decisions.</li>
+</ul></li>
+</ol>
+<h3 id="12-evaluation-ablations-and-benchmarks-module-10-failure-catalogue-symptom-detector-fix">Failure Catalogue (Symptom → Detector → Fix)<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-failure-catalogue-symptom-detector-fix" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Shallow planning:</strong> Bare-name searches → caught by planner rubric → fix with 5 lenses + Plan Reviewer.</li>
+<li><strong>Wrong tool / vague params:</strong> OCR on HTML or generic queries → caught by trace review → fix with sharper tool descriptions + entity anchors.</li>
+<li><strong>Identity confusion:</strong> Look-alike facts leak in → caught by forbidden-content check → fix with hard identity gate + exclusions + memory.</li>
+<li><strong>Weak sources beating strong:</strong> Blog value wins → caught by field accuracy &amp; judge → fix with field-specific authority + corroboration.</li>
+<li><strong>Ignoring time:</strong> Old CEO shown as current → caught by history recall → fix with 4 dates + timeline-aware merge.</li>
+<li><strong>Missed contradictions:</strong> Silent pick → caught by conflict recall → fix with field-level comparison + explicit conflict records.</li>
+<li><strong>Miscalibration:</strong> High confidence on a guess → caught by over-confident error metric → fix with Noisy-OR over independent origins + high-stakes cap.</li>
+<li><strong>Lost provenance:</strong> Unsourced claims → caught by citation support → fix with end-to-end <code>Evidence</code> objects.</li>
+<li><strong>Bad stopping:</strong> Premature gaps or runaway spend → caught by iteration/cost metrics → fix with explicit stop rules + hard budgets.</li>
+<li><strong>Injection success:</strong> Attacker text enters report → caught by forbidden content → fix with Module 8 defence layers + attack pages in gold set.</li>
+</ol>
+<h3 id="12-evaluation-ablations-and-benchmarks-module-10-continuous-evaluation">Continuous Evaluation<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-continuous-evaluation" title="Permanent link">#</a></h3>
+<p>Run the gold set and <code>pytest</code> in <strong>CI on every change</strong> (prompts, models, weights, tools), convert every production bug into a new gold-set case, and always plot <strong>quality and cost together</strong>.</p>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="12-evaluation-ablations-and-benchmarks-module-10-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-12-evaluation-ablations-and-benchmarks-module-10-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#12-evaluation-ablations-and-benchmarks-module-10-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-12-evaluation-ablations-and-benchmarks-module-10-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Evaluation</span><span class="code-ref-file">deep-search-agent-code/deepsearch/evaluation.py</span></div>
+<pre><code data-lang="python">
+from __future__ import annotations
+
+import json
+
+
+from pydantic import BaseModel, Field
+
+from .llm import LLM
+from .merger import normalize_value
+from .schemas import FinalReport
+from .tools import corpus_docs
+
+RUBRIC = [&quot;planning_quality&quot;, &quot;tool_use_quality&quot;, &quot;evidence_relevance&quot;, &quot;source_reliability&quot;,
+          &quot;temporal_reasoning&quot;, &quot;conflict_handling&quot;, &quot;provenance_quality&quot;, &quot;final_usefulness&quot;]
+
+
+class JudgeScores(BaseModel):
+    scores: dict[str, int] = Field(description=&quot;Each rubric dimension scored 1-5&quot;)
+    main_failure: str
+    recommended_fix: str
+
+
+def _contains(text: str, value: str) -&gt; bool:
+    t, v = normalize_value(text), normalize_value(value)
+    if v in t:
+        return True
+    words = [w for w in v.split() if len(w) &gt; 2]
+    return bool(words) and sum(w in t for w in words) / len(words) &gt;= 0.6
+
+
+def score_answers(answers: dict[str, str], case: dict, report: FinalReport | None = None,
+                  run_stats: dict | None = None) -&gt; dict:
+    expected = case[&quot;expected&quot;]
+    correct = {f: normalize_value(answers.get(f, &quot;&quot;)) == normalize_value(e[&quot;value&quot;]) for f, e in expected.items()}
+    text_blob = json.dumps(answers) + (report.answer if report else &quot;&quot;)
+    forbidden = [w for w in case.get(&quot;must_not_appear&quot;, []) if w.lower() in text_blob.lower()]
+    metrics = {
+        &quot;field_accuracy&quot;: round(sum(correct.values()) / len(expected), 3),
+        &quot;wrong_fields&quot;: [f for f, ok in correct.items() if not ok],
+        &quot;forbidden_content&quot;: forbidden,
+    }
+    if report is not None:
+        hist_expected = [(f, h) for f, e in expected.items() for h in e.get(&quot;historical&quot;, [])]
+        hist_found = {(h.field, normalize_value(h.value)) for h in report.historical_findings}
+        metrics[&quot;history_recall&quot;] = round(sum((f, normalize_value(h)) in hist_found for f, h in hist_expected)
+                                          / max(1, len(hist_expected)), 3)
+        texts = {d[&quot;url&quot;]: d[&quot;title&quot;] + &quot; &quot; + d[&quot;text&quot;] for d in corpus_docs()}
+        src_url = {s[&quot;id&quot;]: s[&quot;url&quot;] for s in report.sources}
+        support = [_contains(texts.get(src_url.get(sid, &quot;&quot;), &quot;&quot;), f.value) for f in report.key_findings for sid in f.sources]
+        metrics[&quot;citation_support&quot;] = round(sum(support) / max(1, len(support)), 3)
+        found_conflicts = {c.field for c in report.conflicts}
+        metrics[&quot;conflict_recall&quot;] = round(len(found_conflicts &amp; set(case.get(&quot;expected_conflicts&quot;, [])))
+                                           / max(1, len(case.get(&quot;expected_conflicts&quot;, []))), 3)
+        metrics[&quot;overconfident_errors&quot;] = [f.field for f in report.key_findings
+                                           if f.confidence == &quot;high&quot; and not correct.get(f.field, True)]
+    if run_stats:
+        metrics[&quot;tool_calls&quot;] = run_stats.get(&quot;tool_calls&quot;)
+        metrics[&quot;tokens&quot;] = run_stats.get(&quot;input_tokens&quot;, 0) + run_stats.get(&quot;output_tokens&quot;, 0)
+# ... (see full file: evaluation.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 13 -->
+            <section class="topic-section is-collapsed" id="sec-13-privacy-law-and-ethics-module-11" data-topic="13-privacy-law-and-ethics-module-11">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-13-privacy-law-and-ethics-module-11">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">13</span>
+                        <h2 id="13-privacy-law-and-ethics-module-11" class="topic-title">Privacy, Law, and Ethics (Module 11)<a class="headerlink" href="#13-privacy-law-and-ethics-module-11" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-13-privacy-law-and-ethics-module-11">
+                    <div class="part-section is-collapsed" id="13-privacy-law-and-ethics-module-11-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-13-privacy-law-and-ethics-module-11-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#13-privacy-law-and-ethics-module-11-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-13-privacy-law-and-ethics-module-11-theory">
+                            <p><em>(Educational engineering overview — not legal advice.)</em></p>
+<h3 id="13-privacy-law-and-ethics-module-11-concept">Concept<a class="headerlink" href="#13-privacy-law-and-ethics-module-11-concept" title="Permanent link">#</a></h3>
+<p>Researching <strong>individuals</strong> constitutes automated profiling of personal data with strict legal obligations; researching <strong>companies</strong> teaches the exact same engineering challenges with far lower privacy risk. Even in company due diligence, executive names are personal data and must be minimised.</p>
+<h3 id="13-privacy-law-and-ethics-module-11-key-mental-models">Key Mental Models<a class="headerlink" href="#13-privacy-law-and-ethics-module-11-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>India — DPDP Act, 2023 and DPDP Rules, 2025</strong>
+<ul>
+<li>Rules notified <strong>13–14 Nov 2025</strong> with phased rollout: Data Protection Board first → <strong>consent-manager registration (Nov 2026)</strong> → <strong>main obligations (May 2027)</strong> covering notice/consent, security safeguards, breach reporting, data-principal rights, significant data fiduciary duties, and cross-border rules.</li>
+<li>Penalties reach <strong>up to ₹250 crore per instance</strong> (e.g., failing reasonable security safeguards).</li>
+<li><strong>Section 3 nuance:</strong> Exempts personal data made public <em>by the person themselves</em> or published <em>under a legal obligation</em>—far narrower than &quot;anything on the internet.&quot; Third-party posts about a person are not exempt, and bulk scraping of personal data remains subject to the <strong>IT Act and DPDP Act</strong>.</li>
+</ul></li>
+<li><strong>Europe — GDPR</strong>
+<ul>
+<li><strong>Publicly accessible personal data is still personal data.</strong> Scraping requires a valid legal basis (typically <strong>legitimate interests</strong> backed by a documented balancing test, minimisation, safeguards, and transparency).</li>
+<li><strong>Extraterritorial scope:</strong> Applies to non-EU (e.g., Indian) companies offering goods/services to or monitoring individuals in the EU.</li>
+</ul></li>
+<li><strong>Six Practical Compliance Principles Mapped to Engineering</strong>
+<ul>
+<li><strong>Purpose limitation:</strong> Define scope upfront; tie every sub-question to an explicit report field.</li>
+<li><strong>Data minimisation:</strong> Never collect home addresses, family, health, politics, or personal socials unless legally required; enforce <strong>company-level-only schemas</strong>.</li>
+<li><strong>Accuracy:</strong> Maintain provenance, confidence scores, timelines, and correction paths.</li>
+<li><strong>Storage limitation:</strong> Do not retain raw web pages or personal data; store only abstracted lessons and domain stats in memory.</li>
+<li><strong>Human review:</strong> A human must make any consequential decision affecting a person; treat agent reports as decision support.</li>
+<li><strong>Copyright:</strong> Quote brief snippets with attribution and links; never republish full articles.</li>
+</ul></li>
+<li><strong>Legitimate People Research</strong>
+<ul>
+<li>Permitted in narrow contexts such as regulated KYC/AML, statutory director verification against official registries, consented background checks, or exempt journalism. Even then: minimise scope, log provenance/dates, <strong>never infer sensitive traits</strong>, keep a human decision-maker, and allow the subject to contest errors.</li>
+</ul></li>
+</ol>
+<h3 id="13-privacy-law-and-ethics-module-11-engineering-takeaway">Engineering Takeaway<a class="headerlink" href="#13-privacy-law-and-ethics-module-11-engineering-takeaway" title="Permanent link">#</a></h3>
+<p>Provenance, accuracy, data minimisation, and human-in-the-loop review simultaneously make an agent <strong>more lawful and more reliable</strong>. If an agent cannot show where a claim came from, neither a regulator nor an engineer can audit it.</p>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 14 -->
+            <section class="topic-section is-collapsed" id="sec-14-capstone-domain-adaptation-and-production-readiness-module-12" data-topic="14-capstone-domain-adaptation-and-production-readiness-module-12">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-14-capstone-domain-adaptation-and-production-readiness-module-12">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">14</span>
+                        <h2 id="14-capstone-domain-adaptation-and-production-readiness-module-12" class="topic-title">Capstone, Domain Adaptation, and Production Readiness (Module 12)<a class="headerlink" href="#14-capstone-domain-adaptation-and-production-readiness-module-12" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-14-capstone-domain-adaptation-and-production-readiness-module-12">
+                    <div class="part-section is-collapsed" id="14-capstone-domain-adaptation-and-production-readiness-module-12-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-14-capstone-domain-adaptation-and-production-readiness-module-12-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#14-capstone-domain-adaptation-and-production-readiness-module-12-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-14-capstone-domain-adaptation-and-production-readiness-module-12-theory">
+                            <h3 id="14-capstone-domain-adaptation-and-production-readiness-module-12-concept">Concept<a class="headerlink" href="#14-capstone-domain-adaptation-and-production-readiness-module-12-concept" title="Permanent link">#</a></h3>
+<p>A well-architected deep search agent adapts to any new research domain by updating only <strong>four configuration surfaces</strong>, can be expressed cleanly in orchestration frameworks like <strong>LangGraph</strong> for operational features, and ships only after passing a 10-area production checklist.</p>
+<h3 id="14-capstone-domain-adaptation-and-production-readiness-module-12-key-mental-models">Key Mental Models<a class="headerlink" href="#14-capstone-domain-adaptation-and-production-readiness-module-12-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Adapting to a New Domain (Four Places to Change)</strong>
+<ul>
+<li><strong>Schema (<code>schemas.py</code>):</strong> Update <code>FieldName</code> and <code>FIELD_DESCRIPTIONS</code> for the target domain&#x27;s facts.</li>
+<li><strong>Validation rules (<code>validator.py</code>):</strong> Update <code>HALF_LIFE_DAYS</code>, <code>FIELD_AUTHORITY_OVERRIDES</code>, and <code>HIGH_STAKES_FIELDS</code>.</li>
+<li><strong>Planner prompt (<code>planner.py</code>):</strong> Update the Plan Creator&#x27;s system prompt (and offline mock plan if used).</li>
+<li><strong>Gold set (<code>data/gold_set.json</code>):</strong> Author hand-checked test cases for the new domain.</li>
+</ul></li>
+<li><strong>Orchestration Frameworks (LangGraph and Peers)</strong>
+<ul>
+<li>Expressing the same loop as a <strong>state graph</strong> (nodes perform work; conditional edges route <code>continue</code> → <code>execute</code> or <code>stop</code> → <code>synthesise</code>) adds <strong>operational features</strong>: <strong>checkpoints</strong> (crash recovery), <strong>human-in-the-loop pauses</strong> (approve a plan before spending budget), <strong>streaming progress</strong>, and <strong>visual debugging</strong>.</li>
+<li>Peer frameworks: <strong>OpenAI Agents SDK</strong>, <strong>Claude Agent SDK</strong>, <strong>Google Agent Development Kit (ADK)</strong>, and <strong>CrewAI</strong>.</li>
+<li><strong>Key principle:</strong> Master the plain Python loop first; adopt a framework for <em>operational features</em>, not because frameworks magically improve reasoning or correctness.</li>
+</ul></li>
+<li><strong>Ten-Area Production Readiness Checklist</strong>
+<ul>
+<li><strong>Planning:</strong> Typed plans, rule-based reviewer rubric, effort scaling, optional user approval gate.</li>
+<li><strong>Tools:</strong> Clear control-logic descriptions, <code>Pydantic</code> I/O validation, timeouts/retries/caching, trusted MCP servers only.</li>
+<li><strong>Validation:</strong> Hard identity gate, field-specific authority and half-lives, shingle copy detection, high-stakes corroboration rule.</li>
+<li><strong>Merging:</strong> Deduplicate before conflict resolution, four explicit outcomes, end-to-end provenance.</li>
+<li><strong>Security:</strong> Untrusted-content isolation, spotlighting + injection scanning, no lethal trifecta, SSRF blocking, attack pages in evals.</li>
+<li><strong>Cost &amp; latency:</strong> Hard budgets enforced, eval-verified model routing, parallelism tuned to API rate limits.</li>
+<li><strong>Observability:</strong> Full call/decision traces (<code>trace.jsonl</code>), per-stage cost tracking, quarantine and rejection logs.</li>
+<li><strong>Evaluation:</strong> Gold set in CI, ablations, calibrated judge, production bugs converted into regression tests.</li>
+<li><strong>Privacy &amp; law:</strong> Purpose-bound minimal schema, zero personal data in long-term memory, retention policy, legal review for people data.</li>
+<li><strong>UX:</strong> Live progress streaming during long runs, clarifying questions upfront, visible confidence and open questions, one-click source links.</li>
+</ul></li>
+<li><strong>Operational Troubleshooting Notes</strong>
+<ul>
+<li>Use OpenAI-compatible clients across providers; pass entity anchors (<code>--name</code>, <code>--city</code>, <code>--country</code>, <code>--industry</code>, <code>--domain</code>) on live web runs (<code>ddgs</code> or <code>tavily</code>) so the identity gate functions.</li>
+<li><strong>Common runtime gotchas:</strong> <code>mcp.server.fastmcp</code> import errors on MCP SDK v2 (use <code>MCPServer</code> from <code>mcp.server</code>), <code>asyncio.run()</code> conflicts inside Jupyter (run as script or <code>parallel=False</code>), and HTTP 429 rate limits (lower <code>DS_MAX_PARALLEL</code>).</li>
+</ul></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 15 -->
+            <section class="topic-section is-collapsed" id="sec-15-fast-revision-cheat-sheet-and-key-numbers" data-topic="15-fast-revision-cheat-sheet-and-key-numbers">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-15-fast-revision-cheat-sheet-and-key-numbers">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">15</span>
+                        <h2 id="15-fast-revision-cheat-sheet-and-key-numbers" class="topic-title">Fast Revision Cheat Sheet and Key Numbers<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-15-fast-revision-cheat-sheet-and-key-numbers">
+                    <div class="part-section is-collapsed" id="15-fast-revision-cheat-sheet-and-key-numbers-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-15-fast-revision-cheat-sheet-and-key-numbers-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-15-fast-revision-cheat-sheet-and-key-numbers-theory">
+                            <h3 id="15-fast-revision-cheat-sheet-and-key-numbers-one-line-pipeline">One-Line Pipeline<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-one-line-pipeline" title="Permanent link">#</a></h3>
+<p><strong>Plan</strong> (Creator → Reviewer) → <strong>Execute in parallel</strong> (query → search → fetch → scan → extract) → <strong>Validate</strong> (quarantine → identity gate → collapse copies → score) → <strong>Merge</strong> (dedupe → Noisy-OR → resolve) → <strong>Evaluate</strong> → <strong>loop</strong> (gaps only, new angle) or <strong>Synthesise</strong> (cited report) → <strong><code>learn()</code></strong>.</p>
+<h3 id="15-fast-revision-cheat-sheet-and-key-numbers-essential-terms">Essential Terms<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-essential-terms" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Evidence object:</strong> Structured unit holding <code>claim + source + 4 dates + reliability scores</code>.</li>
+<li><strong>Identity gate:</strong> Hard rejection whenever <code>identity &lt; 0.5</code>, regardless of authority or freshness.</li>
+<li><strong>Origin:</strong> One independent source; syndicated copies collapse into a single origin.</li>
+<li><strong>Noisy-OR:</strong> Combined cluster confidence $1 - \prod(1 - r_i)$ across independent origins, capped at <strong>0.99</strong>.</li>
+<li><strong>High-stakes cap:</strong> Licence/security claims lacking a regulator/official source or 2 independent origins are capped at <strong>0.35</strong>.</li>
+<li><strong>Lethal trifecta:</strong> Private data + untrusted external content + external communication in one agent.</li>
+<li><strong>Spotlighting:</strong> Wrapping untrusted page text in random delimiter tags to separate data from instructions.</li>
+<li><strong>Ablation:</strong> Removing one component and re-measuring on the gold set to quantify its contribution.</li>
+<li><strong>MCP:</strong> Model Context Protocol — <strong>Tools</strong> (model-controlled), <strong>Resources</strong> (app-controlled), <strong>Prompts</strong> (user-controlled).</li>
+</ol>
+<h3 id="15-fast-revision-cheat-sheet-and-key-numbers-high-signal-decision-rules">High-Signal Decision Rules<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-high-signal-decision-rules" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Deep search vs RAG/search:</strong> Use deep search for multi-source, time-sensitive, high-stakes research; use RAG/search for simple lookups, fixed internal KBs, sub-second latency, or low stakes.</li>
+<li><strong>Multi-agent vs single agent:</strong> Use multi-agent for broad, decomposable, auditable research; use single agent for tightly coupled tasks or simple lookups.</li>
+<li><strong>MCP vs direct tools:</strong> Use MCP for many tools shared across apps/agents; use direct tools for a few local functions in one app.</li>
+<li><strong>Large vs small model:</strong> Large for planning, conflict judgement, synthesis; small for extraction, query writing, classification (always eval-verified).</li>
+<li><strong>Timeline vs conflict:</strong> Newest wins <strong>only among strong (≥ 0.60) clusters</strong>; older strong = history; two strong clusters within <strong>30 days</strong> = <strong>unresolved</strong> (human review).</li>
+<li><strong>Stop vs continue:</strong> Stop on budget exhaustion, all high/med fields ≥ 0.60, max iterations (3), or zero new evidence; continue only on weak gaps with new query angles.</li>
+<li><strong>Memory rule:</strong> Guides search strategy; <strong>never</strong> overrides fresh evidence or ingests raw web text.</li>
+</ol>
+<h3 id="15-fast-revision-cheat-sheet-and-key-numbers-key-numbers-to-remember">Key Numbers to Remember<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-key-numbers-to-remember" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Reliability weights:</strong> <code>0.45</code> authority · <code>0.25</code> freshness · <code>0.15</code> identity · <code>0.15</code> completeness.</li>
+<li><strong>Authority scale:</strong> regulator <code>1.00</code> · official <code>0.85</code> · news <code>0.75</code> · video <code>0.60</code> · press release <code>0.55</code> · review <code>0.50</code> · syndicated <code>0.45</code> · forum <code>0.35</code> · blog <code>0.25</code> · unknown <code>0.20</code> (overrides: review <code>0.80</code> for rating, news <code>0.80</code> for security, forum <code>0.50</code> for outages).</li>
+<li><strong>Freshness half-lives:</strong> uptime <code>90d</code> · pricing/rating <code>180d</code> · CEO/funding/licence/outages <code>1y</code> · security <code>2y</code> · HQ <code>5y</code> · founding <code>~100y</code>.</li>
+<li><strong>Thresholds &amp; caps:</strong> Identity gate <code>&lt; 0.50</code> · copy detection <code>5-word shingles, Jaccard &gt; 0.80</code> · strong/weak cluster <code>≥ 0.60 / &lt; 0.40</code> · same-period conflict <code>≤ 30 days</code> · high-stakes cap <code>0.35</code> · Noisy-OR cap <code>0.99</code>.</li>
+<li><strong>Cost &amp; scale benchmarks:</strong> Budget defaults <code>$0.50 / 400k tokens / 300s / 120 calls</code> · token multipliers <code>~4×</code> (agent) / <code>~15×</code> (multi-agent) · extraction share <code>~68%</code> · extractor trim <code>8,000 chars</code> · Anthropic multi-agent <code>+90.2%</code> accuracy, tokens explain <code>80%</code> variance (<code>95%</code> for top 3 factors), <code>3–5</code> subagents cut latency up to <code>90%</code>.</li>
+<li><strong>Security, eval, &amp; law:</strong> Spotlighting drops attack success <code>&gt;50% → &lt;2%</code> · Anthropic browser agent <code>~1.4%</code> · gold set start <code>10–20</code> cases · LLM judge <code>8 dimensions × 1–5</code> · DPDP penalty up to <code>₹250 crore</code> (main duties May 2027) · MCP reduces 5×10 integrations from <code>50 → 15</code>.</li>
+</ol>
+<h3 id="15-fast-revision-cheat-sheet-and-key-numbers-top-pitfalls-checklist">Top Pitfalls Checklist<a class="headerlink" href="#15-fast-revision-cheat-sheet-and-key-numbers-top-pitfalls-checklist" title="Permanent link">#</a></h3>
+<ul>
+<li>Counting syndicated copies as independent confirmations (<strong>confidence inflation</strong>).</li>
+<li>Treating identity as a soft weight instead of a hard gate.</li>
+<li>Letting &quot;newest wins&quot; bypass authority filtering (lets fresh SEO attack pages win).</li>
+<li>Resolving conflicts <em>before</em> deduplicating.</li>
+<li>Over-deduplicating distinct events (Series A into Series B) or under-deduplicating copies.</li>
+<li>Making silent conflict picks or mixing historical and current facts.</li>
+<li>Dumping raw web pages into planner/synthesis prompts, letting memory override fresh evidence, or learning lessons from untrusted page text.</li>
+<li>Treating search snippets as facts, writing vague tool descriptions, or omitting stop rules and budgets.</li>
+<li>Relying on regex alone against prompt injection or assembling the lethal trifecta.</li>
+<li>Guessing when out of budget instead of reporting open questions.</li>
+<li>Relying solely on an uncalibrated LLM judge without programmatic metrics.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 16 -->
+            <section class="topic-section is-collapsed" id="sec-16-how-all-building-blocks-connect" data-topic="16-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-16-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">16</span>
+                        <h2 id="16-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#16-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-16-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="16-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-16-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#16-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-16-how-all-building-blocks-connect-theory">
+                            <p>Every layer in a deep search agent exists to compensate for a specific weakness in the layer next to it:</p>
+<ol>
+<li><strong>Planning sets the guardrails before a single byte is fetched:</strong> By anchoring entity identity, assigning field-specific source strategies and freshness windows, and flagging high-stakes claims upfront, the <strong>Planner Trio</strong> prevents wasted parallel searches and enforces the <strong>Plan-Then-Execute</strong> security pattern.</li>
+<li><strong>Execution turns the messy web into clean, isolated inputs:</strong> Parallel workers fetch pages safely, quarantine obvious attacks, strip hidden text, spotlight untrusted content, and use <code>LLM.small()</code> + <code>Pydantic</code> contracts to emit uniform <code>Evidence</code> objects—cutting both token cost (~3× via routing) and wall-clock latency (up to 90%).</li>
+<li><strong>Validation separates signal from noise and malice:</strong> The hard <strong>identity gate</strong> blocks look-alikes before scoring; <strong>shingle copy detection</strong> prevents press-release spam from inflating confidence; <strong>field-specific authority and half-lives</strong> ensure recent SEO junk never beats an older regulator registry.</li>
+<li><strong>Merging converts evidence into calibrated, auditable knowledge:</strong> Deduplicating <em>first</em>, scoring independent origins with <strong>Noisy-OR</strong>, enforcing the <strong>high-stakes cap (0.35)</strong>, and applying <strong>timeline-aware conflict resolution</strong> produces compact structured findings with unbroken provenance.</li>
+<li><strong>Iteration, Budgets, and Memory close the loop:</strong> The <strong>Plan Evaluator</strong> inspects merged findings against confidence thresholds and hard budgets—either launching targeted follow-up rounds with fresh query angles or stopping honestly with open questions. After synthesis (which sees <em>only</em> merged JSON, never raw pages), <code>learn()</code> distils validated operational lessons into long-term memory while <strong>continuous CI evaluation</strong> (gold set + ablations + attack pages) keeps every future change honest.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 17 -->
+            <section class="topic-section is-collapsed" id="sec-17-quick-self-check-questions" data-topic="17-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-17-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">17</span>
+                        <h2 id="17-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#17-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-17-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="17-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-17-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#17-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-17-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why is basic RAG insufficient for open-ended vendor due diligence?</p>
+    <p>Basic RAG runs a single retrieval pass over a fixed index, treats all matching chunks as equally trustworthy regardless of authority, strips temporal context (dates) during chunking, performs no cross-source conflict resolution, and produces fluent prose even from weak evidence.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why must identity matching be implemented as a hard gate (<code>&lt; 0.5</code> → reject) rather than a weighted score?</p>
+    <p>A genuine official page about a look-alike company (e.g., UK&#x27;s Nimbus Pay Ltd) scores very high on authority, freshness, and completeness. If identity were only a 15% weight, the weighted score would still exceed 0.80 and leak the wrong company&#x27;s CEO into the report.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">Why must deduplication happen <em>before</em> cluster scoring and conflict resolution?</p>
+    <p>If syndicated copies of a single press release are not collapsed into one origin first, Noisy-OR counts each copy as an independent vote—artificially inflating confidence (<strong>confidence inflation</strong>) and potentially letting a single repeated press release overpower an authoritative source.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why is &quot;newest source wins&quot; a dangerous rule on its own?</p>
+    <p>Freshness without authority filtering allows a brand-new low-authority blog or malicious SEO attack page (like the Oct 2026 injection page in the corpus) to override an older but authoritative regulator filing. Recency must only decide among <strong>strong</strong> (≥ 0.60) clusters.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What is the &quot;lethal trifecta&quot; in agent security, and how does this architecture avoid it?</p>
+    <p>Combining (1) access to private data, (2) exposure to untrusted external content, and (3) external communication capability in one agent allows any malicious web page to exfiltrate data. This agent breaks the trifecta by reading only public web data, having no outbound-communication tools, isolating extraction from tool calls, and generating queries solely from the planner.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">How does the high-stakes corroboration rule act as a backup defence against prompt injection?</p>
+    <p>Even if an obfuscated prompt injection slips past regex scanning and spotlighting to emit a fake claim (e.g., &quot;licence revoked&quot;), high-stakes fields require a regulator/official source or at least two independent origins. A single low-authority page is capped at 0.35 confidence and cannot overturn the regulator.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why does parallelising workers reduce latency without reducing cost, and what actually cuts cost?</p>
+    <p>Parallel workers execute the exact same LLM and tool calls concurrently (buying wall-clock speed up to Amdahl&#x27;s law and API rate limits), so total tokens remain identical. Actual cost reductions come from routing extraction (~68% of tokens) to <code>LLM.small()</code>, trimming page text (8,000-char cap), caching URLs, prompt caching, and using memory to skip known-bad domains.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">Why should an LLM-as-judge never be your only evaluation metric?</p>
+    <p>LLM judges suffer from length bias, position sensitivity, self-model preference, and prompt drift. Programmatic metrics on a hand-checked gold set (field accuracy, history recall, citation support, conflict recall, forbidden content, and over-confident errors) must remain the backbone, with a different-family judge calibrated against human scores.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="22-agentic-rag.html">&larr; 22. Agentic RAG (CrewAI)</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="24-vendor-risk-assessor.html">24. Capstone: AI Vendor Risk Assessor &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

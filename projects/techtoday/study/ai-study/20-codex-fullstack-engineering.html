@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>20. Fullstack Backend Engineering with Codex | AI Study | TechToday</title>
+    <meta name="description" content="Plan mode, concurrency defects, Socket.io + Redis real-time updates, RabbitMQ, Stripe Checkout, and Jaeger OTel." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-codex-as-a-coding-agent-thinking-levels-cost-control">1. Codex as a Coding Agent, Thinking Levels &amp; Cost Control</a></li><li><a href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills">2. Tech Stack, Vertical Slices &amp; Agent Guardrails (`AGENTS.md` &amp; Skills)</a></li><li><a href="#3-plan-mode-grilling-adrs-context-hygiene">3. Plan Mode, Grilling, ADRs &amp; Context Hygiene</a></li><li><a href="#4-concurrency-race-conditions-postgresql-row-locking">4. Concurrency, Race Conditions &amp; PostgreSQL Row Locking</a></li><li><a href="#5-code-reviews-cross-model-blind-spots-defect-investigation">5. Code Reviews, Cross-Model Blind Spots &amp; Defect Investigation</a></li><li><a href="#6-real-time-fan-out-with-socketio-redis-backplane">6. Real-Time Fan-Out with Socket.IO &amp; Redis Backplane</a></li><li><a href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox">7. Asynchronous Workflows: Workers, RabbitMQ &amp; Transactional Outbox</a></li><li><a href="#8-issue-driven-autonomy-goal-git-worktrees-pr-reviews">8. Issue-Driven Autonomy (`/goal`), Git Worktrees &amp; PR Reviews</a></li><li><a href="#9-winner-checkout-signed-webhooks-replay-safety">9. Winner Checkout, Signed Webhooks &amp; Replay Safety</a></li><li><a href="#10-distributed-observability-with-opentelemetry-jaeger">10. Distributed Observability with OpenTelemetry &amp; Jaeger</a></li><li><a href="#11-how-all-building-blocks-connect">11. How All Building Blocks Connect</a></li><li><a href="#12-quick-self-check-questions">12. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="20-codex-fullstack-engineering">20. Fullstack Backend Engineering with Codex<a class="headerlink" href="#20-codex-fullstack-engineering" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>04-codex</code>. Covers both <strong>how to direct an AI coding agent with engineering discipline</strong> (grilling, vertical slices, <code>AGENTS.md</code>, context hygiene, cross-model reviews, <code>/goal</code>, worktrees) and <strong>the real backend architecture</strong> built across Parts 1–8 of the Auction House app (PostgreSQL row locking, Redis + Socket.IO real-time fan-out, RabbitMQ transactional outbox, Stripe-style webhooks, and OpenTelemetry + Jaeger tracing).</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>12 Sections</span> <span class="dot">&bull;</span> <span>7 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-codex-as-a-coding-agent-thinking-levels-cost-control" data-topic="1-codex-as-a-coding-agent-thinking-levels-cost-control">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-codex-as-a-coding-agent-thinking-levels-cost-control">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-codex-as-a-coding-agent-thinking-levels-cost-control" class="topic-title">Codex as a Coding Agent, Thinking Levels &amp; Cost Control<a class="headerlink" href="#1-codex-as-a-coding-agent-thinking-levels-cost-control" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-codex-as-a-coding-agent-thinking-levels-cost-control">
+                    <div class="part-section is-collapsed" id="1-codex-as-a-coding-agent-thinking-levels-cost-control-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-codex-as-a-coding-agent-thinking-levels-cost-control-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-codex-as-a-coding-agent-thinking-levels-cost-control-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-codex-as-a-coding-agent-thinking-levels-cost-control-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/1. Introduction.html</code>, <code>2. Codex Overview.html</code>, <code>3. Thinking Levels.html</code></p>
+<h3 id="1-codex-as-a-coding-agent-thinking-levels-cost-control-concept">Concept<a class="headerlink" href="#1-codex-as-a-coding-agent-thinking-levels-cost-control-concept" title="Permanent link">#</a></h3>
+<p>Strip away the desktop UI and every coding agent is the same four primitives: <strong>a loop + an LLM + filesystem access + command-line access</strong>. Unlike a chatbot that only generates text, a coding agent reads files, edits code, runs tests, inspects errors, and iterates until it believes the job is done. The core engineering skill is not &quot;vibe coding&quot; — it is directing the agent, controlling cost and risk, and verifying every claim.</p>
+<h3 id="1-codex-as-a-coding-agent-thinking-levels-cost-control-key-mental-models">Key Mental Models<a class="headerlink" href="#1-codex-as-a-coding-agent-thinking-levels-cost-control-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Model vs. Effort vs. Speed</strong>:
+<ol>
+<li><strong>Model</strong> is <em>which brain</em> you use (e.g., strongest tier like Sol for planning, architecture, and reviews; smaller tiers like Terra/Luna for simple, bounded tasks).</li>
+<li><strong>Effort (reasoning level)</strong> controls how many hidden <strong>reasoning tokens</strong> the model spends thinking before acting. Higher effort helps on hard design/debugging problems but wastes tokens and causes overthinking on simple tasks.</li>
+<li><strong>Speed</strong> only affects latency, not answer quality.</li>
+</ol></li>
+<li><strong>Tests as guardrails for cheaper models</strong>: A high-leverage workflow is letting a strong model plan and write the automated tests, then delegating implementation to a cheaper model. Passing tests act as <strong>back pressure</strong> that catches mistakes before you review.</li>
+<li><strong>Sub-agents (<code>Ultra</code>)</strong>: Splits large independent tasks across parallel sub-agents managed by a lead agent — powerful for massive jobs, but very token-hungry and unnecessary for small vertical slices.</li>
+<li><strong>Approvals &amp; API safety</strong>:
+<ol>
+<li>Use <strong>Approve for me</strong> for routine local dev commands, and never grant <strong>Full access</strong> on a machine you care about.</li>
+<li>With API-key billing, always set both a <strong>hard monthly budget</strong> (caps spend) and an <strong>email alert</strong> (early warning before a task gets halted mid-run).</li>
+</ol></li>
+<li><strong>Custom instructions vs. <code>AGENTS.md</code></strong>: Custom instructions live in your Codex user settings and apply silently to <em>every</em> chat across <em>all</em> projects; <code>AGENTS.md</code> lives inside a repository and scopes rules to <em>that</em> codebase.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills" data-topic="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills" class="topic-title">Tech Stack, Vertical Slices &amp; Agent Guardrails (`AGENTS.md` &amp; Skills)<a class="headerlink" href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills">
+                    <div class="part-section is-collapsed" id="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/4. Specifying a Tech Stack.html</code> – <code>7. Create Auctions &amp; Bids Site.html</code>, <code>codex-project-code/AGENTS.md</code>, <code>codex-project-code/docker-compose.yml</code>, <code>codex-project-code/part-1-foundation/</code></p>
+<h3 id="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-concept">Concept<a class="headerlink" href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-concept" title="Permanent link">#</a></h3>
+<p>Never let an AI agent silently pick your tech stack — you are the one who must maintain and debug the result. Instead, lock down a clear stack, build in <strong>vertical slices</strong> rather than horizontal layers, and encode non-negotiable conventions in <code>AGENTS.md</code> and reusable <strong>skills</strong> (<code>SKILL.md</code>).</p>
+<h3 id="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-key-mental-models">Key Mental Models<a class="headerlink" href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Fixed fullstack architecture</strong>:
+<ol>
+<li><strong>Application layer</strong>: TypeScript across the stack, React + Vite (frontend), Fastify (API), Zod (boundary input validation), Socket.IO (real-time), Playwright (E2E browser verification).</li>
+<li><strong>Infrastructure in Docker Compose</strong>: PostgreSQL (primary database), Redis (pub/sub backplane), RabbitMQ (async messaging), Jaeger (distributed tracing). Each part (<code>part-1</code> through <code>part-8</code>) runs on its own ports and isolated Postgres database so parts can run side by side as &quot;before/after&quot; snapshots.</li>
+</ol></li>
+<li><strong>Vertical slices over horizontal layers</strong>:
+<ol>
+<li>A <strong>vertical slice</strong> cuts through every layer at once (DB migration + API endpoint + React UI + automated tests) to deliver one complete, browser-reviewable behavior.</li>
+<li>Part 1 (<code>part-1-foundation</code>) proves the thinnest possible slice: <code>React → Fastify → Postgres</code> via <code>/api/health</code>. Always verify the health chain first before debugging higher layers.</li>
+</ol></li>
+<li><strong>Curating <code>AGENTS.md</code> like a garden</strong>:
+<ol>
+<li>Codex reads <code>AGENTS.md</code> automatically at the start of every chat — it is the primary lever for making a non-deterministic agent behave predictably.</li>
+<li>Keep constraints, canonical commands, verification checklists, and architecture rules; <strong>delete</strong> descriptions of current file state that quickly go stale.</li>
+<li>To share one source of truth with Claude Code, put <code>@AGENTS.md</code> inside <code>CLAUDE.md</code>.</li>
+</ol></li>
+<li><strong>Custom skills (<code>SKILL.md</code>)</strong>: Reusable slash-command workflows stored in <code>~/.agents/skills</code> (such as <code>/grill-me</code> / <code>grill-with-docs</code> and Playwright browser skills) so you do not retype complex prompt templates.</li>
+<li><strong>Browser use puts you in the reviewer&#x27;s chair</strong>: Running <strong>headed Playwright</strong> (visible Chrome/Edge windows) lets you watch real user flows instead of trusting an agent&#x27;s text summary.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tech-stack-vertical-slices-agent-guardrails-agentsmd-skills-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Docker Compose</span><span class="code-ref-file">codex-project-code/docker-compose.yml</span></div>
+<pre><code data-lang="yaml">
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auction
+      POSTGRES_PASSWORD: auction
+      POSTGRES_DB: postgres
+    ports:
+      - &quot;55432:5432&quot;
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U auction -d postgres&quot;]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    command: [&quot;redis-server&quot;, &quot;--save&quot;, &quot;&quot;, &quot;--appendonly&quot;, &quot;no&quot;]
+    ports:
+      - &quot;127.0.0.1:56379:6379&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: auction
+      RABBITMQ_DEFAULT_PASS: auction
+    ports:
+      - &quot;127.0.0.1:56726:5672&quot;
+      - &quot;127.0.0.1:15676:15672&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;rabbitmq-diagnostics&quot;, &quot;-q&quot;, &quot;ping&quot;]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    environment:
+      COLLECTOR_OTLP_HTTP_CORS_ALLOWED_ORIGINS: &quot;http://localhost:5106,http://127.0.0.1:5106,http://bidder-two.localhost:5106,http://bidder-three.localhost:5106,http://localhost:5107,http://127.0.0.1:5107,http://bidder-two.localhost:5107,http://bidder-three.localhost:5107,http://localhost:5108,http://127.0.0.1:5108,http://bidder-two.localhost:5108,http://bidder-three.localhost:5108&quot;
+      COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS: &quot;Content-Type&quot;
+    command:
+      - &quot;--collector.otlp.enabled=true&quot;
+    ports:
+      - &quot;127.0.0.1:16686:16686&quot;
+      - &quot;127.0.0.1:4318:4318&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-q&quot;, &quot;--spider&quot;, &quot;http://localhost:14269/&quot;]
+      interval: 2s
+      timeout: 5s
+# ... (see full file: docker-compose.yml)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-plan-mode-grilling-adrs-context-hygiene" data-topic="3-plan-mode-grilling-adrs-context-hygiene">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-plan-mode-grilling-adrs-context-hygiene">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-plan-mode-grilling-adrs-context-hygiene" class="topic-title">Plan Mode, Grilling, ADRs &amp; Context Hygiene<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-plan-mode-grilling-adrs-context-hygiene">
+                    <div class="part-section is-collapsed" id="3-plan-mode-grilling-adrs-context-hygiene-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-plan-mode-grilling-adrs-context-hygiene-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-plan-mode-grilling-adrs-context-hygiene-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/8. Plan Mode &amp; Grilling.html</code> – <code>10. Bidding &amp; Constraints.html</code>, <code>codex-project-code/part-2-create-auction-and-bid/</code> (<code>GRILL.md</code>, <code>AGENTS.md</code>)</p>
+<h3 id="3-plan-mode-grilling-adrs-context-hygiene-concept">Concept<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene-concept" title="Permanent link">#</a></h3>
+<p>When you jump straight into coding, an agent silently makes dozens of architectural assumptions that only surface later as bugs. <strong>Grilling</strong> flips the workflow: the agent interviews <em>you</em> in structured rounds (with options and recommendations) <em>before</em> writing code, locking decisions into durable docs (<code>GRILL.md</code>, <code>CONTEXT.md</code>, ADRs) where changing your mind is free.</p>
+<h3 id="3-plan-mode-grilling-adrs-context-hygiene-how-it-works">How It Works<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">Feature Goal ──► Grilling (1–2 rounds of Q&amp;A) ──► GRILL.md + Mermaid Diagram + 2–4 Vertical Slices
+                                                              │
+                                                              ▼
+                        Commit ◄── Real Browser Check + Tests ◄── Build 1 Slice at a Time</div>
+<h3 id="3-plan-mode-grilling-adrs-context-hygiene-key-mental-models">Key Mental Models<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Plan mode vs. Grilling</strong>:
+<ol>
+<li>Built-in <strong>Plan mode</strong> is read-only and produces a plan mostly from the model&#x27;s assumptions.</li>
+<li><strong>Grilling (<code>grill-with-docs</code>)</strong> forces explicit human decisions on edge cases, records them next to the code, and decomposes work into 2–4 browser-reviewable vertical slices.</li>
+<li>Read every question: accept recommendations when sensible, override them when your domain knowledge disagrees, and say <strong>no</strong> to premature complexity.</li>
+</ol></li>
+<li><strong>Core backend fundamentals established in Part 2</strong>:
+<ol>
+<li><strong>Money as integer cents (<code>_cents</code>)</strong>: Never use floating-point dollars due to binary rounding errors.</li>
+<li><strong>Timestamps in UTC (<code>TIMESTAMPTZ</code>)</strong>: Store all deadlines and events in UTC; format for local time only in the UI.</li>
+<li><strong>Plain parameterized SQL over ORMs</strong>: Writing explicit SQL migrations and <code>$1, $2</code> parameterized queries keeps database behavior transparent (critical for concurrency) and prevents SQL injection.</li>
+<li><strong>Enforce every business rule in the API, not only the browser</strong>: UI checks are for UX; the API must validate inputs with Zod and enforce rules (e.g., sellers cannot bid on their own auction, minimum increment, closed auction) returning <code>409 Conflict</code> when violated.</li>
+</ol></li>
+<li><strong>Review hierarchy</strong>: Inspect the <strong>database schema/migrations first</strong> (tables, types, <code>_cents</code>), then <strong>diffs</strong> and <strong>test names</strong>, then verify in a real browser. Commit after every slice so each diff stays small and reviewable.</li>
+<li><strong>Context window hygiene</strong>:
+<ol>
+<li>Every turn resends the entire chat history as tokens. Long chats get slower, pricier, and cause the agent to drift.</li>
+<li><strong>Compact</strong> at natural pauses, use <strong>side chats</strong> as temporary scratch paper for questions that should not pollute main context, and start a <strong>new chat per task</strong> (relying on <code>AGENTS.md</code>, <code>GRILL.md</code>, and ADRs for long-term memory).</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-plan-mode-grilling-adrs-context-hygiene-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-plan-mode-grilling-adrs-context-hygiene-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-plan-mode-grilling-adrs-context-hygiene-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-plan-mode-grilling-adrs-context-hygiene-code">
+                            <div class="code-ref-header"><span class="code-ref-title">App</span><span class="code-ref-file">codex-project-code/part-2-create-auction-and-bid/server/src/app.ts</span></div>
+<pre><code data-lang="typescript">
+import { randomUUID } from &#x27;node:crypto&#x27;;
+import Fastify from &#x27;fastify&#x27;;
+import pg from &#x27;pg&#x27;;
+import { z } from &#x27;zod&#x27;;
+
+const connectionString = process.env.DATABASE_URL ?? &#x27;postgres://auction:auction@localhost:55432/auction_part_2&#x27;;
+
+const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
+const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
+const categorySchema = z.enum([&#x27;GPUs&#x27;, &#x27;CPUs&#x27;, &#x27;Memory&#x27;, &#x27;Chassis&#x27;, &#x27;Networking&#x27;, &#x27;Cooling&#x27;]);
+const createAuctionSchema = z.object({
+  userId: z.number().int().positive(),
+  title: z.string().trim().min(3).max(120),
+  category: categorySchema,
+  description: z.string().trim().min(10).max(4000),
+  condition: z.string().trim().min(2).max(100),
+  location: z.string().trim().min(2).max(100),
+  startingPriceCents: z.number().int().positive().max(1_000_000_000),
+  endsAt: z.string().datetime({ offset: true }),
+}).refine((auction) =&gt; Date.parse(auction.endsAt) &gt; Date.now() + 60_000, {
+  message: &#x27;Closing time must be in the future&#x27;,
+  path: [&#x27;endsAt&#x27;],
+});
+const createBidSchema = z.object({
+  userId: z.number().int().positive(),
+  amountCents: z.number().int().positive().max(1_000_000_000),
+});
+
+const artByCategory = {
+  GPUs: &#x27;gpu&#x27;,
+  CPUs: &#x27;cpu&#x27;,
+  Memory: &#x27;memory&#x27;,
+  Chassis: &#x27;chassis&#x27;,
+  Networking: &#x27;switch&#x27;,
+  Cooling: &#x27;cooling&#x27;,
+} as const;
+
+function slugify(title: string): string {
+  return title.normalize(&#x27;NFKD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase()
+    .replace(/[^a-z0-9]+/g, &#x27;-&#x27;).replace(/^-|-$/g, &#x27;&#x27;).slice(0, 80) || &#x27;auction&#x27;;
+}
+
+type AuctionRow = {
+  slug: string;
+  title: string;
+  kicker: string;
+  category: string;
+  art: string;
+  current_price_cents: number;
+  bid_count: number;
+  current_bidder: string | null;
+  ends_at: Date;
+  seller_id: number;
+  seller_display_name: string;
+  seller_handle: string;
+  location: string;
+  condition: string;
+  description: string;
+// ... (see full file: app.ts)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-concurrency-race-conditions-postgresql-row-locking" data-topic="4-concurrency-race-conditions-postgresql-row-locking">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-concurrency-race-conditions-postgresql-row-locking">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-concurrency-race-conditions-postgresql-row-locking" class="topic-title">Concurrency, Race Conditions &amp; PostgreSQL Row Locking<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-concurrency-race-conditions-postgresql-row-locking">
+                    <div class="part-section is-collapsed" id="4-concurrency-race-conditions-postgresql-row-locking-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-concurrency-race-conditions-postgresql-row-locking-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-concurrency-race-conditions-postgresql-row-locking-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/11. Understanding the Concurrency Problem.html</code> – <code>15. Closing the Auction.html</code>, <code>codex-project-code/part-3-business-rules-concurrency/</code></p>
+<h3 id="4-concurrency-race-conditions-postgresql-row-locking-concept">Concept<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking-concept" title="Permanent link">#</a></h3>
+<p>Sequential tests hide one of the most dangerous backend bugs: the <strong>check-then-act race condition</strong>. When multiple bidders submit the same amount at the exact same millisecond, separate &quot;read current price → check → insert bid&quot; statements allow all of them to pass the check before any write commits, creating duplicate winning bids. The fix is not &quot;checking more carefully&quot; — it is <strong>serializing bids per auction</strong> inside a PostgreSQL transaction with a row lock.</p>
+<h3 id="4-concurrency-race-conditions-postgresql-row-locking-how-row-locking-fixes-the-race">How Row Locking Fixes the Race<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking-how-row-locking-fixes-the-race" title="Permanent link">#</a></h3>
+<div class="ascii">Bidder A: BEGIN ──► SELECT ... FOR UPDATE (locks auction row) ──► checks $107 &gt; $100 ──► INSERT $107 ──► COMMIT
+Bidder B: BEGIN ──► SELECT ... FOR UPDATE (waits for lock)  ─────────────────────────► reads $107 ──► 409 BID_TOO_LOW</div>
+<h3 id="4-concurrency-race-conditions-postgresql-row-locking-key-mental-models">Key Mental Models<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Red before green (reproduction → protection)</strong>:
+<ol>
+<li>First write a <strong>headed 4-window Playwright &quot;bidding war&quot; test</strong> that deliberately fires simultaneous bids and <em>reproduces</em> duplicate <code>$107</code> bids.</li>
+<li>Then flip the test into a <strong>protection test</strong> that fails if any duplicate bid slips through. Passing tests after the fix are proof; an agent&#x27;s &quot;done&quot; is not.</li>
+</ol></li>
+<li><strong>Transaction (<code>BEGIN … COMMIT</code>) + Row Lock (<code>SELECT … FOR UPDATE</code>)</strong>:
+<ol>
+<li>Wraps reading, validating, and inserting into one atomic unit.</li>
+<li>Locking <strong>only the single auction row</strong> serializes competing bids on <em>that</em> auction without slowing down bids on any other auction.</li>
+</ol></li>
+<li><strong>Isolation levels trade-off</strong>:
+<ol>
+<li>PostgreSQL&#x27;s default <code>READ COMMITTED</code> does not stop check-then-act races on its own.</li>
+<li><code>SERIALIZABLE</code> detects conflicts automatically but aborts transactions and requires application-level retry loops. Keeping <code>READ COMMITTED</code> + explicit <code>SELECT … FOR UPDATE</code> is simpler, predictable, and needs no retry machinery.</li>
+</ol></li>
+<li><strong>Authoritative closing &amp; Injected App Clock</strong>:
+<ol>
+<li>Never call <code>Date.now()</code> directly inside business rules — you cannot deterministically test <code>1ms</code> before vs. after closing.</li>
+<li><strong>Inject a clock dependency</strong> into the API (real system clock in production, fake controllable clock in tests) and read the clock <strong>after acquiring the row lock</strong> so the close decision and stored timestamp belong to the exact same serialized moment.</li>
+</ol></li>
+<li><strong>Typed <code>409 Conflict</code> &amp; graceful stale-bid recovery</strong>:
+<ol>
+<li>Returning machine-readable error codes (<code>BID_TOO_LOW</code>, <code>AUCTION_CLOSED</code>) lets the frontend refresh the auction cleanly on conflict instead of polling constantly or showing vague errors.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-concurrency-race-conditions-postgresql-row-locking-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-concurrency-race-conditions-postgresql-row-locking-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-concurrency-race-conditions-postgresql-row-locking-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-concurrency-race-conditions-postgresql-row-locking-code">
+                            <div class="code-ref-header"><span class="code-ref-title">App</span><span class="code-ref-file">codex-project-code/part-8-cross-stack-debugging/server/src/app.ts</span></div>
+<pre><code data-lang="typescript">
+import { randomUUID } from &#x27;node:crypto&#x27;;
+import Fastify from &#x27;fastify&#x27;;
+import pg from &#x27;pg&#x27;;
+import { z } from &#x27;zod&#x27;;
+import type { AuctionChangedEvent } from &#x27;./realtime.js&#x27;;
+import {
+  createMockStripeClient,
+  type StripeClient,
+  StripeSessionNotFoundError,
+  stripeWebhookEventSchema,
+  verifyStripeSignature,
+} from &#x27;./payments.js&#x27;;
+import {
+  activeTraceparent,
+  contextFromHeaders,
+  contextFromTraceparent,
+  withBusinessSpan,
+} from &#x27;./tracing.js&#x27;;
+
+const connectionString = process.env.DATABASE_URL ?? &#x27;postgres://auction:auction@localhost:55432/auction_part_8&#x27;;
+
+const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
+const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
+const categorySchema = z.enum([&#x27;GPUs&#x27;, &#x27;CPUs&#x27;, &#x27;Memory&#x27;, &#x27;Chassis&#x27;, &#x27;Networking&#x27;, &#x27;Cooling&#x27;]);
+const createAuctionSchema = z.object({
+  userId: z.number().int().positive(),
+  title: z.string().trim().min(3).max(120),
+  category: categorySchema,
+  description: z.string().trim().min(10).max(4000),
+  condition: z.string().trim().min(2).max(100),
+  location: z.string().trim().min(2).max(100),
+  startingPriceCents: z.number().int().positive().max(1_000_000_000),
+  endsAt: z.string().datetime({ offset: true }),
+});
+const createBidSchema = z.object({
+  userId: z.number().int().positive(),
+  amountCents: z.number().int().positive().max(1_000_000_000),
+});
+const checkoutBodySchema = z.object({ userId: z.number().int().positive() });
+const checkoutQuerySchema = z.object({ userId: z.coerce.number().int().positive() });
+
+const artByCategory = {
+  GPUs: &#x27;gpu&#x27;,
+  CPUs: &#x27;cpu&#x27;,
+  Memory: &#x27;memory&#x27;,
+  Chassis: &#x27;chassis&#x27;,
+  Networking: &#x27;switch&#x27;,
+  Cooling: &#x27;cooling&#x27;,
+} as const;
+
+function slugify(title: string): string {
+  return title.normalize(&#x27;NFKD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase()
+    .replace(/[^a-z0-9]+/g, &#x27;-&#x27;).replace(/^-|-$/g, &#x27;&#x27;).slice(0, 80) || &#x27;auction&#x27;;
+}
+
+type AuctionRow = {
+  slug: string;
+  title: string;
+// ... (see full file: app.ts)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-code-reviews-cross-model-blind-spots-defect-investigation" data-topic="5-code-reviews-cross-model-blind-spots-defect-investigation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-code-reviews-cross-model-blind-spots-defect-investigation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-code-reviews-cross-model-blind-spots-defect-investigation" class="topic-title">Code Reviews, Cross-Model Blind Spots &amp; Defect Investigation<a class="headerlink" href="#5-code-reviews-cross-model-blind-spots-defect-investigation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-code-reviews-cross-model-blind-spots-defect-investigation">
+                    <div class="part-section is-collapsed" id="5-code-reviews-cross-model-blind-spots-defect-investigation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-code-reviews-cross-model-blind-spots-defect-investigation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-code-reviews-cross-model-blind-spots-defect-investigation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-code-reviews-cross-model-blind-spots-defect-investigation-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/16. Code Reviews with Codex &amp; Claude.html</code>, <code>19. Finding a Concurrency Defect.html</code>, <code>codex-project-code/part-5-hidden-defect-review/</code></p>
+<h3 id="5-code-reviews-cross-model-blind-spots-defect-investigation-concept">Concept<a class="headerlink" href="#5-code-reviews-cross-model-blind-spots-defect-investigation-concept" title="Permanent link">#</a></h3>
+<p>Code written by an AI agent must be reviewed with the same rigor as a teammate&#x27;s code. A model reviewing its own output often shares the same blind spots, and concurrency defects are invisible to standard unit tests — making <strong>independent cross-model reviews</strong>, <strong>clean commit diffs</strong>, and <strong>targeted debugging prompts</strong> essential engineering habits.</p>
+<h3 id="5-code-reviews-cross-model-blind-spots-defect-investigation-key-mental-models">Key Mental Models<a class="headerlink" href="#5-code-reviews-cross-model-blind-spots-defect-investigation-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Clean review mechanics</strong>:
+<ol>
+<li>Commit before reviewing, then run <code>/review last commit</code> in a <strong>fresh chat</strong> so the reviewer evaluates only the diff without memory of how the code was written.</li>
+<li>Triage by severity: <strong><code>P1</code></strong> = real bug/data-loss risk (fix before shipping); <strong><code>P2</code></strong> = worth improving, not blocking. Severity badges are opinions — the human decides what matters.</li>
+<li>Use the <strong>strongest model</strong> for reviews; a weak reviewer that misses a real bug creates dangerous false confidence. Pairing <strong>two different models</strong> (e.g., Codex + Claude) catches defects neither finds alone.</li>
+</ol></li>
+<li><strong>The <code>FOR UPDATE</code> vs. <code>FOR SHARE</code> concurrency defect (<code>part-5-hidden-defect-review</code>)</strong>:
+<ol>
+<li><code>SELECT … FOR UPDATE</code> is an exclusive lock (&quot;I am modifying this row; everyone else wait&quot;).</li>
+<li><code>SELECT … FOR SHARE</code> allows multiple concurrent transactions to read the same row simultaneously — changing a single word silently breaks duplicate-bid protection while every sequential test still passes.</li>
+</ol></li>
+<li><strong>Prescriptive vs. vague debugging prompts</strong>:
+<ol>
+<li>A <strong>vague prompt</strong> (&quot;find the bug&quot;) lets an agent take shortcuts (such as diffing against <code>part-4</code> or reading Git history).</li>
+<li>A <strong>prescriptive prompt</strong> constrains the method and off-limits folders when testing an agent&#x27;s true reasoning — and in real production debugging, you flip that strength in your favor (&quot;reproduce the bug first, then inspect Git history to find the regression&quot;).</li>
+</ol></li>
+<li><strong>Model sizing &amp; credential boundaries</strong>:
+<ol>
+<li>Smaller models (like Luna) are fast and cost-effective for focused detective work in a small codebase; reserve top models for planning and multi-file builds.</li>
+<li>Give agents broad database/tool access only on local dev/Docker containers — <strong>never</strong> production or cloud-admin credentials.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-code-reviews-cross-model-blind-spots-defect-investigation-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-code-reviews-cross-model-blind-spots-defect-investigation-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-code-reviews-cross-model-blind-spots-defect-investigation-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-code-reviews-cross-model-blind-spots-defect-investigation-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Auctionclose</span><span class="code-ref-file">codex-project-code/part-8-cross-stack-debugging/web/src/auctionClose.ts</span></div>
+<pre><code data-lang="typescript">
+export type AuctionCloseRefreshEnvironment = {
+  now(): number;
+  setTimeout(callback: () =&gt; void, delayMs: number): number;
+  clearTimeout(timer: number): void;
+};
+
+const browserEnvironment: AuctionCloseRefreshEnvironment = {
+  now: () =&gt; Date.now(),
+  setTimeout: (callback, delayMs) =&gt; window.setTimeout(callback, delayMs),
+  clearTimeout: (timer) =&gt; window.clearTimeout(timer),
+};
+
+export function watchAuctionCloseOutcome(
+  endsAt: string,
+  closedAt: string | null,
+  refresh: () =&gt; Promise&lt;void&gt;,
+  environment: AuctionCloseRefreshEnvironment = browserEnvironment,
+): () =&gt; void {
+  if (closedAt) return () =&gt; undefined;
+
+  let stopped = false;
+  let timer: number | null = null;
+  const deadline = Date.parse(endsAt);
+
+  const schedule = (delayMs: number) =&gt; {
+    timer = environment.setTimeout(() =&gt; {
+      timer = null;
+      void refresh().catch(() =&gt; undefined).finally(() =&gt; {
+        if (!stopped) schedule(1_000);
+      });
+    }, delayMs);
+  };
+
+  schedule(Math.max(0, deadline - environment.now()));
+  return () =&gt; {
+    stopped = true;
+    if (timer !== null) environment.clearTimeout(timer);
+  };
+}
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-real-time-fan-out-with-socketio-redis-backplane" data-topic="6-real-time-fan-out-with-socketio-redis-backplane">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-real-time-fan-out-with-socketio-redis-backplane">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-real-time-fan-out-with-socketio-redis-backplane" class="topic-title">Real-Time Fan-Out with Socket.IO &amp; Redis Backplane<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-real-time-fan-out-with-socketio-redis-backplane">
+                    <div class="part-section is-collapsed" id="6-real-time-fan-out-with-socketio-redis-backplane-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-real-time-fan-out-with-socketio-redis-backplane-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-real-time-fan-out-with-socketio-redis-backplane-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/17. Socket.io &amp; Redis.html</code>, <code>18. Implementing the Real-Time Updates.html</code>, <code>codex-project-code/part-4-realtime-socketio-redis/</code></p>
+<h3 id="6-real-time-fan-out-with-socketio-redis-backplane-concept">Concept<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-concept" title="Permanent link">#</a></h3>
+<p>HTTP is strictly request-response: the browser must ask, and the server cannot speak first. Polling every 1–2 seconds wastes server capacity and still feels laggy. Replacing polling with <strong>WebSockets (Socket.IO)</strong> lets the server push live updates to all viewers immediately, while a <strong>Redis pub/sub backplane</strong> ensures those events still reach every viewer when multiple API servers run behind a load balancer.</p>
+<h3 id="6-real-time-fan-out-with-socketio-redis-backplane-how-distributed-real-time-fan-out-works">How Distributed Real-Time Fan-Out Works<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-how-distributed-real-time-fan-out-works" title="Permanent link">#</a></h3>
+<div class="ascii">Bidder ──► HTTP POST /bids ──► API Instance 1 ──► Postgres COMMIT
+                                     │
+                                     ▼ (post-commit publish)
+                               Redis Pub/Sub
+                              /             \
+                             ▼               ▼
+                      API Instance 1   API Instance 2
+                             │               │
+                             ▼ (Socket.IO room: auction:changed)
+                         Browser A       Browser B
+                             │               │
+                             ▼               ▼
+                     HTTP GET refetch (source of truth)</div>
+<h3 id="6-real-time-fan-out-with-socketio-redis-backplane-key-mental-models">Key Mental Models<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Socket.IO over raw WebSockets</strong>: Adds named events (<code>auction:changed</code>), per-auction <strong>rooms</strong> (browsers only receive updates for the auction they are viewing), and automatic reconnection.</li>
+<li><strong>Why Redis pub/sub is needed</strong>: With one API process, in-memory Socket.IO works alone. With multiple API replicas, Browser A may be connected to Instance 1 while Browser B is on Instance 2; Redis pub/sub broadcasts each event across all instances.</li>
+<li><strong>Post-commit emission + thin event pattern</strong>:
+<ol>
+<li>Emit the socket event <strong>only after</strong> the PostgreSQL transaction commits — never broadcast uncommitted data that might roll back.</li>
+<li>Send a lightweight &quot;something changed&quot; signal over the socket and let the browser refetch authoritative state over HTTP, avoiding state drift and complex client-side merge logic.</li>
+</ol></li>
+<li><strong>Agent steering lessons</strong>:
+<ol>
+<li><strong>Prompts bias the model</strong>: Casual jokes (e.g., &quot;100,000 users&quot;) turn into over-engineered requirements; write only what you actually mean, and review Mermaid architecture diagrams <em>before</em> approving implementation.</li>
+<li><strong>Screenshots as prompts</strong>: For visual/layout defects caught in headed Playwright runs, attaching a screenshot with 2 numbered points beats long text descriptions.</li>
+<li><strong>Branching beats arguing</strong>: If a chat goes off-track, branch into a new chat from the last good message instead of fighting polluted context.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-real-time-fan-out-with-socketio-redis-backplane-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-real-time-fan-out-with-socketio-redis-backplane-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-real-time-fan-out-with-socketio-redis-backplane-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Liveauction.Test</span><span class="code-ref-file">codex-project-code/part-8-cross-stack-debugging/web/src/liveAuction.test.ts</span></div>
+<pre><code data-lang="typescript">
+import { describe, expect, it, vi } from &#x27;vitest&#x27;;
+import { createRefreshCoalescer } from &#x27;./liveAuction&#x27;;
+
+describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
+  it(&#x27;turns overlapping requests into one in-flight and one trailing refresh&#x27;, async () =&gt; {
+    let releaseFirst: (() =&gt; void) | undefined;
+    const refresh = vi.fn()
+      .mockImplementationOnce(() =&gt; new Promise&lt;void&gt;((resolve) =&gt; {
+        releaseFirst = resolve;
+      }))
+      .mockResolvedValue(undefined);
+    const coalescedRefresh = createRefreshCoalescer(refresh);
+
+    const first = coalescedRefresh();
+    const second = coalescedRefresh();
+    const third = coalescedRefresh();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    releaseFirst?.();
+    await Promise.all([first, second, third]);
+
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it(&#x27;allows a later event to retry after a failed background refresh&#x27;, async () =&gt; {
+    const refresh = vi.fn()
+      .mockRejectedValueOnce(new Error(&#x27;temporary read failure&#x27;))
+      .mockResolvedValue(undefined);
+    const coalescedRefresh = createRefreshCoalescer(refresh);
+
+    await expect(coalescedRefresh()).rejects.toThrow(&#x27;temporary read failure&#x27;);
+    await expect(coalescedRefresh()).resolves.toBeUndefined();
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+});
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-asynchronous-workflows-workers-rabbitmq-transactional-outbox" data-topic="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-asynchronous-workflows-workers-rabbitmq-transactional-outbox">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox" class="topic-title">Asynchronous Workflows: Workers, RabbitMQ &amp; Transactional Outbox<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-asynchronous-workflows-workers-rabbitmq-transactional-outbox">
+                    <div class="part-section is-collapsed" id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/20. Closing Auction Plan.html</code>, <code>21. Messaging with RabbitMQ.html</code>, <code>codex-project-code/part-6-async-close-rabbitmq/</code></p>
+<h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-concept">Concept<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-concept" title="Permanent link">#</a></h3>
+<p>When an auction&#x27;s deadline passes, closing the auction and notifying the winner/seller should not depend on a user clicking refresh or a brittle chain of synchronous HTTP calls. Part 6 splits the backend into <strong>three independent processes</strong> — the <strong>API</strong>, an <strong>Auction Close Worker</strong>, and a <strong>Notification Worker</strong> — decoupled by <strong>RabbitMQ</strong> and protected against crashes by the <strong>Transactional Outbox</strong> pattern.</p>
+<h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-how-the-async-close-pipeline-works">How the Async Close Pipeline Works<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-how-the-async-close-pipeline-works" title="Permanent link">#</a></h3>
+<div class="ascii">⏱️ Close Worker (polls Postgres with FOR UPDATE SKIP LOCKED)
+        │
+        ▼ (Single Postgres Transaction)
+  1. Mark auction closed + record winner
+  2. Insert event row into outbox table
+        │
+        ▼ (Publish + RabbitMQ publisher confirm → mark outbox published)
+🐇 RabbitMQ (Exchange ──► routing key: auction.closed ──► Queue)
+        │
+        ▼ (At-least-once delivery + manual ack)
+🔔 Notification Worker (UNIQUE (event, recipient) ON CONFLICT DO NOTHING)
+        │
+        ▼ (Redis + Socket.IO)
+🌐 Winner / Seller Modal Popup</div>
+<h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-key-mental-models">Key Mental Models<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Loose coupling over HTTP chains</strong>: If the Close Worker called the Notification service directly over HTTP, any downtime in notifications would block closing auctions. With RabbitMQ (exchange → routing key → queue), the producer drops the event and moves on; the consumer processes it when ready.</li>
+<li><strong>Polling with <code>FOR UPDATE SKIP LOCKED</code></strong>: Polling Postgres every second is simple, reliable (&quot;boring&quot; is a strength), and <code>SKIP LOCKED</code> allows multiple Close Worker replicas to run safely in parallel without grabbing the same expired auction.</li>
+<li><strong>The Transactional Outbox problem &amp; solution</strong>:
+<ol>
+<li>You cannot wrap a PostgreSQL write and a RabbitMQ publish in one distributed transaction. If the worker crashes between them, the auction closes in Postgres but the notification event is lost forever.</li>
+<li><strong>Fix</strong>: Write the auction close <em>and</em> an outbox event row in the <strong>same Postgres transaction</strong>, then publish from the outbox and mark it published only after <strong>RabbitMQ publisher confirms</strong>.</li>
+</ol></li>
+<li><strong>At-least-once delivery &amp; Idempotent Consumers</strong>:
+<ol>
+<li>If a consumer crashes before sending <code>ack</code>, RabbitMQ redelivers the message.</li>
+<li>Enforce &quot;only once&quot; in the database (<code>PRIMARY KEY</code>, <code>UNIQUE</code> constraints, <code>ON CONFLICT DO NOTHING</code>) at every boundary: one close per auction, one outbox event, one notification delivery per <code>(event, recipient)</code>, and one modal per notification.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-issue-driven-autonomy-goal-git-worktrees-pr-reviews" data-topic="8-issue-driven-autonomy-goal-git-worktrees-pr-reviews">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-issue-driven-autonomy-goal-git-worktrees-pr-reviews">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-issue-driven-autonomy-goal-git-worktrees-pr-reviews" class="topic-title">Issue-Driven Autonomy (`/goal`), Git Worktrees &amp; PR Reviews<a class="headerlink" href="#8-issue-driven-autonomy-goal-git-worktrees-pr-reviews" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-issue-driven-autonomy-goal-git-worktrees-pr-reviews">
+                    <div class="part-section is-collapsed" id="8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/22. Codex Goals.html</code>, <code>24. Reviewing the Pull Request.html</code></p>
+<h3 id="8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-concept">Concept<a class="headerlink" href="#8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-concept" title="Permanent link">#</a></h3>
+<p>Interactive turn-by-turn prompting is ideal for exploratory feature design, but for well-scoped backlog tickets you can hand Codex an outcome with <strong><code>/goal</code></strong>, connect it to GitHub issues via the <code>gh</code> CLI, isolate its work in a <strong>Git worktree</strong>, and review the resulting <strong>Pull Request (PR)</strong> like any teammate&#x27;s contribution.</p>
+<h3 id="8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-key-mental-models">Key Mental Models<a class="headerlink" href="#8-issue-driven-autonomy-goal-git-worktrees-pr-reviews-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>/goal</code> vs. normal turns</strong>: A normal turn executes once and stops. <code>/goal</code> runs an autonomous plan → execute → verify → re-plan loop until the success criteria are satisfied (and you can steer it mid-run).</li>
+<li><strong>Git worktrees for parallel work</strong>: A worktree checks out a separate branch into its own directory linked to the same Git repo. This lets a background <code>/goal</code> (e.g., evaluating a Drizzle ORM migration) run concurrently while you grill and build another part in your main folder without file collisions.</li>
+<li><strong>Ticket quality dictates output quality</strong>:
+<ol>
+<li>A vague, exploratory issue produces a design decision/ADR (e.g., documenting why to keep plain <code>pg</code> instead of migrating to Drizzle).</li>
+<li>A concrete issue with explicit acceptance criteria produces ready-to-review code in a PR.</li>
+</ol></li>
+<li><strong>Disciplined PR review checklist</strong>:
+<ol>
+<li>Does the PR summary match the issue&#x27;s acceptance criteria?</li>
+<li>Are the changed files strictly where expected?</li>
+<li>Read the critical diffs (schema, business logic, security boundaries) line by line.</li>
+<li><strong>Verify test claims</strong>: Agents can over-claim without intending to lie (e.g., running unit tests while skipping slow headed E2E tests). Always list every required verification command explicitly in <code>AGENTS.md</code> and ask directly whether E2E tests ran.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-winner-checkout-signed-webhooks-replay-safety" data-topic="9-winner-checkout-signed-webhooks-replay-safety">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-winner-checkout-signed-webhooks-replay-safety">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-winner-checkout-signed-webhooks-replay-safety" class="topic-title">Winner Checkout, Signed Webhooks &amp; Replay Safety<a class="headerlink" href="#9-winner-checkout-signed-webhooks-replay-safety" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-winner-checkout-signed-webhooks-replay-safety">
+                    <div class="part-section is-collapsed" id="9-winner-checkout-signed-webhooks-replay-safety-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-winner-checkout-signed-webhooks-replay-safety-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-winner-checkout-signed-webhooks-replay-safety-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-winner-checkout-signed-webhooks-replay-safety-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/23. Stripe Checkout.html</code>, <code>24. Reviewing the Pull Request.html</code>, <code>codex-project-code/part-7-winner-checkout/</code>, <code>codex-project-code/stripe-service/</code></p>
+<h3 id="9-winner-checkout-signed-webhooks-replay-safety-concept">Concept<a class="headerlink" href="#9-winner-checkout-signed-webhooks-replay-safety-concept" title="Permanent link">#</a></h3>
+<p>Payment handling is security-critical: your backend should never handle raw credit card numbers, never trust prices sent from the browser, and never mark an order &quot;paid&quot; just because a browser redirected to a success URL. Part 7 models real <strong>Stripe Checkout</strong> using a local <strong>Mock Stripe</strong> service (<code>stripe-service/</code>) with hosted checkout pages, test cards, and <strong>signed webhooks</strong>.</p>
+<h3 id="9-winner-checkout-signed-webhooks-replay-safety-end-to-end-winner-checkout-flow">End-to-End Winner Checkout Flow<a class="headerlink" href="#9-winner-checkout-signed-webhooks-replay-safety-end-to-end-winner-checkout-flow" title="Permanent link">#</a></h3>
+<div class="ascii">Winner clicks &quot;Complete purchase&quot;
+        │
+        ▼
+⚡ Fastify API (verifies winner + closed auction; owns price; creates pending purchase row)
+        │
+        ▼ (creates Checkout Session)
+Mock Stripe (hosted payment page — card numbers never touch Auction API)
+        │
+        ▼ (card accepted → signed POST /webhooks/stripe: checkout.session.completed)
+⚡ Fastify API (verifies signature + replay-safe transition → marks purchase paid)
+        │
+        ▼
+🌐 Auction UI displays &quot;Paid&quot; badge</div>
+<h3 id="9-winner-checkout-signed-webhooks-replay-safety-key-mental-models">Key Mental Models<a class="headerlink" href="#9-winner-checkout-signed-webhooks-replay-safety-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Server owns the amount</strong>: The browser never tells the API how much to charge; the API reads the authoritative winning bid from PostgreSQL.</li>
+<li><strong>Only a signed webhook proves payment</strong>: Browser redirects can be forged or interrupted if a tab closes. The payment provider calls <em>your</em> server (<code>POST /webhooks/stripe</code>) with a cryptographically signed event to confirm settlement.</li>
+<li><strong>Replay safety (idempotency) everywhere</strong>:
+<ol>
+<li>Webhooks are delivered <strong>at least once</strong> — slow responses trigger retries. Your webhook handler must safely ignore duplicate <code>checkout.session.completed</code> deliveries without double-charging or duplicating records.</li>
+<li>The same principle applies to database seeds (<code>ON CONFLICT DO NOTHING</code>): whenever an operation can run more than once, make repeated executions harmless.</li>
+</ol></li>
+<li><strong>Local mock parity</strong>: Using a realistic local mock (<code>stripe-service/</code>) lets you run full headed Playwright checkout tests with zero external accounts, API keys, or real money.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-distributed-observability-with-opentelemetry-jaeger" data-topic="10-distributed-observability-with-opentelemetry-jaeger">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-distributed-observability-with-opentelemetry-jaeger">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-distributed-observability-with-opentelemetry-jaeger" class="topic-title">Distributed Observability with OpenTelemetry &amp; Jaeger<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-distributed-observability-with-opentelemetry-jaeger">
+                    <div class="part-section is-collapsed" id="10-distributed-observability-with-opentelemetry-jaeger-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-distributed-observability-with-opentelemetry-jaeger-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-distributed-observability-with-opentelemetry-jaeger-theory">
+                            <p><strong>Reference files:</strong> <code>codex-project-notes/25. Observability.html</code>, <code>26. Observability with Jaeger.html</code>, <code>codex-project-code/part-8-cross-stack-debugging/</code></p>
+<h3 id="10-distributed-observability-with-opentelemetry-jaeger-concept">Concept<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-concept" title="Permanent link">#</a></h3>
+<p>Once an application spans an API, PostgreSQL, Redis, RabbitMQ, two background workers, and a payment service, plain logs cannot tell you where a workflow broke or stalled. <strong>Distributed tracing</strong> with <strong>OpenTelemetry (OTel)</strong> and <strong>Jaeger</strong> stitches every timed step (<strong>span</strong>) across processes and minutes of wall-clock time into one visual <strong>trace</strong> timeline.</p>
+<h3 id="10-distributed-observability-with-opentelemetry-jaeger-how-the-golden-trace-stays-connected">How the &quot;Golden Trace&quot; Stays Connected<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-how-the-golden-trace-stays-connected" title="Permanent link">#</a></h3>
+<div class="ascii">🌐 Bid ──► ⚡ auction.bid.accept (creates Trace ID; stores trace context in Postgres)
+                                         │ (minutes pass)
+                                         ▼
+           ⏱️ auction.close ──► auction.closed.publish (puts trace context in RabbitMQ headers)
+                                         │
+                                         ▼
+           🔔 auction.closed.consume (extracts trace context; emits winner/seller notifications)
+                                         │
+                                         ▼
+           ⚡ winner.checkout.start ──► Mock Stripe (create + payment) ──► winner.purchase.mark-paid</div>
+<h3 id="10-distributed-observability-with-opentelemetry-jaeger-key-mental-models">Key Mental Models<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three observability signals</strong>:
+<ol>
+<li><strong>Logs</strong>: Detailed text lines per service (hard to stitch across distributed hops).</li>
+<li><strong>Metrics</strong>: Aggregated numbers over time (great for dashboards/alerts, bad for debugging one specific user&#x27;s failure).</li>
+<li><strong>Traces</strong>: Parent/child trees of timed <strong>spans</strong> following one workflow end to end across services.</li>
+</ol></li>
+<li><strong>OTel → OTLP → Jaeger</strong>: OpenTelemetry inside each Node.js service creates spans and exports them via the standard <strong>OTLP</strong> wire protocol to Jaeger, which stores and visualizes them (<code>http://localhost:16686</code>).</li>
+<li><strong>Trace context propagation across async boundaries</strong>: HTTP calls propagate trace headers automatically, but <strong>async handoffs break traces</strong> unless you explicitly persist the trace context in the <strong>database outbox row</strong> and copy it into <strong>RabbitMQ message headers</strong>.</li>
+<li><strong>High signal beats noisy data</strong>:
+<ol>
+<li>Turn off noisy low-value auto-instrumentation and define meaningful business spans (<code>auction.bid.accept</code>, <code>auction.close</code>, <code>winner.checkout.start</code>).</li>
+<li><strong>PII hygiene</strong>: Record IDs and amounts in span tags — never names, emails, or card numbers.</li>
+<li><strong>Reserve red error spans for real failures</strong>: Rejected low bids or declined test cards are normal business outcomes, not crashes. If normal rejections turn spans red, real failures (<code>ECONNREFUSED</code>, timeouts, slow <code>805ms</code> queries) get drowned out.</li>
+</ol></li>
+<li><strong>Cross-stack debugging with agents</strong>: Agents excel at reading Jaeger traces to pinpoint a broken service, port mismatch, or slow query — just restrict them to <strong>read-only access</strong> in production environments.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="10-distributed-observability-with-opentelemetry-jaeger-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-distributed-observability-with-opentelemetry-jaeger-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-distributed-observability-with-opentelemetry-jaeger-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Otel</span><span class="code-ref-file">codex-project-code/stripe-service/src/otel.ts</span></div>
+<pre><code data-lang="typescript">
+import { OTLPTraceExporter } from &#x27;@opentelemetry/exporter-trace-otlp-http&#x27;;
+import { UndiciInstrumentation } from &#x27;@opentelemetry/instrumentation-undici&#x27;;
+import { NodeSDK } from &#x27;@opentelemetry/sdk-node&#x27;;
+import {
+  ParentBasedSampler,
+  SamplingDecision,
+  type Sampler,
+  type SamplingResult,
+} from &#x27;@opentelemetry/sdk-trace-base&#x27;;
+
+class StripeRootSampler implements Sampler {
+  shouldSample(
+    _parentContext: Parameters&lt;Sampler[&#x27;shouldSample&#x27;]&gt;[0],
+    _traceId: string,
+    spanName: string,
+  ): SamplingResult {
+    return {
+      decision: spanName.startsWith(&#x27;mock-stripe.&#x27;)
+        ? SamplingDecision.RECORD_AND_SAMPLED
+        : SamplingDecision.NOT_RECORD,
+    };
+  }
+
+  toString(): string {
+    return &#x27;StripeRootSampler&#x27;;
+  }
+}
+
+const sdk = new NodeSDK({
+  serviceName: process.env.OTEL_SERVICE_NAME ?? &#x27;mock-stripe&#x27;,
+  autoDetectResources: false,
+  sampler: new ParentBasedSampler({ root: new StripeRootSampler() }),
+  traceExporter: new OTLPTraceExporter(),
+  instrumentations: [new UndiciInstrumentation({
+    requireParentforSpans: true,
+    requestHook(span, request) {
+      if (request.path === &#x27;/api/webhooks/stripe&#x27;) {
+        span.updateName(&#x27;winner.purchase.webhook HTTP&#x27;);
+      }
+    },
+  })],
+});
+
+sdk.start();
+
+process.once(&#x27;SIGTERM&#x27;, () =&gt; void sdk.shutdown());
+process.once(&#x27;SIGINT&#x27;, () =&gt; void sdk.shutdown());
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">codex-project-code/stripe-service/src/tracing.ts</span></div>
+<pre><code data-lang="typescript">
+import {
+  context,
+  propagation,
+  ROOT_CONTEXT,
+  SpanStatusCode,
+  trace,
+  type Attributes,
+  type Context,
+  type Span,
+} from &#x27;@opentelemetry/api&#x27;;
+
+const tracer = trace.getTracer(&#x27;mock-stripe-business&#x27;);
+
+export function contextFromTraceparent(traceparent?: string): Context {
+  return traceparent ? propagation.extract(ROOT_CONTEXT, { traceparent }) : ROOT_CONTEXT;
+}
+
+export function activeTraceparent(): string | null {
+  const carrier: Record&lt;string, string&gt; = {};
+  propagation.inject(context.active(), carrier);
+  return carrier.traceparent ?? null;
+}
+
+export async function withStripeSpan&lt;T&gt;(
+  name: string,
+  attributes: Attributes,
+  parent: Context,
+  work: (span: Span) =&gt; Promise&lt;T&gt;,
+): Promise&lt;T&gt; {
+  const span = tracer.startSpan(name, { attributes }, parent);
+  return context.with(trace.setSpan(parent, span), async () =&gt; {
+    try {
+      return await work(span);
+    } catch (error) {
+      span.recordException(error instanceof Error ? error : String(error));
+      span.setStatus({ code: SpanStatusCode.ERROR });
+      throw error;
+    } finally {
+      span.end();
+    }
+  });
+}
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 11 -->
+            <section class="topic-section is-collapsed" id="sec-11-how-all-building-blocks-connect" data-topic="11-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-11-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">11</span>
+                        <h2 id="11-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#11-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-11-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="11-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-11-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#11-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-11-how-all-building-blocks-connect-theory">
+                            <p>This module pairs <strong>two reinforcing tracks</strong> that evolve together from Part 1 to Part 8:</p>
+<ol>
+<li><strong>The Backend Architecture Progression</strong>:
+<ol>
+<li><strong>Part 1 (<code>part-1-foundation</code>)</strong>: Vertical health slice (<code>React → Fastify → Postgres</code>) + Docker Compose baseline.</li>
+<li><strong>Part 2 (<code>part-2-create-auction-and-bid</code>)</strong>: Auctions, users, bids, integer cents, UTC timestamps, Zod validation, plain SQL migrations.</li>
+<li><strong>Part 3 (<code>part-3-business-rules-concurrency</code>)</strong>: <code>SELECT … FOR UPDATE</code> row locking, injected app clock, authoritative closing, typed <code>409 Conflict</code> recovery, headed Playwright bidding-war tests.</li>
+<li><strong>Part 4 (<code>part-4-realtime-socketio-redis</code>)</strong>: Post-commit WebSocket fan-out via Socket.IO rooms + Redis pub/sub backplane for horizontal scale.</li>
+<li><strong>Part 5 (<code>part-5-hidden-defect-review</code>)</strong>: Seeded <code>FOR SHARE</code> concurrency defect proving why sequential tests miss races and how targeted agent investigation catches them.</li>
+<li><strong>Part 6 (<code>part-6-async-close-rabbitmq</code>)</strong>: Polling close worker (<code>SKIP LOCKED</code>) + transactional outbox + RabbitMQ + idempotent notification worker.</li>
+<li><strong>Part 7 (<code>part-7-winner-checkout</code> + <code>stripe-service</code>)</strong>: Hosted Stripe-style checkout, server-owned pricing, replay-safe signed webhooks.</li>
+<li><strong>Part 8 (<code>part-8-cross-stack-debugging</code>)</strong>: OpenTelemetry + Jaeger end-to-end &quot;golden trace&quot; across HTTP, Postgres, RabbitMQ, workers, and Mock Stripe.</li>
+</ol></li>
+<li><strong>The AI-Assisted Engineering Loop</strong>:
+<ol>
+<li><strong>Lock guardrails</strong> in <code>AGENTS.md</code> and custom skills.</li>
+<li><strong>Grill before building</strong> (<code>GRILL.md</code>, ADRs, Mermaid diagrams) and slice work into 2–4 browser-reviewable vertical slices.</li>
+<li><strong>Enforce back pressure</strong> with automated tests, type checks, headed Playwright runs, fresh-chat commits, and cross-model reviews.</li>
+<li><strong>Scale your workflow</strong> with context hygiene (compaction, side chats, one chat per task), cheaper models guarded by tests, and <code>/goal</code> + Git worktrees for issue-driven PRs.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 12 -->
+            <section class="topic-section is-collapsed" id="sec-12-quick-self-check-questions" data-topic="12-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-12-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">12</span>
+                        <h2 id="12-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#12-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-12-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="12-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-12-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#12-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-12-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why is <code>SELECT … FOR UPDATE</code> preferred over <code>READ COMMITTED</code> alone or <code>SERIALIZABLE</code> for handling simultaneous bids on an auction?</p>
+    <p><code>READ COMMITTED</code> alone allows check-then-act races where multiple concurrent requests read the same old price and insert duplicate bids. <code>SELECT … FOR UPDATE</code> locks only that single auction row so competing bids serialize cleanly without blocking other auctions or requiring <code>SERIALIZABLE</code> retry loops.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why does changing <code>FOR UPDATE</code> to <code>FOR SHARE</code> break bidding concurrency while leaving normal unit tests green?</p>
+    <p><code>FOR SHARE</code> permits multiple concurrent transactions to read the same auction row simultaneously, reintroducing the check-then-act race. Sequential unit tests only send one request at a time, so only a concurrent test (like the 4-window bidding war) exposes it.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">Why inject an app clock instead of calling <code>Date.now()</code> directly inside auction-closing logic?</p>
+    <p>Calling <code>Date.now()</code> couples business rules to real wall-clock time, making exact boundary tests (<code>1ms</code> before vs. after <code>endsAt</code>) impossible without waiting. An injected clock lets tests control time deterministically and ensures a single time source read <em>after</em> acquiring the row lock.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why does Socket.IO need a Redis pub/sub backplane, and why should events emit only after the database commits?</p>
+    <p>With multiple API server instances behind a load balancer, a browser connected to Instance 2 would miss bids processed by Instance 1 unless Redis fans events out to all instances. Emitting <em>after</em> <code>COMMIT</code> prevents broadcasting bids that later roll back.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What failure mode does the Transactional Outbox solve between PostgreSQL and RabbitMQ?</p>
+    <p>Because Postgres and RabbitMQ cannot share a single atomic transaction, a crash after closing an auction in Postgres but before publishing to RabbitMQ would permanently lose the close event. Writing the state change and outbox row in the same Postgres transaction guarantees the event is persisted and eventually published.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why must both RabbitMQ notification consumers and Stripe webhook handlers be idempotent (replay-safe)?</p>
+    <p>Both message queues and webhooks provide <strong>at-least-once</strong> delivery, meaning crashes or slow responses cause duplicate deliveries. Enforcing uniqueness in the database (<code>UNIQUE</code>, <code>ON CONFLICT DO NOTHING</code>) ensures processing the same event twice produces the same final state with no duplicate popups or payments.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">How does a single Jaeger trace stay connected across a bid, an auction close minutes later, and a notification worker?</p>
+    <p>By persisting the OpenTelemetry trace context in the PostgreSQL outbox row when the bid/close is recorded, propagating it in RabbitMQ message headers, and extracting it in the notification worker so each process continues the same trace ID instead of starting disconnected traces.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="19-ai-engineer-interview-notes.html">&larr; 19. AI Engineering Interview Workshop</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="21-production-rag.html">21. Production RAG from Scratch &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

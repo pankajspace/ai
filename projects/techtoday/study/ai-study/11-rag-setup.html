@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>11. RAG &amp; Tool Calling Setup | AI Study | TechToday</title>
+    <meta name="description" content="Environment setup, API keys, local embeddings/vector stores, and verifying your RAG workbench." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-environment-isolation-secret-management">1. Environment Isolation &amp; Secret Management</a></li><li><a href="#2-the-rag-tool-calling-tech-stack">2. The RAG &amp; Tool Calling Tech Stack</a></li><li><a href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline">3. Local Models vs. Cloud APIs in the RAG Pipeline</a></li><li><a href="#4-three-stage-pre-flight-verification-troubleshooting">4. Three-Stage Pre-Flight Verification &amp; Troubleshooting</a></li><li><a href="#5-how-all-building-blocks-connect">5. How All Building Blocks Connect</a></li><li><a href="#6-quick-self-check-questions">6. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="11-rag-setup">11. RAG &amp; Tool Calling Environment Setup<a class="headerlink" href="#11-rag-setup" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>11-rag-setup</code>. Focused on <em>why</em> the RAG and tool-calling environment is structured the way it is — virtual environment isolation, secret management, the four-layer dependency stack, local vs. cloud model roles, and fail-fast pre-flight verification — without boilerplate setup commands.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>6 Sections</span> <span class="dot">&bull;</span> <span>1 Code Snippets</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-environment-isolation-secret-management" data-topic="1-environment-isolation-secret-management">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-environment-isolation-secret-management">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-environment-isolation-secret-management" class="topic-title">Environment Isolation &amp; Secret Management<a class="headerlink" href="#1-environment-isolation-secret-management" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-environment-isolation-secret-management">
+                    <div class="part-section is-collapsed" id="1-environment-isolation-secret-management-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-environment-isolation-secret-management-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-environment-isolation-secret-management-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-environment-isolation-secret-management-theory">
+                            <p><strong>Reference files:</strong> <code>Setup_Guide_for_Learners.html</code>, <code>.env.example</code>, <code>env_template.txt</code></p>
+<h3 id="1-environment-isolation-secret-management-concept">Concept<a class="headerlink" href="#1-environment-isolation-secret-management-concept" title="Permanent link">#</a></h3>
+<p>AI engineering projects depend on fast-moving, heavy libraries (such as PyTorch, LangChain, and ChromaDB) alongside paid cloud API keys. Rather than installing packages globally or pasting credentials into source code, this module establishes two foundational boundaries: a <strong>project-scoped virtual environment (<code>.venv</code>)</strong> and a <strong>shared, untracked <code>.env</code> file</strong> at the root workspace (<code>00-basics</code>).</p>
+<h3 id="1-environment-isolation-secret-management-key-mental-models">Key Mental Models<a class="headerlink" href="#1-environment-isolation-secret-management-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Virtual environment as a private dependency box</strong>: Creating <code>.venv</code> inside the main <code>00-basics</code> folder isolates the exact package versions needed by the RAG modules (<code>12-rag-...</code> through <code>15-rag-...</code>) so they never collide with other Python projects on the machine.</li>
+<li><strong>Upward <code>.env</code> discovery via <code>load_dotenv()</code></strong>: Placing a single <code>.env</code> file in the parent <code>00-basics</code> folder allows any script inside <code>11-rag-setup</code> or downstream RAG folders to load <code>OPENAI_API_KEY</code> automatically, because <code>python-dotenv</code> searches the current directory and walks upward through parent folders.</li>
+<li><strong>Templates vs. live secrets</strong>: <code>.env.example</code> and <code>env_template.txt</code> are safe-to-share blueprints documenting required variables (<code>OPENAI_API_KEY</code>), while the real <code>.env</code> file stays local and is never pasted into code, screenshots, chat, or version control.</li>
+<li><strong>Interpreter alignment across runtimes</strong>: Activating <code>.venv</code> in a terminal only affects that terminal session. Interactive notebooks (<code>.ipynb</code>) maintain their own Python kernel selection and must explicitly point to the same <code>.venv</code> interpreter.</li>
+</ol>
+<h3 id="1-environment-isolation-secret-management-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#1-environment-isolation-secret-management-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Forgotten activation on new terminals</strong>: Opening a fresh shell resets <code>PATH</code> to the system Python; running scripts without reactivating <code>.venv</code> triggers false import errors.</li>
+<li><strong>Notebook vs. CLI mismatch</strong>: A common trap is passing <code>check_setup.py</code> in the terminal but hitting <code>ModuleNotFoundError</code> in VS Code Jupyter notebooks because the notebook kernel is still bound to a global Python instead of <code>.venv</code>.</li>
+<li><strong>File naming mistakes</strong>: Saving the secret file as <code>.env.txt</code> (common on Windows when extensions are hidden) or placing it outside the directory hierarchy prevents <code>load_dotenv()</code> from finding <code>OPENAI_API_KEY</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-environment-isolation-secret-management-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-environment-isolation-secret-management-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-environment-isolation-secret-management-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-environment-isolation-secret-management-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Check Setup</span><span class="code-ref-file">check_setup.py</span></div>
+<pre><code data-lang="python">
+import importlib
+import os
+import sys
+
+
+def ok(msg):
+    print(f&quot;  [OK]   {msg}&quot;)
+
+
+def fail(msg):
+    print(f&quot;  [FAIL] {msg}&quot;)
+
+
+print(f&quot;Python {sys.version.split()[0]}&quot;)
+if sys.version_info &lt; (3, 10):
+    fail(&quot;Python 3.10 or newer is needed (3.11 - 3.13 recommended)&quot;)
+    sys.exit(1)
+
+# 1) Libraries --------------------------------------------------------------
+print(&quot;\n1) Libraries&quot;)
+missing = []
+for name in [&quot;openai&quot;, &quot;langchain_core&quot;, &quot;langchain_openai&quot;, &quot;langchain_text_splitters&quot;, &quot;langchain_experimental&quot;,
+             &quot;langchain_chroma&quot;, &quot;langchain_huggingface&quot;, &quot;chromadb&quot;, &quot;sentence_transformers&quot;, &quot;gensim&quot;,
+             &quot;rank_bm25&quot;, &quot;gradio&quot;, &quot;sklearn&quot;, &quot;pandas&quot;, &quot;dotenv&quot;]:
+    try:
+        importlib.import_module(name)
+        ok(name)
+    except Exception as e:
+        fail(f&quot;{name}: {e}&quot;)
+        missing.append(name)
+if missing:
+    print(&quot;\nInstall the missing libraries with:  pip install -r 11-rag-setup/requirements.txt&quot;)
+    sys.exit(1)
+
+# 2) Free local models -----------------------------------------------------
+print(&quot;\n2) Free local models (the first time this takes a few minutes)&quot;)
+from sentence_transformers import CrossEncoder, SentenceTransformer  # noqa: E402
+
+SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+ok(&quot;all-MiniLM-L6-v2 (sentence embeddings)&quot;)
+CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)
+ok(&quot;ms-marco-MiniLM-L6-v2 (reranker)&quot;)
+
+import gensim.downloader as api  # noqa: E402
+
+api.load(&quot;glove-wiki-gigaword-50&quot;)
+ok(&quot;glove-wiki-gigaword-50 (word vectors)&quot;)
+
+# 3) OpenAI ------------------------------------------------------------------
+print(&quot;\n3) OpenAI API key&quot;)
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv()  # looks for a .env file in this folder and in the folders above it
+if not os.getenv(&quot;OPENAI_API_KEY&quot;):
+    fail(&quot;OPENAI_API_KEY not found. Create the .env file in the main folder (see the setup guide).&quot;)
+    sys.exit(1)
+
+from openai import OpenAI  # noqa: E402
+# ... (see full file: check_setup.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-the-rag-tool-calling-tech-stack" data-topic="2-the-rag-tool-calling-tech-stack">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-the-rag-tool-calling-tech-stack">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-the-rag-tool-calling-tech-stack" class="topic-title">The RAG &amp; Tool Calling Tech Stack<a class="headerlink" href="#2-the-rag-tool-calling-tech-stack" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-the-rag-tool-calling-tech-stack">
+                    <div class="part-section is-collapsed" id="2-the-rag-tool-calling-tech-stack-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-the-rag-tool-calling-tech-stack-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-the-rag-tool-calling-tech-stack-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-the-rag-tool-calling-tech-stack-theory">
+                            <p><strong>Reference file:</strong> <code>requirements.txt</code></p>
+<h3 id="2-the-rag-tool-calling-tech-stack-concept">Concept<a class="headerlink" href="#2-the-rag-tool-calling-tech-stack-concept" title="Permanent link">#</a></h3>
+<p><code>requirements.txt</code> is not an arbitrary list of packages — it is a blueprint of a complete modern RAG and tool-calling architecture. Each dependency group corresponds to a distinct stage in turning raw documents into grounded, interactive LLM answers.</p>
+<h3 id="2-the-rag-tool-calling-tech-stack-how-the-four-stack-layers-map-to-rag-capabilities">How the Four Stack Layers Map to RAG Capabilities<a class="headerlink" href="#2-the-rag-tool-calling-tech-stack-how-the-four-stack-layers-map-to-rag-capabilities" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Cloud LLM &amp; Orchestration Layer</strong> (<code>openai</code>, <code>langchain-core</code>, <code>langchain-openai</code>):
+<ol>
+<li>Connects to hosted chat and embedding models via the OpenAI SDK.</li>
+<li>Provides LangChain&#x27;s core abstractions for prompts, messages, runnables, and tool calling.</li>
+</ol></li>
+<li><strong>Chunking, Vector Storage &amp; Local Neural Models</strong> (<code>langchain-text-splitters</code>, <code>langchain-experimental</code>, <code>langchain-chroma</code>, <code>langchain-huggingface</code>, <code>chromadb</code>, <code>sentence-transformers</code>):
+<ol>
+<li>Splits long documents into retrievable chunks (including structural and semantic splitting).</li>
+<li>Stores and queries dense vector embeddings locally in <code>chromadb</code>.</li>
+<li>Runs local neural encoders and rerankers via <code>sentence-transformers</code> (which pulls in PyTorch under the hood — the main reason installation takes 5–15 minutes).</li>
+</ol></li>
+<li><strong>Word Vectors, Lexical Search &amp; Math Foundations</strong> (<code>gensim</code>, <code>rank_bm25</code>, <code>numpy</code>, <code>pandas</code>, <code>scikit-learn</code>):
+<ol>
+<li><code>gensim</code> loads classic static word vectors to build intuition for vector similarity.</li>
+<li><code>rank_bm25</code> provides sparse keyword/BM25 retrieval, enabling <strong>hybrid search</strong> (combining exact lexical matches with dense semantic vectors).</li>
+<li><code>numpy</code>, <code>pandas</code>, and <code>scikit-learn</code> handle vector math, similarity metrics, and tabular inspection.</li>
+</ol></li>
+<li><strong>Interfaces, Notebooks &amp; Configuration</strong> (<code>gradio</code>, <code>jupyter</code>, <code>python-dotenv</code>):
+<ol>
+<li><code>jupyter</code> supports step-by-step interactive experimentation in <code>.ipynb</code> files.</li>
+<li><code>gradio</code> turns Python RAG pipelines into local browser web apps (<code>http://127.0.0.1:7860</code>).</li>
+<li><code>python-dotenv</code> injects <code>.env</code> secrets cleanly into <code>os.environ</code>.</li>
+</ol></li>
+</ol>
+<h3 id="2-the-rag-tool-calling-tech-stack-key-mental-models">Key Mental Models<a class="headerlink" href="#2-the-rag-tool-calling-tech-stack-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Why both dense and sparse tools are installed</strong>: Pure vector search excels at semantic meaning but can miss exact IDs, acronyms, or rare terms; <code>rank_bm25</code> + <code>chromadb</code> together prepare the environment for hybrid retrieval.</li>
+<li><strong>Python version window</strong>: The stack enforces Python <code>&gt;= 3.10</code> (with <code>3.11–3.13</code> recommended) to balance modern typing/SDK requirements against pre-built binary wheel availability for native extensions like PyTorch and <code>gensim</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-local-models-vs-cloud-apis-in-the-rag-pipeline" data-topic="3-local-models-vs-cloud-apis-in-the-rag-pipeline">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-local-models-vs-cloud-apis-in-the-rag-pipeline">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline" class="topic-title">Local Models vs. Cloud APIs in the RAG Pipeline<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-local-models-vs-cloud-apis-in-the-rag-pipeline">
+                    <div class="part-section is-collapsed" id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-local-models-vs-cloud-apis-in-the-rag-pipeline-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-local-models-vs-cloud-apis-in-the-rag-pipeline-theory">
+                            <p><strong>Reference file:</strong> <code>check_setup.py</code></p>
+<h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-concept">Concept<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-concept" title="Permanent link">#</a></h3>
+<p>Production and learning RAG systems rarely use one model for everything. <code>check_setup.py</code> deliberately exercises <strong>three free local models</strong> alongside <strong>two cloud OpenAI endpoints</strong>, reflecting the division of labor between fast local retrieval/reranking and high-capability cloud generation.</p>
+<h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-how-each-model-fits-the-pipeline">How Each Model Fits the Pipeline<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-how-each-model-fits-the-pipeline" title="Permanent link">#</a></h3>
+<div class="ascii">Documents / Query
+   │
+   ├─► Static Word Vectors (local, free)
+   │      └─ glove-wiki-gigaword-50 ──► vector-space &amp; similarity intuition
+   │
+   ├─► Dense Embeddings (local or cloud)
+   │      ├─ all-MiniLM-L6-v2 (local, free) ──► fast sentence embeddings
+   │      └─ text-embedding-3-small (OpenAI) ──► 1536-dim cloud embeddings
+   │
+   ├─► Reranking (local, free)
+   │      └─ cross-encoder/ms-marco-MiniLM-L6-v2 ──► scores (query, chunk) pairs
+   │
+   └─► Generation &amp; Tool Calling (cloud)
+          └─ gpt-6-luna (OpenAI, reasoning_effort=&quot;none&quot;) ──► synthesized answer</div>
+<h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-key-mental-models">Key Mental Models<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Bi-encoder vs. Cross-encoder</strong>:
+<ol>
+<li><code>sentence-transformers/all-MiniLM-L6-v2</code> is a <strong>bi-encoder</strong> — it encodes queries and chunks independently into vectors so thousands of documents can be indexed once and searched quickly.</li>
+<li><code>cross-encoder/ms-marco-MiniLM-L6-v2</code> is a <strong>cross-encoder reranker</strong> — it reads the query and a candidate chunk <em>together</em> for much higher relevance accuracy, making it ideal as a second-stage filter over the top retrieved candidates.</li>
+</ol></li>
+<li><strong>Pre-warming model caches</strong>: Calling <code>SentenceTransformer(...)</code>, <code>CrossEncoder(...)</code>, and <code>gensim.downloader.load(...)</code> during setup downloads model weights once to local disk cache so live sessions never stall waiting on multi-hundred-megabyte downloads.</li>
+<li><strong>Low-latency smoke testing</strong>: <code>check_setup.py</code> validates the chat model (<code>gpt-6-luna</code>) with <code>reasoning_effort=&quot;none&quot;</code> and a tiny prompt, plus a single <code>&quot;hello&quot;</code> call to <code>text-embedding-3-small</code> (verifying a 1536-number vector), confirming both key validity and billing readiness at negligible cost.</li>
+</ol>
+<h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Local models</strong>: Zero per-call API cost and offline capability once cached, but require initial download bandwidth and local CPU/RAM.</li>
+<li><strong>Cloud models</strong>: No local weight downloads and stronger reasoning/embedding capacity, but require network access, valid credentials, and funded API quota.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-three-stage-pre-flight-verification-troubleshooting" data-topic="4-three-stage-pre-flight-verification-troubleshooting">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-three-stage-pre-flight-verification-troubleshooting">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-three-stage-pre-flight-verification-troubleshooting" class="topic-title">Three-Stage Pre-Flight Verification &amp; Troubleshooting<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-three-stage-pre-flight-verification-troubleshooting">
+                    <div class="part-section is-collapsed" id="4-three-stage-pre-flight-verification-troubleshooting-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-three-stage-pre-flight-verification-troubleshooting-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-three-stage-pre-flight-verification-troubleshooting-theory">
+                            <p><strong>Reference files:</strong> <code>check_setup.py</code>, <code>Setup_Guide_for_Learners.html</code></p>
+<h3 id="4-three-stage-pre-flight-verification-troubleshooting-concept">Concept<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-concept" title="Permanent link">#</a></h3>
+<p>Debugging an environment error in the middle of a RAG experiment wastes time because it is hard to tell whether a failure comes from your pipeline logic or a broken setup. <code>check_setup.py</code> acts as a <strong>fail-fast diagnostic gate</strong> that validates dependencies from cheapest/local to external/paid, exiting immediately at the first failing layer.</p>
+<h3 id="4-three-stage-pre-flight-verification-troubleshooting-how-the-verification-flow-works">How the Verification Flow Works<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-how-the-verification-flow-works" title="Permanent link">#</a></h3>
+<div class="ascii">[0] Python &gt;= 3.10 check
+         │ (pass)
+         ▼
+[1] Import check: 15 core libraries (openai, langchain_*, chromadb, rank_bm25, gradio, ...)
+         │ (pass)
+         ▼
+[2] Local model cache warm-up (MiniLM bi-encoder, MiniLM cross-encoder, GloVe-50)
+         │ (pass)
+         ▼
+[3] OpenAI live check (.env load -&gt; gpt-6-luna chat + text-embedding-3-small 1536-dim)
+         │ (pass)
+         ▼
+    &quot;All good. You are ready for the session!&quot;</div>
+<h3 id="4-three-stage-pre-flight-verification-troubleshooting-common-failure-modes-diagnostic-signals">Common Failure Modes &amp; Diagnostic Signals<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-common-failure-modes-diagnostic-signals" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Shell &amp; OS environment issues</strong>:
+<ol>
+<li><code>&#x27;python&#x27; is not recognized</code> — Python was installed without adding it to <code>PATH</code> (or requires <code>py</code> / <code>python3</code>).</li>
+<li>PowerShell script execution disabled — Windows blocks <code>.venv</code> activation scripts until the user execution policy allows local scripts (or Command Prompt is used instead).</li>
+</ol></li>
+<li><strong>API key &amp; billing failures</strong>:
+<ol>
+<li><code>OPENAI_API_KEY not found</code> — Missing, misnamed (<code>.env.txt</code>), or misplaced <code>.env</code> file.</li>
+<li><code>401 Incorrect API key</code> or <code>insufficient_quota</code> — Invalid key string or an OpenAI account with zero credit/billing enabled.</li>
+</ol></li>
+<li><strong>Network &amp; firewall blocks</strong>:
+<ol>
+<li>Corporate or campus Wi-Fi networks often block model weight downloads from Hugging Face or Gensim mirrors. Downloading once over an unrestricted network (such as a mobile hotspot) caches the weights locally so subsequent runs work anywhere.</li>
+</ol></li>
+<li><strong>Running the three exercise formats</strong>:
+<ol>
+<li><strong>Notebooks (<code>.ipynb</code>)</strong>: Must select the <code>.venv</code> kernel before running cells.</li>
+<li><strong>Scripts (<code>.py</code>)</strong>: Run from inside their specific module folder so relative data paths resolve correctly.</li>
+<li><strong>Gradio apps (<code>.py</code>)</strong>: Served locally on <code>http://127.0.0.1:7860</code>; stop the running server (<code>Ctrl+C</code>) before launching the next app to avoid port conflicts.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-how-all-building-blocks-connect" data-topic="5-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#5-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="5-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-how-all-building-blocks-connect-theory">
+                            <p>Every file in <code>11-rag-setup</code> plays a specific role in preparing the shared foundation for the subsequent RAG modules (<code>12-rag-...</code> through <code>15-rag-...</code>):</p>
+<ol>
+<li><strong><code>Setup_Guide_for_Learners.html</code></strong>: Defines the workspace layout (<code>00-basics</code> as the root containing <code>.venv</code>, <code>.env</code>, <code>11-rag-setup</code>, and modules <code>12–15</code>), execution habits for notebooks/scripts/Gradio apps, and troubleshooting fixes.</li>
+<li><strong><code>requirements.txt</code></strong>: Installs the full four-layer stack — cloud LLM/embeddings, chunking &amp; ChromaDB vector storage, local neural &amp; lexical retrieval tools, and notebook/Gradio UIs.</li>
+<li><strong><code>.env.example</code> &amp; <code>env_template.txt</code></strong>: Provide the secret-management contract so <code>OPENAI_API_KEY</code> lives once in the root <code>.env</code> file instead of being duplicated or exposed in code.</li>
+<li><strong><code>check_setup.py</code></strong>: Acts as the automated gatekeeper — verifying Python version, all 15 libraries, local model weight caches (bi-encoder, cross-encoder, word vectors), and live OpenAI chat + embedding connectivity before any hands-on coding begins.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-quick-self-check-questions" data-topic="6-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#6-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="6-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#6-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">6</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why should <code>.env</code> be placed in the main <code>00-basics</code> folder rather than duplicated inside every RAG subfolder?</p>
+    <p><code>python-dotenv</code>&#x27;s <code>load_dotenv()</code> walks upward from the current working directory into parent folders, so a single <code>.env</code> in <code>00-basics</code> serves <code>11-rag-setup</code> and all <code>12-rag-...</code> to <code>15-rag-...</code> modules without duplicating secrets.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why can <code>check_setup.py</code> pass in the terminal while a Jupyter notebook still raises <code>ModuleNotFoundError</code>?</p>
+    <p>Terminal activation of <code>.venv</code> does not automatically change a notebook&#x27;s kernel; the notebook is still executing against a different Python interpreter until you explicitly select the <code>.venv</code> kernel.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">Why does <code>requirements.txt</code> include both <code>chromadb</code> (with <code>sentence-transformers</code>) and <code>rank_bm25</code>?</p>
+    <p><code>chromadb</code> and embedding models power <strong>dense semantic search</strong>, while <code>rank_bm25</code> powers <strong>sparse keyword search</strong> — together they support hybrid retrieval.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">What is the conceptual difference between the two MiniLM models downloaded by <code>check_setup.py</code>?</p>
+    <p><code>all-MiniLM-L6-v2</code> is a <strong>bi-encoder</strong> that turns text into standalone embedding vectors for fast retrieval, whereas <code>ms-marco-MiniLM-L6-v2</code> is a <strong>cross-encoder reranker</strong> that scores <code>(query, candidate)</code> pairs jointly for higher relevance precision.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">Why does <code>check_setup.py</code> download local models and make two tiny OpenAI calls in a specific order?</p>
+    <p>It follows a fail-fast sequence (Python version → imports → local model cache warm-up → live API test) so local issues are caught before hitting paid APIs, and large model weights are cached ahead of time.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">What does a successful <code>text-embedding-3-small</code> check return, and why does the chat check pass <code>reasoning_effort=&quot;none&quot;</code>?</p>
+    <p><code>text-embedding-3-small</code> returns a <code>1536</code>-dimensional embedding vector, and <code>reasoning_effort=&quot;none&quot;</code> keeps the <code>gpt-6-luna</code> connectivity smoke test fast and minimal-cost.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="10-ai-agents-in-finance.html">&larr; 10. AI Agents in Finance</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="12-rag-embeddings-similarity-reranking.html">12. RAG: Embeddings, Similarity &amp; Reranking &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

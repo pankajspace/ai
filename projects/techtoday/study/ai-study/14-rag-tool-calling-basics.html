@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>14. Tool Calling Basics | AI Study | TechToday</title>
+    <meta name="description" content="JSON function schemas, parallel tool calls, error recovery, and wiring live APIs into LLM workflows." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-why-tool-calling-exists-the-4-step-execution-flow">1. Why Tool Calling Exists &amp; The 4-Step Execution Flow</a></li><li><a href="#2-tool-calling-from-scratch-with-the-openai-sdk">2. Tool Calling from Scratch with the OpenAI SDK</a></li><li><a href="#3-tool-calling-with-langchain">3. Tool Calling with LangChain</a></li><li><a href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant">4. Multi-Tool Routing &amp; Parameter Extraction (Warehouse Assistant)</a></li><li><a href="#5-single-round-limits-multi-step-loops-tool-safety">5. Single-Round Limits, Multi-Step Loops &amp; Tool Safety</a></li><li><a href="#6-how-all-building-blocks-connect">6. How All Building Blocks Connect</a></li><li><a href="#7-quick-self-check-questions">7. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="14-rag-tool-calling-basics">14. Tool Calling Basics<a class="headerlink" href="#14-rag-tool-calling-basics" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>14-rag-tool-calling-basics</code> (Module 3). Focused on how LLM tool calling works under the hood — the 4-step message-passing protocol, raw OpenAI SDK wiring vs. LangChain abstractions, multi-tool routing, single-round limits, and tool safety — without boilerplate code clutter.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-why-tool-calling-exists-the-4-step-execution-flow" data-topic="1-why-tool-calling-exists-the-4-step-execution-flow">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-why-tool-calling-exists-the-4-step-execution-flow">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-why-tool-calling-exists-the-4-step-execution-flow" class="topic-title">Why Tool Calling Exists &amp; The 4-Step Execution Flow<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-why-tool-calling-exists-the-4-step-execution-flow">
+                    <div class="part-section is-collapsed" id="1-why-tool-calling-exists-the-4-step-execution-flow-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-why-tool-calling-exists-the-4-step-execution-flow-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-why-tool-calling-exists-the-4-step-execution-flow-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Exercise_Questions.html</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-concept">Concept<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-concept" title="Permanent link">#</a></h3>
+<p>LLMs excel at language, reasoning, and synthesis, but they <strong>cannot execute code, query private databases, or perform exact arithmetic reliably</strong> (for instance, spotting an off-by-one trap in a 11-digit square). <strong>Tool calling</strong> solves this by letting the LLM ask <em>your</em> Python application to run a specific function with structured arguments, then fold the returned result into its final answer.</p>
+<h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-how-it-works">How It Works<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">1. User question + JSON tool &quot;menu&quot; ──► [LLM]
+                                          │
+          ┌─── no tool needed ────────────┴──── needs a tool ───┐
+          ▼                                                     ▼
+   Direct text answer                             2. Assistant message with
+   (e.g., &quot;Capital of France&quot;)                       tool_calls (name + args + id)
+                                                                │
+                                                                ▼
+                                                  3. Your Python code runs the
+                                                     function &amp; appends a &quot;tool&quot;
+                                                     message (matching tool_call_id)
+                                                                │
+                                                                ▼
+                                                  4. Send full message history
+                                                     back to [LLM] ──► Final answer</div>
+<h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-key-mental-models">Key Mental Models<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>The LLM never executes your function</strong>: Think of the LLM as a <strong>restaurant waiter</strong> and your Python code as the <strong>kitchen</strong>. The waiter cannot cook — he reads the menu (tool definitions), writes an order slip with a table number (<code>tool_call_id</code>), hands it to the kitchen (your runtime), and serves the finished dish (final natural-language answer).</li>
+<li><strong>Everything lives in one growing <code>messages</code> list</strong>: Tool calling is not a separate API endpoint; it is a conversation state machine. The list grows from <code>[user]</code> → <code>[user, assistant(tool_calls)]</code> → <code>[user, assistant(tool_calls), tool(result)]</code> → final assistant reply.</li>
+<li><strong><code>tool_call_id</code> links results to requests</strong>: Because an LLM can request multiple tools in a single turn, every tool result must echo back the exact <code>tool_call_id</code> from the request it answers. The API rejects orphaned or mismatched tool messages.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-tool-calling-from-scratch-with-the-openai-sdk" data-topic="2-tool-calling-from-scratch-with-the-openai-sdk">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-tool-calling-from-scratch-with-the-openai-sdk">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-tool-calling-from-scratch-with-the-openai-sdk" class="topic-title">Tool Calling from Scratch with the OpenAI SDK<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-tool-calling-from-scratch-with-the-openai-sdk">
+                    <div class="part-section is-collapsed" id="2-tool-calling-from-scratch-with-the-openai-sdk-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tool-calling-from-scratch-with-the-openai-sdk-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tool-calling-from-scratch-with-the-openai-sdk-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/1_tool_calling_from_scratch.py</code>, <code>2_SHARE_AFTER_Solution_Code/1_tool_calling_from_scratch.py</code>, <code>.env.example</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="2-tool-calling-from-scratch-with-the-openai-sdk-concept">Concept<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk-concept" title="Permanent link">#</a></h3>
+<p>Implementing tool calling with the plain OpenAI SDK strips away framework magic and exposes the exact wire contract between your app and the model. Using a single <code>square_root(number)</code> function, you manually wire the schema, dispatch, and second LLM call.</p>
+<h3 id="2-tool-calling-from-scratch-with-the-openai-sdk-how-it-works">How It Works<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk-how-it-works" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Real Python function + dispatch map</strong>: Define <code>square_root(number: float)</code> and map its string name in <code>tool_map = {&quot;square_root&quot;: square_root}</code> so incoming tool names can be resolved safely.</li>
+<li><strong>Hand-written JSON Schema &quot;menu&quot;</strong>: Describe the tool in OpenAI&#x27;s <code>tools</code> list (<code>type: &quot;function&quot;</code>, <code>name</code>, <code>description</code>, and JSON Schema <code>parameters</code> with <code>properties</code> and <code>required</code>). The LLM <strong>never sees your Python code</strong> — only this JSON description.</li>
+<li><strong>Manual parse, execute, and re-invoke</strong>:
+<ol>
+<li>Append the assistant&#x27;s response (<code>message</code>) to <code>messages</code>.</li>
+<li>If <code>message.tool_calls</code> is empty, return <code>message.content</code> directly (e.g., <em>&quot;What is the capital of France?&quot;</em>).</li>
+<li>Otherwise, loop over each <code>tool_call</code>, parse <code>tool_call.function.arguments</code> with <code>json.loads(...)</code>, execute <code>tool_map[fn_name](**fn_args)</code>, and append <code>{&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: tool_call.id, &quot;content&quot;: str(result)}</code>.</li>
+<li>Call <code>client.chat.completions.create(...)</code> a second time with the full <code>messages</code> list to get the final answer.</li>
+</ol></li>
+</ol>
+<h3 id="2-tool-calling-from-scratch-with-the-openai-sdk-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Arguments arrive as a raw JSON string</strong>: <code>tool_call.function.arguments</code> is a serialized string (not a Python <code>dict</code>), so forgetting <code>json.loads(...)</code> breaks unpacking.</li>
+<li><strong>Exact parameter name matching</strong>: If the JSON Schema declares a parameter name that doesn&#x27;t match the Python function signature (e.g., <code>number</code>), <code>**fn_args</code> fails with a <code>TypeError</code>.</li>
+<li><strong>Strict message ordering</strong>: Forgetting <code>messages.append(message)</code> before appending the <code>role: &quot;tool&quot;</code> result — or sending a wrong <code>tool_call_id</code> — causes an API error complaining that the tool message has no preceding <code>tool_calls</code>.</li>
+<li><strong>Empty tool list error</strong>: Passing <code>tools=[]</code> triggers a <code>BadRequestError</code>.</li>
+<li><strong>Model-specific <code>reasoning_effort=&quot;none&quot;</code></strong>: For <code>gpt-6-luna</code> in the Chat Completions API, OpenAI requires <code>reasoning_effort=&quot;none&quot;</code> to enable tool calling (and it keeps responses fast and low-cost).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-tool-calling-from-scratch-with-the-openai-sdk-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-tool-calling-from-scratch-with-the-openai-sdk-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-tool-calling-from-scratch-with-the-openai-sdk-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-tool-calling-from-scratch-with-the-openai-sdk-code">
+                            <div class="code-ref-header"><span class="code-ref-title">1 Tool Calling From Scratch</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/1_tool_calling_from_scratch.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()  # reads OPENAI_API_KEY from the .env file
+
+client = OpenAI()
+MODEL = &quot;gpt-6-luna&quot;
+
+# ----------------------------------------------------------------------------
+# 1) The real Python function (the &quot;tool&quot;)
+# ----------------------------------------------------------------------------
+def square_root(number: float) -&gt; float:
+    if number &lt; 0:
+        raise ValueError(&quot;Cannot compute square root of a negative number.&quot;)
+    return math.sqrt(number)
+
+
+# Maps the tool NAME the LLM will use -&gt; the Python function we run
+tool_map = {&quot;square_root&quot;: square_root}
+
+# ----------------------------------------------------------------------------
+# 2) The tool &quot;menu&quot; we show the LLM (JSON Schema)
+#    The LLM never sees our Python code. It only sees this name, description and parameters.
+# ----------------------------------------------------------------------------
+# ----- TODO 1: Describe the square_root tool in OpenAI&#x27;s JSON tool format -----
+# Hint: A list with one dict: {&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: ..., &quot;description&quot;: ..., &quot;parameters&quot;: {...}}}
+# Hint: &quot;parameters&quot; is a JSON Schema: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;number&quot;: {&quot;type&quot;: &quot;number&quot;, ...}}, &quot;required&quot;: [&quot;number&quot;]}
+tools = []  # replace with your code
+
+
+def chat_with_tools(user_message: str) -&gt; str:
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message}]
+
+    # Step 1: ask the LLM, and tell it which tools exist.
+    # reasoning_effort=&quot;none&quot; is required for tool calling with this model in the Chat Completions API.
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+        tools=tools,
+        reasoning_effort=&quot;none&quot;,
+    )
+    message = response.choices[0].message
+    messages.append(message)  # keep the assistant&#x27;s reply (including its tool requests) in the history
+
+    # Step 2: did the LLM ask for a tool?
+    if not message.tool_calls:
+        return message.content  # no tool needed, e.g. &quot;What is the capital of France?&quot;
+
+    # Step 3: run every tool the LLM asked for and send the results back
+    for tool_call in message.tool_calls:
+        # ----- TODO 2: Run the requested tool and add its result to messages -----
+        # Hint: The tool name is in tool_call.function.name
+        # Hint: The arguments are a JSON string in tool_call.function.arguments
+        # Hint: json.loads(...) turns the arguments into a dict, then call tool_map[name](**args)
+        # Hint: Append {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: tool_call.id, &quot;content&quot;: str(result)}
+# ... (see full file: 1_tool_calling_from_scratch.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">1 Tool Calling From Scratch</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/1_tool_calling_from_scratch.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()  # reads OPENAI_API_KEY from the .env file
+
+client = OpenAI()
+MODEL = &quot;gpt-6-luna&quot;
+
+# ----------------------------------------------------------------------------
+# 1) The real Python function (the &quot;tool&quot;)
+# ----------------------------------------------------------------------------
+def square_root(number: float) -&gt; float:
+    if number &lt; 0:
+        raise ValueError(&quot;Cannot compute square root of a negative number.&quot;)
+    return math.sqrt(number)
+
+
+# Maps the tool NAME the LLM will use -&gt; the Python function we run
+tool_map = {&quot;square_root&quot;: square_root}
+
+# ----------------------------------------------------------------------------
+# 2) The tool &quot;menu&quot; we show the LLM (JSON Schema)
+#    The LLM never sees our Python code. It only sees this name, description and parameters.
+# ----------------------------------------------------------------------------
+# ----- TODO 1 (solved): Describe the square_root tool in OpenAI&#x27;s JSON tool format -----
+tools = [
+    {
+        &quot;type&quot;: &quot;function&quot;,
+        &quot;function&quot;: {
+            &quot;name&quot;: &quot;square_root&quot;,
+            &quot;description&quot;: &quot;Calculate the square root of a non-negative number.&quot;,
+            &quot;parameters&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;number&quot;: {
+                        &quot;type&quot;: &quot;number&quot;,
+                        &quot;description&quot;: &quot;The non-negative number to take the square root of.&quot;,
+                    }
+                },
+                &quot;required&quot;: [&quot;number&quot;],
+            },
+        },
+    }
+]
+
+
+def chat_with_tools(user_message: str) -&gt; str:
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message}]
+
+    # Step 1: ask the LLM, and tell it which tools exist.
+    # reasoning_effort=&quot;none&quot; is required for tool calling with this model in the Chat Completions API.
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=messages,
+        tools=tools,
+# ... (see full file: 1_tool_calling_from_scratch.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-tool-calling-with-langchain" data-topic="3-tool-calling-with-langchain">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-tool-calling-with-langchain">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-tool-calling-with-langchain" class="topic-title">Tool Calling with LangChain<a class="headerlink" href="#3-tool-calling-with-langchain" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-tool-calling-with-langchain">
+                    <div class="part-section is-collapsed" id="3-tool-calling-with-langchain-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-tool-calling-with-langchain-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-tool-calling-with-langchain-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-tool-calling-with-langchain-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/2_tool_calling_with_langchain.py</code>, <code>2_SHARE_AFTER_Solution_Code/2_tool_calling_with_langchain.py</code></p>
+<h3 id="3-tool-calling-with-langchain-concept">Concept<a class="headerlink" href="#3-tool-calling-with-langchain-concept" title="Permanent link">#</a></h3>
+<p>LangChain keeps the <strong>exact same 4-step protocol</strong> as the from-scratch script, but removes the repetitive JSON schema authoring, manual argument parsing, and provider-specific boilerplate.</p>
+<h3 id="3-tool-calling-with-langchain-key-mental-models">Key Mental Models<a class="headerlink" href="#3-tool-calling-with-langchain-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>From Scratch (3.1) vs. LangChain (3.2) — what the framework automates</strong>:
+<ol>
+<li><strong>Describing the tool</strong>: Hand-written JSON Schema dict → <code>@tool</code> decorator, which auto-generates the schema from three Python elements: the <strong>function name</strong>, the <strong>docstring</strong> (description), and the <strong>type hints</strong> (parameter schema).</li>
+<li><strong>Attaching tools</strong>: Passing <code>tools=tools</code> on every API call → <code>llm.bind_tools(tools)</code> once to create a tool-aware runnable.</li>
+<li><strong>Reading arguments</strong>: Manual <code>json.loads(tool_call.function.arguments)</code> → <code>tc[&quot;args&quot;]</code>, already parsed into a Python dict.</li>
+<li><strong>Executing &amp; returning results</strong>: <code>tool_map[fn_name](**fn_args)</code> + raw <code>{&quot;role&quot;: &quot;tool&quot;, ...}</code> dict → <code>tool_map[tc[&quot;name&quot;]].invoke(tc[&quot;args&quot;])</code> + typed <code>ToolMessage(content=str(result), tool_call_id=tc[&quot;id&quot;])</code>.</li>
+<li><strong>Switching LLM providers</strong>: Rewriting SDK calls → changing a single line (the chat model class).</li>
+</ol></li>
+<li><strong>Offloading exact math catches subtle traps</strong>: On <em>&quot;Is 15241383937 the square of 123456?&quot;</em>, the LLM delegates to <code>square_root</code>, gets <code>123456.00000405003</code>, and correctly spots that the number is off by one (<code>123456² = 15241383936</code>) instead of hallucinating &quot;yes&quot;.</li>
+</ol>
+<h3 id="3-tool-calling-with-langchain-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-tool-calling-with-langchain-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Use <code>response.text</code>, not <code>response.content</code></strong>: When tools are bound to <code>gpt-6-luna</code>, LangChain routes through OpenAI&#x27;s newer <strong>Responses API</strong>, where <code>response.content</code> is a list of structured content blocks (<code>[{&#x27;type&#x27;: &#x27;text&#x27;, ...}]</code>). Reading <code>response.text</code> always gives clean plain text.</li>
+<li><strong>Docstrings are now runtime prompts</strong>: Because <code>@tool</code> turns the docstring into the tool&#x27;s description, omitting or writing a sloppy docstring directly degrades the model&#x27;s tool-selection accuracy.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-tool-calling-with-langchain-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-tool-calling-with-langchain-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-tool-calling-with-langchain-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-tool-calling-with-langchain-code">
+                            <div class="code-ref-header"><span class="code-ref-title">2 Tool Calling With Langchain</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/2_tool_calling_with_langchain.py</span></div>
+<pre><code data-lang="python">
+import math
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+
+# ----- TODO 1: Turn square_root into a LangChain tool -----
+# Hint: Put the @tool decorator above the function
+# Hint: The docstring becomes the tool description the LLM reads, so keep it clear
+def square_root(number: float) -&gt; float:
+    &quot;&quot;&quot;Calculate the square root of a non-negative number.&quot;&quot;&quot;
+    return math.sqrt(number)  # add the decorator above this function
+
+
+tools = [square_root]
+tool_map = {t.name: t for t in tools}  # &quot;square_root&quot; -&gt; the tool object
+
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
+llm_with_tools = llm.bind_tools(tools)  # the LLM now knows the tool exists
+
+
+def chat_with_tools(user_message: str) -&gt; str:
+    messages = [HumanMessage(content=user_message)]
+
+    response = llm_with_tools.invoke(messages)  # Step 1: ask
+    messages.append(response)
+
+    if not response.tool_calls:  # Step 2: no tool needed
+        # .text = the answer as plain text. (With tools bound, LangChain talks to OpenAI&#x27;s newer
+        # &quot;Responses API&quot;, where .content is a list of blocks; .text joins them for us.)
+        return response.text
+
+    # ----- TODO 2: Run every requested tool and add a ToolMessage with its result -----
+    # Hint: Each tool call is a dict with keys &quot;name&quot;, &quot;args&quot; and &quot;id&quot;
+    # Hint: tool_map[tc[&quot;name&quot;]].invoke(tc[&quot;args&quot;]) runs the tool
+    # Hint: messages.append(ToolMessage(content=str(result), tool_call_id=tc[&quot;id&quot;]))
+    pass  # replace with your code
+
+    return llm_with_tools.invoke(messages).text  # Step 4: final answer (.text = plain text)
+
+
+if __name__ == &quot;__main__&quot;:
+    # Peek at the JSON &quot;menu&quot; that @tool generated for us
+    print(&quot;Tool name       :&quot;, square_root.name)
+    print(&quot;Tool description:&quot;, square_root.description)
+    print(&quot;Tool arguments  :&quot;, square_root.args)
+
+    questions = [
+        &quot;Is 15241383937 the square of 123456?&quot;,  # a trap: 123456 squared is 15241383936
+        &quot;What is the capital of France?&quot;,
+        &quot;Can you calculate the square root of 2025 for me?&quot;,
+    ]
+    for q in questions:
+        print(f&quot;\nQ: {q}&quot;)
+# ... (see full file: 2_tool_calling_with_langchain.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">2 Tool Calling With Langchain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/2_tool_calling_with_langchain.py</span></div>
+<pre><code data-lang="python">
+import math
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+
+# ----- TODO 1 (solved): Turn square_root into a LangChain tool -----
+@tool
+def square_root(number: float) -&gt; float:
+    &quot;&quot;&quot;Calculate the square root of a non-negative number.&quot;&quot;&quot;
+    if number &lt; 0:
+        raise ValueError(&quot;Cannot compute square root of a negative number.&quot;)
+    return math.sqrt(number)
+
+
+tools = [square_root]
+tool_map = {t.name: t for t in tools}  # &quot;square_root&quot; -&gt; the tool object
+
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
+llm_with_tools = llm.bind_tools(tools)  # the LLM now knows the tool exists
+
+
+def chat_with_tools(user_message: str) -&gt; str:
+    messages = [HumanMessage(content=user_message)]
+
+    response = llm_with_tools.invoke(messages)  # Step 1: ask
+    messages.append(response)
+
+    if not response.tool_calls:  # Step 2: no tool needed
+        # .text = the answer as plain text. (With tools bound, LangChain talks to OpenAI&#x27;s newer
+        # &quot;Responses API&quot;, where .content is a list of blocks; .text joins them for us.)
+        return response.text
+
+    # ----- TODO 2 (solved): Run every requested tool and add a ToolMessage with its result -----
+    for tc in response.tool_calls:  # Step 3: run the tools
+        result = tool_map[tc[&quot;name&quot;]].invoke(tc[&quot;args&quot;])
+        print(f&quot;   [tool] {tc[&#x27;name&#x27;]}({tc[&#x27;args&#x27;]}) -&gt; {result}&quot;)
+        messages.append(ToolMessage(content=str(result), tool_call_id=tc[&quot;id&quot;]))
+
+    return llm_with_tools.invoke(messages).text  # Step 4: final answer (.text = plain text)
+
+
+if __name__ == &quot;__main__&quot;:
+    # Peek at the JSON &quot;menu&quot; that @tool generated for us
+    print(&quot;Tool name       :&quot;, square_root.name)
+    print(&quot;Tool description:&quot;, square_root.description)
+    print(&quot;Tool arguments  :&quot;, square_root.args)
+
+    questions = [
+        &quot;Is 15241383937 the square of 123456?&quot;,  # a trap: 123456 squared is 15241383936
+        &quot;What is the capital of France?&quot;,
+        &quot;Can you calculate the square root of 2025 for me?&quot;,
+    ]
+    for q in questions:
+# ... (see full file: 2_tool_calling_with_langchain.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-multi-tool-routing-parameter-extraction-warehouse-assistant" data-topic="4-multi-tool-routing-parameter-extraction-warehouse-assistant">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-multi-tool-routing-parameter-extraction-warehouse-assistant">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-multi-tool-routing-parameter-extraction-warehouse-assistant" class="topic-title">Multi-Tool Routing &amp; Parameter Extraction (Warehouse Assistant)<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-multi-tool-routing-parameter-extraction-warehouse-assistant">
+                    <div class="part-section is-collapsed" id="4-multi-tool-routing-parameter-extraction-warehouse-assistant-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-multi-tool-routing-parameter-extraction-warehouse-assistant-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-multi-tool-routing-parameter-extraction-warehouse-assistant-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/3_inventory_tools_demo.py</code>, <code>2_SHARE_AFTER_Solution_Code/3_inventory_tools_demo.py</code></p>
+<h3 id="4-multi-tool-routing-parameter-extraction-warehouse-assistant-concept">Concept<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant-concept" title="Permanent link">#</a></h3>
+<p>Real applications rarely expose just one tool. In the warehouse assistant demo, the LLM is bound to <strong>four distinct domain tools</strong> over an in-memory <code>INVENTORY</code> and <code>DAILY_DEMAND</code> dataset, and must both <strong>choose the right tool</strong> and <strong>extract typed parameters</strong> from plain-English questions:</p>
+<ol>
+<li><code>get_stock_level(sku)</code> — Checks current stock, reorder point, and <code>OK</code>/<code>LOW</code> status for a specific SKU.</li>
+<li><code>list_low_stock_items()</code> — Takes no arguments; scans all SKUs at or below their reorder point.</li>
+<li><code>days_until_stockout(sku)</code> — Estimates runway in days (<code>stock / daily_demand</code>).</li>
+<li><code>calculate_reorder_quantity(sku, lead_time_days=7)</code> — Computes a rule-of-thumb order size (<code>lead_time_demand + safety_buffer - stock</code>) and estimated cost.</li>
+</ol>
+<h3 id="4-multi-tool-routing-parameter-extraction-warehouse-assistant-key-mental-models">Key Mental Models<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Docstrings act as routing rules</strong>: Phrases like <em>&quot;List all SKUs that are at or below their reorder point and need restocking&quot;</em> align directly with user intent (<em>&quot;Which items need to be reordered right now?&quot;</em>), enabling reliable single-step routing without brittle <code>if/else</code> keyword matching.</li>
+<li><strong>Semantic parameter extraction</strong>: From <em>&quot;What quantity of SKU-003 should I order if my supplier takes 10 days to deliver?&quot;</em>, the LLM maps <code>&quot;SKU-003&quot;</code> → <code>sku</code> and <code>&quot;my supplier takes 10 days&quot;</code> → <code>lead_time_days=10</code> by reading parameter names, types (<code>int</code>), and descriptions.</li>
+<li><strong>Graceful error strings beat uncaught exceptions</strong>: When asked about a nonexistent item (like <code>SKU-999</code>), returning <code>&quot;SKU SKU-999 not found.&quot;</code> lets the LLM explain the problem politely instead of crashing the program.</li>
+<li><strong>Parallel tool calls work naturally in one round</strong>: Broad prompts (like <em>&quot;Show me everything about SKU-005&quot;</em>) can cause the LLM to emit multiple entries in <code>response.tool_calls</code> at once; the <code>for tc in response.tool_calls:</code> loop executes all of them and appends a <code>ToolMessage</code> for each before the final synthesis.</li>
+</ol>
+<h3 id="4-multi-tool-routing-parameter-extraction-warehouse-assistant-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Overlapping tool descriptions break routing</strong>: If two tools share a vague description like <em>&quot;Get info about a SKU&quot;</em>, the LLM cannot distinguish them and will pick randomly or call both unnecessarily.</li>
+<li><strong>Registration drift (<code>KeyError</code>)</strong>: Defining a <code>@tool</code> function without adding it to both <code>tools</code> and <code>tool_map</code> prevents the LLM from seeing it or crashes dispatch at runtime.</li>
+<li><strong>Simplified business logic</strong>: The demo&#x27;s reorder formula (<code>2 × lead_time_demand - stock</code>) is an intentional rule of thumb for learning tool calling; production systems (and later modules) replace it with proper statistical safety-stock formulas.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-multi-tool-routing-parameter-extraction-warehouse-assistant-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-multi-tool-routing-parameter-extraction-warehouse-assistant-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-multi-tool-routing-parameter-extraction-warehouse-assistant-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-multi-tool-routing-parameter-extraction-warehouse-assistant-code">
+                            <div class="code-ref-header"><span class="code-ref-title">3 Inventory Tools Demo</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/3_inventory_tools_demo.py</span></div>
+<pre><code data-lang="python">
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ----------------------------------------------------------------------------
+# A tiny &quot;database&quot; (a Python dict) of warehouse items. SKU = Stock Keeping Unit = product id.
+# reorder_point = when stock falls to this level or below, we should order more.
+# ----------------------------------------------------------------------------
+INVENTORY = {
+    &quot;SKU-001&quot;: {&quot;name&quot;: &quot;Industrial Valve&quot;, &quot;stock&quot;: 120, &quot;reorder_point&quot;: 50,  &quot;unit_cost&quot;: 7000},
+    &quot;SKU-002&quot;: {&quot;name&quot;: &quot;Hydraulic Pump&quot;,   &quot;stock&quot;: 18,  &quot;reorder_point&quot;: 25,  &quot;unit_cost&quot;: 35000},
+    &quot;SKU-003&quot;: {&quot;name&quot;: &quot;Conveyor Belt&quot;,    &quot;stock&quot;: 5,   &quot;reorder_point&quot;: 10,  &quot;unit_cost&quot;: 17500},
+    &quot;SKU-004&quot;: {&quot;name&quot;: &quot;Safety Helmet&quot;,    &quot;stock&quot;: 300, &quot;reorder_point&quot;: 100, &quot;unit_cost&quot;: 1000},
+    &quot;SKU-005&quot;: {&quot;name&quot;: &quot;Pressure Gauge&quot;,   &quot;stock&quot;: 42,  &quot;reorder_point&quot;: 40,  &quot;unit_cost&quot;: 4500},
+}
+
+# How many units of each item we use per day (on average)
+DAILY_DEMAND = {&quot;SKU-001&quot;: 8, &quot;SKU-002&quot;: 3, &quot;SKU-003&quot;: 2, &quot;SKU-004&quot;: 15, &quot;SKU-005&quot;: 6}
+
+
+# ----------------------------------------------------------------------------
+# Tools. The docstring is what the LLM reads to decide WHICH tool to use, so it must be clear.
+# ----------------------------------------------------------------------------
+@tool
+def get_stock_level(sku: str) -&gt; str:
+    &quot;&quot;&quot;Return current stock level and reorder point for a given SKU.&quot;&quot;&quot;
+    sku = sku.upper()
+    item = INVENTORY.get(sku)
+    if not item:
+        return f&quot;SKU {sku} not found.&quot;
+    status = &quot;LOW&quot; if item[&quot;stock&quot;] &lt;= item[&quot;reorder_point&quot;] else &quot;OK&quot;
+    return f&quot;{item[&#x27;name&#x27;]} ({sku}): stock={item[&#x27;stock&#x27;]}, reorder_point={item[&#x27;reorder_point&#x27;]}, status={status}&quot;
+
+
+@tool
+def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -&gt; str:
+    &quot;&quot;&quot;Calculate recommended reorder quantity for a SKU given supplier lead time in days.&quot;&quot;&quot;
+    sku = sku.upper()
+    item = INVENTORY.get(sku)
+    if not item:
+        return f&quot;SKU {sku} not found.&quot;
+    daily = DAILY_DEMAND.get(sku, 1)
+    # Simple rule of thumb:
+    #   demand during delivery wait  = daily demand x lead time
+    #   safety buffer                = the same amount again (in case of delays / spikes)
+    #   order                        = (wait demand + buffer) - what we already have
+    lead_time_demand = daily * lead_time_days
+    safety_buffer = lead_time_demand
+    reorder_qty = max(lead_time_demand + safety_buffer - item[&quot;stock&quot;], 0)
+    total_cost = reorder_qty * item[&quot;unit_cost&quot;]
+    return (
+        f&quot;{item[&#x27;name&#x27;]} ({sku}): recommend ordering {reorder_qty} units &quot;
+        f&quot;(lead_time_demand={lead_time_demand}, safety_buffer={safety_buffer}, &quot;
+        f&quot;lead_time={lead_time_days}d, estimated_cost=Rs {total_cost:,})&quot;
+    )
+# ... (see full file: 3_inventory_tools_demo.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">3 Inventory Tools Demo</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/3_inventory_tools_demo.py</span></div>
+<pre><code data-lang="python">
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ----------------------------------------------------------------------------
+# A tiny &quot;database&quot; (a Python dict) of warehouse items. SKU = Stock Keeping Unit = product id.
+# reorder_point = when stock falls to this level or below, we should order more.
+# ----------------------------------------------------------------------------
+INVENTORY = {
+    &quot;SKU-001&quot;: {&quot;name&quot;: &quot;Industrial Valve&quot;, &quot;stock&quot;: 120, &quot;reorder_point&quot;: 50,  &quot;unit_cost&quot;: 7000},
+    &quot;SKU-002&quot;: {&quot;name&quot;: &quot;Hydraulic Pump&quot;,   &quot;stock&quot;: 18,  &quot;reorder_point&quot;: 25,  &quot;unit_cost&quot;: 35000},
+    &quot;SKU-003&quot;: {&quot;name&quot;: &quot;Conveyor Belt&quot;,    &quot;stock&quot;: 5,   &quot;reorder_point&quot;: 10,  &quot;unit_cost&quot;: 17500},
+    &quot;SKU-004&quot;: {&quot;name&quot;: &quot;Safety Helmet&quot;,    &quot;stock&quot;: 300, &quot;reorder_point&quot;: 100, &quot;unit_cost&quot;: 1000},
+    &quot;SKU-005&quot;: {&quot;name&quot;: &quot;Pressure Gauge&quot;,   &quot;stock&quot;: 42,  &quot;reorder_point&quot;: 40,  &quot;unit_cost&quot;: 4500},
+}
+
+# How many units of each item we use per day (on average)
+DAILY_DEMAND = {&quot;SKU-001&quot;: 8, &quot;SKU-002&quot;: 3, &quot;SKU-003&quot;: 2, &quot;SKU-004&quot;: 15, &quot;SKU-005&quot;: 6}
+
+
+# ----------------------------------------------------------------------------
+# Tools. The docstring is what the LLM reads to decide WHICH tool to use, so it must be clear.
+# ----------------------------------------------------------------------------
+@tool
+def get_stock_level(sku: str) -&gt; str:
+    &quot;&quot;&quot;Return current stock level and reorder point for a given SKU.&quot;&quot;&quot;
+    sku = sku.upper()
+    item = INVENTORY.get(sku)
+    if not item:
+        return f&quot;SKU {sku} not found.&quot;
+    status = &quot;LOW&quot; if item[&quot;stock&quot;] &lt;= item[&quot;reorder_point&quot;] else &quot;OK&quot;
+    return f&quot;{item[&#x27;name&#x27;]} ({sku}): stock={item[&#x27;stock&#x27;]}, reorder_point={item[&#x27;reorder_point&#x27;]}, status={status}&quot;
+
+
+@tool
+def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -&gt; str:
+    &quot;&quot;&quot;Calculate recommended reorder quantity for a SKU given supplier lead time in days.&quot;&quot;&quot;
+    sku = sku.upper()
+    item = INVENTORY.get(sku)
+    if not item:
+        return f&quot;SKU {sku} not found.&quot;
+    daily = DAILY_DEMAND.get(sku, 1)
+    # Simple rule of thumb:
+    #   demand during delivery wait  = daily demand x lead time
+    #   safety buffer                = the same amount again (in case of delays / spikes)
+    #   order                        = (wait demand + buffer) - what we already have
+    lead_time_demand = daily * lead_time_days
+    safety_buffer = lead_time_demand
+    reorder_qty = max(lead_time_demand + safety_buffer - item[&quot;stock&quot;], 0)
+    total_cost = reorder_qty * item[&quot;unit_cost&quot;]
+    return (
+        f&quot;{item[&#x27;name&#x27;]} ({sku}): recommend ordering {reorder_qty} units &quot;
+        f&quot;(lead_time_demand={lead_time_demand}, safety_buffer={safety_buffer}, &quot;
+        f&quot;lead_time={lead_time_days}d, estimated_cost=Rs {total_cost:,})&quot;
+    )
+# ... (see full file: 3_inventory_tools_demo.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-single-round-limits-multi-step-loops-tool-safety" data-topic="5-single-round-limits-multi-step-loops-tool-safety">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-single-round-limits-multi-step-loops-tool-safety">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-single-round-limits-multi-step-loops-tool-safety" class="topic-title">Single-Round Limits, Multi-Step Loops &amp; Tool Safety<a class="headerlink" href="#5-single-round-limits-multi-step-loops-tool-safety" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-single-round-limits-multi-step-loops-tool-safety">
+                    <div class="part-section is-collapsed" id="5-single-round-limits-multi-step-loops-tool-safety-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-single-round-limits-multi-step-loops-tool-safety-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-single-round-limits-multi-step-loops-tool-safety-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-single-round-limits-multi-step-loops-tool-safety-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Exercise_Questions.html</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="5-single-round-limits-multi-step-loops-tool-safety-concept">Concept<a class="headerlink" href="#5-single-round-limits-multi-step-loops-tool-safety-concept" title="Permanent link">#</a></h3>
+<p>Exercises 3.1–3.3 intentionally use a <strong>single-round</strong> pattern (at most two LLM calls: one to request tools, one to write the final answer). Understanding where this breaks — and which tools are safe to expose — bridges basic tool calling to full AI agents.</p>
+<h3 id="5-single-round-limits-multi-step-loops-tool-safety-key-mental-models">Key Mental Models<a class="headerlink" href="#5-single-round-limits-multi-step-loops-tool-safety-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Single-round vs. multi-step agent loop</strong>:
+<ol>
+<li><strong>Works in 1 round (parallel)</strong>: Calling multiple independent tools at once (e.g., stock level + days until stockout for <code>SKU-005</code>), because none of them depend on another tool&#x27;s output.</li>
+<li><strong>Breaks in 1 round (sequential / chained)</strong>: Questions where Tool B needs Tool A&#x27;s output (e.g., <em>&quot;Find which items are low in stock, then calculate the reorder quantity for each&quot;</em>). Because the script forces a final text answer after the first tool round, the second step never runs.</li>
+<li><strong>The fix</strong>: Replace the two-call structure with a <strong><code>while</code> loop</strong> that keeps invoking the LLM and executing tools until <code>response.tool_calls</code> is empty (the foundation of an agent loop).</li>
+</ol></li>
+<li><strong>Risk tiers for exposing tools</strong>:
+<ol>
+<li><strong>Read-only tools</strong> <em>(stock lookup, calculations)</em>: Low risk — mistakes only affect the answer, not external state.</li>
+<li><strong>State-changing / side-effect tools</strong> <em>(placing purchase orders, transferring money, deleting records, sending emails)</em>: High risk — an LLM can misunderstand an instruction or be manipulated by untrusted text (prompt injection).</li>
+</ol></li>
+</ol>
+<h3 id="5-single-round-limits-multi-step-loops-tool-safety-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-single-round-limits-multi-step-loops-tool-safety-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Never expose destructive or financial tools unchecked</strong>: Side-effecting tools require strict <strong>input validation</strong> in code and a <strong>human-in-the-loop approval step</strong> before execution.</li>
+<li><strong>Unbounded loops need guardrails</strong>: Once you upgrade from 1 round to a <code>while</code> loop, you also need a max-iteration cap so a confused model cannot loop forever.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-how-all-building-blocks-connect" data-topic="6-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#6-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="6-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-how-all-building-blocks-connect-theory">
+                            <p>This module builds tool calling in three deliberate layers, followed by the bridge to agents:</p>
+<ol>
+<li><strong>Layer 1 — Raw Protocol (<code>1_tool_calling_from_scratch.py</code>)</strong>: Proves that tool calling is just a 4-step message-passing contract (JSON Schema menu → <code>tool_calls</code> request → local Python execution + <code>role: &quot;tool&quot;</code> with <code>tool_call_id</code> → final LLM answer).</li>
+<li><strong>Layer 2 — Framework Ergonomics (<code>2_tool_calling_with_langchain.py</code>)</strong>: Replaces manual JSON schemas, <code>json.loads</code>, and provider lock-in with <code>@tool</code>, <code>llm.bind_tools(tools)</code>, <code>tool.invoke(...)</code>, <code>ToolMessage</code>, and <code>response.text</code>.</li>
+<li><strong>Layer 3 — Real-World Routing (<code>3_inventory_tools_demo.py</code>)</strong>: Scales the same 4-step pattern to four warehouse tools, showing how clear docstrings and typed parameters drive tool selection and argument extraction from natural language.</li>
+<li><strong>Next Step — Agent Loops &amp; Safety</strong>: Recognizing that sequential multi-tool questions break a 2-call script motivates the <code>while</code>-loop agent pattern, while distinguishing read-only vs. write tools establishes the baseline for safe tool design.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-quick-self-check-questions" data-topic="7-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="7-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Does the LLM ever execute your Python tool function directly?</p>
+    <p>No. The LLM only returns a structured request (<code>name</code>, <code>arguments</code>, <code>id</code>) in <code>tool_calls</code>. Your Python code executes the function and sends the result back in a tool message.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why must every tool result include a matching <code>tool_call_id</code>?</p>
+    <p>An LLM can request multiple tools in a single turn. <code>tool_call_id</code> pairs each result with the exact request it answers (like a table number on an order slip), and the API rejects mismatched or missing IDs.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">What three parts of a Python function does LangChain&#x27;s <code>@tool</code> decorator inspect to build the JSON tool schema?</p>
+    <p>The <strong>function name</strong>, the <strong>docstring</strong> (tool description), and the <strong>type hints</strong> (argument names and types).</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">Why do Scripts 3.2 and 3.3 read <code>response.text</code> instead of <code>response.content</code>?</p>
+    <p>With tools bound on <code>gpt-6-luna</code>, LangChain uses OpenAI&#x27;s Responses API, where <code>response.content</code> is a list of content blocks rather than a plain string. <code>response.text</code> always extracts the clean plain-text answer.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">What happens if two tools have nearly identical or vague docstrings?</p>
+    <p>Because the LLM relies on docstrings to choose tools, overlapping descriptions cause it to pick arbitrarily between them or call both unnecessarily.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">What kind of question breaks the 2-call structure used in Scripts 3.1–3.3, and how do you fix it?</p>
+    <p>A sequential multi-step question where the second tool depends on the first tool&#x27;s output (e.g., finding low-stock SKUs and then calculating reorder quantities for each). The fix is a loop that keeps calling the LLM until it stops requesting tools.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">How should you treat read-only tools differently from state-changing tools (like placing orders or deleting records)?</p>
+    <p>Read-only tools are low risk, whereas state-changing tools must validate inputs strictly and require a human approval step because LLMs can misunderstand intent or be tricked by untrusted text.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="13-rag-chunking-strategies.html">&larr; 13. RAG Chunking Strategies &amp; HyDE</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="15-rag-inventory-agent.html">15. RAG Inventory Planning Agent &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>15. RAG Inventory Planning Agent | AI Study | TechToday</title>
+    <meta name="description" content="Combining SQL inventory databases with policy RAG and tool calling in an end-to-end LangGraph agent." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-inventory-planning-domain-core-formulas">1. Inventory Planning Domain &amp; Core Formulas</a></li><li><a href="#2-structured-data-storage-with-sqlite">2. Structured Data Storage with SQLite</a></li><li><a href="#3-semantic-search-from-scratch-with-embeddings">3. Semantic Search from Scratch with Embeddings</a></li><li><a href="#4-vector-databases-metadata-filtering-with-chromadb">4. Vector Databases &amp; Metadata Filtering with ChromaDB</a></li><li><a href="#5-composable-llm-chains-why-llms-shouldnt-do-math">5. Composable LLM Chains &amp; Why LLMs Shouldn&#x27;t Do Math</a></li><li><a href="#6-retrieval-augmented-generation-rag-chains">6. Retrieval-Augmented Generation (RAG) Chains</a></li><li><a href="#7-tool-calling-the-manual-agent-loop">7. Tool Calling &amp; the Manual Agent Loop</a></li><li><a href="#8-multi-chain-pipelines-vs-dynamic-agents">8. Multi-Chain Pipelines vs. Dynamic Agents</a></li><li><a href="#9-end-to-end-inventory-planning-agent-gradio-ui">9. End-to-End Inventory Planning Agent &amp; Gradio UI</a></li><li><a href="#10-how-all-building-blocks-connect">10. How All Building Blocks Connect</a></li><li><a href="#11-quick-self-check-questions">11. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="15-rag-inventory-agent">15. RAG Inventory Planning Agent<a class="headerlink" href="#15-rag-inventory-agent" title="Permanent link">#</a></h1>
+            <p class="lede">A fast, conceptual revision guide for <code>15-rag-inventory-agent</code>. Traces how a production-style Inventory Planning Agent is built incrementally across 8 progressive steps — from SQLite relational storage, local embeddings, and ChromaDB retrieval to LCEL chains, RAG, tool-calling agent loops, deterministic pipelines, and a Gradio chat app.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>11 Sections</span> <span class="dot">&bull;</span> <span>16 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-inventory-planning-domain-core-formulas" data-topic="1-inventory-planning-domain-core-formulas">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-inventory-planning-domain-core-formulas">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-inventory-planning-domain-core-formulas" class="topic-title">Inventory Planning Domain &amp; Core Formulas<a class="headerlink" href="#1-inventory-planning-domain-core-formulas" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-inventory-planning-domain-core-formulas">
+                    <div class="part-section is-collapsed" id="1-inventory-planning-domain-core-formulas-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-inventory-planning-domain-core-formulas-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-inventory-planning-domain-core-formulas-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-inventory-planning-domain-core-formulas-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Exercise_Questions.html</code>, <code>2_SHARE_AFTER_Solution_Explainer.html</code></p>
+<h3 id="1-inventory-planning-domain-core-formulas-concept">Concept<a class="headerlink" href="#1-inventory-planning-domain-core-formulas-concept" title="Permanent link">#</a></h3>
+<p>Think of a quick-commerce dark store (the warehouse behind a 10-minute delivery app). Running out of fast-selling items loses sales immediately, while overstocking ties up cash, shelf space, and risks expiry or obsolescence. Every step in this module exists to answer one core business question reliably: <strong>&quot;Should I reorder this SKU right now, and how many units?&quot;</strong></p>
+<h3 id="1-inventory-planning-domain-core-formulas-key-mental-models">Key Mental Models<a class="headerlink" href="#1-inventory-planning-domain-core-formulas-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>One sentence to remember</strong>: Order enough to cover the days you wait for delivery, plus a buffer for unpredictable demand spikes, minus what you already have on the shelf.</li>
+<li><strong>Core domain terms</strong>:
+<ol>
+<li><strong>SKU (Stock Keeping Unit)</strong>: Unique identifier for one product (e.g., <code>SKU-005</code>, Laptop 15-inch).</li>
+<li><strong>Current stock</strong>: Units physically on the shelf right now.</li>
+<li><strong>Lead time</strong>: Days between placing a supplier order and receiving the delivery.</li>
+<li><strong>Average daily demand &amp; demand std dev</strong>: Mean units sold per day and how wildly daily sales fluctuate around that mean.</li>
+<li><strong>Service level &amp; Z-score</strong>: Target probability of <em>not</em> stocking out during lead time, mapped to a standard normal Z-score (<code>90% -&gt; 1.28</code>, <code>95% -&gt; 1.65</code>, <code>97% -&gt; 1.88</code>, <code>98% -&gt; 2.05</code>, <code>99% -&gt; 2.33</code>).</li>
+</ol></li>
+<li><strong>The three exact formulas</strong>:
+<ol>
+<li><strong>Safety Stock</strong> (buffer for demand spikes): <code>Z × demand_std_dev × √lead_time_days</code>.</li>
+<li><strong>Desired Stock / Reorder Point (ROP)</strong>: <code>(avg_daily_demand × lead_time_days) + safety_stock</code>.</li>
+<li><strong>Reorder Quantity</strong>: <code>max(0, ceil(desired_stock - current_stock))</code> — rounded <em>up</em> with <code>math.ceil</code> because you cannot order fractional units and rounding down leaves you short of your service level.</li>
+</ol></li>
+<li><strong>Why domain rules matter alongside formulas</strong>: Raising service level from 95% to 99% increases safety stock by roughly 40% (<code>Z</code> jumps from <code>1.65</code> to <code>2.33</code>). Categories also have distinct operational rules — Pharma demands 99%+ service levels, strict FIFO, and expiry tracking; Electronics carry high obsolescence risk and 14–30 day lead times; FMCG has short 3–7 day lead times and steady demand.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-structured-data-storage-with-sqlite" data-topic="2-structured-data-storage-with-sqlite">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-structured-data-storage-with-sqlite">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-structured-data-storage-with-sqlite" class="topic-title">Structured Data Storage with SQLite<a class="headerlink" href="#2-structured-data-storage-with-sqlite" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-structured-data-storage-with-sqlite">
+                    <div class="part-section is-collapsed" id="2-structured-data-storage-with-sqlite-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-structured-data-storage-with-sqlite-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-structured-data-storage-with-sqlite-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-structured-data-storage-with-sqlite-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/01_sqlite_basics.py</code>, <code>2_SHARE_AFTER_Solution_Code/01_sqlite_basics.py</code> <em>(runs offline)</em></p>
+<h3 id="2-structured-data-storage-with-sqlite-concept">Concept<a class="headerlink" href="#2-structured-data-storage-with-sqlite-concept" title="Permanent link">#</a></h3>
+<p>Operational facts — exact stock counts, supplier names, lead times, and demand statistics — belong in a <strong>relational SQL database</strong>, not in an LLM prompt or a vector store. SQLite ships built into Python and lets you model normalized tables linked by keys (<code>FOREIGN KEY (sku_id)</code>) and retrieve exact records with <code>JOIN</code> queries.</p>
+<h3 id="2-structured-data-storage-with-sqlite-key-mental-models">Key Mental Models<a class="headerlink" href="#2-structured-data-storage-with-sqlite-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Normalized tables + <code>JOIN</code></strong>: Keeping <code>products</code> and <code>suppliers</code> (and later <code>inventory</code>, <code>lead_time</code>, and <code>demand</code> in Steps 07–08) in separate tables avoids duplicating supplier metadata while <code>JOIN ... ON s.sku_id = p.sku_id</code> reassembles a complete SKU view on demand.</li>
+<li><strong>In-memory prototyping (<code>:memory:</code>)</strong>: Creating a RAM-only SQLite database lets exercises run cleanly and reproducibly with zero file cleanup, while using the exact same SQL as a disk-backed database.</li>
+<li><strong>Ergonomic &amp; safe query patterns</strong>:
+<ol>
+<li><code>conn.row_factory = sqlite3.Row</code> allows accessing columns by name (<code>row[&quot;sku_name&quot;]</code>) and converting results directly into Python dictionaries (<code>dict(row)</code>).</li>
+<li>Parameterized queries (<code>?</code> placeholders) prevent SQL injection and handle quoting safely.</li>
+<li>Case-insensitive matching (<code>WHERE UPPER(p.sku_id) = UPPER(?)</code>) ensures user inputs like <code>&quot;sku-002&quot;</code> resolve cleanly, while missing SKUs return <code>None</code> instead of crashing.</li>
+</ol></li>
+</ol>
+<h3 id="2-structured-data-storage-with-sqlite-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#2-structured-data-storage-with-sqlite-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>SQL vs. Vector Search</strong>: SQL gives 100% deterministic, exact lookups on structured numeric fields; vector search is for unstructured text and fuzzy meaning. Mixing them up (e.g., putting live stock counts into embeddings) leads to stale, imprecise answers.</li>
+<li><strong>Common SQL errors</strong>: Mismatched column names or table aliases (<code>p.</code> vs. <code>s.</code>) raise <code>sqlite3.OperationalError: no such column</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-structured-data-storage-with-sqlite-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-structured-data-storage-with-sqlite-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-structured-data-storage-with-sqlite-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-structured-data-storage-with-sqlite-code">
+                            <div class="code-ref-header"><span class="code-ref-title">01 Sqlite Basics</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/01_sqlite_basics.py</span></div>
+<pre><code data-lang="python">
+import sqlite3
+
+# &quot;:memory:&quot; = a temporary database that lives in RAM and disappears when the script ends
+conn = sqlite3.connect(&quot;:memory:&quot;)
+conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;]
+cur = conn.cursor()             # the &quot;pen&quot; we use to run SQL
+
+# 1) Create two tables linked by sku_id (a FOREIGN KEY)
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE products (
+    sku_id   TEXT PRIMARY KEY,
+    sku_name TEXT NOT NULL,
+    stock    INTEGER NOT NULL
+);
+
+CREATE TABLE suppliers (
+    sku_id         TEXT PRIMARY KEY,
+    supplier_name  TEXT NOT NULL,
+    lead_time_days INTEGER NOT NULL,   -- days between placing an order and receiving it
+    FOREIGN KEY (sku_id) REFERENCES products(sku_id)
+);
+&quot;&quot;&quot;)
+
+# 2) Insert rows. executemany runs the same INSERT once per tuple. &quot;?&quot; = safe placeholder.
+cur.executemany(&quot;INSERT INTO products VALUES (?, ?, ?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, 150),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   800),
+    (&quot;SKU-003&quot;, &quot;Instant Noodles&quot;,     300),
+])
+cur.executemany(&quot;INSERT INTO suppliers VALUES (?, ?, ?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;TechImports Ltd&quot;, 21),
+    (&quot;SKU-002&quot;, &quot;MedSupply Co&quot;,     7),
+    (&quot;SKU-003&quot;, &quot;FoodDist Pvt&quot;,     4),
+])
+conn.commit()
+
+# 3) Read both tables together with a JOIN
+# ----- TODO 1: Write a JOIN query that returns sku_id, sku_name, stock, lead_time_days, supplier_name for every product -----
+# Hint: SELECT p.sku_id, p.sku_name, p.stock, s.lead_time_days, s.supplier_name
+# Hint: FROM products p JOIN suppliers s ON s.sku_id = p.sku_id ORDER BY p.sku_id
+# Hint: cur.execute(sql).fetchall() returns all rows
+rows = []  # replace with your code
+
+print(f&quot;{&#x27;SKU&#x27;:&lt;10} {&#x27;Name&#x27;:&lt;22} {&#x27;Stock&#x27;:&gt;6} {&#x27;Lead (days)&#x27;:&gt;12}  Supplier&quot;)
+print(&quot;-&quot; * 70)
+for r in rows:
+    print(f&quot;{r[&#x27;sku_id&#x27;]:&lt;10} {r[&#x27;sku_name&#x27;]:&lt;22} {r[&#x27;stock&#x27;]:&gt;6} {r[&#x27;lead_time_days&#x27;]:&gt;12}  {r[&#x27;supplier_name&#x27;]}&quot;)
+
+
+# 4) A reusable lookup function: one SKU in, one dict out (or None)
+def fetch_product(sku_id: str) -&gt; dict | None:
+    # ----- TODO 2: Fetch ONE product (joined with its supplier) by sku_id; return it as a dict, or None if not found -----
+    # Hint: Same JOIN as above + WHERE UPPER(p.sku_id) = UPPER(?)   (so &quot;sku-002&quot; also works)
+    # Hint: cur.execute(sql, (sku_id,)).fetchone() returns one row or None
+    # Hint: dict(row) turns a Row into a normal dict
+    return None  # replace with your code
+
+
+# ... (see full file: 01_sqlite_basics.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">01 Sqlite Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/01_sqlite_basics.py</span></div>
+<pre><code data-lang="python">
+import sqlite3
+
+# &quot;:memory:&quot; = a temporary database that lives in RAM and disappears when the script ends
+conn = sqlite3.connect(&quot;:memory:&quot;)
+conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;]
+cur = conn.cursor()             # the &quot;pen&quot; we use to run SQL
+
+# 1) Create two tables linked by sku_id (a FOREIGN KEY)
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE products (
+    sku_id   TEXT PRIMARY KEY,
+    sku_name TEXT NOT NULL,
+    stock    INTEGER NOT NULL
+);
+
+CREATE TABLE suppliers (
+    sku_id         TEXT PRIMARY KEY,
+    supplier_name  TEXT NOT NULL,
+    lead_time_days INTEGER NOT NULL,   -- days between placing an order and receiving it
+    FOREIGN KEY (sku_id) REFERENCES products(sku_id)
+);
+&quot;&quot;&quot;)
+
+# 2) Insert rows. executemany runs the same INSERT once per tuple. &quot;?&quot; = safe placeholder.
+cur.executemany(&quot;INSERT INTO products VALUES (?, ?, ?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, 150),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   800),
+    (&quot;SKU-003&quot;, &quot;Instant Noodles&quot;,     300),
+])
+cur.executemany(&quot;INSERT INTO suppliers VALUES (?, ?, ?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;TechImports Ltd&quot;, 21),
+    (&quot;SKU-002&quot;, &quot;MedSupply Co&quot;,     7),
+    (&quot;SKU-003&quot;, &quot;FoodDist Pvt&quot;,     4),
+])
+conn.commit()
+
+# 3) Read both tables together with a JOIN
+# ----- TODO 1 (solved): Write a JOIN query that returns sku_id, sku_name, stock, lead_time_days, supplier_name for every product -----
+rows = cur.execute(&quot;&quot;&quot;
+    SELECT p.sku_id, p.sku_name, p.stock,
+           s.lead_time_days, s.supplier_name
+    FROM   products p
+    JOIN   suppliers s ON s.sku_id = p.sku_id
+    ORDER  BY p.sku_id
+&quot;&quot;&quot;).fetchall()
+
+print(f&quot;{&#x27;SKU&#x27;:&lt;10} {&#x27;Name&#x27;:&lt;22} {&#x27;Stock&#x27;:&gt;6} {&#x27;Lead (days)&#x27;:&gt;12}  Supplier&quot;)
+print(&quot;-&quot; * 70)
+for r in rows:
+    print(f&quot;{r[&#x27;sku_id&#x27;]:&lt;10} {r[&#x27;sku_name&#x27;]:&lt;22} {r[&#x27;stock&#x27;]:&gt;6} {r[&#x27;lead_time_days&#x27;]:&gt;12}  {r[&#x27;supplier_name&#x27;]}&quot;)
+
+
+# 4) A reusable lookup function: one SKU in, one dict out (or None)
+def fetch_product(sku_id: str) -&gt; dict | None:
+    # ----- TODO 2 (solved): Fetch ONE product (joined with its supplier) by sku_id; return it as a dict, or None if not found -----
+    row = cur.execute(
+        &quot;SELECT p.*, s.lead_time_days, s.supplier_name &quot;
+        &quot;FROM products p JOIN suppliers s ON s.sku_id = p.sku_id &quot;
+# ... (see full file: 01_sqlite_basics.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-semantic-search-from-scratch-with-embeddings" data-topic="3-semantic-search-from-scratch-with-embeddings">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-semantic-search-from-scratch-with-embeddings">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-semantic-search-from-scratch-with-embeddings" class="topic-title">Semantic Search from Scratch with Embeddings<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-semantic-search-from-scratch-with-embeddings">
+                    <div class="part-section is-collapsed" id="3-semantic-search-from-scratch-with-embeddings-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-semantic-search-from-scratch-with-embeddings-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-semantic-search-from-scratch-with-embeddings-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/02_embeddings_basics.py</code>, <code>2_SHARE_AFTER_Solution_Code/02_embeddings_basics.py</code> <em>(runs offline)</em></p>
+<h3 id="3-semantic-search-from-scratch-with-embeddings-concept">Concept<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-concept" title="Permanent link">#</a></h3>
+<p>Keyword search fails when a user asks about <em>&quot;consumer goods&quot;</em> and your note says <em>&quot;FMCG&quot;</em>. <strong>Embeddings</strong> convert text into dense numeric vectors where semantically similar sentences land close together in vector space. Before introducing any vector database, this step shows that semantic retrieval is fundamentally just <strong>an embedding model + a dot product + sorting</strong>.</p>
+<h3 id="3-semantic-search-from-scratch-with-embeddings-how-it-works">How It Works<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">6 Inventory Passages ──► MiniLM Encoder (normalized) ──► Matrix (6 × 384)
+                                                               │
+User Query ────────────► MiniLM Encoder (normalized) ──► Vector (384,)
+                                                               │
+                                              Dot Product (passage_vectors @ qv)
+                                                               │
+                                                               ▼
+                                                 Top-k Highest Scores</div>
+<h3 id="3-semantic-search-from-scratch-with-embeddings-key-mental-models">Key Mental Models<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Local, zero-cost embeddings</strong>: <code>SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)</code> maps every passage and query to a 384-dimensional vector completely offline on CPU.</li>
+<li><strong>Unit normalization turns cosine similarity into a dot product</strong>: Passing <code>normalize_embeddings=True</code> scales every vector to length 1. Once normalized, cosine similarity equals the dot product (<code>passage_vectors @ qv</code>), allowing NumPy to score all passages in a single matrix-vector multiplication and rank them with <code>np.argsort(scores)[::-1][:k]</code>.</li>
+</ol>
+<h3 id="3-semantic-search-from-scratch-with-embeddings-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Why NumPy alone doesn&#x27;t scale</strong>: Brute-force matrix multiplication over 6 passages is instant, but real knowledge bases need persistence, incremental inserts, approximate nearest-neighbor indexing (HNSW), and metadata filtering — which motivates moving to ChromaDB in Step 03.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-semantic-search-from-scratch-with-embeddings-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-semantic-search-from-scratch-with-embeddings-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-semantic-search-from-scratch-with-embeddings-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-semantic-search-from-scratch-with-embeddings-code">
+                            <div class="code-ref-header"><span class="code-ref-title">02 Embeddings Basics</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/02_embeddings_basics.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+Step 02 — Embeddings basics: find the most relevant passage for a question
+Created by Shivank Agarwal
+
+Goal: turn short inventory notes into vectors and find the best ones for a question.
+No database and no LLM yet: just an embedding model + numpy.
+
+Run it:
+    python 02_embeddings_basics.py
+&quot;&quot;&quot;
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+# Our tiny &quot;knowledge base&quot;: six facts about inventory planning
+PASSAGES = [
+    &quot;Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)&quot;,
+    &quot;Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock&quot;,
+    &quot;Electronics: lead times 14-30 days, high obsolescence risk.&quot;,
+    &quot;Pharma: strict FIFO, 99%+ service level, expiry management.&quot;,
+    &quot;FMCG: short lead times 3-7 days, high steady demand.&quot;,
+    &quot;ABC Analysis: A-items need tight control, C-items tolerate bulk orders.&quot;,
+]
+
+# Free local model: every text -&gt; 384 numbers
+model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+print(&quot;Embedding passages...&quot;)
+# normalize_embeddings=True makes every vector length 1,
+# so cosine similarity becomes a simple dot product
+passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
+print(f&quot;Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n&quot;)
+
+
+def top_k(query: str, k: int = 3) -&gt; list[tuple[float, str]]:
+    &quot;&quot;&quot;Return the k passages most similar to the query as (score, passage), best first.&quot;&quot;&quot;
+    # ----- TODO 1: Embed the query, score it against every passage, and return the top k -----
+    # Hint: qv = model.encode(query, normalize_embeddings=True)
+    # Hint: scores = passage_vectors @ qv    (the @ operator = dot product for every row at once)
+    # Hint: np.argsort(scores)[::-1][:k] = indexes of the k highest scores
+    return []  # replace with your code
+
+
+queries = [
+    &quot;How do I calculate safety stock?&quot;,
+    &quot;What should I know about electronics inventory?&quot;,
+    &quot;Tell me about demand patterns for consumer goods.&quot;,
+]
+
+for query in queries:
+    print(f&quot;Query: {query!r}&quot;)
+    for score, passage in top_k(query):
+        print(f&quot;  {score:.3f}  {passage}&quot;)
+    print()
+</code></pre><div class="code-ref-header"><span class="code-ref-title">02 Embeddings Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/02_embeddings_basics.py</span></div>
+<pre><code data-lang="python">
+&quot;&quot;&quot;
+Step 02 — Embeddings basics: find the most relevant passage for a question
+Created by Shivank Agarwal
+
+Goal: turn short inventory notes into vectors and find the best ones for a question.
+No database and no LLM yet: just an embedding model + numpy.
+
+Run it:
+    python 02_embeddings_basics.py
+&quot;&quot;&quot;
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+# Our tiny &quot;knowledge base&quot;: six facts about inventory planning
+PASSAGES = [
+    &quot;Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)&quot;,
+    &quot;Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock&quot;,
+    &quot;Electronics: lead times 14-30 days, high obsolescence risk.&quot;,
+    &quot;Pharma: strict FIFO, 99%+ service level, expiry management.&quot;,
+    &quot;FMCG: short lead times 3-7 days, high steady demand.&quot;,
+    &quot;ABC Analysis: A-items need tight control, C-items tolerate bulk orders.&quot;,
+]
+
+# Free local model: every text -&gt; 384 numbers
+model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+
+print(&quot;Embedding passages...&quot;)
+# normalize_embeddings=True makes every vector length 1,
+# so cosine similarity becomes a simple dot product
+passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
+print(f&quot;Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n&quot;)
+
+
+def top_k(query: str, k: int = 3) -&gt; list[tuple[float, str]]:
+    &quot;&quot;&quot;Return the k passages most similar to the query as (score, passage), best first.&quot;&quot;&quot;
+    # ----- TODO 1 (solved): Embed the query, score it against every passage, and return the top k -----
+    qv = model.encode(query, normalize_embeddings=True)
+    scores = passage_vectors @ qv              # one score per passage
+    ranked = np.argsort(scores)[::-1][:k]      # biggest first
+    return [(float(scores[i]), PASSAGES[i]) for i in ranked]
+
+
+queries = [
+    &quot;How do I calculate safety stock?&quot;,
+    &quot;What should I know about electronics inventory?&quot;,
+    &quot;Tell me about demand patterns for consumer goods.&quot;,
+]
+
+for query in queries:
+    print(f&quot;Query: {query!r}&quot;)
+    for score, passage in top_k(query):
+        print(f&quot;  {score:.3f}  {passage}&quot;)
+    print()
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-vector-databases-metadata-filtering-with-chromadb" data-topic="4-vector-databases-metadata-filtering-with-chromadb">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-vector-databases-metadata-filtering-with-chromadb">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-vector-databases-metadata-filtering-with-chromadb" class="topic-title">Vector Databases &amp; Metadata Filtering with ChromaDB<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-vector-databases-metadata-filtering-with-chromadb">
+                    <div class="part-section is-collapsed" id="4-vector-databases-metadata-filtering-with-chromadb-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-vector-databases-metadata-filtering-with-chromadb-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-vector-databases-metadata-filtering-with-chromadb-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/03_chromadb_retrieval.py</code>, <code>2_SHARE_AFTER_Solution_Code/03_chromadb_retrieval.py</code> <em>(runs offline)</em></p>
+<h3 id="4-vector-databases-metadata-filtering-with-chromadb-concept">Concept<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb-concept" title="Permanent link">#</a></h3>
+<p><strong>ChromaDB</strong> replaces the raw NumPy array with a purpose-built vector database that stores four aligned fields per entry: <code>ids</code>, <code>embeddings</code>, <code>documents</code> (original text), and <code>metadatas</code> (structured tags). It also wraps the same local MiniLM model via LangChain&#x27;s <code>HuggingFaceEmbeddings</code> interface.</p>
+<h3 id="4-vector-databases-metadata-filtering-with-chromadb-key-mental-models">Key Mental Models<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Collection space configuration</strong>: Creating a collection with <code>metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;}</code> configures ChromaDB&#x27;s HNSW index to rank results by cosine distance.</li>
+<li><strong>Hybrid precision via metadata filtering (<code>where</code>)</strong>: Tagging each note with a <code>topic</code> (<code>formula</code>, <code>category</code>, or <code>best_practice</code>) lets you narrow semantic search to a specific slice of the knowledge base (e.g., <code>where={&quot;topic&quot;: &quot;formula&quot;}</code>). This prevents category guidelines from crowding out formula definitions when you only want formulas.</li>
+<li><strong>Document vs. query embedding methods</strong>: LangChain&#x27;s <code>HuggingFaceEmbeddings</code> exposes <code>embed_documents(...)</code> for batch-indexing passages and <code>embed_query(...)</code> for embedding a single search query at retrieval time.</li>
+</ol>
+<h3 id="4-vector-databases-metadata-filtering-with-chromadb-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Duplicate collection error</strong>: Calling <code>client.create_collection(&quot;inventory_kb&quot;)</code> twice in the same Python session (such as re-running a notebook cell) raises an already-exists error; use <code>client.get_or_create_collection(...)</code> when re-running interactively.</li>
+<li><strong>Optional filter handling</strong>: Only pass <code>where</code> to <code>collection.query(...)</code> when a filter dictionary is actually provided — passing <code>where=None</code> can cause unexpected behavior in ChromaDB.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-vector-databases-metadata-filtering-with-chromadb-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-vector-databases-metadata-filtering-with-chromadb-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-vector-databases-metadata-filtering-with-chromadb-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-vector-databases-metadata-filtering-with-chromadb-code">
+                            <div class="code-ref-header"><span class="code-ref-title">03 Chromadb Retrieval</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/03_chromadb_retrieval.py</span></div>
+<pre><code data-lang="python">
+import chromadb
+from langchain_huggingface import HuggingFaceEmbeddings
+
+# Same local model as Step 02, wrapped by LangChain
+embed = HuggingFaceEmbeddings(
+    model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
+    model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
+    encode_kwargs={&quot;normalize_embeddings&quot;: True},
+)
+
+client = chromadb.Client()  # in-memory ChromaDB (nothing saved to disk)
+collection = client.create_collection(&quot;inventory_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
+
+docs = [
+    {&quot;id&quot;: &quot;ss-formula&quot;,  &quot;text&quot;: &quot;Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.&quot;,   &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
+    {&quot;id&quot;: &quot;rop-formula&quot;, &quot;text&quot;: &quot;Reorder Point (ROP) = (avg_daily_demand * lead_time) + safety_stock.&quot;,                   &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
+    {&quot;id&quot;: &quot;electronics&quot;, &quot;text&quot;: &quot;Electronics: lead times 14-30 days, service level 95-99%, high obsolescence risk.&quot;,      &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;pharma&quot;,      &quot;text&quot;: &quot;Pharma: lead times 7-21 days, service level 99%+, strict FIFO and expiry management.&quot;,   &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;fmcg&quot;,        &quot;text&quot;: &quot;FMCG: lead times 3-7 days, high steady demand, service level 95-98%.&quot;,                   &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;raw-mat&quot;,     &quot;text&quot;: &quot;Raw materials: lead times 10-45 days, service level 90-95%.&quot;,                            &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;abc&quot;,         &quot;text&quot;: &quot;ABC Analysis: A-items need tight control and high service levels.&quot;,                      &quot;meta&quot;: {&quot;topic&quot;: &quot;best_practice&quot;}},
+    {&quot;id&quot;: &quot;variability&quot;, &quot;text&quot;: &quot;High demand variability requires more safety stock to maintain service level.&quot;,          &quot;meta&quot;: {&quot;topic&quot;: &quot;best_practice&quot;}},
+]
+
+print(&quot;Embedding and storing documents...&quot;)
+# ----- TODO 1: Embed every text and add ids, vectors, texts and metadata to the collection -----
+# Hint: vectors = embed.embed_documents([d[&quot;text&quot;] for d in docs])
+# Hint: collection.add(ids=[...], embeddings=vectors, documents=[...], metadatas=[...])
+pass  # replace with your code
+print(f&quot;Collection has {collection.count()} documents\n&quot;)
+
+
+def retrieve(query: str, n: int = 3, where: dict | None = None) -&gt; list[str]:
+    &quot;&quot;&quot;Return the n most similar texts. `where` is an optional metadata filter, e.g. {&quot;topic&quot;: &quot;formula&quot;}.&quot;&quot;&quot;
+    # ----- TODO 2: Embed the query and search the collection (apply the filter only if one is given) -----
+    # Hint: qv = embed.embed_query(query)
+    # Hint: collection.query(query_embeddings=[qv], n_results=n, where=where)
+    # Hint: Only add the where filter when one is given (it is None by default)
+    # Hint: The texts are in results[&quot;documents&quot;][0]
+    return []  # replace with your code
+
+
+print(&quot;=== Query: &#x27;pharma reorder safety stock&#x27; ===&quot;)
+for chunk in retrieve(&quot;pharma reorder safety stock&quot;):
+    print(&quot; •&quot;, chunk)
+
+print(&quot;\n=== Query: &#x27;how to calculate stock&#x27; (formulas only) ===&quot;)
+for chunk in retrieve(&quot;how to calculate stock&quot;, where={&quot;topic&quot;: &quot;formula&quot;}):
+    print(&quot; •&quot;, chunk)
+
+print(&quot;\n=== Query: &#x27;electronics inventory management&#x27; (categories only) ===&quot;)
+for chunk in retrieve(&quot;electronics inventory management&quot;, where={&quot;topic&quot;: &quot;category&quot;}):
+    print(&quot; •&quot;, chunk)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">03 Chromadb Retrieval</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/03_chromadb_retrieval.py</span></div>
+<pre><code data-lang="python">
+import chromadb
+from langchain_huggingface import HuggingFaceEmbeddings
+
+# Same local model as Step 02, wrapped by LangChain
+embed = HuggingFaceEmbeddings(
+    model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
+    model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
+    encode_kwargs={&quot;normalize_embeddings&quot;: True},
+)
+
+client = chromadb.Client()  # in-memory ChromaDB (nothing saved to disk)
+collection = client.create_collection(&quot;inventory_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
+
+docs = [
+    {&quot;id&quot;: &quot;ss-formula&quot;,  &quot;text&quot;: &quot;Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.&quot;, &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
+    {&quot;id&quot;: &quot;rop-formula&quot;, &quot;text&quot;: &quot;Reorder Point (ROP) = (avg_daily_demand * lead_time) + safety_stock.&quot;,                 &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
+    {&quot;id&quot;: &quot;electronics&quot;, &quot;text&quot;: &quot;Electronics: lead times 14-30 days, service level 95-99%, high obsolescence risk.&quot;,     &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;pharma&quot;,      &quot;text&quot;: &quot;Pharma: lead times 7-21 days, service level 99%+, strict FIFO and expiry management.&quot;, &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;fmcg&quot;,        &quot;text&quot;: &quot;FMCG: lead times 3-7 days, high steady demand, service level 95-98%.&quot;,                 &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;raw-mat&quot;,     &quot;text&quot;: &quot;Raw materials: lead times 10-45 days, service level 90-95%.&quot;,                           &quot;meta&quot;: {&quot;topic&quot;: &quot;category&quot;}},
+    {&quot;id&quot;: &quot;abc&quot;,         &quot;text&quot;: &quot;ABC Analysis: A-items need tight control and high service levels.&quot;,                      &quot;meta&quot;: {&quot;topic&quot;: &quot;best_practice&quot;}},
+    {&quot;id&quot;: &quot;variability&quot;, &quot;text&quot;: &quot;High demand variability requires more safety stock to maintain service level.&quot;,          &quot;meta&quot;: {&quot;topic&quot;: &quot;best_practice&quot;}},
+]
+
+print(&quot;Embedding and storing documents...&quot;)
+# ----- TODO 1 (solved): Embed every text and add ids, vectors, texts and metadata to the collection -----
+vectors = embed.embed_documents([d[&quot;text&quot;] for d in docs])
+collection.add(
+    ids=[d[&quot;id&quot;] for d in docs],
+    embeddings=vectors,
+    documents=[d[&quot;text&quot;] for d in docs],
+    metadatas=[d[&quot;meta&quot;] for d in docs],
+)
+print(f&quot;Collection has {collection.count()} documents\n&quot;)
+
+
+def retrieve(query: str, n: int = 3, where: dict | None = None) -&gt; list[str]:
+    &quot;&quot;&quot;Return the n most similar texts. `where` is an optional metadata filter, e.g. {&quot;topic&quot;: &quot;formula&quot;}.&quot;&quot;&quot;
+    # ----- TODO 2 (solved): Embed the query and search the collection (apply the filter only if one is given) -----
+    qv = embed.embed_query(query)
+    kwargs = {&quot;query_embeddings&quot;: [qv], &quot;n_results&quot;: n}
+    if where:
+        kwargs[&quot;where&quot;] = where
+    results = collection.query(**kwargs)
+    return results[&quot;documents&quot;][0]
+
+
+print(&quot;=== Query: &#x27;pharma reorder safety stock&#x27; ===&quot;)
+for chunk in retrieve(&quot;pharma reorder safety stock&quot;):
+    print(&quot; •&quot;, chunk)
+
+print(&quot;\n=== Query: &#x27;how to calculate stock&#x27; (formulas only) ===&quot;)
+for chunk in retrieve(&quot;how to calculate stock&quot;, where={&quot;topic&quot;: &quot;formula&quot;}):
+    print(&quot; •&quot;, chunk)
+
+print(&quot;\n=== Query: &#x27;electronics inventory management&#x27; (categories only) ===&quot;)
+for chunk in retrieve(&quot;electronics inventory management&quot;, where={&quot;topic&quot;: &quot;category&quot;}):
+    print(&quot; •&quot;, chunk)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-composable-llm-chains-why-llms-shouldnt-do-math" data-topic="5-composable-llm-chains-why-llms-shouldnt-do-math">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-composable-llm-chains-why-llms-shouldnt-do-math">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-composable-llm-chains-why-llms-shouldnt-do-math" class="topic-title">Composable LLM Chains &amp; Why LLMs Shouldn&#x27;t Do Math<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-composable-llm-chains-why-llms-shouldnt-do-math">
+                    <div class="part-section is-collapsed" id="5-composable-llm-chains-why-llms-shouldnt-do-math-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-composable-llm-chains-why-llms-shouldnt-do-math-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-composable-llm-chains-why-llms-shouldnt-do-math-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/04_llm_chain.py</code>, <code>2_SHARE_AFTER_Solution_Code/04_llm_chain.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="5-composable-llm-chains-why-llms-shouldnt-do-math-concept">Concept<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-concept" title="Permanent link">#</a></h3>
+<p>Step 04 introduces LangChain Expression Language (LCEL) by wiring a reusable prompt template, a chat model (<code>ChatOpenAI</code>), and an output parser into a single runnable pipeline: <code>prompt | llm | StrOutputParser()</code>. Deliberately asking the LLM to compute safety stock and desired stock itself — then checking its output against exact Python math — exposes a critical limitation of LLMs.</p>
+<h3 id="5-composable-llm-chains-why-llms-shouldnt-do-math-how-it-works">How It Works<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">SKU Parameters (dict) ──► ChatPromptTemplate ──► ChatOpenAI ──► StrOutputParser ──► Plain Text
+                                                                                         │
+                                                          Compare against Python math ◄──┘</div>
+<h3 id="5-composable-llm-chains-why-llms-shouldnt-do-math-key-mental-models">Key Mental Models<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Prompt templates separate instructions from data</strong>: <code>ChatPromptTemplate.from_messages(...)</code> defines a stable <code>system</code> role (persona, formulas, output format) and a <code>human</code> message with <code>{variable}</code> slots filled dynamically on each <code>.invoke(params)</code> call.</li>
+<li><strong>The pipe (<code>|</code>) operator</strong>: Chaining <code>prompt | llm | StrOutputParser()</code> passes the formatted messages into the LLM and extracts the raw string from the returned <code>AIMessage</code>, making the whole chain callable with a single <code>.invoke(...)</code>.</li>
+<li><strong>LLMs predict tokens, they do not calculate</strong>: Even when given the exact formulas and Z-table in the system prompt, an LLM approximates arithmetic (especially square roots like <code>√21</code>). It may be close, slightly off in decimals, or outright wrong. Multiplied across hundreds of SKUs, small rounding or arithmetic errors translate directly into stockouts or excess capital locked in inventory.</li>
+</ol>
+<h3 id="5-composable-llm-chains-why-llms-shouldnt-do-math-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Missing template variables</strong>: Every <code>{name}</code> placeholder in <code>ChatPromptTemplate</code> must exist as a key in the dictionary passed to <code>.invoke(...)</code>, otherwise LangChain raises a <code>KeyError</code>.</li>
+<li><strong>Design takeaway</strong>: Use LLMs for reasoning, explanation, and communication — never for exact business arithmetic. That sets up tool calling in Step 06.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-composable-llm-chains-why-llms-shouldnt-do-math-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-composable-llm-chains-why-llms-shouldnt-do-math-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-composable-llm-chains-why-llms-shouldnt-do-math-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-composable-llm-chains-why-llms-shouldnt-do-math-code">
+                            <div class="code-ref-header"><span class="code-ref-title">04 Llm Chain</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/04_llm_chain.py</span></div>
+<pre><code data-lang="python">
+import math
+
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
+
+# A prompt template = a message with blanks ({...}) that we fill in on every call
+prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;&quot;&quot;You are an inventory planning expert.
+
+Given these parameters, compute the desired stock level step by step.
+
+Formulas:
+  Safety Stock  = Z * demand_std_dev * sqrt(lead_time_days)
+  Desired Stock = (avg_daily_demand * lead_time_days) + Safety Stock
+
+Z-scores: 90% -&gt; 1.28 | 95% -&gt; 1.65 | 97% -&gt; 1.88 | 98% -&gt; 2.05 | 99% -&gt; 2.33
+
+End your response with exactly:
+DESIRED_STOCK: &lt;number&gt;&quot;&quot;&quot;),
+    (&quot;human&quot;,
+     &quot;SKU: {sku_id} ({sku_name})\n&quot;
+     &quot;Lead Time      : {lead_time_days} days\n&quot;
+     &quot;Daily Demand   : {avg_daily_demand} units/day\n&quot;
+     &quot;Demand Std Dev : {demand_std_dev} units/day\n&quot;
+     &quot;Service Level  : {service_level}%&quot;),
+])
+
+# ----- TODO 1: Build the chain: prompt -&gt; llm -&gt; StrOutputParser -----
+# Hint: LangChain joins steps with the pipe operator |
+# Hint: StrOutputParser() turns the LLM&#x27;s message object into a plain string
+chain = None  # replace with your code
+
+Z_TABLE = {90: 1.28, 95: 1.65, 97: 1.88, 98: 2.05, 99: 2.33}
+
+test_cases = [
+    {&quot;sku_id&quot;: &quot;SKU-001&quot;, &quot;sku_name&quot;: &quot;Wireless Headphones&quot;, &quot;lead_time_days&quot;: 21, &quot;avg_daily_demand&quot;: 8,  &quot;demand_std_dev&quot;: 2.0,  &quot;service_level&quot;: 98},
+    {&quot;sku_id&quot;: &quot;SKU-003&quot;, &quot;sku_name&quot;: &quot;Instant Noodles&quot;,     &quot;lead_time_days&quot;: 4,  &quot;avg_daily_demand&quot;: 80, &quot;demand_std_dev&quot;: 10.0, &quot;service_level&quot;: 95},
+]
+
+for params in test_cases:
+    print(f&quot;\n{&#x27;=&#x27; * 60}\nSKU: {params[&#x27;sku_id&#x27;]} — {params[&#x27;sku_name&#x27;]}\n{&#x27;=&#x27; * 60}&quot;)
+
+    # ----- TODO 2: Run the chain with this SKU&#x27;s parameters and print the result -----
+    # Hint: chain.invoke(params) fills every {variable} in the prompt from the dict
+    result = &quot;TODO&quot;  # replace with your code
+    print(result)
+
+    # The exact answer, computed in Python, to compare with the LLM&#x27;s maths
+    z = Z_TABLE[params[&quot;service_level&quot;]]
+    safety = z * params[&quot;demand_std_dev&quot;] * math.sqrt(params[&quot;lead_time_days&quot;])
+    desired = params[&quot;avg_daily_demand&quot;] * params[&quot;lead_time_days&quot;] + safety
+    print(f&quot;\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}&quot;)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">04 Llm Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/04_llm_chain.py</span></div>
+<pre><code data-lang="python">
+import math
+
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
+
+# A prompt template = a message with blanks ({...}) that we fill in on every call
+prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;&quot;&quot;You are an inventory planning expert.
+
+Given these parameters, compute the desired stock level step by step.
+
+Formulas:
+  Safety Stock  = Z * demand_std_dev * sqrt(lead_time_days)
+  Desired Stock = (avg_daily_demand * lead_time_days) + Safety Stock
+
+Z-scores: 90% -&gt; 1.28 | 95% -&gt; 1.65 | 97% -&gt; 1.88 | 98% -&gt; 2.05 | 99% -&gt; 2.33
+
+End your response with exactly:
+DESIRED_STOCK: &lt;number&gt;&quot;&quot;&quot;),
+    (&quot;human&quot;,
+     &quot;SKU: {sku_id} ({sku_name})\n&quot;
+     &quot;Lead Time      : {lead_time_days} days\n&quot;
+     &quot;Daily Demand   : {avg_daily_demand} units/day\n&quot;
+     &quot;Demand Std Dev : {demand_std_dev} units/day\n&quot;
+     &quot;Service Level  : {service_level}%&quot;),
+])
+
+# ----- TODO 1 (solved): Build the chain: prompt -&gt; llm -&gt; StrOutputParser -----
+chain = prompt | llm | StrOutputParser()
+
+Z_TABLE = {90: 1.28, 95: 1.65, 97: 1.88, 98: 2.05, 99: 2.33}
+
+test_cases = [
+    {&quot;sku_id&quot;: &quot;SKU-001&quot;, &quot;sku_name&quot;: &quot;Wireless Headphones&quot;, &quot;lead_time_days&quot;: 21, &quot;avg_daily_demand&quot;: 8,  &quot;demand_std_dev&quot;: 2.0,  &quot;service_level&quot;: 98},
+    {&quot;sku_id&quot;: &quot;SKU-003&quot;, &quot;sku_name&quot;: &quot;Instant Noodles&quot;,     &quot;lead_time_days&quot;: 4,  &quot;avg_daily_demand&quot;: 80, &quot;demand_std_dev&quot;: 10.0, &quot;service_level&quot;: 95},
+]
+
+for params in test_cases:
+    print(f&quot;\n{&#x27;=&#x27; * 60}\nSKU: {params[&#x27;sku_id&#x27;]} — {params[&#x27;sku_name&#x27;]}\n{&#x27;=&#x27; * 60}&quot;)
+
+    # ----- TODO 2 (solved): Run the chain with this SKU&#x27;s parameters and print the result -----
+    result = chain.invoke(params)
+    print(result)
+
+    # The exact answer, computed in Python, to compare with the LLM&#x27;s maths
+    z = Z_TABLE[params[&quot;service_level&quot;]]
+    safety = z * params[&quot;demand_std_dev&quot;] * math.sqrt(params[&quot;lead_time_days&quot;])
+    desired = params[&quot;avg_daily_demand&quot;] * params[&quot;lead_time_days&quot;] + safety
+    print(f&quot;\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-retrieval-augmented-generation-rag-chains" data-topic="6-retrieval-augmented-generation-rag-chains">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-retrieval-augmented-generation-rag-chains">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-retrieval-augmented-generation-rag-chains" class="topic-title">Retrieval-Augmented Generation (RAG) Chains<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-retrieval-augmented-generation-rag-chains">
+                    <div class="part-section is-collapsed" id="6-retrieval-augmented-generation-rag-chains-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-retrieval-augmented-generation-rag-chains-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-retrieval-augmented-generation-rag-chains-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/05_rag_chain.py</code>, <code>2_SHARE_AFTER_Solution_Code/05_rag_chain.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="6-retrieval-augmented-generation-rag-chains-concept">Concept<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-concept" title="Permanent link">#</a></h3>
+<p>A general-purpose LLM does not know your organization&#x27;s internal policies, category rules, or standard Z-score conventions. <strong>RAG (Retrieve → Augment → Generate)</strong> bridges this gap by querying ChromaDB for the top relevant knowledge notes at runtime and injecting them into the system prompt&#x27;s <code>{rag_context}</code> slot before the LLM generates its answer.</p>
+<h3 id="6-retrieval-augmented-generation-rag-chains-how-it-works">How It Works<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">SKU / User Query
+       │
+       ├──► [1. RETRIEVE] ChromaDB top-k search ──► Bullet-list context string
+       │                                                     │
+       └──► [2. AUGMENT]  Inject {rag_context} + SKU fields into ChatPromptTemplate
+                                                             │
+                                                             ▼
+                                         [3. GENERATE] llm | StrOutputParser()</div>
+<h3 id="6-retrieval-augmented-generation-rag-chains-key-mental-models">Key Mental Models<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>A/B verification (<code>bare_chain</code> vs. <code>rag_chain</code>)</strong>: Running the exact same Pharma SKU (<code>Paracetamol 500mg</code>, 99% service level) through a prompt <em>without</em> context and a prompt <em>with</em> retrieved notes makes the value of RAG immediately visible: only the RAG-augmented response cites company-specific rules such as strict FIFO, expiry management, and the 40% safety-stock jump from 95% to 99%.</li>
+<li><strong>Why retrieve top 3 instead of stuffing the entire KB</strong>:
+<ol>
+<li><strong>Cost and latency</strong>: Fewer input tokens mean faster, cheaper calls.</li>
+<li><strong>Signal-to-noise ratio</strong>: Irrelevant notes distract the model and degrade answer quality.</li>
+<li><strong>Scalability habit</strong>: While 6–13 notes could fit in a prompt, real enterprise knowledge bases hold thousands of documents where selective retrieval is mandatory.</li>
+</ol></li>
+</ol>
+<h3 id="6-retrieval-augmented-generation-rag-chains-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Context merging</strong>: When invoking <code>rag_chain</code>, you must merge both the SKU dictionary and <code>&quot;rag_context&quot;</code> into one input dict (<code>{**sku, &quot;rag_context&quot;: context}</code>).</li>
+<li><strong>Retrieval quality caps generation quality</strong>: If the query string fails to surface the right policy note, the LLM falls back to generic training knowledge.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-retrieval-augmented-generation-rag-chains-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-retrieval-augmented-generation-rag-chains-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-retrieval-augmented-generation-rag-chains-code">
+                            <div class="code-ref-header"><span class="code-ref-title">05 Rag Chain</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/05_rag_chain.py</span></div>
+<pre><code data-lang="python">
+import chromadb
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ----------------------------------------------------------------------------
+# 1) Build the knowledge base (same idea as Step 03)
+# ----------------------------------------------------------------------------
+embed = HuggingFaceEmbeddings(
+    model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
+    model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
+    encode_kwargs={&quot;normalize_embeddings&quot;: True},
+)
+
+client = chromadb.Client()
+col = client.create_collection(&quot;inv_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
+
+KB = [
+    (&quot;ss&quot;,   &quot;Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.&quot;),
+    (&quot;rop&quot;,  &quot;Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.&quot;),
+    (&quot;elec&quot;, &quot;Electronics: lead times 14-30 days, high obsolescence risk.&quot;),
+    (&quot;ph&quot;,   &quot;Pharma: 99%+ service level, strict FIFO, expiry dates matter.&quot;),
+    (&quot;slv&quot;,  &quot;Raising service level from 95% to 99% increases safety stock by about 40% (Z goes from 1.65 to 2.33).&quot;),
+    (&quot;var&quot;,  &quot;High demand variability requires more safety stock for the same service level.&quot;),
+]
+vecs = embed.embed_documents([text for _, text in KB])
+col.add(ids=[doc_id for doc_id, _ in KB], embeddings=vecs, documents=[text for _, text in KB])
+
+
+def retrieve_context(query: str, n: int = 3) -&gt; str:
+    &quot;&quot;&quot;RETRIEVE: return the n most relevant KB passages as one bullet-list string.&quot;&quot;&quot;
+    # ----- TODO 1: Search the collection and return the passages as a bullet list (&quot;- passage&quot; per line) -----
+    # Hint: qv = embed.embed_query(query); res = col.query(query_embeddings=[qv], n_results=n)
+    # Hint: The passages are in res[&quot;documents&quot;][0]
+    # Hint: &quot;\n&quot;.join(f&quot;- {c}&quot; for c in passages)
+    return &quot;&quot;  # replace with your code
+
+
+# ----------------------------------------------------------------------------
+# 2) Two prompts: one WITHOUT extra knowledge, one WITH a {rag_context} slot
+# ----------------------------------------------------------------------------
+human_msg = (
+    &quot;SKU: {sku_name} | Category: {category}\n&quot;
+    &quot;Current Stock: {current_stock} | Lead Time: {lead_time_days} days\n&quot;
+    &quot;Daily Demand: {avg_daily_demand} (std dev {demand_std_dev}) | Service Level: {service_level}%&quot;
+)
+
+bare_prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;You are an inventory planning expert. Advise on reorder strategy in under 150 words.&quot;),
+    (&quot;human&quot;, human_msg),
+])
+
+rag_prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;,
+# ... (see full file: 05_rag_chain.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">05 Rag Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/05_rag_chain.py</span></div>
+<pre><code data-lang="python">
+import chromadb
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ----------------------------------------------------------------------------
+# 1) Build the knowledge base (same idea as Step 03)
+# ----------------------------------------------------------------------------
+embed = HuggingFaceEmbeddings(
+    model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
+    model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
+    encode_kwargs={&quot;normalize_embeddings&quot;: True},
+)
+
+client = chromadb.Client()
+col = client.create_collection(&quot;inv_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
+
+KB = [
+    (&quot;ss&quot;,   &quot;Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.&quot;),
+    (&quot;rop&quot;,  &quot;Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.&quot;),
+    (&quot;elec&quot;, &quot;Electronics: lead times 14-30 days, high obsolescence risk.&quot;),
+    (&quot;ph&quot;,   &quot;Pharma: 99%+ service level, strict FIFO, expiry dates matter.&quot;),
+    (&quot;slv&quot;,  &quot;Raising service level from 95% to 99% increases safety stock by about 40% (Z goes from 1.65 to 2.33).&quot;),
+    (&quot;var&quot;,  &quot;High demand variability requires more safety stock for the same service level.&quot;),
+]
+vecs = embed.embed_documents([text for _, text in KB])
+col.add(ids=[doc_id for doc_id, _ in KB], embeddings=vecs, documents=[text for _, text in KB])
+
+
+def retrieve_context(query: str, n: int = 3) -&gt; str:
+    &quot;&quot;&quot;RETRIEVE: return the n most relevant KB passages as one bullet-list string.&quot;&quot;&quot;
+    # ----- TODO 1 (solved): Search the collection and return the passages as a bullet list (&quot;- passage&quot; per line) -----
+    qv = embed.embed_query(query)
+    res = col.query(query_embeddings=[qv], n_results=n)
+    return &quot;\n&quot;.join(f&quot;- {c}&quot; for c in res[&quot;documents&quot;][0])
+
+
+# ----------------------------------------------------------------------------
+# 2) Two prompts: one WITHOUT extra knowledge, one WITH a {rag_context} slot
+# ----------------------------------------------------------------------------
+human_msg = (
+    &quot;SKU: {sku_name} | Category: {category}\n&quot;
+    &quot;Current Stock: {current_stock} | Lead Time: {lead_time_days} days\n&quot;
+    &quot;Daily Demand: {avg_daily_demand} (std dev {demand_std_dev}) | Service Level: {service_level}%&quot;
+)
+
+bare_prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;You are an inventory planning expert. Advise on reorder strategy in under 150 words.&quot;),
+    (&quot;human&quot;, human_msg),
+])
+
+rag_prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;,
+     &quot;You are an inventory planning expert. Advise on reorder strategy in under 150 words.\n\n&quot;
+# ... (see full file: 05_rag_chain.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-tool-calling-the-manual-agent-loop" data-topic="7-tool-calling-the-manual-agent-loop">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-tool-calling-the-manual-agent-loop">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-tool-calling-the-manual-agent-loop" class="topic-title">Tool Calling &amp; the Manual Agent Loop<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-tool-calling-the-manual-agent-loop">
+                    <div class="part-section is-collapsed" id="7-tool-calling-the-manual-agent-loop-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-tool-calling-the-manual-agent-loop-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-tool-calling-the-manual-agent-loop-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/06_tool_calling_agent.py</code>, <code>2_SHARE_AFTER_Solution_Code/06_tool_calling_agent.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="7-tool-calling-the-manual-agent-loop-concept">Concept<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-concept" title="Permanent link">#</a></h3>
+<p>To fix the arithmetic unreliability exposed in Step 04, Step 06 separates <strong>decision-making</strong> from <strong>execution</strong>: exact math (<code>calculate_safety_stock</code>, <code>calculate_reorder_point</code>) and data lookups (<code>lookup_sku_stock</code>) live in <code>@tool</code>-decorated Python functions, while the LLM decides <em>which</em> tools to call, in <em>what</em> order, and <em>when</em> it has enough information to answer.</p>
+<h3 id="7-tool-calling-the-manual-agent-loop-how-it-works">How It Works<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">HumanMessage (question)
+        │
+        ▼
+  [LLM with bind_tools] ── response.tool_calls present? ──► Look up TOOL_MAP[name]
+        ▲                                                          │
+        │                                                          ▼
+        │                                               Execute Python @tool
+        │                                                          │
+        └──────── Append ToolMessage (json + tool_call_id) ────────┘
+        │
+        └── no tool_calls ──► Return response.text (final answer)</div>
+<h3 id="7-tool-calling-the-manual-agent-loop-key-mental-models">Key Mental Models<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Binding tools (<code>llm.bind_tools(tools)</code>)</strong>: Sends each tool&#x27;s function name, typed parameter schema, and docstring to the LLM so it knows what capabilities exist and when to invoke them.</li>
+<li><strong>Why a loop is required</strong>: Multi-step questions like <em>&quot;Does SKU-005 need to be reordered?&quot;</em> cannot be solved in one shot. The model must first call <code>lookup_sku_stock</code>, read the returned parameters, then call <code>calculate_safety_stock</code>, then pass that result into <code>calculate_reorder_point</code>, and finally synthesize an answer.</li>
+<li><strong><code>ToolMessage</code> correlation</strong>: Every tool execution result is serialized (<code>json.dumps(result)</code>) and appended to <code>messages</code> with <code>tool_call_id=tc[&quot;id&quot;]</code> so the LLM knows exactly which request produced which output.</li>
+<li><strong><code>MAX_STEPS</code> safety net</strong>: Bounding the <code>for _ in range(MAX_STEPS)</code> loop (<code>MAX_STEPS = 8</code> here) prevents infinite loops and runaway API costs if a tool keeps failing and the LLM retries endlessly.</li>
+</ol>
+<h3 id="7-tool-calling-the-manual-agent-loop-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>LLM skipping tools</strong>: If the model tries to do mental math instead of calling a tool, sharpen the tool docstrings and reinforce an explicit system rule (<em>&quot;never do the maths yourself&quot;</em>).</li>
+<li><strong>Missing tool error handling</strong>: Returning structured error dicts (e.g., <code>{&quot;error&quot;: &quot;SKU-999 not found&quot;}</code>) lets the LLM recover gracefully and explain the problem to the user rather than crashing the loop.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="7-tool-calling-the-manual-agent-loop-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-tool-calling-the-manual-agent-loop-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#7-tool-calling-the-manual-agent-loop-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-tool-calling-the-manual-agent-loop-code">
+                            <div class="code-ref-header"><span class="code-ref-title">06 Tool Calling Agent</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/06_tool_calling_agent.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# Z-score for each service level (standard normal table)
+Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
+
+
+# ── Tools ─────────────────────────────────────────────────────────────────────
+@tool
+def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate safety stock (extra buffer units).
+    safety_stock = Z * demand_std_dev * sqrt(lead_time_days)
+    Z-scores: 90%-&gt;1.28, 95%-&gt;1.65, 97%-&gt;1.88, 98%-&gt;2.05, 99%-&gt;2.33
+    &quot;&quot;&quot;
+    z = Z_TABLE.get(round(service_level_pct), 1.65)
+    return round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+
+
+@tool
+def calculate_reorder_point(avg_daily_demand: float, lead_time_days: float, safety_stock: float) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate the reorder point (ROP): reorder when stock falls to this level.
+    ROP = (avg_daily_demand * lead_time_days) + safety_stock
+    &quot;&quot;&quot;
+    return round(avg_daily_demand * lead_time_days + safety_stock, 2)
+
+
+@tool
+def lookup_sku_stock(sku_id: str) -&gt; dict:
+    &quot;&quot;&quot;
+    Look up current stock and demand parameters for a SKU from the inventory database.
+    Returns: sku_id, sku_name, current_stock, avg_daily_demand, demand_std_dev, lead_time_days, service_level
+    &quot;&quot;&quot;
+    db = {  # a small pretend database
+        &quot;SKU-001&quot;: {&quot;sku_name&quot;: &quot;Wireless Headphones&quot;, &quot;current_stock&quot;: 150, &quot;avg_daily_demand&quot;: 8,  &quot;demand_std_dev&quot;: 2.0, &quot;lead_time_days&quot;: 21, &quot;service_level&quot;: 98},
+        &quot;SKU-002&quot;: {&quot;sku_name&quot;: &quot;Paracetamol 500mg&quot;,   &quot;current_stock&quot;: 800, &quot;avg_daily_demand&quot;: 40, &quot;demand_std_dev&quot;: 5.0, &quot;lead_time_days&quot;: 7,  &quot;service_level&quot;: 99},
+        &quot;SKU-005&quot;: {&quot;sku_name&quot;: &quot;Laptop 15-inch&quot;,      &quot;current_stock&quot;: 50,  &quot;avg_daily_demand&quot;: 3,  &quot;demand_std_dev&quot;: 1.0, &quot;lead_time_days&quot;: 30, &quot;service_level&quot;: 99},
+    }
+    record = db.get(sku_id.upper())
+    if not record:
+        return {&quot;error&quot;: f&quot;{sku_id} not found&quot;}
+    return {&quot;sku_id&quot;: sku_id.upper(), **record}
+
+
+# ── LLM with tools bound ──────────────────────────────────────────────────────
+tools = [calculate_safety_stock, calculate_reorder_point, lookup_sku_stock]
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;).bind_tools(tools)
+TOOL_MAP = {t.name: t for t in tools}
+
+MAX_STEPS = 8  # safety net: never loop forever
+# ... (see full file: 06_tool_calling_agent.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">06 Tool Calling Agent</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/06_tool_calling_agent.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# Z-score for each service level (standard normal table)
+Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
+
+
+# ── Tools ─────────────────────────────────────────────────────────────────────
+@tool
+def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate safety stock (extra buffer units).
+    safety_stock = Z * demand_std_dev * sqrt(lead_time_days)
+    Z-scores: 90%-&gt;1.28, 95%-&gt;1.65, 97%-&gt;1.88, 98%-&gt;2.05, 99%-&gt;2.33
+    &quot;&quot;&quot;
+    z = Z_TABLE.get(round(service_level_pct), 1.65)
+    return round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+
+
+@tool
+def calculate_reorder_point(avg_daily_demand: float, lead_time_days: float, safety_stock: float) -&gt; float:
+    &quot;&quot;&quot;
+    Calculate the reorder point (ROP): reorder when stock falls to this level.
+    ROP = (avg_daily_demand * lead_time_days) + safety_stock
+    &quot;&quot;&quot;
+    return round(avg_daily_demand * lead_time_days + safety_stock, 2)
+
+
+@tool
+def lookup_sku_stock(sku_id: str) -&gt; dict:
+    &quot;&quot;&quot;
+    Look up current stock and demand parameters for a SKU from the inventory database.
+    Returns: sku_id, sku_name, current_stock, avg_daily_demand, demand_std_dev, lead_time_days, service_level
+    &quot;&quot;&quot;
+    db = {  # a small pretend database
+        &quot;SKU-001&quot;: {&quot;sku_name&quot;: &quot;Wireless Headphones&quot;, &quot;current_stock&quot;: 150, &quot;avg_daily_demand&quot;: 8,  &quot;demand_std_dev&quot;: 2.0, &quot;lead_time_days&quot;: 21, &quot;service_level&quot;: 98},
+        &quot;SKU-002&quot;: {&quot;sku_name&quot;: &quot;Paracetamol 500mg&quot;,   &quot;current_stock&quot;: 800, &quot;avg_daily_demand&quot;: 40, &quot;demand_std_dev&quot;: 5.0, &quot;lead_time_days&quot;: 7,  &quot;service_level&quot;: 99},
+        &quot;SKU-005&quot;: {&quot;sku_name&quot;: &quot;Laptop 15-inch&quot;,      &quot;current_stock&quot;: 50,  &quot;avg_daily_demand&quot;: 3,  &quot;demand_std_dev&quot;: 1.0, &quot;lead_time_days&quot;: 30, &quot;service_level&quot;: 99},
+    }
+    record = db.get(sku_id.upper())
+    if not record:
+        return {&quot;error&quot;: f&quot;{sku_id} not found&quot;}
+    return {&quot;sku_id&quot;: sku_id.upper(), **record}
+
+
+# ── LLM with tools bound ──────────────────────────────────────────────────────
+tools = [calculate_safety_stock, calculate_reorder_point, lookup_sku_stock]
+llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;).bind_tools(tools)
+TOOL_MAP = {t.name: t for t in tools}
+
+MAX_STEPS = 8  # safety net: never loop forever
+# ... (see full file: 06_tool_calling_agent.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-multi-chain-pipelines-vs-dynamic-agents" data-topic="8-multi-chain-pipelines-vs-dynamic-agents">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-multi-chain-pipelines-vs-dynamic-agents">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-multi-chain-pipelines-vs-dynamic-agents" class="topic-title">Multi-Chain Pipelines vs. Dynamic Agents<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-multi-chain-pipelines-vs-dynamic-agents">
+                    <div class="part-section is-collapsed" id="8-multi-chain-pipelines-vs-dynamic-agents-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-multi-chain-pipelines-vs-dynamic-agents-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-multi-chain-pipelines-vs-dynamic-agents-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/07_multi_chain_pipeline.py</code>, <code>2_SHARE_AFTER_Solution_Code/07_multi_chain_pipeline.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="8-multi-chain-pipelines-vs-dynamic-agents-concept">Concept<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-concept" title="Permanent link">#</a></h3>
+<p>Not every AI workflow should be an autonomous agent. Step 07 builds a <strong>deterministic multi-chain pipeline</strong> where <em>your Python code</em> controls the exact sequence of steps: query a 3-table SQLite database (<code>inventory</code>, <code>lead_time</code>, <code>demand</code>), call <code>safety_stock_tool</code> directly in Python, pass the verified numbers to Chain 1 (<code>compute_chain</code>) for explanation, and feed Chain 1&#x27;s text output as <code>{computation}</code> into Chain 2 (<code>reorder_chain</code>) for a final reorder recommendation.</p>
+<h3 id="8-multi-chain-pipelines-vs-dynamic-agents-how-it-works">How It Works<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">sku_id ──► fetch_sku() [SQLite 3-table JOIN]
+                │
+                ▼
+     safety_stock_tool.invoke() [Exact Python math — called by code, not LLM]
+                │
+                ▼
+     Chain 1: compute_chain [Explains numbers; instructed NOT to redo math]
+                │
+                ▼  ({computation})
+     Chain 2: reorder_chain [Recommends reorder qty &amp; urgency]</div>
+<h3 id="8-multi-chain-pipelines-vs-dynamic-agents-key-mental-models">Key Mental Models<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Chaining LLM outputs</strong>: Splitting one large task into focused chains (<code>compute_chain</code> -&gt; <code>reorder_chain</code>) keeps each prompt short, single-purpose, and easier to evaluate or swap independently.</li>
+<li><strong>Pipeline (Step 07) vs. Agent (Steps 06 &amp; 08)</strong>:
+<ol>
+<li><strong>Who decides the steps?</strong> Pipeline: you, in code. Agent: the LLM, at runtime.</li>
+<li><strong>Predictability</strong>: Pipeline executes the exact same steps every time (easy to test). Agent may choose different tool paths per run.</li>
+<li><strong>Flexibility for open questions</strong>: Pipeline only handles the exact flow you coded. Agent handles unanticipated questions (<em>&quot;list SKUs&quot;</em>, <em>&quot;compare two SKUs&quot;</em>, <em>&quot;which SKUs are most at risk?&quot;</em>).</li>
+<li><strong>Cost &amp; latency</strong>: Pipeline has a fixed number of LLM calls. Agent cost varies with question complexity.</li>
+<li><strong>When to use each</strong>: Use a <strong>pipeline</strong> for repeatable batch workflows (e.g., nightly reorder reports); use an <strong>agent</strong> for open-ended interactive chat assistants. Many production systems use a pipeline for the core flow and an agent at the edges.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="8-multi-chain-pipelines-vs-dynamic-agents-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-multi-chain-pipelines-vs-dynamic-agents-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-multi-chain-pipelines-vs-dynamic-agents-code">
+                            <div class="code-ref-header"><span class="code-ref-title">07 Multi Chain Pipeline</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/07_multi_chain_pipeline.py</span></div>
+<pre><code data-lang="python">
+import math
+import sqlite3
+
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ── 1) Database: 3 tables ─────────────────────────────────────────────────────
+conn = sqlite3.connect(&quot;:memory:&quot;)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (sku_id TEXT PRIMARY KEY, sku_name TEXT, category TEXT, current_stock REAL, service_level REAL);
+CREATE TABLE lead_time (sku_id TEXT PRIMARY KEY, lead_time_days REAL, supplier_name TEXT);
+CREATE TABLE demand    (sku_id TEXT PRIMARY KEY, avg_daily_demand REAL, demand_std_dev REAL);
+&quot;&quot;&quot;)
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, &quot;Electronics&quot;, 150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   &quot;Pharma&quot;,      800, 99),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,      &quot;Electronics&quot;,  50, 99),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;),
+    (&quot;SKU-002&quot;,  7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0), (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-005&quot;, 3, 1.0),
+])
+conn.commit()
+
+
+def fetch_sku(sku_id: str) -&gt; dict | None:
+    row = cur.execute(&quot;&quot;&quot;
+        SELECT i.*, l.lead_time_days, l.supplier_name, d.avg_daily_demand, d.demand_std_dev
+        FROM inventory i
+        JOIN lead_time l ON l.sku_id = i.sku_id
+        JOIN demand    d ON d.sku_id = i.sku_id
+        WHERE UPPER(i.sku_id) = UPPER(?)
+    &quot;&quot;&quot;, (sku_id,)).fetchone()
+    return dict(row) if row else None
+
+
+# ── 2) Tool: exact maths ──────────────────────────────────────────────────────
+Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
+
+
+@tool
+def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; dict:
+    &quot;&quot;&quot;Compute safety stock and desired stock level with exact arithmetic.&quot;&quot;&quot;
+    z = Z_TABLE.get(round(service_level_pct), 1.65)
+    ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+    desired = round(avg_daily_demand * lead_time_days + ss, 2)
+    return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
+# ... (see full file: 07_multi_chain_pipeline.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">07 Multi Chain Pipeline</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/07_multi_chain_pipeline.py</span></div>
+<pre><code data-lang="python">
+import math
+import sqlite3
+
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ── 1) Database: 3 tables ─────────────────────────────────────────────────────
+conn = sqlite3.connect(&quot;:memory:&quot;)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (sku_id TEXT PRIMARY KEY, sku_name TEXT, category TEXT, current_stock REAL, service_level REAL);
+CREATE TABLE lead_time (sku_id TEXT PRIMARY KEY, lead_time_days REAL, supplier_name TEXT);
+CREATE TABLE demand    (sku_id TEXT PRIMARY KEY, avg_daily_demand REAL, demand_std_dev REAL);
+&quot;&quot;&quot;)
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, &quot;Electronics&quot;, 150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   &quot;Pharma&quot;,      800, 99),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,      &quot;Electronics&quot;,  50, 99),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;),
+    (&quot;SKU-002&quot;,  7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0), (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-005&quot;, 3, 1.0),
+])
+conn.commit()
+
+
+def fetch_sku(sku_id: str) -&gt; dict | None:
+    row = cur.execute(&quot;&quot;&quot;
+        SELECT i.*, l.lead_time_days, l.supplier_name, d.avg_daily_demand, d.demand_std_dev
+        FROM inventory i
+        JOIN lead_time l ON l.sku_id = i.sku_id
+        JOIN demand    d ON d.sku_id = i.sku_id
+        WHERE UPPER(i.sku_id) = UPPER(?)
+    &quot;&quot;&quot;, (sku_id,)).fetchone()
+    return dict(row) if row else None
+
+
+# ── 2) Tool: exact maths ──────────────────────────────────────────────────────
+Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
+
+
+@tool
+def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; dict:
+    &quot;&quot;&quot;Compute safety stock and desired stock level with exact arithmetic.&quot;&quot;&quot;
+    z = Z_TABLE.get(round(service_level_pct), 1.65)
+    ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+    desired = round(avg_daily_demand * lead_time_days + ss, 2)
+    return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
+# ... (see full file: 07_multi_chain_pipeline.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-end-to-end-inventory-planning-agent-gradio-ui" data-topic="9-end-to-end-inventory-planning-agent-gradio-ui">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-end-to-end-inventory-planning-agent-gradio-ui">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-end-to-end-inventory-planning-agent-gradio-ui" class="topic-title">End-to-End Inventory Planning Agent &amp; Gradio UI<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-end-to-end-inventory-planning-agent-gradio-ui">
+                    <div class="part-section is-collapsed" id="9-end-to-end-inventory-planning-agent-gradio-ui-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-end-to-end-inventory-planning-agent-gradio-ui-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-end-to-end-inventory-planning-agent-gradio-ui-theory">
+                            <p><strong>Reference files:</strong> <code>1_GIVE_FIRST_Starter_Code/08_full_agent_app.py</code>, <code>2_SHARE_AFTER_Solution_Code/08_full_agent_app.py</code> <em>(requires <code>OPENAI_API_KEY</code>)</em></p>
+<h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-concept">Concept<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-concept" title="Permanent link">#</a></h3>
+<p>Step 08 unifies every previous building block into a browser-based <strong>Inventory Planning Agent</strong> powered by Gradio (<code>gr.ChatInterface</code>). For each user question, the app retrieves relevant policy notes from ChromaDB (RAG), injects them into the agent&#x27;s system prompt, runs the multi-step tool-calling loop against a 10-SKU SQLite database and an exact metrics calculator, and returns a plain-English recommendation in a web chat window.</p>
+<h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-how-it-works">How It Works<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-how-it-works" title="Permanent link">#</a></h3>
+<div class="ascii">User Question (Gradio Chat UI)
+        │
+        ├──► ChromaDB (13 KB notes) ──► Top-3 RAG context injected into SystemMessage
+        │
+        ▼
+  Agent Loop (up to MAX_STEPS = 15)
+        │
+        ├──► db_lookup(sku_id)          ──► SQLite 3-table JOIN (10 SKUs)
+        ├──► list_available_skus()      ──► SQLite inventory overview
+        └──► compute_stock_metrics(...) ──► Exact Z-score, safety stock, desired stock,
+                                            ceil(reorder_qty), reorder_needed
+        │
+        ▼
+  Plain-English Recommendation (quantity, urgency, domain-aware justification)</div>
+<h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-key-mental-models">Key Mental Models<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Consolidated metrics tool (<code>compute_stock_metrics</code>)</strong>: Instead of forcing the agent to make separate calls for safety stock and reorder point, one tool returns <code>z_score</code>, <code>safety_stock</code>, <code>desired_stock</code>, <code>reorder_quantity</code> (rounded up via <code>math.ceil</code>), and <code>reorder_needed</code> in a single atomic call — reducing loop turns and latency.</li>
+<li><strong>Higher step budget (<code>MAX_STEPS = 15</code>)</strong>: Open-ended queries like <em>&quot;Which SKUs are most at risk of stockout?&quot;</em> require listing all 10 SKUs and inspecting multiple items, so the step cap is raised from 8 to 15.</li>
+<li><strong>Production-minded web app details</strong>:
+<ol>
+<li><code>check_same_thread=False</code> on <code>sqlite3.connect(&quot;:memory:&quot;, ...)</code> is required because Gradio handles incoming chat requests on worker threads different from the main thread that created the DB.</li>
+<li><code>chat_handler</code> wraps <code>run_agent(message)</code> in a <code>try/except</code> block so runtime errors display a helpful recovery message instead of crashing the UI.</li>
+<li><strong>Stateless per turn</strong>: <code>chat_handler(message, history)</code> ignores <code>history</code>, meaning every question is answered independently (adding multi-turn conversation memory is a natural next extension).</li>
+</ol></li>
+<li><strong>Human judgment still matters</strong>: Even with exact math, edge cases like <code>SKU-009</code> (current stock <code>120</code> vs. desired stock <code>119.14</code> — less than 1 unit of margin) show why tools provide exact numbers while human managers still weigh upcoming festival seasons, supplier reliability, minimum order quantities, and in-transit shipments.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="9-end-to-end-inventory-planning-agent-gradio-ui-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-end-to-end-inventory-planning-agent-gradio-ui-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-end-to-end-inventory-planning-agent-gradio-ui-code">
+                            <div class="code-ref-header"><span class="code-ref-title">08 Full Agent App</span><span class="code-ref-file">1_GIVE_FIRST_Starter_Code/08_full_agent_app.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+import sqlite3
+
+import chromadb
+import gradio as gr
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# =============================================================================
+# 1. Database (3 tables, 10 SKUs)
+# =============================================================================
+# check_same_thread=False: Gradio answers in a different thread than the one that created the DB
+conn = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (
+    sku_id TEXT PRIMARY KEY, sku_name TEXT NOT NULL, category TEXT,
+    current_stock REAL NOT NULL, service_level REAL NOT NULL
+);
+CREATE TABLE lead_time (
+    sku_id TEXT PRIMARY KEY, lead_time_days REAL NOT NULL, supplier_name TEXT,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+CREATE TABLE demand (
+    sku_id TEXT PRIMARY KEY, avg_daily_demand REAL NOT NULL, demand_std_dev REAL NOT NULL,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+&quot;&quot;&quot;)
+
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;,     &quot;Electronics&quot;,   150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,       &quot;Pharma&quot;,        800, 99),
+    (&quot;SKU-003&quot;, &quot;Instant Noodles 12-pack&quot;, &quot;FMCG&quot;,          300, 95),
+    (&quot;SKU-004&quot;, &quot;Steel Rod 10mm&quot;,          &quot;Raw Materials&quot;, 300, 92),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,          &quot;Electronics&quot;,    50, 99),
+    (&quot;SKU-006&quot;, &quot;Vitamin C Tablets&quot;,       &quot;Pharma&quot;,        600, 97),
+    (&quot;SKU-007&quot;, &quot;Shampoo 400ml&quot;,           &quot;FMCG&quot;,          900, 95),
+    (&quot;SKU-008&quot;, &quot;Copper Wire 2.5mm&quot;,       &quot;Raw Materials&quot;, 150, 90),
+    (&quot;SKU-009&quot;, &quot;Bluetooth Speaker&quot;,       &quot;Electronics&quot;,   120, 96),
+    (&quot;SKU-010&quot;, &quot;Flour 5kg&quot;,               &quot;FMCG&quot;,         2000, 95),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;), (&quot;SKU-002&quot;, 7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-003&quot;, 4, &quot;FoodDist Pvt&quot;),     (&quot;SKU-004&quot;, 14, &quot;SteelWorks Inc&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),      (&quot;SKU-006&quot;, 10, &quot;PharmaPlus&quot;),
+    (&quot;SKU-007&quot;, 5, &quot;FMCG Direct&quot;),      (&quot;SKU-008&quot;, 21, &quot;CopperMine Co&quot;),
+    (&quot;SKU-009&quot;, 18, &quot;AudioWorld&quot;),      (&quot;SKU-010&quot;, 3, &quot;LocalMills&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0),  (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-003&quot;, 80, 10.0),
+# ... (see full file: 08_full_agent_app.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">08 Full Agent App</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/08_full_agent_app.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+import sqlite3
+
+import chromadb
+import gradio as gr
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# =============================================================================
+# 1. Database (3 tables, 10 SKUs)
+# =============================================================================
+# check_same_thread=False: Gradio answers in a different thread than the one that created the DB
+conn = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (
+    sku_id TEXT PRIMARY KEY, sku_name TEXT NOT NULL, category TEXT,
+    current_stock REAL NOT NULL, service_level REAL NOT NULL
+);
+CREATE TABLE lead_time (
+    sku_id TEXT PRIMARY KEY, lead_time_days REAL NOT NULL, supplier_name TEXT,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+CREATE TABLE demand (
+    sku_id TEXT PRIMARY KEY, avg_daily_demand REAL NOT NULL, demand_std_dev REAL NOT NULL,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+&quot;&quot;&quot;)
+
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;,     &quot;Electronics&quot;,   150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,       &quot;Pharma&quot;,        800, 99),
+    (&quot;SKU-003&quot;, &quot;Instant Noodles 12-pack&quot;, &quot;FMCG&quot;,          300, 95),
+    (&quot;SKU-004&quot;, &quot;Steel Rod 10mm&quot;,          &quot;Raw Materials&quot;, 300, 92),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,          &quot;Electronics&quot;,    50, 99),
+    (&quot;SKU-006&quot;, &quot;Vitamin C Tablets&quot;,       &quot;Pharma&quot;,        600, 97),
+    (&quot;SKU-007&quot;, &quot;Shampoo 400ml&quot;,           &quot;FMCG&quot;,          900, 95),
+    (&quot;SKU-008&quot;, &quot;Copper Wire 2.5mm&quot;,       &quot;Raw Materials&quot;, 150, 90),
+    (&quot;SKU-009&quot;, &quot;Bluetooth Speaker&quot;,       &quot;Electronics&quot;,   120, 96),
+    (&quot;SKU-010&quot;, &quot;Flour 5kg&quot;,               &quot;FMCG&quot;,         2000, 95),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;), (&quot;SKU-002&quot;, 7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-003&quot;, 4, &quot;FoodDist Pvt&quot;),     (&quot;SKU-004&quot;, 14, &quot;SteelWorks Inc&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),      (&quot;SKU-006&quot;, 10, &quot;PharmaPlus&quot;),
+    (&quot;SKU-007&quot;, 5, &quot;FMCG Direct&quot;),      (&quot;SKU-008&quot;, 21, &quot;CopperMine Co&quot;),
+    (&quot;SKU-009&quot;, 18, &quot;AudioWorld&quot;),      (&quot;SKU-010&quot;, 3, &quot;LocalMills&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0),  (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-003&quot;, 80, 10.0),
+# ... (see full file: 08_full_agent_app.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-how-all-building-blocks-connect" data-topic="10-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#10-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="10-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#10-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-how-all-building-blocks-connect-theory">
+                            <p>Every file in <code>15-rag-inventory-agent</code> adds exactly one architectural layer to the final assistant:</p>
+<div class="ascii">[01 SQLite]          Exact operational state (inventory, lead_time, demand)
+       +
+[02 Embeddings]      Meaning as unit-normalized 384-dim vectors (MiniLM)
+       +
+[03 ChromaDB]        Indexed vector store + metadata topic filters
+       +
+[04 LLM Chain]       Composable prompt | llm | parser (and proof LLMs can&#x27;t do math)
+       +
+[05 RAG Chain]       Retrieve top-3 policy notes -&gt; Augment system prompt -&gt; Generate
+       +
+[06 Tool Agent Loop] LLM chooses tools; Python executes exact math; MAX_STEPS guards loop
+       +
+[07 Multi-Chain]     Deterministic pipeline alternative when the workflow is fixed
+       │
+       ▼
+[08 Full Agent App]  DB + RAG + 3 Tools + 15-Step Loop + Gradio Web Chat UI</div>
+<ol>
+<li><strong>Steps 01–03 run completely offline</strong> and establish the two distinct memory systems an AI app needs: <strong>SQL</strong> for exact structured numbers and <strong>ChromaDB</strong> for unstructured domain knowledge.</li>
+<li><strong>Steps 04–05 introduce the LLM</strong> and show how to ground it in company policies via RAG — while exposing why arithmetic cannot be trusted to token prediction.</li>
+<li><strong>Steps 06–07 contrast the two core orchestration patterns</strong>: dynamic <strong>tool-calling agents</strong> (flexible, LLM-driven) versus fixed <strong>multi-chain pipelines</strong> (predictable, code-driven).</li>
+<li><strong>Step 08 brings it all together</strong> into an interactive Gradio application where SQL holds the facts, Python tools compute the math, RAG supplies the business judgment rules, and the LLM acts as the planner and communicator.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 11 -->
+            <section class="topic-section is-collapsed" id="sec-11-quick-self-check-questions" data-topic="11-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-11-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">11</span>
+                        <h2 id="11-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#11-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-11-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="11-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-11-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#11-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">7</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-11-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why shouldn&#x27;t you rely on an LLM to calculate safety stock and desired stock directly, even when you put the exact formulas in the system prompt?</p>
+    <p>LLMs predict likely tokens rather than executing arithmetic. They frequently drift on decimals or square roots (<code>√lead_time</code>), and small errors across hundreds of SKUs cause costly stockouts or overstocking. Exact math belongs in deterministic Python tools.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why do Steps 02 and 03 set <code>normalize_embeddings=True</code> when encoding text with <code>all-MiniLM-L6-v2</code>?</p>
+    <p>Normalizing scales every embedding vector to unit length (length 1). For unit vectors, cosine similarity is mathematically identical to the dot product (<code>passage_vectors @ qv</code>), making similarity scoring fast and simple.</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">What is the advantage of tagging documents with metadata (<code>{&quot;topic&quot;: &quot;formula&quot;}</code>, <code>{&quot;topic&quot;: &quot;category&quot;}</code>, etc.) in ChromaDB?</p>
+    <p>Metadata allows pre-filtering with <code>where={...}</code> before ranking by vector similarity, so you can restrict retrieval to only formulas or only category rules when needed.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">In Step 05, why retrieve only the top 3 notes instead of injecting all 13 knowledge-base notes into the system prompt?</p>
+    <p>Sending fewer notes lowers token cost and latency, prevents irrelevant notes from distracting the LLM, and builds the retrieval habit required when a real knowledge base has thousands of documents.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">Why is <code>MAX_STEPS</code> essential in the manual agent loop (Steps 06 and 08)?</p>
+    <p>If a tool repeatedly errors out or the LLM gets stuck re-requesting tools, an unbounded <code>while</code> loop would run forever, burning time and API spend. <code>MAX_STEPS</code> caps execution as a simple circuit breaker.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">When should you choose a multi-chain pipeline (Step 07) over a tool-calling agent (Steps 06 &amp; 08)?</p>
+    <p>Choose a <strong>pipeline</strong> when the workflow is fixed, repeatable, and needs predictable cost and testability (e.g., a nightly reorder report). Choose an <strong>agent</strong> when users ask open-ended, unpredictable questions (e.g., an interactive chat assistant).</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">Why does Step 08 pass <code>check_same_thread=False</code> to <code>sqlite3.connect(&quot;:memory:&quot;, ...)</code> and use <code>math.ceil</code> for reorder quantity?</p>
+    <p>Gradio handles chat requests in worker threads different from the main thread that created the SQLite connection, so SQLite would otherwise raise a thread-safety error. <code>math.ceil</code> rounds fractional reorder quantities <em>up</em> to whole units so you never order fewer units than required to meet the target service level.</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="14-rag-tool-calling-basics.html">&larr; 14. Tool Calling Basics</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="16-trip-buddy.html">16. Trip Buddy — End-to-End Capstone &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+</body>
+
+</html>

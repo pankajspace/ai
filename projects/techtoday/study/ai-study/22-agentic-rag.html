@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>22. Agentic RAG (CrewAI) | AI Study | TechToday</title>
+    <meta name="description" content="Moving from plain RAG to multi-agent retrieval with CrewAI agents, tasks, custom tools, and local DeepSeek runs." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-end-to-end-architecture">1. Big Picture: End-to-End Architecture</a></li><li><a href="#2-why-rag-exists">2. Why RAG Exists</a></li><li><a href="#3-traditional-rag-two-phase-pipeline">3. Traditional RAG: Two-Phase Pipeline</a></li><li><a href="#4-where-plain-rag-struggles-vs-agentic-rag">4. Where Plain RAG Struggles vs. Agentic RAG</a></li><li><a href="#5-the-agentic-rag-team-agents-tools-dual-llm-design">5. The Agentic RAG Team: Agents, Tools &amp; Dual-LLM Design</a></li><li><a href="#6-tracing-a-question-end-to-end">6. Tracing a Question End to End</a></li><li><a href="#7-real-world-use-cases-when-to-choose-agentic-rag">7. Real-World Use Cases &amp; When to Choose Agentic RAG</a></li><li><a href="#8-crewai-core-primitives-prompt-engineering">8. CrewAI Core Primitives &amp; Prompt Engineering</a></li><li><a href="#9-system-modules-architecture-decisions">9. System Modules &amp; Architecture Decisions</a></li><li><a href="#10-toolbox-local-execution-production-deployment">10. Toolbox, Local Execution &amp; Production Deployment</a></li><li><a href="#11-troubleshooting-pitfalls-quick-reference">11. Troubleshooting, Pitfalls &amp; Quick Reference</a></li><li><a href="#12-how-all-building-blocks-connect">12. How All Building Blocks Connect</a></li><li><a href="#13-quick-self-check-questions">13. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="22-agentic-rag">22. Agentic RAG — Revision Guide<a class="headerlink" href="#22-agentic-rag" title="Permanent link">#</a></h1>
+            <p class="lede"><strong>Overview:</strong> This guide distills how to build a multi-agent <strong>Retrieval-Augmented Generation (RAG)</strong> system using <strong>CrewAI</strong> and <strong>DeepSeek</strong> (via OpenRouter in the cloud or Ollama locally). Starting from plain RAG, it builds up to an agentic team that routes questions between a private PDF and the live web, checks its own answers for relevance and hallucinations, and falls back to web search whenever a check fails.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>13 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-end-to-end-architecture" data-topic="1-big-picture-end-to-end-architecture">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-end-to-end-architecture">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-end-to-end-architecture" class="topic-title">Big Picture: End-to-End Architecture<a class="headerlink" href="#1-big-picture-end-to-end-architecture" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-end-to-end-architecture">
+                    <div class="part-section is-collapsed" id="1-big-picture-end-to-end-architecture-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-end-to-end-architecture-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-end-to-end-architecture-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-end-to-end-architecture-theory">
+                            <p>Think of the system as a <strong>metro network</strong>. A user&#x27;s question enters at the <strong>Router</strong> junction and takes either the <strong>library line</strong> (the private PDF) or the <strong>web line</strong> (the live internet). Two inspectors (the graders) audit the retrieved answer before it reaches the user. If either check fails, a <strong>fallback line</strong> triggers a fresh web search.</p>
+<div class="study-diagram mermaid-diagram" aria-label="Big Picture: End-to-End Architecture diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Big Picture: End-to-End Architecture</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1">⛶ Expand</button>
+        </div>
+    </div>
+<ul>
+<li><strong>System footprint:</strong> 5 specialist agents, 5 sequential tasks, 2 tools (<code>rag_tool</code> and <code>web_search_tool</code>), and 2 LLMs (a reasoning orchestrator + a fast RAG summarizer) running inside one CrewAI <strong>Crew</strong>.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="1-big-picture-end-to-end-architecture-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-end-to-end-architecture-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#1-big-picture-end-to-end-architecture-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-end-to-end-architecture-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Main</span><span class="code-ref-file">agentic-rag-code/main.py</span></div>
+<pre><code data-lang="python">
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime
+
+from crewai import Crew, Process
+
+import config
+from agents import (
+    create_answer_generator_agent,
+    create_answer_grader_agent,
+    create_hallucination_grader_agent,
+    create_retriever_agent,
+    create_router_agent,
+)
+from llms import clean_text
+from tasks import (
+    create_answer_task,
+    create_grader_task,
+    create_hallucination_task,
+    create_retriever_task,
+    create_router_task,
+)
+from tools import create_rag_tool, web_search_tool
+
+DEFAULT_QUESTION = &quot;What is the self-attention mechanism in Transformers?&quot;
+
+
+def download_pdf(url: str, save_path: str) -&gt; None:
+    &quot;&quot;&quot;Download the PDF only if we don&#x27;t already have it.&quot;&quot;&quot;
+    if os.path.exists(save_path):
+        print(f&quot;PDF already present: {save_path}&quot;)
+        return
+    os.makedirs(os.path.dirname(save_path) or &quot;.&quot;, exist_ok=True)
+    print(f&quot;Downloading PDF from {url} ...&quot;)
+    request = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;Mozilla/5.0&quot;})
+    with urllib.request.urlopen(request, timeout=60) as response, open(save_path, &quot;wb&quot;) as f:
+        f.write(response.read())
+    print(f&quot;Saved to {save_path}&quot;)
+
+
+def build_crew() -&gt; Crew:
+    # ---- 1. TOOLS ---------------------------------------------------------
+    rag_tool = create_rag_tool(config.PDF_PATH)  # builds the vector DB (indexing)
+
+    # ---- 2. AGENTS --------------------------------------------------------
+    router = create_router_agent()
+    retriever = create_retriever_agent()
+    grader = create_answer_grader_agent()
+    hallucination_grader = create_hallucination_grader_agent()
+    answer_generator = create_answer_generator_agent()
+
+    # ---- 3. TASKS (each one can read the output of the ones before it) ----
+    router_task = create_router_task(router)
+    retriever_task = create_retriever_task(retriever, router_task, rag_tool, web_search_tool)
+    grader_task = create_grader_task(grader, retriever_task)
+    hallucination_task = create_hallucination_task(hallucination_grader, retriever_task, grader_task)
+# ... (see full file: main.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-why-rag-exists" data-topic="2-why-rag-exists">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-why-rag-exists">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-why-rag-exists" class="topic-title">Why RAG Exists<a class="headerlink" href="#2-why-rag-exists" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-why-rag-exists">
+                    <div class="part-section is-collapsed" id="2-why-rag-exists-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-why-rag-exists-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-why-rag-exists-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-why-rag-exists-theory">
+                            <h3 id="2-why-rag-exists-concept">Concept<a class="headerlink" href="#2-why-rag-exists-concept" title="Permanent link">#</a></h3>
+<p>An LLM trained on public text knows broad domains (finance, Python, Transformers) but has <strong>never seen your private documents</strong> (internal reports, HR policies, contracts, class notes). When asked about private material, it either refuses or <strong>hallucinates</strong>—confidently inventing plausible-sounding falsehoods.</p>
+<p><strong>RAG (Retrieval-Augmented Generation)</strong> solves this without retraining or fine-tuning. Read the acronym backwards:</p>
+<ol>
+<li><strong>Generation:</strong> The LLM writes an answer.</li>
+<li><strong>Augmented:</strong> First, we inject relevant external context into its prompt.</li>
+<li><strong>Retrieval:</strong> That context is fetched dynamically from our own document store.</li>
+</ol>
+<h3 id="2-why-rag-exists-key-mental-models">Key Mental Models<a class="headerlink" href="#2-why-rag-exists-key-mental-models" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Open-book exam:</strong> The LLM already knows how to reason and write, but performs far better when handed the textbook opened to the exact right page.</li>
+<li><strong>Why not paste the entire PDF into the prompt?</strong> Long documents (hundreds of pages) are slow, expensive, noisy, and often exceed the model&#x27;s context window. RAG sends only the few most relevant excerpts.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-traditional-rag-two-phase-pipeline" data-topic="3-traditional-rag-two-phase-pipeline">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-traditional-rag-two-phase-pipeline">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-traditional-rag-two-phase-pipeline" class="topic-title">Traditional RAG: Two-Phase Pipeline<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-traditional-rag-two-phase-pipeline">
+                    <div class="part-section is-collapsed" id="3-traditional-rag-two-phase-pipeline-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-traditional-rag-two-phase-pipeline-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-traditional-rag-two-phase-pipeline-theory">
+                            <h3 id="3-traditional-rag-two-phase-pipeline-concept">Concept<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-concept" title="Permanent link">#</a></h3>
+<p>Plain RAG splits into two phases: <strong>index the library once</strong>, then <strong>retrieve and generate</strong> for every incoming question.</p>
+<div class="study-diagram mermaid-diagram" aria-label="Traditional RAG, step by step diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Traditional RAG, step by step</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="3-traditional-rag-two-phase-pipeline-phase-1-indexing-done-once">Phase 1: Indexing (Done Once)<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-phase-1-indexing-done-once" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Load:</strong> Ingest documents (PDFs, Word files, web pages, text). This project uses <em>Attention Is All You Need</em> (the original Transformer paper).</li>
+<li><strong>Split into chunks:</strong> Break text into small pieces (roughly <strong>1,000–2,000 characters</strong>) with <strong>overlap</strong> between neighboring chunks so sentences cut across boundaries are not lost.</li>
+<li><strong>Embed (text to numbers):</strong> Pass each chunk through an embedding model (<code>BAAI/bge-small-en-v1.5</code>, producing <strong>384 numbers per chunk</strong>). Texts with similar meaning map to nearby vectors even when phrased differently (e.g., &quot;How do I cancel my order?&quot; and &quot;Steps to stop a purchase&quot;). This enables <strong>semantic search</strong>—searching by meaning rather than exact keywords.</li>
+<li><strong>Store in a vector database:</strong> Save each vector alongside its original text in <strong>ChromaDB</strong>, which persists locally to disk so indexing only runs once.</li>
+</ol>
+<h3 id="3-traditional-rag-two-phase-pipeline-phase-2-retrieval-generation-per-question">Phase 2: Retrieval + Generation (Per Question)<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-phase-2-retrieval-generation-per-question" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Embed the question</strong> using the <strong>exact same embedding model</strong>.</li>
+<li><strong>Similarity search:</strong> Query ChromaDB for the <strong>top-k</strong> closest chunks (<code>TOP_K=4</code>).</li>
+<li><strong>Prompt &amp; generate:</strong> Pass the question and retrieved chunks to the LLM to synthesize an answer.</li>
+</ol>
+<h3 id="3-traditional-rag-two-phase-pipeline-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Chunk size trade-off:</strong> Smaller chunks yield sharper retrieval precision but carry less surrounding context; larger chunks carry more context but introduce more noise.</li>
+<li><strong>Unbreakable embedding rule:</strong> Always embed documents and queries with the <strong>same embedding model</strong>. Different models produce incompatible vector spaces, making similarity distances meaningless.</li>
+<li><strong>Why a vector DB instead of SQL?</strong> Text is broken into tokens and represented as high-dimensional vectors (384 numbers per chunk here). SQL excels at exact lookups (&quot;find customer 42&quot;) but is poorly suited for finding the 4 nearest neighbors in 384-dimensional space; vector databases are purpose-built and indexed for similarity search.</li>
+<li><strong>Bridge to Agentic RAG:</strong> In the agentic architecture, this entire traditional RAG pipeline is wrapped inside a single callable tool (<code>rag_tool</code>).</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-traditional-rag-two-phase-pipeline-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-traditional-rag-two-phase-pipeline-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-traditional-rag-two-phase-pipeline-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step1 Plain Rag</span><span class="code-ref-file">agentic-rag-code/step1_plain_rag.py</span></div>
+<pre><code data-lang="python">
+import sys
+import time
+
+import config
+from llms import clean_text, get_rag_llm
+from main import download_pdf
+from tools import RAG_PROMPT, create_pdf_search_tool
+
+
+def plain_rag(question: str) -&gt; str:
+    # 1. INDEXING (only slow the first time; the vectors are saved on disk)
+    library = create_pdf_search_tool(config.PDF_PATH)
+
+    # 2. RETRIEVAL: get the top-k most similar chunks
+    chunks = library.run(query=question)
+    print(&quot;\n----- CHUNKS FOUND (first 600 characters) -----&quot;)
+    print(chunks[:600], &quot;...&quot;)
+
+    # 3. GENERATION: one LLM call with question + chunks
+    llm = get_rag_llm()
+    answer = clean_text(llm.call(RAG_PROMPT.format(context=chunks, question=question)))
+    return answer
+
+
+if __name__ == &quot;__main__&quot;:
+    if config.RAG_LLM_MODE == &quot;groq&quot; and not config.GROQ_API_KEY:
+        sys.exit(&quot;GROQ_API_KEY is empty. Add it to .env, or set RAG_LLM_MODE=same.&quot;)
+
+    question = &quot; &quot;.join(sys.argv[1:]).strip() or &quot;What is multi-head attention?&quot;
+    download_pdf(config.PDF_URL, config.PDF_PATH)
+
+    start = time.time()
+    answer = plain_rag(question)
+    print(&quot;\n&quot; + &quot;=&quot; * 70)
+    print(&quot;QUESTION :&quot;, question)
+    print(&quot;ANSWER   :&quot;, answer)
+    print(f&quot;TIME     : {time.time() - start:.1f} seconds  (1 LLM call)&quot;)
+    print(&quot;=&quot; * 70)
+    if &quot;NOT_FOUND_IN_DOCUMENT&quot; in answer:
+        print(&quot;Plain RAG had nowhere else to look. Agentic RAG (main.py) would\n&quot;
+              &quot;route this question to the web instead.&quot;)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-where-plain-rag-struggles-vs-agentic-rag" data-topic="4-where-plain-rag-struggles-vs-agentic-rag">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-where-plain-rag-struggles-vs-agentic-rag">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-where-plain-rag-struggles-vs-agentic-rag" class="topic-title">Where Plain RAG Struggles vs. Agentic RAG<a class="headerlink" href="#4-where-plain-rag-struggles-vs-agentic-rag" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-where-plain-rag-struggles-vs-agentic-rag">
+                    <div class="part-section is-collapsed" id="4-where-plain-rag-struggles-vs-agentic-rag-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-where-plain-rag-struggles-vs-agentic-rag-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-where-plain-rag-struggles-vs-agentic-rag-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-where-plain-rag-struggles-vs-agentic-rag-theory">
+                            <h3 id="4-where-plain-rag-struggles-vs-agentic-rag-concept">Concept<a class="headerlink" href="#4-where-plain-rag-struggles-vs-agentic-rag-concept" title="Permanent link">#</a></h3>
+<p>Plain RAG executes the <strong>same fixed pipeline on every query</strong>, even when that path makes no sense. In the baseline script (<code>step1_plain_rag.py</code>), a single LLM call answers PDF questions well (&quot;What is multi-head attention?&quot;) but hits a dead end (<code>NOT_FOUND_IN_DOCUMENT</code>) on live questions (&quot;What is the weather in Delhi today?&quot;) because it has nowhere else to look.</p>
+<h3 id="4-where-plain-rag-struggles-vs-agentic-rag-four-failure-modes-of-plain-rag">Four Failure Modes of Plain RAG<a class="headerlink" href="#4-where-plain-rag-struggles-vs-agentic-rag-four-failure-modes-of-plain-rag" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Retrieval misses:</strong> The top-k chunks are only loosely related, causing the LLM to answer from the wrong material.</li>
+<li><strong>Blind document lookup:</strong> Every query—even live weather or news—still searches the static PDF and produces a poor or empty answer.</li>
+<li><strong>Residual hallucination:</strong> RAG drastically reduces fabrication, yet the LLM can still sneak in facts unsupported by the retrieved chunks.</li>
+<li><strong>Zero verification:</strong> The generated answer goes straight to the user with no quality gate.</li>
+</ol>
+<h3 id="4-where-plain-rag-struggles-vs-agentic-rag-key-mental-models">Key Mental Models<a class="headerlink" href="#4-where-plain-rag-struggles-vs-agentic-rag-key-mental-models" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Fixed bus route vs. metro network:</strong> Plain RAG is a bus locked to one route. Agentic RAG is a metro system where a station controller (<strong>Router</strong>) picks the right line and inspectors (<strong>Graders</strong>) verify the train before it reaches the final station.</li>
+</ul>
+<div class="study-diagram mermaid-diagram" aria-label="Where plain RAG struggles diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Where plain RAG struggles</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3">⛶ Expand</button>
+        </div>
+    </div>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-the-agentic-rag-team-agents-tools-dual-llm-design" data-topic="5-the-agentic-rag-team-agents-tools-dual-llm-design">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-the-agentic-rag-team-agents-tools-dual-llm-design">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-the-agentic-rag-team-agents-tools-dual-llm-design" class="topic-title">The Agentic RAG Team: Agents, Tools &amp; Dual-LLM Design<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-the-agentic-rag-team-agents-tools-dual-llm-design">
+                    <div class="part-section is-collapsed" id="5-the-agentic-rag-team-agents-tools-dual-llm-design-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-agentic-rag-team-agents-tools-dual-llm-design-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-agentic-rag-team-agents-tools-dual-llm-design-theory">
+                            <h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-concept">Concept<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-concept" title="Permanent link">#</a></h3>
+<p>An <strong>agent</strong> is an LLM given a specific <strong>role</strong>, a <strong>goal</strong>, and permission to use <strong>tools</strong>. Instead of one monolithic prompt, the work is divided across <strong>five narrow specialists</strong>, <strong>two tools</strong>, and <strong>two LLMs</strong>.</p>
+<h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-the-five-specialist-agents">The Five Specialist Agents<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-the-five-specialist-agents" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Router</strong> <em>(Hospital reception desk)</em>: Decides whether the answer lives in the PDF or on the internet. Outputs <code>vectorstore</code> or <code>websearch</code>.</li>
+<li><strong>Retriever</strong> <em>(Librarian)</em>: Calls the tool chosen by the Router and brings back the retrieved answer along with raw supporting evidence.</li>
+<li><strong>Answer Grader</strong> <em>(Teacher: &quot;Did you answer what was asked?&quot;)</em>: Filters out irrelevant retrievals by checking whether the answer addresses the question. Outputs <code>yes</code> or <code>no</code>.</li>
+<li><strong>Hallucination Grader</strong> <em>(Auditor: &quot;Show me the receipt&quot;)</em>: Checks whether every important claim is supported by the retrieved source text. Outputs <code>yes</code> (grounded/safe) or <code>no</code>.</li>
+<li><strong>Answer Generator</strong> <em>(News anchor)</em>: If both checks pass, polishes the answer into a concise final response. If either fails, runs a fresh web search and answers from those results.</li>
+</ol>
+<h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-the-two-tools">The Two Tools<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-the-two-tools" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>rag_tool</code>:</strong> Wraps the entire traditional RAG pipeline (ChromaDB retrieval + fast LLM synthesis) into one function.</li>
+<li><strong><code>web_search_tool</code>:</strong> Queries the live web via Tavily and returns the top 3 clean text results.</li>
+</ol>
+<ul>
+<li><strong>Extensibility:</strong> Because tools are plain functions, you can easily plug in a SQL database, a graph database for customer relationships, a calculator, or internal company APIs later.</li>
+</ul>
+<h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-the-dual-llm-architecture">The Dual-LLM Architecture<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-the-dual-llm-architecture" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Main LLM (DeepSeek via OpenRouter):</strong> Powers all five agents and orchestrates routing, tool use, grading, and final synthesis. Reasoning strength matters most here.</li>
+<li><strong>RAG LLM (Fast model on Groq):</strong> Lives exclusively inside <code>rag_tool</code> to turn retrieved chunks into a concise draft answer. Because summarization sits mid-flow, ultra-low latency keeps the overall run snappy.</li>
+</ol>
+<div class="study-diagram mermaid-diagram" aria-label="Agentic RAG: the big idea — Two LLMs diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 4: Agentic RAG: the big idea — Two LLMs</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 4">⛶ Expand</button>
+        </div>
+    </div>
+<h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-trade-offs-pitfalls" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Core trade-off:</strong> Moving from a hard-coded pipeline to runtime LLM routing and double verification trades <strong>latency and cost</strong> for <strong>smarter routing and significantly fewer wrong answers</strong>.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-the-agentic-rag-team-agents-tools-dual-llm-design-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-the-agentic-rag-team-agents-tools-dual-llm-design-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-the-agentic-rag-team-agents-tools-dual-llm-design-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Step0 Simulate Flow</span><span class="code-ref-file">agentic-rag-code/step0_simulate_flow.py</span></div>
+<pre><code data-lang="python">
+import math
+import re
+from collections import Counter
+
+# ---------------------------------------------------------------------------
+# Our tiny &quot;private PDF&quot; (in real life this is a long document)
+# ---------------------------------------------------------------------------
+DOCUMENT = &quot;&quot;&quot;
+The Transformer is a neural network architecture based entirely on attention.
+It removes recurrence and convolutions completely, so it trains much faster.
+
+Self-attention lets each word in a sentence look at every other word and decide
+how much attention to pay to it. This is how the model understands context.
+
+Attention uses three vectors for every word: a query, a key and a value.
+The score between two words is the dot product of the query and the key,
+scaled and passed through a softmax.
+
+Multi-head attention runs several attention operations in parallel so the model
+can focus on different kinds of relationships at the same time.
+
+Transformers have no recurrence, so positional encodings are added to the
+input embeddings to tell the model the order of the words.
+&quot;&quot;&quot;
+
+# Fake &quot;internet&quot; for the web search tool
+FAKE_WEB = {
+    &quot;weather&quot;: &quot;Web result: Today in Bengaluru it is 24 degrees C with light rain.&quot;,
+    &quot;cricket&quot;: &quot;Web result: India won yesterday&#x27;s match by 6 wickets.&quot;,
+    &quot;multi-head&quot;: &quot;Web result: Multi-head attention splits attention into several &quot;
+                  &quot;&#x27;heads&#x27; that each learn a different relationship, then joins them.&quot;,
+}
+
+STOP_WORDS = set(&quot;the a an is of to and in it its for on what how does do are with by &quot;
+                 &quot;that this be at as from can each every&quot;.split())
+
+
+def words(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Lower-case, drop common words, and cut a plural &#x27;s&#x27; (transformers -&gt; transformer).&quot;&quot;&quot;
+    out = []
+    for w in re.findall(r&quot;[a-z]+&quot;, text.lower()):
+        if w in STOP_WORDS:
+            continue
+        if len(w) &gt; 3 and w.endswith(&quot;s&quot;) and not w.endswith(&quot;ss&quot;):
+            w = w[:-1]
+        out.append(w)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# INDEXING: split -&gt; embed -&gt; store   (done once)
+# ---------------------------------------------------------------------------
+def split_into_chunks(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Simplest chunking strategy: one paragraph = one chunk.&quot;&quot;&quot;
+    paragraphs = text.strip().split(&quot;\n\n&quot;)
+    return [&quot; &quot;.join(p.split()) for p in paragraphs if p.strip()]
+
+
+# ... (see full file: step0_simulate_flow.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-tracing-a-question-end-to-end" data-topic="6-tracing-a-question-end-to-end">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-tracing-a-question-end-to-end">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-tracing-a-question-end-to-end" class="topic-title">Tracing a Question End to End<a class="headerlink" href="#6-tracing-a-question-end-to-end" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-tracing-a-question-end-to-end">
+                    <div class="part-section is-collapsed" id="6-tracing-a-question-end-to-end-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-tracing-a-question-end-to-end-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-tracing-a-question-end-to-end-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-tracing-a-question-end-to-end-theory">
+                            <h3 id="6-tracing-a-question-end-to-end-concept">Concept<a class="headerlink" href="#6-tracing-a-question-end-to-end-concept" title="Permanent link">#</a></h3>
+<p>Execution works like a <strong>relay race</strong>: each agent runs one lap and hands its structured output (the baton) to the next agent.</p>
+<h3 id="6-tracing-a-question-end-to-end-path-a-library-line-what-is-self-attention">Path A — Library Line (&quot;What is self-attention?&quot;)<a class="headerlink" href="#6-tracing-a-question-end-to-end-path-a-library-line-what-is-self-attention" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Follow one question, end to end — Library line: &quot;What is self-attention?&quot; diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 5: Follow one question, end to end — Library line: &quot;What is self-attention?&quot;</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SEQUENCE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 5">⛶ Expand</button>
+        </div>
+    </div>
+<ol>
+<li><strong>Router</strong> compares the question against the one-line <code>PDF_TOPIC</code> description and outputs <code>vectorstore</code>.</li>
+<li><strong>Retriever</strong> calls <code>rag_tool</code> with the full question and returns <code>SOURCE: document</code>, the draft answer, and the 4 source chunks.</li>
+<li><strong>Answer Grader</strong> outputs <code>yes</code> (on topic).</li>
+<li><strong>Hallucination Grader</strong> inspects the draft answer against the 4 chunks and outputs <code>yes</code> (every claim traces to a chunk).</li>
+<li><strong>Answer Generator</strong> polishes the draft into a clean final answer with <strong>no mention of routing or grading</strong>.</li>
+</ol>
+<h3 id="6-tracing-a-question-end-to-end-path-b-web-line-who-won-yesterdays-cricket-match">Path B — Web Line (&quot;Who won yesterday&#x27;s cricket match?&quot;)<a class="headerlink" href="#6-tracing-a-question-end-to-end-path-b-web-line-who-won-yesterdays-cricket-match" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Router</strong> outputs <code>websearch</code> (a static research paper cannot know yesterday&#x27;s score).</li>
+<li><strong>Retriever</strong> calls <code>web_search_tool</code> and returns <code>SOURCE: web</code> plus the top 3 web results (titles, links, snippets).</li>
+<li>Both graders pass, and <strong>Answer Generator</strong> writes a concise answer from the web results.</li>
+</ol>
+<h3 id="6-tracing-a-question-end-to-end-path-c-failure-fallback-line-hallucination-caught">Path C — Failure / Fallback Line (Hallucination Caught)<a class="headerlink" href="#6-tracing-a-question-end-to-end-path-c-failure-fallback-line-hallucination-caught" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Router</strong> selects <code>vectorstore</code>, and <strong>Retriever</strong> fetches good chunks, but the draft RAG answer invents a date not present in the chunks.</li>
+<li><strong>Answer Grader</strong> outputs <code>yes</code> (it is on topic), but <strong>Hallucination Grader</strong> outputs <code>no</code> (the date lacks evidence).</li>
+<li><strong>Answer Generator</strong> sees a <code>no</code>, rejects the untrusted draft, runs a <strong>fresh web search</strong>, and builds the final answer from the web results.</li>
+</ol>
+<h3 id="6-tracing-a-question-end-to-end-cost-performance-comparison-per-question">Cost &amp; Performance Comparison (Per Question)<a class="headerlink" href="#6-tracing-a-question-end-to-end-cost-performance-comparison-per-question" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>LLM calls:</strong> Plain RAG makes <strong>1</strong> call; Agentic RAG makes <strong>~7–8</strong> calls (5 agents, tool calls, and the inner RAG LLM).</li>
+<li><strong>Latency:</strong> Plain RAG takes a few seconds; Agentic RAG takes <strong>~15–30 seconds</strong> on fast cloud providers, or <strong>several minutes</strong> on slow free tiers (up to ~10 minutes worst case) or local Ollama.</li>
+<li><strong>Monetary cost:</strong> Plain RAG is practically zero; Agentic RAG on DeepSeek V4 Flash is <strong>well under ₹1 per question</strong>.</li>
+<li><strong>Live knowledge:</strong> Plain RAG has none; Agentic RAG supports live queries via web search.</li>
+<li><strong>Self-checks:</strong> Plain RAG has none; Agentic RAG runs <strong>two independent checks</strong> (relevance + grounding).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-real-world-use-cases-when-to-choose-agentic-rag" data-topic="7-real-world-use-cases-when-to-choose-agentic-rag">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-real-world-use-cases-when-to-choose-agentic-rag">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-real-world-use-cases-when-to-choose-agentic-rag" class="topic-title">Real-World Use Cases &amp; When to Choose Agentic RAG<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-real-world-use-cases-when-to-choose-agentic-rag">
+                    <div class="part-section is-collapsed" id="7-real-world-use-cases-when-to-choose-agentic-rag-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-real-world-use-cases-when-to-choose-agentic-rag-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-real-world-use-cases-when-to-choose-agentic-rag-theory">
+                            <h3 id="7-real-world-use-cases-when-to-choose-agentic-rag-concept">Concept<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag-concept" title="Permanent link">#</a></h3>
+<p>Across industries, the architecture repeats the same split: <strong>private documents</strong> on the library line, <strong>live/external data</strong> on the web or API line, and <strong>graders</strong> wherever mistakes carry real risk.</p>
+<h3 id="7-real-world-use-cases-when-to-choose-agentic-rag-production-patterns">Production Patterns<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag-production-patterns" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Bank customer support:</strong>
+<ul>
+<li><em>Library line:</em> Loan, FD, and credit-card policies plus fee schedules.</li>
+<li><em>Live line:</em> Current repo rate news or active offers (web or bank API).</li>
+<li><em>Why checks matter:</em> A fabricated foreclosure penalty triggers customer complaints and regulatory fines (e.g., &quot;FD closed after 8 months: penalty?&quot;).</li>
+</ul></li>
+<li><strong>Hospital help desk:</strong>
+<ul>
+<li><em>Library line:</em> Visiting rules, admission checklists, insurance/cashless policies.</li>
+<li><em>Live line:</em> Real-time doctor availability via an appointment system tool.</li>
+<li><em>Why checks matter:</em> A hallucinated fasting instruction can directly harm a patient (e.g., &quot;Documents for cashless admission?&quot;).</li>
+</ul></li>
+</ol>
+<h3 id="7-real-world-use-cases-when-to-choose-agentic-rag-decision-guide-plain-rag-vs-agentic-rag">Decision Guide: Plain RAG vs. Agentic RAG<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag-decision-guide-plain-rag-vs-agentic-rag" title="Permanent link">#</a></h3>
+<div class="study-diagram mermaid-diagram" aria-label="Real-world use cases — Plain RAG or agentic RAG? diagram">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 6: Real-world use cases — Plain RAG or agentic RAG?</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 6">⛶ Expand</button>
+        </div>
+    </div>
+<ul>
+<li><strong>Start simple:</strong> Build plain RAG first, measure its actual failure modes on real queries, and add routing or grading only for the failures you observe.</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 8 -->
+            <section class="topic-section is-collapsed" id="sec-8-crewai-core-primitives-prompt-engineering" data-topic="8-crewai-core-primitives-prompt-engineering">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-8-crewai-core-primitives-prompt-engineering">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">8</span>
+                        <h2 id="8-crewai-core-primitives-prompt-engineering" class="topic-title">CrewAI Core Primitives &amp; Prompt Engineering<a class="headerlink" href="#8-crewai-core-primitives-prompt-engineering" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-8-crewai-core-primitives-prompt-engineering">
+                    <div class="part-section is-collapsed" id="8-crewai-core-primitives-prompt-engineering-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-8-crewai-core-primitives-prompt-engineering-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#8-crewai-core-primitives-prompt-engineering-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-8-crewai-core-primitives-prompt-engineering-theory">
+                            <h3 id="8-crewai-core-primitives-prompt-engineering-concept">Concept<a class="headerlink" href="#8-crewai-core-primitives-prompt-engineering-concept" title="Permanent link">#</a></h3>
+<p>Four primitives make any CrewAI codebase readable:</p>
+<ol>
+<li><strong>Agent</strong> <em>(Employee)</em> — <strong>Who</strong> does the work. Configured with <code>role</code> (job title), <code>goal</code> (success criteria), <code>backstory</code> (persona and reasoning style), <code>llm</code> (brain), <code>allow_delegation=False</code> (no handing off work), <code>max_iter=5</code> (loop safety brake), and <code>verbose=True</code> (observable thought trace).</li>
+<li><strong>Task</strong> <em>(To-do list item)</em> — <strong>What</strong> gets done. Configured with <code>description</code> (instructions with <code>{question}</code> placeholder), <code>expected_output</code> (exact output shape), <code>agent</code> (assignee), <code>context</code> (earlier tasks whose outputs it can read), and <code>tools</code>.</li>
+<li><strong>Tool</strong> <em>(Equipment like a phone or library card)</em> — <strong>With what</strong> the agent acts (a Python function plus a clear docstring).</li>
+<li><strong>Crew</strong> <em>(The team + work order)</em> — <strong>How</strong> everything runs together.</li>
+</ol>
+<div class="ascii">flowchart LR
+    CREW[&quot;Crew - agents + tasks + process&quot;] --&gt; TASK[&quot;Task - description, expected_output, agent, context, tools&quot;]
+    TASK --&gt;|&quot;assigned to&quot;| AGENT[&quot;Agent - role, goal, backstory, llm&quot;]
+    TASK --&gt;|&quot;may use&quot;| TOOL[&quot;Tool - Python function + docstring&quot;]
+    AGENT --&gt;|&quot;calls&quot;| TOOL
+    TOOL --&gt; EXT[&quot;PDF, web, API&quot;]</div>
+<h3 id="8-crewai-core-primitives-prompt-engineering-prompt-engineering-is-the-real-work">Prompt Engineering Is the Real Work<a class="headerlink" href="#8-crewai-core-primitives-prompt-engineering-prompt-engineering-is-the-real-work" title="Permanent link">#</a></h3>
+<p>Agent backstories and task descriptions <strong>are prompts</strong>, refined through testing. Real-world fixes from this project:</p>
+<ol>
+<li><strong>Keyword-matching Router:</strong> Router matched surface words instead of intent → <em>Fix:</em> Instruct it to route based on the <strong>semantic meaning</strong> of the question, not keyword matching.</li>
+<li><strong>Chatty Graders:</strong> Graders wrote long explanations that confused downstream agents → <em>Fix:</em> Enforce <strong>exactly one word: <code>yes</code> or <code>no</code></strong>, with no explanation or punctuation.</li>
+<li><strong>Process-leaking Generator:</strong> Final answer narrated how it routed and graded → <em>Fix:</em> Instruct it to output <strong>only the answer</strong>, never how it was found.</li>
+</ol>
+<ul>
+<li><strong>Debugging rule of thumb:</strong> When an agent misbehaves, <strong>read its terminal trace and tighten its <code>backstory</code>, <code>description</code>, or <code>expected_output</code> before rewriting code</strong>.</li>
+</ul>
+<h3 id="8-crewai-core-primitives-prompt-engineering-core-terms">Core Terms<a class="headerlink" href="#8-crewai-core-primitives-prompt-engineering-core-terms" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Inference:</strong> Running a trained model to generate an output.</li>
+<li><strong>Token:</strong> A small chunk of text (often part of a word) used to measure pricing and context limits.</li>
+<li><strong>Tool calling (function calling):</strong> An LLM&#x27;s ability to emit a structured request to run a specific function with specific arguments.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 9 -->
+            <section class="topic-section is-collapsed" id="sec-9-system-modules-architecture-decisions" data-topic="9-system-modules-architecture-decisions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-9-system-modules-architecture-decisions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">9</span>
+                        <h2 id="9-system-modules-architecture-decisions" class="topic-title">System Modules &amp; Architecture Decisions<a class="headerlink" href="#9-system-modules-architecture-decisions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-9-system-modules-architecture-decisions">
+                    <div class="part-section is-collapsed" id="9-system-modules-architecture-decisions-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-system-modules-architecture-decisions-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#9-system-modules-architecture-decisions-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-system-modules-architecture-decisions-theory">
+                            <p>The project separates concerns across six clean modules (<code>config.py</code>, <code>llms.py</code>, <code>tools.py</code>, <code>agents.py</code>, <code>tasks.py</code>, <code>main.py</code>).</p>
+<h3 id="9-system-modules-architecture-decisions-a-configuration-brains-configpy-and-llmspy">A. Configuration &amp; Brains (<code>config.py</code> and <code>llms.py</code>)<a class="headerlink" href="#9-system-modules-architecture-decisions-a-configuration-brains-configpy-and-llmspy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Three-way brain switch (<code>LLM_MODE</code>):</strong>
+<ul>
+<li><code>openrouter</code> <em>(default)</em>: Runs <strong>DeepSeek V4 Flash</strong> in the cloud. Pay-as-you-go (a small credit lasts long), good speed; best for learning the real DeepSeek setup.</li>
+<li><code>groq</code>: Runs a fast open model on Groq (not DeepSeek). Free tier, very fast; best for zero-cost practice.</li>
+<li><code>ollama</code>: Runs <strong>DeepSeek-R1 8B</strong> locally on your laptop. Free and private, slower on CPU-only laptops (needs <strong>~8 GB free RAM</strong>).</li>
+</ul></li>
+<li><strong>RAG brain switch (<code>RAG_LLM_MODE</code>):</strong> Set to <code>groq</code> for fast cloud summarization, or <code>same</code> to reuse the main LLM without needing a Groq key.</li>
+<li><strong>Tool-calling requirement:</strong> The main model <strong>must support function calling</strong> so the Retriever and Answer Generator can invoke tools.</li>
+<li><strong>Settings beat hard-coding:</strong> Model providers frequently retire endpoints (for example, <strong>Groq stopped serving DeepSeek models in October 2025</strong>, and OpenRouter had no free DeepSeek tier at the time of writing). Keeping every model ID in <code>.env</code> allows instant swaps without touching code.</li>
+<li><strong>Routing hint (<code>PDF_TOPIC</code>):</strong> A one-line summary of the PDF. <strong>The Router never opens the PDF</strong>—it makes an educated guess from <code>PDF_TOPIC</code> + the question. Always update <code>PDF_TOPIC</code> when swapping PDFs.</li>
+<li><strong>Safety limits:</strong> <code>TOP_K=4</code> (PDF chunks), <code>WEB_RESULTS=3</code> (Tavily results), and <code>MAX_RPM=10</code> (team-wide rate governor to respect strict free-tier limits).</li>
+<li><strong>Universal connector &amp; caching (<code>llms.py</code>):</strong>
+<ul>
+<li>CrewAI&#x27;s <code>LLM(...)</code> uses the prefix before the first slash (<code>openrouter/...</code>, <code>ollama/...</code>, <code>openai/...</code>) to select the provider.</li>
+<li>Low temperatures (<code>temperature=0.1</code> for main, <code>temperature=0.0</code> for Groq) keep routing and grading deterministic.</li>
+<li><code>@lru_cache(maxsize=1)</code> instantiates the brain once and shares it across all five agents.</li>
+<li><code>clean_text()</code> strips <code>&lt;think&gt;...&lt;/think&gt;</code> reasoning blocks emitted by models like DeepSeek-R1 so downstream agents only see the clean answer.</li>
+</ul></li>
+</ol>
+<h3 id="9-system-modules-architecture-decisions-b-hands-of-the-agents-toolspy">B. Hands of the Agents (<code>tools.py</code>)<a class="headerlink" href="#9-system-modules-architecture-decisions-b-hands-of-the-agents-toolspy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Isolated vector shelves (<code>create_pdf_search_tool</code>):</strong> Uses CrewAI&#x27;s <code>PDFSearchTool</code> for loading, chunking, local <code>sentence-transformer</code> embedding (~130 MB one-time Hugging Face download), and ChromaDB persistence. Each <code>collection_name</code> is built from <code>&lt;pdf stem&gt;_&lt;embedding model&gt;</code> (sanitized and truncated to 60 characters) so switching PDFs or embedding models never mixes incompatible vectors.</li>
+<li><strong>RAG tool flow (<code>create_rag_tool</code>):</strong></li>
+</ol>
+<div class="ascii">flowchart TD
+    C[&quot;rag_tool(question)&quot;] --&gt; A[&quot;Step A: pdf_search.run(query)&quot;]
+    A --&gt; B{&quot;Chunks empty or &#x27;No relevant content found&#x27;?&quot;}
+    B --&gt;|&quot;yes&quot;| NF1[&quot;return NOT_FOUND_IN_DOCUMENT&quot;]
+    B --&gt;|&quot;no&quot;| G[&quot;Step B: fast RAG LLM + RAG_PROMPT, then clean_text&quot;]
+    G --&gt; D{&quot;Answer says NOT_FOUND_IN_DOCUMENT?&quot;}
+    D --&gt;|&quot;yes&quot;| NF2[&quot;return NOT_FOUND_IN_DOCUMENT&quot;]
+    D --&gt;|&quot;no&quot;| OK[&quot;return ANSWER FROM DOCUMENT + CHUNKS USED&quot;]</div>
+<ul>
+<li>Decorated with <code>@tool(&quot;rag_tool&quot;)</code>. <strong>The docstring is an instruction to the LLM, not decoration</strong>—it tells the agent when and how to call the tool.</li>
+<li><code>RAG_PROMPT</code> enforces strict grounding: use ONLY the context, answer in 3–6 clear sentences, or reply exactly <code>NOT_FOUND_IN_DOCUMENT</code>.</li>
+<li>Returns <strong>both the answer and the raw chunks</strong>—the chunks act as receipts for the Hallucination Grader.</li>
+</ul>
+<ol>
+<li><strong>Graceful web search (<code>web_search_tool</code>):</strong> Calls Tavily (<code>max_results=3</code>) inside a <code>try/except</code> block. On failure (offline, bad key, quota hit), it returns <code>WEB_SEARCH_FAILED: &lt;error&gt;</code> instead of crashing the crew.</li>
+<li><strong>Real-world tool-calling bug:</strong> When an agent called <code>web_search_tool</code> with no arguments (&quot;missing 1 required positional argument&quot;), the fix was purely instructional: state in the docstring that input must be the user&#x27;s full question, and repeat in the task description to pass <code>{question}</code>.</li>
+</ol>
+<h3 id="9-system-modules-architecture-decisions-c-specialists-task-wiring-agentspy-and-taskspy">C. Specialists &amp; Task Wiring (<code>agents.py</code> and <code>tasks.py</code>)<a class="headerlink" href="#9-system-modules-architecture-decisions-c-specialists-task-wiring-agentspy-and-taskspy" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Tools live on tasks, not agents</strong>, so the same agent definition can be reused with different toolsets.</li>
+<li><strong><code>max_iter=5</code></strong> caps think-and-act loops per agent to prevent runaway credit burn.</li>
+<li><strong><code>context=[...]</code></strong> lets a task read earlier tasks&#x27; outputs without re-running them or inheriting their tools.</li>
+</ul>
+<div class="ascii">flowchart LR
+    T1[&quot;router_task&quot;] --&gt; T2[&quot;retriever_task&quot;]
+    T2 --&gt; T3[&quot;grader_task&quot;]
+    T3 --&gt; T4[&quot;hallucination_task&quot;]
+    T4 --&gt; T5[&quot;answer_task&quot;]
+    T2 -.-&gt;|&quot;answer + evidence&quot;| T4
+    T2 -.-&gt;|&quot;answer + evidence&quot;| T5
+    T3 -.-&gt;|&quot;relevance grade&quot;| T5</div>
+<p><em>Solid arrows show execution order; dashed arrows show additional task outputs passed via <code>context</code>.</em></p>
+<ol>
+<li><strong>Task 1 (<code>route</code> — Router):</strong> Context: none. Tools: none. Output: exactly one word (<code>vectorstore</code> for doc topics even with different wording; <code>websearch</code> for live/real-time or out-of-scope topics).</li>
+<li><strong>Task 2 (<code>retrieve</code> — Retriever):</strong> Context: <code>[router_task]</code>. Tools: <code>[rag_tool, web_search_tool]</code>. Output: <code>SOURCE: document</code> or <code>SOURCE: web</code>, the answer, and supporting text copied verbatim. If <code>rag_tool</code> returns <code>NOT_FOUND_IN_DOCUMENT</code>, it automatically retries on the web with the full question.</li>
+<li><strong>Task 3 (<code>grade</code> — Answer Grader):</strong> Context: <code>[retriever_task]</code>. Tools: none. Output: one word (<code>yes</code> if relevant, else <code>no</code>).</li>
+<li><strong>Task 4 (<code>hallucination</code> — Hallucination Grader):</strong> Context: <code>[retriever_task, grader_task]</code>. Tools: none. Output: one word (<code>yes</code> = <strong>grounded/safe</strong>, <code>no</code> = unsupported claims/invented numbers or names).</li>
+<li><strong>Task 5 (<code>answer</code> — Answer Generator):</strong> Context: <code>[retriever_task, grader_task, hallucination_task]</code>. Tools: <code>[web_search_tool]</code>. Output: clean 3–6 sentence answer. If both grades are <code>yes</code>, polish the retrieved answer; if either is <code>no</code>, run a fresh web search and answer from it.</li>
+</ol>
+<ul>
+<li><strong>Critical distinctions:</strong>
+<ul>
+<li><strong>Relevance ≠ Grounding:</strong> An answer can be on-topic yet fabricated, or factually grounded yet off-topic—hence two separate graders.</li>
+<li><strong>Hallucination <code>yes</code> means SAFE:</strong> <code>yes</code> means &quot;grounded, no hallucination&quot;—not &quot;yes, there is a hallucination.&quot;</li>
+</ul></li>
+</ul>
+<h3 id="9-system-modules-architecture-decisions-d-orchestration-execution-mainpy">D. Orchestration &amp; Execution (<code>main.py</code>)<a class="headerlink" href="#9-system-modules-architecture-decisions-d-orchestration-execution-mainpy" title="Permanent link">#</a></h3>
+<ul>
+<li><code>main.py</code> holds no intelligence; it assembles the crew and starts execution.</li>
+<li><strong>Fail-fast validation:</strong> <code>config.check_keys()</code> runs before any expensive indexing or API calls.</li>
+<li><strong>Sequential execution:</strong> <code>Process.sequential</code> runs the 5 tasks in order (simple and debuggable), governed by <code>max_rpm=config.MAX_RPM</code>.</li>
+<li><strong>Journey telemetry:</strong> After <code>crew.kickoff(inputs={&quot;question&quot;: ...})</code>, every task&#x27;s output remains accessible, allowing a single summary line (<code>route=... relevant=... grounded=... time=...s</code>).</li>
+<li><strong>Modes of running:</strong> Keyless dry-run simulation (<code>step0_simulate_flow.py</code> demonstrating a caught hallucination), single-question CLI runs, and persistent <code>--chat</code> mode (indexes the PDF once, then answers interactively until <code>exit</code>/<code>quit</code>).</li>
+</ul>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="9-system-modules-architecture-decisions-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-9-system-modules-architecture-decisions-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#9-system-modules-architecture-decisions-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-9-system-modules-architecture-decisions-code">
+                            <div class="code-ref-header"><span class="code-ref-title">Config</span><span class="code-ref-file">agentic-rag-code/config.py</span></div>
+<pre><code data-lang="python">
+import os
+
+from dotenv import load_dotenv
+
+# Read the .env file and put every line into &quot;environment variables&quot;.
+load_dotenv()
+
+# ---------------------------------------------------------------------------
+# 1) API KEYS  (see the study guide for where to get each one)
+# ---------------------------------------------------------------------------
+OPENROUTER_API_KEY = os.getenv(&quot;OPENROUTER_API_KEY&quot;, &quot;&quot;)  # DeepSeek in the cloud
+GROQ_API_KEY = os.getenv(&quot;GROQ_API_KEY&quot;, &quot;&quot;)              # very fast cloud models
+TAVILY_API_KEY = os.getenv(&quot;TAVILY_API_KEY&quot;, &quot;&quot;)          # web search
+
+# ---------------------------------------------------------------------------
+# 2) WHICH &quot;BRAIN&quot; DO THE 5 AGENTS USE?
+#    &quot;openrouter&quot; -&gt; DeepSeek in the cloud (default). Pay-as-you-go, but a
+#                    question costs a tiny fraction of a rupee.
+#    &quot;groq&quot;       -&gt; a fast open model on Groq&#x27;s free tier (not DeepSeek).
+#                    Good for practising without any payment.
+#    &quot;ollama&quot;     -&gt; DeepSeek running on your own laptop. Free and private,
+#                    but slow, and needs about 8 GB of free RAM.
+# ---------------------------------------------------------------------------
+LLM_MODE = os.getenv(&quot;LLM_MODE&quot;, &quot;openrouter&quot;).strip().lower()
+
+# DeepSeek model on OpenRouter. It must support &quot;tools&quot; (function calling),
+# because our Retriever agent calls tools. Check openrouter.ai/models.
+OPENROUTER_MODEL = os.getenv(&quot;OPENROUTER_MODEL&quot;, &quot;deepseek/deepseek-v4-flash&quot;)
+
+# DeepSeek on your laptop via Ollama  (run:  ollama pull deepseek-r1:8b)
+OLLAMA_MODEL = os.getenv(&quot;OLLAMA_MODEL&quot;, &quot;deepseek-r1:8b&quot;)
+OLLAMA_BASE_URL = os.getenv(&quot;OLLAMA_BASE_URL&quot;, &quot;http://localhost:11434&quot;)
+
+# ---------------------------------------------------------------------------
+# 3) THE SECOND, FAST LLM - used only inside the RAG tool to turn the
+#    retrieved PDF chunks into a short answer.
+#    &quot;groq&quot;  -&gt; very fast cloud inference (needs GROQ_API_KEY)
+#    &quot;same&quot;  -&gt; reuse the main brain above (no Groq key needed)
+# ---------------------------------------------------------------------------
+RAG_LLM_MODE = os.getenv(&quot;RAG_LLM_MODE&quot;, &quot;groq&quot;).strip().lower()
+
+# One Groq model name, used for the RAG LLM (and for the brain if LLM_MODE=groq)
+GROQ_MODEL = os.getenv(&quot;GROQ_MODEL&quot;, &quot;llama-3.3-70b-versatile&quot;)
+GROQ_BASE_URL = &quot;https://api.groq.com/openai/v1&quot;
+
+# ---------------------------------------------------------------------------
+# 4) EMBEDDINGS - the model that turns text into numbers (vectors).
+#    Runs locally on your laptop. Downloaded once from Hugging Face.
+# ---------------------------------------------------------------------------
+EMBEDDING_MODEL = os.getenv(&quot;EMBEDDING_MODEL&quot;, &quot;BAAI/bge-small-en-v1.5&quot;)
+
+# ---------------------------------------------------------------------------
+# 5) OUR KNOWLEDGE BASE (the private document)
+# ---------------------------------------------------------------------------
+PDF_PATH = os.getenv(&quot;PDF_PATH&quot;, &quot;data/attention_is_all_you_need.pdf&quot;)
+PDF_URL = os.getenv(&quot;PDF_URL&quot;, &quot;https://arxiv.org/pdf/1706.03762&quot;)
+
+# One line that tells the Router agent WHAT is inside the PDF.
+# ... (see full file: config.py)
+</code></pre><div class="code-ref-header"><span class="code-ref-title">Llms</span><span class="code-ref-file">agentic-rag-code/llms.py</span></div>
+<pre><code data-lang="python">
+import re
+from functools import lru_cache
+
+from crewai import LLM
+
+import config
+
+
+@lru_cache(maxsize=1)  # build it once, then reuse the same object
+def get_main_llm() -&gt; LLM:
+    &quot;&quot;&quot;The brain shared by every agent.&quot;&quot;&quot;
+    if config.LLM_MODE == &quot;ollama&quot;:
+        # DeepSeek running on YOUR laptop. Before running:
+        #   1) install Ollama from ollama.com
+        #   2) in a terminal:   ollama pull deepseek-r1:8b
+        return LLM(
+            model=f&quot;ollama/{config.OLLAMA_MODEL}&quot;,
+            base_url=config.OLLAMA_BASE_URL,
+            temperature=0.1,
+        )
+
+    if config.LLM_MODE == &quot;groq&quot;:
+        # Free-tier practice mode: a fast open model on Groq (not DeepSeek).
+        return _groq_llm()
+
+    # Default: DeepSeek in the cloud through OpenRouter.
+    # The &quot;openrouter/&quot; prefix tells CrewAI which provider to call.
+    return LLM(
+        model=f&quot;openrouter/{config.OPENROUTER_MODEL}&quot;,
+        api_key=config.OPENROUTER_API_KEY,
+        temperature=0.1,  # low temperature = calm, consistent answers
+    )
+
+
+def get_rag_llm() -&gt; LLM:
+    &quot;&quot;&quot;The fast helper LLM used only inside the RAG tool.&quot;&quot;&quot;
+    if config.RAG_LLM_MODE == &quot;groq&quot;:
+        return _groq_llm()
+    # &quot;same&quot; -&gt; reuse the main brain
+    return get_main_llm()
+
+
+@lru_cache(maxsize=1)
+def _groq_llm() -&gt; LLM:
+    # Groq speaks the same &quot;language&quot; (API format) as OpenAI,
+    # so we use the OpenAI connector and just point it at Groq&#x27;s address.
+    return LLM(
+        model=f&quot;openai/{config.GROQ_MODEL}&quot;,
+        base_url=config.GROQ_BASE_URL,
+        api_key=config.GROQ_API_KEY,
+        temperature=0.0,
+    )
+
+
+def clean_text(text) -&gt; str:
+    &quot;&quot;&quot;Reasoning models like DeepSeek-R1 sometimes print their private
+    &#x27;thinking&#x27; inside &lt;think&gt; ... &lt;/think&gt;. We only want the final answer.&quot;&quot;&quot;
+    text = str(text)
+# ... (see full file: llms.py)
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 10 -->
+            <section class="topic-section is-collapsed" id="sec-10-toolbox-local-execution-production-deployment" data-topic="10-toolbox-local-execution-production-deployment">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-10-toolbox-local-execution-production-deployment">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">10</span>
+                        <h2 id="10-toolbox-local-execution-production-deployment" class="topic-title">Toolbox, Local Execution &amp; Production Deployment<a class="headerlink" href="#10-toolbox-local-execution-production-deployment" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-10-toolbox-local-execution-production-deployment">
+                    <div class="part-section is-collapsed" id="10-toolbox-local-execution-production-deployment-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-10-toolbox-local-execution-production-deployment-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#10-toolbox-local-execution-production-deployment-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-10-toolbox-local-execution-production-deployment-theory">
+                            <h3 id="10-toolbox-local-execution-production-deployment-the-core-toolbox">The Core Toolbox<a class="headerlink" href="#10-toolbox-local-execution-production-deployment-the-core-toolbox" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>CrewAI:</strong> Python orchestration framework for multi-agent crews, tasks, and tools.</li>
+<li><strong>DeepSeek:</strong> Open LLM family strong at reasoning and agentic tool use at low cost (<strong>DeepSeek V4 Flash</strong> in cloud, <strong>DeepSeek-R1</strong> locally).</li>
+<li><strong>OpenRouter:</strong> Unified API gateway providing one key for hundreds of models across providers.</li>
+<li><strong>Groq:</strong> Cloud inference on custom <strong>LPU chips</strong> for ultra-fast generation (used inside <code>rag_tool</code>).</li>
+<li><strong>Ollama:</strong> Free local runtime to download and serve LLMs offline.</li>
+<li><strong>Tavily:</strong> AI-native search API returning clean, structured text rather than raw HTML.</li>
+<li><strong>ChromaDB:</strong> Lightweight local vector database with disk persistence.</li>
+</ol>
+<h3 id="10-toolbox-local-execution-production-deployment-running-deepseek-locally-ollama">Running DeepSeek Locally (Ollama)<a class="headerlink" href="#10-toolbox-local-execution-production-deployment-running-deepseek-locally-ollama" title="Permanent link">#</a></h3>
+<ul>
+<li>Uses <code>deepseek-r1:8b</code> (<strong>~5 GB</strong> download, <strong>~8 GB free RAM</strong>), served locally on port <code>11434</code>. Only Tavily web search requires internet access.</li>
+<li><strong>Trade-off:</strong> Full privacy and zero API cost for the brain, but noticeably slower and less accurate on consumer laptops. Local 8B is great for learning; production self-hosting requires a <strong>GPU</strong>.</li>
+<li><strong>Model size pitfall:</strong> Avoid tiny models like <strong>1.5B</strong>—they download quickly but frequently fail structured tool calling, causing the Retriever to stall. Use <strong>8B or larger</strong>.</li>
+</ul>
+<h3 id="10-toolbox-local-execution-production-deployment-production-enterprise-deployment">Production &amp; Enterprise Deployment<a class="headerlink" href="#10-toolbox-local-execution-production-deployment-production-enterprise-deployment" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Router evolution:</strong> Because the default Router relies on <code>PDF_TOPIC</code> (an educated guess backed by Retriever fallback and graders), a stronger production design gives the Router a quick <strong>&quot;peek&quot; tool</strong> to probe vector similarity scores first.</li>
+<li><strong>Scaling architecture:</strong> Start on a cloud VM (e.g., AWS EC2, adding a GPU only if self-hosting the LLM). For multi-user traffic, run multiple replicas behind a <strong>load balancer</strong> and put long-running agent jobs behind a <strong>message queue</strong> (since answers take seconds to minutes).</li>
+<li><strong>API vs. Self-hosting:</strong> Cloud APIs are fastest to ship; self-hosting wins on strict data privacy and high-volume unit economics, at the cost of infrastructure maintenance.</li>
+<li><strong>Company documents:</strong> Point to a folder or build <strong>one vector library per department</strong>, validate manually against <strong>20–30 real user questions</strong> before launch, and use Ollama or a company-approved provider for confidential data.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 11 -->
+            <section class="topic-section is-collapsed" id="sec-11-troubleshooting-pitfalls-quick-reference" data-topic="11-troubleshooting-pitfalls-quick-reference">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-11-troubleshooting-pitfalls-quick-reference">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">11</span>
+                        <h2 id="11-troubleshooting-pitfalls-quick-reference" class="topic-title">Troubleshooting, Pitfalls &amp; Quick Reference<a class="headerlink" href="#11-troubleshooting-pitfalls-quick-reference" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-11-troubleshooting-pitfalls-quick-reference">
+                    <div class="part-section is-collapsed" id="11-troubleshooting-pitfalls-quick-reference-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-11-troubleshooting-pitfalls-quick-reference-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#11-troubleshooting-pitfalls-quick-reference-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-11-troubleshooting-pitfalls-quick-reference-theory">
+                            <h3 id="11-troubleshooting-pitfalls-quick-reference-common-failure-modes-fixes">Common Failure Modes &amp; Fixes<a class="headerlink" href="#11-troubleshooting-pitfalls-quick-reference-common-failure-modes-fixes" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>&quot;Please fix your .env file first&quot;:</strong> A required API key is empty or the file is still named <code>.env.example</code>. Rename to <code>.env</code> in the project directory with no quotes or spaces around <code>=</code>. Never commit <code>.env</code> (add it to <code>.gitignore</code>).</li>
+<li><strong>HTTP 404 (model not found):</strong> Provider retired or renamed the model ID. Update <code>OPENROUTER_MODEL</code> or <code>GROQ_MODEL</code> in <code>.env</code> with a current ID.</li>
+<li><strong>HTTP 429 (rate limit):</strong> Free-tier quota exceeded. Wait, lower <code>MAX_RPM</code>, or switch to a paid model.</li>
+<li><strong><code>WEB_SEARCH_FAILED</code>:</strong> No internet, invalid Tavily key, or quota reached. Fix the key/network; the rest of the crew stays alive.</li>
+<li><strong>Embedding dimension mismatch:</strong> Existing ChromaDB collection was built with a different embedding model. Because the shelf name embeds the model name, changing <code>EMBEDDING_MODEL</code> creates a fresh shelf automatically; if manually renamed, use a new collection/PDF name.</li>
+</ol>
+<h3 id="11-troubleshooting-pitfalls-quick-reference-high-signal-pitfalls-to-avoid">High-Signal Pitfalls to Avoid<a class="headerlink" href="#11-troubleshooting-pitfalls-quick-reference-high-signal-pitfalls-to-avoid" title="Permanent link">#</a></h3>
+<ol>
+<li>Embedding queries and documents with different models → meaningless similarity scores.</li>
+<li>Swapping the PDF without updating <code>PDF_TOPIC</code> → misrouted questions.</li>
+<li>Misreading Hallucination Grader&#x27;s <code>yes</code> as &quot;hallucinated&quot; → it means <strong>grounded/safe</strong>.</li>
+<li>Vague tool docstrings → agents omit required arguments.</li>
+<li>Allowing verbose grader outputs → confuses downstream agents (always force one word).</li>
+<li>Running tiny local models (1.5B) → broken tool calling (use ≥ 8B).</li>
+<li>Expecting plain RAG to answer live questions → it can only return <code>NOT_FOUND_IN_DOCUMENT</code>.</li>
+</ol>
+<h3 id="11-troubleshooting-pitfalls-quick-reference-key-numbers-defaults">Key Numbers &amp; Defaults<a class="headerlink" href="#11-troubleshooting-pitfalls-quick-reference-key-numbers-defaults" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Retrieval &amp; limits:</strong> <code>TOP_K=4</code>, <code>WEB_RESULTS=3</code>, <code>MAX_RPM=10</code>, <code>max_iter=5</code>.</li>
+<li><strong>Embeddings:</strong> <code>BAAI/bge-small-en-v1.5</code>, <strong>384 dimensions</strong>, ~130 MB local download.</li>
+<li><strong>Temperatures:</strong> <code>0.1</code> (main LLM), <code>0.0</code> (Groq RAG LLM).</li>
+<li><strong>Cost &amp; latency:</strong> Plain RAG = 1 call; Agentic RAG = ~7–8 calls (~15–30 s fast cloud, minutes on free/local).</li>
+<li><strong>Local Ollama:</strong> <code>deepseek-r1:8b</code>, ~5 GB disk, ~8 GB RAM, port <code>11434</code>.</li>
+<li><strong>Pre-launch eval:</strong> Manually test <strong>20–30 real user questions</strong>.</li>
+<li><strong>Default <code>.env</code> profile:</strong> <code>LLM_MODE=openrouter</code> (<code>deepseek/deepseek-v4-flash</code>), <code>RAG_LLM_MODE=groq</code> (<code>llama-3.3-70b-versatile</code>), <code>EMBEDDING_MODEL=BAAI/bge-small-en-v1.5</code>, <code>PDF_PATH=data/attention_is_all_you_need.pdf</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 12 -->
+            <section class="topic-section is-collapsed" id="sec-12-how-all-building-blocks-connect" data-topic="12-how-all-building-blocks-connect">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-12-how-all-building-blocks-connect">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">12</span>
+                        <h2 id="12-how-all-building-blocks-connect" class="topic-title">How All Building Blocks Connect<a class="headerlink" href="#12-how-all-building-blocks-connect" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-12-how-all-building-blocks-connect">
+                    <div class="part-section is-collapsed" id="12-how-all-building-blocks-connect-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-12-how-all-building-blocks-connect-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#12-how-all-building-blocks-connect-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-12-how-all-building-blocks-connect-theory">
+                            <p>Every layer in this system exists to cover a specific weakness of the layer beneath it:</p>
+<ol>
+<li><strong>Embeddings + ChromaDB</strong> turn static private PDFs into fast semantic lookup shelves, solving the LLM&#x27;s lack of private knowledge without fine-tuning.</li>
+<li><strong>Wrapping plain RAG as <code>rag_tool</code></strong> paired with <strong><code>web_search_tool</code></strong> gives agents interchangeable hands—and a fast <strong>Groq</strong> model inside <code>rag_tool</code> prevents mid-pipeline summarization from becoming a bottleneck.</li>
+<li><strong>The Router + <code>PDF_TOPIC</code></strong> replaces plain RAG&#x27;s blind lookup with semantic routing, while the <strong>Retriever&#x27;s <code>NOT_FOUND_IN_DOCUMENT</code> fallback</strong> catches cases where the Router guessed wrong.</li>
+<li><strong>Dual Graders (Answer Grader + Hallucination Grader)</strong> enforce two orthogonal quality gates—relevance and factual grounding—using the raw chunks returned by the Retriever as auditable receipts.</li>
+<li><strong>The Answer Generator</strong> closes the loop: polishing verified answers silently when both gates pass, or triggering an automatic fresh web search when either gate fails.</li>
+<li><strong>CrewAI&#x27;s sequential wiring (<code>context</code>, <code>expected_output</code>, <code>max_iter</code>, <code>MAX_RPM</code>)</strong> keeps five autonomous prompts predictable, rate-limited, and debuggable via prompt tuning rather than brittle glue code.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 13 -->
+            <section class="topic-section is-collapsed" id="sec-13-quick-self-check-questions" data-topic="13-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-13-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">13</span>
+                        <h2 id="13-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#13-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-13-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="13-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-13-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#13-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-13-quick-self-check-questions-questions">
+                            <div class="worked">
+    <b>Question 1</b>
+    <p class="worked-q">Why must you always embed user questions and PDF chunks with the exact same embedding model?</p>
+    <p>Different embedding models map text into completely different vector spaces (and often different dimensions). Comparing vectors from two different models yields meaningless similarity distances or a dimension mismatch error.</p>
+</div><div class="worked">
+    <b>Question 2</b>
+    <p class="worked-q">Why does the system use two separate graders—an Answer Grader and a Hallucination Grader—instead of just one?</p>
+    <p>Relevance and grounding are independent properties. An answer can be completely on-topic while inventing facts not in the source (relevant = <code>yes</code>, grounded = <code>no</code>), or strictly faithful to the source while failing to answer what the user actually asked (relevant = <code>no</code>, grounded = <code>yes</code>).</p>
+</div><div class="worked">
+    <b>Question 3</b>
+    <p class="worked-q">In the Hallucination Grader task, what does an output of <code>yes</code> mean?</p>
+    <p><code>yes</code> means the answer is <strong>grounded and safe</strong> (no hallucination detected). A <code>no</code> means unsupported facts were found and triggers the Answer Generator&#x27;s web-search fallback.</p>
+</div><div class="worked">
+    <b>Question 4</b>
+    <p class="worked-q">How does the Router decide between <code>vectorstore</code> and <code>websearch</code> without reading the PDF, and what protects the system if it guesses wrong?</p>
+    <p>It compares the semantic meaning of the question against the one-line <code>PDF_TOPIC</code> hint. If it mistakenly routes to <code>vectorstore</code>, the Retriever falls back to <code>web_search_tool</code> upon receiving <code>NOT_FOUND_IN_DOCUMENT</code>, and the two graders + Answer Generator provide a second fallback net.</p>
+</div><div class="worked">
+    <b>Question 5</b>
+    <p class="worked-q">Why does this architecture use two different LLMs instead of one?</p>
+    <p>Different roles have different priorities. The five orchestrating agents need strong reasoning and reliable tool calling (DeepSeek), whereas the inner <code>rag_tool</code> only summarizes retrieved chunks mid-flow, where a fast Groq model keeps total latency down.</p>
+</div><div class="worked">
+    <b>Question 6</b>
+    <p class="worked-q">Why does <code>rag_tool</code> return both the synthesized answer and the 4 raw chunks?</p>
+    <p>The raw chunks serve as verifiable &quot;receipts&quot; passed via task <code>context</code> to the Hallucination Grader so it can check whether every claim in the draft answer is actually supported by the source text.</p>
+</div><div class="worked">
+    <b>Question 7</b>
+    <p class="worked-q">When an agent calls a tool with missing arguments or outputs rambling text that breaks the next step, what should you fix first?</p>
+    <p>Fix the prompts—specifically the tool&#x27;s docstring, the agent&#x27;s <code>backstory</code>, and the task&#x27;s <code>description</code> and <code>expected_output</code> (e.g., enforcing one-word grader outputs and explicitly telling the agent to pass <code>{question}</code>)—before rewriting Python code.</p>
+</div><div class="worked">
+    <b>Question 8</b>
+    <p class="worked-q">When should you stick with Plain RAG instead of building Agentic RAG?</p>
+    <p>Stick with Plain RAG when all answers live strictly inside static documents, you need 1–2 second responses at near-zero cost, and occasional mistakes are low-stakes. Upgrade to Agentic RAG when you need live/external data or when hallucinations are costly (finance, healthcare, legal).</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="21-production-rag.html">&larr; 21. Production RAG from Scratch</a>
+                <a href="ai-study-courses.html">All AI Study Modules</a>
+                <a href="23-deep-search-agent.html">23. Deep Search Agents &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>
