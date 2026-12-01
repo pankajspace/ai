@@ -9,7 +9,7 @@ Description: Conceptual revision notes, reference code snippets, architecture di
 Conceptual revision notes, curated reference code snippets, architecture diagrams, and self-check Q&As distilled from all 24 study modules.
 
 
-## Foundations & Core AI Modules (01–16)
+## Foundations & Core AI Modules
 
 1. [01. LLM System Building Blocks](01-llm-system-building-blocks.md) — Stateless LLM calls, rules vs. ML, embeddings, prompt roles, ASTs, temperature, minimal RAG, and fine-tuning.
 2. [02. LangChain Foundations](02-langchain-foundation.md) — Reproducible setup, LCEL chains, cloud vs. local Ollama models, AIMessage anatomy, and LangSmith tracing.
@@ -28,14 +28,14 @@ Conceptual revision notes, curated reference code snippets, architecture diagram
 15. [15. RAG Inventory Planning Agent](15-rag-inventory-agent.md) — Combining SQL inventory databases with policy RAG and tool calling in an end-to-end LangGraph agent.
 16. [16. Trip Buddy — End-to-End Capstone](16-trip-buddy.md) — Multi-tool travel assistant combining structured planning, memory pipelines, RAG, and A2A agent delegation.
 
-## Agentic AI on AWS, Finance, Interviews & Codex (17–20)
+## Agentic AI on AWS, Finance, Interviews & Codex
 
 1. [17. Agentic AI on AWS (Weekend Sessions)](17-weekend-sessions-aws-agents.md) — Strands Agents, Amazon Bedrock, Mem0 memory, multi-agent patterns, MCP & A2A, AgentCore deployment, and evals.
 2. [18. AI Agents in Finance & NPS Analyst](18-ai-agents-finance-notes.md) — Deterministic financial tools, analyst workflows, compliance guardrails, and the NPS Analyst in a Box architecture.
 3. [19. AI Engineering Interview Workshop](19-ai-engineer-interview-notes.md) — System design cases, RAG and agent failure modes, evals, security, latency/cost trade-offs, and 50 practice drills.
 4. [20. Fullstack Backend Engineering with Codex](20-codex-fullstack-engineering.md) — Plan mode, concurrency defects, Socket.io + Redis real-time updates, RabbitMQ, Stripe Checkout, and Jaeger OTel.
 
-## Production RAG, Agentic RAG, Deep Search & Capstone (21–24)
+## Production RAG, Agentic RAG, Deep Search & Capstone
 
 1. [21. Production RAG from Scratch](21-production-rag.md) — Async ingestion, OCR, chunking, hybrid BM25+vector RRF search, reranking, ACLs, PII redaction, and blue/green upgrades.
 2. [22. Agentic RAG (CrewAI)](22-agentic-rag.md) — Moving from plain RAG to multi-agent retrieval with CrewAI agents, tasks, custom tools, and local DeepSeek runs.
