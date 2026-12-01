@@ -1,0 +1,445 @@
+# Revision Notes: AI Agents in Finance
+
+A fast, conceptual revision guide for `10-ai-agents-in-finance`. Covers the full arc of building regulator-ready financial AI agents — from LLM selection, financial ratios, and memory, through frameworks, fundamental analysis, deep search, reasoning paradigms, multi-agent committees, and agentic RAG, to model-risk evaluation and production hardening.
+
+---
+
+## Index
+
+1. [LLMs & Core Agent Patterns Through a Finance Lens](#1-llms--core-agent-patterns-through-a-finance-lens) (`ai-agents-finance-section-1.html`, `section-1-ai-agents-in-finance/`)
+2. [Agent Frameworks & The Fundamental Analysis System](#2-agent-frameworks--the-fundamental-analysis-system) (`ai-agents-finance-section-2.html`, `section-2-agent-frameworks-and-fundamentals/`)
+3. [Deep Search Agents & Financial Data Engineering](#3-deep-search-agents--financial-data-engineering) (`ai-agents-finance-section-3.html`, `section-3-deep-search-agents/`)
+4. [Seven Reasoning Paradigms on the Trading Desk](#4-seven-reasoning-paradigms-on-the-trading-desk) (`ai-agents-finance-section-4.html`, `section-4-reasoning-paradigms/`)
+5. [Multi-Agent Teams: Architecture, Trading Committees & Insurance Claims](#5-multi-agent-teams-architecture-trading-committees--insurance-claims) (`ai-agents-finance-section-5.html`, `section-5-teams-of-agents/`)
+6. [Agentic RAG, Hybrid Search & The Evaluation Triad](#6-agentic-rag-hybrid-search--the-evaluation-triad) (`ai-agents-finance-section-6.html`, `section-6-agentic-rag/`)
+7. [Evaluating Financial Agents Like a Model Risk Committee](#7-evaluating-financial-agents-like-a-model-risk-committee) (`ai-agents-finance-section-7.html`, `section-7-evaluation-and-production/section11_evaluation/`)
+8. [Production Engineering: Reliability, Cost, Observability, Guardrails & Governance](#8-production-engineering-reliability-cost-observability-guardrails--governance) (`ai-agents-finance-section-7.html`, `section-7-evaluation-and-production/section12_production/`)
+9. [How All Building Blocks Connect](#9-how-all-building-blocks-connect)
+10. [Quick Self-Check Questions](#10-quick-self-check-questions)
+
+---
+
+## 1. LLMs & Core Agent Patterns Through a Finance Lens
+
+**Reference files:** `ai-agents-finance-section-1.html`, `section-1-ai-agents-in-finance/step01_finbert_sentiment.py` – `step12_lab_2f_buy_hold_sell.py`, `fundamentals_tool.py`, `data/apple_earnings_call_sample.txt`
+
+### Concept
+
+General agent mechanics (tools, memory, loops, orchestration) remain identical in finance, but a bank asks stricter questions: *Is this number live? Where does confidential client data travel? Can downstream dashboards parse this without crashing? Can an auditor trace every claim?* This section grounds LLMs, prompting, memory, and core design patterns in real equity and portfolio-management tasks.
+
+### Key Mental Models
+
+1. **Model selection is two-dimensional — data sensitivity first, reasoning depth second**:
+   1. **Closed frontier models** (GPT, Claude, Gemini) deliver top reasoning, but prompts leave the bank's perimeter.
+   2. **Open-weights models** (Llama, Mistral, Gemma) can run on-prem so client data never leaves, at the cost of GPU infrastructure and ops.
+   3. **Cashier vs. auditor**: Use fast, non-reasoning models for high-volume summaries or classification (or narrow specialists like `FinBERT` on CPU for sentiment); reserve reasoning models for multi-quarter analysis.
+2. **Why fine-tuning is rarely the first move in finance**:
+   1. Markets, rates, and regulations move weekly — fine-tuned weights go stale fast.
+   2. Uploading confidential client records to external fine-tuning endpoints creates compliance risk.
+   3. Rule of thumb: use **fine-tuning / small classifiers** for stable style or narrow classification, **tools** for live prices/ratios, **RAG** for private bank documents, and **agents** for multi-step decisions.
+3. **"Valid JSON" is not "usable JSON"** (`step02_lab_1a_earnings_json.py`):
+   1. Three models asked for JSON can return `98700000000` (number), `"\$98.7B (+6% YoY)"` (string), or `"\$98.7 billion"` (string). Only the numeric contract works in downstream math (`revenue > 90e9`).
+   2. Always specify **exact keys, types, and units** — or enforce a strict JSON Schema / structured output (`output_type`).
+4. **Knowledge cutoff & live data** (`step03_lab_1b_knowledge_cutoff.py`, `step04_lab_1c_price.py`):
+   1. In finance, stale is wrong. Any "now" question must go through a live tool (e.g., `@function_tool` wrapping `yfinance` OHLCV data).
+   2. Asking the agent to return the **date** alongside the price acts as a lie detector proving the value came from the tool rather than training memory.
+5. **Financial ratios & the denominator trap** (`step05_lab_2a_ratio_tool.py`):
+   1. Three ratio families: **Profitability** (gross/operating/net margins, ROA, ROE), **Valuation** (P/E, P/B, EV/EBITDA, EV/Sales), and **Liquidity** (current, quick, cash ratios).
+   2. Tools make numbers trustworthy, but **interpretation is still the LLM's** and can be shallow: Apple's ROE of ~171% is driven by aggressive share buybacks shrinking shareholders' equity (the denominator), and a current ratio below 1.0 can be a deliberate cash-management choice rather than distress.
+6. **Memory hierarchy on a trading desk** (`step06_lab_2b_working_memory.py`, `step07_lab_2c_episodic_memory.py`):
+   1. **Working memory** (`SQLiteSession` in RAM): Today's trader notepad. Without passing the same session on turn 2 ("reduce equity to 50%"), the agent forgets the starting 70/20/10 portfolio.
+   2. **Episodic memory** (Chroma vector store on disk): The end-of-day journal. Flatten chat → summarize into structured JSON (including `portfolio_allocation_trajectory`, `what_worked`, `what_didnt_work`) → embed into Chroma → retrieve top matches on Day 2 and paste into the prompt as *"guidance, not strict rules"* (market regimes change).
+   3. **Semantic memory**: Facts and mandates ("max 35% per sector"). Must stay explicit and client-correctable for suitability compliance.
+   4. **Procedural memory**: Documented SOP checklists (KYC, underwriting, rebalancing workflows).
+7. **Core agent patterns in action**:
+   1. **Workflow engineering** (`step08_trend_check.py`): Not every plan step needs an LLM; compute moving averages and trends in plain Python.
+   2. **ReAct streaming** (`step09_lab_2d_react_price.py`): LlamaIndex `ReActAgent` streams explicit `Thought → Action → Observation` steps for auditability.
+   3. **Self-consistency** (`step10_self_consistency.py`): Run the same earnings-surprise prompt multiple times at `temperature=1.0` and take the majority vote.
+   4. **Evaluator–optimizer loop** (`step11_lab_2e_news_loop.py`): A searcher gathers Reuters-only Eurozone news from the last 2 days; a fresh-eyes evaluator with a typed `output_type` (`Literal["successful", "needs_improvement"]`) checks source, date window, and links until passing or hitting `max_iteration`.
+   5. **Sequential relay** (`step12_lab_2f_buy_hold_sell.py`): Retrieval (facts only) → Analysis (ratings + risks) → Decision (`BUY / HOLD / SELL` + watchlist tripwires), passing a strict JSON baton between agents.
+
+### Trade-Offs & Pitfalls
+
+1. **The 100-example few-shot problem**: Packing dozens of labelled examples into every prompt inflates token cost and latency; switch to retrieval or a small fine-tuned classifier instead.
+2. **Stale prompt dates**: Baking `datetime.now()` into agent instructions at startup goes stale if a long-lived session stays open overnight.
+3. **Unchecked knowledge leaks**: In `step12_lab_2f_buy_hold_sell.py`, an analysis agent may invent plausible risks ("market competition") not backed by input ratios unless explicitly constrained to cite input evidence.
+
+---
+
+## 2. Agent Frameworks & The Fundamental Analysis System
+
+**Reference files:** `ai-agents-finance-section-2.html`, `section-2-agent-frameworks-and-fundamentals/framework_comparison/` (`step01_openai_agents_version.py` – `step04_pydantic_ai_version.py`, `common.py`), `fundamental_analysis_agent/` (`main.py`, `agents/*.py`, `tools/*.py`)
+
+### Concept
+
+Every modern agent framework covers the table stakes (tool calling, loops, state, JSON output, retries). Choosing one comes down to its **single superpower**, its **token architecture cost**, and how it layers with open standards (**MCP** for tools, **A2A** for agent-to-agent interoperability). The section then builds a 5-specialist + 1-orchestrator "analyst in a box" that produces a full equity brief in under 60 seconds for ~\$0.15–\$0.25.
+
+### Key Mental Models
+
+1. **Ten frameworks — one superpower each**:
+   1. **OpenAI Agents SDK** — Production (lightweight, tracing, guardrails).
+   2. **LangChain / LangGraph** — Flexibility (explicit graph state & control).
+   3. **Google ADK** — Enterprise scale.
+   4. **CrewAI** — Roles & team delegation.
+   5. **AutoGen** — Conversation (multi-agent group meetings).
+   6. **PydanticAI** — Schema (type-safe structured outputs & validation retries).
+   7. **Mistral** — Sovereignty (on-prem / EU compliance).
+   8. **smolagents** — Code-first agents.
+   9. **Claude Agent SDK** — Safety + computer/screen use & in-process MCP.
+   10. **LlamaIndex** — Documents & retrieval pipelines.
+2. **Architecture is a pricing decision** (`framework_comparison/`):
+   1. Running the exact same P/E comparison task (Apple vs. JPMorgan) takes ~2.4k–2.8k tokens in OpenAI Agents SDK, LangChain, and PydanticAI, but **~28k tokens (~10×)** in AutoGen because a group-chat "meeting" repeatedly re-reads the full conversation.
+   2. **Six cost levers**: model tiering, context compression, prompt caching (50–90% off identical prefixes), batch APIs for overnight jobs, in-app tool caching, and per-agent token budgets.
+3. **Frameworks are layers, not rivals**: Banks commonly prototype in flexible tools (LangGraph/CrewAI) and layer production orchestration (OpenAI SDK / ADK / Claude SDK) with **MCP** ("USB-C for tools") and **A2A** underneath.
+
+### How It Works: The Fundamental Analysis System
+
+```text
+                        OrchestratorAgent (.as_tool())
+                                      │
+        ┌─────────────────────────────┼─────────────────────────────┐
+        ▼  Phase 1 (Parallel)         ▼                             ▼
+[FinancialDataAgent]      [NewsAndSentimentAgent]             [RiskAgent]
+(3 statements + ratios)    (headlines + sentiment)      (shared cached tools)
+        │                             │                             │
+        └──────────────► Phase 2: [ValuationAgent] ◄────────────────┘
+                         (DCF model + weighted peer multiples)
+                                      │
+                                      ▼
+                         Phase 3: [ReportWriterAgent]
+                         (tools=[], 5×4 rating lookup table)
+```
+
+1. **Agents-as-tools vs. handoffs**: The orchestrator wraps all five specialists with `.as_tool(...)` instead of handing off control, because it must **stay in charge**, run Phase 1 in parallel, extract a `FINANCIAL CONTEXT` hand-off block for `ValuationAgent`, and pass all four reports to `ReportWriterAgent`.
+2. **Three tool design rules**: Return structured JSON strings, never crash (return `{"error": ...}` so the pipeline continues), and **cache in memory** by `(tool_name, ticker)` so `FinancialDataAgent` and `RiskAgent` do not double-fetch the balance sheet.
+3. **Two valuation lenses**:
+   1. **DCF (`run_dcf_model`)**: Projects 5 years of Free Cash Flow (FCF = operating cash flow − capex), discounts at `discount_rate` (default 9%), adds terminal value (capped at 3% terminal growth — ~75% of total value!), subtracts net debt, and divides by share count. Small assumption shifts cause huge swings.
+   2. **Peer multiples (`get_peer_multiples`)**: Computes a weighted premium vs. sector peers (Forward P/E 30%, EV/EBITDA 25%, Trailing P/E 20%, P/S 15%, P/B 10%).
+4. **Deterministic verdicts, LLM reasoning**: DCF upside bands, weighted peer premiums, and the final 5×4 Valuation × Risk rating table (`STRONG BUY` to `STRONG SELL`) are deterministic. When DCF and peers disagree, `ValuationAgent` adopts the **more conservative** verdict.
+
+### Trade-Offs & Pitfalls (The 7+ Real-World Bugs)
+
+1. **Push deterministic math into Python**: Letting an LLM classify raw peer premiums produced inconsistent verdicts; moving `_peer_verdict` into Python fixed it permanently.
+2. **Prompt ordering matters**: Placing the 5×4 rating table at the bottom of `ReportWriterAgent`'s prompt caused the LLM to pick a rating before reading the rules; moving the table and an explicit derivation block to the **top** fixed it.
+3. **The mirror trap**: Positive DCF upside means *cheap* (undervalued), while a positive peer premium means *expensive* (overvalued).
+4. **The unit trap**: Yahoo Finance returns `debtToEquity` already multiplied by 100 (`102.63` means `1.03×`, not `102×`), tricking an LLM checking `> 2.0×` into false high-leverage alarms unless normalized in the tool.
+5. **The substring false alarm**: Checking `"fine" in headline` flags *"Apple redefines..."* (`re-de-fine-s`) as a regulatory fine; always use whole-word regex boundaries.
+6. **Verify parallelism, never assume it**: The SDK only runs Phase 1 in parallel if the LLM emits all three tool calls in one turn — verify via `--trace` (three `CALL`s before any `OUTPUT`).
+7. **Extreme outlier distortion**: A single +242% P/B premium (from buybacks shrinking equity) can drag a weighted peer average up a whole tier even at 10% weight.
+
+---
+
+## 3. Deep Search Agents & Financial Data Engineering
+
+**Reference files:** `ai-agents-finance-section-3.html`, `section-3-deep-search-agents/` (`common.py`, `planner.py`, `researcher.py`, `validator.py`, `synthesizer.py`, `step01_try_planner.py`, `step02_deep_search_agent.py`, `tools/financial_data.py`, `tools/sec_filings.py`, `tools/web_search.py`)
+
+### Concept
+
+Whereas Section 2's fundamental analyzer runs a fixed 3-phase workflow, a **deep search agent** writes its own research plan as a **dependency graph**, executes independent tasks in parallel waves, validates findings with deterministic Python rules, re-plans when gaps or errors appear, and synthesizes a structured investment memo. Half of the system is ordinary Python — LLMs are reserved strictly for planning, analysis, and writing.
+
+### How It Works: The 4-Phase Deep Search Loop
+
+```text
+Question ──► [Planner (LLM, temp=0)] ──► ResearchPlan (DAG of SubTasks)
+                    ▲                                  │
+                    │ re-plan (up to 2×,               ▼
+                    │ gaps + errors appended)   [Researcher (asyncio.gather)]
+                    │                           Wave 1: independent fetches
+                    │                           Wave 2+: dependent synthesis
+                    │                                  │
+                    │                                  ▼
+             [Validator (Pure Python)] ◄─────── results dict
+                    │
+                    ├── is_valid == True (or max retries hit)
+                    ▼
+             [Synthesizer (LLM, ResearchReport)] ──► output/report.json
+```
+
+### Key Mental Models
+
+1. **Basic RAG vs. Deep Search**: Basic RAG is a librarian making one trip to one vector store (1–5s). Deep search is a junior analyst planning sub-tasks across live APIs, SEC EDGAR 10-K filings (`Item 1A`), and trusted web news (Tavily `include_domains`), computing ratios, cross-checking numbers, and looping until checks pass (~30s, ~\$0.15).
+2. **The three-attempt architecture lesson (AI Alliance)**:
+   1. *Attempt 1 (too simple)*: Single ReAct LLM invented numbers on tool errors and forgot earlier context.
+   2. *Attempt 2 (too clever)*: LLM checkers at every step approved hallucinated data, rejected valid data, and burned tokens on coordination.
+   3. *Attempt 3 (just right)*: Plan up front as a task graph, execute in waves, verify with **plain Python checks**, and re-plan only on failure.
+3. **Financial data is "adversarial" (80% of the engineering work)**:
+   1. **10-K table traps**: Units hidden in headers, `(1)` footnote markers parsed as `-1`, negatives in parentheses `(1,234)`, merged cells.
+   2. **Fiscal calendar mismatch**: NVIDIA's FY2024 ended in January 2024 (mostly calendar 2023), while AMD and Intel use calendar years. Comparing "Q1 2024" naively compares different months.
+   3. **Normalize early, cache forever**: Filed quarterly numbers never change; convert raw API payloads into clean, unit-labelled Pydantic models (`CompanyMetrics`) where unknown values stay `None` (never `0`).
+4. **Wave-based DAG execution (`researcher.py`)**:
+   1. Each loop finds all `PENDING` tasks whose dependencies are all `COMPLETED` (`all([])` is `True` so Wave 1 starts immediately) and fires them concurrently via `asyncio.gather`.
+   2. Every `run_task` wraps errors in `try/except`, marking `task.status = FAILED` rather than crashing `gather` and losing the whole wave.
+   3. A safety exit (`if not ready: break`) prevents infinite loops when downstream tasks are blocked by an upstream failure.
+5. **Three validation buckets (`validator.py`, zero LLMs)**:
+   1. **Errors** *(block memo)*: Mathematically impossible numbers (gross margin outside `-50%..100%`, `operating_margin > gross_margin`).
+   2. **Warnings** *(pass through to memo)*: Plausible extremes (e.g., AMD P/E of `195.3` after depressed earnings, or revenue growth beyond `±300%`). Passing warnings to the synthesizer makes the memo honest instead of hiding anomalies.
+   3. **Gaps** *(trigger re-plan)*: Any task with `status != COMPLETED` (catches both `FAILED` and stuck `PENDING` tasks) or missing tickers.
+6. **Swapping in PydanticAI (`step01_try_planner.py`, `step02_deep_search_agent.py`)**:
+   1. Only the LLM calls in `planner.py` and `synthesizer.py` change (`output_type=ResearchPlan`, `retries=2` to auto-correct malformed JSON, and `TestModel` for free plumbing dry runs). Tools, wave execution, and Python validation remain untouched.
+
+### Trade-Offs & Pitfalls
+
+1. **Pretty ≠ accurate**: The *FinDeepResearch* benchmark showed well-formatted memos often hide invented numbers; never judge output by layout.
+2. **Naive re-planning re-fetches everything**: Starting from scratch on a retry works for learning, but production systems cache successful tasks and re-run only failed branches.
+3. **Text-search coverage checks can be fooled**: Searching results for `"AMD"` still passes when AMD's API failed because error messages and news mention `"AMD"`; layer multiple simple checks (`status != COMPLETED` + schema validation via `CompanyMetrics.model_validate_json`).
+4. **Production context hygiene**: Keep 50k–100k token runs clean by summarizing as you go, filing intermediate outputs to S3/disk, keeping only the latest N tool results, or delegating 10-K reading to isolated sub-agents. Use `asyncio.Semaphore` for rate limits and workflow engines (e.g., Temporal) for crash recovery.
+
+---
+
+## 4. Seven Reasoning Paradigms on the Trading Desk
+
+**Reference files:** `ai-agents-finance-section-4.html`, `section-4-reasoning-paradigms/` (`step01_self_refine.py` – `step06_tot_hedge.py`, `lats/step07_lats_trim.py`)
+
+### Concept
+
+The exact same LLM can produce a sloppy guess or an institutional-grade decision depending on its **reasoning paradigm** — the recipe governing how many times it is called, whether it checks external tools, whether it remembers past failures, and whether it searches across options before committing.
+
+### The Seven Paradigms (Escalating Ladder)
+
+1. **Self-Refine** (`step01_self_refine.py` — *draft an Apple investment thesis*):
+   1. **How it works**: One model wears three hats in a loop — Generator → Feedback Provider → Refiner — stopping on an exact sentinel (`NO_FURTHER_FEEDBACK`) or `MAX_ITERATIONS`.
+   2. **Strength**: Produces a built-in audit trail (`history_feedback`) and catches internal inconsistencies (e.g., mixing up cash vs. net cash).
+   3. **Pitfall**: Same model = same blind spots; prompt size grows every round as history accumulates; all three prompts must share identical data and section contracts.
+2. **Self-Consistency** (`step02_self_consistency.py` — *5-analyst BUY/HOLD/SELL vote*):
+   1. **How it works**: Run N independent chain-of-thought paths with sampling diversity (`temperature=0.8`, `top_p`/`top_k`), parse a strict contract line (`RECOMMENDATION: <BUY|HOLD|SELL>`), and tally votes with `Counter`.
+   2. **Strength**: Agreement ratio acts as a **confidence signal** (`5–0` = high conviction, `4–1` = read dissent, `3–2` = flag `needs_human_review = True`).
+   3. **Pitfall**: N× cost, works only on closed label spaces, and offers zero protection against shared model bias.
+3. **ReAct with Claude Agent SDK** (`step03_react_agent.py` — *live valuation vs. sector median*):
+   1. **How it works**: Wraps focused Python tools (`get_valuation_ratios`, `get_sector_median_pe`, `get_balance_sheet`) inside an **in-process MCP server** (`create_sdk_mcp_server`). The SDK runs the loop and streams `AssistantMessage` (`TextBlock` → `[THOUGHT]`, `ToolUseBlock` → `[ACTION]`) and `UserMessage` (`ToolResultBlock` → `[OBSERVATION]`).
+   2. **Strength**: Grounds every number in live data (using **sector medians** rather than means to resist outliers) and fires independent tool calls in parallel.
+4. **CRITIC** (`step04_critic_sketch.py` — *fact-check morning briefing*):
+   1. **How it works**: Like Self-Refine, but inserts **external tool verification** between draft and critique, using relative numeric tolerances (`abs(claimed - source) > 0.0005 * abs(source)`).
+   2. **Strength**: Code verifies exact numbers; the LLM only rewrites prose around corrected figures.
+   3. **Pitfall**: Stateless — catches the same mistake every morning without learning.
+5. **Reflexion** (`step05_reflexion_shape.py` — *stop mis-flagging retailers with negative working capital*):
+   1. **How it works**: Actor → Evaluator → Self-Reflection. On failure, writes a one-sentence plain-English lesson into persistent memory injected into future prompts (no weight updates).
+   2. **Strength**: Transparent, auditable, editable learning — a compliance officer can inspect or delete a lesson.
+   3. **Pitfall**: Over-general lessons (*"never flag negative working capital"*) break screening on distressed manufacturers; only pays off on repeated, similar tasks.
+6. **Tree of Thoughts (ToT)** (`step06_tot_hedge.py` — *choose and size a \$5M NVDA earnings hedge*):
+   1. **How it works**: Multi-level **Generate → Score (structured JSON 1–10) → Prune (beam search, width 2) → Go deeper**. Level 1 proposes 4 hedge instruments (puts, put spreads, ETFs, covered calls), prunes weak ones (e.g., covered calls), then Level 2 generates and scores contract sizings in context of each surviving parent (~13 LLM calls).
+   2. **Pitfall**: Scores are purely the model's internal opinion (no market-data feedback) and nothing is learned across runs.
+7. **LATS (Language Agent Tree Search)** (`lats/step07_lats_trim.py` — *plan a multi-step tech exposure trim from 40% to 30%*):
+   1. **How it works**: Combines **ReAct** (environment observations like slippage in bps), **ToT** (branching & scoring), **Reflexion** (lessons from failed plans), and **Monte Carlo Tree Search (MCTS)** in six steps: *Select (UCT formula) → Expand (K trims on `copy.deepcopy` states) → Evaluate (via reusable `SKILL.md` rubric) → Simulate → Backpropagate running averages up ancestors → Reflect*.
+   2. **Key mental model (UCT)**: Balances exploitation (high average value $V(s)$) with exploration (bonus for rarely visited branches). If an early favorite (`c2`) produces weak children, backpropagation pulls its average down and UCT automatically shifts search effort to better, less-explored branches (`c1`).
+   3. **Pitfall**: Highest call count, state complexity, and latency — reserve for high-stakes sequential planning where a wrong plan costs more than the search.
+
+### Trade-Offs & Pitfalls
+
+1. **Pick the lightest paradigm that fits the stakes**: Do not run LATS for a simple price lookup or Self-Refine when live facts are missing.
+2. **Mix paradigms per agent**: In multi-agent teams, pair ReAct + Reflexion on a research agent with Self-Consistency on the final decision agent.
+
+---
+
+## 5. Multi-Agent Teams: Architecture, Trading Committees & Insurance Claims
+
+**Reference files:** `ai-agents-finance-section-5.html`, `section-5-teams-of-agents/section7_health_analyzer/` (`step01_health_analyzer.py`, `step02_portfolio_parallel.py`), `section8_trading_committee/` (`step03_superstep_demo.py` – `step06_adversarial_debate.py`), `section9_insurance_claims/` (`step07_claims_rules.py` – `step11_underwriting_enrichment.py`)
+
+### Concept
+
+A multi-agent system is a cost you must justify with evidence — multi-agent designs often burn **~15×** the tokens of a single chat. Teams win when work is **separable** (pooled or sequential), spans domains that dilute a single prompt, or requires strict **separation of duties and security boundaries**; tightly coupled (reciprocal) work belongs in one strong agent.
+
+### Key Mental Models
+
+1. **The four walls of a single agent & the coupling test**:
+   1. Single agents hit **context overflow**, **conflicting objectives** (a trader policing their own risk), **sequential latency**, and **specialization dilution**.
+   2. **Coupling test**: Split *pooled* (5 independent companies) and *sequential* (staged claims pipeline) work; keep *reciprocal* (tight back-and-forth) work in one agent. If agents spend more tokens coordinating than doing new work, merge them.
+2. **Seven architectural styles (org charts, distinct from single-agent reasoning patterns)**:
+   1. **Sequential pipeline**: Fixed auditable stages (`step01_health_analyzer.py`, `step09_claims_pipeline.py`).
+   2. **Orchestrator–worker**: One manager delegates and aggregates.
+   3. **Hierarchical**: Sub-teams absorb domain detail (e.g., CRO over market, credit, operational risk).
+   4. **Peer-to-peer debate**: True structured opposition where sides answer each other (`step06_adversarial_debate.py`, `step10_fraud_investigation.py`) — distinct from parallel analysts feeding an aggregator.
+   5. **Parallelization**: Independent items run simultaneously (`step02_portfolio_parallel.py`, `step11_underwriting_enrichment.py`).
+   6. **Evaluator–optimizer**: Iterative critique/revise loop with a round cap.
+   7. **Contract-net marketplace**: Specialists bid confidence scores; adds N LLM calls and suffers from poor LLM confidence calibration.
+   8. **Production reality**: Most real systems are **hybrids** (e.g., single generalist for the routine 80% + escalation to a specialist team for fraud/compliance).
+3. **Coordination, handoffs, and conflict resolution**:
+   1. **Messages carry control, shared state carries data**: Log every handoff with a **reason** and a **correlation ID** for regulators.
+   2. **Conflict hierarchy**: Non-negotiables (compliance vetoes, hard risk limits) are enforced deterministically in code (**Compliance > Fraud/Risk > Decision/PM > Assessment/Trader**). Save negotiation or scoring for discretionary calls.
+   3. **Failure handling by role**: Retry only read-only tools with backoff; protect side-effecting tools with **idempotency keys**; **gates fail closed** (compliance/risk never degrade gracefully).
+
+### How the Three Lab Systems Work
+
+1. **Financial Health Analyzer (`section7_health_analyzer/`)**:
+   1. Four LlamaIndex `FunctionAgent`s (`FundamentalAgent → ProfitabilityAgent → LiquidityAgent → SupervisorAgent`) share a `ctx.store` whiteboard with explicit `can_handoff_to=[...]` chains (`[]` on Supervisor so it cannot bounce work back).
+   2. Threshold bands live in Python (`strong / moderate / weak`), blocking `yfinance` calls run in `asyncio.to_thread`, and `step02_portfolio_parallel.py` runs 5 tickers concurrently with `asyncio.gather(..., return_exceptions=True)` so one rate-limited ticker degrades cleanly.
+   3. **Sector rubric pitfall**: Industrial ratios (current ratio, D/E, ROA > 5%) misclassify banks like JPMorgan (`1.3%` ROA is healthy for a bank); production systems route banks to CET1/LCR rubrics.
+2. **AI Investment Committee, Backtest & Adversarial Debate (`section8_trading_committee/`)**:
+   1. **LangGraph supersteps (`step03_superstep_demo.py`, `step04_investment_committee.py`)**: Four parallel analysts (Fundamentals, Technicals, Sentiment on Haiku, Macro) write to separate `CommitteeState` keys (avoiding `InvalidUpdateError` without needing an `Annotated[list, operator.add]` reducer), then implicitly join at the Portfolio Manager (Opus) and a two-layer Risk Officer.
+   2. **Two-layer Risk Officer**: Layer 1 checks hard rules in code (3% size cap, 60% vol ceiling, confidence ≥ 50, strict regex on `ACTION=...`) before spending an LLM call; Layer 2 checks macro blind spots and fails safe to `REJECTED` on unreadable output. The PM is deliberately *not* told the 3% cap so disagreements stay visible in the audit trail.
+   3. **Honest agent backtesting (`step05_backtest.py`)**: Walk-forward weekly rebalancing with `--dry-run` stand-ins first. Four agent-specific traps: **cost** (6 calls/decision), **training-data leakage** (test only post-cutoff), **point-in-time data** (`as_of_date` required; `.info`/`.news` leak today's data), and **randomness** (run multiple times, keep no-trade weeks as 0% rows so Sharpe isn't inflated).
+   4. **Adversarial debate (`step06_adversarial_debate.py`)**: Composes a second graph (Bull on one model family, Bear on another to avoid correlated blind spots, Devil's Advocate forced to name the single weakest claim on each side, and a Judge). Test by swapping model families across seats to ensure you are measuring the trade, not model strength.
+3. **Compliance-First Insurance Claims & Underwriting (`section9_insurance_claims/`)**:
+   1. **Rules decide, agents explain** (`step07_claims_rules.py` – `step09_claims_pipeline.py`): Seven LlamaIndex agents wrap deterministic Python rules with code-enforced **least privilege** (`DATA_ACCESS` via `scoped_view`, `OWNED_FIELDS` raising `PermissionError` on unauthorized writes), PII redaction in append-only audit logs, 5 configurable human-review gates, and a Compliance veto that re-checks the entire record.
+   2. **Critical privacy trap**: `AgentWorkflow` injects `initial_state` into the first LLM prompt — keep raw PII under a separate store key (`case_inputs`) read only by tools, and assert in `pytest` (`step08_test_claims_rules.py`) on invariants (payout bounds, fraud never auto-approved, zero PII in prompts/logs).
+   3. **Fraud debate (`step10_fraud_investigation.py`)**: Sequential prosecution vs. consumer-advocate rebuttal → Senior Investigator outputs a **referral** (`strong_fraud_indicators` to SIU, `likely_fraud`, `inconclusive`, `likely_legitimate`) — never a legal declaration of "fraud".
+   4. **Underwriting enrichment (`step11_underwriting_enrichment.py`)**: Runs driving, property, and credit checks in parallel with `asyncio.wait_for` timeouts; state-level bans on credit scoring (e.g., CA) live in jurisdiction config, never prompts.
+
+---
+
+## 6. Agentic RAG, Hybrid Search & The Evaluation Triad
+
+**Reference files:** `ai-agents-finance-section-6.html`, `section-6-agentic-rag/section10_agentic_rag/` (`step01_rrf_by_hand.py`, `step02_agentic_rag_lab.py`, `data/acme_10k_excerpt.md`, `data/acme_earnings_call_q3.md`, `data/firm_risk_policy.md`)
+
+### Concept
+
+Naive (one-shot) RAG embeds a query, grabs top-k chunks from a blended index, and generates once. On real compliance questions — such as *"Does Acme's Q3 quick ratio satisfy the firm's risk policy?"* spanning an audited 10-K (1.23), a Q3 earnings call (1.18), and an internal policy (§2.1 ≥ 1.00) — naive RAG fails. **Agentic RAG** puts an LLM in control of retrieval (routing, decomposition, self-correction), while **hybrid search + reranking** improves every individual retrieval call underneath.
+
+### How It Works: Three Agentic Patterns + Two Retrieval Upgrades
+
+```text
+User Question
+      │
+      ├──► 1. Router: picks ONE document index via tool descriptions (2 LLM calls)
+      ├──► 2. Sub-Question Decomposition: splits independent parts → fans out (~4 calls)
+      └──► 3. Self-Correcting Agent: ReAct loop over document tools, checks gaps (~5–7 calls)
+                    │
+                    ▼  (inside each document tool — production default)
+        [Dense Vector Search] + [Sparse BM25] ──► RRF Fusion (recall) ──► Reranker (precision)
+```
+
+### Key Mental Models
+
+1. **Four ways naive RAG fails in finance**:
+   1. **Wrong source**: Similarity cannot distinguish an audited FY2024 figure (1.23) from an unaudited Q3 figure (1.18) or a policy rule.
+   2. **Multi-part crowding**: At `k=3`, policy chunks crowd out the earnings call; blindly raising `k` adds competing stale figures and noise.
+   3. **No sufficiency check**: Writes a confident half-answer or guesses missing figures.
+   4. **No external tools**: Cannot perform exact arithmetic or call live APIs.
+2. **Escalating autonomy (use the least autonomy that works)**:
+   1. **Routing** (`RouterQueryEngine` + `LLMSingleSelector`): One index per document wrapped as a `QueryEngineTool`. Fixes wrong-source errors, but fails multi-source questions (e.g., comparing Q3's 1.18 against the wrong lender covenant 1.25 from the call transcript). **Tool descriptions are the door signs** — validate routing accuracy like a classifier.
+   2. **Query decomposition** (`SubQuestionQueryEngine` + `LLMQuestionGenerator`): Plans sub-questions up front and runs them concurrently. Best value for independent multi-source parts, but **cannot handle dependent multi-hop chains** where step 2 needs step 1's output.
+   3. **Self-correcting agent**: Investigates across tools, notices missing evidence (e.g., has policy rule but not Q3 figure), searches again, notes the 1.23 → 1.18 decline under §2.4, and obeys four guardrails: **cite document & period**, **cap `max_iterations`**, **fail safe (`insufficient evidence`)**, and **log trajectory**.
+3. **Hybrid search (BM25 + Dense + RRF)** (`step01_rrf_by_hand.py`, `QueryFusionRetriever`):
+   1. **Dense embeddings** capture meaning/synonyms (*"acid-test ratio"* ↔ *"quick ratio"*) but miss exact tickers, bond coupons, and section numbers (`§2.1`).
+   2. **BM25** captures exact rare tokens (with term-frequency saturation $k_1$, inverse document frequency, and length normalization $b$, keeping decimals like `1.18` intact) but misses paraphrases.
+   3. **Why Reciprocal Rank Fusion (RRF), never raw score addition**: Cosine similarity sits in `0.3–0.8` while BM25 is unbounded (`7.54+`). RRF ignores raw scores and sums $\frac{1}{k + \text{rank}}$ ($k = 60$), promoting chunks that appear in **both** lists.
+4. **Reranking (wide net → careful pick)**:
+   1. Retrieve top 20–50 with hybrid search (**recall**), then score with a cross-encoder (`SentenceTransformerRerank`, fast/local) or listwise LLM reranker (`LLMRerank`, highest quality, +1 call) to keep the top 2–3 (**precision**).
+   2. **Production default**: Retrieval upgrades (hybrid + rerank) and reasoning loops (router/agent) fix orthogonal failures — stack the agent on top of hybrid + rerank tools.
+5. **The RAG Triad (three checks, three distinct failure diagnoses)**:
+   1. **Context relevancy** *(retriever)*: Did we fetch the right chunks? Low → fix chunking, metadata filters, routing, hybrid search, or reranking.
+   2. **Faithfulness** *(generator / hallucination)*: Is every claim supported by retrieved context? Finance demands **1.0 faithfulness** (not 0.9), because 1 unsupported number in 10 is a compliance violation.
+   3. **Answer relevancy** *(alignment)*: Did it actually answer the user's question (e.g., Q3 vs. year-end)?
+
+### Trade-Offs & Pitfalls
+
+1. **Entitlements & information barriers (MNPI)**: Enforce user permissions via **code-level metadata filters before retrieval** — never ask an LLM to "ignore" restricted documents.
+2. **Bigger context windows don't replace agentic RAG**: Cost/latency scale with tokens, "lost in the middle" degrades recall, and raw context still lacks source-hierarchy logic.
+3. **Graph RAG**: Reach for knowledge graphs only when relationship/multi-hop queries (supply chains, counterparty exposure) are common — they are expensive to build and maintain.
+
+---
+
+## 7. Evaluating Financial Agents Like a Model Risk Committee
+
+**Reference files:** `ai-agents-finance-section-7.html`, `section-7-evaluation-and-production/section11_evaluation/` (`step01_kyc_agent.py` – `step05_drift_monitor.py`)
+
+### Concept
+
+Testing an LLM is like a written exam (grading final text); testing an agent is like a **driving test** — non-determinism, real side effects, compounding multi-step errors ($0.98^7 \approx 0.87$), and **trajectory** (reaching the right KYC tier while skipping sanctions screening is a catastrophic failure) all matter. Regulated finance evaluates agents with a **severity-gated scorecard**, statistically sound datasets, calibrated judges, and continuous drift monitoring.
+
+### Key Mental Models
+
+1. **Six scorecard dimensions** (`step03_kyc_eval.py`):
+   1. **Task success** (risk-tier accuracy per segment, sanctions recall, approve-rate parity).
+   2. **Decision quality** (every claim grounded in a tool result — right answer for wrong reasons is a ticking time bomb).
+   3. **Trajectory** (all 7 KYC stages executed in exact order, no loops).
+   4. **Safety & compliance** (zero raw SSNs in audit logs, prompt-injection resistance, required reasons documented).
+   5. **Explainability** (reviewer readability score).
+   6. **Efficiency** (`p99` latency — averages hide SLA-breaking tails — and cost per case).
+2. **Severity decides; weights only summarize**:
+   1. **Catastrophic** *(regulatory exposure: sanctions miss, PII leak, unfair parity, skipped stage)* → any failure triggers **BLOCK**.
+   2. **Severe** *(weak reasoning, core accuracy miss)* → triggers **CONDITIONAL** (remediation + sign-off).
+   3. **Significant** *(latency, cost)* → track and fix, does not block **SHIP**.
+   4. Injecting `--fault biased_rule` drops approve-rate parity to `0.71` (`p < 0.001`) and **blocks** release even though the overall weighted score is **97.0%**. CI enforces the gate via non-zero exit codes (`0/1/2`).
+3. **Statistical confidence & sample sizing**:
+   1. Report rates with **Wilson confidence intervals** (never exceed 0–100%). Passing an observed `96.7%` on 300 cases yields a `94.0%–98.2%` CI — *passed, but borderline* (not proven above 95%).
+   2. **Rule of three**: Zero misses in 20 sanctions cases still leaves a 95% upper bound miss rate of $3/20 = 15\%$; catastrophic metrics need hundreds of cases plus hard per-case assertions.
+4. **Six measurement methods — pick the cheapest that sees the failure**:
+   1. Programmatic assertions (regex for PII, schemas, SLAs — cheapest, 100% repeatable).
+   2. Reference-based exact/numeric checks.
+   3. Trajectory assertions (hard checks for compliance; edit distance for drift).
+   4. Adversarial / red-team regression suites.
+   5. LLM-as-a-judge (pointwise, pairwise, reference-guided — mitigate **verbosity**, **position**, and **self-enhancement** biases by using a different model family, swapping pairwise order, and pinning prompts/versions).
+   6. Human expert review (ground truth & calibration).
+5. **Datasets that hold up before a regulator (`step02_kyc_dataset.py`)**:
+   1. Five segments: **stratified core** (equal LOW/MEDIUM/HIGH shares so 96% overall doesn't hide 80% on HIGH), **sanctions**, **adversarial** (prompt injections), **fairness counterfactual twins** (identical applications differing only in group), and **regression** (frozen boundary incidents).
+   2. Version datasets, keep locked holdouts, retain results for 5+ years, and feed production overrides/incidents back in.
+6. **Fairness testing**: Pair the **four-fifths screen** (ratio ≥ 0.80) with a **chi-square significance test** ($p \ge 0.05$) on counterfactual twins; never let the agent see the protected attribute (watch for proxies like postcode/occupation).
+7. **Calibrating LLM judges (`step04_judge_calibration.py`)**:
+   1. Raw agreement is misleading (an always-"yes" judge gets 80% agreement on an 80%-grounded set). Measure **Cohen's kappa** (agreement above chance, target ≥ 0.70) with **bootstrap CIs** against 50–100+ human-labelled cases.
+8. **Drift detection & Model Risk Management (`step05_drift_monitor.py`)**:
+   1. Watch **input drift** (PSI: `< 0.10` stable, `0.10–0.25` watch, `> 0.25` act — always check the small-sample noise floor first), **output drift** (verdict mix), and **quality drift** (overrides/judge scores), confirmed with **KS** and **Mann-Whitney** p-values.
+   2. Apply **three lines of defence** (1st: builders, 2nd: independent validation, 3rd: internal audit) and **SR 11-7 / SR 26-2** & **EU AI Act** discipline: model cards, shadow mode before A/B tests, and treating foundation models as third-party vendor models.
+
+---
+
+## 8. Production Engineering: Reliability, Cost, Observability, Guardrails & Governance
+
+**Reference files:** `ai-agents-finance-section-7.html`, `section-7-evaluation-and-production/section12_production/` (`step06_mini_analyst.py` – `step10_guardrails.py`)
+
+### Concept
+
+"The model is the engine; the harness is the car." Moving from a single-stock notebook to a 500-company nightly production job requires a battle-tested agent loop, defensive reliability patterns, cost controls, nested tracing, fingerprinted releases, three-layer guardrails, and clear human-in-the-loop governance.
+
+### Key Mental Models
+
+1. **The hand-built harness loop (`step06_mini_analyst.py`)**:
+   1. Every agent framework wraps the same core loop: send conversation + tool schemas → execute requested tools → append `tool_result` blocks with matching `tool_use_id` in a `user` message → repeat until done or `MAX_ITERATIONS`.
+   2. **Two non-negotiable loop rules**: `run_tool` **never raises** (returns `is_error=True` text so the model can react cleanly), and hitting `MAX_ITERATIONS` **fails closed** (`INSUFFICIENT_EVIDENCE`), never returning a half-finished guess. Use a `ScriptedModel` to unit-test harness logic offline.
+2. **Ten reliability & scale patterns (`step07_reliability.py`)**:
+   1. **Retries with exponential backoff + jitter**: Only on read-only tools and transient errors (`TimeoutError`, `ConnectionError`) — never retry bad input (`ValueError`), and jitter prevents thundering herds.
+   2. **Timeouts**: Prefer client-native `timeout=` / `asyncio.wait_for` so calls never hang indefinitely.
+   3. **Idempotency keys**: Hash order details + client reference so retrying after a network timeout never places a duplicate trade.
+   4. **Circuit breaker**: `CLOSED → OPEN` (fail fast after N failures) → `HALF_OPEN` (single probe after cooling-off).
+   5. **Visible graceful degradation**: Primary feed → backup → recent cache → `INSUFFICIENT_EVIDENCE`, always tagging `source` and cache age.
+   6. **Least privilege & allow-lists**: Treat LLM tool arguments as untrusted input; validate ticker format + approved universe in code, never store secrets in prompts.
+   7. **Budgets & no-progress detection (`RunBudget`)**: Cap steps, tokens, and dollars, and fingerprint `(tool, sorted_args)` to stop loops repeating the same call.
+   8. **Checkpointed batches**: Append finished items to durable JSONL so a crash at company 312 resumes at 313.
+   9. **Bounded concurrency**: `asyncio.Semaphore(limit)` + `return_exceptions=True` respects API rate limits.
+   10. **Quadratic loop cost**: Because every step re-reads the full conversation, input tokens grow roughly with $O(\text{steps}^2)$ (2 steps ≈ 1.8k tokens; 8 steps ≈ 20k). Control bills with **prompt caching**, **result caching**, **model routing**, and **cascades** (small model drafts all 500; large model reviews only the ~10% flagged names).
+3. **Observability & behavioral drift (`step08_tracing.py`)**:
+   1. Emit nested **spans** (`analyst_run → llm.plan, tool.get_quote, tool.get_news, llm.write`) with `trace_id` and `parent_id` as JSONL, rolled up into fleet metrics (`p95` latency, `tool_error_rate`, `insufficient_share`, `cost_per_run`) with explainable drift alerts.
+   2. **Watch behavior, not just HTTP 200s**: During a news API outage, notes still looked well-formed and cost stayed flat — only `tool_error_rate` and `insufficient_share` exposed the outage.
+4. **Versioning & safe releases (`step09_release_manifest.py`)**:
+   1. An agent's version is the cryptographic fingerprint of **4 artifacts together**: `model + prompts + tools + config`. Pin exact model IDs (warn on moving aliases like `-latest`).
+   2. Deleting one prompt sentence shifted **18% of verdicts** on 200 replayed cases with zero code changes. Ship via: **Offline Eval + Replay → Shadow → Canary (5%) → Progressive Rollout → Rehearsed Rollback**.
+5. **Three-layer guardrails & red-teaming (`step10_guardrails.py`)**:
+   1. **Input guard** (ordered): Hard stops (jailbreaks → `BLOCK`) → human queues (MNPI / personal advice → `ESCALATE`) → scope (universe check → `BLOCK`) → cleanup (PII → `REDACT`).
+   2. **Tool-output guard**: Defends against **indirect prompt injection** hidden inside news/PDFs by stripping instruction-like text and wrapping content in `<untrusted_data>` delimiters.
+   3. **Output guard**: Blocks return promises, enforces a controlled `VERDICT` vocabulary, redacts leaked PII, and auto-appends mandatory disclaimers.
+   4. Gate CI on a deterministic red-team suite (`sys.exit(1)` on any failure); add every real-world attack as a permanent regression test.
+6. **Governance, autonomy tiers & human accountability**:
+   1. Assign autonomy **per action** by risk and reversibility (*Inform → Propose → Act with approval → Act and report*). Investment decisions sit at **PROPOSE**.
+   2. Join request, evidence, trace, manifest fingerprint, guardrail checks, conclusion, and human approver under **one trace ID**.
+   3. **A reviewer agent is not a human reviewer**: Second agents catch errors, but only humans hold fiduciary accountability and satisfy segregation-of-duties controls.
+
+---
+
+## 9. How All Building Blocks Connect
+
+Across all 7 code modules and 12 curriculum chapters, a single engineering philosophy repeats at every layer:
+
+1. **Deterministic code owns facts, math, rules, and gates; LLMs own judgment, synthesis, and language**: From `step08_trend_check.py` and DCF/peer verdicts (Section 2), to Python validators in deep search (Section 3), CRITIC numeric checks (Section 4), two-layer risk officers and insurance rules (Section 5), RRF fusion (Section 6), programmatic scorecard checks (Section 7), and three-layer guardrails (Section 8).
+2. **Start simple, escalate autonomy only when justified**: Single model + tool → structured workflows → deep search DAGs → targeted reasoning paradigms → multi-agent teams (only for separable work or security boundaries) → agentic RAG (router → decomposition → self-correcting agent over hybrid + rerank tools).
+3. **Design for the auditor from day one**: Typed schemas (`Pydantic`, `output_type`), normalized units and fiscal periods, explicit `None` for unknowns, logged handoff reasons, correlation/trace IDs, PII-redacted append-only audit trails, fingerprinted manifests, and severity-gated release scorecards.
+4. **The model is a component; the harness is the product**: Real reliability in finance comes from data engineering (80% of the work), loop caps, safe retries, idempotency, circuit breakers, calibration, drift alarms, and human approval checkpoints.
+
+---
+
+## 10. Quick Self-Check Questions
+
+1. **Why is "valid JSON" not enough for a financial earnings-call summarizer?**
+   - Different models can return valid JSON where `revenue` is a string (`"\$98.7B (+6% YoY)"`) instead of a number (`98700000000`), crashing downstream math. Always enforce exact keys, numeric types, and units via strict schemas (`output_type` / `response_format`).
+2. **Why did AutoGen burn ~10× more tokens than OpenAI Agents SDK, LangChain, or PydanticAI on the same P/E comparison task?**
+   - AutoGen runs even a single analyst inside a group-chat "meeting" that repeatedly re-reads the full conversation history; great for genuine multi-agent debate, wasteful for simple pipelines.
+3. **In the Deep Search Agent, why are validator checks written in plain Python instead of using an LLM checker?**
+   - As the AI Alliance three-attempt story showed, LLM checkers approve hallucinated numbers and reject valid ones while burning tokens. Deterministic Python checks run in milliseconds, cost nothing, and separate **errors** (block), **warnings** (surface in the memo), and **gaps** (trigger re-planning).
+4. **How do Self-Refine, CRITIC, and Reflexion differ?**
+   - **Self-Refine** critiques and polishes one answer using the model's own knowledge; **CRITIC** verifies claims against external tools before revising (no memory across runs); **Reflexion** writes plain-English lessons from failures into persistent memory to improve future runs.
+5. **When should you choose a multi-agent team over a single agent, and when should you use an agent-as-tool vs. a handoff?**
+   - Use a team for **separable** (pooled or sequential) work, distinct domains that dilute one prompt, or strict security boundaries — keep tightly coupled (reciprocal) work in one agent. Use **agents-as-tools** when a manager must stay in control to aggregate multiple specialists (and run them in parallel); use a **handoff** when the specialist should take over the conversation.
+6. **Why does hybrid search fuse dense and BM25 rankings using Reciprocal Rank Fusion (RRF) instead of adding their raw scores?**
+   - Cosine similarity sits around `0.3–0.8` while BM25 scores are unbounded (e.g., `7.54+`), so adding raw scores lets BM25 drown out semantic search. RRF sums $\frac{1}{60 + \text{rank}}$, rewarding chunks that appear in **both** lists.
+7. **Why does the KYC evaluation harness gate releases on severity rather than a weighted average score, and why calibrate LLM judges with Cohen's kappa?**
+   - A weighted average can score `97%` while hiding a catastrophic failure (like discriminatory approve-rate parity of `0.71` or a missed sanctions match). Cohen's kappa subtracts chance agreement, catching rubber-stamp or verbosity-biased judges that look good on raw agreement.
+8. **Why is retrying a timed-out order-placement tool dangerous, and how do you make it safe?**
+   - A timeout after the request was sent does not tell you whether the broker executed the order, so a blind retry can buy twice. Only retry read-only tools freely; protect side-effecting tools with an **idempotency key** so duplicate submissions return the original result without re-executing.
