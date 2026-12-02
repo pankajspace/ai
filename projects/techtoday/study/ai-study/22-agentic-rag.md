@@ -50,6 +50,24 @@ flowchart TD
 
 - **System footprint:** 5 specialist agents, 5 sequential tasks, 2 tools (`rag_tool` and `web_search_tool`), and 2 LLMs (a reasoning orchestrator + a fast RAG summarizer) running inside one CrewAI **Crew**.
 
+<!-- diagram:m22-d1 -->
+**Figure 1: Query Routing, Dual-Tool Retrieval & Grader Hub — METRO NETWORK HUB**
+
+*The Router dispatches questions semantically between the local ChromaDB PDF index and live Tavily web search, while Answer and Hallucination Graders audit relevance and faithfulness before synthesis or web fallback.*
+
+```mermaid
+flowchart LR
+    E["Query + PDF_TOPIC"] --> H["Router & Retriever"]
+    H --> B0["rag_tool (Library)"]
+    B0 --> S["Answer Generator"]
+    H --> B1["web_search_tool"]
+    B1 --> S["Answer Generator"]
+    H --> B2["Dual Grader Audit"]
+    B2 --> S["Answer Generator"]
+    S -.->|"NOT_FOUND or Grader 'no' → Fresh Web Fallback"| H
+```
+<!-- /diagram:m22-d1 -->
+
 ---
 
 ### Code Reference
@@ -328,6 +346,37 @@ flowchart LR
 
 ---
 
+<!-- diagram:m22-d2 -->
+**Figure 2: Plain Fixed-Route RAG vs. Self-Correcting Agentic RAG — ARCHITECTURE CONTRAST**
+
+*Plain RAG forces every query down one blind PDF lookup without verification, whereas Agentic RAG dynamically routes across private and live sources and enforces two independent quality gates.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["PLAIN RAG (FIXED BUS ROUTE)  •  1 LLM Call, ~1.3s, Zero Routing or Verification"]
+        direction LR
+        T0["Any User Query"]
+        T1["Blind PDF Lookup"]
+        T2["Single LLM Pass"]
+        T3["Unchecked Output"]
+        T0 --> T1
+        T1 --> T2
+        T2 --> T3
+    end
+    subgraph BOT["AGENTIC RAG (METRO NETWORK)  •  5 CrewAI Agents, Dual LLMs & Self-Correction"]
+        direction LR
+        B0["Semantic Router"]
+        B1["Dual-Tool Retrieve"]
+        B2["Relevance + Ground"]
+        B3["Verified Synthesis"]
+        B0 --> B1
+        B1 --> B2
+        B2 --> B3
+    end
+    T1 -.->|"Wrapped as Callable @tool('rag_tool')"| B1
+```
+<!-- /diagram:m22-d2 -->
+
 ---
 
 <a id="5-the-agentic-rag-team-agents-tools-dual-llm-design"></a>
@@ -354,7 +403,7 @@ An **agent** is an LLM given a specific **role**, a **goal**, and permission to 
 2. **RAG LLM (Fast model on Groq):** Lives exclusively inside `rag_tool` to turn retrieved chunks into a concise draft answer. Because summarization sits mid-flow, ultra-low latency keeps the overall run snappy.
 
 ```mermaid
-flowchart TB
+flowchart TD
     MAIN["Main LLM: DeepSeek via OpenRouter"] --> AG1["Router"]
     MAIN --> AG2["Retriever"]
     MAIN --> AG3["Answer Grader"]
@@ -672,6 +721,25 @@ flowchart LR
 - **Sequential execution:** `Process.sequential` runs the 5 tasks in order (simple and debuggable), governed by `max_rpm=config.MAX_RPM`.
 - **Journey telemetry:** After `crew.kickoff(inputs={"question": ...})`, every task's output remains accessible, allowing a single summary line (`route=... relevant=... grounded=... time=...s`).
 - **Modes of running:** Keyless dry-run simulation (`step0_simulate_flow.py` demonstrating a caught hallucination), single-question CLI runs, and persistent `--chat` mode (indexes the PDF once, then answers interactively until `exit`/`quit`).
+
+<!-- diagram:m22-d3 -->
+**Figure 3: CrewAI Sequential Task Context & Dual-LLM Execution Pipeline — CREWAI TASK WIRING**
+
+*Five sequential CrewAI tasks pass explicit context=[...] outputs forward while isolating tools on Retriever and Answer Generator, pairing a tool-capable DeepSeek brain with a low-latency Groq RAG summarizer.*
+
+```mermaid
+flowchart LR
+    S0["1. router_task: • Input: {question} · • Uses PDF_TOPIC hint"]
+    S1["2. retriever_task: • Ctx: [router_task] · • Groq fast LLM in RAG"]
+    S2["3. grader_task: • Ctx: [retriever] · • Answers question?"]
+    S3["4. hallucination: • Ctx: [ret, grader] · • Verified vs chunks?"]
+    S4["5. answer_task: • Ctx: [ret,grad,hal] · • Both yes -> polish"]
+    S0 -->|"route"| S1
+    S1 -->|"ans + chunks"| S2
+    S2 -->|"yes / no"| S3
+    S3 -->|"yes / no"| S4
+```
+<!-- /diagram:m22-d3 -->
 
 ---
 

@@ -205,22 +205,24 @@ Production and learning RAG systems rarely use one model for everything. `check_
 
 ### How Each Model Fits the Pipeline
 
-```text
-Documents / Query
-   │
-   ├─► Static Word Vectors (local, free)
-   │      └─ glove-wiki-gigaword-50 ──► vector-space & similarity intuition
-   │
-   ├─► Dense Embeddings (local or cloud)
-   │      ├─ all-MiniLM-L6-v2 (local, free) ──► fast sentence embeddings
-   │      └─ text-embedding-3-small (OpenAI) ──► 1536-dim cloud embeddings
-   │
-   ├─► Reranking (local, free)
-   │      └─ cross-encoder/ms-marco-MiniLM-L6-v2 ──► scores (query, chunk) pairs
-   │
-   └─► Generation & Tool Calling (cloud)
-          └─ gpt-6-luna (OpenAI, reasoning_effort="none") ──► synthesized answer
+<!-- diagram:m11-d1 -->
+**Figure 1: Local Free Encoders vs. Cloud OpenAI Endpoints in RAG — HYBRID MODEL ROLES**
+
+*The RAG workbench pairs cached, zero-cost local CPU models for vector intuition, dense retrieval, and cross-encoder reranking with OpenAI cloud endpoints for 1536-d embeddings and grounded tool-calling synthesis.*
+
+```mermaid
+flowchart LR
+    E["Docs & Queries"] --> H["RAG Model Router"]
+    H --> B0["GloVe-50 Vectors"]
+    B0 --> S["Grounded RAG App"]
+    H --> B1["Bi-Encoder Embeds"]
+    B1 --> S["Grounded RAG App"]
+    H --> B2["MS-MARCO Reranker"]
+    B2 --> S["Grounded RAG App"]
+    H --> B3["OpenAI Chat & Tools"]
+    B3 --> S["Grounded RAG App"]
 ```
+<!-- /diagram:m11-d1 -->
 
 ### Key Mental Models
 
@@ -251,21 +253,22 @@ Debugging an environment error in the middle of a RAG experiment wastes time bec
 
 ### How the Verification Flow Works
 
-```text
-[0] Python >= 3.10 check
-         │ (pass)
-         ▼
-[1] Import check: 15 core libraries (openai, langchain_*, chromadb, rank_bm25, gradio, ...)
-         │ (pass)
-         ▼
-[2] Local model cache warm-up (MiniLM bi-encoder, MiniLM cross-encoder, GloVe-50)
-         │ (pass)
-         ▼
-[3] OpenAI live check (.env load -> gpt-6-luna chat + text-embedding-3-small 1536-dim)
-         │ (pass)
-         ▼
-    "All good. You are ready for the session!"
+<!-- diagram:m11-d2 -->
+**Figure 2: Fail-Fast Pre-Flight Diagnostics Pipeline (check_setup.py) — DIAGNOSTIC GATE**
+
+*check_setup.py validates layers from free local runtime checks to external paid API calls, exiting immediately on the first broken requirement so workshop errors are caught before coding begins.*
+
+```mermaid
+flowchart LR
+    S0["0. Python >= 3.10: • Checks sys.version · • Union type syntax"]
+    S1["1. 15 Core Imports: • langchain_*, openai · • chromadb, rank_bm25"]
+    S2["2. Local Cache Warm: • all-MiniLM-L6-v2 · • ms-marco CrossEncoder"]
+    S3["3. OpenAI Smoke Test: • Upward .env load · • gpt-6-luna ping"]
+    S0 -->|"Pass"| S1
+    S1 -->|"Pass"| S2
+    S2 -->|"Cached"| S3
 ```
+<!-- /diagram:m11-d2 -->
 
 ### Common Failure Modes & Diagnostic Signals
 

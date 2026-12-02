@@ -134,19 +134,23 @@ A standalone LLM is frozen at its training cutoff — it cannot check today's we
 
 ### How the Agent Loop Works
 
-```text
-HumanMessage (question)
-        │
-        ▼
-      [LLM] ── needs live info? ──► AIMessage (tool_calls: search("..."))
-        ▲                                          │
-        │                                          ▼
-        │                               LangChain executes search()
-        │                                          │
-        └────────── ToolMessage (result) ──────────┘
-        │
-        └── enough info ──► Final AIMessage (natural-language answer)
+<!-- diagram:m03-d1 -->
+**Figure 1: The ReAct Agent Loop & Execution Boundary — REACT LOOP**
+
+*The LLM never executes Python code itself: it inspects @tool schemas and emits a structured tool_calls request inside an AIMessage, while LangChain runs the function on the host and loops the resulting ToolMessage back until the model answers in plain text.*
+
+```mermaid
+flowchart LR
+    S0["1. HumanMessage: • User live question · • + @tool menu schemas"]
+    S1["2. AIMessage (Call): • LLM selects tool · • Emits name + args"]
+    S2["3. ToolMessage: • Host runs search() · • Serializes payload"]
+    S3["4. Final AIMessage: • tool_calls is [] · • Synthesizes facts"]
+    S0 -->|"reason"| S1
+    S1 -->|"act"| S2
+    S2 -->|"observe"| S3
+    S2 -.->|"Needs more info? Emit next tool_calls round"| S1
 ```
+<!-- /diagram:m03-d1 -->
 
 ### Key Mental Models
 
@@ -263,6 +267,23 @@ Because the agent only interacts with tools through their schema and return valu
 1. **Decoupled agent architecture**: Your agent loop does not care whether a tool returns a hardcoded string, calls a REST API, queries SQL, or searches the web.
 2. **Automatic serialization of structured tool returns**: Returning a JSON-serializable `dict` (e.g., Tavily's list of search results with `title`, `url`, `content`, and `score`) is automatically serialized into text inside the `ToolMessage` so the LLM can read and synthesize it.
 3. **Parallel tool calls**: For broader questions (like finding 3 upcoming developer meetups), modern LLMs often emit **multiple tool calls inside a single `AIMessage`** (e.g., issuing two complementary search queries at once). LangChain executes all of them and appends a `ToolMessage` for each before the LLM writes its final answer.
+
+<!-- diagram:m03-d2 -->
+**Figure 2: Parallel Tool Calling & Multi-Query Synthesis — PARALLEL TOOLS**
+
+*For broad research questions, modern LLMs emit multiple tool_calls inside a single AIMessage; LangChain executes every search concurrently, appends one ToolMessage per call, and lets the model synthesize a deduplicated answer in the next turn.*
+
+```mermaid
+flowchart LR
+    E["Broad Query"] --> H["Parallel Fan-Out"]
+    H --> B0["Query 1: AI Builders"]
+    B0 --> S["Synthesized Reply"]
+    H --> B1["Query 2: Dev Events"]
+    B1 --> S["Synthesized Reply"]
+    H --> B2["Vendor Filter Args"]
+    B2 --> S["Synthesized Reply"]
+```
+<!-- /diagram:m03-d2 -->
 
 ---
 
@@ -495,6 +516,33 @@ Free-text answers are great for humans, but fragile for downstream software (ren
    1. **`ProviderStrategy`** *(OpenAI, Anthropic, xAI)*: Uses the provider's native structured-output JSON schema enforcement; the final `AIMessage` contains the schema-compliant JSON.
    2. **`ToolStrategy`** *(models without native structured output)*: Injects a synthetic final-answer tool whose parameters match your Pydantic schema; the model returns its structured answer by calling that tool.
 4. **Read from `result["structured_response"]`, never parse raw text**: Always consume the validated Pydantic instance directly from `result["structured_response"]` (and use `.model_dump()` if you need a plain `dict`).
+
+<!-- diagram:m03-d3 -->
+**Figure 3: Validated Structured Output — Provider vs. Tool Strategy — PYDANTIC SCHEMA**
+
+*Passing response_format=AgentAnswer guarantees a validated Pydantic instance in result['structured_response']: LangChain uses native provider schema decoding when supported and seamlessly falls back to a synthetic final-answer tool on other models.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["STRATEGY A: PROVIDER STRATEGY (OPENAI, ANTHROPIC, XAI — NATIVE SCHEMA)"]
+        direction LR
+        T0["Pydantic Contract"]
+        T1["Native API Schema"]
+        T2["Validated Instance"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["STRATEGY B: TOOL STRATEGY (AUTOMATIC FALLBACK FOR OTHER MODELS)"]
+        direction LR
+        B0["Synthetic Schema Tool"]
+        B1["Final Tool Call"]
+        B2["structured_response"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"Uniform result['structured_response'] object"| B2
+```
+<!-- /diagram:m03-d3 -->
 
 ---
 

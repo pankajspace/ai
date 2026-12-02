@@ -33,19 +33,25 @@ The Inventory Planning Agent is split into **two independent services** — a pu
 
 ### End-to-End Request Flow
 
-```text
-Browser ──HTTP :80──► Public ALB ──:7860──► Frontend Task (Gradio)
-                                                │
-                                                │ Private DNS (VPC-only)
-                                                │ http://backend.inventory-<ver>.local:8000
-                                                │ Header: X-API-Key
-                                                ▼
-                                            Backend Task (FastAPI + LangChain) ──HTTPS──► OpenAI API
-                                                │
-                                                │ NFS :2049 (encrypted)
-                                                ▼
-                                            EFS Volume (/app/data/inventory.db)
+<!-- diagram:m09-d1 -->
+**Figure 1: Public Edge vs. Private VPC Agent & Storage Lanes — VPC ARCHITECTURE**
+
+*Public HTTP traffic terminates at the ALB and stateless Gradio UI, while FastAPI/LangChain reasoning and encrypted EFS SQLite persistence remain isolated behind Cloud Map private DNS.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["PUBLIC EDGE LANE • HTTP :80 Ingress & Browser State"]
+        direction LR
+        T0["Browser Client"] --> T1["Public AWS ALB (:80)"] --> T2["Gradio Frontend (:7860)"]
+    end
+    subgraph BOT["INTERNAL VPC LANE • Cloud Map Private Service & EFS"]
+        direction LR
+        B0["FastAPI Backend (:8000)"] --> B1["LangChain + OpenAI API"]
+        B0 --> B2["Encrypted AWS EFS (:2049)"]
+    end
+    T2 -.->|"Cloud Map DNS + X-API-Key"| B0
 ```
+<!-- /diagram:m09-d1 -->
 
 ### Key Mental Models
 
@@ -572,6 +578,23 @@ Rather than clicking through the AWS Console or running dozens of imperative CLI
    2. **`TaskRole`** *(for the running app)* — Grants `ssmmessages:*` (for ECS Exec debugging inside running containers) and EFS `ClientMount`/`ClientWrite`.
 10. **CloudWatch Logs**: Captures stdout/stderr from both services (`/ecs/inventory-<ver>/backend` and `/frontend`) with 7-day retention.
 
+<!-- diagram:m09-d2 -->
+**Figure 2: Zero-Trust Security Group Chain & CloudFormation Stack — DEFENCE IN DEPTH**
+
+*Each Security Group allows inbound traffic only from its immediate upstream Security Group ID rather than broad CIDR blocks, enforcing hop-by-hop least privilege across the versioned stack.*
+
+```mermaid
+flowchart LR
+    S0["AlbSecurityGroup: • Allows :80 0.0.0.0/0 · • Spans 2 public AZs"]
+    S1["FrontendSG: • Source: AlbSG only · • Serves Gradio :7860"]
+    S2["BackendSG: • Source: FrontendSG · • Checks X-API-Key"]
+    S3["EfsSecurityGroup: • Source: BackendSG · • Access Point 1000:1000"]
+    S0 -->|":7860 only"| S1
+    S1 -->|":8000 + Key"| S2
+    S2 -->|"NFS :2049"| S3
+```
+<!-- /diagram:m09-d2 -->
+
 ---
 
 ### Code Reference
@@ -743,22 +766,25 @@ Manual deployments don't scale to frequent code changes and risk human error. `.
 
 ### How Keyless OIDC Authentication Works
 
-```text
-GitHub Actions Runner (permissions: id-token: write)
-        │
-        │ 1. Requests signed JWT (claims: repo, branch, aud=sts.amazonaws.com)
-        ▼
-GitHub OIDC Provider (token.actions.githubusercontent.com)
-        │
-        │ 2. Runner sends JWT to AWS STS (AssumeRoleWithWebIdentity)
-        ▼
-AWS IAM DeployRole (infra/github-oidc.yaml)
-        │  Trust policy verifies:
-        │   - aud == sts.amazonaws.com
-        │   - sub matches repo:<owner>/<name>:* (this repo ONLY)
-        ▼
-3. Returns temporary 1-hour AWS credentials to the runner
+<!-- diagram:m09-d3 -->
+**Figure 3: Keyless GitHub OIDC Auth & Automated ECS Deployment — KEYLESS OIDC CI/CD**
+
+*GitHub Actions exchanges a short-lived signed OIDC JWT with AWS STS for 1-hour IAM credentials, deploying commit-SHA container tags with live smoke verification and automatic rollback.*
+
+```mermaid
+flowchart LR
+    S0["GitHub Runner: • Push to main paths · • Concurrency queue"]
+    S1["AWS STS + IAM: • Verifies repo sub · • Checks sts aud"]
+    S2["ECR + SSM Sync: • linux/amd64 build · • Tag :git-sha-7"]
+    S3["CFN + ECS Rollout: • Stack changeset · • 200%/100% rolling"]
+    S4["Smoke & Triage: • Poll HTTP 200 (5m) · • 4-step log dump"]
+    S0 -->|"Signed JWT"| S1
+    S1 -->|"1h Temp Creds"| S2
+    S2 -->|"SHA Image"| S3
+    S3 -->|"ALB URL"| S4
+    S4 -.->|"Non-200 or crash -> Circuit Breaker Rollback"| S3
 ```
+<!-- /diagram:m09-d3 -->
 
 ### Key Mental Models in `deploy.yml`
 

@@ -31,16 +31,23 @@ An **agentic bug fixer** runs a Python function with given inputs, catches any r
 
 ### How the Graph Works
 
-```text
-START
-  │
-  ▼
-[code_execution_node] ── error_router: no error OR attempts >= 3 ──► END
-  ▲         │
-  │         │ error_router: crashed AND attempts < 3
-  │         ▼
-  └── [code_fix_node] (ask GPT for fix → clean → load new function)
+<!-- diagram:m04-d1 -->
+**Figure 1: Self-Healing LangGraph Execution & Repair Loop — SELF-HEALING GRAPH**
+
+*LangGraph orchestrates autonomous debugging as a bounded cycle: code_execution_node runs the target function and error_router exits immediately on success or MAX_FIX_ATTEMPTS=3, while crashes route through code_fix_node and always loop back for re-verification.*
+
+```mermaid
+flowchart LR
+    S0["START & State: • Live fn + source str · • Input args [10, 0]"]
+    S1["Execute & Route: • Run fn(*arguments) · • Pass or >=3 -> END"]
+    S2["LLM Code Fix: • Latest code + args · • ExcType: msg context"]
+    S3["Reload & Count: • Clean & exec() load · • Update State.function"]
+    S0 -->|"enter"| S1
+    S1 -->|"crash < 3"| S2
+    S2 -->|"patch"| S3
+    S3 -.->|"Fixed edge: re-test in exec_node -> END if ok"| S1
 ```
+<!-- /diagram:m04-d1 -->
 
 ### Key Mental Models
 
@@ -198,11 +205,23 @@ In LangGraph, `StateGraph(State)` passes a single structured state object around
 
 ### How Text Becomes a Callable Function
 
-```text
-LLM reply.content ──► clean_llm_code() ──► exec(code, namespace) ──► namespace[name]
-                      (strip ``` fences     (defines function in      (callable object
-                       + textwrap.dedent)    isolated dict)            for next run)
+<!-- diagram:m04-d2 -->
+**Figure 2: Defensive LLM Code Sanitization & Dynamic Loading — DEFENSIVE LOADER**
+
+*Prompt rules are requests rather than guarantees: the host pipeline strips markdown fences, normalizes indentation, validates syntax via AST, and compiles the replacement inside an isolated namespace — recovering gracefully if generated code fails to load.*
+
+```mermaid
+flowchart LR
+    S0["Raw LLM Reply: • Probabilistic text · • May add ``` fences"]
+    S1["clean_llm_code(): • Regex strips fences · • textwrap.dedent()"]
+    S2["AST & exec() Load: • ast.parse checks def · • exec(code, namespace)"]
+    S3["Live Callable: • namespace[orig_name] · • Same signature kept"]
+    S0 -->|"sanitize"| S1
+    S1 -->|"compile"| S2
+    S2 -->|"lookup"| S3
+    S2 -.->|"SyntaxError / bad def? Keep prior fn & retry"| S0
 ```
+<!-- /diagram:m04-d2 -->
 
 ### Key Mental Models
 
@@ -273,6 +292,33 @@ Running LLM-written code with `exec()` on a developer's machine works for a clas
    2. **Streaming & TTFT**: Streaming via `self.fix_chain.stream(...)` improves perceived responsiveness (Time To First Token) in the UI instead of blocking until the full rewrite completes.
 
 ---
+
+<!-- diagram:m04-d3 -->
+**Figure 3: Classroom Demo vs. Production-Hardened Self-Healing Agent — PRODUCTION SAFETY**
+
+*Moving a self-healing coding agent to production requires replacing host-level exec() and crash-only checks with isolated sandboxes, test-suite assertions that catch silent logic bugs, and SHA-256 caching to bound latency and token spend.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["CLASSROOM DEMO ARCHITECTURE (HOST PROCESS — TRUSTED LOCAL USE ONLY)"]
+        direction LR
+        T0["Crash-Only Check"]
+        T1["Unrestricted exec()"]
+        T2["Uncached Retries"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["PRODUCTION ARCHITECTURE (SANDBOXED, TEST-DRIVEN & COST-BOUNDED)"]
+        direction LR
+        B0["SHA-256 Fix Cache"]
+        B1["Isolated Sandbox"]
+        B2["Test Suite Gate"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T1 -.->|"Harden execution boundary + add test assertions"| B1
+```
+<!-- /diagram:m04-d3 -->
 
 ---
 

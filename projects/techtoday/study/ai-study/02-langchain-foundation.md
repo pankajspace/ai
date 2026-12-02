@@ -220,18 +220,22 @@ Instead of gluing raw strings and provider-specific HTTP calls together, LangCha
 
 ### Data Flow
 
-```text
-{"information": "<bio text>"}
-        │
-        ▼
-  PromptTemplate         fills {information} → formatted prompt
-        │
-        ▼
-  ChatOpenAI             sends prompt to model (temperature=0)
-        │
-        ▼
-  AIMessage              .text → plain string answer
+<!-- diagram:m02-d1 -->
+**Figure 1: LCEL RunnableSequence Execution Pipeline — LCEL CHAIN**
+
+*The pipe operator (prompt | llm) composes independent Runnables into a single sequence: runtime dictionary values populate template placeholders, the chat model executes with uniform settings, and response.text normalizes provider payloads into a plain string.*
+
+```mermaid
+flowchart LR
+    S0["Input Dictionary: • {'information': bio} · • Shared test fixture"]
+    S1["PromptTemplate: • Fills {information} · • Enforces 3-part shape"]
+    S2["ChatModel: • ChatOpenAI(temp=0) · • Uniform Runnable API"]
+    S3["AIMessage: • .text -> plain str · • .usage_metadata"]
+    S0 -->|"invoke()"| S1
+    S1 -->|"| pipe"| S2
+    S2 -->|"returns"| S3
 ```
+<!-- /diagram:m02-d1 -->
 
 ### Key Mental Models
 
@@ -354,6 +358,23 @@ Because every LangChain chat model implements the exact same `Runnable` contract
 3. **Common local failure modes**:
    1. `ConnectionError` → Ollama's background server isn't running (`ollama serve`).
    2. Model not found → The weights haven't been downloaded locally yet (`ollama pull <model>`).
+
+<!-- diagram:m02-d2 -->
+**Figure 2: Provider Portability — Cloud APIs vs. Local Ollama — MODEL PORTABILITY**
+
+*Because every chat adapter implements LangChain's BaseChatModel interface, switching between frontier cloud APIs, OpenAI-compatible endpoints, and private local Ollama models requires changing at most one line while keeping prompts and downstream code untouched.*
+
+```mermaid
+flowchart LR
+    E["Shared Chain"] --> H["BaseChatModel"]
+    H --> B0["ChatOpenAI (Cloud)"]
+    B0 --> S["AIMessage.text"]
+    H --> B1["OpenAI-Compat API"]
+    B1 --> S["AIMessage.text"]
+    H --> B2["ChatOllama (Local)"]
+    B2 --> S["AIMessage.text"]
+```
+<!-- /diagram:m02-d2 -->
 
 ---
 
@@ -572,6 +593,33 @@ Debugging LLM apps with `print()` statements quickly becomes unmanageable once p
 4. **Provider-agnostic comparison**: Works identically for OpenAI, Groq, and local Ollama runs, allowing side-by-side quality and latency benchmarking.
 
 ---
+
+<!-- diagram:m02-d3 -->
+**Figure 3: Zero-Code LangSmith Tracing & AIMessage Telemetry — OBSERVABILITY**
+
+*Enabling LANGSMITH_TRACING=true in .env automatically instruments every Runnable step without modifying application code, capturing the exact rendered prompt alongside AIMessage token usage, latency, and provider metadata.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["APPLICATION EXECUTION LANE (UNCHANGED PYTHON CODE)"]
+        direction LR
+        T0[".env Startup"]
+        T1["PromptTemplate"]
+        T2["ChatModel Run"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["LANGSMITH TRACE WATERFALL (AUTOMATICALLY RECORDED)"]
+        direction LR
+        B0["Root Sequence"]
+        B1["Prompt Span"]
+        B2["LLM & Cost Span"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"Background trace + AIMessage metadata"| B2
+```
+<!-- /diagram:m02-d3 -->
 
 ---
 

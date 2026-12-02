@@ -9,6 +9,7 @@
     <meta name="description" content="Combining SQL inventory databases with policy RAG and tool calling in an end-to-end LangGraph agent." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>11 Sections</span> <span class="dot">&bull;</span> <span>16 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>11 Sections</span> <span class="dot">&bull;</span> <span>16 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -1067,14 +1068,73 @@ DESIRED_STOCK: 353.00
 <h3 id="6-retrieval-augmented-generation-rag-chains-concept">Concept<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-concept" title="Permanent link">#</a></h3>
 <p>A general-purpose LLM does not know your organization&#x27;s internal policies, category rules, or standard Z-score conventions. <strong>RAG (Retrieve → Augment → Generate)</strong> bridges this gap by querying ChromaDB for the top relevant knowledge notes at runtime and injecting them into the system prompt&#x27;s <code>{rag_context}</code> slot before the LLM generates its answer.</p>
 <h3 id="6-retrieval-augmented-generation-rag-chains-how-it-works">How It Works<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">SKU / User Query
-       │
-       ├──► [1. RETRIEVE] ChromaDB top-k search ──► Bullet-list context string
-       │                                                     │
-       └──► [2. AUGMENT]  Inject {rag_context} + SKU fields into ChatPromptTemplate
-                                                             │
-                                                             ▼
-                                         [3. GENERATE] llm | StrOutputParser()</div>
+<div class="study-diagram" data-diagram-id="m15-d1" aria-label="Figure 1: Policy-Grounded Inventory RAG Chain">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Policy-Grounded Inventory RAG Chain</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RAG GROUNDING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Policy-Grounded Inventory RAG Chain">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Policy-Grounded Inventory RAG Chain">
+<defs>
+<linearGradient id="grad-m15-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m15-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m15-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m15-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m15-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m15-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m15-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m15-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m15-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m15-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m15-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. SKU + Query</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Paracetamol 500mg</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pharma · 99% SL</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stock, lead &amp; demand</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Structured SKU dict</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m15-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Chroma Retrieve</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MiniLM 384-d cosine</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Top-3 KB passages</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Optional topic filter</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Bullet-list string</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m15-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Prompt Augment</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Inject {rag_context}</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Merge {**sku} fields</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• FIFO &amp; Z=2.33 rules</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">ChatPromptTemplate</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m15-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. LCEL Generate</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• prompt | llm | parser</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Grounded &lt;150w brief</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Domain-compliant plan</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">StrOutputParser()</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m15-d1-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m15-d1-amber)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m15-d1-violet)" />
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#6ee7b7" font-size="11" font-weight="700" font-family="monospace">SELECTIVE TOP-3 RETRIEVAL</text>
+<rect x="257.9" y="222.0" width="202.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="359.3" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Fewer tokens &amp; lower latency</text>
+<rect x="475.4" y="222.0" width="229.2" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="590.0" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Prevents irrelevant policy noise</text>
+<rect x="719.3" y="222.0" width="202.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="820.7" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Scales to 1,000s of SOP docs</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Injecting only the top-3 semantically matched ChromaDB policy notes into {rag_context} upgrades generic inventory advice into organization-specific guidance—citing Pharma FIFO rules, expiry tracking, and the 40% safety-stock jump at 99% service level.</p>
+</div>
 <h3 id="6-retrieval-augmented-generation-rag-chains-key-mental-models">Key Mental Models<a class="headerlink" href="#6-retrieval-augmented-generation-rag-chains-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>A/B verification (<code>bare_chain</code> vs. <code>rag_chain</code>)</strong>: Running the exact same Pharma SKU (<code>Paracetamol 500mg</code>, 99% service level) through a prompt <em>without</em> context and a prompt <em>with</em> retrieved notes makes the value of RAG immediately visible: only the RAG-augmented response cites company-specific rules such as strict FIFO, expiry management, and the 40% safety-stock jump from 95% to 99%.</li>
@@ -1542,16 +1602,101 @@ Answer: No reorder needed for SKU-002 (Paracetamol 500mg). Current stock (800) e
 <h3 id="8-multi-chain-pipelines-vs-dynamic-agents-concept">Concept<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-concept" title="Permanent link">#</a></h3>
 <p>Not every AI workflow should be an autonomous agent. Step 07 builds a <strong>deterministic multi-chain pipeline</strong> where <em>your Python code</em> controls the exact sequence of steps: query a 3-table SQLite database (<code>inventory</code>, <code>lead_time</code>, <code>demand</code>), call <code>safety_stock_tool</code> directly in Python, pass the verified numbers to Chain 1 (<code>compute_chain</code>) for explanation, and feed Chain 1&#x27;s text output as <code>{computation}</code> into Chain 2 (<code>reorder_chain</code>) for a final reorder recommendation.</p>
 <h3 id="8-multi-chain-pipelines-vs-dynamic-agents-how-it-works">How It Works<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">sku_id ──► fetch_sku() [SQLite 3-table JOIN]
-                │
-                ▼
-     safety_stock_tool.invoke() [Exact Python math — called by code, not LLM]
-                │
-                ▼
-     Chain 1: compute_chain [Explains numbers; instructed NOT to redo math]
-                │
-                ▼  ({computation})
-     Chain 2: reorder_chain [Recommends reorder qty &amp; urgency]</div>
+<div class="study-diagram" data-diagram-id="m15-d2" aria-label="Figure 2: Deterministic Multi-Chain Pipeline vs. Dynamic Agent">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Deterministic Multi-Chain Pipeline vs. Dynamic Agent</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ORCHESTRATION PATTERNS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Deterministic Multi-Chain Pipeline vs. Dynamic Agent">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Deterministic Multi-Chain Pipeline vs. Dynamic Agent">
+<defs>
+<linearGradient id="grad-m15-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m15-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m15-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m15-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m15-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m15-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m15-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m15-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m15-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m15-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">PATTERN A · FIXED MULTI-CHAIN PIPELINE (07_MULTI_CHAIN_PIPELINE.PY)</text>
+<rect x="44.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="142.8" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. SQL 3-Way JOIN</text>
+<rect x="53.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• fetch_sku(sku_id)</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• inventory+lead+demand</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact ERP fields</text>
+<rect x="275.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="284.5" y="69.0" width="179.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="374.2" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Direct Math Tool</text>
+<rect x="284.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• safety_stock_tool()</text>
+<text x="291.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact Z·σ·√L &amp; ROP</text>
+<text x="291.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Invoked by Python</text>
+<rect x="507.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="516.0" y="69.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="605.8" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. compute_chain</text>
+<rect x="516.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Explains verified math</text>
+<text x="523.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• &quot;Do NOT redo math&quot;</text>
+<text x="523.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits {computation}</text>
+<rect x="738.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="747.5" y="69.0" width="179.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="837.2" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. reorder_chain</text>
+<rect x="747.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reads {computation}</text>
+<text x="754.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Order qty &amp; urgency</text>
+<text x="754.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fixed 2-LLM-call cost</text>
+<path d="M 243.5 116.0 L 271.5 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-cyan)" />
+<path d="M 475.0 116.0 L 503.0 116.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-emerald)" />
+<path d="M 706.5 116.0 L 734.5 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-cyan)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace">PATTERN B · DYNAMIC TOOL-CALLING AGENT (06 &amp; 08 · RUNTIME LOOP)</text>
+<rect x="44.0" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="142.8" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Open User Ask</text>
+<rect x="53.0" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• &quot;Compare SKU risks&quot;</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Unpredictable path</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HumanMessage input</text>
+<rect x="275.5" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="284.5" y="283.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="374.2" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Bound LLM Loop</text>
+<rect x="284.5" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• llm.bind_tools(...)</text>
+<text x="291.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Picks next @tool</text>
+<text x="291.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guarded &lt;= MAX_STEPS</text>
+<rect x="507.0" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="516.0" y="283.0" width="179.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="605.8" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Tool Dispatch</text>
+<rect x="516.0" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SQL + Z-score tools</text>
+<text x="523.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• JSON ToolMessage</text>
+<text x="523.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Matches tool_call_id</text>
+<rect x="738.5" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m15-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="747.5" y="283.0" width="179.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="837.2" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Adaptive Reply</text>
+<rect x="747.5" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stops when complete</text>
+<text x="754.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Multi-SKU synthesis</text>
+<text x="754.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Variable call count</text>
+<path d="M 243.5 330.0 L 271.5 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-violet)" />
+<path d="M 475.0 330.0 L 503.0 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-violet)" />
+<path d="M 706.5 330.0 L 734.5 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m15-d2-amber)" />
+<path d="M 374.2 174.0 L 374.2 214.0 L 605.8 214.0 L 605.8 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m15-d2-amber)" />
+<rect x="325.9" y="204.0" width="328.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="490.0" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Shared SQLite truth + exact Python Z-score math</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Use a code-driven multi-chain pipeline for repeatable batch workflows (like nightly reorder audits) where fixed cost and testability matter, and a dynamic tool-calling agent for interactive chat where user questions vary unpredictably.</p>
+</div>
 <h3 id="8-multi-chain-pipelines-vs-dynamic-agents-key-mental-models">Key Mental Models<a class="headerlink" href="#8-multi-chain-pipelines-vs-dynamic-agents-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Chaining LLM outputs</strong>: Splitting one large task into focused chains (<code>compute_chain</code> -&gt; <code>reorder_chain</code>) keeps each prompt short, single-purpose, and easier to evaluate or swap independently.</li>
@@ -1784,20 +1929,93 @@ Pipeline Run: SKU-005 (Laptop 15-inch)
 <h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-concept">Concept<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-concept" title="Permanent link">#</a></h3>
 <p>Step 08 unifies every previous building block into a browser-based <strong>Inventory Planning Agent</strong> powered by Gradio (<code>gr.ChatInterface</code>). For each user question, the app retrieves relevant policy notes from ChromaDB (RAG), injects them into the agent&#x27;s system prompt, runs the multi-step tool-calling loop against a 10-SKU SQLite database and an exact metrics calculator, and returns a plain-English recommendation in a web chat window.</p>
 <h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-how-it-works">How It Works<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">User Question (Gradio Chat UI)
-        │
-        ├──► ChromaDB (13 KB notes) ──► Top-3 RAG context injected into SystemMessage
-        │
-        ▼
-  Agent Loop (up to MAX_STEPS = 15)
-        │
-        ├──► db_lookup(sku_id)          ──► SQLite 3-table JOIN (10 SKUs)
-        ├──► list_available_skus()      ──► SQLite inventory overview
-        └──► compute_stock_metrics(...) ──► Exact Z-score, safety stock, desired stock,
-                                            ceil(reorder_qty), reorder_needed
-        │
-        ▼
-  Plain-English Recommendation (quantity, urgency, domain-aware justification)</div>
+<div class="study-diagram" data-diagram-id="m15-d3" aria-label="Figure 3: Hybrid SQLite + ChromaDB Inventory Planning Agent">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Hybrid SQLite + ChromaDB Inventory Planning Agent</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>CAPSTONE ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Hybrid SQLite + ChromaDB Inventory Planning Agent">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Hybrid SQLite + ChromaDB Inventory Planning Agent">
+<defs>
+<linearGradient id="grad-m15-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m15-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m15-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m15-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m15-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m15-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m15-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m15-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m15-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m15-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="476" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="153.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m15-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="162.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="179.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Gradio Chat UI</text>
+<rect x="37.0" y="195.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Browser chat turn</text>
+<text x="44.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• try/except UI guard</text>
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stateless per turn</text>
+<text x="116.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">08_full_agent_app.py</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m15-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ReAct Agent Loop</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Injects top-3 RAG KB</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChatOpenAI + 3 tools</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MAX_STEPS = 15 cap</text>
+<text x="260.0" y="254.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Plans multi-SKU audit</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">System + ToolMessages</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m15-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Planner Verdict</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact whole-unit qty</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Supplier &amp; lead time</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Policy justification</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Human weighs edge cases</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m15-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m15-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChromaDB Policy KB</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 13 category SOP notes</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• FIFO &amp; obsolescence</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-amber)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m15-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">db_lookup(sku_id)</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SQLite 3-table JOIN</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 10 SKUs · thread-safe</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-cyan)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m15-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">list_available_skus</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Full inventory scan</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stockout risk triage</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-emerald)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m15-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">compute_stock_metrics</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Atomic Z, SS &amp; ROP</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• math.ceil(reorder)</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m15-d3-rose)" />
+<path d="M 861.0 300.5 L 861.0 446.0 L 347.0 446.0 L 347.0 313.5" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m15-d3-amber)" />
+<rect x="453.1" y="436.0" width="301.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="450.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">JSON ToolMessage (tool_call_id) → next turn</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">The Step 08 Gradio capstone unifies structured SQLite operational tables, unstructured ChromaDB policy RAG, and atomic Python safety-stock/ceil(reorder_qty) calculators inside a 15-step guarded ReAct loop.</p>
+</div>
 <h3 id="9-end-to-end-inventory-planning-agent-gradio-ui-key-mental-models">Key Mental Models<a class="headerlink" href="#9-end-to-end-inventory-planning-agent-gradio-ui-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Consolidated metrics tool (<code>compute_stock_metrics</code>)</strong>: Instead of forcing the agent to make separate calls for safety stock and reorder point, one tool returns <code>z_score</code>, <code>safety_stock</code>, <code>desired_stock</code>, <code>reorder_quantity</code> (rounded up via <code>math.ceil</code>), and <code>reorder_needed</code> in a single atomic call — reducing loop turns and latency.</li>
@@ -2125,6 +2343,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

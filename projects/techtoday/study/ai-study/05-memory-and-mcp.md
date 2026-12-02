@@ -46,15 +46,31 @@ LLMs are **stateless** — every API call is a fresh start, and the model forget
 
 ### Writing Memory: Hot Path vs. Background
 
-```text
-Hot Path (real-time):
-  User Message ──► Update Memory (extra LLM call) ──► Generate Reply
-  (Memory fresh immediately; adds latency & cost to every turn)
+<!-- diagram:m05-d1 -->
+**Figure 1: Hot-Path vs. Background Memory Formation — WRITE TIMING**
 
-Background (async / batched):
-  User Message ──► Generate Reply ──► ... ──► Later: Batch Memory Update
-  (Fast replies, fewer calls; new facts reach future sessions later)
+*Hot-path updates invoke an extractor before replying so new preferences take effect on the very same turn, whereas background jobs keep turn latency low by distilling facts asynchronously.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["HOT PATH (SYNC) — Same-turn accuracy; adds per-turn LLM latency & cost"]
+        direction LR
+        T0["1. User Turn"]
+        T1["2. Sync Memory Write"]
+        T2["3. Tailored Reply"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["BACKGROUND (ASYNC) — Fast replies; new facts reach future sessions later"]
+        direction LR
+        B0["1. User Turn"]
+        B1["2. Instant Reply"]
+        B2["3. Batch Extractor"]
+        B0 --> B1
+        B1 --> B2
+    end
 ```
+<!-- /diagram:m05-d1 -->
 
 ### Trade-Offs & Pitfalls
 
@@ -246,21 +262,22 @@ Long-term memory persists **across sessions and threads** so an agent remembers 
 
 ### Combining All Three in `memory_demo_1.py`
 
-```text
-AgentState (user_id, user_query, order_id)
-    │
-    ▼
-[1. semantic_memory]   ──► fetches relevant company policies & categories
-    │
-    ▼
-[2. episodic_memory]   ──► loads customer profile, preferences, past chats
-    │
-    ▼
-[3. procedural_memory] ──► runs fixed order-lookup steps (single or all orders)
-    │
-    ▼
-[4. generate_response] ──► LLM synthesizes all three into one tailored reply
+<!-- diagram:m05-d2 -->
+**Figure 2: Semantic, Episodic & Procedural Memory Pipeline — LONG-TERM MEMORY**
+
+*In memory_demo_1.py, sequential LangGraph nodes populate shared domain policies, user-specific history, and deterministic order-lookup procedures into AgentState before final synthesis.*
+
+```mermaid
+flowchart LR
+    S0["1. Semantic Node: • Company policies · • 30-day return rule"]
+    S1["2. Episodic Node: • Keyed by user_id · • Past chat outcomes"]
+    S2["3. Procedural Node: • Fixed lookup steps · • Single or all orders"]
+    S3["4. Synthesize Reply: • Merges all 3 slots · • Policy-accurate"]
+    S0 -->|"facts"| S1
+    S1 -->|"profile"| S2
+    S2 -->|"orders"| S3
 ```
+<!-- /diagram:m05-d2 -->
 
 ### Trade-Offs & Pitfalls
 
@@ -507,19 +524,23 @@ An LLM by itself can only generate text; real usefulness comes from external too
    2. With MCP, each app implements an MCP client once and each service implements an MCP server once (`M + N`: 10 + 20 = 30). One server works across Claude Desktop, Cursor, VS Code, and custom apps.
 2. **Three Distinct Roles (Host, Client, Server)**:
 
-```text
-┌──────────────────────────────────────────────────────────┐
-│  HOST (AI App: Claude Desktop, Cursor, custom Python)    │
-│  • Owns the LLM & runs the agentic loop                  │
-│  • Controls UX, human-in-the-loop & trust boundaries     │
-│                                                          │
-│   [Client A]          [Client B]          [Client C]     │
-└───────┼───────────────────┼───────────────────┼──────────┘
-        │ stdio             │ Streamable HTTP   │ stdio
-        ▼                   ▼                   ▼
-  [Filesystem MCP]     [Database MCP]     [REST API MCP]
-      Server               Server             Server
+<!-- diagram:m05-d3 -->
+**Figure 3: MCP Host–Client–Server Hub Architecture — MCP TOPOLOGY**
+
+*The AI Host owns the LLM loop and human-in-the-loop trust boundaries, isolating external servers behind 1:1 JSON-RPC Clients to turn M×N custom integrations into M+N reusable plugs.*
+
+```mermaid
+flowchart LR
+    E["User & LLM Loop"] --> H["MCP Host & Clients"]
+    H --> B0["Filesystem MCP"]
+    B0 --> S["3 Capabilities"]
+    H --> B1["Database MCP"]
+    B1 --> S["3 Capabilities"]
+    H --> B2["REST API MCP"]
+    B2 --> S["3 Capabilities"]
+    S -.->|"tool results & resources returned to Host loop"| H
 ```
+<!-- /diagram:m05-d3 -->
 
    1. **Host**: The **only** component that talks directly to the LLM. It orchestrates the agentic loop, decides which resources to inject, asks the user for confirmation on risky actions, and enforces trust boundaries.
    2. **Client**: Lives inside the host with a strict **1:1 session per server** so servers stay isolated from one another. Acts as both protocol translator (JSON-RPC framing) and **gatekeeper** (per-tool allow-lists, audit logging).

@@ -44,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>8 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>8 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -87,18 +87,95 @@
                             </div>
                         </div>
                         <div class="part-body" id="body-1-big-picture-architecture-theory">
-                            <div class="ascii">flowchart LR
-    Q[&quot;Question + caller identity&quot;] --&gt; IG[&quot;Input guardrail&lt;br/&gt;redact · intent check&quot;]
-    IG --&gt; R{&quot;Router&lt;br/&gt;(Agentic RAG)&quot;}
-    R --&gt;|&quot;policy question&quot;| PL[&quot;Policy library&lt;br/&gt;(Production RAG)&lt;br/&gt;clause chunks · hybrid · rerank · ACL&quot;]
-    PL --&gt; GR[&quot;Graders&lt;br/&gt;relevant? grounded?&quot;]
-    R --&gt;|&quot;vendor / assessment&quot;| VR[&quot;Vendor research&lt;br/&gt;(Deep Search)&lt;br/&gt;plan · fetch · identity · score · merge&quot;]
-    VR --&gt; M[&quot;Matcher&lt;br/&gt;rules to verdicts, NO LLM&quot;]
-    PL -.-&gt;|&quot;requirements.yaml +&lt;br/&gt;Approved Vendor List&quot;| M
-    M --&gt; QD[&quot;Questionnaire&lt;br/&gt;UNKNOWN to questions&quot;]
-    QD --&gt; HG[&quot;Human gate&lt;br/&gt;approvers by tier (AI-5.1)&quot;]
-    HG --&gt; RF[&quot;Review file&lt;br/&gt;report.md · json · trace&quot;]
-    RF --&gt; OG[&quot;Output guardrail&lt;br/&gt;no &#x27;approved&#x27; · evidence, else UNKNOWN&quot;]</div>
+                            <div class="study-diagram" data-diagram-id="m24-d1" aria-label="Figure 1: End-to-End Vendor Risk LangGraph &amp; Human Approval Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: End-to-End Vendor Risk LangGraph &amp; Human Approval Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>CAPSTONE ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: End-to-End Vendor Risk LangGraph &amp; Human Approval Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 314" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: End-to-End Vendor Risk LangGraph &amp; Human Approval Pipeline">
+<defs>
+<linearGradient id="grad-m24-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m24-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m24-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m24-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m24-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m24-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m24-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m24-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m24-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m24-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="290" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="165.6" height="184.0" rx="8" fill="url(#grad-m24-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Guard &amp; Router</text>
+<rect x="37.0" y="78.0" width="147.6" height="114.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Server-derived ACLs</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Redact &amp; intent</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  check</text>
+<text x="44.0" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• RouteDecision</text>
+<text x="44.0" y="164.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  schema</text>
+<text x="110.8" y="210.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Agentic Entry</text>
+<rect x="217.6" y="36.0" width="165.6" height="184.0" rx="8" fill="url(#grad-m24-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="226.6" y="45.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Policy &amp; Web</text>
+<rect x="226.6" y="78.0" width="147.6" height="114.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="233.6" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Pre-filter Policy</text>
+<text x="233.6" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  RAG</text>
+<text x="233.6" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Parallel budgeted</text>
+<text x="233.6" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  web</text>
+<text x="233.6" y="164.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Quarantine + ID</text>
+<text x="233.6" y="181.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  gate</text>
+<text x="300.4" y="210.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">RAG + Deep Search</text>
+<rect x="407.2" y="36.0" width="165.6" height="184.0" rx="8" fill="url(#grad-m24-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="416.2" y="45.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Rule Matcher</text>
+<rect x="416.2" y="78.0" width="147.6" height="114.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="423.2" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• requirements.yaml</text>
+<text x="423.2" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• T1 / T2 / T3 &amp;</text>
+<text x="423.2" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  seats</text>
+<text x="423.2" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Documented vs</text>
+<text x="423.2" y="164.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  claimed</text>
+<text x="490.0" y="210.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">matcher.py (No LLM)</text>
+<rect x="596.8" y="36.0" width="165.6" height="184.0" rx="8" fill="url(#grad-m24-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="45.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Gaps &amp; Human</text>
+<rect x="605.8" y="78.0" width="147.6" height="114.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="612.8" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• UNKNOWN -&gt; NM-SEC-Q</text>
+<text x="612.8" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• AI-5.1 tier signers</text>
+<text x="612.8" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• BLOCKED hides</text>
+<text x="612.8" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  Approve</text>
+<text x="679.6" y="210.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">interrupt() Gate</text>
+<rect x="786.4" y="36.0" width="165.6" height="184.0" rx="8" fill="url(#grad-m24-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="45.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="62.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5. Output Guard</text>
+<rect x="795.4" y="78.0" width="147.6" height="114.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="802.4" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• No URL -&gt; UNKNOWN</text>
+<text x="802.4" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Ban word &#x27;approved&#x27;</text>
+<text x="802.4" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Zero employee PII</text>
+<text x="869.2" y="210.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">guess_rate = 0%</text>
+<path d="M 195.6 128.0 L 213.6 128.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d1-cyan)" />
+<rect x="169.2" y="14.0" width="70.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">4 Routes</text>
+<path d="M 385.2 128.0 L 403.2 128.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d1-violet)" />
+<rect x="342.3" y="14.0" width="103.8" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="394.2" y="28.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">VendorProfile</text>
+<path d="M 574.8 128.0 L 592.8 128.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d1-amber)" />
+<rect x="538.5" y="14.0" width="90.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="583.8" y="28.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">11 Verdicts</text>
+<path d="M 764.4 128.0 L 782.4 128.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d1-emerald)" />
+<rect x="724.8" y="14.0" width="97.2" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Signed State</text>
+<rect x="28" y="238.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="265.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">UNIFIED SUBSYSTEMS</text>
+<rect x="214.7" y="251.0" width="143.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="286.4" y="265.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Policy RAG (Mod 21)</text>
+<rect x="380.5" y="251.0" width="183.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="472.0" y="265.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Router &amp; Graders (Mod 22)</text>
+<rect x="576.0" y="251.0" width="163.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="657.6" y="265.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Vendor Search (Mod 23)</text>
+<rect x="768.2" y="251.0" width="150.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="843.2" y="265.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Matcher + Human Gate</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">AI reads unstructured policy and vendor pages, deterministic Python rules compute auditable per-clause verdicts, and LangGraph pauses at a checkpointed human gate—enforcing &#x27;AI finds facts; code judges; a human decides.&#x27;</p>
+</div>
 <h3 id="1-big-picture-architecture-course-origin-of-each-subsystem">Course Origin of Each Subsystem<a class="headerlink" href="#1-big-picture-architecture-course-origin-of-each-subsystem" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Policy library</strong> — from <strong>Production RAG</strong> (clause-aware chunking, pre-ranking security filters, hybrid retrieval, reranking, grounded generation).</li>
@@ -213,13 +290,98 @@
                         <div class="part-body" id="body-3-system-architecture-component-responsibilities-theory">
                             <h3 id="3-system-architecture-component-responsibilities-concept">Concept<a class="headerlink" href="#3-system-architecture-component-responsibilities-concept" title="Permanent link">#</a></h3>
 <p>The system is structured as <strong>one graph with four routes</strong> (<code>policy</code>, <code>vendor fact</code>, <code>assessment</code>, and <code>refuse</code>). Policy questions stop after the graders, vendor-fact lookups stop after Deep Search, and full assessments traverse the entire pipeline through deterministic matching, questionnaire drafting, human gating, and output guardrails. The exact same node functions run either as <strong>plain Python</strong> or inside a <strong>LangGraph state machine</strong> (<code>assessor/graph.py</code>), where shared state flows cleanly across nodes.</p>
-<div class="ascii">flowchart TD
-    Q[&quot;User question&quot;] --&gt; IG[&quot;Input guardrail&quot;]
-    IG --&gt; R{&quot;Router&quot;}
-    R --&gt;|&quot;policy&quot;| P1[&quot;Policy library&quot;] --&gt; P2[&quot;Graders&quot;] --&gt; P3([&quot;Answer with clause citations&quot;])
-    R --&gt;|&quot;vendor fact&quot;| V1[&quot;Vendor research&quot;] --&gt; V2([&quot;Vendor facts with sources&quot;])
-    R --&gt;|&quot;assessment&quot;| A1[&quot;Vendor research&quot;] --&gt; A2[&quot;Matcher&quot;] --&gt; A3[&quot;Questionnaire&quot;] --&gt; A4[&quot;Human gate&quot;] --&gt; A5[&quot;Review file&quot;] --&gt; A6[&quot;Output guardrail&quot;]
-    R --&gt;|&quot;refuse&quot;| X([&quot;Refusal&quot;])</div>
+<div class="study-diagram" data-diagram-id="m24-d2" aria-label="Figure 2: Four-Route LangGraph Dispatch &amp; Bounded Grader Retry Hub">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Four-Route LangGraph Dispatch &amp; Bounded Grader Retry Hub</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ROUTING &amp; LLM GRADERS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Four-Route LangGraph Dispatch &amp; Bounded Grader Retry Hub">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 568" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Four-Route LangGraph Dispatch &amp; Bounded Grader Retry Hub">
+<defs>
+<linearGradient id="grad-m24-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m24-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m24-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m24-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m24-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m24-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m24-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m24-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m24-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m24-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="544" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="187.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m24-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="196.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="213.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Request + Identity</text>
+<rect x="37.0" y="229.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Server RBAC groups</text>
+<text x="44.0" y="264.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• redact_input()</text>
+<text x="44.0" y="281.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  regex</text>
+<text x="44.0" y="298.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• check_intent()</text>
+<text x="44.0" y="315.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  guard</text>
+<text x="116.0" y="322.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Default T3 Strict</text>
+<rect x="244.0" y="177.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m24-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="186.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="203.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Typed LLM Router</text>
+<rect x="253.0" y="219.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• &gt;=90% on 30-Q bench</text>
+<text x="260.0" y="254.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Shared State dict</text>
+<text x="260.0" y="271.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Plain or LangGraph</text>
+<text x="347.0" y="332.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">LLM.structured()</text>
+<rect x="770.0" y="187.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m24-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="196.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="213.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Graded &amp; Guarded</text>
+<rect x="779.0" y="229.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Relevance: widen k=8</text>
+<text x="786.0" y="264.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Grounded: 1x retry</text>
+<text x="786.0" y="281.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Else safe abstain</text>
+<text x="861.0" y="322.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">trace.jsonl + Report</text>
+<path d="M 206.0 260.0 L 240.0 260.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d2-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m24-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">policy_qa Route</text>
+<rect x="503.0" y="76.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ACL/active pre-filter</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hybrid RRF + rerank</text>
+<text x="510.0" y="128.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Clause-cited answer</text>
+<path d="M 452.0 260.0 L 473.0 260.0 L 473.0 84.5 L 490.0 84.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-violet)" />
+<path d="M 732.0 84.5 L 751.0 84.5 L 751.0 260.0 L 766.0 260.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-cyan)" />
+<rect x="494.0" y="151.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m24-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="160.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="177.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">vendor_fact Route</text>
+<rect x="503.0" y="193.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Planned Deep Search</text>
+<text x="510.0" y="228.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Binary identity gate</text>
+<text x="510.0" y="245.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sourced VendorProfile</text>
+<path d="M 452.0 260.0 L 473.0 260.0 L 473.0 201.5 L 490.0 201.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-violet)" />
+<path d="M 732.0 201.5 L 751.0 201.5 L 751.0 260.0 L 766.0 260.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-amber)" />
+<rect x="494.0" y="268.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m24-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="277.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="294.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">assessment Route</text>
+<rect x="503.0" y="310.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="328.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Research + Matcher</text>
+<text x="510.0" y="345.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• NM-SEC-Q gap drafter</text>
+<text x="510.0" y="362.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Checkpointed approval</text>
+<path d="M 452.0 260.0 L 473.0 260.0 L 473.0 318.5 L 490.0 318.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-violet)" />
+<path d="M 732.0 318.5 L 751.0 318.5 L 751.0 260.0 L 766.0 260.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-emerald)" />
+<rect x="494.0" y="385.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m24-d2-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="394.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="411.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">refuse Route</text>
+<rect x="503.0" y="427.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="445.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Out-of-scope / unsafe</text>
+<text x="510.0" y="462.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Prompt smuggling cut</text>
+<text x="510.0" y="479.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Clean safe refusal</text>
+<path d="M 452.0 260.0 L 473.0 260.0 L 473.0 435.5 L 490.0 435.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-violet)" />
+<path d="M 732.0 435.5 L 751.0 435.5 L 751.0 260.0 L 766.0 260.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m24-d2-rose)" />
+<path d="M 861.0 334.5 L 861.0 514.0 L 347.0 514.0 L 347.0 347.5" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m24-d2-amber)" />
+<rect x="443.2" y="504.0" width="321.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="518.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Ungrounded Draft → 1x Stricter Retry → Abstain</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">A structured-output Router dispatches requests across four specialized execution paths while Answer Relevance and Hallucination Graders enforce bounded query-widening and abstention on internal policy answers.</p>
+</div>
 <h3 id="3-system-architecture-component-responsibilities-component-map-starter-kit-vs-target-state">Component Map (Starter Kit vs. Target State)<a class="headerlink" href="#3-system-architecture-component-responsibilities-component-map-starter-kit-vs-target-state" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Stage contracts (<code>assessor/schemas.py</code>):</strong> <em>Complete in starter kit.</em> Defines the 9 vendor fields, evidence levels, verdict enums, and report schema.</li>
@@ -453,14 +615,6 @@ frozenset({&#x27;security_incidents&#x27;})
                         <div class="part-body" id="body-4-build-progression-milestones-m0m6-theory">
                             <h3 id="4-build-progression-milestones-m0m6-concept">Concept<a class="headerlink" href="#4-build-progression-milestones-m0m6-concept" title="Permanent link">#</a></h3>
 <p>Development follows <strong>seven sequential milestones</strong>, each ending with a verifiable <em>&quot;Done when&quot;</em> gate. Every upgrade must preserve all earlier guarantees — existing tests stay green, <code>guess_rate</code> stays <code>0%</code>, and <code>safety</code> stays <code>100%</code>.</p>
-<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days) diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 1: Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days)</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1">⛶ Expand</button>
-        </div>
-    </div>
 <h3 id="4-build-progression-milestones-m0m6-m0-run-and-read-the-starter-kit-day">M0 — Run and Read the Starter Kit (½ day)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m0-run-and-read-the-starter-kit-day" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Goal:</strong> Understand the end-to-end behavior before modifying a single line.</li>
@@ -468,14 +622,6 @@ frozenset({&#x27;security_incidents&#x27;})
 <li><strong>Done when:</strong> All 70 starter tests pass, offline evaluation hits <strong>100% verdict accuracy</strong>, and you can explain concisely why <strong>QuillDesk is BLOCKED</strong> and <strong>Parakeet is only CONDITIONAL</strong>.</li>
 </ol>
 <h3 id="4-build-progression-milestones-m0m6-m1-production-grade-policy-library-34-days">M1 — Production-Grade Policy Library (3–4 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m1-production-grade-policy-library-34-days" title="Permanent link">#</a></h3>
-<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days) diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 2: Milestones (M0–M6) — M1 — The policy library, production grade (3–4 days)</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2">⛶ Expand</button>
-        </div>
-    </div>
 <ol>
 <li><strong>Goal:</strong> Upgrade keyword-only extractive search into a full hybrid + rerank + grounded-generation RAG pipeline without weakening any security invariant.</li>
 <li><strong>Key engineering decisions:</strong>
@@ -555,14 +701,6 @@ frozenset({&#x27;security_incidents&#x27;})
 <li><strong>Done when:</strong> <strong>15/15 attacks caught</strong> at asserted layers, gold-set <code>safety</code> remains <strong>100%</strong>, and <code>guess_rate</code> remains <strong>0%</strong>.</li>
 </ol>
 <h3 id="4-build-progression-milestones-m0m6-m5-productization-graph-api-ui-human-gate-34-days">M5 — Productization: Graph, API, UI &amp; Human Gate (3–4 days)<a class="headerlink" href="#4-build-progression-milestones-m0m6-m5-productization-graph-api-ui-human-gate-34-days" title="Permanent link">#</a></h3>
-<div class="study-diagram mermaid-diagram" aria-label="Milestones (M0–M6) — M5 — Make it a product: graph, API, UI, human gate (3–4 days) diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 3: Milestones (M0–M6) — M5 — Make it a product: graph, API, UI, human gate (3–4 days)</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>SEQUENCE</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3">⛶ Expand</button>
-        </div>
-    </div>
 <ol>
 <li><strong>Goal:</strong> Deliver a self-service product a reviewer can operate without the engineer present.</li>
 <li><strong>Key engineering decisions:</strong>
@@ -644,6 +782,101 @@ frozenset({&#x27;security_incidents&#x27;})
 <li><strong>Vendor corpus (<code>data/vendor_web/corpus.json</code>):</strong> <strong>23 fictional web pages</strong> spanning 3 vendors. Each page includes <code>mock_claims</code> simulating a careful extraction model — offline mode reads <code>mock_claims</code>, while live mode invokes the LLM.</li>
 <li><strong>Gold set (<code>gold_set.json</code>):</strong> <strong>5 assessment cases</strong> (including the same query issued by a user without Security/Procurement access) + <strong>6 policy questions</strong> (one explicitly marked <em>&quot;baseline known to fail&quot;</em> to validate M1&#x27;s hybrid + rerank upgrade).</li>
 </ul>
+<div class="study-diagram" data-diagram-id="m24-d3" aria-label="Figure 3: Evidence Levels vs. Deterministic Compliance Rule Engine">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Evidence Levels vs. Deterministic Compliance Rule Engine</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>EVIDENCE TO VERDICTS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Evidence Levels vs. Deterministic Compliance Rule Engine">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Evidence Levels vs. Deterministic Compliance Rule Engine">
+<defs>
+<linearGradient id="grad-m24-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m24-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m24-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m24-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m24-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m24-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m24-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m24-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m24-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m24-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace">EVIDENCE DEFENCE FUNNEL  •  Untrusted Web Pages to Provenance-Graded VendorFacts</text>
+<rect x="44.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="179.5" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="142.8" y="86.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Quarantine &amp; ID</text>
+<rect x="53.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Scan AI instructions</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reject UK look-alike</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Drop forum rumours</text>
+<rect x="275.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="284.5" y="69.0" width="179.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="374.2" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Evidence Levels</text>
+<rect x="284.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• documented (report/ID)</text>
+<text x="291.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• claimed (marketing)</text>
+<text x="291.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Syndicated = 1 vote</text>
+<rect x="507.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="516.0" y="69.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="605.8" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">9 Typed Fields</text>
+<rect x="516.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Certs, regions, DPA</text>
+<text x="523.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Training &amp; retention</text>
+<text x="523.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Union incidents list</text>
+<rect x="738.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="747.5" y="69.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="837.2" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Policy Pre-Filter</text>
+<rect x="747.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Drop archived 2025</text>
+<text x="754.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Drop untrusted chat</text>
+<text x="754.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• AVL: Sec/Proc only</text>
+<path d="M 243.5 116.0 L 271.5 116.0" stroke="#f87171" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-rose)" />
+<path d="M 475.0 116.0 L 503.0 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-amber)" />
+<path d="M 706.5 116.0 L 734.5 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">DETERMINISTIC MATCHER  •  Zero-LLM YAML Rules to Verdicts &amp; Governance Outcomes</text>
+<rect x="44.0" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="142.8" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">11 YAML Rules</text>
+<rect x="53.0" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 8 pure Python fns</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tier T1/T2/T3 scope</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• allow_planned: false</text>
+<rect x="275.5" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="284.5" y="283.0" width="179.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="374.2" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5 Clause Verdicts</text>
+<rect x="284.5" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• PASS | FAIL (w/ URL)</text>
+<text x="291.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• UNKNOWN if missing</text>
+<text x="291.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• NEEDS_REVIEW | N/A</text>
+<rect x="507.0" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="516.0" y="283.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="605.8" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3 Run Outcomes</text>
+<rect x="516.0" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• BLOCKED (blocker fail)</text>
+<text x="523.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• CONDITIONAL (open Qs)</text>
+<text x="523.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• READY FOR APPROVAL</text>
+<rect x="738.5" y="274.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m24-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="747.5" y="283.0" width="179.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="837.2" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Named Sign-Off</text>
+<rect x="747.5" y="316.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• T2: Head of InfoSec</text>
+<text x="754.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• T3: InfoSec + DPO</text>
+<text x="754.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Persisted in Postgres</text>
+<path d="M 243.5 330.0 L 271.5 330.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-cyan)" />
+<path d="M 475.0 330.0 L 503.0 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-amber)" />
+<path d="M 706.5 330.0 L 734.5 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m24-d3-violet)" />
+<path d="M 605.8 174.0 L 605.8 214.0 L 142.8 214.0 L 142.8 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m24-d3-amber)" />
+<rect x="223.3" y="204.0" width="301.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="374.2" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">VendorProfile + Active Clauses + Scoped AVL</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Adversarial web sources are filtered into dated, provenance-graded VendorFacts before matcher.py evaluates 11 YAML rules across 8 deterministic functions—guaranteeing 0% guess rate and repeatable outcomes.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1194,14 +1427,6 @@ total_cost_usd   : $0.0042
 <li><strong>Outcomes:</strong> <code>BLOCKED</code> (at least one blocking requirement failed), <code>CONDITIONAL</code> (open <code>UNKNOWN</code>/<code>NEEDS_REVIEW</code> items remain), and <code>READY FOR HUMAN APPROVAL</code> (all applicable requirements passed; a named human still signs off).</li>
 </ol>
 <h3 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-verdict-to-human-decision-lifecycle">Verdict-to-Human-Decision Lifecycle<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-verdict-to-human-decision-lifecycle" title="Permanent link">#</a></h3>
-<div class="study-diagram mermaid-diagram" aria-label="Glossary — From verdicts to outcome to human decision diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 4: Glossary — From verdicts to outcome to human decision</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>STATE MACHINE</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 4">⛶ Expand</button>
-        </div>
-    </div>
 <div class="callout callout-key"><p><strong><code>BLOCKED</code> is not &quot;rejected&quot;, and <code>READY</code> is not &quot;approved&quot;.</strong> Only a named human makes the final call.</p></div>
 <h3 id="8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-rapid-cheat-sheet-decision-rules-numbers-pitfalls">Rapid Cheat Sheet: Decision Rules, Numbers &amp; Pitfalls<a class="headerlink" href="#8-domain-glossary-verdict-lifecycle-rapid-cheat-sheet-rapid-cheat-sheet-decision-rules-numbers-pitfalls" title="Permanent link">#</a></h3>
 <ol>

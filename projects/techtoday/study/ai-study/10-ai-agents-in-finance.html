@@ -9,6 +9,7 @@
     <meta name="description" content="Financial reasoning agents, deterministic calculators, SEC/filing retrieval, multi-agent research, and guardrails." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>17 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>17 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -326,19 +327,95 @@ Output ONLY valid JSON:
 <li><strong>Frameworks are layers, not rivals</strong>: Banks commonly prototype in flexible tools (LangGraph/CrewAI) and layer production orchestration (OpenAI SDK / ADK / Claude SDK) with <strong>MCP</strong> (&quot;USB-C for tools&quot;) and <strong>A2A</strong> underneath.</li>
 </ol>
 <h3 id="2-agent-frameworks-the-fundamental-analysis-system-how-it-works-the-fundamental-analysis-system">How It Works: The Fundamental Analysis System<a class="headerlink" href="#2-agent-frameworks-the-fundamental-analysis-system-how-it-works-the-fundamental-analysis-system" title="Permanent link">#</a></h3>
-<div class="ascii">                        OrchestratorAgent (.as_tool())
-                                      │
-        ┌─────────────────────────────┼─────────────────────────────┐
-        ▼  Phase 1 (Parallel)         ▼                             ▼
-[FinancialDataAgent]      [NewsAndSentimentAgent]             [RiskAgent]
-(3 statements + ratios)    (headlines + sentiment)      (shared cached tools)
-        │                             │                             │
-        └──────────────► Phase 2: [ValuationAgent] ◄────────────────┘
-                         (DCF model + weighted peer multiples)
-                                      │
-                                      ▼
-                         Phase 3: [ReportWriterAgent]
-                         (tools=[], 5×4 rating lookup table)</div>
+<div class="study-diagram" data-diagram-id="m10-d1" aria-label="Figure 1: Multi-Agent Fundamental Analysis Orchestrator">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Multi-Agent Fundamental Analysis Orchestrator</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ORCHESTRATOR-WORKER</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Multi-Agent Fundamental Analysis Orchestrator">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 452" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Multi-Agent Fundamental Analysis Orchestrator">
+<defs>
+<linearGradient id="grad-m10-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m10-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m10-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m10-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m10-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m10-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m10-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m10-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m10-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m10-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="428" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="147.0" width="176.0" height="158.0" rx="8" fill="url(#grad-m10-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="156.0" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="173.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Ticker Request</text>
+<rect x="37.0" y="189.0" width="158.0" height="88.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="207.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Equity ticker</text>
+<text x="44.0" y="224.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  (AAPL)</text>
+<text x="44.0" y="241.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cached (tool,</text>
+<text x="44.0" y="258.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  ticker)</text>
+<text x="44.0" y="275.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• JSON error</text>
+<text x="44.0" y="292.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  contracts</text>
+<text x="116.0" y="295.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Shared Tool Cache</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m10-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">OrchestratorAgent</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .as_tool() specialists</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Parallel Phase 1 calls</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Builds context block</text>
+<text x="260.0" y="254.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Routes 4 reports</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Central Controller</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m10-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ReportWriterAgent</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tools=[] pure writer</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 5x4 Val x Risk table</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Conservative</text>
+<text x="786.0" y="264.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  tie-break</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Phase 3: Equity Brief</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m10-d1-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m10-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">FinancialData (Ph.1)</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 3 statements + ratios</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Normalized D/E units</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-cyan)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m10-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">NewsSentiment (Ph.1)</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Headlines &amp; catalysts</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Whole-word regex scan</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-amber)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m10-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">RiskAgent (Ph.1)</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Leverage &amp; liquidity</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reuses cached filings</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-rose)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m10-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ValuationAgent (Ph.2)</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 5-yr DCF (3% term.)</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Weighted peer mults</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m10-d1-emerald)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">OrchestratorAgent wraps five specialists via .as_tool() to stay in control: running Phase 1 data, news, and risk fetches in parallel, feeding DCF/peer valuation in Phase 2, and enforcing a deterministic 5x4 rating table in Phase 3.</p>
+</div>
 <ol>
 <li><strong>Agents-as-tools vs. handoffs</strong>: The orchestrator wraps all five specialists with <code>.as_tool(...)</code> instead of handing off control, because it must <strong>stay in charge</strong>, run Phase 1 in parallel, extract a <code>FINANCIAL CONTEXT</code> hand-off block for <code>ValuationAgent</code>, and pass all four reports to <code>ReportWriterAgent</code>.</li>
 <li><strong>Three tool design rules</strong>: Return structured JSON strings, never crash (return <code>{&quot;error&quot;: ...}</code> so the pipeline continues), and <strong>cache in memory</strong> by <code>(tool_name, ticker)</code> so <code>FinancialDataAgent</code> and <code>RiskAgent</code> do not double-fetch the balance sheet.</li>
@@ -475,19 +552,73 @@ print(result.output.model_dump_json(indent=2))   # validated JSON, not prose
 <h3 id="3-deep-search-agents-financial-data-engineering-concept">Concept<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-concept" title="Permanent link">#</a></h3>
 <p>Whereas Section 2&#x27;s fundamental analyzer runs a fixed 3-phase workflow, a <strong>deep search agent</strong> writes its own research plan as a <strong>dependency graph</strong>, executes independent tasks in parallel waves, validates findings with deterministic Python rules, re-plans when gaps or errors appear, and synthesizes a structured investment memo. Half of the system is ordinary Python — LLMs are reserved strictly for planning, analysis, and writing.</p>
 <h3 id="3-deep-search-agents-financial-data-engineering-how-it-works-the-4-phase-deep-search-loop">How It Works: The 4-Phase Deep Search Loop<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-how-it-works-the-4-phase-deep-search-loop" title="Permanent link">#</a></h3>
-<div class="ascii">Question ──► [Planner (LLM, temp=0)] ──► ResearchPlan (DAG of SubTasks)
-                    ▲                                  │
-                    │ re-plan (up to 2×,               ▼
-                    │ gaps + errors appended)   [Researcher (asyncio.gather)]
-                    │                           Wave 1: independent fetches
-                    │                           Wave 2+: dependent synthesis
-                    │                                  │
-                    │                                  ▼
-             [Validator (Pure Python)] ◄─────── results dict
-                    │
-                    ├── is_valid == True (or max retries hit)
-                    ▼
-             [Synthesizer (LLM, ResearchReport)] ──► output/report.json</div>
+<div class="study-diagram" data-diagram-id="m10-d2" aria-label="Figure 2: Deep Search Planner DAG, Wave Execution &amp; Validator Loop">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Deep Search Planner DAG, Wave Execution &amp; Validator Loop</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>PLAN-EXECUTE-VERIFY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Deep Search Planner DAG, Wave Execution &amp; Validator Loop">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Deep Search Planner DAG, Wave Execution &amp; Validator Loop">
+<defs>
+<linearGradient id="grad-m10-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m10-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m10-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m10-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m10-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m10-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m10-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m10-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m10-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m10-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="251" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m10-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Planner (LLM)</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Decomposes question</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Marks SubTask deps</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Schema retries=2</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">PydanticAI temp=0</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m10-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Wave Researcher</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Wave 1: deps=[] run</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• API, 10-K &amp; Tavily</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Isolates FAILED tasks</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">asyncio.gather</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m10-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Python Validator</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Errors: bad margins</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Warnings: P/E spikes</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Gaps: non-COMPLETED</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Zero-LLM Rules</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m10-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Synthesizer (LLM)</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Writes cited memo</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Surfaces warnings</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saves report.json</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">ResearchReport JSON</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m10-d2-violet)" />
+<rect x="188.2" y="81.5" width="123.6" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="250.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">ResearchPlan DAG</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m10-d2-cyan)" />
+<rect x="440.4" y="81.5" width="97.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="489.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">results dict</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m10-d2-amber)" />
+<rect x="666.2" y="81.5" width="123.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Valid + Warnings</text>
+<path d="M 609.5 193.0 L 609.5 231.0 L 131.5 231.0 L 131.5 196.0" stroke="#f87171" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m10-d2-rose)" />
+<rect x="236.1" y="221.0" width="268.8" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="370.5" y="235.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Gaps or bad math -&gt; Re-plan (up to 2x)</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">An LLM planner decomposes the research question into a typed dependency DAG, asyncio waves execute independent fetches concurrently, and pure-Python validation checks trigger targeted re-planning before final synthesis.</p>
+</div>
 <h3 id="3-deep-search-agents-financial-data-engineering-key-mental-models">Key Mental Models<a class="headerlink" href="#3-deep-search-agents-financial-data-engineering-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Basic RAG vs. Deep Search</strong>: Basic RAG is a librarian making one trip to one vector store (1–5s). Deep search is a junior analyst planning sub-tasks across live APIs, SEC EDGAR 10-K filings (<code>Item 1A</code>), and trusted web news (Tavily <code>include_domains</code>), computing ratios, cross-checking numbers, and looping until checks pass (~30s, ~\$0.15).</li>
@@ -1234,14 +1365,85 @@ Apple exhibits strong profitability (ROA 22.5%) with tight short-term liquidity.
 <h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-concept">Concept<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-concept" title="Permanent link">#</a></h3>
 <p>Naive (one-shot) RAG embeds a query, grabs top-k chunks from a blended index, and generates once. On real compliance questions — such as <em>&quot;Does Acme&#x27;s Q3 quick ratio satisfy the firm&#x27;s risk policy?&quot;</em> spanning an audited 10-K (1.23), a Q3 earnings call (1.18), and an internal policy (§2.1 ≥ 1.00) — naive RAG fails. <strong>Agentic RAG</strong> puts an LLM in control of retrieval (routing, decomposition, self-correction), while <strong>hybrid search + reranking</strong> improves every individual retrieval call underneath.</p>
 <h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-how-it-works-three-agentic-patterns-two-retrieval-upgrades">How It Works: Three Agentic Patterns + Two Retrieval Upgrades<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-how-it-works-three-agentic-patterns-two-retrieval-upgrades" title="Permanent link">#</a></h3>
-<div class="ascii">User Question
-      │
-      ├──► 1. Router: picks ONE document index via tool descriptions (2 LLM calls)
-      ├──► 2. Sub-Question Decomposition: splits independent parts → fans out (~4 calls)
-      └──► 3. Self-Correcting Agent: ReAct loop over document tools, checks gaps (~5–7 calls)
-                    │
-                    ▼  (inside each document tool — production default)
-        [Dense Vector Search] + [Sparse BM25] ──► RRF Fusion (recall) ──► Reranker (precision)</div>
+<div class="study-diagram" data-diagram-id="m10-d3" aria-label="Figure 3: Agentic RAG Evaluator Loop Over Hybrid RRF &amp; Reranking">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Agentic RAG Evaluator Loop Over Hybrid RRF &amp; Reranking</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>AGENTIC HYBRID RAG</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Agentic RAG Evaluator Loop Over Hybrid RRF &amp; Reranking">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Agentic RAG Evaluator Loop Over Hybrid RRF &amp; Reranking">
+<defs>
+<linearGradient id="grad-m10-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m10-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m10-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m10-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m10-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m10-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m10-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m10-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m10-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m10-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace">AGENTIC CONTROL &amp; EVALUATOR LOOP  •  Routing, Decomposition &amp; Triad Gate</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Router / Decomposer</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Picks doc index tool</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Splits multi-source Qs</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MNPI metadata filter</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Self-Correcting Loop</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ReAct over 10-K &amp; Q3</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Detects missing dates</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Caps max_iterations</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">RAG Triad Gate</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Context relevancy</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1.0 Faithfulness rule</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fail-safe insufficient</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m10-d3-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m10-d3-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">HYBRID RETRIEVAL ENGINE  •  Wide-Net Recall (Dense + BM25) to Precision Rerank</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Dense + Sparse BM25</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Vectors: paraphrases</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• BM25: §2.1 &amp; 1.18</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Top 20-50 candidates</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">RRF Fusion (k=60)</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sums 1 / (60 + rank)</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Scale-free rank merge</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Promotes dual hits</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m10-d3-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Cross-Encoder Rerank</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Joint (query, chunk)</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Keeps best 2-3 chunks</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• High-precision context</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m10-d3-cyan)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m10-d3-amber)" />
+<path d="M 490.0 174.0 L 490.0 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m10-d3-amber)" />
+<rect x="181.5" y="204.0" width="308.4" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="335.7" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Calls Per-Doc Hybrid Tool (10-K, Q3, Policy)</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Top-lane agentic control routes, decomposes, and self-corrects across multi-period financial documents, while each document tool beneath fuses Dense + BM25 rankings via Reciprocal Rank Fusion (k=60) and cross-encoder reranking.</p>
+</div>
 <h3 id="6-agentic-rag-hybrid-search-the-evaluation-triad-key-mental-models">Key Mental Models<a class="headerlink" href="#6-agentic-rag-hybrid-search-the-evaluation-triad-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Four ways naive RAG fails in finance</strong>:
@@ -2126,6 +2328,7 @@ MA20 today=228.45, a week ago=224.10 → Uptrend
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

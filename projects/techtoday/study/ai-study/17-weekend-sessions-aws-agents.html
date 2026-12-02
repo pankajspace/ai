@@ -9,6 +9,7 @@
     <meta name="description" content="Strands Agents, Amazon Bedrock, Mem0 memory, multi-agent patterns, MCP &amp; A2A, AgentCore deployment, and evals." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>13 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>13 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -94,18 +95,75 @@
 <li><strong>AI Agents</strong> — &quot;Giving the student a phone, laptop, and permission to act.&quot; Pair an LLM with tools and a reasoning loop so it can <strong>plan, act, observe results, and iterate</strong> until the goal is achieved.</li>
 </ol>
 <h3 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-how-it-works">How It Works<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">User Prompt
-     │
-     ▼
-[Agentic Loop: Strands / LangGraph]
-     │
-     ▼
-  [LLM Brain] ── needs external data or action? ──► Select Tool + Args
-     ▲                                                     │
-     │                                                     ▼
-     └───────────── Tool Result (Observation) ◄──── Runtime Executes Tool
-     │
-     └── goal satisfied ──► Final Natural-Language Response</div>
+<div class="study-diagram" data-diagram-id="m17-d1" aria-label="Figure 1: Strands &amp; Bedrock Agentic Execution Loop">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Strands &amp; Bedrock Agentic Execution Loop</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>AGENTIC LOOP</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Strands &amp; Bedrock Agentic Execution Loop">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 343" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Strands &amp; Bedrock Agentic Execution Loop">
+<defs>
+<linearGradient id="grad-m17-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m17-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m17-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m17-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m17-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m17-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m17-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m17-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m17-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m17-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="319" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">User &amp; Strands</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Natural-language goal</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• System prompt scope</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Multi-turn session</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Agent(model, tools)</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Bedrock LLM Brain</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cross-region Claude</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Plans next step</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits toolUse args</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Converse API</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Tool Coordinator</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Python @tool funcs</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SymPy &amp; use_aws</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Async parallel I/O</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Runtime executes</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Grounded Reply</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Synthesizes facts</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stop_reason=end_turn</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Logs token usage</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Streamed output</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d1-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d1-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d1-amber)" />
+<path d="M 609.5 193.0 L 609.5 231.0 L 370.5 231.0 L 370.5 196.0" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m17-d1-amber)" />
+<rect x="322.6" y="221.0" width="334.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="490.0" y="235.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">toolResult observation -&gt; re-plan until goal met</text>
+<rect x="28" y="267.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="294.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">PORTABLE MODEL SWAP</text>
+<rect x="261.5" y="280.0" width="123.6" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="323.3" y="294.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Bedrock global.*</text>
+<rect x="506.6" y="280.0" width="123.6" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="568.4" y="294.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Groq OpenAIModel</text>
+<rect x="764.9" y="280.0" width="97.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="813.5" y="294.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Local Ollama</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Instead of answering in a single frozen pass, the Strands coordinator loops between Amazon Bedrock reasoning and Python @tool execution until stop_reason signals end_turn.</p>
+</div>
 <h3 id="1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-key-mental-models">Key Mental Models<a class="headerlink" href="#1-your-first-ai-agent-from-plain-llms-to-the-agentic-loop-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>The 7-step RAG pipeline</strong>: Ingest documents → Chunk into manageable pieces → Embed into vectors (meaning as distance) → Store in a vector database → Retrieve top matches → Filter/rerank (optional) → Generate grounded answer.</li>
@@ -1071,15 +1129,73 @@ Great question! Here&#x27;s how to solve x² + 5x + 6 = 0 step by step:
 <li><strong>A2A (Agent-to-Agent Protocol)</strong> — Standardized &quot;email/contract&quot; allowing <strong>independent agents</strong> (each with its own LLM, tools, and private internals) to discover and collaborate with one another across process or organizational boundaries.</li>
 </ol>
 <h3 id="5-how-agents-talk-mcp-and-a2a-protocols-how-it-works">How It Works<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">[Client / Orchestrator Agent]
-        │
-        │  A2A (HTTP / JSON-RPC / SSE, discovered via /.well-known/agent-card.json)
-        ▼
-[Remote Specialist Agent (A2AServer)]
-        │
-        │  MCP (stdio or Streamable HTTP: list_tools, call_tool)
-        ▼
-[MCP Server (FastMCP / Prebuilt)] ──► Databases, APIs, Docs</div>
+<div class="study-diagram" data-diagram-id="m17-d2" aria-label="Figure 2: Composing A2A Outside with MCP Inside">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Composing A2A Outside with MCP Inside</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>PROTOCOLS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Composing A2A Outside with MCP Inside">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Composing A2A Outside with MCP Inside">
+<defs>
+<linearGradient id="grad-m17-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m17-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m17-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m17-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m17-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m17-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m17-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m17-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m17-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m17-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Orchestrator Host</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Owns user session</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fetches Agent Card</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Delegates Task/SSE</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">A2A Client</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Remote A2A Agent</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• /.well-known/card</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Private LLM &amp; state</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits Artifacts</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Opaque specialist</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">FastMCP Server</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• list_tools_sync()</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tools &amp; Resources</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stdio / HTTP SSE</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">MCP primitives</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m17-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Enterprise Data</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Live REST &amp; SQL</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• AWS Docs &amp; S3</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Scoped roots</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">External systems</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d2-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d2-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d2-amber)" />
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#ddd6fe" font-size="11" font-weight="700" font-family="monospace">TWO-LAYER STANDARD</text>
+<rect x="245.6" y="222.0" width="143.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="317.3" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">A2A: Agent-to-Agent</text>
+<rect x="493.1" y="222.0" width="143.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="564.8" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">MCP: Agent-to-Tools</text>
+<rect x="740.6" y="222.0" width="143.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="812.3" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Eliminates N×M Glue</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">A2A connects independent LLM-powered agents across team boundaries via Agent Cards and Tasks, while MCP standardizes how each agent internally discovers and invokes tools.</p>
+</div>
 <h3 id="5-how-agents-talk-mcp-and-a2a-protocols-key-mental-models">Key Mental Models<a class="headerlink" href="#5-how-agents-talk-mcp-and-a2a-protocols-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>MCP architecture &amp; roles</strong>:
@@ -1269,6 +1385,85 @@ read_resource(&quot;greeting://Developer&quot;)
 <li><strong>Sync vs. Async</strong>: Use synchronous responses for fast interactive chats; use event-driven queues/webhooks for multi-minute background workflows.</li>
 </ol></li>
 </ol>
+<div class="study-diagram" data-diagram-id="m17-d3" aria-label="Figure 3: AWS Serverless &amp; AgentCore Production Stack">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: AWS Serverless &amp; AgentCore Production Stack</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>AWS PRODUCTION</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: AWS Serverless &amp; AgentCore Production Stack">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 403" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: AWS Serverless &amp; AgentCore Production Stack">
+<defs>
+<linearGradient id="grad-m17-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m17-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m17-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m17-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m17-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m17-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m17-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m17-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m17-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m17-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="379" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="129.0" width="176.0" height="145.0" rx="8" fill="url(#grad-m17-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="138.0" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="155.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Auth &amp; Ingress</text>
+<rect x="37.0" y="171.0" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="189.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cognito JWT / IAM</text>
+<text x="44.0" y="206.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• API GW or ALB</text>
+<text x="44.0" y="223.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• runtimeSessionId</text>
+<text x="116.0" y="264.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Verified caller</text>
+<rect x="244.0" y="119.0" width="206.0" height="165.0" rx="8" fill="url(#grad-m17-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="128.0" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="145.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Compute Runtime</text>
+<rect x="253.0" y="161.0" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="179.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• AgentCore MicroVM</text>
+<text x="260.0" y="196.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Lambda (&lt;15m burst)</text>
+<text x="260.0" y="213.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ECS Fargate + ALB</text>
+<text x="347.0" y="274.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Strands / LangGraph</text>
+<rect x="770.0" y="129.0" width="182.0" height="145.0" rx="8" fill="url(#grad-m17-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="779.0" y="138.0" width="164.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="861.0" y="155.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Trusted Outcome</text>
+<rect x="779.0" y="171.0" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="189.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Policy-checked acts</text>
+<text x="786.0" y="206.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tenant isolation</text>
+<text x="786.0" y="223.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• WORM S3 audit log</text>
+<text x="861.0" y="264.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Enterprise grade</text>
+<path d="M 206.0 201.5 L 240.0 201.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m17-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m17-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AgentCore Gateway</text>
+<rect x="503.0" y="76.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• OpenAPI -&gt; MCP tools</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Semantic tool search</text>
+<text x="510.0" y="128.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Outbound Identity</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 84.5 L 490.0 84.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-violet)" />
+<path d="M 732.0 84.5 L 751.0 84.5 L 751.0 201.5 L 766.0 201.5" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-amber)" />
+<rect x="494.0" y="151.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m17-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="160.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="177.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AgentCore Memory</text>
+<rect x="503.0" y="193.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Actor/Session STM</text>
+<text x="510.0" y="228.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Async LTM facts</text>
+<text x="510.0" y="245.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• LangGraph saver</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 201.5 L 490.0 201.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-violet)" />
+<path d="M 732.0 201.5 L 751.0 201.5 L 751.0 201.5 L 766.0 201.5" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-emerald)" />
+<rect x="494.0" y="268.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m17-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="277.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="294.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Cedar + Telemetry</text>
+<rect x="503.0" y="310.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="328.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guardrails: speech</text>
+<text x="510.0" y="345.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cedar: default-deny</text>
+<text x="510.0" y="362.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• OTel -&gt; CloudWatch</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 318.5 L 490.0 318.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-violet)" />
+<path d="M 732.0 318.5 L 751.0 318.5 L 751.0 201.5 L 766.0 201.5" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m17-d3-rose)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Production AWS agents pair workload-matched compute (Lambda, Fargate, or 8-hour AgentCore microVMs) with Gateway semantic tool search, isolated Memory, and deterministic Cedar policies.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1784,6 +1979,7 @@ On a $50,000 purchase, their 15% Enterprise discount saves $7,500.00 (net total:
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

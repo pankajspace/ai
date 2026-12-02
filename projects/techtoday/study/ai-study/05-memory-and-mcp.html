@@ -9,6 +9,7 @@
     <meta name="description" content="Short-term vs. long-term agent memory, Mem0 persistence, FastMCP servers, and standardized tool discovery." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>4 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>4 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -106,13 +107,83 @@
 </ol></li>
 </ol>
 <h3 id="1-why-agents-need-memory-the-five-design-questions-writing-memory-hot-path-vs-background">Writing Memory: Hot Path vs. Background<a class="headerlink" href="#1-why-agents-need-memory-the-five-design-questions-writing-memory-hot-path-vs-background" title="Permanent link">#</a></h3>
-<div class="ascii">Hot Path (real-time):
-  User Message ──► Update Memory (extra LLM call) ──► Generate Reply
-  (Memory fresh immediately; adds latency &amp; cost to every turn)
-
-Background (async / batched):
-  User Message ──► Generate Reply ──► ... ──► Later: Batch Memory Update
-  (Fast replies, fewer calls; new facts reach future sessions later)</div>
+<div class="study-diagram" data-diagram-id="m05-d1" aria-label="Figure 1: Hot-Path vs. Background Memory Formation">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Hot-Path vs. Background Memory Formation</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>WRITE TIMING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Hot-Path vs. Background Memory Formation">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 396" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Hot-Path vs. Background Memory Formation">
+<defs>
+<linearGradient id="grad-m05-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m05-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m05-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m05-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m05-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m05-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m05-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m05-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m05-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m05-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="372" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace">HOT PATH (SYNC) — Same-turn accuracy; adds per-turn LLM latency &amp; cost</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. User Turn</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Expresses new rule or fact</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• e.g. &#x27;Keep answers brief&#x27;</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Enters active graph state</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Sync Memory Write</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• json_llm extracts delta</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Refreshes live state</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Appends audit history</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Tailored Reply</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reads updated context</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Obeys brief rule now</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Higher p95 latency</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m05-d1-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m05-d1-amber)" />
+<rect x="28" y="212.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="234.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">BACKGROUND (ASYNC) — Fast replies; new facts reach future sessions later</text>
+<rect x="44.0" y="244.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="253.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="270.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. User Turn</text>
+<rect x="53.0" y="286.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="304.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Ongoing session chat</text>
+<text x="60.0" y="321.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saved in thread buffer</text>
+<text x="60.0" y="338.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero blocking extract</text>
+<rect x="352.7" y="244.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="253.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="490.0" y="270.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Instant Reply</text>
+<rect x="361.7" y="286.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="304.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Single LLM generation</text>
+<text x="368.7" y="321.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Low turn latency &amp; cost</text>
+<text x="368.7" y="338.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Uses prior session facts</text>
+<rect x="661.3" y="244.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m05-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="670.3" y="253.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="798.7" y="270.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Batch Extractor</text>
+<rect x="670.3" y="286.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="304.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Runs idle / post-chat</text>
+<text x="677.3" y="321.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Consolidates episodes</text>
+<text x="677.3" y="338.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Writes long-term Store</text>
+<path d="M 320.7 300.0 L 348.7 300.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m05-d1-cyan)" />
+<path d="M 629.3 300.0 L 657.3 300.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m05-d1-emerald)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Hot-path updates invoke an extractor before replying so new preferences take effect on the very same turn, whereas background jobs keep turn latency low by distilling facts asynchronously.</p>
+</div>
 <h3 id="1-why-agents-need-memory-the-five-design-questions-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#1-why-agents-need-memory-the-five-design-questions-trade-offs-pitfalls" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Hot path</strong> guarantees same-turn accuracy (essential when a user says <em>&quot;keep it brief from now on&quot;</em>), but increases latency and token cost on every turn.</li>
@@ -379,19 +450,76 @@ Total messages: 10
 </ol></li>
 </ol>
 <h3 id="3-long-term-memory-semantic-episodic-and-procedural-combining-all-three-in-memorydemo1py">Combining All Three in <code>memory_demo_1.py</code><a class="headerlink" href="#3-long-term-memory-semantic-episodic-and-procedural-combining-all-three-in-memorydemo1py" title="Permanent link">#</a></h3>
-<div class="ascii">AgentState (user_id, user_query, order_id)
-    │
-    ▼
-[1. semantic_memory]   ──► fetches relevant company policies &amp; categories
-    │
-    ▼
-[2. episodic_memory]   ──► loads customer profile, preferences, past chats
-    │
-    ▼
-[3. procedural_memory] ──► runs fixed order-lookup steps (single or all orders)
-    │
-    ▼
-[4. generate_response] ──► LLM synthesizes all three into one tailored reply</div>
+<div class="study-diagram" data-diagram-id="m05-d2" aria-label="Figure 2: Semantic, Episodic &amp; Procedural Memory Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Semantic, Episodic &amp; Procedural Memory Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>LONG-TERM MEMORY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Semantic, Episodic &amp; Procedural Memory Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Semantic, Episodic &amp; Procedural Memory Pipeline">
+<defs>
+<linearGradient id="grad-m05-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m05-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m05-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m05-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m05-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m05-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m05-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m05-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m05-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m05-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m05-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Semantic Node</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Company policies</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 30-day return rule</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Product catalog</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">What is true?</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m05-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Episodic Node</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Keyed by user_id</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Past chat outcomes</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tone &amp; contact prefs</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">What happened?</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m05-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Procedural Node</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fixed lookup steps</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Single or all orders</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Safe fallback rules</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">How to execute?</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m05-d2-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Synthesize Reply</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Merges all 3 slots</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Policy-accurate</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Matches user style</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Grounded &amp; personal</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m05-d2-cyan)" />
+<rect x="218.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="250.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">facts</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m05-d2-violet)" />
+<rect x="456.9" y="81.5" width="64.2" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">profile</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m05-d2-amber)" />
+<rect x="696.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">orders</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#ddd6fe" font-size="11" font-weight="700" font-family="monospace">LANGGRAPH STORE:</text>
+<rect x="230.3" y="222.0" width="150.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="305.3" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Namespaced (user_id)</text>
+<rect x="489.2" y="222.0" width="136.8" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="557.6" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Hot-Path JSON Sync</text>
+<rect x="738.2" y="222.0" width="143.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="809.9" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Versioned Workflows</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">In memory_demo_1.py, sequential LangGraph nodes populate shared domain policies, user-specific history, and deterministic order-lookup procedures into AgentState before final synthesis.</p>
+</div>
 <h3 id="3-long-term-memory-semantic-episodic-and-procedural-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#3-long-term-memory-semantic-episodic-and-procedural-trade-offs-pitfalls" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Transient failure trap in episodic memory</strong>: One failed episode does not always mean a tool path is broken (an API may have been temporarily down). Store <em>why</em> it failed and weigh multiple episodes rather than blindly banning a path after one error.</li>
@@ -707,17 +835,84 @@ Returns are accepted within 30 days of delivery. Let me know if you&#x27;d like 
 </ol></li>
 <li><strong>Three Distinct Roles (Host, Client, Server)</strong>:</li>
 </ol>
-<div class="ascii">┌──────────────────────────────────────────────────────────┐
-│  HOST (AI App: Claude Desktop, Cursor, custom Python)    │
-│  • Owns the LLM &amp; runs the agentic loop                  │
-│  • Controls UX, human-in-the-loop &amp; trust boundaries     │
-│                                                          │
-│   [Client A]          [Client B]          [Client C]     │
-└───────┼───────────────────┼───────────────────┼──────────┘
-        │ stdio             │ Streamable HTTP   │ stdio
-        ▼                   ▼                   ▼
-  [Filesystem MCP]     [Database MCP]     [REST API MCP]
-      Server               Server             Server</div>
+<div class="study-diagram" data-diagram-id="m05-d3" aria-label="Figure 3: MCP Host–Client–Server Hub Architecture">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: MCP Host–Client–Server Hub Architecture</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>MCP TOPOLOGY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: MCP Host–Client–Server Hub Architecture">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: MCP Host–Client–Server Hub Architecture">
+<defs>
+<linearGradient id="grad-m05-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m05-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m05-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m05-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m05-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m05-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m05-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m05-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m05-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m05-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="376" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="103.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m05-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="112.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="129.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">User &amp; LLM Loop</text>
+<rect x="37.0" y="145.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• User prompt &amp; UI</text>
+<text x="44.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• LLM plans actions</text>
+<text x="44.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HITL approvals</text>
+<text x="116.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Host-owned model</text>
+<rect x="244.0" y="93.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m05-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="102.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="119.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">MCP Host &amp; Clients</text>
+<rect x="253.0" y="135.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="153.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• JSON-RPC 2.0 wire</text>
+<text x="260.0" y="170.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tool allow-lists</text>
+<text x="260.0" y="187.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Audit &amp; trust gate</text>
+<text x="347.0" y="248.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">1:1 isolated sessions</text>
+<rect x="770.0" y="103.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m05-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="112.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="129.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3 Capabilities</text>
+<rect x="779.0" y="145.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tools (Model)</text>
+<text x="786.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Resources (App)</text>
+<text x="786.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Prompts (User)</text>
+<text x="861.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Who triggers it?</text>
+<path d="M 206.0 176.0 L 240.0 176.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m05-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m05-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Filesystem MCP</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Local stdio subprocess</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Scoped file read/write</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 176.0 L 766.0 176.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-emerald)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m05-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Database MCP</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Streamable HTTP</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Read-only SQL queries</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 176.0 L 766.0 176.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-amber)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m05-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">REST API MCP</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HTTP + OAuth 2.1</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• External SaaS actions</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 176.0 L 766.0 176.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m05-d3-cyan)" />
+<path d="M 861.0 250.5 L 861.0 346.0 L 347.0 346.0 L 347.0 263.5" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m05-d3-amber)" />
+<rect x="443.2" y="336.0" width="321.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="350.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">tool results &amp; resources returned to Host loop</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">The AI Host owns the LLM loop and human-in-the-loop trust boundaries, isolating external servers behind 1:1 JSON-RPC Clients to turn M×N custom integrations into M+N reusable plugs.</p>
+</div>
 <ol>
 <li><strong>Host</strong>: The <strong>only</strong> component that talks directly to the LLM. It orchestrates the agentic loop, decides which resources to inject, asks the user for confirmation on risky actions, and enforces trust boundaries.</li>
 <li><strong>Client</strong>: Lives inside the host with a strict <strong>1:1 session per server</strong> so servers stay isolated from one another. Acts as both protocol translator (JSON-RPC framing) and <strong>gatekeeper</strong> (per-tool allow-lists, audit logging).</li>
@@ -1163,6 +1358,7 @@ User Turn ──► [Short-Term State (Checkpointer: trim / delete / summarize)]
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

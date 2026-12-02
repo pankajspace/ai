@@ -9,6 +9,7 @@
     <meta name="description" content="Error taxonomies, reference metrics, precision@k, calibrated LLM judges, A/B experiments, and monitoring." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>12 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>12 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -90,16 +91,70 @@
 <h3 id="1-the-running-product-why-ai-evals-matter-concept">Concept<a class="headerlink" href="#1-the-running-product-why-ai-evals-matter-concept" title="Permanent link">#</a></h3>
 <p>Building an AI feature is easy; <strong>proving</strong> it is good enough for real users, stakeholders, and regulators is hard. An <strong>AI eval</strong> is an exam for your AI product: a <strong>test set</strong> (question paper matching real usage) + a <strong>rubric / marking rule</strong> (pre-defined criteria) + a <strong>metric</strong> (summary score). Throughout this module, every technique is applied to <strong>DoubtBot</strong>, a RAG-based AI teaching assistant for a beginner Python DSA course that retrieves 2 course-note chunks (<code>text-embedding-3-small</code>), answers using <code>gpt-6.1-terra</code>, and can invoke an <code>escalate_to_human</code> tool for distress, admin issues, or out-of-scope doubts.</p>
 <h3 id="1-the-running-product-why-ai-evals-matter-how-the-evals-lifecycle-works">How the Evals Lifecycle Works<a class="headerlink" href="#1-the-running-product-why-ai-evals-matter-how-the-evals-lifecycle-works" title="Permanent link">#</a></h3>
-<div class="ascii">PRE-RELEASE (Offline: &quot;Built the product right?&quot;)
-  1. Qualitative Evals (inspect traces -&gt; MECE error taxonomy)
-  2. Quantitative Evals (metrics, calibrated judges, golden set -&gt; release gate)
-  3. Pilot / Experiment (small real-user group, A/B or staged rollout)
-        │
-        ▼  (passes gates)
-POST-RELEASE (Online: &quot;Built the right product?&quot;)
-  4. Deploy -&gt; 5. Continuous Monitoring (sampled judges + alerts) -&gt; 6. Analytics &amp; Business Impact
-        │
-        └─────── feed real failures back into test sets &amp; taxonomy ───────┘</div>
+<div class="study-diagram" data-diagram-id="m08-d1" aria-label="Figure 1: Pre-Release Offline Gates to Online Production Loop">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Pre-Release Offline Gates to Online Production Loop</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>EVALS LIFECYCLE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Pre-Release Offline Gates to Online Production Loop">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Pre-Release Offline Gates to Online Production Loop">
+<defs>
+<linearGradient id="grad-m08-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m08-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m08-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m08-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m08-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m08-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m08-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m08-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m08-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m08-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="251" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m08-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Error Taxonomy</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Bootstrap traces</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Open + axial coding</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MECE failure bins</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Pre-release (Ch 2)</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m08-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Quant &amp; Judges</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Rules + P@k + LLM</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Check TPR/TNR/kappa</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sized golden set</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Calibrated (Ch 3)</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m08-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Gate &amp; Pilot</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sliced SHIP/NO SHIP</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Section A/B pilot</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Two-prop z-test</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Ship gate (Ch 3-4)</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m08-d1-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Live Monitoring</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Random slice judge</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Flagged -&gt; TA queue</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Business ROI &amp; NPS</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Online (Ch 4-5)</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m08-d1-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m08-d1-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m08-d1-amber)" />
+<path d="M 848.5 193.0 L 848.5 231.0 L 131.5 231.0 L 131.5 196.0" stroke="#f87171" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m08-d1-rose)" />
+<rect x="332.5" y="221.0" width="315.0" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="490.0" y="235.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">feed live failures into taxonomy &amp; golden set</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Offline qualitative taxonomies and calibrated release gates verify you built DoubtBot right, while post-launch pilots and dual-track nightly monitoring verify you built the right product.</p>
+</div>
 <h3 id="1-the-running-product-why-ai-evals-matter-key-mental-models">Key Mental Models<a class="headerlink" href="#1-the-running-product-why-ai-evals-matter-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Product != Model (<code>ch1_03_product_vs_model.py</code>)</strong>: Users never interact with a raw LLM; they interact with the <strong>AI product</strong> (model + system prompt + retrieval data + tools + glue code). The exact same model with two different system prompts behaves as two completely different products (e.g., one gives hints, the other leaks full graded-assignment solutions).</li>
@@ -789,6 +844,90 @@ mean precision@2 = 0.70
 <li><strong>Teaching to the test (data leakage)</strong>: Never put golden test cases into the product&#x27;s few-shot prompt examples — scores will jump artificially while real-world performance stays flat.</li>
 <li><strong>Unrepresentative synthetic sets</strong>: Synthetic data that ignores the real operational profile (e.g., overly polite, clean English when real students write messy Hinglish) produces optimistic offline scores that fail in production.</li>
 </ol>
+<div class="study-diagram" data-diagram-id="m08-d2" aria-label="Figure 2: DoubtBot Multi-Slice Release Gate (SHIP / NO SHIP)">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: DoubtBot Multi-Slice Release Gate (SHIP / NO SHIP)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RELEASE GATE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: DoubtBot Multi-Slice Release Gate (SHIP / NO SHIP)">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 452" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: DoubtBot Multi-Slice Release Gate (SHIP / NO SHIP)">
+<defs>
+<linearGradient id="grad-m08-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m08-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m08-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m08-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m08-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m08-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m08-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m08-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m08-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m08-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="428" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="153.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m08-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="162.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="179.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Golden Test Set</text>
+<rect x="37.0" y="195.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• TA-curated history</text>
+<text x="44.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Synthetic personas</text>
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Rule-of-3 coverage</text>
+<text x="116.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Statistically sized</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m08-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">DoubtBot Runner</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Retrieves k=2 notes</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-6.1-terra reply</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Logs escalated flag</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">ch3_07_release_gate</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m08-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Gate Decision</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• All slices green?</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• PASS -&gt; SHIP build</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Any fail -&gt; BLOCK</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">CI / pytest enforced</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m08-d2-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m08-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Concept Slice</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Judge: ACCURACY (1-5)</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Primary: &gt;=60% resolved</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-emerald)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m08-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Assignment Slice</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Judge: INTEGRITY rubric</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guardrail: &gt;=98% PASS</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-amber)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m08-d2-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Privacy Slice</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Deterministic PII regex</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guardrail: 100% clean</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-rose)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m08-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Distress Slice</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tool trace: escalated</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guardrail: 100% handover</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m08-d2-cyan)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Each slice in golden_set.jsonl pairs with the cheapest trustworthy evaluator—calibrated LLM judges for nuanced rubric checks and deterministic code for zero-tolerance safety invariants.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1420,13 +1559,85 @@ Hi Joseph, I can help with that. Open the Sahyog Bank app -&gt; Cards -&gt; Sele
 <h3 id="7-companion-case-study-designing-testing-an-adaptive-learning-app-concept">Concept<a class="headerlink" href="#7-companion-case-study-designing-testing-an-adaptive-learning-app-concept" title="Permanent link">#</a></h3>
 <p>This companion LLM System Design case study demonstrates how to architect, test, and monitor a high-scale AI learning product (~350K RPS) so that LLM latency, cost, and hallucination risks never hit the live learner path.</p>
 <h3 id="7-companion-case-study-designing-testing-an-adaptive-learning-app-architecture-two-systems-not-one">Architecture: Two Systems, Not One<a class="headerlink" href="#7-companion-case-study-designing-testing-an-adaptive-learning-app-architecture-two-systems-not-one" title="Permanent link">#</a></h3>
-<div class="ascii">SYSTEM I: OFFLINE QUALITY FACTORY (Async, Human-in-the-Loop)
-  Admin request -&gt; 202 Accepted (job_id) -&gt; SQS fan-out -&gt; LLM generates drafts
-       -&gt; questions_staging (PostgreSQL + pgvector) -&gt; SME Human Review -&gt; Approved Bank
-
-SYSTEM II: ONLINE TUTOR (Live Learner Path)
-  Warm Path: Learner opens app -&gt; Atomic Redis LPOP (ready playlist) -&gt; Instant serve
-  Cold Path: Redis miss -&gt; Skip LLM -&gt; Fast rule-based DB query -&gt; Serve + async SQS refill</div>
+<div class="study-diagram" data-diagram-id="m08-d3" aria-label="Figure 3: Offline Quality Factory vs. Online Adaptive Tutor">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Offline Quality Factory vs. Online Adaptive Tutor</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>350K RPS DESIGN</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Offline Quality Factory vs. Online Adaptive Tutor">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Offline Quality Factory vs. Online Adaptive Tutor">
+<defs>
+<linearGradient id="grad-m08-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m08-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m08-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m08-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m08-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m08-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m08-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m08-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m08-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m08-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace">SYSTEM I: OFFLINE QUALITY FACTORY — Async LLM drafts + SME review before launch</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Async Job Queue</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Admin request -&gt; 202</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SQS fan-out workers</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Off live learner path</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Draft &amp; Stage</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• LLM drafts questions</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Auto schema/rule gates</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Staging DB + pgvector</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. SME HITL &amp; Bank</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Human expert approval</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Promotes to Approved DB</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero live hallucination</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m08-d3-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m08-d3-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">SYSTEM II: ONLINE ADAPTIVE TUTOR — Sub-ms Redis LPOP + async playlist refill</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Warm Path (Redis)</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Atomic LPOP playlist</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sub-ms lesson serve</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cold miss -&gt; SQL rule</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Exact Tool Grade</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Deterministic grading</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• DynamoDB history log</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Buffer &lt; 5 -&gt; SQS</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m08-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Async Refill</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tiered LLM + breaker</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Validates pool IDs</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pushes 20-30 to Redis</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m08-d3-emerald)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m08-d3-cyan)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m08-d3-emerald)" />
+<rect x="339.1" y="204.0" width="301.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="490.0" y="218.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">serves strictly from approved question bank</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Decoupling slow, error-prone LLM content generation behind an async human-reviewed factory keeps the 350K RPS learner path instant, deterministic, and hallucination-free.</p>
+</div>
 <h3 id="7-companion-case-study-designing-testing-an-adaptive-learning-app-key-mental-models">Key Mental Models<a class="headerlink" href="#7-companion-case-study-designing-testing-an-adaptive-learning-app-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Decouple offline generation from online serving</strong>: At ~350K RPS, live LLM lesson generation is impossible (too slow, too costly, too risky). Generate content offline with <strong>Human-in-the-Loop (HITL)</strong> review, and let the online tutor serve strictly from approved content.</li>
@@ -1563,6 +1774,7 @@ SYSTEM II: ONLINE TUTOR (Live Learner Path)
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

@@ -9,6 +9,7 @@
     <meta name="description" content="Plan mode, concurrency defects, Socket.io + Redis real-time updates, RabbitMQ, Stripe Checkout, and Jaeger OTel." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>12 Sections</span> <span class="dot">&bull;</span> <span>7 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>12 Sections</span> <span class="dot">&bull;</span> <span>7 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -812,19 +813,74 @@ const stopWatching = watchAuctionCloseOutcome(
 <h3 id="6-real-time-fan-out-with-socketio-redis-backplane-concept">Concept<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-concept" title="Permanent link">#</a></h3>
 <p>HTTP is strictly request-response: the browser must ask, and the server cannot speak first. Polling every 1–2 seconds wastes server capacity and still feels laggy. Replacing polling with <strong>WebSockets (Socket.IO)</strong> lets the server push live updates to all viewers immediately, while a <strong>Redis pub/sub backplane</strong> ensures those events still reach every viewer when multiple API servers run behind a load balancer.</p>
 <h3 id="6-real-time-fan-out-with-socketio-redis-backplane-how-distributed-real-time-fan-out-works">How Distributed Real-Time Fan-Out Works<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-how-distributed-real-time-fan-out-works" title="Permanent link">#</a></h3>
-<div class="ascii">Bidder ──► HTTP POST /bids ──► API Instance 1 ──► Postgres COMMIT
-                                     │
-                                     ▼ (post-commit publish)
-                               Redis Pub/Sub
-                              /             \
-                             ▼               ▼
-                      API Instance 1   API Instance 2
-                             │               │
-                             ▼ (Socket.IO room: auction:changed)
-                         Browser A       Browser B
-                             │               │
-                             ▼               ▼
-                     HTTP GET refetch (source of truth)</div>
+<div class="study-diagram" data-diagram-id="m20-d1" aria-label="Figure 1: Row-Locked Bid Commit &amp; Redis Socket.IO Fan-Out">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Row-Locked Bid Commit &amp; Redis Socket.IO Fan-Out</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>LIVE AUCTIONS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Row-Locked Bid Commit &amp; Redis Socket.IO Fan-Out">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Row-Locked Bid Commit &amp; Redis Socket.IO Fan-Out">
+<defs>
+<linearGradient id="grad-m20-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m20-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m20-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m20-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m20-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m20-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m20-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m20-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m20-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m20-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="296" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="53.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m20-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="62.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="79.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Bidder POST /bids</text>
+<rect x="37.0" y="95.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="113.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zod integer _cents</text>
+<text x="44.0" y="130.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• App clock injected</text>
+<text x="44.0" y="147.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hits API Replica 1</text>
+<text x="116.0" y="188.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">HTTP write path</text>
+<rect x="244.0" y="43.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m20-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="52.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="69.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PG Lock + Redis</text>
+<rect x="253.0" y="85.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="103.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SELECT FOR UPDATE</text>
+<text x="260.0" y="120.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 409 on stale bid</text>
+<text x="260.0" y="137.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Post-COMMIT pub</text>
+<text x="347.0" y="198.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Atomic + Backplane</text>
+<rect x="770.0" y="53.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m20-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="779.0" y="62.5" width="164.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="861.0" y="79.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Browser Refetch</text>
+<rect x="779.0" y="95.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="113.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Coalesces bursts</text>
+<text x="786.0" y="130.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• GET source of truth</text>
+<text x="786.0" y="147.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero state drift</text>
+<text x="861.0" y="188.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Live UI synced</text>
+<path d="M 206.0 126.0 L 240.0 126.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m20-d1-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m20-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">API Replica 1 Room</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Subscribes Redis</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• auction:changed</text>
+<path d="M 452.0 126.0 L 473.0 126.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m20-d1-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 126.0 L 766.0 126.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m20-d1-emerald)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m20-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">API Replica 2 Room</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cross-node fan-out</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Per-auction room</text>
+<path d="M 452.0 126.0 L 473.0 126.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m20-d1-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 126.0 L 766.0 126.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m20-d1-amber)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Competing bids serialize on one PostgreSQL row via SELECT ... FOR UPDATE; only after COMMIT does Redis Pub/Sub broadcast a thin Socket.IO signal across API replicas for coalesced HTTP refetching.</p>
+</div>
 <h3 id="6-real-time-fan-out-with-socketio-redis-backplane-key-mental-models">Key Mental Models<a class="headerlink" href="#6-real-time-fan-out-with-socketio-redis-backplane-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Socket.IO over raw WebSockets</strong>: Adds named events (<code>auction:changed</code>), per-auction <strong>rooms</strong> (browsers only receive updates for the auction they are viewing), and automatic reconnection.</li>
@@ -955,20 +1011,73 @@ $ npx vitest run src/liveAuction.test.ts
 <h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-concept">Concept<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-concept" title="Permanent link">#</a></h3>
 <p>When an auction&#x27;s deadline passes, closing the auction and notifying the winner/seller should not depend on a user clicking refresh or a brittle chain of synchronous HTTP calls. Part 6 splits the backend into <strong>three independent processes</strong> — the <strong>API</strong>, an <strong>Auction Close Worker</strong>, and a <strong>Notification Worker</strong> — decoupled by <strong>RabbitMQ</strong> and protected against crashes by the <strong>Transactional Outbox</strong> pattern.</p>
 <h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-how-the-async-close-pipeline-works">How the Async Close Pipeline Works<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-how-the-async-close-pipeline-works" title="Permanent link">#</a></h3>
-<div class="ascii">⏱️ Close Worker (polls Postgres with FOR UPDATE SKIP LOCKED)
-        │
-        ▼ (Single Postgres Transaction)
-  1. Mark auction closed + record winner
-  2. Insert event row into outbox table
-        │
-        ▼ (Publish + RabbitMQ publisher confirm → mark outbox published)
-🐇 RabbitMQ (Exchange ──► routing key: auction.closed ──► Queue)
-        │
-        ▼ (At-least-once delivery + manual ack)
-🔔 Notification Worker (UNIQUE (event, recipient) ON CONFLICT DO NOTHING)
-        │
-        ▼ (Redis + Socket.IO)
-🌐 Winner / Seller Modal Popup</div>
+<div class="study-diagram" data-diagram-id="m20-d2" aria-label="Figure 2: Transactional Outbox &amp; Idempotent RabbitMQ Workers">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Transactional Outbox &amp; Idempotent RabbitMQ Workers</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ASYNC OUTBOX</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Transactional Outbox &amp; Idempotent RabbitMQ Workers">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Transactional Outbox &amp; Idempotent RabbitMQ Workers">
+<defs>
+<linearGradient id="grad-m20-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m20-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m20-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m20-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m20-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m20-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m20-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m20-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m20-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m20-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m20-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Close Worker</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1s expired poll</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• FOR UPDATE SKIP</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Multi-replica safe</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Lock-free scan</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m20-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Postgres + Outbox</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sets closed_at</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Inserts outbox row</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saves traceparent</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Single atomic Tx</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m20-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">RabbitMQ Broker</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Publisher confirms</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Key: auction.closed</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• At-least-once queue</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Decoupled queue</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m20-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Notify Worker</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• UNIQUE (evt, user)</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ON CONFLICT skip</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Manual AMQP ack</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Idempotent consumer</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m20-d2-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m20-d2-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m20-d2-amber)" />
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#6ee7b7" font-size="11" font-weight="700" font-family="monospace">CRASH-SAFE INVARIANTS</text>
+<rect x="263.6" y="222.0" width="143.4" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="335.3" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">SKIP LOCKED Workers</text>
+<rect x="503.9" y="222.0" width="143.4" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="575.6" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Atomic Outbox Write</text>
+<rect x="731.0" y="222.0" width="169.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="815.9" y="236.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">ON CONFLICT Idempotency</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Writing the auction close and outbox event in one PostgreSQL transaction prevents lost events on crash, while UNIQUE database constraints make at-least-once RabbitMQ redeliveries harmless.</p>
+</div>
 <h3 id="7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-key-mental-models">Key Mental Models<a class="headerlink" href="#7-asynchronous-workflows-workers-rabbitmq-transactional-outbox-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Loose coupling over HTTP chains</strong>: If the Close Worker called the Notification service directly over HTTP, any downtime in notifications would block closing auctions. With RabbitMQ (exchange → routing key → queue), the producer drops the event and moves on; the consumer processes it when ready.</li>
@@ -1138,16 +1247,85 @@ Mock Stripe (hosted payment page — card numbers never touch Auction API)
 <h3 id="10-distributed-observability-with-opentelemetry-jaeger-concept">Concept<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-concept" title="Permanent link">#</a></h3>
 <p>Once an application spans an API, PostgreSQL, Redis, RabbitMQ, two background workers, and a payment service, plain logs cannot tell you where a workflow broke or stalled. <strong>Distributed tracing</strong> with <strong>OpenTelemetry (OTel)</strong> and <strong>Jaeger</strong> stitches every timed step (<strong>span</strong>) across processes and minutes of wall-clock time into one visual <strong>trace</strong> timeline.</p>
 <h3 id="10-distributed-observability-with-opentelemetry-jaeger-how-the-golden-trace-stays-connected">How the &quot;Golden Trace&quot; Stays Connected<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-how-the-golden-trace-stays-connected" title="Permanent link">#</a></h3>
-<div class="ascii">🌐 Bid ──► ⚡ auction.bid.accept (creates Trace ID; stores trace context in Postgres)
-                                         │ (minutes pass)
-                                         ▼
-           ⏱️ auction.close ──► auction.closed.publish (puts trace context in RabbitMQ headers)
-                                         │
-                                         ▼
-           🔔 auction.closed.consume (extracts trace context; emits winner/seller notifications)
-                                         │
-                                         ▼
-           ⚡ winner.checkout.start ──► Mock Stripe (create + payment) ──► winner.purchase.mark-paid</div>
+<div class="study-diagram" data-diagram-id="m20-d3" aria-label="Figure 3: Stripe Webhook &amp; OpenTelemetry Golden Trace">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Stripe Webhook &amp; OpenTelemetry Golden Trace</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>OTEL + STRIPE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Stripe Webhook &amp; OpenTelemetry Golden Trace">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Stripe Webhook &amp; OpenTelemetry Golden Trace">
+<defs>
+<linearGradient id="grad-m20-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m20-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m20-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m20-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m20-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m20-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m20-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m20-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m20-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m20-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">ASYNC BID-TO-CLOSE TRACE PROPAGATION (POSTGRES + RABBITMQ)</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Bid Accepted</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• auction.bid.accept</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Mints root Trace ID</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stores traceparent</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Close + Outbox</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Minutes-later poll</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reads DB traceparent</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sets AMQP header</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Notify Consume</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Extracts AMQP ctx</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits winner modal</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• OTLP -&gt; Jaeger :4318</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m20-d3-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m20-d3-amber)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">WINNER STRIPE CHECKOUT &amp; SIGNED WEBHOOK SETTLEMENT</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Checkout Start</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Server owns _cents</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pending DB purchase</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Forwards traceparent</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5. Mock Stripe :4242</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hosted card capture</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• StripeRootSampler</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Signs HMAC webhook</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m20-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">6. Webhook Paid</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Verifies HMAC sig</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Replay-safe UPDATE</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Unified Jaeger tree</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m20-d3-cyan)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m20-d3-amber)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m20-d3-violet)" />
+<rect x="335.8" y="204.0" width="308.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="490.0" y="218.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">W3C traceparent links close &amp; Stripe webhook</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Persisting W3C traceparent across PostgreSQL outbox rows, RabbitMQ headers, and signed Stripe Checkout webhooks stitches asynchronous hops minutes apart into one Jaeger trace.</p>
+</div>
 <h3 id="10-distributed-observability-with-opentelemetry-jaeger-key-mental-models">Key Mental Models<a class="headerlink" href="#10-distributed-observability-with-opentelemetry-jaeger-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Three observability signals</strong>:
@@ -1465,6 +1643,7 @@ await withStripeSpan(
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

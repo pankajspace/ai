@@ -565,21 +565,20 @@ HTTP is strictly request-response: the browser must ask, and the server cannot s
 
 ### How Distributed Real-Time Fan-Out Works
 
-```text
-Bidder ──► HTTP POST /bids ──► API Instance 1 ──► Postgres COMMIT
-                                     │
-                                     ▼ (post-commit publish)
-                               Redis Pub/Sub
-                              /             \
-                             ▼               ▼
-                      API Instance 1   API Instance 2
-                             │               │
-                             ▼ (Socket.IO room: auction:changed)
-                         Browser A       Browser B
-                             │               │
-                             ▼               ▼
-                     HTTP GET refetch (source of truth)
+<!-- diagram:m20-d1 -->
+**Figure 1: Row-Locked Bid Commit & Redis Socket.IO Fan-Out — LIVE AUCTIONS**
+
+*Competing bids serialize on one PostgreSQL row via SELECT ... FOR UPDATE; only after COMMIT does Redis Pub/Sub broadcast a thin Socket.IO signal across API replicas for coalesced HTTP refetching.*
+
+```mermaid
+flowchart LR
+    E["Bidder POST /bids"] --> H["PG Lock + Redis"]
+    H --> B0["API Replica 1 Room"]
+    B0 --> S["Browser Refetch"]
+    H --> B1["API Replica 2 Room"]
+    B1 --> S["Browser Refetch"]
 ```
+<!-- /diagram:m20-d1 -->
 
 ### Key Mental Models
 
@@ -672,22 +671,22 @@ When an auction's deadline passes, closing the auction and notifying the winner/
 
 ### How the Async Close Pipeline Works
 
-```text
-⏱️ Close Worker (polls Postgres with FOR UPDATE SKIP LOCKED)
-        │
-        ▼ (Single Postgres Transaction)
-  1. Mark auction closed + record winner
-  2. Insert event row into outbox table
-        │
-        ▼ (Publish + RabbitMQ publisher confirm → mark outbox published)
-🐇 RabbitMQ (Exchange ──► routing key: auction.closed ──► Queue)
-        │
-        ▼ (At-least-once delivery + manual ack)
-🔔 Notification Worker (UNIQUE (event, recipient) ON CONFLICT DO NOTHING)
-        │
-        ▼ (Redis + Socket.IO)
-🌐 Winner / Seller Modal Popup
+<!-- diagram:m20-d2 -->
+**Figure 2: Transactional Outbox & Idempotent RabbitMQ Workers — ASYNC OUTBOX**
+
+*Writing the auction close and outbox event in one PostgreSQL transaction prevents lost events on crash, while UNIQUE database constraints make at-least-once RabbitMQ redeliveries harmless.*
+
+```mermaid
+flowchart LR
+    S0["Close Worker: • 1s expired poll · • FOR UPDATE SKIP"]
+    S1["Postgres + Outbox: • Sets closed_at · • Inserts outbox row"]
+    S2["RabbitMQ Broker: • Publisher confirms · • Key: auction.closed"]
+    S3["Notify Worker: • UNIQUE (evt, user) · • ON CONFLICT skip"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
 ```
+<!-- /diagram:m20-d2 -->
 
 ### Key Mental Models
 
@@ -784,18 +783,32 @@ Once an application spans an API, PostgreSQL, Redis, RabbitMQ, two background wo
 
 ### How the "Golden Trace" Stays Connected
 
-```text
-🌐 Bid ──► ⚡ auction.bid.accept (creates Trace ID; stores trace context in Postgres)
-                                         │ (minutes pass)
-                                         ▼
-           ⏱️ auction.close ──► auction.closed.publish (puts trace context in RabbitMQ headers)
-                                         │
-                                         ▼
-           🔔 auction.closed.consume (extracts trace context; emits winner/seller notifications)
-                                         │
-                                         ▼
-           ⚡ winner.checkout.start ──► Mock Stripe (create + payment) ──► winner.purchase.mark-paid
+<!-- diagram:m20-d3 -->
+**Figure 3: Stripe Webhook & OpenTelemetry Golden Trace — OTEL + STRIPE**
+
+*Persisting W3C traceparent across PostgreSQL outbox rows, RabbitMQ headers, and signed Stripe Checkout webhooks stitches asynchronous hops minutes apart into one Jaeger trace.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["ASYNC BID-TO-CLOSE TRACE PROPAGATION (POSTGRES + RABBITMQ)"]
+        direction LR
+        T0["1. Bid Accepted"]
+        T1["2. Close + Outbox"]
+        T2["3. Notify Consume"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["WINNER STRIPE CHECKOUT & SIGNED WEBHOOK SETTLEMENT"]
+        direction LR
+        B0["4. Checkout Start"]
+        B1["5. Mock Stripe :4242"]
+        B2["6. Webhook Paid"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"W3C traceparent links close & Stripe webhook"| B0
 ```
+<!-- /diagram:m20-d3 -->
 
 ### Key Mental Models
 

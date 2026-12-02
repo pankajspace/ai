@@ -50,6 +50,25 @@ flowchart LR
 
 ---
 
+<!-- diagram:m24-d1 -->
+**Figure 1: End-to-End Vendor Risk LangGraph & Human Approval Pipeline — CAPSTONE ARCHITECTURE**
+
+*AI reads unstructured policy and vendor pages, deterministic Python rules compute auditable per-clause verdicts, and LangGraph pauses at a checkpointed human gate—enforcing 'AI finds facts; code judges; a human decides.'*
+
+```mermaid
+flowchart LR
+    S0["1. Guard & Router: • Server-derived ACLs · • Redact & intent check"]
+    S1["2. Policy & Web: • Pre-filter Policy RAG · • Parallel budgeted web"]
+    S2["3. Rule Matcher: • requirements.yaml · • T1 / T2 / T3 & seats"]
+    S3["4. Gaps & Human: • UNKNOWN -> NM-SEC-Q · • AI-5.1 tier signers"]
+    S4["5. Output Guard: • No URL -> UNKNOWN · • Ban word 'approved'"]
+    S0 -->|"4 Routes"| S1
+    S1 -->|"VendorProfile"| S2
+    S2 -->|"11 Verdicts"| S3
+    S3 -->|"Signed State"| S4
+```
+<!-- /diagram:m24-d1 -->
+
 ---
 
 <a id="2-the-problem-domain-context-nimbu-mart"></a>
@@ -131,6 +150,26 @@ flowchart TD
 - **`BM25`:** Classic lexical/keyword ranking algorithm.
 - **`ACL` (Access Control List):** Security metadata defining which user groups may retrieve a document.
 - **Extractive answer vs. Grounded generation:** Extractive mode copies matching policy text verbatim (ideal as an offline fallback); grounded generation uses an LLM to synthesize an answer strictly from retrieved chunks with explicit clause citations.
+
+<!-- diagram:m24-d2 -->
+**Figure 2: Four-Route LangGraph Dispatch & Bounded Grader Retry Hub — ROUTING & LLM GRADERS**
+
+*A structured-output Router dispatches requests across four specialized execution paths while Answer Relevance and Hallucination Graders enforce bounded query-widening and abstention on internal policy answers.*
+
+```mermaid
+flowchart LR
+    E["Request + Identity"] --> H["Typed LLM Router"]
+    H --> B0["policy_qa Route"]
+    B0 --> S["Graded & Guarded"]
+    H --> B1["vendor_fact Route"]
+    B1 --> S["Graded & Guarded"]
+    H --> B2["assessment Route"]
+    B2 --> S["Graded & Guarded"]
+    H --> B3["refuse Route"]
+    B3 --> S["Graded & Guarded"]
+    S -.->|"Ungrounded Draft → 1x Stricter Retry → Abstain"| H
+```
+<!-- /diagram:m24-d2 -->
 
 ---
 
@@ -490,6 +529,37 @@ sequenceDiagram
 
 - **Vendor corpus (`data/vendor_web/corpus.json`):** **23 fictional web pages** spanning 3 vendors. Each page includes `mock_claims` simulating a careful extraction model — offline mode reads `mock_claims`, while live mode invokes the LLM.
 - **Gold set (`gold_set.json`):** **5 assessment cases** (including the same query issued by a user without Security/Procurement access) + **6 policy questions** (one explicitly marked *"baseline known to fail"* to validate M1's hybrid + rerank upgrade).
+
+<!-- diagram:m24-d3 -->
+**Figure 3: Evidence Levels vs. Deterministic Compliance Rule Engine — EVIDENCE TO VERDICTS**
+
+*Adversarial web sources are filtered into dated, provenance-graded VendorFacts before matcher.py evaluates 11 YAML rules across 8 deterministic functions—guaranteeing 0% guess rate and repeatable outcomes.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["EVIDENCE DEFENCE FUNNEL  •  Untrusted Web Pages to Provenance-Graded VendorFacts"]
+        direction LR
+        T0["Quarantine & ID"]
+        T1["Evidence Levels"]
+        T2["9 Typed Fields"]
+        T3["Policy Pre-Filter"]
+        T0 --> T1
+        T1 --> T2
+        T2 --> T3
+    end
+    subgraph BOT["DETERMINISTIC MATCHER  •  Zero-LLM YAML Rules to Verdicts & Governance Outcomes"]
+        direction LR
+        B0["11 YAML Rules"]
+        B1["5 Clause Verdicts"]
+        B2["3 Run Outcomes"]
+        B3["Named Sign-Off"]
+        B0 --> B1
+        B1 --> B2
+        B2 --> B3
+    end
+    T2 -.->|"VendorProfile + Active Clauses + Scoped AVL"| B0
+```
+<!-- /diagram:m24-d3 -->
 
 ---
 

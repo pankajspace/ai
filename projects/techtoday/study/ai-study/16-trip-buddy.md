@@ -893,16 +893,32 @@ Agent:
 
 ### How It Works
 
-```text
-Host (trip_10_mcp_agent.py: LLM + RAG + ReAct loop + Gradio)
-       │
-       ├── ClientSession (MCP Client) ◄─── stdin / stdout (JSON-RPC) ───► trip_mcp_server.py (MCP Server)
-       │        1. initialize() handshake                                    ├── SQLite (3 tables, 10 places)
-       │        2. list_tools() → discover schemas                           ├── @mcp.tool()     (LLM-controlled)
-       │        3. read_resource("trips://destinations")                     ├── @mcp.resource() (App-controlled)
-       │        4. get_prompt("plan_trip", args)  [on /plan]                 └── @mcp.prompt()   (User-controlled)
-       │        5. call_tool(name, args)          [inside ReAct loop]
+<!-- diagram:m16-d1 -->
+**Figure 1: Decoupled MCP Host, Client & SQLite Server — MCP PROTOCOL BOUNDARY**
+
+*Externalizing SQLite tables and cost calculators behind FastMCP over JSON-RPC stdio lets any MCP host discover tools, read URI resources, and render user prompts without coupling to database schemas—while keeping stdout strictly free of stray print() calls.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["MCP HOST & CLIENT (TRIP_10_MCP_AGENT.PY · LLM + RAG + GRADIO)"]
+        direction LR
+        T0["1. Handshake & List"]
+        T1["2. Context Assembly"]
+        T2["3. ReAct Tool Calls"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["MCP SERVER (TRIP_MCP_SERVER.PY · FASTMCP + 3-TABLE SQLITE)"]
+        direction LR
+        B0["1. SQLite 3-Way DB"]
+        B1["2. @mcp.tool() Suite"]
+        B2["3. Resource & Prompt"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"JSON-RPC 2.0 over clean stdio (structured JSON)"| B1
 ```
+<!-- /diagram:m16-d1 -->
 
 ### Key Mental Models
 
@@ -1133,22 +1149,24 @@ people
    4. **Procedural memory (rules)**: Instructions on *how* to plan for this group (*"Always add a 10% buffer"*) stored in SQLite (`rules` table) and applied on every future run.
 2. **The 5-step Short-Term → Long-Term Pipeline**:
 
-```text
-Chat ends (short-term messages)
-       │
-       ▼
-  1. EXTRACT + 2. CLASSIFY   LLM with_structured_output(MemoryList)
-       │                     (skips small talk & sensitive IDs/passwords)
-       ▼
-  3. CONSOLIDATE             Compare against existing memory:
-       │                     ADD (new) │ UPDATE (changed fact) │ SKIP (duplicate)
-       ▼
-  4. STORE                   facts/rules → SQLite | episodes → ChromaDB (dedup if dist < 0.08)
-       │
-  ═════╪═════ (App restarts / New session) ═════
-       ▼
-  5. RECALL                  Load ALL facts + ALL rules + Top-2 relevant episodes → System Prompt
+<!-- diagram:m16-d2 -->
+**Figure 2: Multi-Store Memory Consolidation & Recall Pipeline — 4-TYPE AGENT MEMORY**
+
+*Short-term chat history handles immediate follow-ups via a 10-message sliding window, while ending a session triggers structured LLM extraction, key-aware consolidation, and dual persistence—SQLite for exact facts/rules and ChromaDB for semantic past-trip episodes.*
+
+```mermaid
+flowchart LR
+    S0["1. Working Chat: • Active history · • trim(keep_last=10)"]
+    S1["2. Extract & Type: • Structured LLM out · • fact|episode|rule"]
+    S2["3. Consolidate: • Reuse snake_case · • ADD|UPDATE|SKIP"]
+    S3["4. Dual-DB Store: • SQLite: facts/rules · • Chroma: episodes"]
+    S4["5. Smart Recall: • All facts + rules · • Top-2 episodes"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
 ```
+<!-- /diagram:m16-d2 -->
 
 3. **Transparency & user control (`trip_13_memory_agent.py`)**: The Gradio `Blocks` UI displays the live filing cabinet alongside the chat, lets the user explicitly trigger **End chat & save to memory**, and provides a **Forget everything** button (`ltm.forget_everything()`) — essential privacy hygiene for any persistent memory system.
 
@@ -1369,18 +1387,25 @@ While **MCP** connects an agent to **tools and data**, **A2A (Agent-to-Agent)** 
 
 ### How It Works
 
-```text
-User: "Can 4 of us do Goa for 3 nights in Dec? What should we do there?"
-                                   │
-                                   ▼
-                     Trip Buddy (trip_15_a2a_agent.py)
-                     ├── RAG (ChromaDB travel notebook)
-                     ├── MCP (stdio) ──► trip_mcp_server.py
-                     │                    (db_lookup, compute_trip_cost, list_destinations)
-                     └── A2A (HTTP/JSON-RPC) ──► trip_guide_agent.py (:9999)
-                                                  ├── /.well-known/agent-card.json (Discovery)
-                                                  └── GuideExecutor → guide_brain (LOCAL_NOTES + LLM)
+<!-- diagram:m16-d3 -->
+**Figure 3: Trip Buddy Multi-Source Storage, RAG, MCP & A2A Hub — MULTI-AGENT ARCHITECTURE**
+
+*The final Trip Buddy architecture combines ChromaDB world-knowledge RAG, dual-store user memory, deterministic MCP pricing/SQLite tools over stdio, and remote HTTP/JSON-RPC A2A delegation to a specialist Local Guide agent for weather, food, and sightseeing.*
+
+```mermaid
+flowchart LR
+    E["Traveler Query"] --> H["Trip Buddy ReAct"]
+    H --> B0["ChromaDB Travel RAG"]
+    B0 --> S["Grounded Trip Plan"]
+    H --> B1["Dual Long-Term Mem"]
+    B1 --> S["Grounded Trip Plan"]
+    H --> B2["MCP Places & Math"]
+    B2 --> S["Grounded Trip Plan"]
+    H --> B3["A2A Local Guide"]
+    B3 --> S["Grounded Trip Plan"]
+    S -.->|"MCP tool JSON & A2A replies loop into ReAct"| H
 ```
+<!-- /diagram:m16-d3 -->
 
 ### Key Mental Models
 

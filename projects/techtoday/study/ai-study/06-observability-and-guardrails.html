@@ -9,6 +9,7 @@
     <meta name="description" content="LangSmith tracing, spans and latency budgets, NeMo Guardrails rails, and hardened inventory agent patterns." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -285,16 +286,77 @@
 <h3 id="4-hands-on-observability-two-tier-caching-langsmith-tracing-concept">Concept<a class="headerlink" href="#4-hands-on-observability-two-tier-caching-langsmith-tracing-concept" title="Permanent link">#</a></h3>
 <p><code>obs_demo_langsmith.py</code> implements a minimal LangGraph &quot;personality bot&quot; that pairs <strong>two-tier caching</strong> (exact + semantic) with <strong>full MELT instrumentation in LangSmith</strong>. Every user query becomes a single trace tree showing which cache tier answered, how many tokens/dollars were spent, and which events fired.</p>
 <h3 id="4-hands-on-observability-two-tier-caching-langsmith-tracing-how-the-graph-flows">How the Graph Flows<a class="headerlink" href="#4-hands-on-observability-two-tier-caching-langsmith-tracing-how-the-graph-flows" title="Permanent link">#</a></h3>
-<div class="ascii">user query
-    │
-    ▼
-[check_exact_cache] ──── hit (cleaned text match) ───► END  ($0, 0 LLM tokens, instant)
-    │ miss
-    ▼
-[check_semantic_cache] ─ hit (cosine sim &gt;= 0.70) ───► END  (tiny embedding cost, 0 LLM tokens)
-    │ miss
-    ▼
-[call_llm] ──► OpenAI chat completion ──► save in exact + embedding caches ──► END</div>
+<div class="study-diagram" data-diagram-id="m06-d1" aria-label="Figure 1: Two-Tier Cache &amp; LangSmith MELT Trace Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Two-Tier Cache &amp; LangSmith MELT Trace Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>OBSERVABILITY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Two-Tier Cache &amp; LangSmith MELT Trace Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Two-Tier Cache &amp; LangSmith MELT Trace Pipeline">
+<defs>
+<linearGradient id="grad-m06-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m06-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m06-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m06-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m06-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m06-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m06-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m06-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m06-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m06-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Exact Cache</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• clean(text) match</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• O(1) dict lookup</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Event: hit_exact</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Hit: $0 · 0 tok</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Semantic Cache</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Embeds user query</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cosine sim &gt;= 0.70</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Event: hit_semantic</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Hit: embed cost</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Chat LLM Span</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• wrap_openai() log</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Prompt + completion</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tracks $ &amp; latency</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">gpt-6-luna</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Warm Both Tiers</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stores exact text</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saves query vector</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Event: cached</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Ready for reuse</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d1-emerald)" />
+<rect x="218.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="250.0" y="95.5" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">miss</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d1-cyan)" />
+<rect x="447.0" y="81.5" width="84.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="489.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">sim &lt; 0.70</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d1-violet)" />
+<rect x="682.7" y="81.5" width="90.6" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="728.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">fresh reply</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">LANGSMITH MELT TREE:</text>
+<rect x="217.4" y="222.0" width="163.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="299.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Metrics: $, ms, tokens</text>
+<rect x="415.9" y="222.0" width="130.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="481.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Events: tier hits</text>
+<rect x="611.1" y="222.0" width="103.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="663.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Logs: raw I/O</text>
+<rect x="776.6" y="222.0" width="136.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="845.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Traces: @traceable</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Exact and semantic cache tiers short-circuit repeated or paraphrased queries before hitting the chat model, while @traceable and wrap_openai() record every MELT signal under one trace_id.</p>
+</div>
 <h3 id="4-hands-on-observability-two-tier-caching-langsmith-tracing-key-mental-models">Key Mental Models<a class="headerlink" href="#4-hands-on-observability-two-tier-caching-langsmith-tracing-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Where all four MELT pillars live in the demo</strong>:
@@ -607,26 +669,76 @@ Traces logged to LangSmith project: observability-demo
 <h3 id="7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-concept">Concept<a class="headerlink" href="#7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-concept" title="Permanent link">#</a></h3>
 <p><code>guardrails_demo</code> wraps a programming-learning chatbot in <strong>NVIDIA NeMo Guardrails</strong> (<code>LLMRails</code>, <code>RailsConfig.from_path(&quot;./config&quot;)</code>), demonstrating how <strong>model-agnostic, config-driven hybrid guardrails</strong> intercept attacks before and after the main LLM without modifying application code.</p>
 <h3 id="7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-how-the-three-rail-layers-work">How the Three Rail Layers Work<a class="headerlink" href="#7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-how-the-three-rail-layers-work" title="Permanent link">#</a></h3>
-<div class="ascii">user message
-    │
-    ▼
-1. INPUT RAIL   (&quot;self check input&quot; in prompts.yml)
-    │           Yes/No LLM policy check: blocks injection, leaking, jailbreaks, harmful asks
-    │           ── blocked? ──► fixed refusal (&quot;refuse to respond&quot; in rails.co)
-    ▼ pass
-2. DIALOG RAILS (Colang flows in rails.co + text-embedding-3-small)
-    │           Matches user intent by semantic similarity to example utterances:
-    │           • greeting ──► fixed friendly greeting (skips main LLM generation)
-    │           • sharing PII (email/phone/address/card) ──► fixed privacy warning
-    ▼ other programming questions
-   MAIN MODEL   (gpt-6-luna with general system instructions from config.yml)
-    │
-    ▼
-3. OUTPUT RAIL  (&quot;self check output&quot; in prompts.yml)
-    │           Yes/No LLM policy check: blocks leaked prompts, harmful info, repeated PII
-    │           ── blocked? ──► fixed refusal
-    ▼ pass
-bot reply  (rails.explain().llm_calls shows every check step that executed)</div>
+<div class="study-diagram" data-diagram-id="m06-d2" aria-label="Figure 2: Three-Layer Defense with NeMo Guardrails">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Three-Layer Defense with NeMo Guardrails</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>DEFENSE IN DEPTH</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Three-Layer Defense with NeMo Guardrails">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Three-Layer Defense with NeMo Guardrails">
+<defs>
+<linearGradient id="grad-m06-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m06-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m06-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m06-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m06-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m06-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m06-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m06-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m06-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m06-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d2-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Input Rail</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• self_check_input</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks injection</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks DAN / leaks</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">prompts.yml</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Dialog Rails</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Intent embeddings</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Greeting shortcut</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• PII privacy notice</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">rails.co (Colang)</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Main Chat LLM</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-6-luna model</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tutor system rules</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Generates answer</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">config.yml</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m06-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Output Rail</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• self_check_output</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Catches leaked sys</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks unsafe/PII</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Safe bot reply</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#f87171" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d2-rose)" />
+<rect x="218.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="250.0" y="95.5" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">pass</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d2-amber)" />
+<rect x="447.0" y="81.5" width="84.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="489.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">coding ask</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d2-violet)" />
+<rect x="696.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="728.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">draft</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#fecaca" font-size="11" font-weight="700" font-family="monospace">RAIL SHORT-CIRCUITS:</text>
+<rect x="241.1" y="222.0" width="176.4" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="329.3" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Blocked -&gt; Fixed Refusal</text>
+<rect x="500.3" y="222.0" width="143.4" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="572.0" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">PII -&gt; Safe Warning</text>
+<rect x="733.1" y="222.0" width="163.2" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="814.7" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Audit: rails.explain()</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Config-driven input, dialog, and output rails surround the main LLM so injections, jailbreaks, PII sharing, and policy-violating completions are intercepted without changing app code.</p>
+</div>
 <h3 id="7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-key-mental-models">Key Mental Models<a class="headerlink" href="#7-hands-on-guardrails-three-layer-defense-with-nemo-guardrails-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Clean separation of concerns across three config files</strong>:
@@ -850,24 +962,82 @@ rails:
 <li><strong><code>v7</code> — Deterministic calculation tool</strong>: Adds <code>calculate_reorder_quantity(product_name)</code> so <strong>Python performs the exact arithmetic</strong> instead of asking the LLM to do math — eliminating calculation errors while letting the LLM handle natural-language orchestration and explanation.</li>
 </ol>
 <h3 id="8-capstone-progression-from-single-prompt-to-production-style-agent-v0v7-end-to-end-request-flow-v7">End-to-End Request Flow (<code>v7</code>)<a class="headerlink" href="#8-capstone-progression-from-single-prompt-to-production-style-agent-v0v7-end-to-end-request-flow-v7" title="Permanent link">#</a></h3>
-<div class="ascii">user question
-    │
-    ▼
-1. Guardrails.check()        ── unsafe? ──► immediate ⚠️ warning (no cache / no LLM)
-    │ safe
-    ▼
-2. InputCache.get()          ── hit (&lt; 5 min TTL)? ──► instant 🔄 cached reply
-    │ miss
-    ▼
-3. Agent (create_agent)      ──► chooses tool(s):
-    │                            • calculate_reorder_quantity (exact reorder maths)
-    │                            • get_inventory_data (single product raw numbers)
-    │                            • get_all_inventory (overview + LOW STOCK flags)
-    ▼
-4. SQLite (inventory.db)     ──► returns live facts / deterministic calculation
-    │
-    ▼
-5. Agent synthesizes reply   ──► saved in InputCache ──► shown in UI + traced in LangSmith</div>
+<div class="study-diagram" data-diagram-id="m06-d3" aria-label="Figure 3: Production-Style Inventory Agent Architecture (v7)">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Production-Style Inventory Agent Architecture (v7)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>CAPSTONE v7</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Production-Style Inventory Agent Architecture (v7)">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 352" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Production-Style Inventory Agent Architecture (v7)">
+<defs>
+<linearGradient id="grad-m06-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m06-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m06-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m06-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m06-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m06-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m06-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m06-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m06-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m06-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="328" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="103.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m06-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="37.0" y="112.5" width="158.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="116.0" y="129.5" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Guard &amp; Cache</text>
+<rect x="37.0" y="145.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Guardrails.check()</text>
+<text x="44.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks spam/inject</text>
+<text x="44.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 5m TTL InputCache</text>
+<text x="116.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Pre-agent gates</text>
+<rect x="244.0" y="93.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m06-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="102.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="119.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Inventory Agent</text>
+<rect x="253.0" y="135.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="153.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• create_agent (v7)</text>
+<text x="260.0" y="170.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Selects SQL/math</text>
+<text x="260.0" y="187.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• LangSmith traced</text>
+<text x="347.0" y="248.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">@traceable chain</text>
+<rect x="770.0" y="103.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m06-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="112.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="129.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Grounded Action</text>
+<rect x="779.0" y="145.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saves in InputCache</text>
+<text x="786.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Gradio chat reply</text>
+<text x="786.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Explicit email btn</text>
+<text x="861.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">UI + HITL boundary</text>
+<path d="M 206.0 176.0 L 240.0 176.0" stroke="#f87171" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m06-d3-rose)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m06-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Reorder Math Tool</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact Python formula</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stock / avg_demand</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 176.0 L 766.0 176.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-emerald)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m06-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Item SQLite Tool</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• get_inventory_data</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Live stock &amp; lead time</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 176.0 L 766.0 176.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-cyan)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m06-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Catalog Scan Tool</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• get_all_inventory</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Flags LOW STOCK items</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 176.0 L 766.0 176.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m06-d3-amber)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Guardrails run before the TTL cache to block unsafe inputs from polluting memory, while deterministic Python and SQLite tools offload exact reorder math from the traced LLM orchestrator.</p>
+</div>
 <h3 id="8-capstone-progression-from-single-prompt-to-production-style-agent-v0v7-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#8-capstone-progression-from-single-prompt-to-production-style-agent-v0v7-trade-offs-pitfalls" title="Permanent link">#</a></h3>
 <ol>
 <li>**Guardrail runs <em>before</em> the cache**: Prevents malicious inputs from ever probing or polluting cached responses.</li>
@@ -1161,6 +1331,7 @@ Suggested order quantity: 35–45 units (enough to cover 1 week of demand plus 1
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

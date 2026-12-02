@@ -9,6 +9,7 @@
     <meta name="description" content="Environment setup, API keys, local embeddings/vector stores, and verifying your RAG workbench." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>6 Sections</span> <span class="dot">&bull;</span> <span>1 Code Snippets</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
+                    <span>6 Sections</span> <span class="dot">&bull;</span> <span>1 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -332,20 +333,90 @@ All checks passed! You are ready for the RAG &amp; Agent modules.
 <h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-concept">Concept<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-concept" title="Permanent link">#</a></h3>
 <p>Production and learning RAG systems rarely use one model for everything. <code>check_setup.py</code> deliberately exercises <strong>three free local models</strong> alongside <strong>two cloud OpenAI endpoints</strong>, reflecting the division of labor between fast local retrieval/reranking and high-capability cloud generation.</p>
 <h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-how-each-model-fits-the-pipeline">How Each Model Fits the Pipeline<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-how-each-model-fits-the-pipeline" title="Permanent link">#</a></h3>
-<div class="ascii">Documents / Query
-   │
-   ├─► Static Word Vectors (local, free)
-   │      └─ glove-wiki-gigaword-50 ──► vector-space &amp; similarity intuition
-   │
-   ├─► Dense Embeddings (local or cloud)
-   │      ├─ all-MiniLM-L6-v2 (local, free) ──► fast sentence embeddings
-   │      └─ text-embedding-3-small (OpenAI) ──► 1536-dim cloud embeddings
-   │
-   ├─► Reranking (local, free)
-   │      └─ cross-encoder/ms-marco-MiniLM-L6-v2 ──► scores (query, chunk) pairs
-   │
-   └─► Generation &amp; Tool Calling (cloud)
-          └─ gpt-6-luna (OpenAI, reasoning_effort=&quot;none&quot;) ──► synthesized answer</div>
+<div class="study-diagram" data-diagram-id="m11-d1" aria-label="Figure 1: Local Free Encoders vs. Cloud OpenAI Endpoints in RAG">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Local Free Encoders vs. Cloud OpenAI Endpoints in RAG</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>HYBRID MODEL ROLES</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Local Free Encoders vs. Cloud OpenAI Endpoints in RAG">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 452" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Local Free Encoders vs. Cloud OpenAI Endpoints in RAG">
+<defs>
+<linearGradient id="grad-m11-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m11-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m11-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m11-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m11-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m11-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m11-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m11-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m11-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m11-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="428" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="153.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m11-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="162.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="179.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Docs &amp; Queries</text>
+<rect x="37.0" y="195.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Raw corpus &amp; chunks</text>
+<text x="44.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Shared parent .env</text>
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Isolated .venv</text>
+<text x="116.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">00-basics Workspace</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m11-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">RAG Model Router</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pre-warmed weights</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero-cost local recall</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cloud LLM reasoning</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Local CPU + Cloud API</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m11-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Grounded RAG App</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChromaDB + BM25</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fast offline search</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Verified answers</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Notebooks &amp; Gradio</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m11-d1-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m11-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">GloVe-50 Vectors</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Local free (gensim)</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 50-d word analogies</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-cyan)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m11-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Bi-Encoder Embeds</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MiniLM-L6 (384-d)</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• OpenAI small (1536-d)</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-emerald)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m11-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">MS-MARCO Reranker</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Local CrossEncoder</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Scores (query, chunk)</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-amber)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m11-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">OpenAI Chat &amp; Tools</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cloud gpt-6-luna</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Grounded synthesis</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m11-d1-violet)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">The RAG workbench pairs cached, zero-cost local CPU models for vector intuition, dense retrieval, and cross-encoder reranking with OpenAI cloud endpoints for 1536-d embeddings and grounded tool-calling synthesis.</p>
+</div>
 <h3 id="3-local-models-vs-cloud-apis-in-the-rag-pipeline-key-mental-models">Key Mental Models<a class="headerlink" href="#3-local-models-vs-cloud-apis-in-the-rag-pipeline-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Bi-encoder vs. Cross-encoder</strong>:
@@ -399,19 +470,77 @@ All checks passed! You are ready for the RAG &amp; Agent modules.
 <h3 id="4-three-stage-pre-flight-verification-troubleshooting-concept">Concept<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-concept" title="Permanent link">#</a></h3>
 <p>Debugging an environment error in the middle of a RAG experiment wastes time because it is hard to tell whether a failure comes from your pipeline logic or a broken setup. <code>check_setup.py</code> acts as a <strong>fail-fast diagnostic gate</strong> that validates dependencies from cheapest/local to external/paid, exiting immediately at the first failing layer.</p>
 <h3 id="4-three-stage-pre-flight-verification-troubleshooting-how-the-verification-flow-works">How the Verification Flow Works<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-how-the-verification-flow-works" title="Permanent link">#</a></h3>
-<div class="ascii">[0] Python &gt;= 3.10 check
-         │ (pass)
-         ▼
-[1] Import check: 15 core libraries (openai, langchain_*, chromadb, rank_bm25, gradio, ...)
-         │ (pass)
-         ▼
-[2] Local model cache warm-up (MiniLM bi-encoder, MiniLM cross-encoder, GloVe-50)
-         │ (pass)
-         ▼
-[3] OpenAI live check (.env load -&gt; gpt-6-luna chat + text-embedding-3-small 1536-dim)
-         │ (pass)
-         ▼
-    &quot;All good. You are ready for the session!&quot;</div>
+<div class="study-diagram" data-diagram-id="m11-d2" aria-label="Figure 2: Fail-Fast Pre-Flight Diagnostics Pipeline (check_setup.py)">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Fail-Fast Pre-Flight Diagnostics Pipeline (check_setup.py)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>DIAGNOSTIC GATE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Fail-Fast Pre-Flight Diagnostics Pipeline (check_setup.py)">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Fail-Fast Pre-Flight Diagnostics Pipeline (check_setup.py)">
+<defs>
+<linearGradient id="grad-m11-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m11-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m11-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m11-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m11-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m11-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m11-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m11-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m11-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m11-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m11-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">0. Python &gt;= 3.10</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Checks sys.version</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Union type syntax</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Aligns .venv &amp; kernel</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Interpreter Gate</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m11-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. 15 Core Imports</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• langchain_*, openai</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• chromadb, rank_bm25</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gradio, sklearn</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Dependency Gate</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m11-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Local Cache Warm</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• all-MiniLM-L6-v2</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ms-marco CrossEncoder</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• glove-wiki-50</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">~160 MB Weights</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m11-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. OpenAI Smoke Test</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Upward .env load</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-6-luna ping</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1536-d embed check</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Session Ready</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m11-d2-cyan)" />
+<rect x="218.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="250.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Pass</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m11-d2-violet)" />
+<rect x="457.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Pass</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m11-d2-amber)" />
+<rect x="696.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Cached</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#fecaca" font-size="11" font-weight="700" font-family="monospace">FAIL-FAST EXIT DIAGNOSTICS</text>
+<rect x="255.2" y="222.0" width="163.2" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="336.8" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">PATH / Kernel Mismatch</text>
+<rect x="439.6" y="222.0" width="136.8" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="508.0" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Missing pip Wheels</text>
+<rect x="594.3" y="222.0" width="169.8" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="679.2" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Firewall Download Block</text>
+<rect x="775.4" y="222.0" width="150.0" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="850.4" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">401 / Zero API Quota</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">check_setup.py validates layers from free local runtime checks to external paid API calls, exiting immediately on the first broken requirement so workshop errors are caught before coding begins.</p>
+</div>
 <h3 id="4-three-stage-pre-flight-verification-troubleshooting-common-failure-modes-diagnostic-signals">Common Failure Modes &amp; Diagnostic Signals<a class="headerlink" href="#4-three-stage-pre-flight-verification-troubleshooting-common-failure-modes-diagnostic-signals" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Shell &amp; OS environment issues</strong>:
@@ -553,6 +682,7 @@ All checks passed! You are ready for the RAG &amp; Agent modules.
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

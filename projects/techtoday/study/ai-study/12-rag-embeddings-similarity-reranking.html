@@ -9,6 +9,7 @@
     <meta name="description" content="Dense embeddings, cosine vs. dot-product similarity, bi-encoder retrieval, and cross-encoder reranking." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -499,13 +500,71 @@ Rank | Document                                 | Similarity Score
 <h3 id="3-sentence-embeddings-top-k-similarity-search-concept">Concept<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-concept" title="Permanent link">#</a></h3>
 <p>Real search and RAG systems rarely search single words — they search sentences, paragraphs, or document chunks. Exercise 1.2 upgrades from 50-number GloVe word vectors to a local <strong>sentence-embedding model</strong> (<code>sentence-transformers/all-MiniLM-L6-v2</code>), which converts any sentence into a 384-dimensional vector, and wraps <strong>Top-K semantic retrieval</strong> inside a Gradio web app.</p>
 <h3 id="3-sentence-embeddings-top-k-similarity-search-how-it-works">How It Works<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">Documents (one per line) ──► SentenceTransformer (384-d) ──► Document Vectors
-                                                                    │
-                                                                    ▼
-User Query ────────────────► SentenceTransformer (384-d) ──► Cosine Similarity
-                                                                    │
-                                                                    ▼
-                                                        Sort Best-First ──► Top-K Docs</div>
+<div class="study-diagram" data-diagram-id="m12-d1" aria-label="Figure 1: Bi-Encoder Sentence Embeddings &amp; Top-K Cosine Search">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Bi-Encoder Sentence Embeddings &amp; Top-K Cosine Search</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>STAGE 1 RECALL</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Bi-Encoder Sentence Embeddings &amp; Top-K Cosine Search">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 217" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Bi-Encoder Sentence Embeddings &amp; Top-K Cosine Search">
+<defs>
+<linearGradient id="grad-m12-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m12-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m12-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m12-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m12-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m12-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m12-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m12-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m12-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m12-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="193" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m12-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Docs &amp; User Query</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Chunks (1 per line)</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Paraphrase queries</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Shared encoder space</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Raw Text Inputs</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m12-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">MiniLM Bi-Encoder</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• all-MiniLM-L6-v2</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• N x 384 doc matrix</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1 x 384 query vector</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Independent Pass</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m12-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Cosine Similarity</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Compares angle only</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Length-invariant</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Range -1.0 to 1.0</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">(a . b) / (|a||b|)</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m12-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Top-K Candidates</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sort best-first</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Slice min(K, len)</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero-keyword recall</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Gradio Dataframe</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d1-cyan)" />
+<rect x="218.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="250.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Encode</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d1-violet)" />
+<rect x="447.0" y="81.5" width="84.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">384-d Vecs</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d1-amber)" />
+<rect x="696.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Scores</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Documents and the user query are independently projected into a shared 384-dimensional meaning space, scored by directional cosine similarity rather than vector magnitude, and sorted to return the Top-K matches.</p>
+</div>
 <h3 id="3-sentence-embeddings-top-k-similarity-search-key-mental-models">Key Mental Models<a class="headerlink" href="#3-sentence-embeddings-top-k-similarity-search-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Semantic search beats keyword search</strong>: For the query <code>&quot;fruit and nutrition&quot;</code>, <em>&quot;Bananas are a great source of potassium.&quot;</em> ranks at the top even though it shares <strong>zero words</strong> with the query. Similarly, <code>&quot;share prices falling&quot;</code> retrieves both the stock market and Sensex/RBI sentences.</li>
@@ -650,16 +709,85 @@ Top-K Results table is empty: []
 <h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-concept">Concept<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-concept" title="Permanent link">#</a></h3>
 <p>Production RAG and search systems rarely rely on a single model. Instead, they use a <strong>two-stage pipeline</strong> (&quot;Retrieve, then Rerank&quot;) that combines a fast, coarse <strong>bi-encoder</strong> (<code>sentence-transformers/all-MiniLM-L6-v2</code>) with a slow, high-precision <strong>cross-encoder</strong> (<code>cross-encoder/ms-marco-MiniLM-L6-v2</code>, trained on MS MARCO web search query–passage pairs).</p>
 <h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-how-it-works">How It Works<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">All Documents (potentially millions)
-        │
-        ▼
-[Stage 1: Bi-Encoder Retrieval]  ── fast, rough (pre-computed vectors + cosine)
-        │
-        ▼  Top-K candidates (e.g., 20–50)
-[Stage 2: Cross-Encoder Rerank]  ── slow, precise (reads query + doc together)
-        │
-        ▼
-Final Ranked Results (best 3–5 sent to LLM)</div>
+<div class="study-diagram" data-diagram-id="m12-d2" aria-label="Figure 2: Two-Stage Retrieval Funnel — Bi-Encoder vs. Cross-Encoder">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Two-Stage Retrieval Funnel — Bi-Encoder vs. Cross-Encoder</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RETRIEVE &amp; RERANK</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Two-Stage Retrieval Funnel — Bi-Encoder vs. Cross-Encoder">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Two-Stage Retrieval Funnel — Bi-Encoder vs. Cross-Encoder">
+<defs>
+<linearGradient id="grad-m12-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m12-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m12-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m12-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m12-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m12-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m12-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m12-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m12-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m12-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">STAGE 1: BI-ENCODER RETRIEVAL  •  Fast Coarse Recall Over Full Corpus</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Full Doc Corpus</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Thousands/millions</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pre-computed 384-d</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Indexed once offline</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Separate Vectors</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Query encoded alone</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Millisecond cosine</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• No token interaction</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Top-K Pool (20-50)</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sets recall ceiling</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Keyword echoes slip in</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Passed to Stage 2</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m12-d2-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m12-d2-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">STAGE 2: CROSS-ENCODER RERANKING  •  Joint Self-Attention for High Precision</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Joint (Query, Doc)</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Concatenated input</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cannot pre-compute</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• K forward passes</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">MS-MARCO Reranker</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Token cross-attention</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Demotes hollow echoes</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Unbounded raw logits</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m12-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Best 3-5 to LLM</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Real symptom lists #1</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• High-precision context</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Relevance != truth</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m12-d2-violet)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m12-d2-amber)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d2-amber)" />
+<rect x="332.5" y="204.0" width="315.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="490.0" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Pair Query with Top-K Docs [(q, d1)..(q, dK)]</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Stage 1 scans millions of pre-computed vectors in milliseconds for broad recall, while Stage 2 runs full cross-attention on (query, candidate) pairs across only the Top-K finalists to promote genuinely informative answers.</p>
+</div>
 <h3 id="4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-key-mental-models">Key Mental Models<a class="headerlink" href="#4-two-stage-retrieval-bi-encoder-vs-cross-encoder-reranking-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>The hiring analogy</strong>:
@@ -957,8 +1085,67 @@ $ python 2_SHARE_AFTER_Solution_Code/3_reranking_app.py
 <li><strong>Exercise 1.2 (<code>2_similarity_search_app.py</code>)</strong>: Scales from single words to whole sentences (<code>all-MiniLM-L6-v2</code>, 384 dimensions) and implements Top-K semantic retrieval — finding relevant documents even with zero shared keywords.</li>
 <li><strong>Exercise 1.3 (<code>3_reranking_app.py</code>)</strong>: Solves bi-encoder blindness to superficial word repetition by adding a Stage 2 cross-encoder (<code>ms-marco-MiniLM-L6-v2</code>) that reads <code>(query, document)</code> pairs jointly, while demonstrating both the <code>K</code> recall bottleneck and the difference between relevance and factual truth.</li>
 </ol>
-<div class="ascii">Word Vectors + Cosine (1.1) ──► Sentence Bi-Encoder Top-K (1.2) ──► Retrieve + Cross-Encoder Rerank (1.3)
-      [Math Foundation]               [Fast Recall / Stage 1]            [High Precision / Stage 2]</div>
+<div class="study-diagram" data-diagram-id="m12-d3" aria-label="Figure 3: Evolution of the RAG Retrieval Stack (Exercises 1.1 to 1.3)">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Evolution of the RAG Retrieval Stack (Exercises 1.1 to 1.3)</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RETRIEVAL STACK</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Evolution of the RAG Retrieval Stack (Exercises 1.1 to 1.3)">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Evolution of the RAG Retrieval Stack (Exercises 1.1 to 1.3)">
+<defs>
+<linearGradient id="grad-m12-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m12-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m12-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m12-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m12-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m12-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m12-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m12-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m12-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m12-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="282.7" height="155.0" rx="8" fill="url(#grad-m12-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="264.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="169.3" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1.1 Word Vectors</text>
+<rect x="37.0" y="78.0" width="264.7" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• GloVe 50-d vocabulary</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Linear analogies</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cosine angle formula</text>
+<text x="169.3" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Math Foundation</text>
+<rect x="348.7" y="36.0" width="282.7" height="155.0" rx="8" fill="url(#grad-m12-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="357.7" y="45.0" width="264.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1.2 Bi-Encoder Top-K</text>
+<rect x="357.7" y="78.0" width="264.7" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="364.7" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MiniLM 384-d context</text>
+<text x="364.7" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Semantic paraphrases</text>
+<text x="364.7" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• K caps Stage 2 recall</text>
+<text x="490.0" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Stage 1: Fast Recall</text>
+<rect x="669.3" y="36.0" width="282.7" height="155.0" rx="8" fill="url(#grad-m12-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="678.3" y="45.0" width="264.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="810.7" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1.3 Cross-Encoder</text>
+<rect x="678.3" y="78.0" width="264.7" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="685.3" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Joint (q, d) scoring</text>
+<text x="685.3" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Logit rank ordering</text>
+<text x="685.3" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Curate trusted facts</text>
+<text x="810.7" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Stage 2: Precision</text>
+<path d="M 312.7 113.5 L 344.7 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d3-cyan)" />
+<rect x="273.5" y="81.5" width="110.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="328.7" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Sentence Scale</text>
+<path d="M 633.3 113.5 L 665.3 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m12-d3-violet)" />
+<rect x="600.7" y="81.5" width="97.2" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="649.3" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Top-K Funnel</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#fde68a" font-size="11" font-weight="700" font-family="monospace">CORE RETRIEVAL INVARIANTS</text>
+<rect x="265.4" y="222.0" width="130.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="330.5" y="236.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Angle Over Length</text>
+<rect x="418.6" y="222.0" width="169.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="503.5" y="236.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">K Bounds Stage 2 Recall</text>
+<rect x="594.9" y="222.0" width="163.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="676.5" y="236.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Logits Rank Order Only</text>
+<rect x="764.6" y="222.0" width="169.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="849.5" y="236.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Relevance != Factuality</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Module 12 builds sequentially from static 50-d word vector geometry to contextual 384-d sentence recall and two-stage cross-encoder precision, bounded by Stage 1 recall (K) and source-document truth.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1040,6 +1227,7 @@ $ python 2_SHARE_AFTER_Solution_Code/3_reranking_app.py
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

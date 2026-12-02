@@ -9,6 +9,7 @@
     <meta name="description" content="Prompt, RAG, tool, and router component evals, human annotation, and LLM-as-a-judge agreement metrics." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -376,14 +377,85 @@ Saved detailed rows to prompt_eval_results.csv
 <h3 id="4-rag-evaluation-separating-retrieval-from-generation-concept">Concept<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-concept" title="Permanent link">#</a></h3>
 <p>A RAG system has two distinct failure points: <strong>finding the right passages</strong> (retrieval) and <strong>answering faithfully from them</strong> (generation). Evaluating both separately tells you whether to fix your embeddings/top-<code>k</code> retrieval or fix your generation prompt.</p>
 <h3 id="4-rag-evaluation-separating-retrieval-from-generation-how-it-works">How It Works<a class="headerlink" href="#4-rag-evaluation-separating-retrieval-from-generation-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">Query ──► Embed (text-embedding-3-small) ──► Cosine Similarity Top-k
-                                                    │
-                    ┌───────────────────────────────┴───────────────────────────────┐
-                    ▼                                                               ▼
-        Retrieval Metric (no LLM)                                        Generation (gpt-6-luna)
-        • Recall@k vs relevant_docs                                      • Context Relevance (judge)
-                                                                         • Answer Groundedness (judge)
-                                                                         • Answer Correctness (judge)</div>
+<div class="study-diagram" data-diagram-id="m07-d1" aria-label="Figure 1: Separating Retrieval from Generation in RAG Evals">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Separating Retrieval from Generation in RAG Evals</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RAG TRIAD</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Separating Retrieval from Generation in RAG Evals">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Separating Retrieval from Generation in RAG Evals">
+<defs>
+<linearGradient id="grad-m07-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m07-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m07-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m07-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m07-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m07-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m07-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m07-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m07-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m07-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">RETRIEVAL EVALUATION — Deterministic check vs. golden relevant_docs (no LLM)</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Query Embedding</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Inventory policy query</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• text-embedding-3-small</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Normalized vector</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Top-k Retriever</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cosine similarity rank</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sweep k = 1, 2, 3</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Slices top-k passages</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Retrieval Score</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Recall@k completeness</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Precision@k signal</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tunes chunking &amp; k</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m07-d1-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m07-d1-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace">GENERATION EVALUATION — Strict binary (0/1) LLM-as-judge across the RAG Triad</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Context Generator</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-6-luna advisor</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Context-only prompt</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Admits missing facts</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Strict RAG Judge</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Context Relevance</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Answer Groundedness</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Answer Correctness</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m07-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Root-Cause Fix</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Low Rel -&gt; raise k</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Low Grd -&gt; fence prompt</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Saves eval CSV rows</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m07-d1-violet)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m07-d1-amber)" />
+<path d="M 490.0 174.0 L 490.0 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d1-cyan)" />
+<rect x="231.0" y="204.0" width="209.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="335.7" y="218.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">retrieved top-k policy chunks</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Scoring deterministic Recall@k on the retriever independently from the LLM judge&#x27;s RAG triad pinpoints whether failures stem from missing policy chunks (k too small) or unfaithful generation.</p>
+</div>
 <ol>
 <li><strong>Knowledge base &amp; golden set</strong>: 12 inventory policy passages where several concepts span multiple documents (e.g., ROP basics in Doc 0 + safety stock in Doc 1; EOQ formula in Doc 2 + sensitivity in Doc 3), paired with 10 questions carrying both <code>relevant_docs</code> and a <code>reference</code> answer.</li>
 <li><strong>Three configurations compared</strong>:
@@ -717,11 +789,82 @@ Overall: Tool Selection = 100% (5/5) | Final Answer Accuracy = 100% (5/5) | Avg 
 <h3 id="6-routing-planning-evaluation-with-langgraph-concept">Concept<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-concept" title="Permanent link">#</a></h3>
 <p>In multi-specialist architectures, a <strong>router</strong> decides which downstream specialist handles a query. Because a misrouted question fails before the right specialist ever sees it, routing should be evaluated as its own standalone classification component.</p>
 <h3 id="6-routing-planning-evaluation-with-langgraph-how-it-works">How It Works<a class="headerlink" href="#6-routing-planning-evaluation-with-langgraph-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">User Query ──► [router node: with_structured_output(Route)]
-                      │
-                      ├── &quot;reorder&quot;  ──► [reorder specialist]  ──► END
-                      ├── &quot;forecast&quot; ──► [forecast specialist] ──► END
-                      └── &quot;supplier&quot; ──► [supplier specialist] ──► END</div>
+<div class="study-diagram" data-diagram-id="m07-d2" aria-label="Figure 2: Constrained LangGraph Router &amp; Specialist Evaluation">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Constrained LangGraph Router &amp; Specialist Evaluation</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ROUTING EVAL</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Constrained LangGraph Router &amp; Specialist Evaluation">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 352" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Constrained LangGraph Router &amp; Specialist Evaluation">
+<defs>
+<linearGradient id="grad-m07-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m07-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m07-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m07-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m07-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m07-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m07-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m07-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m07-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m07-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="328" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="103.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m07-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="112.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="129.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Domain Test Query</text>
+<rect x="37.0" y="145.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Inventory question</text>
+<text x="44.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Expected category</text>
+<text x="44.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Enters StateGraph</text>
+<text x="116.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Labeled test case</text>
+<rect x="244.0" y="93.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m07-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="102.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="119.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Structured Router</text>
+<rect x="253.0" y="135.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="153.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Literal[&#x27;reorder&#x27;..]</text>
+<text x="260.0" y="170.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Conditional edges</text>
+<text x="260.0" y="187.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Logs state.category</text>
+<text x="347.0" y="248.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Routing accuracy</text>
+<rect x="770.0" y="103.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m07-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="112.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="129.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Isolated Grading</text>
+<rect x="779.0" y="145.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1. Route match 0/1</text>
+<text x="786.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 2. Answer rubric</text>
+<text x="786.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• No blame confusion</text>
+<text x="861.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Pinpoints layer</text>
+<path d="M 206.0 176.0 L 240.0 176.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d2-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m07-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Reorder Specialist</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ROP, EOQ &amp; safety stock</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Order-timing advisor</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 176.0 L 766.0 176.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-emerald)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m07-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Forecast Specialist</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Seasonality &amp; Q4 lift</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Rolling demand averages</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 176.0 L 766.0 176.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-cyan)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m07-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Supplier Specialist</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Vendor lead-time trade-off</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Total landed cost rules</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 176.0 L 766.0 176.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m07-d2-amber)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Constrained Pydantic Literal output records the exact route decision in graph state so routing classification accuracy is measured separately from specialist prompt quality.</p>
+</div>
 <ol>
 <li><strong>Constrained structured output</strong>: A Pydantic <code>Route</code> schema with <code>Literal[&quot;reorder&quot;, &quot;forecast&quot;, &quot;supplier&quot;]</code> bound via <code>llm.with_structured_output(Route)</code> forces the router to emit exactly one valid category label.</li>
 <li><strong>Conditional graph edges</strong>: LangGraph&#x27;s <code>StateGraph</code> wires <code>add_conditional_edges(&quot;router&quot;, route_edge, ...)</code> to dispatch each query to the matching specialist node, where each specialist uses the same base model with a tailored system prompt.</li>
@@ -1099,22 +1242,79 @@ Disagreements to discuss (3):
                         </div>
                         <div class="part-body" id="body-9-how-all-building-blocks-connect-theory">
                             <p>Every file in <code>07-agent-evals</code> fits into one continuous, evidence-driven improvement loop around the warehouse inventory advisor:</p>
-<div class="ascii">1. Build Test Data ──► Dimensions → Tuples → Natural Queries + Golden Reference Answers
-                                            │
-2. Run Component Evals                      ▼
-   ├── langgraph_router.py         (Routing accuracy across reorder / forecast / supplier)
-   ├── prompt_evals_inventory.py   (Prompt V1 vs V2 → prompt_eval_results.csv)
-   ├── rag_evals_inventory.py      (k=1/2/3 + prompts → Recall@k + 3 judge metrics → rag_eval_results.csv)
-   └── tool_evals_inventory.py     (Precision, recall, efficiency, attribution, latency, cost)
-                                            │
-3. Human Review &amp; Error Analysis            ▼
-   └── annotator.html              (Blind 👍/👎 + qualitative notes → ..._feedback.csv)
-                                   (Open → Axial → Selective coding to find top root cause)
-                                            │
-4. Validate &amp; Calibrate Judge               ▼
-   └── judge_agreement.py          (Cohen&#x27;s kappa + disagreement audit → refine judge rubric)
-                                            │
-5. Iterate ─────────────────────────────────┘ (Fix top failure mode, rerun full eval suite)</div>
+<div class="study-diagram" data-diagram-id="m07-d3" aria-label="Figure 3: Evidence-Driven Agent Eval &amp; Judge Calibration Loop">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Evidence-Driven Agent Eval &amp; Judge Calibration Loop</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>EVAL LIFECYCLE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Evidence-Driven Agent Eval &amp; Judge Calibration Loop">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Evidence-Driven Agent Eval &amp; Judge Calibration Loop">
+<defs>
+<linearGradient id="grad-m07-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m07-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m07-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m07-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m07-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m07-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m07-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m07-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m07-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m07-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="251" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m07-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Tuple Dataset</text>
+<rect x="37.0" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Dimension × tuple</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Edge-case queries</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Golden key points</text>
+<text x="110.8" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Synthetic + golden</text>
+<rect x="217.6" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m07-d3-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="226.6" y="45.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Component Evals</text>
+<rect x="226.6" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="233.6" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Router + Prompt A/B</text>
+<text x="233.6" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• RAG Recall + Triad</text>
+<text x="233.6" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Tool prec &amp; $ cost</text>
+<text x="300.4" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Layer-by-layer</text>
+<rect x="407.2" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m07-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="416.2" y="45.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Blind Review</text>
+<rect x="416.2" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="423.2" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Hides judge grades</text>
+<text x="423.2" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Human Pass / Fail</text>
+<text x="423.2" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Open-&gt;Axial coding</text>
+<text x="490.0" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">annotator.html</text>
+<rect x="596.8" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m07-d3-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="605.8" y="45.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Judge Alignment</text>
+<rect x="605.8" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="612.8" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• 2x2 confusion grid</text>
+<text x="612.8" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Cohen&#x27;s kappa &gt;=0.6</text>
+<text x="612.8" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Diff rationales</text>
+<text x="679.6" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">judge_agreement.py</text>
+<rect x="786.4" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m07-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="45.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="62.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5. Targeted Fix</text>
+<rect x="795.4" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="802.4" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Fix #1 root cause</text>
+<text x="802.4" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Tighten judge rules</text>
+<text x="802.4" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Grow golden set</text>
+<text x="869.2" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Close top gulf</text>
+<path d="M 195.6 113.5 L 213.6 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d3-cyan)" />
+<path d="M 385.2 113.5 L 403.2 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d3-violet)" />
+<path d="M 574.8 113.5 L 592.8 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d3-amber)" />
+<path d="M 764.4 113.5 L 782.4 113.5" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m07-d3-emerald)" />
+<path d="M 869.2 193.0 L 869.2 231.0 L 300.4 231.0 L 300.4 196.0" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m07-d3-amber)" />
+<rect x="417.4" y="221.0" width="334.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="584.8" y="235.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">rerun eval suite to confirm lift &amp; 0 regressions</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Structured synthetic tuples drive component evals, blind human annotation surfaces top failure modes via grounded theory, and Cohen&#x27;s kappa aligns the LLM judge before each iteration.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1196,6 +1396,7 @@ Disagreements to discuss (3):
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

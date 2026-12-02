@@ -859,16 +859,22 @@ A general-purpose LLM does not know your organization's internal policies, categ
 
 ### How It Works
 
-```text
-SKU / User Query
-       │
-       ├──► [1. RETRIEVE] ChromaDB top-k search ──► Bullet-list context string
-       │                                                     │
-       └──► [2. AUGMENT]  Inject {rag_context} + SKU fields into ChatPromptTemplate
-                                                             │
-                                                             ▼
-                                         [3. GENERATE] llm | StrOutputParser()
+<!-- diagram:m15-d1 -->
+**Figure 1: Policy-Grounded Inventory RAG Chain — RAG GROUNDING**
+
+*Injecting only the top-3 semantically matched ChromaDB policy notes into {rag_context} upgrades generic inventory advice into organization-specific guidance—citing Pharma FIFO rules, expiry tracking, and the 40% safety-stock jump at 99% service level.*
+
+```mermaid
+flowchart LR
+    S0["1. SKU + Query: • Paracetamol 500mg · • Pharma · 99% SL"]
+    S1["2. Chroma Retrieve: • MiniLM 384-d cosine · • Top-3 KB passages"]
+    S2["3. Prompt Augment: • Inject {rag_context} · • Merge {**sku} fields"]
+    S3["4. LCEL Generate: • prompt | llm | parser · • Grounded <150w brief"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
 ```
+<!-- /diagram:m15-d1 -->
 
 ### Key Mental Models
 
@@ -1274,18 +1280,36 @@ Not every AI workflow should be an autonomous agent. Step 07 builds a **determin
 
 ### How It Works
 
-```text
-sku_id ──► fetch_sku() [SQLite 3-table JOIN]
-                │
-                ▼
-     safety_stock_tool.invoke() [Exact Python math — called by code, not LLM]
-                │
-                ▼
-     Chain 1: compute_chain [Explains numbers; instructed NOT to redo math]
-                │
-                ▼  ({computation})
-     Chain 2: reorder_chain [Recommends reorder qty & urgency]
+<!-- diagram:m15-d2 -->
+**Figure 2: Deterministic Multi-Chain Pipeline vs. Dynamic Agent — ORCHESTRATION PATTERNS**
+
+*Use a code-driven multi-chain pipeline for repeatable batch workflows (like nightly reorder audits) where fixed cost and testability matter, and a dynamic tool-calling agent for interactive chat where user questions vary unpredictably.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["PATTERN A · FIXED MULTI-CHAIN PIPELINE (07_MULTI_CHAIN_PIPELINE.PY)"]
+        direction LR
+        T0["1. SQL 3-Way JOIN"]
+        T1["2. Direct Math Tool"]
+        T2["3. compute_chain"]
+        T3["4. reorder_chain"]
+        T0 --> T1
+        T1 --> T2
+        T2 --> T3
+    end
+    subgraph BOT["PATTERN B · DYNAMIC TOOL-CALLING AGENT (06 & 08 · RUNTIME LOOP)"]
+        direction LR
+        B0["1. Open User Ask"]
+        B1["2. Bound LLM Loop"]
+        B2["3. Tool Dispatch"]
+        B3["4. Adaptive Reply"]
+        B0 --> B1
+        B1 --> B2
+        B2 --> B3
+    end
+    T1 -.->|"Shared SQLite truth + exact Python Z-score math"| B2
 ```
+<!-- /diagram:m15-d2 -->
 
 ### Key Mental Models
 
@@ -1485,22 +1509,25 @@ Step 08 unifies every previous building block into a browser-based **Inventory P
 
 ### How It Works
 
-```text
-User Question (Gradio Chat UI)
-        │
-        ├──► ChromaDB (13 KB notes) ──► Top-3 RAG context injected into SystemMessage
-        │
-        ▼
-  Agent Loop (up to MAX_STEPS = 15)
-        │
-        ├──► db_lookup(sku_id)          ──► SQLite 3-table JOIN (10 SKUs)
-        ├──► list_available_skus()      ──► SQLite inventory overview
-        └──► compute_stock_metrics(...) ──► Exact Z-score, safety stock, desired stock,
-                                            ceil(reorder_qty), reorder_needed
-        │
-        ▼
-  Plain-English Recommendation (quantity, urgency, domain-aware justification)
+<!-- diagram:m15-d3 -->
+**Figure 3: Hybrid SQLite + ChromaDB Inventory Planning Agent — CAPSTONE ARCHITECTURE**
+
+*The Step 08 Gradio capstone unifies structured SQLite operational tables, unstructured ChromaDB policy RAG, and atomic Python safety-stock/ceil(reorder_qty) calculators inside a 15-step guarded ReAct loop.*
+
+```mermaid
+flowchart LR
+    E["Gradio Chat UI"] --> H["ReAct Agent Loop"]
+    H --> B0["ChromaDB Policy KB"]
+    B0 --> S["Planner Verdict"]
+    H --> B1["db_lookup(sku_id)"]
+    B1 --> S["Planner Verdict"]
+    H --> B2["list_available_skus"]
+    B2 --> S["Planner Verdict"]
+    H --> B3["compute_stock_metrics"]
+    B3 --> S["Planner Verdict"]
+    S -.->|"JSON ToolMessage (tool_call_id) → next turn"| H
 ```
+<!-- /diagram:m15-d3 -->
 
 ### Key Mental Models
 

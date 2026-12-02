@@ -219,21 +219,21 @@ Every modern agent framework covers the table stakes (tool calling, loops, state
 
 ### How It Works: The Fundamental Analysis System
 
-```text
-                        OrchestratorAgent (.as_tool())
-                                      │
-        ┌─────────────────────────────┼─────────────────────────────┐
-        ▼  Phase 1 (Parallel)         ▼                             ▼
-[FinancialDataAgent]      [NewsAndSentimentAgent]             [RiskAgent]
-(3 statements + ratios)    (headlines + sentiment)      (shared cached tools)
-        │                             │                             │
-        └──────────────► Phase 2: [ValuationAgent] ◄────────────────┘
-                         (DCF model + weighted peer multiples)
-                                      │
-                                      ▼
-                         Phase 3: [ReportWriterAgent]
-                         (tools=[], 5×4 rating lookup table)
+<!-- diagram:m10-d1 -->
+**Figure 1: Multi-Agent Fundamental Analysis Orchestrator — ORCHESTRATOR-WORKER**
+
+*OrchestratorAgent wraps five specialists via .as_tool() to stay in control: running Phase 1 data, news, and risk fetches in parallel, feeding DCF/peer valuation in Phase 2, and enforcing a deterministic 5x4 rating table in Phase 3.*
+
+```mermaid
+flowchart LR
+    Q["Ticker Request"] --> O["OrchestratorAgent (.as_tool)"]
+    O --> F["Phase 1: FinancialDataAgent"]
+    O --> N["Phase 1: NewsAndSentimentAgent"]
+    O --> R["Phase 1: RiskAgent"]
+    F & N & R --> V["Phase 2: ValuationAgent (DCF + Peers)"]
+    V --> W["Phase 3: ReportWriterAgent (5x4 Rating Table)"]
 ```
+<!-- /diagram:m10-d1 -->
 
 1. **Agents-as-tools vs. handoffs**: The orchestrator wraps all five specialists with `.as_tool(...)` instead of handing off control, because it must **stay in charge**, run Phase 1 in parallel, extract a `FINANCIAL CONTEXT` hand-off block for `ValuationAgent`, and pass all four reports to `ReportWriterAgent`.
 2. **Three tool design rules**: Return structured JSON strings, never crash (return `{"error": ...}` so the pipeline continues), and **cache in memory** by `(tool_name, ticker)` so `FinancialDataAgent` and `RiskAgent` do not double-fetch the balance sheet.
@@ -336,21 +336,23 @@ Whereas Section 2's fundamental analyzer runs a fixed 3-phase workflow, a **deep
 
 ### How It Works: The 4-Phase Deep Search Loop
 
-```text
-Question ──► [Planner (LLM, temp=0)] ──► ResearchPlan (DAG of SubTasks)
-                    ▲                                  │
-                    │ re-plan (up to 2×,               ▼
-                    │ gaps + errors appended)   [Researcher (asyncio.gather)]
-                    │                           Wave 1: independent fetches
-                    │                           Wave 2+: dependent synthesis
-                    │                                  │
-                    │                                  ▼
-             [Validator (Pure Python)] ◄─────── results dict
-                    │
-                    ├── is_valid == True (or max retries hit)
-                    ▼
-             [Synthesizer (LLM, ResearchReport)] ──► output/report.json
+<!-- diagram:m10-d2 -->
+**Figure 2: Deep Search Planner DAG, Wave Execution & Validator Loop — PLAN-EXECUTE-VERIFY**
+
+*An LLM planner decomposes the research question into a typed dependency DAG, asyncio waves execute independent fetches concurrently, and pure-Python validation checks trigger targeted re-planning before final synthesis.*
+
+```mermaid
+flowchart LR
+    S0["Planner (LLM): • Decomposes question · • Marks SubTask deps"]
+    S1["Wave Researcher: • Wave 1: deps=[] run · • API, 10-K & Tavily"]
+    S2["Python Validator: • Errors: bad margins · • Warnings: P/E spikes"]
+    S3["Synthesizer (LLM): • Writes cited memo · • Surfaces warnings"]
+    S0 -->|"ResearchPlan DAG"| S1
+    S1 -->|"results dict"| S2
+    S2 -->|"Valid + Warnings"| S3
+    S2 -.->|"Gaps or bad math -> Re-plan (up to 2x)"| S0
 ```
+<!-- /diagram:m10-d2 -->
 
 ### Key Mental Models
 
@@ -964,16 +966,32 @@ Naive (one-shot) RAG embeds a query, grabs top-k chunks from a blended index, an
 
 ### How It Works: Three Agentic Patterns + Two Retrieval Upgrades
 
-```text
-User Question
-      │
-      ├──► 1. Router: picks ONE document index via tool descriptions (2 LLM calls)
-      ├──► 2. Sub-Question Decomposition: splits independent parts → fans out (~4 calls)
-      └──► 3. Self-Correcting Agent: ReAct loop over document tools, checks gaps (~5–7 calls)
-                    │
-                    ▼  (inside each document tool — production default)
-        [Dense Vector Search] + [Sparse BM25] ──► RRF Fusion (recall) ──► Reranker (precision)
+<!-- diagram:m10-d3 -->
+**Figure 3: Agentic RAG Evaluator Loop Over Hybrid RRF & Reranking — AGENTIC HYBRID RAG**
+
+*Top-lane agentic control routes, decomposes, and self-corrects across multi-period financial documents, while each document tool beneath fuses Dense + BM25 rankings via Reciprocal Rank Fusion (k=60) and cross-encoder reranking.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["AGENTIC CONTROL & EVALUATOR LOOP  •  Routing, Decomposition & Triad Gate"]
+        direction LR
+        T0["Router / Decomposer"]
+        T1["Self-Correcting Loop"]
+        T2["RAG Triad Gate"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["HYBRID RETRIEVAL ENGINE  •  Wide-Net Recall (Dense + BM25) to Precision Rerank"]
+        direction LR
+        B0["Dense + Sparse BM25"]
+        B1["RRF Fusion (k=60)"]
+        B2["Cross-Encoder Rerank"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T1 -.->|"Calls Per-Doc Hybrid Tool (10-K, Q3, Policy)"| B0
 ```
+<!-- /diagram:m10-d3 -->
 
 ### Key Mental Models
 

@@ -9,6 +9,7 @@
     <meta name="description" content="JSON function schemas, parallel tool calls, error recovery, and wiring live APIs into LLM workflows." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>6 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -90,21 +91,73 @@
 <h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-concept">Concept<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-concept" title="Permanent link">#</a></h3>
 <p>LLMs excel at language, reasoning, and synthesis, but they <strong>cannot execute code, query private databases, or perform exact arithmetic reliably</strong> (for instance, spotting an off-by-one trap in a 11-digit square). <strong>Tool calling</strong> solves this by letting the LLM ask <em>your</em> Python application to run a specific function with structured arguments, then fold the returned result into its final answer.</p>
 <h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-how-it-works">How It Works<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">1. User question + JSON tool &quot;menu&quot; ──► [LLM]
-                                          │
-          ┌─── no tool needed ────────────┴──── needs a tool ───┐
-          ▼                                                     ▼
-   Direct text answer                             2. Assistant message with
-   (e.g., &quot;Capital of France&quot;)                       tool_calls (name + args + id)
-                                                                │
-                                                                ▼
-                                                  3. Your Python code runs the
-                                                     function &amp; appends a &quot;tool&quot;
-                                                     message (matching tool_call_id)
-                                                                │
-                                                                ▼
-                                                  4. Send full message history
-                                                     back to [LLM] ──► Final answer</div>
+<div class="study-diagram" data-diagram-id="m14-d1" aria-label="Figure 1: The 4-Step Tool-Calling Message Protocol">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: The 4-Step Tool-Calling Message Protocol</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>WIRE PROTOCOL</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: The 4-Step Tool-Calling Message Protocol">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: The 4-Step Tool-Calling Message Protocol">
+<defs>
+<linearGradient id="grad-m14-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m14-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m14-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m14-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m14-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m14-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m14-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m14-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m14-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m14-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m14-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Prompt + Menu</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• User question</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• JSON Schema tools</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• reasoning=&quot;none&quot;</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">messages: [user]</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m14-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Tool Request</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Assistant AIMessage</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tool_calls emitted</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• name + args + id</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Or direct text if none</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m14-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Local Dispatch</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Parse JSON args</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tool_map[name](...)</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Echo tool_call_id</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Appends role: &quot;tool&quot;</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m14-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Final Synthesis</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 2nd LLM invocation</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Full message history</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact grounded text</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Catches off-by-1 math</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m14-d1-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m14-d1-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m14-d1-amber)" />
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#ddd6fe" font-size="11" font-weight="700" font-family="monospace">PROTOCOL INVARIANTS</text>
+<rect x="228.5" y="222.0" width="189.6" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="323.3" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">LLM never runs Python code</text>
+<rect x="447.2" y="222.0" width="242.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="568.4" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Keep assistant msg before tool msg</text>
+<rect x="698.9" y="222.0" width="229.2" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="813.5" y="236.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Every result echoes tool_call_id</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">An LLM never executes Python directly; instead, it emits structured tool_calls order slips into a shared messages list, your application runs the allow-listed function locally and appends a matching tool_call_id result, and a second LLM pass writes the grounded reply.</p>
+</div>
 <h3 id="1-why-tool-calling-exists-the-4-step-execution-flow-key-mental-models">Key Mental Models<a class="headerlink" href="#1-why-tool-calling-exists-the-4-step-execution-flow-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>The LLM never executes your function</strong>: Think of the LLM as a <strong>restaurant waiter</strong> and your Python code as the <strong>kitchen</strong>. The waiter cannot cook — he reads the menu (tool definitions), writes an order slip with a table number (<code>tool_call_id</code>), hands it to the kitchen (your runtime), and serves the finished dish (final natural-language answer).</li>
@@ -403,6 +456,85 @@ A: The square root of 2025 is 45.
 <li><strong>Use <code>response.text</code>, not <code>response.content</code></strong>: When tools are bound to <code>gpt-6-luna</code>, LangChain routes through OpenAI&#x27;s newer <strong>Responses API</strong>, where <code>response.content</code> is a list of structured content blocks (<code>[{&#x27;type&#x27;: &#x27;text&#x27;, ...}]</code>). Reading <code>response.text</code> always gives clean plain text.</li>
 <li><strong>Docstrings are now runtime prompts</strong>: Because <code>@tool</code> turns the docstring into the tool&#x27;s description, omitting or writing a sloppy docstring directly degrades the model&#x27;s tool-selection accuracy.</li>
 </ol>
+<div class="study-diagram" data-diagram-id="m14-d2" aria-label="Figure 2: Raw OpenAI SDK vs. LangChain Tool Ergonomics">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Raw OpenAI SDK vs. LangChain Tool Ergonomics</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ABSTRACTION LAYERS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Raw OpenAI SDK vs. LangChain Tool Ergonomics">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Raw OpenAI SDK vs. LangChain Tool Ergonomics">
+<defs>
+<linearGradient id="grad-m14-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m14-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m14-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m14-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m14-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m14-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m14-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m14-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m14-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m14-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace">LAYER 1 · RAW OPENAI SDK (1_TOOL_CALLING_FROM_SCRATCH.PY)</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Hand JSON Schema</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Manual nested dict</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• properties &amp; required</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pass tools= each call</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Manual JSON Parse</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• json.loads(tc.args)</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tool_map[fn](**args)</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Raw role:&quot;tool&quot; dict</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. SDK Completion</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• chat.completions API</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• message.content str</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Provider-specific SDK</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m14-d2-amber)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m14-d2-amber)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">LAYER 2 · LANGCHAIN ERGONOMICS (2_TOOL_CALLING_WITH_LANGCHAIN.PY)</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. @tool + bind_tools</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Name + docstring</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Type hints → schema</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Bind once to runnable</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Structured Invoke</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tc[&quot;args&quot;] is a dict</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• tool.invoke(tc[&quot;args&quot;])</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Typed ToolMessage</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m14-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Unified .text</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Responses API safe</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Joins content blocks</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1-line model switch</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m14-d2-emerald)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m14-d2-emerald)" />
+<path d="M 490.0 174.0 L 490.0 214.0 L 490.0 214.0 L 490.0 269.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m14-d2-cyan)" />
+<rect x="355.6" y="204.0" width="268.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="490.0" y="218.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Same 4-step tool_call_id wire contract</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">LangChain preserves the exact 4-step message state machine under the hood while automating JSON Schema generation from Python type hints and docstrings, pre-parsing JSON arguments, and normalizing provider response blocks via response.text.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -642,6 +774,93 @@ A: The square root of 2025 is 45.
 <li><strong>Registration drift (<code>KeyError</code>)</strong>: Defining a <code>@tool</code> function without adding it to both <code>tools</code> and <code>tool_map</code> prevents the LLM from seeing it or crashes dispatch at runtime.</li>
 <li><strong>Simplified business logic</strong>: The demo&#x27;s reorder formula (<code>2 × lead_time_demand - stock</code>) is an intentional rule of thumb for learning tool calling; production systems (and later modules) replace it with proper statistical safety-stock formulas.</li>
 </ol>
+<div class="study-diagram" data-diagram-id="m14-d3" aria-label="Figure 3: Multi-Tool Warehouse Routing &amp; Parallel Dispatch">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Multi-Tool Warehouse Routing &amp; Parallel Dispatch</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>MULTI-TOOL ROUTING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Multi-Tool Warehouse Routing &amp; Parallel Dispatch">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Multi-Tool Warehouse Routing &amp; Parallel Dispatch">
+<defs>
+<linearGradient id="grad-m14-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m14-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m14-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m14-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m14-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m14-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m14-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m14-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m14-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m14-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="476" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="153.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m14-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="162.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="179.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Warehouse Prompt</text>
+<rect x="37.0" y="195.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Plain-English query</text>
+<text x="44.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• &quot;SKU-003, 10d lead&quot;</text>
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Or broad audit ask</text>
+<text x="116.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">HumanMessage</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m14-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Bound LLM Router</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reads 4 docstrings</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Extracts typed args</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits 1..N tool_calls</text>
+<text x="260.0" y="254.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Normalizes SKU case</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">llm.bind_tools(tools)</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m14-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Grounded Synthesis</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• All ToolMessages in</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Safe missing-SKU str</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact Rs &amp; unit plan</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Read-only = low risk</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m14-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m14-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">get_stock_level</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• sku: str → stock/ROP</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Returns OK or LOW</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-cyan)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m14-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">list_low_stock_skus</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero-arg full scan</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Filters stock &lt;= ROP</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-amber)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m14-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">days_until_stockout</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stock / daily_demand</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Runway in days</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-emerald)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m14-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">calc_reorder_qty</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• sku + lead_time_days</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact qty &amp; Rs cost</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m14-d3-rose)" />
+<path d="M 861.0 300.5 L 861.0 446.0 L 347.0 446.0 L 347.0 313.5" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m14-d3-amber)" />
+<rect x="443.2" y="436.0" width="321.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="450.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Chained steps (B needs A) → bounded while-loop</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Sharp, non-overlapping docstrings and typed signatures let the bound LLM route natural-language warehouse queries to the right domain function—or fan out parallel calls in one turn—while sequential dependencies motivate upgrading to a bounded while-loop.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -992,6 +1211,7 @@ A: Two SKUs are below their reorder points:
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

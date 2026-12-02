@@ -31,23 +31,22 @@ LLMs excel at language, reasoning, and synthesis, but they **cannot execute code
 
 ### How It Works
 
-```text
-1. User question + JSON tool "menu" ──► [LLM]
-                                          │
-          ┌─── no tool needed ────────────┴──── needs a tool ───┐
-          ▼                                                     ▼
-   Direct text answer                             2. Assistant message with
-   (e.g., "Capital of France")                       tool_calls (name + args + id)
-                                                                │
-                                                                ▼
-                                                  3. Your Python code runs the
-                                                     function & appends a "tool"
-                                                     message (matching tool_call_id)
-                                                                │
-                                                                ▼
-                                                  4. Send full message history
-                                                     back to [LLM] ──► Final answer
+<!-- diagram:m14-d1 -->
+**Figure 1: The 4-Step Tool-Calling Message Protocol — WIRE PROTOCOL**
+
+*An LLM never executes Python directly; instead, it emits structured tool_calls order slips into a shared messages list, your application runs the allow-listed function locally and appends a matching tool_call_id result, and a second LLM pass writes the grounded reply.*
+
+```mermaid
+flowchart LR
+    S0["1. Prompt + Menu: • User question · • JSON Schema tools"]
+    S1["2. Tool Request: • Assistant AIMessage · • tool_calls emitted"]
+    S2["3. Local Dispatch: • Parse JSON args · • tool_map[name](...)"]
+    S3["4. Final Synthesis: • 2nd LLM invocation · • Full message history"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
 ```
+<!-- /diagram:m14-d1 -->
 
 ### Key Mental Models
 
@@ -287,6 +286,33 @@ LangChain keeps the **exact same 4-step protocol** as the from-scratch script, b
 1. **Use `response.text`, not `response.content`**: When tools are bound to `gpt-6-luna`, LangChain routes through OpenAI's newer **Responses API**, where `response.content` is a list of structured content blocks (`[{'type': 'text', ...}]`). Reading `response.text` always gives clean plain text.
 2. **Docstrings are now runtime prompts**: Because `@tool` turns the docstring into the tool's description, omitting or writing a sloppy docstring directly degrades the model's tool-selection accuracy.
 
+<!-- diagram:m14-d2 -->
+**Figure 2: Raw OpenAI SDK vs. LangChain Tool Ergonomics — ABSTRACTION LAYERS**
+
+*LangChain preserves the exact 4-step message state machine under the hood while automating JSON Schema generation from Python type hints and docstrings, pre-parsing JSON arguments, and normalizing provider response blocks via response.text.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["LAYER 1 · RAW OPENAI SDK (1_TOOL_CALLING_FROM_SCRATCH.PY)"]
+        direction LR
+        T0["1. Hand JSON Schema"]
+        T1["2. Manual JSON Parse"]
+        T2["3. SDK Completion"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["LAYER 2 · LANGCHAIN ERGONOMICS (2_TOOL_CALLING_WITH_LANGCHAIN.PY)"]
+        direction LR
+        B0["1. @tool + bind_tools"]
+        B1["2. Structured Invoke"]
+        B2["3. Unified .text"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T1 -.->|"Same 4-step tool_call_id wire contract"| B1
+```
+<!-- /diagram:m14-d2 -->
+
 ---
 
 ### Code Reference
@@ -491,6 +517,26 @@ Real applications rarely expose just one tool. In the warehouse assistant demo, 
 1. **Overlapping tool descriptions break routing**: If two tools share a vague description like *"Get info about a SKU"*, the LLM cannot distinguish them and will pick randomly or call both unnecessarily.
 2. **Registration drift (`KeyError`)**: Defining a `@tool` function without adding it to both `tools` and `tool_map` prevents the LLM from seeing it or crashes dispatch at runtime.
 3. **Simplified business logic**: The demo's reorder formula (`2 × lead_time_demand - stock`) is an intentional rule of thumb for learning tool calling; production systems (and later modules) replace it with proper statistical safety-stock formulas.
+
+<!-- diagram:m14-d3 -->
+**Figure 3: Multi-Tool Warehouse Routing & Parallel Dispatch — MULTI-TOOL ROUTING**
+
+*Sharp, non-overlapping docstrings and typed signatures let the bound LLM route natural-language warehouse queries to the right domain function—or fan out parallel calls in one turn—while sequential dependencies motivate upgrading to a bounded while-loop.*
+
+```mermaid
+flowchart LR
+    E["Warehouse Prompt"] --> H["Bound LLM Router"]
+    H --> B0["get_stock_level"]
+    B0 --> S["Grounded Synthesis"]
+    H --> B1["list_low_stock_skus"]
+    B1 --> S["Grounded Synthesis"]
+    H --> B2["days_until_stockout"]
+    B2 --> S["Grounded Synthesis"]
+    H --> B3["calc_reorder_qty"]
+    B3 --> S["Grounded Synthesis"]
+    S -.->|"Chained steps (B needs A) → bounded while-loop"| H
+```
+<!-- /diagram:m14-d3 -->
 
 ---
 

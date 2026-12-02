@@ -9,6 +9,7 @@
     <meta name="description" content="Containerizing an AI agent, FastAPI serving, AWS App Runner / ECS deployment, secrets, and health checks." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>11 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>9 Sections</span> <span class="dot">&bull;</span> <span>11 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -90,17 +91,85 @@
 <h3 id="1-system-architecture-app-separation-concept">Concept<a class="headerlink" href="#1-system-architecture-app-separation-concept" title="Permanent link">#</a></h3>
 <p>The Inventory Planning Agent is split into <strong>two independent services</strong> — a public <strong>Gradio UI</strong> (<code>frontend</code> on port <code>7860</code>) and a private <strong>FastAPI + LangChain API</strong> (<code>backend</code> on port <code>8000</code>) backed by a <strong>SQLite database</strong> (<code>inventory</code> and <code>sessions</code> tables). Splitting the UI from the agent backend mirrors real production systems: the API stays hidden from the public internet, can serve multiple clients (UI, CLI, ERP webhooks), and scales or restarts independently of the frontend.</p>
 <h3 id="1-system-architecture-app-separation-end-to-end-request-flow">End-to-End Request Flow<a class="headerlink" href="#1-system-architecture-app-separation-end-to-end-request-flow" title="Permanent link">#</a></h3>
-<div class="ascii">Browser ──HTTP :80──► Public ALB ──:7860──► Frontend Task (Gradio)
-                                                │
-                                                │ Private DNS (VPC-only)
-                                                │ http://backend.inventory-&lt;ver&gt;.local:8000
-                                                │ Header: X-API-Key
-                                                ▼
-                                            Backend Task (FastAPI + LangChain) ──HTTPS──► OpenAI API
-                                                │
-                                                │ NFS :2049 (encrypted)
-                                                ▼
-                                            EFS Volume (/app/data/inventory.db)</div>
+<div class="study-diagram" data-diagram-id="m09-d1" aria-label="Figure 1: Public Edge vs. Private VPC Agent &amp; Storage Lanes">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Public Edge vs. Private VPC Agent &amp; Storage Lanes</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>VPC ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Public Edge vs. Private VPC Agent &amp; Storage Lanes">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Public Edge vs. Private VPC Agent &amp; Storage Lanes">
+<defs>
+<linearGradient id="grad-m09-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m09-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m09-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m09-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m09-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m09-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m09-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m09-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m09-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m09-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">PUBLIC EDGE LANE  •  HTTP :80 Ingress &amp; Browser-Held Chat State</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Browser Client</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Holds chat history</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Optional SKU filter</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HTTP :80 to AWS ALB</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Public AWS ALB</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 2-AZ public ingress</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 120s LLM idle timeout</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sticky lb_cookie</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Gradio Frontend</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fargate 0.5 vCPU/1GiB</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Target IP port :7860</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Injects X-API-Key</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m09-d1-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m09-d1-cyan)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">INTERNAL VPC LANE  •  Private FastAPI Agent, OpenAI Tools &amp; Encrypted EFS</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">FastAPI Backend</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fargate 1 vCPU / 2GiB</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• /chat &amp; /inventory</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stateless 2x Uvicorn</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">LangChain + OpenAI</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• lookup_inventory tool</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• calculate_reorder math</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-4o-mini (temp=0)</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m09-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Encrypted AWS EFS</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• NFS :2049 TLS mount</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• /app/data/inventory.db</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• POSIX UID/GID 1000</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m09-d1-violet)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m09-d1-amber)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 181.3 214.0 L 181.3 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d1-amber)" />
+<rect x="345.7" y="204.0" width="288.6" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="490.0" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Cloud Map Private DNS (:8000 + X-API-Key)</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Public HTTP traffic terminates at the ALB and stateless Gradio UI, while FastAPI/LangChain reasoning and encrypted EFS SQLite persistence remain isolated behind Cloud Map private DNS.</p>
+</div>
 <h3 id="1-system-architecture-app-separation-key-mental-models">Key Mental Models<a class="headerlink" href="#1-system-architecture-app-separation-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>The backend&#x27;s four endpoints (<code>backend/api.py</code>)</strong>:
@@ -739,6 +808,77 @@ def log_session(session_id: str, user_query: str, agent_response: str, sku_ref: 
 </ol></li>
 <li><strong>CloudWatch Logs</strong>: Captures stdout/stderr from both services (<code>/ecs/inventory-&lt;ver&gt;/backend</code> and <code>/frontend</code>) with 7-day retention.</li>
 </ol>
+<div class="study-diagram" data-diagram-id="m09-d2" aria-label="Figure 2: Zero-Trust Security Group Chain &amp; CloudFormation Stack">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Zero-Trust Security Group Chain &amp; CloudFormation Stack</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>DEFENCE IN DEPTH</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Zero-Trust Security Group Chain &amp; CloudFormation Stack">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Zero-Trust Security Group Chain &amp; CloudFormation Stack">
+<defs>
+<linearGradient id="grad-m09-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m09-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m09-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m09-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m09-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m09-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m09-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m09-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m09-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m09-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m09-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AlbSecurityGroup</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Allows :80 0.0.0.0/0</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Spans 2 public AZs</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks direct task IPs</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Perimeter Layer</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m09-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">FrontendSG</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Source: AlbSG only</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Serves Gradio :7860</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Resolves Cloud Map</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">UI Task Layer</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m09-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">BackendSG</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Source: FrontendSG</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Checks X-API-Key</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HTTPS to OpenAI API</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Agent API Layer</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m09-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">EfsSecurityGroup</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Source: BackendSG</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Access Point 1000:1000</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• KMS at-rest + TLS</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Storage Layer</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d2-cyan)" />
+<rect x="208.0" y="81.5" width="84.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="250.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">:7860 only</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d2-violet)" />
+<rect x="443.7" y="81.5" width="90.6" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">:8000 + Key</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d2-amber)" />
+<rect x="689.3" y="81.5" width="77.4" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">NFS :2049</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">SHARED STACK CONTROL PLANE</text>
+<rect x="271.7" y="222.0" width="130.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="336.8" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">SSM + KMS Secrets</text>
+<rect x="429.7" y="222.0" width="156.6" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="508.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Exec &amp; Task IAM Roles</text>
+<rect x="607.5" y="222.0" width="143.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="679.2" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">ECS Circuit Breaker</text>
+<rect x="782.0" y="222.0" width="136.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="850.4" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">CloudWatch 7d Logs</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Each Security Group allows inbound traffic only from its immediate upstream Security Group ID rather than broad CIDR blocks, enforcing hop-by-hop least privilege across the versioned stack.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -1002,20 +1142,79 @@ Successfully created/updated stack - inventory-agent-v1
 <h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-concept">Concept<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-concept" title="Permanent link">#</a></h3>
 <p>Manual deployments don&#x27;t scale to frequent code changes and risk human error. <code>.github/workflows/deploy.yml</code> automates the entire build → push → SSM sync → CloudFormation deploy → smoke-test pipeline on every push to <code>main</code>, using <strong>GitHub OIDC</strong> so <strong>zero long-lived AWS access keys</strong> are ever stored in GitHub.</p>
 <h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-how-keyless-oidc-authentication-works">How Keyless OIDC Authentication Works<a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-how-keyless-oidc-authentication-works" title="Permanent link">#</a></h3>
-<div class="ascii">GitHub Actions Runner (permissions: id-token: write)
-        │
-        │ 1. Requests signed JWT (claims: repo, branch, aud=sts.amazonaws.com)
-        ▼
-GitHub OIDC Provider (token.actions.githubusercontent.com)
-        │
-        │ 2. Runner sends JWT to AWS STS (AssumeRoleWithWebIdentity)
-        ▼
-AWS IAM DeployRole (infra/github-oidc.yaml)
-        │  Trust policy verifies:
-        │   - aud == sts.amazonaws.com
-        │   - sub matches repo:&lt;owner&gt;/&lt;name&gt;:* (this repo ONLY)
-        ▼
-3. Returns temporary 1-hour AWS credentials to the runner</div>
+<div class="study-diagram" data-diagram-id="m09-d3" aria-label="Figure 3: Keyless GitHub OIDC Auth &amp; Automated ECS Deployment">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Keyless GitHub OIDC Auth &amp; Automated ECS Deployment</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>KEYLESS OIDC CI/CD</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Keyless GitHub OIDC Auth &amp; Automated ECS Deployment">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Keyless GitHub OIDC Auth &amp; Automated ECS Deployment">
+<defs>
+<linearGradient id="grad-m09-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m09-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m09-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m09-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m09-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m09-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m09-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m09-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m09-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m09-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="251" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m09-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">GitHub Runner</text>
+<rect x="37.0" y="78.0" width="147.6" height="103.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Push to main paths</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Concurrency queue</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• id-token: write</text>
+<rect x="217.6" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m09-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="226.6" y="45.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AWS STS + IAM</text>
+<rect x="226.6" y="78.0" width="147.6" height="103.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="233.6" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Verifies repo sub</text>
+<text x="233.6" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Checks sts aud</text>
+<text x="233.6" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Zero static keys</text>
+<rect x="407.2" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m09-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="416.2" y="45.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ECR + SSM Sync</text>
+<rect x="416.2" y="78.0" width="147.6" height="103.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="423.2" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• linux/amd64 build</text>
+<text x="423.2" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Tag :git-sha-7</text>
+<text x="423.2" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Sync SecureStrings</text>
+<rect x="596.8" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m09-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="45.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">CFN + ECS Rollout</text>
+<rect x="605.8" y="78.0" width="147.6" height="103.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="612.8" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Stack changeset</text>
+<text x="612.8" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• 200%/100% rolling</text>
+<text x="612.8" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Circuit breaker</text>
+<rect x="786.4" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m09-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="45.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="62.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Smoke &amp; Triage</text>
+<rect x="795.4" y="78.0" width="147.6" height="103.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="802.4" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Poll HTTP 200 (5m)</text>
+<text x="802.4" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• 4-step log dump</text>
+<text x="802.4" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Auto-revert bad</text>
+<text x="802.4" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  push</text>
+<path d="M 195.6 113.5 L 213.6 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d3-cyan)" />
+<rect x="162.6" y="14.0" width="84.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Signed JWT</text>
+<path d="M 385.2 113.5 L 403.2 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d3-violet)" />
+<rect x="342.3" y="14.0" width="103.8" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="394.2" y="28.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">1h Temp Creds</text>
+<path d="M 574.8 113.5 L 592.8 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d3-amber)" />
+<rect x="545.1" y="14.0" width="77.4" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="583.8" y="28.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">SHA Image</text>
+<path d="M 764.4 113.5 L 782.4 113.5" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m09-d3-emerald)" />
+<rect x="741.3" y="14.0" width="64.2" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">ALB URL</text>
+<path d="M 869.2 193.0 L 869.2 231.0 L 679.6 231.0 L 679.6 196.0" stroke="#f87171" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m09-d3-rose)" />
+<rect x="620.2" y="221.0" width="308.4" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="774.4" y="235.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Non-200 or crash -&gt; Circuit Breaker Rollback</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">GitHub Actions exchanges a short-lived signed OIDC JWT with AWS STS for 1-hour IAM credentials, deploying commit-SHA container tags with live smoke verification and automatic rollback.</p>
+</div>
 <h3 id="7-cicd-automation-keyless-aws-auth-via-github-oidc-key-mental-models-in-deployyml">Key Mental Models in <code>deploy.yml</code><a class="headerlink" href="#7-cicd-automation-keyless-aws-auth-via-github-oidc-key-mental-models-in-deployyml" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Path-filtered triggers + concurrency locking</strong>:
@@ -1470,6 +1669,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

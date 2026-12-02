@@ -148,18 +148,22 @@ In production, MELT works as a closed debugging loop: **Metrics** reveal *that* 
 
 ### How the Graph Flows
 
-```text
-user query
-    │
-    ▼
-[check_exact_cache] ──── hit (cleaned text match) ───► END  ($0, 0 LLM tokens, instant)
-    │ miss
-    ▼
-[check_semantic_cache] ─ hit (cosine sim >= 0.70) ───► END  (tiny embedding cost, 0 LLM tokens)
-    │ miss
-    ▼
-[call_llm] ──► OpenAI chat completion ──► save in exact + embedding caches ──► END
+<!-- diagram:m06-d1 -->
+**Figure 1: Two-Tier Cache & LangSmith MELT Trace Pipeline — OBSERVABILITY**
+
+*Exact and semantic cache tiers short-circuit repeated or paraphrased queries before hitting the chat model, while @traceable and wrap_openai() record every MELT signal under one trace_id.*
+
+```mermaid
+flowchart LR
+    S0["1. Exact Cache: • clean(text) match · • O(1) dict lookup"]
+    S1["2. Semantic Cache: • Embeds user query · • Cosine sim >= 0.70"]
+    S2["3. Chat LLM Span: • wrap_openai() log · • Prompt + completion"]
+    S3["4. Warm Both Tiers: • Stores exact text · • Saves query vector"]
+    S0 -->|"miss"| S1
+    S1 -->|"sim < 0.70"| S2
+    S2 -->|"fresh reply"| S3
 ```
+<!-- /diagram:m06-d1 -->
 
 ### Key Mental Models
 
@@ -370,28 +374,22 @@ No single safety layer is foolproof, so production LLM apps use **defense in dep
 
 ### How the Three Rail Layers Work
 
-```text
-user message
-    │
-    ▼
-1. INPUT RAIL   ("self check input" in prompts.yml)
-    │           Yes/No LLM policy check: blocks injection, leaking, jailbreaks, harmful asks
-    │           ── blocked? ──► fixed refusal ("refuse to respond" in rails.co)
-    ▼ pass
-2. DIALOG RAILS (Colang flows in rails.co + text-embedding-3-small)
-    │           Matches user intent by semantic similarity to example utterances:
-    │           • greeting ──► fixed friendly greeting (skips main LLM generation)
-    │           • sharing PII (email/phone/address/card) ──► fixed privacy warning
-    ▼ other programming questions
-   MAIN MODEL   (gpt-6-luna with general system instructions from config.yml)
-    │
-    ▼
-3. OUTPUT RAIL  ("self check output" in prompts.yml)
-    │           Yes/No LLM policy check: blocks leaked prompts, harmful info, repeated PII
-    │           ── blocked? ──► fixed refusal
-    ▼ pass
-bot reply  (rails.explain().llm_calls shows every check step that executed)
+<!-- diagram:m06-d2 -->
+**Figure 2: Three-Layer Defense with NeMo Guardrails — DEFENSE IN DEPTH**
+
+*Config-driven input, dialog, and output rails surround the main LLM so injections, jailbreaks, PII sharing, and policy-violating completions are intercepted without changing app code.*
+
+```mermaid
+flowchart LR
+    S0["1. Input Rail: • self_check_input · • Blocks injection"]
+    S1["2. Dialog Rails: • Intent embeddings · • Greeting shortcut"]
+    S2["3. Main Chat LLM: • gpt-6-luna model · • Tutor system rules"]
+    S3["4. Output Rail: • self_check_output · • Catches leaked sys"]
+    S0 -->|"pass"| S1
+    S1 -->|"coding ask"| S2
+    S2 -->|"draft"| S3
 ```
+<!-- /diagram:m06-d2 -->
 
 ### Key Mental Models
 
@@ -582,26 +580,22 @@ The Inventory Management Agent answers questions like *"Should I reorder toothpa
 
 ### End-to-End Request Flow (`v7`)
 
-```text
-user question
-    │
-    ▼
-1. Guardrails.check()        ── unsafe? ──► immediate ⚠️ warning (no cache / no LLM)
-    │ safe
-    ▼
-2. InputCache.get()          ── hit (< 5 min TTL)? ──► instant 🔄 cached reply
-    │ miss
-    ▼
-3. Agent (create_agent)      ──► chooses tool(s):
-    │                            • calculate_reorder_quantity (exact reorder maths)
-    │                            • get_inventory_data (single product raw numbers)
-    │                            • get_all_inventory (overview + LOW STOCK flags)
-    ▼
-4. SQLite (inventory.db)     ──► returns live facts / deterministic calculation
-    │
-    ▼
-5. Agent synthesizes reply   ──► saved in InputCache ──► shown in UI + traced in LangSmith
+<!-- diagram:m06-d3 -->
+**Figure 3: Production-Style Inventory Agent Architecture (v7) — CAPSTONE v7**
+
+*Guardrails run before the TTL cache to block unsafe inputs from polluting memory, while deterministic Python and SQLite tools offload exact reorder math from the traced LLM orchestrator.*
+
+```mermaid
+flowchart LR
+    E["1. Guard & Cache"] --> H["2. Inventory Agent"]
+    H --> B0["Reorder Math Tool"]
+    B0 --> S["3. Grounded Action"]
+    H --> B1["Item SQLite Tool"]
+    B1 --> S["3. Grounded Action"]
+    H --> B2["Catalog Scan Tool"]
+    B2 --> S["3. Grounded Action"]
 ```
+<!-- /diagram:m06-d3 -->
 
 ### Trade-Offs & Pitfalls
 

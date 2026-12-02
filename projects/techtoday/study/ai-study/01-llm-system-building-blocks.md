@@ -101,6 +101,24 @@ At the protocol level, calling an LLM is just a **stateless HTTP request**. You 
 2. **Messages as a conversation transcript**: Even a single-turn prompt is sent as a list (`messages=[{"role": "user", "content": "..."}]`) because modern chat models are trained to continue structured dialogues, not isolated strings.
 3. **Why responses contain `choices`**: An API call can request multiple candidate completions for the same prompt (`n > 1`), so the response wraps replies in a list where `choices[0]` is the primary answer.
 
+<!-- diagram:m01-d1 -->
+**Figure 1: Stateless Chat Completions Protocol & Sampling — LLM PROTOCOL**
+
+*Every Chat Completions call is a stateless HTTP request: your client supplies the full role-tagged message history, the model computes a next-token probability distribution scaled by temperature, and multi-turn memory exists only because your app appends and resends prior replies.*
+
+```mermaid
+flowchart LR
+    S0["Message Array: • system: rules/schema · • user: current task"]
+    S1["Stateless LLM API: • Zero session state · • Tokenize messages"]
+    S2["Token Sampler: • T=0 greedy & steady · • T=0.5 balanced chat"]
+    S3["Completion Reply: • choices[0].message · • Text or JSON string"]
+    S0 -->|"HTTP POST"| S1
+    S1 -->|"logits"| S2
+    S2 -->|"sample"| S3
+    S3 -.->|"Multi-turn: append reply & resend messages[]"| S0
+```
+<!-- /diagram:m01-d1 -->
+
 ---
 
 ### Code Reference
@@ -488,17 +506,34 @@ Base LLMs have two fundamental blind spots: their training data has a **knowledg
 
 ### Data Flow
 
-```text
-Documents ──► Embed (offline) ──► Vector Index
-                                       │
-User Query ─► Embed (same model) ──► Similarity Search (Top-K)
-                                       │
-                                       ▼
-                        System Prompt + Top-K Context + Query
-                                       │
-                                       ▼
-                                      LLM ──► Grounded Answer
+<!-- diagram:m01-d2 -->
+**Figure 2: Minimal RAG Two-Phase Architecture — RAG PIPELINE**
+
+*RAG grounds frozen LLMs in private or fast-changing data without retraining: documents are embedded once offline into unit-normalized vectors, and live queries are embedded with the exact same model for dot-product Top-K retrieval before generation.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["OFFLINE INDEXING PHASE (RUN ONCE WHEN SOURCE DOCUMENTS CHANGE)"]
+        direction LR
+        T0["Source Documents"]
+        T1["Batch Embedding"]
+        T2["Vector Index"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["ONLINE RETRIEVAL & GENERATION PHASE (PER USER QUERY)"]
+        direction LR
+        B0["Embed Query"]
+        B1["Top-K Search"]
+        B2["Prompt Augment"]
+        B3["Grounded Reply"]
+        B0 --> B1
+        B1 --> B2
+        B2 --> B3
+    end
+    T2 -.->|"Shared 1536-d vector space (doc_vecs)"| B1
 ```
+<!-- /diagram:m01-d2 -->
 
 ### The 4 Conceptual Stages of RAG
 
@@ -600,6 +635,23 @@ During training, the model adjusts its weights to maximize the likelihood of pro
 3. **Fine-Tuning** — *Bake behavior into model weights*:
    1. Best for consistent brand voice, tone, brevity, strict refusal style, or domain-specific response patterns across thousands of calls without repeating massive system prompts.
    2. **Not** ideal for fast-changing facts — fine-tuning teaches *how* to respond, while RAG supplies *what* facts to use.
+
+<!-- diagram:m01-d3 -->
+**Figure 3: Choosing the Right LLM Customization Lever — CUSTOMIZATION MATRIX**
+
+*Prompting, RAG, and fine-tuning solve orthogonal problems: start with prompts for instructions and schemas, add RAG for dynamic or private facts, and reserve JSONL fine-tuning for baking consistent tone and behavioral style into model weights.*
+
+```mermaid
+flowchart LR
+    E["System Goal"] --> H["Decision Router"]
+    H --> B0["1. Prompting"]
+    B0 --> S["Production Stack"]
+    H --> B1["2. RAG Pipeline"]
+    B1 --> S["Production Stack"]
+    H --> B2["3. Fine-Tuning"]
+    B2 --> S["Production Stack"]
+```
+<!-- /diagram:m01-d3 -->
 
 ---
 

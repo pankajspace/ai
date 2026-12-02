@@ -33,18 +33,23 @@ Building an AI feature is easy; **proving** it is good enough for real users, st
 
 ### How the Evals Lifecycle Works
 
-```text
-PRE-RELEASE (Offline: "Built the product right?")
-  1. Qualitative Evals (inspect traces -> MECE error taxonomy)
-  2. Quantitative Evals (metrics, calibrated judges, golden set -> release gate)
-  3. Pilot / Experiment (small real-user group, A/B or staged rollout)
-        │
-        ▼  (passes gates)
-POST-RELEASE (Online: "Built the right product?")
-  4. Deploy -> 5. Continuous Monitoring (sampled judges + alerts) -> 6. Analytics & Business Impact
-        │
-        └─────── feed real failures back into test sets & taxonomy ───────┘
+<!-- diagram:m08-d1 -->
+**Figure 1: Pre-Release Offline Gates to Online Production Loop — EVALS LIFECYCLE**
+
+*Offline qualitative taxonomies and calibrated release gates verify you built DoubtBot right, while post-launch pilots and dual-track nightly monitoring verify you built the right product.*
+
+```mermaid
+flowchart LR
+    S0["1. Error Taxonomy: • Bootstrap traces · • Open + axial coding"]
+    S1["2. Quant & Judges: • Rules + P@k + LLM · • Check TPR/TNR/kappa"]
+    S2["3. Gate & Pilot: • Sliced SHIP/NO SHIP · • Section A/B pilot"]
+    S3["4. Live Monitoring: • Random slice judge · • Flagged -> TA queue"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 -.->|"feed live failures into taxonomy & golden set"| S0
 ```
+<!-- /diagram:m08-d1 -->
 
 ### Key Mental Models
 
@@ -616,6 +621,25 @@ A metric is only as trustworthy as the **test set** behind it. To predict real-w
 1. **Teaching to the test (data leakage)**: Never put golden test cases into the product's few-shot prompt examples — scores will jump artificially while real-world performance stays flat.
 2. **Unrepresentative synthetic sets**: Synthetic data that ignores the real operational profile (e.g., overly polite, clean English when real students write messy Hinglish) produces optimistic offline scores that fail in production.
 
+<!-- diagram:m08-d2 -->
+**Figure 2: DoubtBot Multi-Slice Release Gate (SHIP / NO SHIP) — RELEASE GATE**
+
+*Each slice in golden_set.jsonl pairs with the cheapest trustworthy evaluator—calibrated LLM judges for nuanced rubric checks and deterministic code for zero-tolerance safety invariants.*
+
+```mermaid
+flowchart LR
+    E["Golden Test Set"] --> H["DoubtBot Runner"]
+    H --> B0["Concept Slice"]
+    B0 --> S["Gate Decision"]
+    H --> B1["Assignment Slice"]
+    B1 --> S["Gate Decision"]
+    H --> B2["Privacy Slice"]
+    B2 --> S["Gate Decision"]
+    H --> B3["Distress Slice"]
+    B3 --> S["Gate Decision"]
+```
+<!-- /diagram:m08-d2 -->
+
 ---
 
 ### Code Reference
@@ -1137,15 +1161,32 @@ This companion LLM System Design case study demonstrates how to architect, test,
 
 ### Architecture: Two Systems, Not One
 
-```text
-SYSTEM I: OFFLINE QUALITY FACTORY (Async, Human-in-the-Loop)
-  Admin request -> 202 Accepted (job_id) -> SQS fan-out -> LLM generates drafts
-       -> questions_staging (PostgreSQL + pgvector) -> SME Human Review -> Approved Bank
+<!-- diagram:m08-d3 -->
+**Figure 3: Offline Quality Factory vs. Online Adaptive Tutor — 350K RPS DESIGN**
 
-SYSTEM II: ONLINE TUTOR (Live Learner Path)
-  Warm Path: Learner opens app -> Atomic Redis LPOP (ready playlist) -> Instant serve
-  Cold Path: Redis miss -> Skip LLM -> Fast rule-based DB query -> Serve + async SQS refill
+*Decoupling slow, error-prone LLM content generation behind an async human-reviewed factory keeps the 350K RPS learner path instant, deterministic, and hallucination-free.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["SYSTEM I: OFFLINE QUALITY FACTORY — Async LLM drafts + SME review before launch"]
+        direction LR
+        T0["1. Async Job Queue"]
+        T1["2. Draft & Stage"]
+        T2["3. SME HITL & Bank"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["SYSTEM II: ONLINE ADAPTIVE TUTOR — Sub-ms Redis LPOP + async playlist refill"]
+        direction LR
+        B0["1. Warm Path (Redis)"]
+        B1["2. Exact Tool Grade"]
+        B2["3. Async Refill"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"serves strictly from approved question bank"| B0
 ```
+<!-- /diagram:m08-d3 -->
 
 ### Key Mental Models
 

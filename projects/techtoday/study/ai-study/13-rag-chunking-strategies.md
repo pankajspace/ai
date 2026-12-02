@@ -32,12 +32,22 @@ A RAG system does not feed an entire book or manual into the LLM; it retrieves o
 
 ### How It Works
 
-```text
-Document ──► Split (50 / 150 / 400 chars, 10% overlap) ──► Embed (text-embedding-3-small)
-                                                                     │
-                                                                     ▼
-Same query ──► db.similarity_search(query, k) ◄── Separate Chroma collection per size
+<!-- diagram:m13-d1 -->
+**Figure 1: Chunk Granularity & Overlap Benchmark — GRANULARITY TRADE-OFF**
+
+*Splitting the same source document across isolated Chroma collections exposes the core RAG trade-off: tiny chunks shatter ideas mid-sentence, huge chunks dilute embeddings across topics, and medium chunks with 10%–20% overlap preserve complete boundary sentences.*
+
+```mermaid
+flowchart LR
+    E["Source Document"] --> H["Recursive Splitter"]
+    H --> B0["50 Chars · 15 Chunks"]
+    B0 --> S["Side-by-Side Eval"]
+    H --> B1["150 Chars · 5 Chunks"]
+    B1 --> S["Side-by-Side Eval"]
+    H --> B2["400 Chars · 2 Chunks"]
+    B2 --> S["Side-by-Side Eval"]
 ```
+<!-- /diagram:m13-d1 -->
 
 1. **`RecursiveCharacterTextSplitter` as the default baseline**: Rather than cutting blindly, it tries natural boundaries in priority order — paragraph breaks first, then line breaks, then spaces, and only splits inside a word as a last resort.
 2. **Controlled comparison on the heart article**: Splitting the same short text into `chunk_size` values of `50`, `150`, and `400` characters (with `10%` `chunk_overlap`) produces `16`, `6`, and `2` chunks respectively, each stored in its own `Chroma` collection (`heart_chunks_{size}`) so experiments do not cross-contaminate.
@@ -337,22 +347,22 @@ Many real-world documents — policies, manuals, wikis, technical docs, Markdown
 
 ### How It Works
 
-```text
-Shopper query ("I want running shoes")
-        │
-        ▼
-LLM (ChatOpenAI, reasoning_effort="none")
-        │  generates 4 hypothetical product titles
-        │  ("Nike Air Zoom Pegasus...", "Adidas Ultraboost...", ...)
-        ▼
-Combine: query + hypothetical answer
-        │
-        ▼
-Search index (BM25Okapi keyword search  OR  vector db.similarity_search)
-        │
-        ▼
-Top real matching documents returned
+<!-- diagram:m13-d2 -->
+**Figure 2: HyDE Query-to-Document Bridge — RETRIEVAL ENHANCEMENT**
+
+*HyDE bridges the phrasing gap between short, colloquial shopper queries and domain-specific catalog text by prompting a fast LLM to draft plausible target passages before searching, while still grounding the final answer strictly in real retrieved items.*
+
+```mermaid
+flowchart LR
+    S0["1. Vague Query: • 'I want running shoes' · • Colloquial phrasing"]
+    S1["2. HyDE Draft LLM: • ChatOpenAI call · • reasoning='none'"]
+    S2["3. Enriched Search: • Query + HyDE draft · • BM25Okapi or Vector"]
+    S3["4. Grounded Hits: • Real catalog items · • Fake draft discarded"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
 ```
+<!-- /diagram:m13-d2 -->
 
 1. **The mismatch without HyDE**: A shopper searches `"I want running shoes"`, while the catalog lists `"Nike Air Zoom Pegasus trainers"`, `"Asics Gel-Kayano stability trainers"`, and `"New Balance Fresh Foam trail trainers"`. Classic keyword search (`BM25Okapi`) finds only `1` item (`Adidas Ultraboost sneakers for men , Marathon Shoes`, score `1.59`) purely because it happens to contain the word `Shoes`.
 2. **The bridge with HyDE**: Prompting `ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")` to invent 4 realistic shoe-store titles produces domain-native terms (`Pegasus`, `Ultraboost`, `Fresh Foam`, `Gel-Kayano`, `trainers`). Searching BM25 with `shopper_query + " " + hyde_answer` lifts top scores from `~1.6` to `~9–10` and retrieves all three real running products.
@@ -414,22 +424,32 @@ No single chunking or retrieval technique wins everywhere. Choosing well means m
 
 Chunking and HyDE operate on opposite sides of the RAG pipeline, and strong systems pair them cleanly:
 
-```text
-INDEXING TIME (once per document)
-  Raw Doc ──► Clean whitespace ──► Choose Chunker:
-                                     • Structure-based (+ Recursive cap) for headed docs
-                                     • Semantic for unstructured topic-drifting text
-                                     • Recursive + 10–20% overlap as general baseline
-                                         │
-                                         ▼
-                              Embed chunks + preserve metadata ──► Store with deterministic IDs
+<!-- diagram:m13-d3 -->
+**Figure 3: Indexing Strategy Hierarchy vs. Query-Time Retrieval — END-TO-END RAG PIPELINE**
 
-QUERY TIME (every user question)
-  User Query ──► [Optional HyDE: LLM drafts hypothetical doc] ──► Search (Vector / BM25)
-                                                                          │
-                                                                          ▼
-                                                     Top-k real chunks ──► Grounded LLM Answer
+*Chunking shapes what units of knowledge exist in the index (paid once at ingestion), whereas HyDE and metadata filters shape how user questions locate those chunks at runtime (paid per query).*
+
+```mermaid
+flowchart TD
+    subgraph TOP["LANE 1 · INDEXING TIME (RUNS ONCE PER DOCUMENT)"]
+        direction LR
+        T0["1. Clean & Dedent"]
+        T1["2. Strategy Router"]
+        T2["3. Vector Store"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["LANE 2 · QUERY TIME (RUNS ON EVERY USER QUESTION)"]
+        direction LR
+        B0["1. User Question"]
+        B1["2. HyDE + Search"]
+        B2["3. Grounded Answer"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"Addressable chunks + section metadata"| B1
 ```
+<!-- /diagram:m13-d3 -->
 
 1. **Chunking shapes what can be found** by defining clean, well-sized, metadata-rich units of knowledge at ingestion time.
 2. **HyDE shapes how you search for it** by bridging the phrasing gap between a user's question and those stored chunks at query time.

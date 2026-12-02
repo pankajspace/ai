@@ -48,6 +48,23 @@ In interviews, the first filter is whether you clearly separate **what the model
    2. Test tool functions directly in isolation before blaming LLM reasoning for provider or parsing bugs.
    3. Fluency is never a correctness test: constrain tasks with evidence, preserve explicit error statuses, and enforce iteration limits so a failing tool cannot spin forever.
 
+<!-- diagram:m19-d1 -->
+**Figure 1: Workflow vs. Agent Autonomy Trade-Off Spectrum — SYSTEM DESIGN**
+
+*Interview-ready architectures start with deterministic code workflows and add bounded tool loops, stateful graphs, or multi-agent teams only when dynamic inputs or parallel I/O justify the cost.*
+
+```mermaid
+flowchart LR
+    S0["Fixed RAG Pipeline: • Known step sequence · • Retrieve -> Answer"]
+    S1["Bounded Tool Loop: • Single Strands agent · • Typed Python @tools"]
+    S2["Stateful Graph: • Explicit code edges · • Python guard checks"]
+    S3["Multi-Agent / A2A: • Parallel I/O workers · • Remote team A2A"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+```
+<!-- /diagram:m19-d1 -->
+
 ---
 
 ### Code Reference
@@ -95,15 +112,32 @@ When company knowledge changes frequently (e.g., 200 policy documents updated we
 
 ### How It Works
 
-```text
-Offline Indexing:
-  Amazon S3 (raw files) ─► Load & Chunk (+ metadata: country, version, effective_date)
-                        ─► Titan Text Embeddings ─► Vector Index (FAISS local / OpenSearch shared)
+<!-- diagram:m19-d2 -->
+**Figure 2: Access-Scoped Enterprise RAG & Atomic Indexing — RAG ARCHITECTURE**
 
-Online Query Path:
-  Employee Question + Trusted User Scope ─► Embed Question ─► Metadata-Filtered Search
-                                         ─► Optional Rerank ─► Claude (Bedrock) ─► Cited Answer
+*Because vector similarity and reranking measure relevance rather than permission, employee ACL metadata derived from trusted caller identity must pre-filter the index before generation.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["OFFLINE INGESTION & ATOMIC VERSION ROLLOUT"]
+        direction LR
+        T0["S3 Policy Docs"]
+        T1["Titan Embeddings"]
+        T2["OpenSearch Index"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["ONLINE ACCESS-SCOPED QUERY & REFUSAL GATE"]
+        direction LR
+        B0["Trusted Identity"]
+        B1["Pre-Filter + Rerank"]
+        B2["Bedrock Claude"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"ACL metadata pre-filter before top-k & reranking"| B1
 ```
+<!-- /diagram:m19-d2 -->
 
 ### Key Mental Models
 
@@ -254,16 +288,22 @@ Multi-agent architectures (e.g., news, finance, and sentiment specialists under 
 
 ### How Parallelism Shrinks the Critical Path
 
-```text
-Sequential (12s total):
-  Route (1s) ─► News (3s) ─► Finance (2s) ─► Sentiment (4s) ─► Synthesize (2s)
+<!-- diagram:m19-d3 -->
+**Figure 3: Parallel Critical Path & AWS Hosting Trade-Off Map — LATENCY & HOSTING**
 
-Parallel Independent Workers (7s ideal critical path):
-                   ┌─► News (3s)      ─┐
-  Route (1s) ──────┼─► Finance (2s)   ─┼─► Synthesize (2s)
-                   └─► Sentiment (4s) ─┘
-                   max(3, 2, 4) = 4s
+*Scheduling independent async workers concurrently via asyncio.gather cuts a 12-second sequential pipeline to a 7-second critical path, deployed on compute matched to statefulness and duration.*
+
+```mermaid
+flowchart LR
+    E["Route + Budget"] --> H["asyncio.gather()"]
+    H --> B0["News Worker (3s)"]
+    B0 --> S["Synthesize (2s)"]
+    H --> B1["Finance Worker (2s)"]
+    B1 --> S["Synthesize (2s)"]
+    H --> B2["Sentiment (4s)"]
+    B2 --> S["Synthesize (2s)"]
 ```
+<!-- /diagram:m19-d3 -->
 
 ### Key Mental Models
 

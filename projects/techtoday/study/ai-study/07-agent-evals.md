@@ -220,16 +220,32 @@ A RAG system has two distinct failure points: **finding the right passages** (re
 
 ### How It Works
 
-```text
-Query ──► Embed (text-embedding-3-small) ──► Cosine Similarity Top-k
-                                                    │
-                    ┌───────────────────────────────┴───────────────────────────────┐
-                    ▼                                                               ▼
-        Retrieval Metric (no LLM)                                        Generation (gpt-6-luna)
-        • Recall@k vs relevant_docs                                      • Context Relevance (judge)
-                                                                         • Answer Groundedness (judge)
-                                                                         • Answer Correctness (judge)
+<!-- diagram:m07-d1 -->
+**Figure 1: Separating Retrieval from Generation in RAG Evals — RAG TRIAD**
+
+*Scoring deterministic Recall@k on the retriever independently from the LLM judge's RAG triad pinpoints whether failures stem from missing policy chunks (k too small) or unfaithful generation.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["RETRIEVAL EVALUATION — Deterministic check vs. golden relevant_docs (no LLM)"]
+        direction LR
+        T0["1. Query Embedding"]
+        T1["2. Top-k Retriever"]
+        T2["3. Retrieval Score"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["GENERATION EVALUATION — Strict binary (0/1) LLM-as-judge across the RAG Triad"]
+        direction LR
+        B0["1. Context Generator"]
+        B1["2. Strict RAG Judge"]
+        B2["3. Root-Cause Fix"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T1 -.->|"retrieved top-k policy chunks"| B0
 ```
+<!-- /diagram:m07-d1 -->
 
 1. **Knowledge base & golden set**: 12 inventory policy passages where several concepts span multiple documents (e.g., ROP basics in Doc 0 + safety stock in Doc 1; EOQ formula in Doc 2 + sensitivity in Doc 3), paired with 10 questions carrying both `relevant_docs` and a `reference` answer.
 2. **Three configurations compared**:
@@ -478,13 +494,22 @@ In multi-specialist architectures, a **router** decides which downstream special
 
 ### How It Works
 
-```text
-User Query ──► [router node: with_structured_output(Route)]
-                      │
-                      ├── "reorder"  ──► [reorder specialist]  ──► END
-                      ├── "forecast" ──► [forecast specialist] ──► END
-                      └── "supplier" ──► [supplier specialist] ──► END
+<!-- diagram:m07-d2 -->
+**Figure 2: Constrained LangGraph Router & Specialist Evaluation — ROUTING EVAL**
+
+*Constrained Pydantic Literal output records the exact route decision in graph state so routing classification accuracy is measured separately from specialist prompt quality.*
+
+```mermaid
+flowchart LR
+    E["Domain Test Query"] --> H["Structured Router"]
+    H --> B0["Reorder Specialist"]
+    B0 --> S["Isolated Grading"]
+    H --> B1["Forecast Specialist"]
+    B1 --> S["Isolated Grading"]
+    H --> B2["Supplier Specialist"]
+    B2 --> S["Isolated Grading"]
 ```
+<!-- /diagram:m07-d2 -->
 
 1. **Constrained structured output**: A Pydantic `Route` schema with `Literal["reorder", "forecast", "supplier"]` bound via `llm.with_structured_output(Route)` forces the router to emit exactly one valid category label.
 2. **Conditional graph edges**: LangGraph's `StateGraph` wires `add_conditional_edges("router", route_edge, ...)` to dispatch each query to the matching specialist node, where each specialist uses the same base model with a tailored system prompt.
@@ -749,24 +774,25 @@ Disagreements to discuss (3):
 
 Every file in `07-agent-evals` fits into one continuous, evidence-driven improvement loop around the warehouse inventory advisor:
 
-```text
-1. Build Test Data ──► Dimensions → Tuples → Natural Queries + Golden Reference Answers
-                                            │
-2. Run Component Evals                      ▼
-   ├── langgraph_router.py         (Routing accuracy across reorder / forecast / supplier)
-   ├── prompt_evals_inventory.py   (Prompt V1 vs V2 → prompt_eval_results.csv)
-   ├── rag_evals_inventory.py      (k=1/2/3 + prompts → Recall@k + 3 judge metrics → rag_eval_results.csv)
-   └── tool_evals_inventory.py     (Precision, recall, efficiency, attribution, latency, cost)
-                                            │
-3. Human Review & Error Analysis            ▼
-   └── annotator.html              (Blind 👍/👎 + qualitative notes → ..._feedback.csv)
-                                   (Open → Axial → Selective coding to find top root cause)
-                                            │
-4. Validate & Calibrate Judge               ▼
-   └── judge_agreement.py          (Cohen's kappa + disagreement audit → refine judge rubric)
-                                            │
-5. Iterate ─────────────────────────────────┘ (Fix top failure mode, rerun full eval suite)
+<!-- diagram:m07-d3 -->
+**Figure 3: Evidence-Driven Agent Eval & Judge Calibration Loop — EVAL LIFECYCLE**
+
+*Structured synthetic tuples drive component evals, blind human annotation surfaces top failure modes via grounded theory, and Cohen's kappa aligns the LLM judge before each iteration.*
+
+```mermaid
+flowchart LR
+    S0["1. Tuple Dataset: • Dimension × tuple · • Edge-case queries"]
+    S1["2. Component Evals: • Router + Prompt A/B · • RAG Recall + Triad"]
+    S2["3. Blind Review: • Hides judge grades · • Human Pass / Fail"]
+    S3["4. Judge Alignment: • 2x2 confusion grid · • Cohen's kappa >=0.6"]
+    S4["5. Targeted Fix: • Fix #1 root cause · • Tighten judge rules"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 -.->|"rerun eval suite to confirm lift & 0 regressions"| S1
 ```
+<!-- /diagram:m07-d3 -->
 
 ---
 

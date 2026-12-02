@@ -9,6 +9,7 @@
     <meta name="description" content="Deterministic financial tools, analyst workflows, compliance guardrails, and the NPS Analyst in a Box architecture." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -347,22 +348,85 @@ print(summary.model_dump_json(indent=2))
 <h3 id="3-working-memory-episodic-memory-context-upkeep-concept">Concept<a class="headerlink" href="#3-working-memory-episodic-memory-context-upkeep-concept" title="Permanent link">#</a></h3>
 <p>Portfolio advisory is never a one-shot query: an agent must remember what the client said two minutes ago (<strong>working memory</strong>), recall what happened in similar market regimes months ago (<strong>episodic memory</strong>), respect house rules (<strong>semantic memory</strong>), and follow standard operating checklists (<strong>procedural memory</strong>) — all without bloating the context window or violating client suitability rules.</p>
 <h3 id="3-working-memory-episodic-memory-context-upkeep-how-working-episodic-memory-flow-labs-2b-2c">How Working &amp; Episodic Memory Flow (Labs 2B &amp; 2C)<a class="headerlink" href="#3-working-memory-episodic-memory-context-upkeep-how-working-episodic-memory-flow-labs-2b-2c" title="Permanent link">#</a></h3>
-<div class="ascii">DAY 1 (Working Memory -&gt; Journal)
-  Turn 1 + Turn 2  ──► SQLiteSession (RAM desk notepad: preserves 70/20/10 start)
-                             │
-                             ▼ (end of session: extract clean role/text pairs)
-                  LLM Reflection Prompt (structured JSON journal:
-                  summary, portfolio_allocation_trajectory, what_worked,
-                  what_didnt_work, key_points)
-                             │
-                             ▼ (embed document_text + store flattened metadata)
-                  Persistent ChromaDB (&quot;filing cabinet&quot; on disk)
-
-DAY 2 (Retrieval -&gt; Fresh Session)
-  New Market Query ──► ChromaDB semantic search ──► top match [&#x27;documents&#x27;][0][0]
-                             │
-                             ▼ (paste into prompt as &quot;guidance, not strict rules&quot;)
-                  Fresh SQLiteSession + Rebalancing Agent ──► Context-aware advice</div>
+<div class="study-diagram" data-diagram-id="m18-d1" aria-label="Figure 1: Working Session &amp; Episodic Memory Lifecycle">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Working Session &amp; Episodic Memory Lifecycle</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>FINANCE MEMORY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Working Session &amp; Episodic Memory Lifecycle">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Working Session &amp; Episodic Memory Lifecycle">
+<defs>
+<linearGradient id="grad-m18-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m18-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m18-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m18-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m18-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m18-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m18-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m18-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m18-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m18-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">DAY 1 — WORKING MEMORY TO EPISODIC JOURNAL</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">SQLiteSession</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Desk RAM notepad</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Keeps 70/20/10 base</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Explicit client caps</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">End-of-Day Reflect</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Structured JSON log</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Allocation path</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• What worked/failed</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChromaDB Archive</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Semantic embedding</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Flattened metadata</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Unique session IDs</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m18-d1-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m18-d1-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace">DAY 2 — REGIME-AWARE PORTFOLIO REBALANCING</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">New Market Query</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fresh regime shift</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Chroma top-1 match</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sourced house rules</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Rebalancing Agent</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fresh SQLiteSession</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Episode = guidance</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Python trade sizing</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m18-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Auditable Advice</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Suitability intact</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• No stale bet replay</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact trade deltas</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m18-d1-amber)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m18-d1-violet)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 490.0 214.0 L 490.0 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m18-d1-amber)" />
+<rect x="490.1" y="204.0" width="308.4" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="644.3" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Top episode injected as guidance, not a rule</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">SQLiteSession preserves multi-turn portfolio state within Day 1, while end-of-day JSON reflections feed ChromaDB so future sessions recall past market regimes as guidance rather than rigid rules.</p>
+</div>
 <h3 id="3-working-memory-episodic-memory-context-upkeep-key-mental-models">Key Mental Models<a class="headerlink" href="#3-working-memory-episodic-memory-context-upkeep-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Four memory types in a bank</strong>:
@@ -476,20 +540,75 @@ print(route_query(&quot;crypto_tip&quot;, &quot;Which coin will 10x?&quot;, tool
 <h3 id="4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-concept">Concept<a class="headerlink" href="#4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-concept" title="Permanent link">#</a></h3>
 <p>High-stakes financial workflows cannot rely on a single unverified LLM pass. Production systems combine <strong>structured planning</strong>, <strong>deterministic computation</strong>, <strong>visible reasoning traces</strong>, <strong>multi-path voting</strong> for ambiguous calls, <strong>evaluator–optimizer verification loops</strong>, and <strong>multi-layer guardrails</strong>.</p>
 <h3 id="4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-how-the-evaluatoroptimizer-news-loop-works-lab-2e">How the Evaluator–Optimizer News Loop Works (Lab 2E)<a class="headerlink" href="#4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-how-the-evaluatoroptimizer-news-loop-works-lab-2e" title="Permanent link">#</a></h3>
-<div class="ascii">User Request (&quot;5 Eurozone Reuters news items, last 2 days, with links&quot;)
-       │
-       ▼
-[News Searcher Agent] (WebSearchTool + full running chat history: input_items)
-       │
-       ▼ latest_outline (newest summary only — fresh eyes, fewer tokens)
-[News Evaluator Agent] (output_type = EvaluationFeedback: score + feedback)
-       │
-       ├── score == &quot;successful&quot; ──────────────────► Return verified summary
-       │
-       └── score == &quot;unsuccessful&quot;
-              │
-              ├── nbr_iterations &gt; max_iteration ──► Stop (prevent runaway spend)
-              └── else ──► Append summary + judge feedback to input_items ──► Retry</div>
+<div class="study-diagram" data-diagram-id="m18-d2" aria-label="Figure 2: Evaluator–Optimizer Loop &amp; 4-Layer Risk Guardrails">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Evaluator–Optimizer Loop &amp; 4-Layer Risk Guardrails</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>RISK GUARDRAILS</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Evaluator–Optimizer Loop &amp; 4-Layer Risk Guardrails">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 343" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Evaluator–Optimizer Loop &amp; 4-Layer Risk Guardrails">
+<defs>
+<linearGradient id="grad-m18-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m18-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m18-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m18-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m18-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m18-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m18-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m18-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m18-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m18-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="319" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m18-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Input Scope Gate</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reject out-of-scope</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Dynamic date window</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Restricted tickers</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Input + Tool guards</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m18-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Searcher + Python</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Live Web/Market API</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Python exact math</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Full input_items</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Draft generation</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m18-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Typed Evaluator</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fresh-eyes outline</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Literal pass/fail</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hard max_iteration</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Task baton guard</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m18-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Compliance Gate</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Blocks guarantees</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Requires citations</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Redacts client PII</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Output guard</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m18-d2-cyan)" />
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m18-d2-violet)" />
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m18-d2-amber)" />
+<path d="M 609.5 193.0 L 609.5 231.0 L 370.5 231.0 L 370.5 196.0" stroke="#f87171" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m18-d2-rose)" />
+<rect x="342.4" y="221.0" width="295.2" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="490.0" y="235.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">unsuccessful + feedback (&lt;= max_iteration)</text>
+<rect x="28" y="267.0" width="924" height="46" rx="7" fill="#090e17" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="294.0" fill="#fde68a" font-size="11" font-weight="700" font-family="monospace">GOLDEN FINANCE RULE</text>
+<rect x="248.3" y="280.0" width="150.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="323.3" y="294.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Python Computes Math</text>
+<rect x="493.4" y="280.0" width="150.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="568.4" y="294.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Typed JSON Contracts</text>
+<rect x="731.9" y="280.0" width="163.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="813.5" y="294.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Citation-Backed Claims</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">A typed Evaluator–Optimizer loop with a hard retry ceiling verifies freshness and links, surrounded by input, tool, task, and output guardrails that block restricted tickers and ungrounded claims.</p>
+</div>
 <h3 id="4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-key-mental-models">Key Mental Models<a class="headerlink" href="#4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Five planning patterns on a trading desk</strong>:
@@ -732,26 +851,82 @@ print(tag.model_dump())
 <h3 id="6-capstone-architecture-nps-analyst-in-a-box-concept">Concept<a class="headerlink" href="#6-capstone-architecture-nps-analyst-in-a-box-concept" title="Permanent link">#</a></h3>
 <p>The capstone applies the multi-agent finance blueprint to a bank&#x27;s internal customer experience problem: turning 600 quarterly Net Promoter Score (NPS) survey responses (with 536 free-text comments) into a CEO-ready one-page brief that explains <strong>how bad the drop is</strong>, <strong>why it happened</strong>, <strong>how much revenue is at risk</strong>, and <strong>what to fix first vs. who to call back this week</strong> — with every number computed and verified by plain Python.</p>
 <h3 id="6-capstone-architecture-nps-analyst-in-a-box-how-the-3-phase-team-code-auditor-work">How the 3-Phase Team &amp; Code Auditor Work<a class="headerlink" href="#6-capstone-architecture-nps-analyst-in-a-box-how-the-3-phase-team-code-auditor-work" title="Permanent link">#</a></h3>
-<div class="ascii">                    [OrchestratorAgent] (Director — calls specialists via .as_tool())
-                             │
-        ┌────────────────────┼────────────────────┐
-        ▼ (Phase 1: Parallel Analysis — independent specialists)
-[ScoreAnalystAgent]  [VoiceOfCustomerAgent]  [ChurnRiskAgent]
-(overview, segments,  (comment themes,        (revenue at risk,
- margin of error)      real customer quotes)   score-comment mismatches)
-        │                    │                    │
-        └────────────────────┼────────────────────┘
-                             ▼ (Phase 2: Dependent Planning — needs top themes)
-                    [ActionPlannerAgent]
-                    (what-if fix impact: NPS points &amp; ₹ saved + callback list)
-                             │
-                             ▼ (Phase 3: Pure Synthesis — no tools)
-                    [ReportWriterAgent]
-                    (1-page CEO brief + GREEN / AMBER / RED alert + DATA CAVEATS)
-                             │
-                             ▼ (Deterministic Auditor at the Door — NO LLM)
-                       [fact_check.py]
-              (re-computes headline metrics, verifies brief quotes them accurately)</div>
+<div class="study-diagram" data-diagram-id="m18-d3" aria-label="Figure 3: NPS Analyst in a Box &amp; Deterministic Code Auditor">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: NPS Analyst in a Box &amp; Deterministic Code Auditor</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>CAPSTONE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: NPS Analyst in a Box &amp; Deterministic Code Auditor">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 352" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: NPS Analyst in a Box &amp; Deterministic Code Auditor">
+<defs>
+<linearGradient id="grad-m18-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m18-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m18-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m18-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m18-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m18-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m18-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m18-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m18-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m18-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="328" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="103.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m18-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="112.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="129.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Orchestrator</text>
+<rect x="37.0" y="145.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 600 NPS surveys</text>
+<text x="44.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 3-phase director</text>
+<text x="44.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .as_tool() calls</text>
+<text x="116.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Manager layer</text>
+<rect x="244.0" y="93.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m18-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="102.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="119.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Python Tool Hands</text>
+<rect x="253.0" y="135.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="153.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• survey_tools.py</text>
+<text x="260.0" y="170.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 95% MoE &amp; &lt;30 flag</text>
+<text x="260.0" y="187.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ₹ lakh churn math</text>
+<text x="347.0" y="248.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Zero LLM arithmetic</text>
+<rect x="770.0" y="103.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m18-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="112.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="129.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Writer + Auditor</text>
+<rect x="779.0" y="145.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="163.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1-page CEO brief</text>
+<text x="786.0" y="180.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• DATA CAVEATS block</text>
+<text x="786.0" y="197.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• fact_check.py gate</text>
+<text x="861.0" y="238.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Verified numbers</text>
+<path d="M 206.0 176.0 L 240.0 176.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m18-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m18-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ScoreAnalystAgent</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Segment NPS &amp; MoE</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Flags low_sample</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 176.0 L 766.0 176.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-cyan)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m18-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">VoiceOfCustomer</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 536 text comments</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Verbatim quotes</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 176.0 L 766.0 176.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-amber)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m18-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChurnRisk &amp; Plan</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ₹ lakh rev at risk</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Rank pts vs ₹ saved</text>
+<path d="M 452.0 176.0 L 473.0 176.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 176.0 L 766.0 176.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m18-d3-rose)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Parallel specialist agents connect survey comments to financial churn exposure, while fact_check.py deterministically recomputes every metric, sign, and ₹ lakh figure before CEO delivery.</p>
+</div>
 <h3 id="6-capstone-architecture-nps-analyst-in-a-box-key-mental-models">Key Mental Models<a class="headerlink" href="#6-capstone-architecture-nps-analyst-in-a-box-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Just-enough NPS math &amp; statistical honesty</strong>:
@@ -909,6 +1084,7 @@ print(tag.model_dump())
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

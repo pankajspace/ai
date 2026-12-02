@@ -197,24 +197,32 @@ Portfolio advisory is never a one-shot query: an agent must remember what the cl
 
 ### How Working & Episodic Memory Flow (Labs 2B & 2C)
 
-```text
-DAY 1 (Working Memory -> Journal)
-  Turn 1 + Turn 2  ──► SQLiteSession (RAM desk notepad: preserves 70/20/10 start)
-                             │
-                             ▼ (end of session: extract clean role/text pairs)
-                  LLM Reflection Prompt (structured JSON journal:
-                  summary, portfolio_allocation_trajectory, what_worked,
-                  what_didnt_work, key_points)
-                             │
-                             ▼ (embed document_text + store flattened metadata)
-                  Persistent ChromaDB ("filing cabinet" on disk)
+<!-- diagram:m18-d1 -->
+**Figure 1: Working Session & Episodic Memory Lifecycle — FINANCE MEMORY**
 
-DAY 2 (Retrieval -> Fresh Session)
-  New Market Query ──► ChromaDB semantic search ──► top match ['documents'][0][0]
-                             │
-                             ▼ (paste into prompt as "guidance, not strict rules")
-                  Fresh SQLiteSession + Rebalancing Agent ──► Context-aware advice
+*SQLiteSession preserves multi-turn portfolio state within Day 1, while end-of-day JSON reflections feed ChromaDB so future sessions recall past market regimes as guidance rather than rigid rules.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["DAY 1 — WORKING MEMORY TO EPISODIC JOURNAL"]
+        direction LR
+        T0["SQLiteSession"]
+        T1["End-of-Day Reflect"]
+        T2["ChromaDB Archive"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["DAY 2 — REGIME-AWARE PORTFOLIO REBALANCING"]
+        direction LR
+        B0["New Market Query"]
+        B1["Rebalancing Agent"]
+        B2["Auditable Advice"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"Top episode injected as guidance, not a rule"| B1
 ```
+<!-- /diagram:m18-d1 -->
 
 ### Key Mental Models
 
@@ -288,22 +296,23 @@ High-stakes financial workflows cannot rely on a single unverified LLM pass. Pro
 
 ### How the Evaluator–Optimizer News Loop Works (Lab 2E)
 
-```text
-User Request ("5 Eurozone Reuters news items, last 2 days, with links")
-       │
-       ▼
-[News Searcher Agent] (WebSearchTool + full running chat history: input_items)
-       │
-       ▼ latest_outline (newest summary only — fresh eyes, fewer tokens)
-[News Evaluator Agent] (output_type = EvaluationFeedback: score + feedback)
-       │
-       ├── score == "successful" ──────────────────► Return verified summary
-       │
-       └── score == "unsuccessful"
-              │
-              ├── nbr_iterations > max_iteration ──► Stop (prevent runaway spend)
-              └── else ──► Append summary + judge feedback to input_items ──► Retry
+<!-- diagram:m18-d2 -->
+**Figure 2: Evaluator–Optimizer Loop & 4-Layer Risk Guardrails — RISK GUARDRAILS**
+
+*A typed Evaluator–Optimizer loop with a hard retry ceiling verifies freshness and links, surrounded by input, tool, task, and output guardrails that block restricted tickers and ungrounded claims.*
+
+```mermaid
+flowchart LR
+    S0["Input Scope Gate: • Reject out-of-scope · • Dynamic date window"]
+    S1["Searcher + Python: • Live Web/Market API · • Python exact math"]
+    S2["Typed Evaluator: • Fresh-eyes outline · • Literal pass/fail"]
+    S3["Compliance Gate: • Blocks guarantees · • Requires citations"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S2 -.->|"unsuccessful + feedback (<= max_iteration)"| S1
 ```
+<!-- /diagram:m18-d2 -->
 
 ### Key Mental Models
 
@@ -470,28 +479,22 @@ The capstone applies the multi-agent finance blueprint to a bank's internal cust
 
 ### How the 3-Phase Team & Code Auditor Work
 
-```text
-                    [OrchestratorAgent] (Director — calls specialists via .as_tool())
-                             │
-        ┌────────────────────┼────────────────────┐
-        ▼ (Phase 1: Parallel Analysis — independent specialists)
-[ScoreAnalystAgent]  [VoiceOfCustomerAgent]  [ChurnRiskAgent]
-(overview, segments,  (comment themes,        (revenue at risk,
- margin of error)      real customer quotes)   score-comment mismatches)
-        │                    │                    │
-        └────────────────────┼────────────────────┘
-                             ▼ (Phase 2: Dependent Planning — needs top themes)
-                    [ActionPlannerAgent]
-                    (what-if fix impact: NPS points & ₹ saved + callback list)
-                             │
-                             ▼ (Phase 3: Pure Synthesis — no tools)
-                    [ReportWriterAgent]
-                    (1-page CEO brief + GREEN / AMBER / RED alert + DATA CAVEATS)
-                             │
-                             ▼ (Deterministic Auditor at the Door — NO LLM)
-                       [fact_check.py]
-              (re-computes headline metrics, verifies brief quotes them accurately)
+<!-- diagram:m18-d3 -->
+**Figure 3: NPS Analyst in a Box & Deterministic Code Auditor — CAPSTONE**
+
+*Parallel specialist agents connect survey comments to financial churn exposure, while fact_check.py deterministically recomputes every metric, sign, and ₹ lakh figure before CEO delivery.*
+
+```mermaid
+flowchart LR
+    E["Orchestrator"] --> H["Python Tool Hands"]
+    H --> B0["ScoreAnalystAgent"]
+    B0 --> S["Writer + Auditor"]
+    H --> B1["VoiceOfCustomer"]
+    B1 --> S["Writer + Auditor"]
+    H --> B2["ChurnRisk & Plan"]
+    B2 --> S["Writer + Auditor"]
 ```
+<!-- /diagram:m18-d3 -->
 
 ### Key Mental Models
 

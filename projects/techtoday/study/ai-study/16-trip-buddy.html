@@ -9,6 +9,7 @@
     <meta name="description" content="Multi-tool travel assistant combining structured planning, memory pipelines, RAG, and A2A agent delegation." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>14 Code Snippets</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
+                    <span>10 Sections</span> <span class="dot">&bull;</span> <span>14 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>7 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -1116,14 +1117,85 @@ Agent:
 <h3 id="6-decoupling-tools-with-model-context-protocol-mcp-concept">Concept<a class="headerlink" href="#6-decoupling-tools-with-model-context-protocol-mcp-concept" title="Permanent link">#</a></h3>
 <p><strong>MCP (Model Context Protocol)</strong> separates <em>where tools and data live</em> from <em>which AI app uses them</em>. Instead of embedding SQLite and Python tools inside the agent, <code>trip_mcp_server.py</code> exposes them over a standard protocol (<code>FastMCP</code>, <code>stdio</code> transport) so any MCP host — <code>trip_10_mcp_agent.py</code>, Claude Desktop, Cursor, or VS Code — can discover and invoke them without custom glue code.</p>
 <h3 id="6-decoupling-tools-with-model-context-protocol-mcp-how-it-works">How It Works<a class="headerlink" href="#6-decoupling-tools-with-model-context-protocol-mcp-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">Host (trip_10_mcp_agent.py: LLM + RAG + ReAct loop + Gradio)
-       │
-       ├── ClientSession (MCP Client) ◄─── stdin / stdout (JSON-RPC) ───► trip_mcp_server.py (MCP Server)
-       │        1. initialize() handshake                                    ├── SQLite (3 tables, 10 places)
-       │        2. list_tools() → discover schemas                           ├── @mcp.tool()     (LLM-controlled)
-       │        3. read_resource(&quot;trips://destinations&quot;)                     ├── @mcp.resource() (App-controlled)
-       │        4. get_prompt(&quot;plan_trip&quot;, args)  [on /plan]                 └── @mcp.prompt()   (User-controlled)
-       │        5. call_tool(name, args)          [inside ReAct loop]</div>
+<div class="study-diagram" data-diagram-id="m16-d1" aria-label="Figure 1: Decoupled MCP Host, Client &amp; SQLite Server">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Decoupled MCP Host, Client &amp; SQLite Server</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>MCP PROTOCOL BOUNDARY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Decoupled MCP Host, Client &amp; SQLite Server">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Decoupled MCP Host, Client &amp; SQLite Server">
+<defs>
+<linearGradient id="grad-m16-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m16-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m16-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m16-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m16-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m16-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m16-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m16-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m16-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m16-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">MCP HOST &amp; CLIENT (TRIP_10_MCP_AGENT.PY · LLM + RAG + GRADIO)</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Handshake &amp; List</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stdio_client spawn</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• session.initialize()</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• list_tools() allowlist</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Context Assembly</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• read_resource(uri)</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChromaDB top-3 RAG</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• /plan → get_prompt()</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. ReAct Tool Calls</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• mcp_tool_to_openai()</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• call_tool(name, args)</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Data ≠ instructions</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m16-d1-cyan)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m16-d1-violet)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">MCP SERVER (TRIP_MCP_SERVER.PY · FASTMCP + 3-TABLE SQLITE)</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. SQLite 3-Way DB</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• places + stays + costs</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 10 trips from BLR</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hidden from host SQL</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. @mcp.tool() Suite</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• db_lookup &amp; list_dest</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• compute_trip_cost</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Pydantic Field guards</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m16-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Resource &amp; Prompt</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• trips://destinations</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• trips://place/{id}</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• plan_trip() template</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#34d399" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m16-d1-emerald)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m16-d1-amber)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 490.0 214.0 L 490.0 269.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d1-amber)" />
+<rect x="480.2" y="204.0" width="328.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="644.3" y="218.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">JSON-RPC 2.0 over clean stdio (structured JSON)</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Externalizing SQLite tables and cost calculators behind FastMCP over JSON-RPC stdio lets any MCP host discover tools, read URI resources, and render user prompts without coupling to database schemas—while keeping stdout strictly free of stray print() calls.</p>
+</div>
 <h3 id="6-decoupling-tools-with-model-context-protocol-mcp-key-mental-models">Key Mental Models<a class="headerlink" href="#6-decoupling-tools-with-model-context-protocol-mcp-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Host, Client, Server roles</strong>:
@@ -1394,20 +1466,82 @@ people
 </ol></li>
 <li><strong>The 5-step Short-Term → Long-Term Pipeline</strong>:</li>
 </ol>
-<div class="ascii">Chat ends (short-term messages)
-       │
-       ▼
-  1. EXTRACT + 2. CLASSIFY   LLM with_structured_output(MemoryList)
-       │                     (skips small talk &amp; sensitive IDs/passwords)
-       ▼
-  3. CONSOLIDATE             Compare against existing memory:
-       │                     ADD (new) │ UPDATE (changed fact) │ SKIP (duplicate)
-       ▼
-  4. STORE                   facts/rules → SQLite | episodes → ChromaDB (dedup if dist &lt; 0.08)
-       │
-  ═════╪═════ (App restarts / New session) ═════
-       ▼
-  5. RECALL                  Load ALL facts + ALL rules + Top-2 relevant episodes → System Prompt</div>
+<div class="study-diagram" data-diagram-id="m16-d2" aria-label="Figure 2: Multi-Store Memory Consolidation &amp; Recall Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Multi-Store Memory Consolidation &amp; Recall Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>4-TYPE AGENT MEMORY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Multi-Store Memory Consolidation &amp; Recall Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Multi-Store Memory Consolidation &amp; Recall Pipeline">
+<defs>
+<linearGradient id="grad-m16-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m16-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m16-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m16-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m16-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m16-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m16-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m16-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m16-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m16-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m16-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. Working Chat</text>
+<rect x="37.0" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Active history</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• trim(keep_last=10)</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Follow-up context</text>
+<text x="110.8" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Short-term RAM</text>
+<rect x="217.6" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m16-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="226.6" y="45.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. Extract &amp; Type</text>
+<rect x="226.6" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="233.6" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Structured LLM out</text>
+<text x="233.6" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• fact|episode|rule</text>
+<text x="233.6" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Skips PII &amp; chat</text>
+<text x="300.4" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">MemoryList schema</text>
+<rect x="407.2" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m16-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="416.2" y="45.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. Consolidate</text>
+<rect x="416.2" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="423.2" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Reuse snake_case</text>
+<text x="423.2" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• ADD|UPDATE|SKIP</text>
+<text x="423.2" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Dedup dist &lt; 0.08</text>
+<text x="490.0" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Conflict-free</text>
+<rect x="596.8" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m16-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="45.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. Dual-DB Store</text>
+<rect x="605.8" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="612.8" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• SQLite: facts/rules</text>
+<text x="612.8" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Chroma: episodes</text>
+<text x="612.8" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Survives restarts</text>
+<text x="679.6" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">memory_store/</text>
+<rect x="786.4" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m16-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="795.4" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="869.2" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5. Smart Recall</text>
+<rect x="795.4" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="802.4" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• All facts + rules</text>
+<text x="802.4" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Top-2 episodes</text>
+<text x="802.4" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• System injection</text>
+<text x="869.2" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Next session</text>
+<path d="M 195.6 113.5 L 213.6 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d2-cyan)" />
+<path d="M 385.2 113.5 L 403.2 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d2-violet)" />
+<path d="M 574.8 113.5 L 592.8 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d2-amber)" />
+<path d="M 764.4 113.5 L 782.4 113.5" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d2-emerald)" />
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#f87171" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#fecaca" font-size="11" font-weight="700" font-family="monospace">PRIVACY &amp; USER CONTROL</text>
+<rect x="239.9" y="222.0" width="202.8" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="341.3" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Drops passwords, cards &amp; IDs</text>
+<rect x="481.1" y="222.0" width="196.2" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="579.2" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Live filing-cabinet UI view</text>
+<rect x="725.6" y="222.0" width="183.0" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="817.1" y="236.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">1-click Forget Everything</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Short-term chat history handles immediate follow-ups via a 10-message sliding window, while ending a session triggers structured LLM extraction, key-aware consolidation, and dual persistence—SQLite for exact facts/rules and ChromaDB for semantic past-trip episodes.</p>
+</div>
 <ol>
 <li><strong>Transparency &amp; user control (<code>trip_13_memory_agent.py</code>)</strong>: The Gradio <code>Blocks</code> UI displays the live filing cabinet alongside the chat, lets the user explicitly trigger <strong>End chat &amp; save to memory</strong>, and provides a <strong>Forget everything</strong> button (<code>ltm.forget_everything()</code>) — essential privacy hygiene for any persistent memory system.</li>
 </ol>
@@ -1660,16 +1794,96 @@ Facts change. One key holds one value, so a new value replaces the old one:
 <h3 id="8-multi-agent-collaboration-with-a2a-concept">Concept<a class="headerlink" href="#8-multi-agent-collaboration-with-a2a-concept" title="Permanent link">#</a></h3>
 <p>While <strong>MCP</strong> connects an agent to <strong>tools and data</strong>, <strong>A2A (Agent-to-Agent)</strong> connects an agent to <strong>another autonomous agent</strong> owned by a different service or team. Trip Buddy knows prices and math (via MCP), while <code>trip_guide_agent.py</code> is an independent HTTP/JSON-RPC agent with its own LLM and private <code>LOCAL_NOTES</code> about things to do, local food, and seasonal weather. Instead of duplicating the guide&#x27;s logic, Trip Buddy asks it over A2A.</p>
 <h3 id="8-multi-agent-collaboration-with-a2a-how-it-works">How It Works<a class="headerlink" href="#8-multi-agent-collaboration-with-a2a-how-it-works" title="Permanent link">#</a></h3>
-<div class="ascii">User: &quot;Can 4 of us do Goa for 3 nights in Dec? What should we do there?&quot;
-                                   │
-                                   ▼
-                     Trip Buddy (trip_15_a2a_agent.py)
-                     ├── RAG (ChromaDB travel notebook)
-                     ├── MCP (stdio) ──► trip_mcp_server.py
-                     │                    (db_lookup, compute_trip_cost, list_destinations)
-                     └── A2A (HTTP/JSON-RPC) ──► trip_guide_agent.py (:9999)
-                                                  ├── /.well-known/agent-card.json (Discovery)
-                                                  └── GuideExecutor → guide_brain (LOCAL_NOTES + LLM)</div>
+<div class="study-diagram" data-diagram-id="m16-d3" aria-label="Figure 3: Trip Buddy Multi-Source Storage, RAG, MCP &amp; A2A Hub">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Trip Buddy Multi-Source Storage, RAG, MCP &amp; A2A Hub</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>MULTI-AGENT ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Trip Buddy Multi-Source Storage, RAG, MCP &amp; A2A Hub">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Trip Buddy Multi-Source Storage, RAG, MCP &amp; A2A Hub">
+<defs>
+<linearGradient id="grad-m16-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m16-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m16-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m16-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m16-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m16-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m16-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m16-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m16-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m16-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="476" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="153.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m16-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="162.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="179.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Traveler Query</text>
+<rect x="37.0" y="195.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• &quot;Goa in Dec for 4?&quot;</text>
+<text x="44.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cost + sights +</text>
+<text x="44.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  food</text>
+<text x="44.0" y="264.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Multi-turn Gradio</text>
+<text x="44.0" y="281.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  UI</text>
+<text x="116.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">trip_15_a2a_agent.py</text>
+<rect x="244.0" y="143.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m16-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="152.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="169.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Trip Buddy ReAct</text>
+<rect x="253.0" y="185.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="203.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• gpt-6-luna planner</text>
+<text x="260.0" y="220.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Injects RAG + Memory</text>
+<text x="260.0" y="237.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Routes MCP vs. A2A</text>
+<text x="260.0" y="254.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• MAX_STEPS loop cap</text>
+<text x="347.0" y="298.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Coordinator host</text>
+<rect x="770.0" y="153.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m16-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="162.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="179.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Grounded Trip Plan</text>
+<rect x="779.0" y="195.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="213.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact ₹/person split</text>
+<text x="786.0" y="230.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Sights, food &amp;</text>
+<text x="786.0" y="247.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  weather</text>
+<text x="786.0" y="264.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Graceful if A2A down</text>
+<text x="861.0" y="288.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">End-to-end synthesis</text>
+<path d="M 206.0 226.0 L 240.0 226.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m16-d3-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m16-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChromaDB Travel RAG</text>
+<rect x="503.0" y="76.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Monsoon &amp; buffer KB</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Shared world wisdom</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 76.0 L 490.0 76.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-violet)" />
+<path d="M 732.0 76.0 L 751.0 76.0 L 751.0 226.0 L 766.0 226.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-amber)" />
+<rect x="494.0" y="134.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m16-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="143.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="160.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Dual Long-Term Mem</text>
+<rect x="503.0" y="176.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="194.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• SQLite facts &amp; rules</text>
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Chroma past episodes</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 176.0 L 490.0 176.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-violet)" />
+<path d="M 732.0 176.0 L 751.0 176.0 L 751.0 226.0 L 766.0 226.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-emerald)" />
+<rect x="494.0" y="234.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m16-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="243.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="260.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">MCP Places &amp; Math</text>
+<rect x="503.0" y="276.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="294.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• stdio SQLite 3-way DB</text>
+<text x="510.0" y="311.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Exact room/cost math</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 276.0 L 490.0 276.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-violet)" />
+<path d="M 732.0 276.0 L 751.0 276.0 L 751.0 226.0 L 766.0 226.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-cyan)" />
+<rect x="494.0" y="334.0" width="236.0" height="84.0" rx="8" fill="url(#grad-m16-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="343.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="360.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">A2A Local Guide</text>
+<rect x="503.0" y="376.0" width="218.0" height="36.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="394.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• HTTP :9999 JSON-RPC</text>
+<text x="510.0" y="411.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Weather, food &amp; sights</text>
+<path d="M 452.0 226.0 L 473.0 226.0 L 473.0 376.0 L 490.0 376.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-violet)" />
+<path d="M 732.0 376.0 L 751.0 376.0 L 751.0 226.0 L 766.0 226.0" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m16-d3-rose)" />
+<path d="M 861.0 300.5 L 861.0 446.0 L 347.0 446.0 L 347.0 313.5" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m16-d3-amber)" />
+<rect x="453.1" y="436.0" width="301.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="450.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">MCP tool JSON &amp; A2A replies loop into ReAct</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">The final Trip Buddy architecture combines ChromaDB world-knowledge RAG, dual-store user memory, deterministic MCP pricing/SQLite tools over stdio, and remote HTTP/JSON-RPC A2A delegation to a specialist Local Guide agent for weather, food, and sightseeing.</p>
+</div>
 <h3 id="8-multi-agent-collaboration-with-a2a-key-mental-models">Key Mental Models<a class="headerlink" href="#8-multi-agent-collaboration-with-a2a-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>MCP vs. A2A in one line</strong>:
@@ -1998,6 +2212,7 @@ guide says : December is peak pleasant weather in Hampi! Catch sunrise at Matang
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

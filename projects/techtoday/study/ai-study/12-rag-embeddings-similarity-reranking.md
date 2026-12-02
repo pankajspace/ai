@@ -365,15 +365,22 @@ Real search and RAG systems rarely search single words — they search sentences
 
 ### How It Works
 
-```text
-Documents (one per line) ──► SentenceTransformer (384-d) ──► Document Vectors
-                                                                    │
-                                                                    ▼
-User Query ────────────────► SentenceTransformer (384-d) ──► Cosine Similarity
-                                                                    │
-                                                                    ▼
-                                                        Sort Best-First ──► Top-K Docs
+<!-- diagram:m12-d1 -->
+**Figure 1: Bi-Encoder Sentence Embeddings & Top-K Cosine Search — STAGE 1 RECALL**
+
+*Documents and the user query are independently projected into a shared 384-dimensional meaning space, scored by directional cosine similarity rather than vector magnitude, and sorted to return the Top-K matches.*
+
+```mermaid
+flowchart LR
+    S0["Docs & User Query: • Chunks (1 per line) · • Paraphrase queries"]
+    S1["MiniLM Bi-Encoder: • all-MiniLM-L6-v2 · • N x 384 doc matrix"]
+    S2["Cosine Similarity: • Compares angle only · • Length-invariant"]
+    S3["Top-K Candidates: • Sort best-first · • Slice min(K, len)"]
+    S0 -->|"Encode"| S1
+    S1 -->|"384-d Vecs"| S2
+    S2 -->|"Scores"| S3
 ```
+<!-- /diagram:m12-d1 -->
 
 ### Key Mental Models
 
@@ -484,18 +491,32 @@ Production RAG and search systems rarely rely on a single model. Instead, they u
 
 ### How It Works
 
-```text
-All Documents (potentially millions)
-        │
-        ▼
-[Stage 1: Bi-Encoder Retrieval]  ── fast, rough (pre-computed vectors + cosine)
-        │
-        ▼  Top-K candidates (e.g., 20–50)
-[Stage 2: Cross-Encoder Rerank]  ── slow, precise (reads query + doc together)
-        │
-        ▼
-Final Ranked Results (best 3–5 sent to LLM)
+<!-- diagram:m12-d2 -->
+**Figure 2: Two-Stage Retrieval Funnel — Bi-Encoder vs. Cross-Encoder — RETRIEVE & RERANK**
+
+*Stage 1 scans millions of pre-computed vectors in milliseconds for broad recall, while Stage 2 runs full cross-attention on (query, candidate) pairs across only the Top-K finalists to promote genuinely informative answers.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["STAGE 1: BI-ENCODER RETRIEVAL  •  Fast Coarse Recall Over Full Corpus"]
+        direction LR
+        T0["Full Doc Corpus"]
+        T1["Separate Vectors"]
+        T2["Top-K Pool (20-50)"]
+        T0 --> T1
+        T1 --> T2
+    end
+    subgraph BOT["STAGE 2: CROSS-ENCODER RERANKING  •  Joint Self-Attention for High Precision"]
+        direction LR
+        B0["Joint (Query, Doc)"]
+        B1["MS-MARCO Reranker"]
+        B2["Best 3-5 to LLM"]
+        B0 --> B1
+        B1 --> B2
+    end
+    T2 -.->|"Pair Query with Top-K Docs [(q, d1)..(q, dK)]"| B0
 ```
+<!-- /diagram:m12-d2 -->
 
 ### Key Mental Models
 
@@ -725,10 +746,20 @@ Each exercise in `12-rag-embeddings-similarity-reranking` builds one layer of th
 2. **Exercise 1.2 (`2_similarity_search_app.py`)**: Scales from single words to whole sentences (`all-MiniLM-L6-v2`, 384 dimensions) and implements Top-K semantic retrieval — finding relevant documents even with zero shared keywords.
 3. **Exercise 1.3 (`3_reranking_app.py`)**: Solves bi-encoder blindness to superficial word repetition by adding a Stage 2 cross-encoder (`ms-marco-MiniLM-L6-v2`) that reads `(query, document)` pairs jointly, while demonstrating both the `K` recall bottleneck and the difference between relevance and factual truth.
 
-```text
-Word Vectors + Cosine (1.1) ──► Sentence Bi-Encoder Top-K (1.2) ──► Retrieve + Cross-Encoder Rerank (1.3)
-      [Math Foundation]               [Fast Recall / Stage 1]            [High Precision / Stage 2]
+<!-- diagram:m12-d3 -->
+**Figure 3: Evolution of the RAG Retrieval Stack (Exercises 1.1 to 1.3) — RETRIEVAL STACK**
+
+*Module 12 builds sequentially from static 50-d word vector geometry to contextual 384-d sentence recall and two-stage cross-encoder precision, bounded by Stage 1 recall (K) and source-document truth.*
+
+```mermaid
+flowchart LR
+    S0["1.1 Word Vectors: • GloVe 50-d vocabulary · • Linear analogies"]
+    S1["1.2 Bi-Encoder Top-K: • MiniLM 384-d context · • Semantic paraphrases"]
+    S2["1.3 Cross-Encoder: • Joint (q, d) scoring · • Logit rank ordering"]
+    S0 -->|"Sentence Scale"| S1
+    S1 -->|"Top-K Funnel"| S2
 ```
+<!-- /diagram:m12-d3 -->
 
 ---
 

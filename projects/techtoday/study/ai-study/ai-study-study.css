@@ -3224,6 +3224,10 @@ pre.code-output-pre code {
     line-height: 1.55;
 }
 
+.part-body .study-diagram {
+    margin: 1.75rem auto;
+}
+
 .study-page-nav {
     display: flex;
     justify-content: space-between;

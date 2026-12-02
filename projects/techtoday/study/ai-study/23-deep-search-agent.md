@@ -62,6 +62,26 @@ flowchart TD
     S -.->|"learn()"| MEM
 ```
 
+<!-- diagram:m23-d1 -->
+**Figure 1: Planner–Executor–Validator–Merger Deep Search Loop — ITERATIVE RESEARCH LOOP**
+
+*DeepSearchAgent decomposes open-ended due diligence into anchored sub-questions, executes parallel search/extract workers, gates identity and authority, merges claims via Noisy-OR, and loops solely on remaining gaps.*
+
+```mermaid
+flowchart LR
+    S0["1. Planner Trio: • Creator (5 lenses) · • Rule Reviewer rubric"]
+    S1["2. Parallel Exec: • Anchored web queries · • Skip seen_urls/bad"]
+    S2["3. Validator Gate: • Hard id >= 0.5 gate · • Auth + half-life decay"]
+    S3["4. Noisy-OR Merge: • 1 - prod(1 - r_i) · • High-stakes <= 0.35"]
+    S4["5. Eval & Synth: • Conf >= 0.60 or stop · • JSON-only [S#] prose"]
+    S0 -->|"5–8 Sub-Qs"| S1
+    S1 -->|"Evidence[]"| S2
+    S2 -->|"Scored"| S3
+    S3 -->|"Claims"| S4
+    S4 -.->|"Continue: Re-Query Open Gaps Only (<=3 Rounds)"| S1
+```
+<!-- /diagram:m23-d1 -->
+
 ---
 
 ### Code Reference
@@ -630,6 +650,23 @@ flowchart LR
 
 ---
 
+<!-- diagram:m23-d2 -->
+**Figure 2: Parallel Evidence Extraction, MCP Tools & Provenance Memory — EVIDENCE & MEMORY HUB**
+
+*Concurrent workers invoke search, scraper, registry, and MCP tools while enforcing Pydantic validate-and-repair schemas, isolating raw HTML on disk, and writing cross-run lessons to lessons.json.*
+
+```mermaid
+flowchart LR
+    E["Anchored Sub-Task"] --> H["Worker & MCP Hub"]
+    H --> B0["Search & Scrape"]
+    B0 --> S["Cited FinalReport"]
+    H --> B1["Atomic Claim Map"]
+    B1 --> S["Cited FinalReport"]
+    H --> B2["Cross-Run Memory"]
+    B2 --> S["Cited FinalReport"]
+```
+<!-- /diagram:m23-d2 -->
+
 ---
 
 <a id="7-validation-reliability-and-temporal-reasoning-module-5"></a>
@@ -840,6 +877,37 @@ flowchart TD
 
 ---
 
+<!-- diagram:m23-d3 -->
+**Figure 3: Validation Scoring, Copy Collapsing & Timeline-Aware Merge — VALIDATION & MERGER**
+
+*Stage 1 enforces a binary identity gate and collapses syndicated reprints via 5-word shingle Jaccard (>0.8), so Stage 2's Noisy-OR merger combines only genuinely independent origins and separates history from conflicts.*
+
+```mermaid
+flowchart TD
+    subgraph TOP["STAGE 1: EVIDENCE VALIDATION  •  Identity Gate, Authority, Half-Life & Copy Dedupe"]
+        direction LR
+        T0["Binary ID Gate"]
+        T1["Authority x Decay"]
+        T2["Shingle Dedupe"]
+        T3["4-Date Precedence"]
+        T0 --> T1
+        T1 --> T2
+        T2 --> T3
+    end
+    subgraph BOT["STAGE 2: NOISY-OR MERGER  •  Confidence Calibration, Timelines & Cited Synthesis"]
+        direction LR
+        B0["3-Step Clustering"]
+        B1["Noisy-OR & Caps"]
+        B2["Timeline vs Clash"]
+        B3["Isolated Synthesis"]
+        B0 --> B1
+        B1 --> B2
+        B2 --> B3
+    end
+    T3 -.->|"Accepted Evidence + Independent Origin IDs"| B0
+```
+<!-- /diagram:m23-d3 -->
+
 ---
 
 <a id="9-context-long-term-memory-and-iteration-module-7"></a>
@@ -1044,6 +1112,23 @@ flowchart TD
   4. **Politeness and compliance:** Respect `robots.txt`, ToS, and rate limits; identify your crawler.
   5. **Supply-chain discipline:** Treat third-party MCP servers/plugins as untrusted code dependencies.
   6. **Continuous red-teaming:** Keep adversarial attack pages inside your permanent eval suite.
+
+<!-- diagram:m23-d4 -->
+**Figure 4: Prompt-Injection Quarantine & Hard Budget Circuit Breakers — SECURITY & BUDGET GATES**
+
+*Breaking Willison's lethal trifecta pairs seven-layer untrusted-web isolation with thread-safe USD, token, latency, and tool-call circuit breakers that halt cleanly and surface open questions instead of guessing.*
+
+```mermaid
+flowchart LR
+    S0["Strip & Tripwire: • Strip <!-- & ZW chars · • Regex injection scan"]
+    S1["Spotlight & Map: • UNTRUSTED_<hex> nonce · • Zero-tool reader LLM"]
+    S2["Corroborate & Log: • 1 blog <= 0.35 cap · • Cannot beat regulator"]
+    S3["Budget Breakers: • <=$0.50 & <=400k tok · • <=300s & <=120 tools"]
+    S0 -->|"Clean Page"| S1
+    S1 -->|"ClaimList"| S2
+    S2 -->|"Safe Claims"| S3
+```
+<!-- /diagram:m23-d4 -->
 
 ---
 

@@ -9,6 +9,7 @@
     <meta name="description" content="Reproducible setup, LCEL chains, cloud vs. local Ollama models, AIMessage anatomy, and LangSmith tracing." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
     <link rel="stylesheet" href="../../site-header.css" />
 </head>
 
@@ -43,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
+                    <span>8 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>6 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -353,16 +354,76 @@ LANGSMITH_TRACING = (not set) → tracing is optional, see Script 02
 <li><strong>Chain (<code>prompt | llm</code>)</strong>: The pipe operator (<code>|</code>) composes components into a <strong><code>RunnableSequence</code></strong>, automatically feeding the output of the left step into the input of the right step.</li>
 </ol>
 <h3 id="3-core-langchain-primitives-lcel-chains-data-flow">Data Flow<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-data-flow" title="Permanent link">#</a></h3>
-<div class="ascii">{&quot;information&quot;: &quot;&lt;bio text&gt;&quot;}
-        │
-        ▼
-  PromptTemplate         fills {information} → formatted prompt
-        │
-        ▼
-  ChatOpenAI             sends prompt to model (temperature=0)
-        │
-        ▼
-  AIMessage              .text → plain string answer</div>
+<div class="study-diagram" data-diagram-id="m02-d1" aria-label="Figure 1: LCEL RunnableSequence Execution Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: LCEL RunnableSequence Execution Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>LCEL CHAIN</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: LCEL RunnableSequence Execution Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: LCEL RunnableSequence Execution Pipeline">
+<defs>
+<linearGradient id="grad-m02-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m02-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m02-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m02-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m02-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m02-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m02-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m02-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m02-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m02-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m02-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="189.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="131.5" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Input Dictionary</text>
+<rect x="37.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• {&#x27;information&#x27;: bio}</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Shared test fixture</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Passed to .invoke()</text>
+<text x="131.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Runtime variables</text>
+<rect x="267.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m02-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="276.0" y="45.0" width="189.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="370.5" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PromptTemplate</text>
+<rect x="276.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="283.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fills {information}</text>
+<text x="283.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Enforces 3-part shape</text>
+<text x="283.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• StringPromptValue</text>
+<text x="370.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Reusable contract</text>
+<rect x="506.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m02-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="515.0" y="45.0" width="189.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="609.5" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChatModel</text>
+<rect x="515.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="522.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChatOpenAI(temp=0)</text>
+<text x="522.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Uniform Runnable API</text>
+<text x="522.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Swappable backend</text>
+<text x="609.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Model execution</text>
+<rect x="745.0" y="36.0" width="207.0" height="155.0" rx="8" fill="url(#grad-m02-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="754.0" y="45.0" width="189.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="848.5" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AIMessage</text>
+<rect x="754.0" y="78.0" width="189.0" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="761.0" y="96.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .text -&gt; plain str</text>
+<text x="761.0" y="113.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .usage_metadata</text>
+<text x="761.0" y="130.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .tool_calls = []</text>
+<text x="848.5" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Rich response object</text>
+<path d="M 237.0 113.5 L 263.0 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m02-d1-cyan)" />
+<rect x="214.6" y="81.5" width="70.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="250.0" y="95.5" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">invoke()</text>
+<path d="M 476.0 113.5 L 502.0 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m02-d1-violet)" />
+<rect x="457.0" y="81.5" width="64.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="95.5" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">| pipe</text>
+<path d="M 715.0 113.5 L 741.0 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m02-d1-amber)" />
+<rect x="695.9" y="81.5" width="64.2" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="728.0" y="95.5" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">returns</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">UNIFORM RUNNABLE INTERFACE</text>
+<rect x="287.0" y="222.0" width="156.6" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="365.3" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">.invoke() single call</text>
+<rect x="512.0" y="222.0" width="163.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="593.6" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">.batch() parallel list</text>
+<rect x="743.6" y="222.0" width="156.6" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="821.9" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">.stream() live tokens</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">The pipe operator (prompt | llm) composes independent Runnables into a single sequence: runtime dictionary values populate template placeholders, the chat model executes with uniform settings, and response.text normalizes provider payloads into a plain string.</p>
+</div>
 <h3 id="3-core-langchain-primitives-lcel-chains-key-mental-models">Key Mental Models<a class="headerlink" href="#3-core-langchain-primitives-lcel-chains-key-mental-models" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Prompt as an output contract</strong>: Specifying explicit structure (e.g., <em>&quot;1. headline, 2. three-bullet summary, 3. one interview question&quot;</em>) and grounding (<em>&quot;Using only this text&quot;</em>) keeps the <strong>shape</strong> of the output consistent even though exact LLM wording varies across runs.</li>
@@ -527,6 +588,88 @@ What kept you curious and humble even after reaching India&#x27;s highest office
 <li>Model not found → The weights haven&#x27;t been downloaded locally yet (<code>ollama pull &lt;model&gt;</code>).</li>
 </ol></li>
 </ol>
+<div class="study-diagram" data-diagram-id="m02-d2" aria-label="Figure 2: Provider Portability — Cloud APIs vs. Local Ollama">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Provider Portability — Cloud APIs vs. Local Ollama</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>MODEL PORTABILITY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Provider Portability — Cloud APIs vs. Local Ollama">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 454" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Provider Portability — Cloud APIs vs. Local Ollama">
+<defs>
+<linearGradient id="grad-m02-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m02-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m02-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m02-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m02-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m02-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m02-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m02-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m02-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m02-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="430" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="154.5" width="176.0" height="145.0" rx="8" fill="url(#grad-m02-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="163.5" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="180.5" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Shared Chain</text>
+<rect x="37.0" y="196.5" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="214.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Same PromptTemplate</text>
+<text x="44.0" y="231.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Same Kalam bio text</text>
+<text x="44.0" y="248.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Controlled</text>
+<text x="44.0" y="265.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">  benchmark</text>
+<text x="116.0" y="289.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">prompt | llm</text>
+<rect x="244.0" y="144.5" width="206.0" height="165.0" rx="8" fill="url(#grad-m02-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="153.5" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="170.5" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">BaseChatModel</text>
+<rect x="253.0" y="186.5" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="204.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Standard Runnable</text>
+<text x="260.0" y="221.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1-line provider swap</text>
+<text x="260.0" y="238.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• .env URL overrides</text>
+<text x="347.0" y="299.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Adapter abstraction</text>
+<rect x="770.0" y="154.5" width="182.0" height="145.0" rx="8" fill="url(#grad-m02-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="163.5" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="180.5" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">AIMessage.text</text>
+<rect x="779.0" y="196.5" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="214.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Normalized str</text>
+<text x="786.0" y="231.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Standard token stats</text>
+<text x="786.0" y="248.5" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero downstream diff</text>
+<text x="861.0" y="289.5" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Portable output</text>
+<path d="M 206.0 227.0 L 240.0 227.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m02-d2-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="118.0" rx="8" fill="url(#grad-m02-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChatOpenAI (Cloud)</text>
+<rect x="503.0" y="76.0" width="218.0" height="66.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Strongest instruction</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  adherence</text>
+<text x="510.0" y="128.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Per-token API cost, internet</text>
+<text x="510.0" y="145.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  call</text>
+<path d="M 452.0 227.0 L 473.0 227.0 L 473.0 93.0 L 490.0 93.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-violet)" />
+<path d="M 732.0 93.0 L 751.0 93.0 L 751.0 227.0 L 766.0 227.0" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-cyan)" />
+<rect x="494.0" y="168.0" width="236.0" height="118.0" rx="8" fill="url(#grad-m02-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="177.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="194.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">OpenAI-Compat API</text>
+<rect x="503.0" y="210.0" width="218.0" height="66.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="228.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Groq / custom</text>
+<text x="510.0" y="245.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  OPENAI_BASE_URL</text>
+<text x="510.0" y="262.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero Python edits via .env</text>
+<path d="M 452.0 227.0 L 473.0 227.0 L 473.0 227.0 L 490.0 227.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-violet)" />
+<path d="M 732.0 227.0 L 751.0 227.0 L 751.0 227.0 L 766.0 227.0" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-amber)" />
+<rect x="494.0" y="302.0" width="236.0" height="118.0" rx="8" fill="url(#grad-m02-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="503.0" y="311.0" width="218.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="612.0" y="328.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChatOllama (Local)</text>
+<rect x="503.0" y="344.0" width="218.0" height="66.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="362.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• localhost:11434, $0 &amp;</text>
+<text x="510.0" y="379.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  offline</text>
+<text x="510.0" y="396.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tiny 270M models miss strict</text>
+<text x="510.0" y="413.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  rules</text>
+<path d="M 452.0 227.0 L 473.0 227.0 L 473.0 361.0 L 490.0 361.0" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-violet)" />
+<path d="M 732.0 361.0 L 751.0 361.0 L 751.0 227.0 L 766.0 227.0" stroke="#34d399" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m02-d2-emerald)" />
+</svg>
+    </div>
+    <p class="study-diagram-caption">Because every chat adapter implements LangChain&#x27;s BaseChatModel interface, switching between frontier cloud APIs, OpenAI-compatible endpoints, and private local Ollama models requires changing at most one line while keeping prompts and downstream code untouched.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -817,6 +960,85 @@ content is a          : list  (Responses-API content blocks) — that&#x27;s why
 <li><strong>Child Step 2 — <code>ChatOpenAI</code> / <code>ChatOllama</code></strong>: Records latency, input/output token counts, estimated cost, and raw response metadata.</li>
 <li><strong>Provider-agnostic comparison</strong>: Works identically for OpenAI, Groq, and local Ollama runs, allowing side-by-side quality and latency benchmarking.</li>
 </ol>
+<div class="study-diagram" data-diagram-id="m02-d3" aria-label="Figure 3: Zero-Code LangSmith Tracing &amp; AIMessage Telemetry">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: Zero-Code LangSmith Tracing &amp; AIMessage Telemetry</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>OBSERVABILITY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: Zero-Code LangSmith Tracing &amp; AIMessage Telemetry">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 426" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: Zero-Code LangSmith Tracing &amp; AIMessage Telemetry">
+<defs>
+<linearGradient id="grad-m02-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m02-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m02-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m02-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m02-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m02-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m02-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m02-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m02-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m02-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="402" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace">APPLICATION EXECUTION LANE (UNCHANGED PYTHON CODE)</text>
+<rect x="44.0" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="256.7" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="181.3" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">.env Startup</text>
+<rect x="53.0" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• load_dotenv() at boot</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• LANGSMITH_TRACING=true</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Safe prefix check only</text>
+<rect x="352.7" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="361.7" y="69.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="490.0" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">PromptTemplate</text>
+<rect x="361.7" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Substitutes {information}</text>
+<text x="368.7" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Produces exact prompt text</text>
+<text x="368.7" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Feeds downstream LLM</text>
+<rect x="661.3" y="60.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="69.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="798.7" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">ChatModel Run</text>
+<rect x="670.3" y="102.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Cloud OpenAI or Ollama</text>
+<text x="677.3" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Emits rich AIMessage</text>
+<text x="677.3" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Populates usage_metadata</text>
+<path d="M 320.7 116.0 L 348.7 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m02-d3-amber)" />
+<path d="M 629.3 116.0 L 657.3 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m02-d3-cyan)" />
+<rect x="28" y="242.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">LANGSMITH TRACE WATERFALL (AUTOMATICALLY RECORDED)</text>
+<rect x="44.0" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="256.7" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="181.3" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Root Sequence</text>
+<rect x="53.0" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Groups full invoke() call</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• End-to-end wall latency</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tagged by project name</text>
+<rect x="352.7" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="361.7" y="283.0" width="256.7" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="490.0" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Prompt Span</text>
+<rect x="361.7" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="368.7" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Inspects rendered prompt</text>
+<text x="368.7" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Verifies template slots</text>
+<text x="368.7" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Audits grounding context</text>
+<rect x="661.3" y="274.0" width="274.7" height="112.0" rx="8" fill="url(#grad-m02-d3-emerald)" stroke="#34d399" stroke-width="1.5" class="node-glow" />
+<rect x="670.3" y="283.0" width="256.7" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="798.7" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">LLM &amp; Cost Span</text>
+<rect x="670.3" y="316.0" width="256.7" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="677.3" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• input / output / total tokens</text>
+<text x="677.3" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Raw response_metadata</text>
+<text x="677.3" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Benchmarks cloud vs local</text>
+<path d="M 320.7 330.0 L 348.7 330.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m02-d3-violet)" />
+<path d="M 629.3 330.0 L 657.3 330.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m02-d3-cyan)" />
+<path d="M 798.7 174.0 L 798.7 214.0 L 798.7 214.0 L 798.7 269.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m02-d3-emerald)" />
+<rect x="667.6" y="204.0" width="262.2" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="798.7" y="218.0" fill="#6ee7b7" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Background trace + AIMessage metadata</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Enabling LANGSMITH_TRACING=true in .env automatically instruments every Runnable step without modifying application code, capturing the exact rendered prompt alongside AIMessage token usage, latency, and provider metadata.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -935,6 +1157,7 @@ content is a          : list  (Responses-API content blocks) — that&#x27;s why
     </footer>
     <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
     <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js" defer></script>
 </body>
 
 </html>

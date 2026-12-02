@@ -36,20 +36,23 @@ A standalone LLM is like a brilliant student locked inside an exam hall: its kno
 
 ### How It Works
 
-```text
-User Prompt
-     │
-     ▼
-[Agentic Loop: Strands / LangGraph]
-     │
-     ▼
-  [LLM Brain] ── needs external data or action? ──► Select Tool + Args
-     ▲                                                     │
-     │                                                     ▼
-     └───────────── Tool Result (Observation) ◄──── Runtime Executes Tool
-     │
-     └── goal satisfied ──► Final Natural-Language Response
+<!-- diagram:m17-d1 -->
+**Figure 1: Strands & Bedrock Agentic Execution Loop — AGENTIC LOOP**
+
+*Instead of answering in a single frozen pass, the Strands coordinator loops between Amazon Bedrock reasoning and Python @tool execution until stop_reason signals end_turn.*
+
+```mermaid
+flowchart LR
+    S0["User & Strands: • Natural-language goal · • System prompt scope"]
+    S1["Bedrock LLM Brain: • Cross-region Claude · • Plans next step"]
+    S2["Tool Coordinator: • Python @tool funcs · • SymPy & use_aws"]
+    S3["Grounded Reply: • Synthesizes facts · • stop_reason=end_turn"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S2 -.->|"toolResult observation -> re-plan until goal met"| S1
 ```
+<!-- /diagram:m17-d1 -->
 
 ### Key Mental Models
 
@@ -854,17 +857,22 @@ Without open standards, connecting *N* agent applications to *M* tools or partne
 
 ### How It Works
 
-```text
-[Client / Orchestrator Agent]
-        │
-        │  A2A (HTTP / JSON-RPC / SSE, discovered via /.well-known/agent-card.json)
-        ▼
-[Remote Specialist Agent (A2AServer)]
-        │
-        │  MCP (stdio or Streamable HTTP: list_tools, call_tool)
-        ▼
-[MCP Server (FastMCP / Prebuilt)] ──► Databases, APIs, Docs
+<!-- diagram:m17-d2 -->
+**Figure 2: Composing A2A Outside with MCP Inside — PROTOCOLS**
+
+*A2A connects independent LLM-powered agents across team boundaries via Agent Cards and Tasks, while MCP standardizes how each agent internally discovers and invokes tools.*
+
+```mermaid
+flowchart LR
+    S0["Orchestrator Host: • Owns user session · • Fetches Agent Card"]
+    S1["Remote A2A Agent: • /.well-known/card · • Private LLM & state"]
+    S2["FastMCP Server: • list_tools_sync() · • Tools & Resources"]
+    S3["Enterprise Data: • Live REST & SQL · • AWS Docs & S3"]
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
 ```
+<!-- /diagram:m17-d2 -->
 
 ### Key Mental Models
 
@@ -996,6 +1004,23 @@ Running an agent in a local Jupyter notebook proves logic, not production readin
    1. **Databases**: Use connection pooling (never open one DB connection per user/tool call).
    2. **External APIs**: Implement timeouts, retries with backoff, and circuit breakers so flaky downstream APIs don't hang agent sessions.
    3. **Sync vs. Async**: Use synchronous responses for fast interactive chats; use event-driven queues/webhooks for multi-minute background workflows.
+
+<!-- diagram:m17-d3 -->
+**Figure 3: AWS Serverless & AgentCore Production Stack — AWS PRODUCTION**
+
+*Production AWS agents pair workload-matched compute (Lambda, Fargate, or 8-hour AgentCore microVMs) with Gateway semantic tool search, isolated Memory, and deterministic Cedar policies.*
+
+```mermaid
+flowchart LR
+    E["Auth & Ingress"] --> H["Compute Runtime"]
+    H --> B0["AgentCore Gateway"]
+    B0 --> S["Trusted Outcome"]
+    H --> B1["AgentCore Memory"]
+    B1 --> S["Trusted Outcome"]
+    H --> B2["Cedar + Telemetry"]
+    B2 --> S["Trusted Outcome"]
+```
+<!-- /diagram:m17-d3 -->
 
 ---
 

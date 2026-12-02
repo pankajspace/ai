@@ -44,7 +44,7 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>13 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                    <span>13 Sections</span> <span class="dot">&bull;</span> <span>5 Code Snippets</span> <span class="dot">&bull;</span> <span>3 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -88,17 +88,90 @@
                         </div>
                         <div class="part-body" id="body-1-big-picture-end-to-end-architecture-theory">
                             <p>Think of the system as a <strong>metro network</strong>. A user&#x27;s question enters at the <strong>Router</strong> junction and takes either the <strong>library line</strong> (the private PDF) or the <strong>web line</strong> (the live internet). Two inspectors (the graders) audit the retrieved answer before it reaches the user. If either check fails, a <strong>fallback line</strong> triggers a fresh web search.</p>
-<div class="study-diagram mermaid-diagram" aria-label="Big Picture: End-to-End Architecture diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 1: Big Picture: End-to-End Architecture</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1">⛶ Expand</button>
-        </div>
-    </div>
 <ul>
 <li><strong>System footprint:</strong> 5 specialist agents, 5 sequential tasks, 2 tools (<code>rag_tool</code> and <code>web_search_tool</code>), and 2 LLMs (a reasoning orchestrator + a fast RAG summarizer) running inside one CrewAI <strong>Crew</strong>.</li>
 </ul>
+<div class="study-diagram" data-diagram-id="m22-d1" aria-label="Figure 1: Query Routing, Dual-Tool Retrieval &amp; Grader Hub">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Query Routing, Dual-Tool Retrieval &amp; Grader Hub</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>METRO NETWORK HUB</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Query Routing, Dual-Tool Retrieval &amp; Grader Hub">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 451" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Query Routing, Dual-Tool Retrieval &amp; Grader Hub">
+<defs>
+<linearGradient id="grad-m22-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m22-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m22-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m22-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m22-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m22-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m22-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m22-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m22-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m22-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="427" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="129.0" width="176.0" height="145.0" rx="8" fill="url(#grad-m22-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="138.0" width="158.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="116.0" y="155.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Query + PDF_TOPIC</text>
+<rect x="37.0" y="171.0" width="158.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="189.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• User CLI / --chat</text>
+<text x="44.0" y="206.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• 1-line scope hint</text>
+<text x="44.0" y="223.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Never opens raw PDF</text>
+<text x="116.0" y="264.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Semantic Intent</text>
+<rect x="244.0" y="119.0" width="206.0" height="165.0" rx="8" fill="url(#grad-m22-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="253.0" y="128.0" width="188.0" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="347.0" y="145.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Router &amp; Retriever</text>
+<rect x="253.0" y="161.0" width="188.0" height="95.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="260.0" y="179.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• vectorstore | web</text>
+<text x="260.0" y="196.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• max_iter=5 safety cap</text>
+<text x="260.0" y="213.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Auto-fallback on miss</text>
+<text x="347.0" y="274.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">DeepSeek Orchestrator</text>
+<rect x="770.0" y="129.0" width="182.0" height="145.0" rx="8" fill="url(#grad-m22-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="779.0" y="138.0" width="164.0" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="861.0" y="155.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Answer Generator</text>
+<rect x="779.0" y="171.0" width="164.0" height="75.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="786.0" y="189.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Both yes -&gt; polish</text>
+<text x="786.0" y="206.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Any no -&gt; fresh web</text>
+<text x="786.0" y="223.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hides internal steps</text>
+<text x="861.0" y="264.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Polished 3–6 Sentences</text>
+<path d="M 206.0 201.5 L 240.0 201.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d1-cyan)" />
+<rect x="494.0" y="34.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m22-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="503.0" y="43.0" width="218.0" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="612.0" y="60.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">rag_tool (Library)</text>
+<rect x="503.0" y="76.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="94.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChromaDB top-4 (384d)</text>
+<text x="510.0" y="111.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fast Groq summarizer</text>
+<text x="510.0" y="128.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Returns ans + chunks</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 84.5 L 490.0 84.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-violet)" />
+<path d="M 732.0 84.5 L 751.0 84.5 L 751.0 201.5 L 766.0 201.5" stroke="#38bdf8" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-cyan)" />
+<rect x="494.0" y="151.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m22-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="503.0" y="160.0" width="218.0" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="612.0" y="177.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">web_search_tool</text>
+<rect x="503.0" y="193.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="211.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Tavily top-3 snippets</text>
+<text x="510.0" y="228.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Live news &amp; scores</text>
+<text x="510.0" y="245.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Graceful error string</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 201.5 L 490.0 201.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-violet)" />
+<path d="M 732.0 201.5 L 751.0 201.5 L 751.0 201.5 L 766.0 201.5" stroke="#fbbf24" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-amber)" />
+<rect x="494.0" y="268.0" width="236.0" height="101.0" rx="8" fill="url(#grad-m22-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="503.0" y="277.0" width="218.0" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="612.0" y="294.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Dual Grader Audit</text>
+<rect x="503.0" y="310.0" width="218.0" height="49.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="510.0" y="328.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Answer Grader (topic)</text>
+<text x="510.0" y="345.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Hallucination (receipt)</text>
+<text x="510.0" y="362.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Strict 1-word yes/no</text>
+<path d="M 452.0 201.5 L 473.0 201.5 L 473.0 318.5 L 490.0 318.5" stroke="#a78bfa" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-violet)" />
+<path d="M 732.0 318.5 L 751.0 318.5 L 751.0 201.5 L 766.0 201.5" stroke="#f87171" stroke-width="2.1" class="dash-animated" marker-end="url(#arr-m22-d1-rose)" />
+<path d="M 861.0 276.0 L 861.0 397.0 L 347.0 397.0 L 347.0 289.0" stroke="#fbbf24" stroke-width="2.2" class="dash-animated" marker-end="url(#arr-m22-d1-amber)" />
+<rect x="446.5" y="387.0" width="315.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="604.0" y="401.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">NOT_FOUND or Grader &#x27;no&#x27; → Fresh Web Fallback</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">The Router dispatches questions semantically between the local ChromaDB PDF index and live Tavily web search, while Answer and Hallucination Graders audit relevance and faithfulness before synthesis or web fallback.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -294,14 +367,6 @@ TIME     : 8.4 seconds  (5 agent steps)
                         <div class="part-body" id="body-3-traditional-rag-two-phase-pipeline-theory">
                             <h3 id="3-traditional-rag-two-phase-pipeline-concept">Concept<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-concept" title="Permanent link">#</a></h3>
 <p>Plain RAG splits into two phases: <strong>index the library once</strong>, then <strong>retrieve and generate</strong> for every incoming question.</p>
-<div class="study-diagram mermaid-diagram" aria-label="Traditional RAG, step by step diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 2: Traditional RAG, step by step</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2">⛶ Expand</button>
-        </div>
-    </div>
 <h3 id="3-traditional-rag-two-phase-pipeline-phase-1-indexing-done-once">Phase 1: Indexing (Done Once)<a class="headerlink" href="#3-traditional-rag-two-phase-pipeline-phase-1-indexing-done-once" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>Load:</strong> Ingest documents (PDFs, Word files, web pages, text). This project uses <em>Attention Is All You Need</em> (the original Transformer paper).</li>
@@ -465,14 +530,102 @@ TIME     : 1.3 seconds  (1 LLM call)
 <ul>
 <li><strong>Fixed bus route vs. metro network:</strong> Plain RAG is a bus locked to one route. Agentic RAG is a metro system where a station controller (<strong>Router</strong>) picks the right line and inspectors (<strong>Graders</strong>) verify the train before it reaches the final station.</li>
 </ul>
-<div class="study-diagram mermaid-diagram" aria-label="Where plain RAG struggles diagram">
+<div class="study-diagram" data-diagram-id="m22-d2" aria-label="Figure 2: Plain Fixed-Route RAG vs. Self-Correcting Agentic RAG">
     <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 3: Where plain RAG struggles</span>
+        <span class="study-diagram-title">Figure 2: Plain Fixed-Route RAG vs. Self-Correcting Agentic RAG</span>
         <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3">⛶ Expand</button>
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ARCHITECTURE CONTRAST</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Plain Fixed-Route RAG vs. Self-Correcting Agentic RAG">&#x26F6; Expand</button>
         </div>
     </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 434" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Plain Fixed-Route RAG vs. Self-Correcting Agentic RAG">
+<defs>
+<linearGradient id="grad-m22-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m22-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m22-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m22-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m22-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m22-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m22-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m22-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m22-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m22-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="410" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28" y="28.0" width="924" height="158.0" rx="9" fill="#090d14" stroke="#f87171" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="50.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace">PLAIN RAG (FIXED BUS ROUTE)  •  1 LLM Call, ~1.3s, Zero Routing or Verification</text>
+<rect x="44.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m22-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="69.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="142.8" y="86.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Any User Query</text>
+<rect x="53.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• PDF or live weather</text>
+<text x="60.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• No scope check</text>
+<text x="60.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Single fixed path</text>
+<rect x="275.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m22-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="284.5" y="69.0" width="179.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="374.2" y="86.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Blind PDF Lookup</text>
+<rect x="284.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• ChromaDB top-4 only</text>
+<text x="291.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Fails out-of-scope</text>
+<text x="291.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• NOT_FOUND dead end</text>
+<rect x="507.0" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m22-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="516.0" y="69.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="605.8" y="86.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Single LLM Pass</text>
+<rect x="516.0" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Prompt + 4 chunks</text>
+<text x="523.0" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Can sneak extra facts</text>
+<text x="523.0" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Zero receipt audit</text>
+<rect x="738.5" y="60.0" width="197.5" height="112.0" rx="8" fill="url(#grad-m22-d2-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="747.5" y="69.0" width="179.5" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="837.2" y="86.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Unchecked Output</text>
+<rect x="747.5" y="102.0" width="179.5" height="60.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="120.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Straight to user</text>
+<text x="754.5" y="137.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Stale on live events</text>
+<text x="754.5" y="154.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Silent hallucinations</text>
+<path d="M 243.5 116.0 L 271.5 116.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-cyan)" />
+<path d="M 475.0 116.0 L 503.0 116.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-amber)" />
+<path d="M 706.5 116.0 L 734.5 116.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-violet)" />
+<rect x="28" y="242.0" width="924" height="166.0" rx="9" fill="#090d14" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2" />
+<text x="44" y="264.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace">AGENTIC RAG (METRO NETWORK)  •  5 CrewAI Agents, Dual LLMs &amp; Self-Correction</text>
+<rect x="44.0" y="274.0" width="197.5" height="120.0" rx="8" fill="url(#grad-m22-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="53.0" y="283.0" width="179.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="142.8" y="300.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Semantic Router</text>
+<rect x="53.0" y="316.0" width="179.5" height="68.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="60.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Reads PDF_TOPIC hint</text>
+<text x="60.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Picks PDF vs live web</text>
+<text x="60.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Avoids blind lookup</text>
+<rect x="275.5" y="274.0" width="197.5" height="120.0" rx="8" fill="url(#grad-m22-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="284.5" y="283.0" width="179.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="374.2" y="300.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Dual-Tool Retrieve</text>
+<rect x="284.5" y="316.0" width="179.5" height="68.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="291.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• rag_tool (Groq fast)</text>
+<text x="291.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• web_search (Tavily)</text>
+<text x="291.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Carries raw chunks</text>
+<rect x="507.0" y="274.0" width="197.5" height="120.0" rx="8" fill="url(#grad-m22-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="516.0" y="283.0" width="179.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="605.8" y="300.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Relevance + Ground</text>
+<rect x="516.0" y="316.0" width="179.5" height="68.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="523.0" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• On-topic check</text>
+<text x="523.0" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">  (yes/no)</text>
+<text x="523.0" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Receipt check (yes/no)</text>
+<text x="523.0" y="385.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Catches invented dates</text>
+<rect x="738.5" y="274.0" width="197.5" height="120.0" rx="8" fill="url(#grad-m22-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="747.5" y="283.0" width="179.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="837.2" y="300.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">Verified Synthesis</text>
+<rect x="747.5" y="316.0" width="179.5" height="68.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="754.5" y="334.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Polishes grounded text</text>
+<text x="754.5" y="351.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Re-searches if &#x27;no&#x27;</text>
+<text x="754.5" y="368.0" fill="#cbd5e1" font-size="11.0" font-family="monospace">• Clean user response</text>
+<path d="M 243.5 334.0 L 271.5 334.0" stroke="#38bdf8" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-cyan)" />
+<path d="M 475.0 334.0 L 503.0 334.0" stroke="#a78bfa" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-violet)" />
+<path d="M 706.5 334.0 L 734.5 334.0" stroke="#fbbf24" stroke-width="2.3" class="dash-animated" marker-end="url(#arr-m22-d2-amber)" />
+<path d="M 374.2 174.0 L 374.2 214.0 L 374.2 214.0 L 374.2 269.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d2-cyan)" />
+<rect x="243.2" y="204.0" width="262.2" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="374.2" y="218.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Wrapped as Callable @tool(&#x27;rag_tool&#x27;)</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Plain RAG forces every query down one blind PDF lookup without verification, whereas Agentic RAG dynamically routes across private and live sources and enforces two independent quality gates.</p>
+</div>
 <hr>
                         </div>
                     </div>
@@ -530,14 +683,6 @@ TIME     : 1.3 seconds  (1 LLM call)
 <li><strong>Main LLM (DeepSeek via OpenRouter):</strong> Powers all five agents and orchestrates routing, tool use, grading, and final synthesis. Reasoning strength matters most here.</li>
 <li><strong>RAG LLM (Fast model on Groq):</strong> Lives exclusively inside <code>rag_tool</code> to turn retrieved chunks into a concise draft answer. Because summarization sits mid-flow, ultra-low latency keeps the overall run snappy.</li>
 </ol>
-<div class="study-diagram mermaid-diagram" aria-label="Agentic RAG: the big idea — Two LLMs diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 4: Agentic RAG: the big idea — Two LLMs</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 4">⛶ Expand</button>
-        </div>
-    </div>
 <h3 id="5-the-agentic-rag-team-agents-tools-dual-llm-design-trade-offs-pitfalls">Trade-Offs &amp; Pitfalls<a class="headerlink" href="#5-the-agentic-rag-team-agents-tools-dual-llm-design-trade-offs-pitfalls" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Core trade-off:</strong> Moving from a hard-coded pipeline to runtime LLM routing and double verification trades <strong>latency and cost</strong> for <strong>smarter routing and significantly fewer wrong answers</strong>.</li>
@@ -687,14 +832,6 @@ Indexed 5 chunks from DOCUMENT.
                             <h3 id="6-tracing-a-question-end-to-end-concept">Concept<a class="headerlink" href="#6-tracing-a-question-end-to-end-concept" title="Permanent link">#</a></h3>
 <p>Execution works like a <strong>relay race</strong>: each agent runs one lap and hands its structured output (the baton) to the next agent.</p>
 <h3 id="6-tracing-a-question-end-to-end-path-a-library-line-what-is-self-attention">Path A — Library Line (&quot;What is self-attention?&quot;)<a class="headerlink" href="#6-tracing-a-question-end-to-end-path-a-library-line-what-is-self-attention" title="Permanent link">#</a></h3>
-<div class="study-diagram mermaid-diagram" aria-label="Follow one question, end to end — Library line: &quot;What is self-attention?&quot; diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 5: Follow one question, end to end — Library line: &quot;What is self-attention?&quot;</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>SEQUENCE</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 5">⛶ Expand</button>
-        </div>
-    </div>
 <ol>
 <li><strong>Router</strong> compares the question against the one-line <code>PDF_TOPIC</code> description and outputs <code>vectorstore</code>.</li>
 <li><strong>Retriever</strong> calls <code>rag_tool</code> with the full question and returns <code>SOURCE: document</code>, the draft answer, and the 4 source chunks.</li>
@@ -774,14 +911,6 @@ Indexed 5 chunks from DOCUMENT.
 </ul></li>
 </ol>
 <h3 id="7-real-world-use-cases-when-to-choose-agentic-rag-decision-guide-plain-rag-vs-agentic-rag">Decision Guide: Plain RAG vs. Agentic RAG<a class="headerlink" href="#7-real-world-use-cases-when-to-choose-agentic-rag-decision-guide-plain-rag-vs-agentic-rag" title="Permanent link">#</a></h3>
-<div class="study-diagram mermaid-diagram" aria-label="Real-world use cases — Plain RAG or agentic RAG? diagram">
-    <div class="study-diagram-header">
-        <span class="study-diagram-title">Figure 6: Real-world use cases — Plain RAG or agentic RAG?</span>
-        <div class="diagram-actions">
-            <span class="study-diagram-badge"><span class="badge-pulse"></span>FLOWCHART</span>
-            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 6">⛶ Expand</button>
-        </div>
-    </div>
 <ul>
 <li><strong>Start simple:</strong> Build plain RAG first, measure its actual failure modes on real queries, and add routing or grading only for the failures you observe.</li>
 </ul>
@@ -910,14 +1039,89 @@ Indexed 5 chunks from DOCUMENT.
 <li><strong>Isolated vector shelves (<code>create_pdf_search_tool</code>):</strong> Uses CrewAI&#x27;s <code>PDFSearchTool</code> for loading, chunking, local <code>sentence-transformer</code> embedding (~130 MB one-time Hugging Face download), and ChromaDB persistence. Each <code>collection_name</code> is built from <code>&lt;pdf stem&gt;_&lt;embedding model&gt;</code> (sanitized and truncated to 60 characters) so switching PDFs or embedding models never mixes incompatible vectors.</li>
 <li><strong>RAG tool flow (<code>create_rag_tool</code>):</strong></li>
 </ol>
-<div class="ascii">flowchart TD
-    C[&quot;rag_tool(question)&quot;] --&gt; A[&quot;Step A: pdf_search.run(query)&quot;]
-    A --&gt; B{&quot;Chunks empty or &#x27;No relevant content found&#x27;?&quot;}
-    B --&gt;|&quot;yes&quot;| NF1[&quot;return NOT_FOUND_IN_DOCUMENT&quot;]
-    B --&gt;|&quot;no&quot;| G[&quot;Step B: fast RAG LLM + RAG_PROMPT, then clean_text&quot;]
-    G --&gt; D{&quot;Answer says NOT_FOUND_IN_DOCUMENT?&quot;}
-    D --&gt;|&quot;yes&quot;| NF2[&quot;return NOT_FOUND_IN_DOCUMENT&quot;]
-    D --&gt;|&quot;no&quot;| OK[&quot;return ANSWER FROM DOCUMENT + CHUNKS USED&quot;]</div>
+<div class="study-diagram" data-diagram-id="m22-d3" aria-label="Figure 3: CrewAI Sequential Task Context &amp; Dual-LLM Execution Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 3: CrewAI Sequential Task Context &amp; Dual-LLM Execution Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>CREWAI TASK WIRING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 3: CrewAI Sequential Task Context &amp; Dual-LLM Execution Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 285" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 3: CrewAI Sequential Task Context &amp; Dual-LLM Execution Pipeline">
+<defs>
+<linearGradient id="grad-m22-d3-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m22-d3-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m22-d3-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m22-d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m22-d3-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m22-d3-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m22-d3-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m22-d3-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m22-d3-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m22-d3-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="261" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m22-d3-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="45.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="62.0" fill="#7dd3fc" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">1. router_task</text>
+<rect x="37.0" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="44.0" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Input: {question}</text>
+<text x="44.0" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Uses PDF_TOPIC hint</text>
+<text x="44.0" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• vectorstore | web</text>
+<text x="110.8" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Tools: None</text>
+<rect x="217.6" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m22-d3-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="226.6" y="45.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="62.0" fill="#ddd6fe" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">2. retriever_task</text>
+<rect x="226.6" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="233.6" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Ctx: [router_task]</text>
+<text x="233.6" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Groq fast LLM in</text>
+<text x="233.6" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  RAG</text>
+<text x="233.6" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Retries web on miss</text>
+<text x="300.4" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">rag + web tools</text>
+<rect x="407.2" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m22-d3-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="416.2" y="45.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="62.0" fill="#fde68a" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">3. grader_task</text>
+<rect x="416.2" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="423.2" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Ctx: [retriever]</text>
+<text x="423.2" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Answers question?</text>
+<text x="423.2" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• 1-word yes/no rule</text>
+<text x="490.0" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Relevance Gate</text>
+<rect x="596.8" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m22-d3-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="605.8" y="45.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="679.6" y="62.0" fill="#fecaca" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">4. hallucination</text>
+<rect x="605.8" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="612.8" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Ctx: [ret, grader]</text>
+<text x="612.8" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Verified vs chunks?</text>
+<text x="612.8" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• &#x27;yes&#x27; =</text>
+<text x="612.8" y="147.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">  safe/grounded</text>
+<text x="679.6" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">Grounding Gate</text>
+<rect x="786.4" y="36.0" width="165.6" height="155.0" rx="8" fill="url(#grad-m22-d3-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="795.4" y="45.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="869.2" y="62.0" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="monospace" text-anchor="middle">5. answer_task</text>
+<rect x="795.4" y="78.0" width="147.6" height="85.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="802.4" y="96.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Ctx: [ret,grad,hal]</text>
+<text x="802.4" y="113.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Both yes -&gt; polish</text>
+<text x="802.4" y="130.0" fill="#cbd5e1" font-size="10.2" font-family="monospace">• Any no -&gt; web retry</text>
+<text x="869.2" y="181.0" fill="#94a3b8" font-size="10.5" font-family="sans-serif" text-anchor="middle">web_search_tool</text>
+<path d="M 195.6 113.5 L 213.6 113.5" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d3-cyan)" />
+<rect x="172.6" y="14.0" width="64.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">route</text>
+<path d="M 385.2 113.5 L 403.2 113.5" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d3-violet)" />
+<rect x="345.6" y="14.0" width="97.2" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="394.2" y="28.0" fill="#ddd6fe" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">ans + chunks</text>
+<path d="M 574.8 113.5 L 592.8 113.5" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d3-amber)" />
+<rect x="548.4" y="14.0" width="70.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="583.8" y="28.0" fill="#fde68a" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">yes / no</text>
+<path d="M 764.4 113.5 L 782.4 113.5" stroke="#f87171" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m22-d3-rose)" />
+<rect x="738.0" y="14.0" width="70.8" height="20.0" rx="10" fill="#2e1418" stroke="#f87171" stroke-width="1" /><text x="773.4" y="28.0" fill="#fecaca" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">yes / no</text>
+<rect x="28" y="209.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="236.0" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">DUAL-LLM &amp; RUNTIME</text>
+<rect x="211.4" y="222.0" width="150.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="286.4" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">Main: DeepSeek (0.1)</text>
+<rect x="397.0" y="222.0" width="150.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="472.0" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">RAG: Groq Fast (0.0)</text>
+<rect x="585.9" y="222.0" width="143.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="657.6" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">clean_text(&lt;think&gt;)</text>
+<rect x="771.5" y="222.0" width="143.4" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="843.2" y="236.0" fill="#7dd3fc" font-size="10.5" font-weight="600" font-family="monospace" text-anchor="middle">MAX_RPM=10 · iter=5</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Five sequential CrewAI tasks pass explicit context=[...] outputs forward while isolating tools on Retriever and Answer Generator, pairing a tool-capable DeepSeek brain with a low-latency Groq RAG summarizer.</p>
+</div>
 <ul>
 <li>Decorated with <code>@tool(&quot;rag_tool&quot;)</code>. <strong>The docstring is an instruction to the LLM, not decoration</strong>—it tells the agent when and how to call the tool.</li>
 <li><code>RAG_PROMPT</code> enforces strict grounding: use ONLY the context, answer in 3–6 clear sentences, or reply exactly <code>NOT_FOUND_IN_DOCUMENT</code>.</li>
