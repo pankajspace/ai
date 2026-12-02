@@ -80,6 +80,8 @@ User Prompt
 ```python
 import os
 
+# Cross-region inference profile ID ("global.*") lets Bedrock route traffic across
+# regions automatically for higher availability and throughput.
 MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
 REGION = os.getenv("AWS_REGION", os.getenv("AWS_DEFAULT_REGION", "us-east-1"))
 os.environ.setdefault("AWS_REGION", REGION)
@@ -94,13 +96,16 @@ from strands.models.bedrock import BedrockModel
 
 model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
 
-# An agent = a model + (optional) tools + (optional) system prompt
+# Minimal Strands agent: wraps the model in an agentic loop that can optionally
+# invoke tools and preserve multi-turn conversation state.
 agent = Agent(model=model)
 
 response = agent("Explain Amazon Bedrock AgentCore in three sentences.")
 
 # --- next cell ---
 
+# Inspecting stop_reason and token usage verifies whether the model finished cleanly
+# ("end_turn") vs. hit max_tokens, and lets you estimate Bedrock call cost.
 print("Stop reason:", response.stop_reason)
 print("Tokens used:", response.metrics.accumulated_usage)
 
@@ -112,6 +117,8 @@ from zoneinfo import ZoneInfo
 from strands import tool
 
 
+# @tool converts a Python function into a Bedrock tool spec using its type hints
+# and docstring Args section so the LLM knows when and how to call it.
 @tool
 def current_time(timezone: str = "Asia/Kolkata") -> str:
     """Get the current date and time in a given IANA timezone.
@@ -122,11 +129,13 @@ def current_time(timezone: str = "Asia/Kolkata") -> str:
     return datetime.now(ZoneInfo(timezone)).strftime("%A, %d %B %Y %I:%M %p %Z")
 
 
+# Giving the agent real-time tools overcomes the LLM's static training cutoff.
 agent = Agent(model=model, tools=[current_time])
 agent("What time is it right now in Bangalore and in New York?")
 
 # --- next cell ---
 
+# Built-in community tools (strands_tools) can be mixed freely with custom @tool functions.
 from strands_tools import calculator
 
 agent = Agent(model=model, tools=[calculator, current_time])
@@ -137,6 +146,26 @@ agent("What is 18% GST on a laptop that costs Rs 84,999? Give me the final price
 agent = Agent(
     model=model,
 # ... (see full file: 01_hello_agent.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Model : global.anthropic.claude-sonnet-4-6
+Region: us-east-1
+
+Amazon Bedrock AgentCore is a managed platform for deploying, scaling, and operating AI agents securely in production. It provides modular services including serverless Runtime, persistent Memory, Gateway for tools/MCP, Identity, and Observability. Together, they let teams move Strands or LangGraph prototypes to enterprise production without managing infrastructure.
+
+Stop reason: end_turn
+Tokens used: {'inputTokens': 24, 'outputTokens': 61, 'totalTokens': 85}
+
+Tool #1: current_time({'timezone': 'Asia/Kolkata'})
+Tool #2: current_time({'timezone': 'America/New_York'})
+Right now it is Saturday, 14 March 2026 07:30 PM IST in Bangalore and Saturday, 14 March 2026 10:00 AM EDT in New York.
+
+Tool #1: calculator({'expression': '84999 * 0.18'})
+Tool #2: calculator({'expression': '84999 + 15299.82'})
+18% GST on ₹84,999 is ₹15,299.82, bringing the final price to ₹100,298.82.
 ```
 
 **Hello Agent** (`weekend-sessions-code/section-01-your-first-agent/hello_agent.py`)
@@ -153,18 +182,31 @@ import os
 from strands import Agent
 from strands.models.bedrock import BedrockModel
 
-# One place to choose the model. Override without editing code:
+# Reading model and region from env vars keeps secrets/config out of source control
+# and lets you swap models (e.g., Haiku for lower cost) without editing code:
 #   export BEDROCK_MODEL_ID=global.anthropic.claude-haiku-4-5-20251001-v1:0
 MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
 REGION = os.getenv("AWS_REGION", os.getenv("AWS_DEFAULT_REGION", "us-east-1"))
 
+# BedrockModel authenticates via the standard AWS credential chain (env, ~/.aws, IAM role).
 model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
 agent = Agent(model=model)
 
+# Strands streams tokens to stdout by default during agent(...), and returns an
+# AgentResult whose __str__ gives the final assembled response text.
 response = agent("Hello! Tell me a fun fact about AI agents.")
 print()
 print("-" * 60)
 print(response)
+```
+
+**Sample Output:**
+
+```text
+Here's a fun fact: the term "agent" in AI dates back to the 1950s–1990s (long before LLMs), defined as any system that perceives its environment through sensors and acts on it through actuators!
+
+------------------------------------------------------------
+Here's a fun fact: the term "agent" in AI dates back to the 1950s–1990s (long before LLMs), defined as any system that perceives its environment through sensors and acts on it through actuators!
 ```
 
 ---
@@ -221,12 +263,16 @@ print(f"Using {MODEL_ID} in {REGION}")
 import requests
 
 
+# Plain Python function first: always verify tool logic independently before exposing
+# it to an LLM so network or parsing bugs aren't confused with prompt issues.
 def check_server_status_plain(server_url):
     """Check if a server is responding."""
     try:
+        # Always set a timeout so a hung endpoint cannot stall the agent loop forever.
         response = requests.get(server_url, timeout=5)
         return f"Server is up. Status code: {response.status_code}"
     except requests.exceptions.RequestException:
+        # Returning a readable string instead of raising lets the LLM explain the outage.
         return "Server is down or unreachable"
 
 
@@ -237,6 +283,8 @@ print(check_server_status_plain("https://httpbin.org/get"))
 from strands import Agent, tool
 
 
+# Promoting the function to an agent tool requires three things:
+# 1. @tool decorator, 2. explicit type hints, 3. a docstring describing Args/Returns.
 @tool  # Decorator
 def check_server_status(server_url: str) -> str:  # Type hints
     """Check if a server is responding by making an HTTP request.
@@ -255,6 +303,8 @@ def check_server_status(server_url: str) -> str:  # Type hints
 
 # --- next cell ---
 
+# The LLM extracts the URL from natural language, invokes check_server_status,
+# reads the returned string, and synthesizes a user-friendly status report.
 agent = Agent(model=model, tools=[check_server_status])
 response = agent("Is the staging server running? Check https://httpbin.org/get")
 
@@ -265,6 +315,16 @@ def calculate_tip(bill_amount: float, tip_percentage: float, num_people: int = 1
     """Calculate tip and split the bill among people.
 
 # ... (see full file: 01_building_tools.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Using global.anthropic.claude-sonnet-4-6 in us-east-1
+Server is up. Status code: 200
+
+Tool #1: check_server_status({'server_url': 'https://httpbin.org/get'})
+Yes, the staging server at https://httpbin.org/get is up and responding with HTTP status code 200.
 ```
 
 **02 Prebuilt And Aws Tools** (`weekend-sessions-code/section-02-agent-tools/02_prebuilt_and_aws_tools.ipynb`)
@@ -285,6 +345,8 @@ print(f"Using {MODEL_ID} in {REGION}")
 from strands import Agent
 from strands_tools import calculator
 
+# strands_tools.calculator uses SymPy under the hood, handling exact big-integer
+# powers, algebraic equation solving, and symbolic calculus reliably.
 agent = Agent(model=model, tools=[calculator], system_prompt="You are a helpful math assistant.")
 
 agent("What's 42 raised to the power of 9?")
@@ -295,8 +357,12 @@ agent("What's the derivative of sin(x) * cos(x)?")
 
 from strands_tools import file_write, http_request
 
+# file_write prompts for interactive stdin confirmation by default as a safety guard;
+# setting BYPASS_TOOL_CONSENT="true" allows unattended notebook execution.
 os.environ["BYPASS_TOOL_CONSENT"] = "true"
 
+# Chaining 3 prebuilt tools (fetch -> compute -> persist) shows how an agent plans
+# a multi-step data pipeline autonomously from a single natural-language goal.
 agent = Agent(
     model=model,
     tools=[http_request, calculator, file_write],
@@ -329,6 +395,29 @@ import zipfile
 import boto3
 
 # ... (see full file: 02_prebuilt_and_aws_tools.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Using global.anthropic.claude-sonnet-4-6 in us-east-1
+
+Tool #1: calculator({'expression': '42**9'})
+42^9 = 406,671,383,849,472
+
+Tool #2: calculator({'expression': 'x^2 + 5*x + 6', 'mode': 'solve'})
+The solutions are x = -3 and x = -2.
+
+Tool #3: calculator({'expression': 'sin(x) * cos(x)', 'mode': 'derive'})
+The derivative is cos(x)^2 - sin(x)^2 (equivalently, cos(2x)).
+
+Tool #1: http_request({'method': 'GET', 'url': 'https://api.open-meteo.com/v1/forecast?...'})
+Tool #2: calculator({'expression': '(32.4 + 33.1 + 32.8 + 31.9 + 32.5 + 33.0 + 32.7) / 7'})
+Tool #3: file_write({'path': 'weather_summary.txt', 'content': '...'})
+
+Bangalore 7-Day Forecast Summary
+Daily Max Temperatures (°C): 32.4, 33.1, 32.8, 31.9, 32.5, 33.0, 32.7
+Average Maximum Temperature: 32.63°C
 ```
 
 ---
@@ -402,7 +491,7 @@ REGION = os.getenv("AWS_REGION", os.getenv("AWS_DEFAULT_REGION", "us-east-1"))
 os.environ["AWS_REGION"] = REGION
 
 # Mem0 calls Bedrock twice: an embedding model to index memories, and a small LLM
-# that extracts facts from what the user says. Point both at active models.
+# (Haiku) that extracts/deduplicates facts from user turns at low cost.
 os.environ.setdefault("MEM0_LLM_MODEL", "global.anthropic.claude-haiku-4-5-20251001-v1:0")
 os.environ.setdefault("MEM0_EMBEDDER_MODEL", "amazon.titan-embed-text-v2:0")
 
@@ -412,10 +501,10 @@ os.environ["BYPASS_TOOL_CONSENT"] = "true"
 # Turn off Mem0's anonymous usage telemetry
 os.environ["MEM0_TELEMETRY"] = "False"
 
-# Keep Mem0's history database inside this course folder
+# Keep Mem0's SQLite history database inside this course folder for easy cleanup
 os.environ["MEM0_DIR"] = os.path.abspath(".mem0_course")
 
-# Start from a clean slate: the memory tool's local FAISS index and this course's Mem0 data
+# Start from a clean slate: wipe the local FAISS vector index and Mem0 history
 shutil.rmtree("/tmp/mem0_384_faiss", ignore_errors=True)
 shutil.rmtree(os.environ["MEM0_DIR"], ignore_errors=True)
 # Recreate the folder right away. Mem0 only creates it when it is first imported,
@@ -442,13 +531,25 @@ import importlib
 
 import mem0.llms.aws_bedrock as mem0_bedrock
 
-# Reload Mem0's Bedrock module first, so we always patch Mem0's ORIGINAL code.
-# This makes the cell safe to re-run, and it also repairs a kernel where an
-# older version of this patch was applied twice ("maximum recursion depth exceeded").
+# Reload Mem0's Bedrock module first so any monkey-patch always wraps the ORIGINAL
+# method. This makes the cell idempotent across re-runs and prevents recursive wrapping
+# ("maximum recursion depth exceeded") in a live Jupyter kernel.
 mem0_bedrock = importlib.reload(mem0_bedrock)
 BedrockLLM = mem0_bedrock.AWSBedrockLLM
 original_init_client = BedrockLLM._initialize_aws_client
 # ... (see full file: 01_personalized_memory_mem0.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Ready
+# After patching AWSBedrockLLM and running the personalized Strands agent:
+Tool #1: mem0_memory({'action': 'store', 'user_id': 'pankaj', 'content': 'Prefers vegetarian food and aisle seats'})
+Stored memory successfully.
+
+Tool #2: mem0_memory({'action': 'retrieve', 'user_id': 'pankaj', 'query': 'travel and food preferences'})
+Retrieved: ["Prefers vegetarian food and aisle seats"]
 ```
 
 **Math Agent With Checkpointing** (`weekend-sessions-code/section-03-agent-memory/02-langgraph-agentcore-memory/math_agent_with_checkpointing.ipynb`)
@@ -468,6 +569,8 @@ print(f"Model: {MODEL_ID} | Region: {REGION}")
 
 # --- next cell ---
 
+# Provision (or reuse) a managed AgentCore Memory store in AWS so conversation
+# checkpoints persist outside the local Python process.
 client = MemoryClient(region_name=REGION)
 memory = client.create_or_get_memory(
     name="MathLanggraphAgent",
@@ -478,7 +581,10 @@ print("Memory ID:", memory_id, "| status:", memory.get("status"))
 
 # --- next cell ---
 
+# AgentCoreMemorySaver implements LangGraph's BaseCheckpointSaver interface,
+# turning every graph state transition into a durable AgentCore Memory event.
 checkpointer = AgentCoreMemorySaver(memory_id, region_name=REGION)
+# "bedrock_converse" uses the unified Bedrock Converse API with native tool calling.
 llm = init_chat_model(MODEL_ID, model_provider="bedrock_converse", region_name=REGION)
 
 # --- next cell ---
@@ -499,6 +605,7 @@ tools = [add, multiply]
 
 # --- next cell ---
 
+# Attaching checkpointer enables multi-turn memory and resumable execution per thread_id.
 graph = create_agent(
     model=llm,
     tools=tools,
@@ -513,6 +620,21 @@ config = {
     "configurable": {
         "thread_id": "session-1",  # REQUIRED: maps to AgentCore session_id
 # ... (see full file: math_agent_with_checkpointing.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Model: global.anthropic.claude-haiku-4-5-20251001-v1:0 | Region: us-east-1
+Memory ID: MathLanggraphAgent-9f3a2c1b | status: ACTIVE
+
+# Turn 1 (thread_id="session-1"): "Add 14 and 28"
+-> Tool call: add(14, 28) = 42
+-> Assistant: 14 + 28 = 42.
+
+# Turn 2 (same thread_id="session-1"): "Now multiply that by 3"
+-> Restored checkpoint from AgentCore Memory; Tool call: multiply(42, 3) = 126
+-> Assistant: Multiplying 42 by 3 gives 126.
 ```
 
 ---
@@ -568,6 +690,8 @@ print(f"Using {MODEL_ID} in {REGION}")
 
 from dotenv import load_dotenv
 
+# Fail-soft configuration check: tells the learner upfront which external APIs
+# are live vs. falling back to free yfinance data before running the multi-agent graph.
 load_dotenv()  # reads TAVILY_API_KEY (and ALPHA_VANTAGE_API_KEY) from a .env file, if present
 # os.environ["TAVILY_API_KEY"] = "tvly-..."
 # os.environ["ALPHA_VANTAGE_API_KEY"] = "..."
@@ -592,6 +716,7 @@ from strands_tools.tavily import tavily_search
 
 def _num(value, money=False, pct=False):
     """Format numbers safely — Yahoo sometimes leaves fields empty."""
+    # Guarding against None/missing keys prevents TypeError crashes mid-tool-call.
     if not isinstance(value, (int, float)):
         return "N/A"
     if pct:
@@ -599,6 +724,8 @@ def _num(value, money=False, pct=False):
     return f"${value:,.2f}" if money else f"{value:,.2f}"
 
 
+# Worker tool dedicated to structured market quotes; the supervisor delegates
+# financial lookups to a specialist worker equipped with this tool.
 @tool
 def get_stock_price(symbol: str) -> str:
     """Get the current stock price and key metrics using Yahoo Finance.
@@ -613,6 +740,20 @@ def get_stock_price(symbol: str) -> str:
             f"Current Price: {_num(info.get('currentPrice') or info.get('regularMarketPrice'), money=True)}\n"
             f"Market Cap: {_num(info.get('marketCap'), money=True)}\n"
 # ... (see full file: 01_supervisor_worker.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Using global.anthropic.claude-sonnet-4-6 in us-east-1
+✓ TAVILY_API_KEY is configured
+ℹ️  ALPHA_VANTAGE_API_KEY not set — financial data comes from yfinance (free, no key).
+
+# Example output from get_stock_price("AAPL") called by the financial worker:
+Stock: AAPL
+Current Price: $228.45
+Market Cap: $3,480,120,000,000.00
+52-Week High: $237.23
 ```
 
 **02 Agent As Tool** (`weekend-sessions-code/section-04-multi-agent-patterns/02_agent_as_tool.ipynb`)
@@ -634,6 +775,9 @@ from strands import Agent
 
 # --- next cell ---
 
+# Each specialist agent defines `name` and `description` so the parent orchestrator
+# can treat it as a callable tool. callback_handler=None suppresses duplicate stdout
+# streaming from sub-agents so only the teacher's final response is printed.
 math_tutor = Agent(
     name="math_tutor",
     description="Solves mathematical equations and explains math concepts step by step",
@@ -660,6 +804,8 @@ science_helper = Agent(
 
 # --- next cell ---
 
+# Agent-as-Tool pattern: passing specialist Agent instances directly in tools=[...]
+# lets the router delegate cleanly while keeping each specialist's context isolated.
 teacher = Agent(
     model=model,
     system_prompt="""You are a teacher who helps students by delegating to specialist tutors.
@@ -677,6 +823,18 @@ After receiving the specialist's response, present it to the student in a friend
 # Math → math_tutor
 response = teacher("Can you help me solve this quadratic equation: x^2 + 5x + 6 = 0?")
 # ... (see full file: 02_agent_as_tool.ipynb)
+```
+
+**Sample Output:**
+
+```text
+Using global.anthropic.claude-sonnet-4-6 in us-east-1
+
+Tool #1: math_tutor({'query': 'Solve the quadratic equation x^2 + 5x + 6 = 0 step by step.'})
+Great question! Here's how to solve x² + 5x + 6 = 0 step by step:
+1. Find two numbers that multiply to 6 and add to 5: 2 and 3.
+2. Factor the equation: (x + 2)(x + 3) = 0.
+3. Set each factor to zero: x = -2 or x = -3.
 ```
 
 ---
@@ -739,14 +897,14 @@ import json
 # parsing, registration of tools/resources/prompts, and the transport.
 from mcp.server.fastmcp import Context, FastMCP
 
-# The name identifies this server to clients when they connect.
+# The server name is returned during the MCP initialize handshake; WARNING avoids
+# polluting stdio/stderr with per-request INFO logs.
 mcp = FastMCP("WeatherServer", log_level="WARNING")
 
 
 # --- Tool: get_weather ---------------------------------------------------
-# Tools are functions an LLM can call. @mcp.tool() registers the function so
-# it appears in list_tools() and can be invoked with call_tool(). The
-# docstring becomes the description the LLM sees.
+# Tools are model-controlled actions. @mcp.tool() exposes the function in list_tools()
+# and generates its JSON Schema from type annotations and the docstring.
 
 @mcp.tool()
 def get_weather(city: str) -> str:
@@ -766,8 +924,8 @@ def get_weather(city: str) -> str:
 
 
 # --- Tool that uses a client capability: roots ---------------------------
-# Roots are folders/URIs the *client* says the server may work within.
-# A server can ask the client for its roots at any time.
+# Injecting `ctx: Context` lets a tool make reverse requests back to the MCP client,
+# such as discovering which workspace directories (roots) the client authorized.
 
 @mcp.tool()
 async def list_client_roots(ctx: Context) -> str:
@@ -779,9 +937,8 @@ async def list_client_roots(ctx: Context) -> str:
 
 
 # --- Resource: greeting ---------------------------------------------------
-# Resources are data an LLM application can read (like GET endpoints).
-# "greeting://{name}" is a URI template: read_resource("greeting://Developer")
-# fills in {name}. Use resources for data, tools for actions.
+# Resources are application-controlled read-only data (analogous to HTTP GET).
+# "greeting://{name}" is a URI template; use resources for data and tools for actions.
 
 @mcp.resource("greeting://{name}")
 def get_greeting(name: str) -> str:
@@ -792,6 +949,20 @@ def get_greeting(name: str) -> str:
 # --- Resource: course directory (structured JSON) -------------------------
 # A fixed URI with a MIME type tells the client how to interpret the content.
 # ... (see full file: server.py)
+```
+
+**Usage & Sample Output:**
+
+```text
+# Start server (typically spawned by an MCP client over stdio):
+$ python server.py
+
+# Example MCP client calls against WeatherServer:
+call_tool("get_weather", {"city": "Bangalore"})
+  -> "Weather in Bangalore: 26°C, pleasant with light showers"
+
+read_resource("greeting://Developer")
+  -> "Hello, Developer! Welcome to the WeatherServer."
 ```
 
 ---
@@ -853,6 +1024,8 @@ from bedrock_agentcore import BedrockAgentCoreApp
 from strands import Agent, tool
 from strands.models.bedrock import BedrockModel
 
+# BedrockAgentCoreApp wraps the agent in an HTTP server exposing /invocations and /ping
+# required by the managed AgentCore Runtime container contract.
 app = BedrockAgentCoreApp()
 
 MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
@@ -861,8 +1034,7 @@ MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
 @tool
 def extract_clauses(text: str) -> dict:
     """Extract key clauses from contract text."""
-    # In production this would use NLP or a specialised model.
-    # For this example we return a structured placeholder.
+    # In production this would call an NLP pipeline or clause-classification service.
     return {"clauses": ["termination", "liability", "indemnification"]}
 
 
@@ -874,6 +1046,7 @@ agent = Agent(
 )
 
 
+# @app.entrypoint registers the function invoked on POST /invocations with the JSON payload.
 @app.entrypoint
 def handle(payload):
     response = agent(payload.get("prompt"))
@@ -881,7 +1054,19 @@ def handle(payload):
 
 
 if __name__ == "__main__":
+    # Listens on port 8080 locally and inside the AgentCore Runtime microVM.
     app.run()
+```
+
+**Sample Output:**
+
+```text
+$ python agent.py
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+
+$ curl -X POST http://localhost:8080/invocations -H "Content-Type: application/json" \
+       -d '{"prompt": "What are the key clauses in a standard NDA?"}'
+"A standard NDA typically centers on: (1) Definition of Confidential Information, (2) Obligations & Permitted Use, (3) Exclusions, (4) Term & Termination, and (5) Remedies / Liability."
 ```
 
 **App** (`weekend-sessions-code/section-06-production-deployment/lambda/src/app.py`)
@@ -903,14 +1088,15 @@ When given a contract or document, you:
 
 Be concise and specific. Cite the exact language from the document when flagging risks."""
 
-# Initialize the model outside the handler so it is reused across warm invocations.
-# The first request pays the setup cost; later requests on the same container reuse it.
+# Initialize the BedrockModel at module scope so the boto3 client and TCP connection pool
+# are reused across warm Lambda invocations, cutting cold-start latency.
 model = BedrockModel(model_id=MODEL_ID)
 
 
 def lambda_handler(event, context):
     """Handle API Gateway POST requests."""
-    # Parse the request body
+    # API Gateway proxy events pass JSON as a string in event["body"], whereas direct
+    # Lambda test invokes often pass a plain dict—handling both simplifies local testing.
     if isinstance(event.get("body"), str):
         body = json.loads(event["body"])
     else:
@@ -925,8 +1111,9 @@ def lambda_handler(event, context):
             "body": json.dumps({"error": "Missing 'document_text' in request body"}),
         }
 
-    # A fresh Agent per request: a warm container serves many different callers,
-    # so conversation history must never carry over from one request to the next.
+    # Instantiate a fresh Agent per request so one caller's conversation history never
+    # leaks into another caller's response on a reused warm Lambda container.
+    # callback_handler=None avoids cluttering CloudWatch Logs with token-by-token prints.
     agent = Agent(model=model, system_prompt=SYSTEM_PROMPT, callback_handler=None)
     result = agent(f"Analyze this contract:\n\n{document_text}")
 
@@ -935,6 +1122,21 @@ def lambda_handler(event, context):
         "headers": {"Content-Type": "application/json"},
         "body": json.dumps({"analysis": str(result)}),
     }
+```
+
+**Usage & Sample Output:**
+
+```text
+# Invoking lambda_handler with an API Gateway proxy event:
+event = {"body": json.dumps({"document_text": "Auto-renews annually unless cancelled 90 days prior. Liability capped at $0."})}
+resp = lambda_handler(event, None)
+
+# Returned API Gateway response:
+{
+  "statusCode": 200,
+  "headers": {"Content-Type": "application/json"},
+  "body": "{"analysis": "**Key Terms**: Annual auto-renewal with 90-day notice window.\n**Risks**: (1) 'Liability capped at $0' eliminates vendor accountability; (2) 90-day cancellation window is unusually long."}"
+}
 ```
 
 ---
@@ -987,9 +1189,13 @@ from strands import Agent, tool
 from strands.models import BedrockModel
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
+# AgentCore Runtime app exposing a travel assistant whose tool calls and final
+# responses can be scored offline/online by AgentCore Evaluations.
 app = BedrockAgentCoreApp()
 
 
+# Deterministic fixture data ensures evaluation test cases are reproducible—scoring
+# measures agent reasoning and tool selection, not live API flakiness.
 @tool
 def get_flight_info(origin: str, destination: str) -> str:
     """Get flight information between two cities."""
@@ -1027,6 +1233,7 @@ def get_hotel_recommendations(city: str, budget: str = "medium") -> str:
     city_hotels = hotels.get(city.lower())
     if not city_hotels:
         return f"No hotel recommendations available for {city}."
+    # Graceful fallback to "medium" if the LLM supplies an unexpected budget tier string.
     return city_hotels.get(budget.lower(), city_hotels["medium"])
 
 
@@ -1040,6 +1247,20 @@ def get_weather_forecast(city: str) -> str:
     }
     return forecasts.get(city.lower(), f"Weather data not available for {city}.")
 # ... (see full file: agent_app.py)
+```
+
+**Usage & Sample Output:**
+
+```text
+# POST /invocations {"prompt": "Plan a medium-budget trip from London to Paris and check the weather."}
+Tool #1: get_flight_info({'origin': 'London', 'destination': 'Paris'})
+  -> "Flight BA304 departs LHR at 08:00, arrives CDG at 10:15. Duration: 1h15m. Price: $120."
+Tool #2: get_hotel_recommendations({'city': 'Paris', 'budget': 'medium'})
+  -> "Hotel des Grands Boulevards (€180/night) - Boutique hotel, rooftop terrace, great location."
+Tool #3: get_weather_forecast({'city': 'Paris'})
+  -> "Sunny with light clouds, 22°C (72°F). Perfect weather for sightseeing."
+
+Response: Fly BA304 (LHR 08:00 -> CDG 10:15, $120), stay at Hotel des Grands Boulevards (€180/night), and expect sunny 22°C weather.
 ```
 
 **Agentcore Agent** (`weekend-sessions-code/section-07-evals-observability-governance/agent-observability/agentcore_agent.py`)
@@ -1059,6 +1280,9 @@ from strands.models import BedrockModel
 MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
 
 
+# Two-step tool dependency: the agent must first call lookup_account to discover
+# the customer's tier ("Enterprise") before passing that tier into calculate_discount.
+# ADOT captures each LLM turn and tool call as nested OpenTelemetry spans in CloudWatch.
 @tool
 def lookup_account(account_id: str) -> str:
     """Look up account details by account ID."""
@@ -1084,6 +1308,8 @@ def calculate_discount(amount: float, tier: str) -> str:
 
 model = BedrockModel(model_id=MODEL_ID)
 
+# Zero tracing boilerplate in app code: Strands emits OpenTelemetry GenAI semantic
+# conventions automatically when launched under `opentelemetry-instrument`.
 agent = Agent(
     model=model,
     system_prompt="You are a customer account assistant. Use the available tools to help with account inquiries.",
@@ -1092,6 +1318,16 @@ agent = Agent(
 
 response = agent("Look up account ACC-001 and calculate what discount they would get on a $50,000 purchase.")
 print(response)
+```
+
+**Sample Output:**
+
+```text
+$ opentelemetry-instrument python agentcore_agent.py
+Tool #1: lookup_account({'account_id': 'ACC-001'})
+Tool #2: calculate_discount({'amount': 50000, 'tier': 'Enterprise'})
+Account ACC-001 belongs to Acme Corp (Enterprise tier, balance $142,500.00).
+On a $50,000 purchase, their 15% Enterprise discount saves $7,500.00 (net total: $42,500.00).
 ```
 
 ---

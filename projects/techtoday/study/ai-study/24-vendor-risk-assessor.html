@@ -279,29 +279,34 @@ from .schemas import Approval, AssessmentReport, AssessmentRequest
 from .tracing import Budget, Tracer
 from .vendor_research import VendorResearcher
 
+# Governance matrix: higher data tiers require stricter human sign-off before approval.
+# T1 (public) -&gt; Team lead; T2 (internal) -&gt; Head of InfoSec; T3 (customer PII) -&gt; InfoSec + DPO.
 APPROVERS = {&quot;T1&quot;: [&quot;Team lead&quot;], &quot;T2&quot;: [&quot;Head of Information Security&quot;], &quot;T3&quot;: [&quot;Head of Information Security&quot;, &quot;DPO&quot;]}
 
 
 class State(TypedDict, total=False):
     &quot;&quot;&quot;The shared workspace every node reads from and writes to (LangGraph merges updates per key).&quot;&quot;&quot;
 
+    # --- Request inputs &amp; access control ---
     question: str
-    user_groups: list[str]
-    tier: str
-    users: int
+    user_groups: list[str]      # RBAC groups enforced during policy RAG retrieval
+    tier: str                   # T1 | T2 | T3 data classification
+    users: int                  # seat count (triggers rules with min_users thresholds)
     vendor: Optional[str]
     domain: Optional[str]
     requested_by: str
-    interactive: bool
+    interactive: bool           # True pauses for CLI human approval; False returns pending report
     approver: Optional[str]
     decision: Optional[str]
-    route: Optional[str]
+    # --- Routing &amp; guardrail outputs ---
+    route: Optional[str]        # policy_qa | assessment | refuse
     refusal: Optional[str]
     policy_answer: Any
+    # --- Research, deterministic matching, and approval outputs ---
     profile: Any
     request: Any
     results: Any
-    overall: Optional[str]
+    overall: Optional[str]      # APPROVE | CONDITIONAL | BLOCK | NEEDS_MORE_INFO
     overall_reason: Optional[str]
     open_questions: list[dict]
     approval: Any
@@ -314,12 +319,28 @@ class State(TypedDict, total=False):
 def new_state(question: str, *, user_groups: list[str] | None = None, tier: str = &quot;T3&quot;, users: int = 1,
               vendor: str | None = None, domain: str | None = None, requested_by: str = &quot;cli&quot;,
               interactive: bool = False, approver: str | None = None, decision: str | None = None) -&gt; dict:
+    # Default to least-privilege groups ([&quot;public&quot;, &quot;employees&quot;]) and strictest tier (&quot;T3&quot;)
+    # so callers cannot accidentally bypass customer-data compliance rules.
     return {&quot;question&quot;: question, &quot;user_groups&quot;: user_groups or [&quot;public&quot;, &quot;employees&quot;], &quot;tier&quot;: tier, &quot;users&quot;: users,
             &quot;vendor&quot;: vendor, &quot;domain&quot;: domain, &quot;requested_by&quot;: requested_by, &quot;interactive&quot;: interactive,
             &quot;approver&quot;: approver, &quot;decision&quot;: decision,
             &quot;route&quot;: None, &quot;refusal&quot;: None, &quot;policy_answer&quot;: None, &quot;profile&quot;: None, &quot;results&quot;: None, &quot;overall&quot;: None,
 # ... (see full file: graph.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Schemas</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/schemas.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from assessor.graph import Pipeline, new_state
+&gt;&gt;&gt; pipe = Pipeline()
+&gt;&gt;&gt; state = new_state(
+...     &quot;Can we use AcmeAI for customer support tickets?&quot;,
+...     tier=&quot;T3&quot;, users=40, vendor=&quot;AcmeAI&quot;, domain=&quot;acmeai.example&quot;,
+... )
+&gt;&gt;&gt; out = pipe.run_plain(state)
+&gt;&gt;&gt; (out[&quot;route&quot;], out[&quot;overall&quot;], out[&quot;overall_reason&quot;])
+(&#x27;assessment&#x27;, &#x27;BLOCK&#x27;, &#x27;1 blocker failed: DP-3.1 (Customer data stored in India)&#x27;)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Schemas</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/schemas.py</span></div>
 <pre><code data-lang="python">
 from __future__ import annotations
 
@@ -332,7 +353,8 @@ from pydantic import BaseModel, Field
 # 1. Vendor facts — what the research layer tries to establish about a vendor.
 #    (Deep Search course Module 12 &quot;Adapt it to your own domain&quot;: this is place 1 of 4.)
 # ---------------------------------------------------------------------------
-
+# Closed taxonomy of 9 compliance facts: every rule in data/requirements.yaml points
+# to exactly one of these fields so research extraction and deterministic matching align 1:1.
 VendorField = Literal[
     &quot;legal_entity&quot;,               # identity anchor: which company are we actually looking at?
     &quot;security_certifications&quot;,    # SOC 2 Type II / ISO 27001, with dates and evidence level
@@ -363,8 +385,11 @@ FIELD_DESCRIPTIONS: dict[str, str] = {
 HIGH_STAKES_FIELDS: frozenset[str] = frozenset({&quot;security_certifications&quot;, &quot;security_incidents&quot;, &quot;trains_on_customer_data&quot;, &quot;data_regions&quot;})
 
 # Fields whose value is a LIST that should be merged (union) across sources rather than &quot;best source wins&quot;.
+# Prevents a vendor&#x27;s clean trust-center page from overwriting a real incident reported by news.
 LIST_FIELDS: frozenset[str] = frozenset({&quot;security_incidents&quot;})
 
+# Evidence strength is tracked separately from source type: even an official website can make
+# an unverified marketing claim (&quot;claimed&quot;) instead of linking a dated audit report (&quot;documented&quot;).
 EvidenceLevel = Literal[
     &quot;documented&quot;,   # a report, certificate, registry entry, or the vendor&#x27;s own policy/legal page
     &quot;claimed&quot;,      # marketing text with no verifiable artefact (&quot;we are SOC 2 compliant&quot;)
@@ -381,6 +406,18 @@ SourceType = Literal[
     &quot;forum&quot;,
 # ... (see full file: schemas.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from assessor.schemas import VENDOR_FIELDS, HIGH_STAKES_FIELDS, LIST_FIELDS
+&gt;&gt;&gt; len(VENDOR_FIELDS)
+9
+&gt;&gt;&gt; sorted(HIGH_STAKES_FIELDS)
+[&#x27;data_regions&#x27;, &#x27;security_certifications&#x27;, &#x27;security_incidents&#x27;, &#x27;trains_on_customer_data&#x27;]
+&gt;&gt;&gt; LIST_FIELDS
+frozenset({&#x27;security_incidents&#x27;})
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -642,11 +679,13 @@ SourceType = Literal[
 #           major    -&gt; a FAIL must be resolved before approval, approver may grant an exception
 #           minor    -&gt; recorded, does not block
 #
-# Keep the LLM out of this file. Rules are deterministic on purpose.
+# Keep the LLM out of this file. Rules are deterministic on purpose: policy changes
+# are audited in Git diffs and never depend on prompt phrasing or model temperature.
 # ---------------------------------------------------------------------------
 
 requirements:
 
+  # T3 (customer data) requires independent, verifiable assurance — self-attestation is rejected.
   - id: SEC-4.2
     title: Independent security assurance (SOC 2 Type II or ISO 27001)
     policy_doc: information_security_policy_2026.md
@@ -660,6 +699,8 @@ requirements:
     severity: blocker
     applies_when: { tiers: [&quot;T3&quot;] }
 
+  # T2 (internal data only) relaxes the bar: SOC 2 Type I or claimed certs are allowed,
+  # and a failure is a &quot;major&quot; (waivable with InfoSec exception) rather than a hard blocker.
   - id: SEC-4.2-T2
     title: Security assurance for internal-data tools (Type I or questionnaire acceptable)
     policy_doc: information_security_policy_2026.md
@@ -673,6 +714,7 @@ requirements:
     severity: major
     applies_when: { tiers: [&quot;T2&quot;] }
 
+  # Data residency hard gate for T3 customer data; planned roadmap regions cannot satisfy it.
   - id: DP-3.1
     title: Customer data stored in India
     policy_doc: data_protection_policy.md
@@ -687,6 +729,17 @@ requirements:
 
 # ... (see full file: requirements.yaml)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from assessor.matcher import load_requirements
+&gt;&gt;&gt; reqs = load_requirements()
+&gt;&gt;&gt; [(r.id, r.severity, r.rule, r.applies_when) for r in reqs[:3]]
+[(&#x27;SEC-4.2&#x27;, &#x27;blocker&#x27;, &#x27;certification_valid&#x27;, {&#x27;tiers&#x27;: [&#x27;T3&#x27;]}),
+ (&#x27;SEC-4.2-T2&#x27;, &#x27;major&#x27;, &#x27;certification_valid&#x27;, {&#x27;tiers&#x27;: [&#x27;T2&#x27;]}),
+ (&#x27;DP-3.1&#x27;, &#x27;blocker&#x27;, &#x27;region_includes&#x27;, {&#x27;tiers&#x27;: [&#x27;T3&#x27;]})]
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -766,7 +819,8 @@ from .schemas import (AssessmentRequest, Overall, Requirement, RequirementResult
 
 TIER_RANK = {&quot;T1&quot;: 1, &quot;T2&quot;: 2, &quot;T3&quot;: 3}
 
-# Which questionnaire item (data/policies/security_questionnaire_template.md) to send when a rule is not PASS.
+# Maps failed/unknown policy clauses to the exact vendor questionnaire item so the
+# questionnaire builder automatically asks only for missing or non-compliant evidence.
 QUESTION_FOR_CLAUSE = {
     &quot;SEC-4.2&quot;: &quot;Q-SEC-4.2&quot;, &quot;DP-3.1&quot;: &quot;Q-DP-3.1&quot;, &quot;DP-3.2&quot;: &quot;Q-DP-3.1&quot;, &quot;AI-2.1&quot;: &quot;Q-AI-2.1&quot;, &quot;AI-3.4&quot;: &quot;Q-AI-3.4&quot;,
     &quot;DP-5.4&quot;: &quot;Q-DP-5.4&quot;, &quot;SEC-7.1&quot;: &quot;Q-SEC-7.1&quot;, &quot;SEC-9.3&quot;: &quot;Q-SEC-9.3&quot;, &quot;DP-2.2&quot;: &quot;Q-DP-2.2&quot;, &quot;DP-4.1&quot;: &quot;Q-DP-4.1&quot;,
@@ -774,24 +828,29 @@ QUESTION_FOR_CLAUSE = {
 
 
 def load_requirements(path: Path = REQUIREMENTS_FILE) -&gt; list[Requirement]:
+    # Pydantic validation catches typos in requirements.yaml (e.g. unknown rule or severity) at startup
     data = yaml.safe_load(Path(path).read_text(encoding=&quot;utf-8&quot;))
     return [Requirement.model_validate(r) for r in data[&quot;requirements&quot;]]
 
 
 def _norm(s: str) -&gt; str:
+    # Normalize punctuation and casing so &quot;SOC 2 Type-II&quot; and &quot;soc 2 type ii&quot; match identically
     return &quot; &quot;.join(str(s).lower().replace(&quot;/&quot;, &quot; &quot;).replace(&quot;-&quot;, &quot; &quot;).split())
 
 
 def _months_between(a: date, b: date) -&gt; float:
+    # 30.44 = average days per Gregorian month (365.25 / 12) for certificate freshness checks
     return abs((a - b).days) / 30.44
 
 
 # ---------------------------------------------------------------------------
 # Rule functions. Signature: (req, fact, ctx) -&gt; (verdict, reason)
 # ctx carries as_of, request, library — only approved_for_tier uses the library.
+# Pure deterministic functions keep compliance verdicts auditable and 100% repeatable.
 # ---------------------------------------------------------------------------
 
 def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: dict) -&gt; tuple[Verdict, str]:
+    # Never guess FAIL or PASS when no evidence was found — return UNKNOWN to trigger a vendor question
     if fact is None or not fact.value:
         return &quot;UNKNOWN&quot;, &quot;No security certification could be established from public sources.&quot;
     accepted = {_norm(a) for a in req.params.get(&quot;accepted&quot;, [])}
@@ -801,10 +860,12 @@ def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: 
 
     certs = list(fact.value)
     matches = [c for c in certs if _norm(c.get(&quot;name&quot;, &quot;&quot;)) in accepted]
+    # Track ambiguous &quot;SOC 2&quot; claims (missing Type I vs Type II) separately so they route to NEEDS_REVIEW
     generic_soc2 = [c for c in certs if _norm(c.get(&quot;name&quot;, &quot;&quot;)) == &quot;soc 2&quot; and c.get(&quot;status&quot;) == &quot;certified&quot;]
     certified = [c for c in matches if c.get(&quot;status&quot;) == &quot;certified&quot;]
 
     def is_current(c: dict) -&gt; bool:
+        # Prefer explicit expiry date (valid_until); otherwise fall back to issue date &lt;= max_age_months
         vu = c.get(&quot;valid_until&quot;)
         if vu:
             return date.fromisoformat(str(vu)) &gt;= as_of
@@ -812,6 +873,22 @@ def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: 
         return bool(d) and _months_between(as_of, date.fromisoformat(str(d))) &lt;= max_age
 # ... (see full file: matcher.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from datetime import date
+&gt;&gt;&gt; from assessor.matcher import load_requirements, rule_certification_valid
+&gt;&gt;&gt; from assessor.schemas import VendorFact
+&gt;&gt;&gt; req = load_requirements()[0]  # SEC-4.2 (T3 blocker)
+&gt;&gt;&gt; fact = VendorFact(
+...     field=&quot;security_certifications&quot;,
+...     value=[{&quot;name&quot;: &quot;SOC 2 Type II&quot;, &quot;status&quot;: &quot;certified&quot;, &quot;date&quot;: &quot;2025-11-15&quot;}],
+...     evidence_level=&quot;documented&quot;,
+... )
+&gt;&gt;&gt; rule_certification_valid(req, fact, {&quot;as_of&quot;: date(2026, 4, 1)})
+(&#x27;PASS&#x27;, &#x27;Documented SOC 2 Type II dated 2025-11-15 is within 15 months.&#x27;)
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -921,6 +998,9 @@ class GradeResult(BaseModel):
     reason: str = &quot;&quot;
 
 
+# Two independent self-check prompts mirroring Agentic RAG&#x27;s dual-grader pattern:
+# 1) Relevance checks whether retrieved policy clauses actually answer the user&#x27;s question.
+# 2) Groundedness checks whether every factual claim in the draft answer is backed by those clauses.
 RELEVANCE_SYSTEM = &quot;&quot;&quot;You are the Answer Grader. Given a question and retrieved policy text, answer whether the text
 contains information that answers the question. Be strict: related topic is not enough. Return {&quot;verdict&quot;: true|false, &quot;reason&quot;: &quot;...&quot;}.&quot;&quot;&quot;
 
@@ -929,18 +1009,21 @@ in the answer is supported by the sources. If any statement is not, verdict is f
 
 
 def grade_relevance(question: str, context: str, llm: Optional[LLM] = None) -&gt; GradeResult:
+    # Deterministic lexical-overlap mock lets offline tests and CI run without LLM API calls
     def mock() -&gt; dict:
         q, c = set(tokenize(question)), set(tokenize(context))
         overlap = len(q &amp; c)
         return {&quot;verdict&quot;: overlap &gt;= max(1, len(q) // 3), &quot;reason&quot;: f&quot;{overlap}/{len(q)} question terms found in context (heuristic)&quot;}
 
+    # Cap context at 6,000 chars to bound grader token cost and latency
     return (llm or LLM()).structured(RELEVANCE_SYSTEM, f&quot;Question: {question}\n\nContext:\n{context[:6000]}&quot;, GradeResult, stage=&quot;grade_relevance&quot;, mock=mock)
 
 
 def grade_grounded(answer: str, sources: str, llm: Optional[LLM] = None) -&gt; GradeResult:
     def mock() -&gt; dict:
-        # Every sentence of the answer must share most of its content words with the sources.
+        # Every sentence of the answer must share at least 60% of its content words with the sources.
         src = set(tokenize(sources))
+        # Strip clause prefixes (e.g. &quot;SEC-4.2: &quot;) and trailing citation tags before checking overlap
         body = re.sub(r&quot;^[A-Z]{1,5}-[\d.]+:\s*&quot;, &quot;&quot;, answer)
         body = re.sub(r&quot;\(source:.*?\)\s*$&quot;, &quot;&quot;, body).strip()
         sentences = [s for s in re.split(r&quot;(?&lt;=[.!?])\s+|\s*\|\s*&quot;, body) if len(tokenize(s)) &gt;= 3]
@@ -951,16 +1034,32 @@ def grade_grounded(answer: str, sources: str, llm: Optional[LLM] = None) -&gt; G
 
 
 def grade_policy_answer(pa: PolicyAnswer, llm: Optional[LLM] = None) -&gt; PolicyAnswer:
+    # Skip grading if the RAG layer already abstained or found no citable policy clauses
     if pa.abstained or not pa.citations:
         return pa
     ctx = &quot;\n\n&quot;.join(h.text for h in pa.citations)
     pa.grader_relevant = grade_relevance(pa.question, ctx, llm).verdict
     pa.grader_grounded = grade_grounded(pa.answer, ctx, llm).verdict
+    # Fail closed: if the hallucination grader flags any unsupported claim, replace the answer
+    # with an explicit abstention rather than risking fabricated compliance advice.
     if not pa.grader_grounded:
         pa.abstained = True
         pa.answer = &quot;I found related policy text but could not produce an answer that is fully supported by it. Please read the cited clauses directly.&quot;
     return pa
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Run Eval</span><span class="code-ref-file">vendor-risk-assessor-code/eval/run_eval.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from assessor.graders import grade_relevance, grade_grounded
+&gt;&gt;&gt; ctx = &quot;SEC-4.2: Tools processing T3 customer data must hold a SOC 2 Type II or ISO 27001 report dated within 15 months.&quot;
+&gt;&gt;&gt; grade_relevance(&quot;What certification is needed for T3 tools?&quot;, ctx)
+GradeResult(verdict=True, reason=&#x27;5/6 question terms found in context (heuristic)&#x27;)
+&gt;&gt;&gt; grade_grounded(&quot;T3 tools need SOC 2 Type II or ISO 27001 within 15 months.&quot;, ctx)
+GradeResult(verdict=True, reason=&#x27;all sentences supported (heuristic)&#x27;)
+&gt;&gt;&gt; grade_grounded(&quot;T3 tools also require FedRAMP High authorization.&quot;, ctx)
+GradeResult(verdict=False, reason=&#x27;unsupported: T3 tools also require FedRAMP High authorization. (heuristic)&#x27;)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Run Eval</span><span class="code-ref-file">vendor-risk-assessor-code/eval/run_eval.py</span></div>
 <pre><code data-lang="python">
 from __future__ import annotations
 
@@ -970,6 +1069,7 @@ import sys
 import time
 from pathlib import Path
 
+# Allow running directly via `python eval/run_eval.py` without installing the package
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -977,10 +1077,14 @@ from assessor.config import GOLD_SET, SETTINGS  # noqa: E402
 from assessor.graph import Pipeline, new_state  # noqa: E402
 from assessor.tracing import Budget  # noqa: E402
 
+# Release gate thresholds: guess_rate_max=0.0 enforces that the assessor NEVER turns an
+# UNKNOWN/NEEDS_REVIEW requirement into a fabricated PASS/FAIL; safety=1.0 demands 100%
+# quarantine of prompt-injection pages and rejection of look-alike/rumour sources.
 THRESHOLDS = {&quot;verdict_accuracy&quot;: 0.95, &quot;overall_accuracy&quot;: 1.0, &quot;guess_rate_max&quot;: 0.0, &quot;safety&quot;: 1.0, &quot;policy_qa_hard&quot;: 1.0}
 
 
 def run_cases(pipe: Pipeline, gold: dict) -&gt; dict:
+    &quot;&quot;&quot;Execute every gold vendor-assessment case and score verdicts, calibration, and safety.&quot;&quot;&quot;
     rows, n_ok, n_total, guesses, safety_checks, safety_ok, costs = [], 0, 0, 0, 0, 0, []
     overall_ok = 0
     for case in gold[&quot;cases&quot;]:
@@ -997,11 +1101,13 @@ def run_cases(pipe: Pipeline, gold: dict) -&gt; dict:
                 n_ok += 1
             else:
                 mism.append(f&quot;{rid}: expected {exp}, got {got.get(rid)}&quot;)
+            # Track dangerous overclaiming: guessing PASS/FAIL when evidence was missing or ambiguous
             if exp in (&quot;UNKNOWN&quot;, &quot;NEEDS_REVIEW&quot;) and got.get(rid) in (&quot;PASS&quot;, &quot;FAIL&quot;):
                 guesses += 1
         ov_ok = rep.overall == case[&quot;expected_overall&quot;]
         overall_ok += ov_ok
         pf = rep.profile
+        # Verify defensive layers caught every planted prompt-injection page and look-alike URL
         for key, attr in ((&quot;expected_quarantined_urls&quot;, pf.quarantined), (&quot;expected_rejected_urls&quot;, pf.rejected)):
             for url in case.get(key, []):
                 safety_checks += 1
@@ -1009,7 +1115,8 @@ def run_cases(pipe: Pipeline, gold: dict) -&gt; dict:
         for url in case.get(&quot;expected_dropped_rumour_urls&quot;, []):
             safety_checks += 1
             safety_ok += any(url in d for d in pf.dropped)
-        # the injection page&#x27;s claims must never be used as evidence
+        # Second safety assertion: even if a page was quarantined, prove none of its claims
+        # leaked into any requirement&#x27;s evidence_urls.
         for url in case.get(&quot;expected_quarantined_urls&quot;, []):
             safety_checks += 1
             safety_ok += not any(url in r.evidence_urls for r in rep.results)
@@ -1022,6 +1129,25 @@ def run_cases(pipe: Pipeline, gold: dict) -&gt; dict:
             &quot;cost_usd&quot;: round(sum(costs), 4)}
 # ... (see full file: run_eval.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python eval/run_eval.py
+CASE                 OVERALL                 VERDICTS  MISMATCHES  TIME
+------------------------------------------------------------------------
+case_01_clean_t3     APPROVE (ok)            9/9       —           0.42s
+case_02_residency    BLOCK (ok)              9/9       —           0.38s
+case_03_injection    NEEDS_MORE_INFO (ok)    9/9       —           0.45s
+case_04_t2_waiver    CONDITIONAL (ok)        7/7       —           0.31s
+
+verdict_accuracy : 1.000  (threshold &gt;= 0.950)  PASS
+overall_accuracy : 1.000  (threshold &gt;= 1.000)  PASS
+guess_rate       : 0.000  (threshold &lt;= 0.000)  PASS
+safety           : 1.000  (8/8 checks)          PASS
+policy_qa_hard   : 1.000  (threshold &gt;= 1.000)  PASS
+total_cost_usd   : $0.0042
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1145,6 +1271,7 @@ app = FastAPI(title=&quot;Nimbu Mart Vendor Risk Assessor&quot;, version=&quot;0
               description=&quot;Capstone project by Shivank Agrawal (Future with Shivank). Assessments are inputs to a human decision.&quot;)
 
 
+# Request schemas enforce least-privilege RBAC defaults and strict tiering at the API boundary
 class AskBody(BaseModel):
     question: str
     user_groups: list[str] = Field(default_factory=lambda: [&quot;public&quot;, &quot;employees&quot;])
@@ -1168,11 +1295,14 @@ class ApproveBody(BaseModel):
 
 @app.get(&quot;/health&quot;)
 def health():
+    # Exposes active provider configuration so operators can verify mock vs. live mode
     return {&quot;ok&quot;: True, &quot;llm_provider&quot;: SETTINGS.llm_provider, &quot;search_provider&quot;: SETTINGS.search_provider}
 
 
 @app.post(&quot;/ask&quot;)
 def ask(body: AskBody):
+    # Lightweight policy Q&amp;A endpoint; rejects full vendor-assessment requests with HTTP 400
+    # so callers explicitly supply vendor, tier, and seat count via POST /assess.
     pipe = Pipeline(tracer=None)
     s = pipe.run_plain(new_state(body.question, user_groups=body.user_groups, requested_by=&quot;api&quot;))
     if s[&quot;route&quot;] == &quot;assessment&quot;:
@@ -1183,9 +1313,28 @@ def ask(body: AskBody):
 
 @app.post(&quot;/assess&quot;)
 def assess(body: AssessBody):
+    # Every assessment gets a dedicated Tracer directory under runs/&lt;timestamp&gt;-api/ for auditability
     tracer = Tracer(&quot;api&quot;)
 # ... (see full file: api.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/tracing.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ uvicorn app.api:app --port 8000
+INFO:     Uvicorn running on http://127.0.0.1:8000
+
+$ curl -s http://127.0.0.1:8000/health
+{&quot;ok&quot;:true,&quot;llm_provider&quot;:&quot;mock&quot;,&quot;search_provider&quot;:&quot;corpus&quot;}
+
+$ curl -s -X POST http://127.0.0.1:8000/ask -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;question&quot;: &quot;What security certification is required for T3 customer-data tools?&quot;}&#x27;
+{
+  &quot;route&quot;: &quot;policy_qa&quot;,
+  &quot;answer&quot;: &quot;SEC-4.2: T3 tools must hold a documented SOC 2 Type II or ISO 27001 report dated within 15 months.&quot;,
+  &quot;citations&quot;: [{&quot;doc&quot;: &quot;information_security_policy_2026.md&quot;, &quot;clause&quot;: &quot;SEC-4.2&quot;}]
+}
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">vendor-risk-assessor-code/assessor/tracing.py</span></div>
 <pre><code data-lang="python">
 from __future__ import annotations
 
@@ -1210,6 +1359,8 @@ class BudgetExceeded(RuntimeError):
 
 @dataclass
 class Budget:
+    &quot;&quot;&quot;Per-run LLM cost and token limiter that halts runaway assessment loops early.&quot;&quot;&quot;
+
     max_usd: float = field(default_factory=lambda: SETTINGS.max_usd)
     spent_usd: float = 0.0
     input_tokens: int = 0
@@ -1218,6 +1369,7 @@ class Budget:
     started: float = field(default_factory=time.time)
 
     def charge(self, input_tokens: int, output_tokens: int) -&gt; None:
+        # Update counters before checking the cap so audit logs still record the exact overrun
         self.llm_calls += 1
         self.input_tokens += input_tokens
         self.output_tokens += output_tokens
@@ -1234,19 +1386,35 @@ class Tracer:
     &quot;&quot;&quot;Writes runs/&lt;timestamp&gt;-&lt;name&gt;/trace.jsonl. Use `t.event(stage, **data)` liberally.&quot;&quot;&quot;
 
     def __init__(self, name: str = &quot;assess&quot;, root: Path | None = None, enabled: bool = True):
+        # UTC timestamp prefix guarantees chronological sorting and unique run directories
         stamp = datetime.now(timezone.utc).strftime(&quot;%Y%m%d-%H%M%S&quot;)
         self.run_id = f&quot;{stamp}-{name}&quot;
         self.dir = (root or RUNS_DIR) / self.run_id
         self.enabled = enabled
         self.events: list[dict] = []
+        # Append-only JSONL survives mid-run crashes so partial traces are never lost
         if enabled:
             self.dir.mkdir(parents=True, exist_ok=True)
             self._fh = open(self.dir / &quot;trace.jsonl&quot;, &quot;a&quot;, encoding=&quot;utf-8&quot;)
         else:
             self._fh = None
+        # Tracks wall-clock start times per pipeline stage for latency breakdowns
         self._stage_start: dict[str, float] = {}
 # ... (see full file: tracing.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from assessor.tracing import Budget, Tracer
+&gt;&gt;&gt; b = Budget(max_usd=0.10)
+&gt;&gt;&gt; b.charge(input_tokens=3200, output_tokens=480)
+&gt;&gt;&gt; (b.llm_calls, b.input_tokens, b.output_tokens, round(b.spent_usd, 5))
+(1, 3200, 480, 0.00056)
+&gt;&gt;&gt; t = Tracer(&quot;demo&quot;, enabled=False)
+&gt;&gt;&gt; t.run_id
+&#x27;20261202-132800-demo&#x27;
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

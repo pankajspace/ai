@@ -147,6 +147,8 @@
 <pre><code data-lang="python">
 from pydantic import BaseModel, Field
 
+# Strict Pydantic schema guarantees downstream dashboards and risk checks receive
+# typed floats rather than unparsed prose from an LLM.
 class PortfolioMetrics(BaseModel):
     total_value: float
     cagr_pct: float
@@ -154,10 +156,24 @@ class PortfolioMetrics(BaseModel):
 
 def compute_cagr(start_val: float, end_val: float, years: float) -&gt; float:
     &quot;&quot;&quot;Never let an LLM do arithmetic — delegate to a verified Python tool.&quot;&quot;&quot;
+    # Guard against division-by-zero or negative bases before exponentiation,
+    # surfacing a clear validation error instead of a NaN or complex number.
     if start_val &lt;= 0 or years &lt;= 0:
         raise ValueError(&quot;start_val and years must be positive&quot;)
+    # Compound Annual Growth Rate: ((V_end / V_start) ** (1 / n) - 1) * 100
     return round(((end_val / start_val) ** (1 / years) - 1) * 100, 2)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+from finance_tools import PortfolioMetrics, compute_cagr
+
+cagr = compute_cagr(start_val=100_000, end_val=161_051, years=5)
+metrics = PortfolioMetrics(total_value=161_051.0, cagr_pct=cagr, sharpe_ratio=1.42)
+print(metrics.model_dump())
+# {&#x27;total_value&#x27;: 161051.0, &#x27;cagr_pct&#x27;: 10.0, &#x27;sharpe_ratio&#x27;: 1.42}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -251,6 +267,8 @@ def compute_cagr(start_val: float, end_val: float, years: float) -&gt; float:
 from openai import OpenAI
 from pydantic import BaseModel
 
+# Requiring source_citations alongside numeric fields makes every extracted figure
+# auditable against the original SEC 10-K/10-Q paragraph.
 class EarningsSummary(BaseModel):
     ticker: str
     revenue_usd_m: float
@@ -259,6 +277,8 @@ class EarningsSummary(BaseModel):
     source_citations: list[str]
 
 client = OpenAI()
+# beta.chat.completions.parse() uses constrained Structured Outputs so the response
+# is guaranteed to match EarningsSummary; temperature=0 maximizes extraction repeatability.
 resp = client.beta.chat.completions.parse(
     model=&quot;gpt-4o-mini&quot;,
     temperature=0,
@@ -268,8 +288,28 @@ resp = client.beta.chat.completions.parse(
     ],
     response_format=EarningsSummary,
 )
+# .parsed returns a validated EarningsSummary instance directly (no manual json.loads).
 summary: EarningsSummary = resp.choices[0].message.parsed
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# Given a 10-K excerpt for ACME Corp reporting $4,250M revenue (+12.4% YoY):
+print(summary.model_dump_json(indent=2))
+{
+  &quot;ticker&quot;: &quot;ACME&quot;,
+  &quot;revenue_usd_m&quot;: 4250.0,
+  &quot;yoy_growth_pct&quot;: 12.4,
+  &quot;key_risks&quot;: [
+    &quot;FX headwinds in EMEA markets&quot;,
+    &quot;Customer concentration among top 3 enterprise clients&quot;
+  ],
+  &quot;source_citations&quot;: [
+    &quot;Item 7, MD&amp;A p. 42: &#x27;FY2025 revenue rose 12.4% YoY to $4,250 million.&#x27;&quot;
+  ]
+}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -371,14 +411,34 @@ DAY 2 (Retrieval -&gt; Fresh Session)
 <pre><code data-lang="python">
 def route_query(intent: str, query: str, tools: dict) -&gt; dict:
     &quot;&quot;&quot;Route live prices to market APIs, filings to RAG, math to Python.&quot;&quot;&quot;
+    # Explicit intent-based dispatch keeps each data modality on its strongest engine:
+    # live quotes never come from stale RAG chunks, and math never comes from LLM guessing.
     if intent == &quot;market_price&quot;:
         return tools[&quot;market_api&quot;](query)
     if intent == &quot;sec_filing&quot;:
         return tools[&quot;filing_rag&quot;](query, top_k=5)
     if intent == &quot;portfolio_calc&quot;:
         return tools[&quot;python_calc&quot;](query)
+    # Fail closed on unsupported intents (e.g., tax advice or unverified speculation)
+    # to satisfy financial compliance boundaries.
     return {&quot;refusal&quot;: &quot;Query outside supported financial scope.&quot;}
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+tools = {
+    &quot;market_api&quot;: lambda q: {&quot;ticker&quot;: q, &quot;price&quot;: 228.45, &quot;source&quot;: &quot;live_quote&quot;},
+    &quot;filing_rag&quot;: lambda q, top_k=5: {&quot;matches&quot;: top_k, &quot;top_hit&quot;: &quot;10-K Item 1A Risk Factors&quot;},
+    &quot;python_calc&quot;: lambda q: {&quot;result&quot;: 10.0, &quot;unit&quot;: &quot;cagr_pct&quot;},
+}
+
+print(route_query(&quot;market_price&quot;, &quot;AAPL&quot;, tools))
+# {&#x27;ticker&#x27;: &#x27;AAPL&#x27;, &#x27;price&#x27;: 228.45, &#x27;source&#x27;: &#x27;live_quote&#x27;}
+
+print(route_query(&quot;crypto_tip&quot;, &quot;Which coin will 10x?&quot;, tools))
+# {&#x27;refusal&#x27;: &#x27;Query outside supported financial scope.&#x27;}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -485,16 +545,35 @@ def route_query(intent: str, query: str, tools: dict) -&gt; dict:
                         <div class="part-body" id="body-4-reasoning-patterns-evaluatoroptimizer-loops-guardrails-code">
                             <div class="code-ref-header"><span class="code-ref-title">Compliance &amp; Advice Guardrail Check</span><span class="code-ref-file">compliance_guard.py</span></div>
 <pre><code data-lang="python">
+# Hard-coded blocklist catches high-liability advisory language before an answer
+# ever reaches the end user (defense-in-depth alongside system-prompt rules).
 FORBIDDEN_PHRASES = (&quot;guaranteed return&quot;, &quot;buy now&quot;, &quot;risk-free profit&quot;)
 
 def check_compliance(draft_answer: str, citations: list[str]) -&gt; tuple[bool, str]:
+    # Case-insensitive scan prevents trivial casing bypasses (&quot;BUY NOW&quot;).
     lower = draft_answer.lower()
     if any(p in lower for p in FORBIDDEN_PHRASES):
         return False, &quot;Blocked: contains prohibited investment guarantee language.&quot;
+    # Grounding gate: every financial claim must trace back to at least one verified filing.
     if not citations:
         return False, &quot;Blocked: financial claim requires at least one filing citation.&quot;
     return True, draft_answer
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+from compliance_guard import check_compliance
+
+print(check_compliance(&quot;This fund offers a guaranteed return of 15%.&quot;, [&quot;10-K p.12&quot;]))
+# (False, &#x27;Blocked: contains prohibited investment guarantee language.&#x27;)
+
+print(check_compliance(&quot;Revenue grew 12.4% YoY in FY2025.&quot;, []))
+# (False, &#x27;Blocked: financial claim requires at least one filing citation.&#x27;)
+
+print(check_compliance(&quot;Revenue grew 12.4% YoY in FY2025.&quot;, [&quot;10-K Item 7 p.42&quot;]))
+# (True, &#x27;Revenue grew 12.4% YoY in FY2025.&#x27;)
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -583,6 +662,8 @@ Final JSON: { ticker, stance: &quot;BUY|HOLD|SELL&quot;, summary: { reasons[3], 
 <pre><code data-lang="python">
 from pydantic import BaseModel, Field
 
+# Structured rubric schema forces the LLM to classify each customer verbatim into
+# consistent dimensions (sentiment, theme, root cause, fix) for reliable aggregation.
 class FeedbackTag(BaseModel):
     sentiment: str = Field(description=&quot;promoter | passive | detractor&quot;)
     theme: str = Field(description=&quot;e.g. onboarding, fees, support, mobile_ux&quot;)
@@ -590,10 +671,30 @@ class FeedbackTag(BaseModel):
     actionable_fix: str
 
 def compute_nps(scores: list[int]) -&gt; float:
+    # Standard Net Promoter Score formula: %Promoters (9–10) minus %Detractors (0–6);
+    # Passives (7–8) remain in the denominator but contribute 0 to the numerator.
     promoters = sum(1 for s in scores if s &gt;= 9)
     detractors = sum(1 for s in scores if s &lt;= 6)
     return round(((promoters - detractors) / len(scores)) * 100, 1)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+from nps_analyst import FeedbackTag, compute_nps
+
+print(&quot;NPS:&quot;, compute_nps([10, 9, 8, 5, 9, 3, 10, 7]))
+# NPS: 25.0
+
+tag = FeedbackTag(
+    sentiment=&quot;detractor&quot;,
+    theme=&quot;onboarding&quot;,
+    root_cause=&quot;KYC document upload timed out twice on mobile&quot;,
+    actionable_fix=&quot;Add resumable uploads and client-side image compression&quot;,
+)
+print(tag.model_dump())
+# {&#x27;sentiment&#x27;: &#x27;detractor&#x27;, &#x27;theme&#x27;: &#x27;onboarding&#x27;, &#x27;root_cause&#x27;: &#x27;KYC document upload timed out twice on mobile&#x27;, &#x27;actionable_fix&#x27;: &#x27;Add resumable uploads and client-side image compression&#x27;}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

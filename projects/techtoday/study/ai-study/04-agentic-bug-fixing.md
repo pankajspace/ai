@@ -85,12 +85,14 @@ from pydantic import BaseModel                         # defines the shape of ou
 load_dotenv()
 
 MODEL_NAME = "gpt-5-mini"   # the OpenAI model that writes the fixes
-MAX_FIX_ATTEMPTS = 3        # safety brake: never ask GPT more than 3 times for one function
+MAX_FIX_ATTEMPTS = 3        # safety brake: bounds retries so a bad fix cannot loop forever
 
 
 # ---------------------------------------------------------------------------
 # STEP 1: The State  =  the "job card" every node reads from and writes into
 # ---------------------------------------------------------------------------
+# Using a Pydantic BaseModel (instead of a plain dict) gives LangGraph typed,
+# validated fields with safe defaults across the execute -> fix -> re-test loop.
 class State(BaseModel):
     function: Callable              # the actual Python function object we will run
     function_string: str            # the ORIGINAL source code, as text
@@ -98,14 +100,16 @@ class State(BaseModel):
     error: bool = False             # did the last run crash?
     error_description: str = ""     # the crash message, e.g. "ZeroDivisionError: division by zero"
     new_function_string: str = ""   # the fixed code written by GPT ("" = no fix needed)
-    attempts: int = 0               # how many times we have asked GPT to fix it
+    attempts: int = 0               # how many times we have asked GPT to fix it (checked against MAX_FIX_ATTEMPTS)
     result: Any = None              # what the function returned on its last good run
 
 
 # ---------------------------------------------------------------------------
 # STEP 2: The prompt we send to GPT
 # ---------------------------------------------------------------------------
-# Words inside {curly braces} are blanks that get filled in at run time.
+# Words inside {curly braces} are placeholders populated from `State` at run time.
+# Explicit formatting rules ("exact same function name", "no ``` fences") keep
+# the LLM output directly parseable by `ast.parse()` and `exec()`.
 FIX_PROMPT = ChatPromptTemplate.from_template(
     "You are fixing a Python function that crashed.\n\n"
     "Function:\n{function_string}\n\n"
@@ -122,6 +126,26 @@ FIX_PROMPT = ChatPromptTemplate.from_template(
 # ---------------------------------------------------------------------------
 # STEP 3: Small helper functions
 # ... (see full file: agentic_bug_fixing_openai.py)
+```
+
+**Sample Output:**
+
+```text
+$ python agentic_bug_fixing_openai.py
+[Attempt 0] Running divide(10, 0)...
+  ✗ Crashed: ZeroDivisionError: division by zero
+[Attempt 1] Asking gpt-5-mini to patch `divide`...
+  ✓ Re-running patched `divide(10, 0)` -> 'Error: Cannot divide by zero.'
+
+--- original
++++ fixed
+@@ -1,2 +1,4 @@
+ def divide(a, b):
++    if b == 0:
++        return "Error: Cannot divide by zero."
+     return a / b
+
+Final result: Error: Cannot divide by zero. (fixed in 1 attempt)
 ```
 
 ---

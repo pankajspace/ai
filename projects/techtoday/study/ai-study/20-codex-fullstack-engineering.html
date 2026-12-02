@@ -191,8 +191,10 @@ services:
       POSTGRES_USER: auction
       POSTGRES_PASSWORD: auction
       POSTGRES_DB: postgres
+    # Map to non-default host port 55432 to avoid colliding with a local Postgres instance.
     ports:
       - &quot;55432:5432&quot;
+    # Healthcheck lets dependent setup scripts wait until Postgres accepts SQL connections.
     healthcheck:
       test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U auction -d postgres&quot;]
       interval: 2s
@@ -203,7 +205,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Disable RDB snapshots and AOF persistence: Redis is used only for ephemeral pub/sub &amp; cache.
     command: [&quot;redis-server&quot;, &quot;--save&quot;, &quot;&quot;, &quot;--appendonly&quot;, &quot;no&quot;]
+    # Bind to loopback (127.0.0.1) so local dev services are not exposed on the LAN.
     ports:
       - &quot;127.0.0.1:56379:6379&quot;
     healthcheck:
@@ -217,9 +221,11 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: auction
       RABBITMQ_DEFAULT_PASS: auction
+    # 56726 = AMQP broker port; 15676 = web management UI for inspecting queues and DLQs.
     ports:
       - &quot;127.0.0.1:56726:5672&quot;
       - &quot;127.0.0.1:15676:15672&quot;
+    # RabbitMQ boots slower than Redis/Postgres, so allow up to 20 retries (40s).
     healthcheck:
       test: [&quot;CMD&quot;, &quot;rabbitmq-diagnostics&quot;, &quot;-q&quot;, &quot;ping&quot;]
       interval: 2s
@@ -231,19 +237,42 @@ services:
   jaeger:
     image: jaegertracing/all-in-one:1.76.0
     environment:
+      # Whitelist every multi-bidder dev origin (including subdomains) so browser OTLP spans pass CORS.
       COLLECTOR_OTLP_HTTP_CORS_ALLOWED_ORIGINS: &quot;http://localhost:5106,http://127.0.0.1:5106,http://bidder-two.localhost:5106,http://bidder-three.localhost:5106,http://localhost:5107,http://127.0.0.1:5107,http://bidder-two.localhost:5107,http://bidder-three.localhost:5107,http://localhost:5108,http://127.0.0.1:5108,http://bidder-two.localhost:5108,http://bidder-three.localhost:5108&quot;
       COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS: &quot;Content-Type&quot;
+    # Enable OTLP receiver so Node/browser OpenTelemetry SDKs can push traces directly to Jaeger.
     command:
       - &quot;--collector.otlp.enabled=true&quot;
+    # 16686 = Jaeger UI; 4318 = OTLP/HTTP trace ingestion endpoint.
     ports:
       - &quot;127.0.0.1:16686:16686&quot;
       - &quot;127.0.0.1:4318:4318&quot;
+    # Port 14269 is Jaeger&#x27;s internal admin/health endpoint.
     healthcheck:
       test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-q&quot;, &quot;--spider&quot;, &quot;http://localhost:14269/&quot;]
       interval: 2s
       timeout: 5s
 # ... (see full file: docker-compose.yml)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ docker compose up -d
+[+] Running 5/5
+ ✔ Network codex-project-code_default       Created                 0.1s
+ ✔ Container codex-project-code-postgres-1  Healthy                 3.4s
+ ✔ Container codex-project-code-redis-1     Healthy                 2.6s
+ ✔ Container codex-project-code-rabbitmq-1  Healthy                 9.8s
+ ✔ Container codex-project-code-jaeger-1    Healthy                 2.9s
+
+$ docker compose ps --format &quot;table {{.Service}}\t{{.Status}}\t{{.Ports}}&quot;
+SERVICE    STATUS                    PORTS
+jaeger     Up 14 seconds (healthy)   127.0.0.1:4318-&gt;4318/tcp, 127.0.0.1:16686-&gt;16686/tcp
+postgres   Up 14 seconds (healthy)   0.0.0.0:55432-&gt;5432/tcp
+rabbitmq   Up 14 seconds (healthy)   127.0.0.1:56726-&gt;5672/tcp, 127.0.0.1:15676-&gt;15672/tcp
+redis      Up 14 seconds (healthy)   127.0.0.1:56379-&gt;6379/tcp
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -332,11 +361,16 @@ import Fastify from &#x27;fastify&#x27;;
 import pg from &#x27;pg&#x27;;
 import { z } from &#x27;zod&#x27;;
 
+// Fall back to the local Docker Compose Postgres instance for Part 2&#x27;s isolated database.
 const connectionString = process.env.DATABASE_URL ?? &#x27;postgres://auction:auction@localhost:55432/auction_part_2&#x27;;
 
+// Validate query/path params at the HTTP boundary before touching SQL.
 const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
 const categorySchema = z.enum([&#x27;GPUs&#x27;, &#x27;CPUs&#x27;, &#x27;Memory&#x27;, &#x27;Chassis&#x27;, &#x27;Networking&#x27;, &#x27;Cooling&#x27;]);
+
+// Enforce domain invariants with Zod: integer cents avoid floating-point money bugs,
+// and the refine check ensures an auction cannot be created already expired or closing immediately.
 const createAuctionSchema = z.object({
   userId: z.number().int().positive(),
   title: z.string().trim().min(3).max(120),
@@ -350,11 +384,13 @@ const createAuctionSchema = z.object({
   message: &#x27;Closing time must be in the future&#x27;,
   path: [&#x27;endsAt&#x27;],
 });
+
 const createBidSchema = z.object({
   userId: z.number().int().positive(),
   amountCents: z.number().int().positive().max(1_000_000_000),
 });
 
+// Map display categories to frontend artwork asset keys.
 const artByCategory = {
   GPUs: &#x27;gpu&#x27;,
   CPUs: &#x27;cpu&#x27;,
@@ -364,11 +400,14 @@ const artByCategory = {
   Cooling: &#x27;cooling&#x27;,
 } as const;
 
+// Produce URL-safe slugs: NFKD decomposes accents so diacritics can be stripped cleanly,
+// and fallback to &#x27;auction&#x27; if the title had only punctuation.
 function slugify(title: string): string {
   return title.normalize(&#x27;NFKD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase()
     .replace(/[^a-z0-9]+/g, &#x27;-&#x27;).replace(/^-|-$/g, &#x27;&#x27;).slice(0, 80) || &#x27;auction&#x27;;
 }
 
+// Mirrors the joined SQL projection returned by auction listing and detail queries.
 type AuctionRow = {
   slug: string;
   title: string;
@@ -387,6 +426,34 @@ type AuctionRow = {
   description: string;
 // ... (see full file: app.ts)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ curl -s -X POST http://localhost:4002/api/auctions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;userId&quot;:1,&quot;title&quot;:&quot;NVIDIA RTX 4090 Founders Edition&quot;,&quot;category&quot;:&quot;GPUs&quot;,&quot;description&quot;:&quot;Lightly used in climate-controlled rack, original box included.&quot;,&quot;condition&quot;:&quot;Mint&quot;,&quot;location&quot;:&quot;Austin, TX&quot;,&quot;startingPriceCents&quot;:140000,&quot;endsAt&quot;:&quot;2026-12-03T18:00:00Z&quot;}&#x27; | jq
+{
+  &quot;slug&quot;: &quot;nvidia-rtx-4090-founders-edition&quot;,
+  &quot;title&quot;: &quot;NVIDIA RTX 4090 Founders Edition&quot;,
+  &quot;category&quot;: &quot;GPUs&quot;,
+  &quot;art&quot;: &quot;gpu&quot;,
+  &quot;currentPriceCents&quot;: 140000,
+  &quot;bidCount&quot;: 0,
+  &quot;currentBidder&quot;: null,
+  &quot;endsAt&quot;: &quot;2026-12-03T18:00:00.000Z&quot;
+}
+
+$ curl -s -X POST http://localhost:4002/api/auctions/nvidia-rtx-4090-founders-edition/bids \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;userId&quot;:2,&quot;amountCents&quot;:145000}&#x27; | jq
+{
+  &quot;slug&quot;: &quot;nvidia-rtx-4090-founders-edition&quot;,
+  &quot;currentPriceCents&quot;: 145000,
+  &quot;bidCount&quot;: 1,
+  &quot;currentBidder&quot;: &quot;bidder-two&quot;
+}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -477,7 +544,9 @@ import { randomUUID } from &#x27;node:crypto&#x27;;
 import Fastify from &#x27;fastify&#x27;;
 import pg from &#x27;pg&#x27;;
 import { z } from &#x27;zod&#x27;;
+// Real-time event contract published over Redis/SSE when bids, closes, or payments mutate an auction.
 import type { AuctionChangedEvent } from &#x27;./realtime.js&#x27;;
+// Payment client + HMAC signature verification + Zod payload schema for mock Stripe webhooks.
 import {
   createMockStripeClient,
   type StripeClient,
@@ -485,6 +554,7 @@ import {
   stripeWebhookEventSchema,
   verifyStripeSignature,
 } from &#x27;./payments.js&#x27;;
+// Distributed tracing helpers: propagate W3C traceparent across HTTP, RabbitMQ jobs, and Stripe callbacks.
 import {
   activeTraceparent,
   contextFromHeaders,
@@ -497,6 +567,8 @@ const connectionString = process.env.DATABASE_URL ?? &#x27;postgres://auction:au
 const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
 const categorySchema = z.enum([&#x27;GPUs&#x27;, &#x27;CPUs&#x27;, &#x27;Memory&#x27;, &#x27;Chassis&#x27;, &#x27;Networking&#x27;, &#x27;Cooling&#x27;]);
+
+// Part 8 drops the &gt;60s refine constraint so cross-stack tests can create fast-closing auctions.
 const createAuctionSchema = z.object({
   userId: z.number().int().positive(),
   title: z.string().trim().min(3).max(120),
@@ -507,10 +579,12 @@ const createAuctionSchema = z.object({
   startingPriceCents: z.number().int().positive().max(1_000_000_000),
   endsAt: z.string().datetime({ offset: true }),
 });
+
 const createBidSchema = z.object({
   userId: z.number().int().positive(),
   amountCents: z.number().int().positive().max(1_000_000_000),
 });
+// Checkout endpoints accept userId either in JSON body (POST) or coerced from query string (GET).
 const checkoutBodySchema = z.object({ userId: z.number().int().positive() });
 const checkoutQuerySchema = z.object({ userId: z.coerce.number().int().positive() });
 
@@ -533,6 +607,25 @@ type AuctionRow = {
   title: string;
 // ... (see full file: app.ts)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ curl -s -X POST http://localhost:4008/api/auctions/rtx-4090-fe/checkout \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01&quot; \
+  -d &#x27;{&quot;userId&quot;:2}&#x27; | jq
+{
+  &quot;sessionId&quot;: &quot;cs_test_9c8f1a2b&quot;,
+  &quot;checkoutUrl&quot;: &quot;http://localhost:4242/checkout/cs_test_9c8f1a2b&quot;,
+  &quot;status&quot;: &quot;open&quot;,
+  &quot;amountCents&quot;: 145000
+}
+
+# After mock-stripe delivers signed POST /api/webhooks/stripe with the same traceparent:
+# HTTP/1.1 200 OK
+# {&quot;received&quot;:true,&quot;auctionSlug&quot;:&quot;rtx-4090-fe&quot;,&quot;paymentStatus&quot;:&quot;paid&quot;}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -613,24 +706,29 @@ type AuctionRow = {
                         <div class="part-body" id="body-5-code-reviews-cross-model-blind-spots-defect-investigation-code">
                             <div class="code-ref-header"><span class="code-ref-title">Auctionclose</span><span class="code-ref-file">codex-project-code/part-8-cross-stack-debugging/web/src/auctionClose.ts</span></div>
 <pre><code data-lang="typescript">
+// Injectable clock/timer interface so unit tests can advance time deterministically without real sleeps.
 export type AuctionCloseRefreshEnvironment = {
   now(): number;
   setTimeout(callback: () =&gt; void, delayMs: number): number;
   clearTimeout(timer: number): void;
 };
 
+// Default runtime adapter bound to the browser&#x27;s global clock and timers.
 const browserEnvironment: AuctionCloseRefreshEnvironment = {
   now: () =&gt; Date.now(),
   setTimeout: (callback, delayMs) =&gt; window.setTimeout(callback, delayMs),
   clearTimeout: (timer) =&gt; window.clearTimeout(timer),
 };
 
+// Ensures the UI learns the final close outcome even if an SSE/realtime close event is missed
+// or the backend worker finishes closing the auction slightly after `endsAt`.
 export function watchAuctionCloseOutcome(
   endsAt: string,
   closedAt: string | null,
   refresh: () =&gt; Promise&lt;void&gt;,
   environment: AuctionCloseRefreshEnvironment = browserEnvironment,
 ): () =&gt; void {
+  // Already closed on the server — no polling needed; return a no-op disposer.
   if (closedAt) return () =&gt; undefined;
 
   let stopped = false;
@@ -640,19 +738,43 @@ export function watchAuctionCloseOutcome(
   const schedule = (delayMs: number) =&gt; {
     timer = environment.setTimeout(() =&gt; {
       timer = null;
+      // Swallow transient network errors so a single failed fetch never kills the retry loop,
+      // then poll every 1s until the caller sees `closedAt` and invokes the cleanup callback.
       void refresh().catch(() =&gt; undefined).finally(() =&gt; {
         if (!stopped) schedule(1_000);
       });
     }, delayMs);
   };
 
+  // Sleep until the exact auction deadline (or fire immediately if already past `endsAt`).
   schedule(Math.max(0, deadline - environment.now()));
+
+  // Return a React useEffect-compatible cleanup function that halts any future retry.
   return () =&gt; {
     stopped = true;
     if (timer !== null) environment.clearTimeout(timer);
   };
 }
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+// Example usage in a React effect or test harness:
+const stopWatching = watchAuctionCloseOutcome(
+  &#x27;2026-12-02T14:00:05.000Z&#x27;,
+  null,
+  async () =&gt; {
+    const auction = await fetchAuction(&#x27;rtx-4090-fe&#x27;);
+    console.log(&#x27;refreshed closedAt:&#x27;, auction.closedAt);
+    if (auction.closedAt) stopWatching();
+  },
+);
+
+// Console timeline (assuming current time is 14:00:00.000Z):
+// [14:00:05.002Z] refreshed closedAt: null                     // fires at deadline
+// [14:00:06.018Z] refreshed closedAt: 2026-12-02T14:00:05.412Z // 1s retry sees worker result -&gt; stops
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -745,6 +867,7 @@ import { createRefreshCoalescer } from &#x27;./liveAuction&#x27;;
 describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
   it(&#x27;turns overlapping requests into one in-flight and one trailing refresh&#x27;, async () =&gt; {
     let releaseFirst: (() =&gt; void) | undefined;
+    // First call pauses on a deferred promise so we can trigger overlapping SSE events while it&#x27;s in flight.
     const refresh = vi.fn()
       .mockImplementationOnce(() =&gt; new Promise&lt;void&gt;((resolve) =&gt; {
         releaseFirst = resolve;
@@ -752,10 +875,13 @@ describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
       .mockResolvedValue(undefined);
     const coalescedRefresh = createRefreshCoalescer(refresh);
 
+    // Three rapid events arrive; only the first starts immediately while the other two coalesce into one pending run.
     const first = coalescedRefresh();
     const second = coalescedRefresh();
     const third = coalescedRefresh();
     expect(refresh).toHaveBeenCalledTimes(1);
+
+    // Completing the first refresh drains the single trailing refresh so the UI still sees the latest state.
     releaseFirst?.();
     await Promise.all([first, second, third]);
 
@@ -763,6 +889,7 @@ describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
   });
 
   it(&#x27;allows a later event to retry after a failed background refresh&#x27;, async () =&gt; {
+    // Verify the coalescer resets its in-flight state in a `finally` block so a rejected fetch doesn&#x27;t wedge it.
     const refresh = vi.fn()
       .mockRejectedValueOnce(new Error(&#x27;temporary read failure&#x27;))
       .mockResolvedValue(undefined);
@@ -774,6 +901,23 @@ describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
   });
 });
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ npx vitest run src/liveAuction.test.ts
+
+ RUN  v3.1.1 /workspace/codex-project-code/part-8-cross-stack-debugging/web
+
+ ✓ src/liveAuction.test.ts (2 tests) 6ms
+   ✓ live auction refresh coalescing (2)
+     ✓ turns overlapping requests into one in-flight and one trailing refresh 3ms
+     ✓ allows a later event to retry after a failed background refresh 2ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  412ms
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1052,6 +1196,8 @@ import {
   type SamplingResult,
 } from &#x27;@opentelemetry/sdk-trace-base&#x27;;
 
+// Custom root sampler keeps Jaeger focused on business flows:
+// only root spans explicitly prefixed with `mock-stripe.` are recorded; noisy healthchecks are dropped.
 class StripeRootSampler implements Sampler {
   shouldSample(
     _parentContext: Parameters&lt;Sampler[&#x27;shouldSample&#x27;]&gt;[0],
@@ -1070,13 +1216,19 @@ class StripeRootSampler implements Sampler {
   }
 }
 
+// Must be initialized before the HTTP server starts so Undici&#x27;s `fetch` is patched in time.
 const sdk = new NodeSDK({
   serviceName: process.env.OTEL_SERVICE_NAME ?? &#x27;mock-stripe&#x27;,
+  // Skip cloud/host resource detectors to keep local startup fast and deterministic.
   autoDetectResources: false,
+  // Respect incoming upstream sampling decisions (from the auction server), falling back to StripeRootSampler for roots.
   sampler: new ParentBasedSampler({ root: new StripeRootSampler() }),
+  // Exports OTLP/HTTP spans to OTEL_EXPORTER_OTLP_ENDPOINT (Jaeger on localhost:4318).
   traceExporter: new OTLPTraceExporter(),
   instrumentations: [new UndiciInstrumentation({
+    // Prevent orphan HTTP client spans from background traffic outside a traced business operation.
     requireParentforSpans: true,
+    // Give outbound webhook calls a domain-meaningful span name instead of generic &quot;HTTP POST&quot;.
     requestHook(span, request) {
       if (request.path === &#x27;/api/webhooks/stripe&#x27;) {
         span.updateName(&#x27;winner.purchase.webhook HTTP&#x27;);
@@ -1087,9 +1239,25 @@ const sdk = new NodeSDK({
 
 sdk.start();
 
+// Flush buffered spans cleanly on container stop or Ctrl+C.
 process.once(&#x27;SIGTERM&#x27;, () =&gt; void sdk.shutdown());
 process.once(&#x27;SIGINT&#x27;, () =&gt; void sdk.shutdown());
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">codex-project-code/stripe-service/src/tracing.ts</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+  node --import ./dist/otel.js ./dist/index.js
+mock-stripe listening on http://127.0.0.1:4242
+
+# Resulting trace tree visible in Jaeger (http://127.0.0.1:16686):
+# Trace 4bf92f3577b34da6a3ce929d0e0e4736 (total: 42.6ms)
+# ├─ [auction-server] winner.checkout.create            (14.2ms)
+# └─ [mock-stripe]    mock-stripe.checkout.complete     (21.8ms)
+#    └─ [mock-stripe] winner.purchase.webhook HTTP      (11.4ms)  &lt;- renamed by requestHook
+#       └─ [auction-server] winner.purchase.webhook     ( 8.9ms)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Tracing</span><span class="code-ref-file">codex-project-code/stripe-service/src/tracing.ts</span></div>
 <pre><code data-lang="typescript">
 import {
   context,
@@ -1102,18 +1270,25 @@ import {
   type Span,
 } from &#x27;@opentelemetry/api&#x27;;
 
+// Named tracer scopes all manual business spans emitted by the mock Stripe service.
 const tracer = trace.getTracer(&#x27;mock-stripe-business&#x27;);
 
+// Reconstruct an OpenTelemetry Context from a stored or received W3C `traceparent` header
+// so asynchronous callbacks (e.g., webhook delivery) attach to the original checkout trace.
 export function contextFromTraceparent(traceparent?: string): Context {
   return traceparent ? propagation.extract(ROOT_CONTEXT, { traceparent }) : ROOT_CONTEXT;
 }
 
+// Serialize the currently active span context into a W3C `traceparent` string
+// for persisting in DB rows or forwarding over queues/webhooks.
 export function activeTraceparent(): string | null {
   const carrier: Record&lt;string, string&gt; = {};
   propagation.inject(context.active(), carrier);
   return carrier.traceparent ?? null;
 }
 
+// Run an async business operation inside a child span: guarantees context activation
+// (so outbound Undici fetches inherit this span), error recording, and `span.end()` on every exit path.
 export async function withStripeSpan&lt;T&gt;(
   name: string,
   attributes: Attributes,
@@ -1125,6 +1300,7 @@ export async function withStripeSpan&lt;T&gt;(
     try {
       return await work(span);
     } catch (error) {
+      // Attach stack trace + mark span ERROR so Jaeger highlights failed payment/webhook attempts.
       span.recordException(error instanceof Error ? error : String(error));
       span.setStatus({ code: SpanStatusCode.ERROR });
       throw error;
@@ -1134,6 +1310,26 @@ export async function withStripeSpan&lt;T&gt;(
   });
 }
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+// Example usage when completing a checkout session and dispatching a webhook:
+const parentCtx = contextFromTraceparent(session.traceparent);
+
+await withStripeSpan(
+  &#x27;mock-stripe.checkout.complete&#x27;,
+  { &#x27;stripe.session_id&#x27;: session.id, &#x27;auction.slug&#x27;: session.auctionSlug },
+  parentCtx,
+  async () =&gt; {
+    console.log(&#x27;outbound traceparent:&#x27;, activeTraceparent());
+    await deliverSignedWebhook(session);
+  },
+);
+
+// Output:
+// outbound traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-a91c4e82f01b3d74-01
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

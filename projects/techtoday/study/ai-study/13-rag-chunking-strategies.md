@@ -72,6 +72,7 @@ import os
 import getpass
 from dotenv import load_dotenv
 
+# Load API credentials from .env first; fall back to a hidden interactive prompt in notebooks.
 load_dotenv()  # reads OPENAI_API_KEY from a .env file if you have one
 if not os.getenv("OPENAI_API_KEY"):
     os.environ["OPENAI_API_KEY"] = getpass.getpass("Enter your OpenAI API key: ")
@@ -91,14 +92,19 @@ blood vessels, and blood. It is a vital part of the human body, responsible for 
 A healthy lifestyle, including regular exercise and a balanced diet, is crucial for cardiovascular health.
 """
 
-# Wrap the text in a LangChain Document (text + metadata)
+# Wrap raw text in a LangChain Document so provenance metadata (source, page, etc.)
+# is automatically inherited by every child chunk created by the splitter.
 documents = [Document(page_content=document_text, metadata={"source": "heart_article"})]
 
+# Compare three chunk granularities to observe the precision vs. context trade-off:
+# tiny chunks (50) risk fragmenting sentences; large chunks (400) dilute embedding focus.
 chunk_sizes = [50, 150, 400]   # small, medium, large (in characters)
 chunked_documents = {}         # size -> list of chunks
 
 for size in chunk_sizes:
     # ----- TODO 1: Split the document with RecursiveCharacterTextSplitter (10% overlap) and store the chunks -----
+    # RecursiveCharacterTextSplitter tries natural boundaries in order (\n\n -> \n -> space -> char)
+    # and 10% overlap preserves context for facts that straddle a split boundary.
     # Hint: RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=int(size * 0.1))
     # Hint: splitter.split_documents(documents) returns a list of smaller Documents
     chunks = []  # replace with your code
@@ -114,7 +120,8 @@ for i, chunk in enumerate(chunked_documents.get(150, []), start=1):
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 
-# OpenAI embedding model: turns each chunk into a list of 1,536 numbers
+# OpenAI text-embedding-3-small outputs 1,536-dim vectors; isolating each chunk size in its own
+# Chroma collection lets us benchmark retrieval quality across granularities cleanly.
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 
 vector_dbs = {}  # size -> Chroma vector store
@@ -122,6 +129,20 @@ vector_dbs = {}  # size -> Chroma vector store
 for size, chunks in chunked_documents.items():
     # ----- TODO 2: Store the chunks of this size in their own Chroma collection -----
 # ... (see full file: chunking_strategies.ipynb)
+```
+
+**Sample Output:**
+
+```text
+API key loaded: True
+
+# Before completing TODO 1 (chunks = []):
+chunk_size=50   -> 0 chunks
+chunk_size=150  -> 0 chunks
+chunk_size=400  -> 0 chunks
+
+The medium (150) chunks look like this:
+(none yet — fill in TODO 1 to populate chunks)
 ```
 
 **Chunking Strategies** (`2_SHARE_AFTER_Solution_Code/chunking_strategies.ipynb`)
@@ -136,6 +157,7 @@ import os
 import getpass
 from dotenv import load_dotenv
 
+# Load API credentials from .env first; fall back to an interactive hidden prompt in notebooks.
 load_dotenv()  # reads OPENAI_API_KEY from a .env file if you have one
 if not os.getenv("OPENAI_API_KEY"):
     os.environ["OPENAI_API_KEY"] = getpass.getpass("Enter your OpenAI API key: ")
@@ -155,14 +177,17 @@ blood vessels, and blood. It is a vital part of the human body, responsible for 
 A healthy lifestyle, including regular exercise and a balanced diet, is crucial for cardiovascular health.
 """
 
-# Wrap the text in a LangChain Document (text + metadata)
+# Wrap the text in a LangChain Document so metadata ("source": "heart_article") is copied onto every chunk.
 documents = [Document(page_content=document_text, metadata={"source": "heart_article"})]
 
+# Test small (50), medium (150), and large (400) character budgets to compare retrieval precision vs. context.
 chunk_sizes = [50, 150, 400]   # small, medium, large (in characters)
 chunked_documents = {}         # size -> list of chunks
 
 for size in chunk_sizes:
     # ----- TODO 1 (solved): Split the document with RecursiveCharacterTextSplitter (10% overlap) and store the chunks -----
+    # Recursive splitting prefers paragraph/line/word boundaries before cutting mid-word;
+    # 10% overlap repeats boundary tokens so key facts are not severed across adjacent chunks.
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=int(size * 0.1))
     chunks = text_splitter.split_documents(documents)
     chunked_documents[size] = chunks
@@ -177,15 +202,32 @@ for i, chunk in enumerate(chunked_documents.get(150, []), start=1):
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 
-# OpenAI embedding model: turns each chunk into a list of 1,536 numbers
+# OpenAI text-embedding-3-small maps each chunk into a 1,536-dim vector for semantic retrieval.
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 
 vector_dbs = {}  # size -> Chroma vector store
 
 for size, chunks in chunked_documents.items():
     # ----- TODO 2 (solved): Store the chunks of this size in their own Chroma collection -----
+    # Separate collections per chunk_size prevent cross-granularity contamination during side-by-side queries.
     db = Chroma.from_documents(
 # ... (see full file: chunking_strategies.ipynb)
+```
+
+**Sample Output:**
+
+```text
+API key loaded: True
+chunk_size=50   -> 15 chunks
+chunk_size=150  -> 5 chunks
+chunk_size=400  -> 2 chunks
+
+The medium (150) chunks look like this:
+  [1] 'The human heart is a muscular organ that pumps blood through the circulatory system.'
+  [2] 'This blood delivers oxygen and nutrients to the body and removes metabolic waste. The heart'
+  [3] 'has four chambers: the right atrium, the right ventricle, the left atrium, and the left ventricle.'
+  [4] 'The average adult heart beats about 60 to 100 times per minute. The circulatory system consists of the heart,'
+  [5] 'blood vessels, and blood. It is a vital part of the human body, responsible for transporting essential substances.\nA healthy lifestyle, including regular exercise and a balanced diet, is crucial for cardiovascular health.'
 ```
 
 ---

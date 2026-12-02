@@ -107,6 +107,8 @@ MODEL = "gpt-6-luna"
 
 # ----------------------------------------------------------------------------
 # 1) The real Python function (the "tool")
+#    LLMs predict tokens rather than executing exact arithmetic, so we offload
+#    deterministic math (like square roots of large numbers) to Python.
 # ----------------------------------------------------------------------------
 def square_root(number: float) -> float:
     if number < 0:
@@ -114,12 +116,14 @@ def square_root(number: float) -> float:
     return math.sqrt(number)
 
 
-# Maps the tool NAME the LLM will use -> the Python function we run
+# Dispatch table mapping the string tool name returned by the LLM -> the Python callable.
+# Never use eval() on LLM output; an explicit allow-list prevents arbitrary code execution.
 tool_map = {"square_root": square_root}
 
 # ----------------------------------------------------------------------------
 # 2) The tool "menu" we show the LLM (JSON Schema)
-#    The LLM never sees our Python code. It only sees this name, description and parameters.
+#    The LLM never sees our Python code. It only sees this name, description and parameters,
+#    so clear descriptions directly determine whether the model picks the right tool.
 # ----------------------------------------------------------------------------
 # ----- TODO 1: Describe the square_root tool in OpenAI's JSON tool format -----
 # Hint: A list with one dict: {"type": "function", "function": {"name": ..., "description": ..., "parameters": {...}}}
@@ -139,6 +143,8 @@ def chat_with_tools(user_message: str) -> str:
         reasoning_effort="none",
     )
     message = response.choices[0].message
+    # OpenAI requires the assistant message containing tool_calls to remain in `messages`
+    # before any subsequent `role="tool"` responses, matching each call by `tool_call_id`.
     messages.append(message)  # keep the assistant's reply (including its tool requests) in the history
 
     # Step 2: did the LLM ask for a tool?
@@ -153,6 +159,21 @@ def chat_with_tools(user_message: str) -> str:
         # Hint: json.loads(...) turns the arguments into a dict, then call tool_map[name](**args)
         # Hint: Append {"role": "tool", "tool_call_id": tool_call.id, "content": str(result)}
 # ... (see full file: 1_tool_calling_from_scratch.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 1_GIVE_FIRST_Starter_Code/1_tool_calling_from_scratch.py
+# Before completing TODOs 1-2 (tools = [] — LLM has no tools registered):
+Q: Is 15241383937 the square of 123456?
+A: Yes, 123456 squared is 15,241,383,937.   # <-- hallucinated! (off by 1 without the tool)
+
+Q: What is the capital of France?
+A: The capital of France is Paris.
+
+# After completing TODOs 1-2, the model invokes square_root(15241383937) -> 123456.00000405003
+# and correctly reports that 123456^2 = 15241383936 (not 15241383937).
 ```
 
 **1 Tool Calling From Scratch** (`2_SHARE_AFTER_Solution_Code/1_tool_calling_from_scratch.py`)
@@ -171,6 +192,7 @@ MODEL = "gpt-6-luna"
 
 # ----------------------------------------------------------------------------
 # 1) The real Python function (the "tool")
+#    Validates input domain before delegating to math.sqrt for exact floating-point arithmetic.
 # ----------------------------------------------------------------------------
 def square_root(number: float) -> float:
     if number < 0:
@@ -178,12 +200,13 @@ def square_root(number: float) -> float:
     return math.sqrt(number)
 
 
-# Maps the tool NAME the LLM will use -> the Python function we run
+# Allow-listed dispatch table: maps the tool name emitted by the LLM to our local Python function.
 tool_map = {"square_root": square_root}
 
 # ----------------------------------------------------------------------------
 # 2) The tool "menu" we show the LLM (JSON Schema)
-#    The LLM never sees our Python code. It only sees this name, description and parameters.
+#    The LLM never sees our Python code. It only sees this name, description and parameters,
+#    and uses the JSON Schema to emit valid, typed JSON arguments.
 # ----------------------------------------------------------------------------
 # ----- TODO 1 (solved): Describe the square_root tool in OpenAI's JSON tool format -----
 tools = [
@@ -211,12 +234,30 @@ def chat_with_tools(user_message: str) -> str:
     messages = [{"role": "user", "content": user_message}]
 
     # Step 1: ask the LLM, and tell it which tools exist.
+    # The model autonomously decides whether to answer directly or emit a tool_calls request.
     # reasoning_effort="none" is required for tool calling with this model in the Chat Completions API.
     response = client.chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=tools,
 # ... (see full file: 1_tool_calling_from_scratch.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 2_SHARE_AFTER_Solution_Code/1_tool_calling_from_scratch.py
+
+Q: Is 15241383937 the square of 123456?
+   [tool] square_root({'number': 15241383937}) -> 123456.00000405003
+A: No. The square root of 15,241,383,937 is approximately 123,456.000004, so it is not the exact square of 123,456 (which is 15,241,383,936).
+
+Q: What is the capital of France?
+A: The capital of France is Paris.
+
+Q: Can you calculate the square root of 2025 for me?
+   [tool] square_root({'number': 2025}) -> 45.0
+A: The square root of 2025 is 45.
 ```
 
 ---
@@ -264,6 +305,8 @@ load_dotenv()
 
 
 # ----- TODO 1: Turn square_root into a LangChain tool -----
+# @tool inspects the function name, type annotations (`number: float`), and docstring
+# to auto-generate the exact JSON Schema we wrote by hand in script 1.
 # Hint: Put the @tool decorator above the function
 # Hint: The docstring becomes the tool description the LLM reads, so keep it clear
 def square_root(number: float) -> float:
@@ -274,6 +317,7 @@ def square_root(number: float) -> float:
 tools = [square_root]
 tool_map = {t.name: t for t in tools}  # "square_root" -> the tool object
 
+# bind_tools() attaches the generated JSON schemas to every subsequent LLM invocation.
 llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
 llm_with_tools = llm.bind_tools(tools)  # the LLM now knows the tool exists
 
@@ -282,6 +326,7 @@ def chat_with_tools(user_message: str) -> str:
     messages = [HumanMessage(content=user_message)]
 
     response = llm_with_tools.invoke(messages)  # Step 1: ask
+    # Preserve the AIMessage (including its tool_calls metadata) before appending ToolMessages.
     messages.append(response)
 
     if not response.tool_calls:  # Step 2: no tool needed
@@ -290,6 +335,7 @@ def chat_with_tools(user_message: str) -> str:
         return response.text
 
     # ----- TODO 2: Run every requested tool and add a ToolMessage with its result -----
+    # ToolMessage ties each Python return value back to the model's exact request via tool_call_id.
     # Hint: Each tool call is a dict with keys "name", "args" and "id"
     # Hint: tool_map[tc["name"]].invoke(tc["args"]) runs the tool
     # Hint: messages.append(ToolMessage(content=str(result), tool_call_id=tc["id"]))
@@ -314,6 +360,19 @@ if __name__ == "__main__":
 # ... (see full file: 2_tool_calling_with_langchain.py)
 ```
 
+**Sample Output:**
+
+```text
+$ python 1_GIVE_FIRST_Starter_Code/2_tool_calling_with_langchain.py
+# Before adding @tool in TODO 1:
+AttributeError: 'function' object has no attribute 'name'
+
+# Once TODO 1 (@tool) and TODO 2 (tool loop) are completed:
+Tool name       : square_root
+Tool description: Calculate the square root of a non-negative number.
+Tool arguments  : {'number': {'title': 'Number', 'type': 'number'}}
+```
+
 **2 Tool Calling With Langchain** (`2_SHARE_AFTER_Solution_Code/2_tool_calling_with_langchain.py`)
 
 ```python
@@ -328,6 +387,8 @@ load_dotenv()
 
 
 # ----- TODO 1 (solved): Turn square_root into a LangChain tool -----
+# @tool converts the function into a StructuredTool whose JSON Schema is derived
+# automatically from its name, docstring, and Python type hints.
 @tool
 def square_root(number: float) -> float:
     """Calculate the square root of a non-negative number."""
@@ -339,6 +400,7 @@ def square_root(number: float) -> float:
 tools = [square_root]
 tool_map = {t.name: t for t in tools}  # "square_root" -> the tool object
 
+# bind_tools() serializes each tool's schema into the API request so the LLM can call it.
 llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
 llm_with_tools = llm.bind_tools(tools)  # the LLM now knows the tool exists
 
@@ -347,6 +409,7 @@ def chat_with_tools(user_message: str) -> str:
     messages = [HumanMessage(content=user_message)]
 
     response = llm_with_tools.invoke(messages)  # Step 1: ask
+    # Keep the assistant's AIMessage (with tool_calls) in the conversation history.
     messages.append(response)
 
     if not response.tool_calls:  # Step 2: no tool needed
@@ -355,6 +418,7 @@ def chat_with_tools(user_message: str) -> str:
         return response.text
 
     # ----- TODO 2 (solved): Run every requested tool and add a ToolMessage with its result -----
+    # Unlike raw OpenAI dicts, LangChain parses tc["args"] from JSON into a Python dict for us.
     for tc in response.tool_calls:  # Step 3: run the tools
         result = tool_map[tc["name"]].invoke(tc["args"])
         print(f"   [tool] {tc['name']}({tc['args']}) -> {result}")
@@ -376,6 +440,26 @@ if __name__ == "__main__":
     ]
     for q in questions:
 # ... (see full file: 2_tool_calling_with_langchain.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 2_SHARE_AFTER_Solution_Code/2_tool_calling_with_langchain.py
+Tool name       : square_root
+Tool description: Calculate the square root of a non-negative number.
+Tool arguments  : {'number': {'title': 'Number', 'type': 'number'}}
+
+Q: Is 15241383937 the square of 123456?
+   [tool] square_root({'number': 15241383937}) -> 123456.00000405003
+A: No — the square root of 15,241,383,937 is 123,456.000004, not 123,456 (123,456² = 15,241,383,936).
+
+Q: What is the capital of France?
+A: The capital of France is Paris.
+
+Q: Can you calculate the square root of 2025 for me?
+   [tool] square_root({'number': 2025}) -> 45.0
+A: The square root of 2025 is 45.
 ```
 
 ---
@@ -440,10 +524,13 @@ DAILY_DEMAND = {"SKU-001": 8, "SKU-002": 3, "SKU-003": 2, "SKU-004": 15, "SKU-00
 
 # ----------------------------------------------------------------------------
 # Tools. The docstring is what the LLM reads to decide WHICH tool to use, so it must be clear.
+# Returning descriptive strings (rather than raising exceptions on missing SKUs) lets the LLM
+# recover gracefully and explain the issue to the user.
 # ----------------------------------------------------------------------------
 @tool
 def get_stock_level(sku: str) -> str:
     """Return current stock level and reorder point for a given SKU."""
+    # Normalize case so "sku-002" and "SKU-002" both resolve cleanly
     sku = sku.upper()
     item = INVENTORY.get(sku)
     if not item:
@@ -460,12 +547,13 @@ def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -> str:
     if not item:
         return f"SKU {sku} not found."
     daily = DAILY_DEMAND.get(sku, 1)
-    # Simple rule of thumb:
+    # Simple rule of thumb (deterministic math kept in Python, not in the LLM):
     #   demand during delivery wait  = daily demand x lead time
     #   safety buffer                = the same amount again (in case of delays / spikes)
     #   order                        = (wait demand + buffer) - what we already have
     lead_time_demand = daily * lead_time_days
     safety_buffer = lead_time_demand
+    # Clamp at 0 so overstocked items never produce a negative order quantity
     reorder_qty = max(lead_time_demand + safety_buffer - item["stock"], 0)
     total_cost = reorder_qty * item["unit_cost"]
     return (
@@ -474,6 +562,18 @@ def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -> str:
         f"lead_time={lead_time_days}d, estimated_cost=Rs {total_cost:,})"
     )
 # ... (see full file: 3_inventory_tools_demo.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 1_GIVE_FIRST_Starter_Code/3_inventory_tools_demo.py
+# Expected multi-tool trace once the starter's agent loop & low-stock tool TODOs are completed:
+
+Q: Check stock for SKU-002 and tell me how many units to reorder if lead time is 7 days.
+   [tool] get_stock_level({'sku': 'SKU-002'}) -> Hydraulic Pump (SKU-002): stock=18, reorder_point=25, status=LOW
+   [tool] calculate_reorder_quantity({'sku': 'SKU-002', 'lead_time_days': 7}) -> Hydraulic Pump (SKU-002): recommend ordering 24 units (lead_time_demand=21, safety_buffer=21, lead_time=7d, estimated_cost=Rs 840,000)
+A: Hydraulic Pump (SKU-002) is currently LOW (18 units vs. reorder point 25). With a 7-day lead time, order 24 units (estimated cost: Rs 840,000).
 ```
 
 **3 Inventory Tools Demo** (`2_SHARE_AFTER_Solution_Code/3_inventory_tools_demo.py`)
@@ -504,6 +604,7 @@ DAILY_DEMAND = {"SKU-001": 8, "SKU-002": 3, "SKU-003": 2, "SKU-004": 15, "SKU-00
 
 # ----------------------------------------------------------------------------
 # Tools. The docstring is what the LLM reads to decide WHICH tool to use, so it must be clear.
+# Keeping each tool narrowly focused (single responsibility) makes multi-tool routing reliable.
 # ----------------------------------------------------------------------------
 @tool
 def get_stock_level(sku: str) -> str:
@@ -524,12 +625,13 @@ def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -> str:
     if not item:
         return f"SKU {sku} not found."
     daily = DAILY_DEMAND.get(sku, 1)
-    # Simple rule of thumb:
+    # Simple rule of thumb (exact arithmetic executed in Python, returned as grounded facts):
     #   demand during delivery wait  = daily demand x lead time
     #   safety buffer                = the same amount again (in case of delays / spikes)
     #   order                        = (wait demand + buffer) - what we already have
     lead_time_demand = daily * lead_time_days
     safety_buffer = lead_time_demand
+    # Clamp at 0 so well-stocked SKUs never return a negative reorder recommendation
     reorder_qty = max(lead_time_demand + safety_buffer - item["stock"], 0)
     total_cost = reorder_qty * item["unit_cost"]
     return (
@@ -538,6 +640,20 @@ def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -> str:
         f"lead_time={lead_time_days}d, estimated_cost=Rs {total_cost:,})"
     )
 # ... (see full file: 3_inventory_tools_demo.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 2_SHARE_AFTER_Solution_Code/3_inventory_tools_demo.py
+
+Q: Which SKUs are running low and how much should we reorder for each?
+   [tool] list_low_stock_skus({}) -> Low stock SKUs: SKU-002 (Hydraulic Pump, 18/25), SKU-003 (Conveyor Belt, 5/10)
+   [tool] calculate_reorder_quantity({'sku': 'SKU-002', 'lead_time_days': 7}) -> Hydraulic Pump (SKU-002): recommend ordering 24 units (lead_time_demand=21, safety_buffer=21, lead_time=7d, estimated_cost=Rs 840,000)
+   [tool] calculate_reorder_quantity({'sku': 'SKU-003', 'lead_time_days': 7}) -> Conveyor Belt (SKU-003): recommend ordering 23 units (lead_time_demand=14, safety_buffer=14, lead_time=7d, estimated_cost=Rs 402,500)
+A: Two SKUs are below their reorder points:
+- Hydraulic Pump (SKU-002): 18 in stock (reorder point 25) -> order 24 units (~Rs 840,000).
+- Conveyor Belt (SKU-003): 5 in stock (reorder point 10) -> order 23 units (~Rs 402,500).
 ```
 
 ---

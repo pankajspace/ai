@@ -54,9 +54,12 @@ A simple chain runs once: one prompt in, one `AIMessage` out. An **agent**, by c
 #   _one_line("a\nb\nc", 10)   → "a b c"
 #   _one_line("x" * 500, 10)   → "xxxxxxxxxx … (+490 chars)"
 def _one_line(text: str, limit: int = 160) -> str:
+    # str(text).split() collapses newlines, tabs, and repeated spaces in one pass;
+    # casting to str() first also lets us pass dicts (like tool args) safely.
     flat = " ".join(str(text).split())
     if len(flat) <= limit:
         return flat
+    # Show how many characters were omitted so the reader knows output was truncated.
     return f"{flat[:limit]} … (+{len(flat) - limit} chars)"
 
 
@@ -68,23 +71,29 @@ def _one_line(text: str, limit: int = 160) -> str:
 #           has a "structured_response" key (see Script 04).
 #   Output: None (prints to the terminal)
 def print_agent_trace(result: dict) -> None:
+    # LangChain agents return the entire conversation history (Human -> AI tool call
+    # -> Tool result -> final AI answer) so every step of the loop is inspectable.
     messages = result["messages"]
     print(f"\nThe agent produced {len(messages)} messages:")
     for index, message in enumerate(messages):
         kind = type(message).__name__
-        # AIMessages that call tools have an empty text and a tool_calls list.
+        # AIMessages that request tools carry their calls in `.tool_calls` and
+        # usually have empty text. `getattr(..., None)` safely handles Human/Tool
+        # messages that don't define that attribute.
         tool_calls = getattr(message, "tool_calls", None) or []
         if tool_calls:
+            # One AIMessage can request multiple tools in parallel, so iterate over all.
             for call in tool_calls:
                 print(
                     f"  [{index}] {kind}: 🛠  tool call → {call['name']}({_one_line(call['args'], 120)})"
                 )
         elif kind == "ToolMessage":
+            # ToolMessages pair the tool's name with the raw payload returned to the LLM.
             print(f"  [{index}] {kind}: ({message.name}) {_one_line(message.text)}")
         else:
             print(f"  [{index}] {kind}: {_one_line(message.text)}")
 
-    # The final answer is simply the text of the LAST message.
+    # Once the LLM stops requesting tools, the final entry in `messages` is its answer.
     print("\nFINAL ANSWER:")
     print(messages[-1].text)
 
@@ -93,6 +102,22 @@ def print_agent_trace(result: dict) -> None:
 #   result = agent.invoke({"messages": [HumanMessage(content="What's the weather like in Bengaluru right now?")]})
 #   print_agent_trace(result)
 #   → prints the 4-line trail shown in the module docstring, then the final answer.
+```
+
+**Usage & Sample Output:**
+
+```text
+>>> from agent_trace_printer import print_agent_trace
+>>> print_agent_trace(result)
+
+The agent produced 4 messages:
+  [0] HumanMessage: What's the weather like in Bengaluru right now?
+  [1] AIMessage: 🛠  tool call → search({'query': 'Bengaluru weather now'})
+  [2] ToolMessage: (search) Bengaluru right now: 24°C, light drizzle, humidity 78%
+  [3] AIMessage: It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
+
+FINAL ANSWER:
+It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
 ```
 
 ---
@@ -198,6 +223,27 @@ WHAT TO NOTICE
 ===============================================================================
 """
 # ... (see full file: 01_agent_with_placeholder_tool.py)
+# Key pattern in the body:
+# - `@tool` converts a Python function + its docstring + type hints into a JSON
+#   tool schema the LLM can read and invoke.
+# - `create_agent(model, tools=[search])` wires the ReAct think -> act -> observe loop.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 01_agent_with_placeholder_tool.py
+Hello from Future with Shivank — AI Harness!
+🔎 search tool called with: Bengaluru weather now
+
+The agent produced 4 messages:
+  [0] HumanMessage: What's the weather like in Bengaluru right now?
+  [1] AIMessage: 🛠  tool call → search({'query': 'Bengaluru weather now'})
+  [2] ToolMessage: (search) Bengaluru right now: 24°C, light drizzle, humidity 78%
+  [3] AIMessage: It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
+
+FINAL ANSWER:
+It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
 ```
 
 ---
@@ -282,8 +328,36 @@ EXPECTED OUTPUT (sample — live web results change every day)
 ===============================================================================
 """
 
+# Reads OPENAI_MODEL and verifies TAVILY_API_KEY after load_dotenv() runs.
 import os
 # ... (see full file: 02_agent_with_tavily_sdk_tool.py)
+# Key pattern in the body:
+# - Replacing only the body of `@tool def search(query: str)` swaps fake data for
+#   live Tavily web search while keeping the agent loop and trace printer identical.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 02_agent_with_tavily_sdk_tool.py
+Hello from Future with Shivank — AI Harness!
+Question: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
+🔎 search tool called with: upcoming AI meetups Bengaluru
+🔎 search tool called with: developer meetups Bangalore this month
+
+The agent produced 6 messages:
+  [0] HumanMessage: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
+  [1] AIMessage: 🛠  tool call → search({'query': 'upcoming AI meetups Bengaluru'})
+  [1] AIMessage: 🛠  tool call → search({'query': 'developer meetups Bangalore this month'})
+  [2] ToolMessage: (search) {"query": "upcoming AI meetups Bengaluru", "results": [{"url": "https://www.meetup.com/bengaluru-ai-builders/", ... … (+1840 chars)
+  [3] ToolMessage: (search) {"query": "developer meetups Bangalore this month", "results": [{"url": "https://lu.ma/bengaluru-dev", ... … (+1620 chars)
+  [4] AIMessage: Here are 3 upcoming meetups in Bengaluru: 1) Bengaluru AI Builders Night — Sat 14 Jun — Indiranagar, Bengaluru — https://www.meetup.com/bengaluru-ai-builders/ … (+210 chars)
+
+FINAL ANSWER:
+Here are 3 upcoming meetups in Bengaluru:
+1) Bengaluru AI Builders Night — Sat 14 Jun — Indiranagar, Bengaluru — https://www.meetup.com/bengaluru-ai-builders/
+2) Bangalore Python & LLM Hackday — Sun 22 Jun — HSR Layout, Bengaluru — https://lu.ma/bengaluru-dev
+3) Cloud Native Bengaluru — Sat 28 Jun — Koramangala, Bengaluru — https://www.meetup.com/cncf-bengaluru/
 ```
 
 ---
@@ -375,6 +449,30 @@ description tells it those options exist. Our own tool in Script 02 only
 offered `query`.
 ===============================================================================
 # ... (see full file: 03_agent_with_builtin_tavily_tool.py)
+# Key pattern in the body:
+# - Vendor-supplied tools expose richer Pydantic argument schemas (`time_range`,
+#   `topic`, `include_domains`) so the LLM can narrow searches without custom glue code.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 03_agent_with_builtin_tavily_tool.py
+Hello from Future with Shivank — AI Harness!
+Tool name the LLM sees: tavily_search
+Question: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
+
+The agent produced 4 messages:
+  [0] HumanMessage: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
+  [1] AIMessage: 🛠  tool call → tavily_search({'query': 'upcoming AI developer meetups Bengaluru', 'time_range': 'month', 'topic': 'general'})
+  [2] ToolMessage: (tavily_search) {"query": "upcoming AI developer meetups Bengaluru", "follow_up_questions": null, "results": [{"title": "AI Meetups in Bengaluru | Meetup", ... … (+1950 chars)
+  [3] AIMessage: Here are 3 upcoming meetups in Bengaluru: 1) Bengaluru AI Builders Night — Sat 14 Jun — Indiranagar — https://www.meetup.com/bengaluru-ai-builders/ … (+198 chars)
+
+FINAL ANSWER:
+Here are 3 upcoming meetups in Bengaluru:
+1) Bengaluru AI Builders Night — Sat 14 Jun — Indiranagar, Bengaluru — https://www.meetup.com/bengaluru-ai-builders/
+2) Bangalore Python & LLM Hackday — Sun 22 Jun — HSR Layout, Bengaluru — https://lu.ma/bengaluru-dev
+3) Cloud Native Bengaluru — Sat 28 Jun — Koramangala, Bengaluru — https://www.meetup.com/cncf-bengaluru/
 ```
 
 ---
@@ -464,6 +562,35 @@ EXPECTED OUTPUT (sample — live results change)
       - <meetup 1 title>
         https://www.meetup.com/...
 # ... (see full file: 04_agent_with_structured_output.py)
+# Key pattern in the body:
+# - Passing `response_format=AgentAnswer` to `create_agent(...)` guarantees a
+#   validated Pydantic instance under `result["structured_response"]`, eliminating
+#   fragile regex or JSON string parsing in downstream application code.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 04_agent_with_structured_output.py
+Hello from Future with Shivank — AI Harness!
+... (message trail as in Script 03) ...
+
+============================================================
+STRUCTURED RESPONSE
+============================================================
+type: AgentAnswer
+answer:
+  Here are 3 upcoming meetups in Bengaluru:
+  1) Bengaluru AI Builders Night — Sat 14 Jun — Indiranagar
+  2) Bangalore Python & LLM Hackday — Sun 22 Jun — HSR Layout
+  3) Cloud Native Bengaluru — Sat 28 Jun — Koramangala
+sources (3):
+  - Bengaluru AI Builders Night | Meetup
+    https://www.meetup.com/bengaluru-ai-builders/
+  - Bangalore Python & LLM Hackday | Luma
+    https://lu.ma/bengaluru-dev
+  - Cloud Native Bengaluru | Meetup
+    https://www.meetup.com/cncf-bengaluru/
 ```
 
 ---

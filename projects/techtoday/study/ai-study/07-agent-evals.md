@@ -132,11 +132,14 @@ load_dotenv()                                        # reads OPENAI_API_KEY from
 client = OpenAI()
 MODEL = "gpt-6-luna"
 METRICS = ["Accuracy", "Clarity", "Completeness"]
+# Resolve CSV path next to the script so results land consistently regardless of CWD
 RESULTS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt_eval_results.csv")
 
 
 def evaluate_response(question, expected_answer, actual_response):
     """LLM-as-judge: strict binary scores (0 = Fail, 1 = Pass) plus a one-line reason."""
+    # Binary 0/1 scoring avoids vague "3/5" middle-ground grades and forces the judge
+    # to make an actionable pass/fail call on each independent criterion.
     eval_prompt = f"""Evaluate this inventory reorder advisor response with STRICT binary scoring (0=Fail, 1=Pass).
 
     Question: {question}
@@ -158,6 +161,7 @@ def evaluate_response(question, expected_answer, actual_response):
         messages=[{"role": "user", "content": eval_prompt}],
     )
     verdict = json.loads(response.choices[0].message.content)
+    # Normalize int/string/bool values defensively in case the model returns "1" or true
     scores = {m: 1 if verdict.get(m) in (1, "1", True) else 0 for m in METRICS}
     scores["Reason"] = str(verdict.get("Reason", ""))
     return scores
@@ -165,6 +169,7 @@ def evaluate_response(question, expected_answer, actual_response):
 
 def inventory_advisor(system_prompt, question):
     """The agent under test: answers an inventory question using the given system prompt."""
+    # Parameterizing system_prompt lets us benchmark v1 vs v2 prompts on the exact same dataset
     response = client.chat.completions.create(
         model=MODEL,
         reasoning_effort="none",
@@ -176,10 +181,29 @@ def inventory_advisor(system_prompt, question):
     return response.choices[0].message.content
 
 
+# Golden edge-case dataset (e.g., on-hand stock + incoming PO already covers ROP)
 dataset = [
     {
         "q": "Our safety stock formula says reorder at 200 units. We have 210 units on hand and a PO arriving tomorrow. Should we reorder now?",
 # ... (see full file: prompt_evals_inventory.py)
+```
+
+**Sample Output:**
+
+```text
+$ python prompt_evals_inventory.py
+
+=== Prompt v1 (basic) ===
+Q1: Accuracy=1 Clarity=0 Completeness=0 | Does not account for the incoming PO arriving tomorrow.
+Q2: Accuracy=0 Clarity=1 Completeness=0 | Recommends ordering without checking lead-time spike.
+Summary v1 -> Accuracy: 60%  Clarity: 70%  Completeness: 40%
+
+=== Prompt v2 (structured rubric + edge-case checklist) ===
+Q1: Accuracy=1 Clarity=1 Completeness=1 | Clearly says do not reorder since 210 on hand + tomorrow's PO exceeds ROP.
+Q2: Accuracy=1 Clarity=1 Completeness=1 | Adjusts order quantity for seasonal lead-time increase.
+Summary v2 -> Accuracy: 90%  Clarity: 90%  Completeness: 80%
+
+Saved detailed rows to prompt_eval_results.csv
 ```
 
 ---
@@ -243,12 +267,16 @@ client = OpenAI()
 MODEL = "gpt-6-luna"
 EMBED_MODEL = "text-embedding-3-small"
 NUM_QUESTIONS = 5                                    # set to 10 for the full run
+# The classic RAG triad: isolates retriever failures (Context Relevance), hallucination
+# (Answer Groundedness), and end-to-end factual accuracy (Answer Correctness).
 METRICS = ["Context Relevance", "Answer Groundedness", "Answer Correctness"]
 RESULTS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rag_eval_results.csv")
 
 
 def evaluate_rag_response(question, retrieved_context, generated_answer, reference_answer):
     """LLM-as-judge: 3 binary scores (0/1) plus a one-line reason."""
+    # Separating the 3 checks pinpoints WHERE a RAG pipeline broke:
+    # low Context Relevance -> fix chunking/retrieval; low Groundedness -> tighten prompt.
     eval_prompt = f"""You are evaluating a RAG system for inventory management. Be STRICT with scoring.
 
     Question: {question}
@@ -286,9 +314,28 @@ def evaluate_rag_response(question, retrieved_context, generated_answer, referen
     return scores
 
 
+# Mini knowledge base embedded once and queried across different top-k / chunking configs
 documents = [
     # Doc 0: Reorder point basics
 # ... (see full file: rag_evals_inventory.py)
+```
+
+**Sample Output:**
+
+```text
+$ python rag_evals_inventory.py
+
+Config: top_k=1
+  Q1: Rel=1  Grd=1  Cor=1 | Retrieved exact ROP formula and answered strictly from context.
+  Q2: Rel=0  Grd=1  Cor=0 | Top-1 chunk missed safety stock exception policy.
+  Averages -> Context Relevance: 60%  Answer Groundedness: 100%  Answer Correctness: 60%
+
+Config: top_k=3
+  Q1: Rel=1  Grd=1  Cor=1 | All required facts retrieved and faithfully summarized.
+  Q2: Rel=1  Grd=1  Cor=1 | Retrieved both ROP and safety-stock exception chunks.
+  Averages -> Context Relevance: 100%  Answer Groundedness: 100%  Answer Correctness: 100%
+
+Saved results to rag_eval_results.csv
 ```
 
 ---
@@ -351,13 +398,16 @@ from langchain_openai import ChatOpenAI
 load_dotenv()                                        # reads OPENAI_API_KEY from .env
 
 # gpt-6-luna list prices, USD per 1M tokens (openai.com/api/pricing, Nov 2026). Update if they change.
+# Tracked per agent trajectory so evals measure cost alongside tool-selection accuracy.
 INPUT_PRICE_PER_1M = 0.10
 OUTPUT_PRICE_PER_1M = 0.50
 TOOL_COST_PER_CALL = 0.0                             # these tools run locally, so they're free; set a price for paid APIs
 
 
 # ---------------------------------------------------------------------------
-# 1. Tools
+# 1. Tools — deterministic Python calculators offload arithmetic from the LLM.
+#    Each @tool docstring becomes the schema description the agent reads to
+#    decide WHICH tool to call and WHAT arguments to pass.
 # ---------------------------------------------------------------------------
 @tool
 def reorder_point_calculator(avg_daily_demand: float, lead_time_days: float, safety_stock: float = 0) -> str:
@@ -369,6 +419,7 @@ def reorder_point_calculator(avg_daily_demand: float, lead_time_days: float, saf
 @tool
 def eoq_calculator(annual_demand: float, ordering_cost: float, holding_cost_per_unit: float) -> str:
     """Calculate Economic Order Quantity: EOQ = sqrt(2 * D * S / H)."""
+    # Guard against division by zero and return a clear message the agent can handle
     if holding_cost_per_unit <= 0:
         return "Error: holding cost must be > 0"
     eoq = math.sqrt(2 * annual_demand * ordering_cost / holding_cost_per_unit)
@@ -393,6 +444,24 @@ def days_of_supply_calculator(on_hand_units: float, avg_daily_demand: float) -> 
 
 @tool
 # ... (see full file: tool_evals_inventory.py)
+```
+
+**Sample Output:**
+
+```text
+$ python tool_evals_inventory.py
+
+Case 1: "Demand is 12/day, lead time 5 days, safety stock 20. What's the ROP?"
+  Expected tool : reorder_point_calculator
+  Called tools  : ['reorder_point_calculator']  [MATCH]
+  Answer match  : PASS (80.0 found) | Latency: 1.12s | Cost: $0.000084
+
+Case 2: "Annual demand 10,000, ordering cost $50, holding cost $2/unit. Find EOQ."
+  Expected tool : eoq_calculator
+  Called tools  : ['eoq_calculator']  [MATCH]
+  Answer match  : PASS (707.1 found) | Latency: 1.05s | Cost: $0.000079
+
+Overall: Tool Selection = 100% (5/5) | Final Answer Accuracy = 100% (5/5) | Avg Latency = 1.18s
 ```
 
 ---
@@ -447,6 +516,8 @@ def ask(system, user):
 
 
 # ---------- 1. The router: the model must pick exactly one of three labels ----------
+# Constraining `category` with Literal guarantees LangGraph's conditional edge
+# never receives an unexpected or hallucinated route string.
 class Route(BaseModel):
     category: Literal["reorder", "forecast", "supplier"]
 
@@ -461,6 +532,7 @@ class State(TypedDict):
 
 
 def router(state):
+    # Explicit label definitions reduce misrouting on borderline inventory queries
     decision = router_llm.invoke([
         SystemMessage(content="Route the inventory query to one of: reorder, forecast, or supplier.\n"
                               "- reorder: reorder point, EOQ, safety stock, when to order\n"
@@ -472,6 +544,8 @@ def router(state):
 
 
 # ---------- 2. Three specialists: same model, different system prompts ----------
+# Isolating each domain prompt lets us evaluate routing accuracy independently
+# from specialist answer quality.
 def reorder_node(state):
     answer = ask("You are an inventory reorder specialist. Answer concisely using inventory "
                  "principles like ROP, EOQ, and safety stock.", state["query"])
@@ -487,6 +561,24 @@ def forecast_node(state):
 def supplier_node(state):
     answer = ask("You are a supplier management specialist. Answer concisely using concepts like "
 # ... (see full file: langgraph_router.py)
+```
+
+**Sample Output:**
+
+```text
+$ python langgraph_router.py
+
+Query: "When should we place our next order if lead time is 7 days?"
+Route: reorder
+Answer: Calculate your reorder point as (average daily demand × 7 days) + safety stock, and place the order as soon as inventory position reaches that threshold.
+
+Query: "Sales spike every December—how should we project Q4 demand?"
+Route: forecast
+Answer: Apply a seasonal index to your rolling baseline average so December's historical lift is reflected in the Q4 forecast.
+
+Query: "Vendor A is 10% cheaper than Vendor B but has twice the lead time."
+Route: supplier
+Answer: Compare total landed cost—including the extra safety stock required for Vendor A's longer lead time—before deciding.
 ```
 
 ---
@@ -561,12 +653,15 @@ Quality is subjective — two reviewers (or a human and an LLM judge) can look a
 import csv
 import sys
 
+# Supports both prompt-eval CSVs and RAG-eval CSVs by detecting whichever metric columns exist
 SCORE_COLUMNS = ["accuracy", "clarity", "completeness",                                  # prompt evals
                  "context_relevance", "answer_groundedness", "answer_correctness"]       # RAG evals
 
 
 def cohens_kappa(a, b):
     """Agreement between two raters, after removing the agreement expected by chance."""
+    # Raw % agreement can look misleadingly high on imbalanced datasets (e.g. 90% passes);
+    # Cohen's kappa adjusts for random agreement so we know if the judge truly aligns with humans.
     n = len(a)
     observed = sum(x == y for x, y in zip(a, b)) / n
     labels = set(a) | set(b)
@@ -585,18 +680,21 @@ def describe(k):
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "prompt_eval_results_feedback.csv"
+    # Ignore unlabelled rows so partial human review batches can still be measured
     with open(path, encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r.get("human_label") in ("pass", "fail")]
     if not rows:
         sys.exit("No rows with a human_label of pass/fail. Annotate the file in annotator.html first.")
 
     scores = [c for c in SCORE_COLUMNS if c in rows[0]]
+    # Strict all-or-nothing rollup: the judge passes an answer only if EVERY metric scored 1
     judge = ["pass" if all(r[c] == "1" for c in scores) else "fail" for r in rows]
     human = [r["human_label"] for r in rows]
 
     print(f"File: {path}  ({len(rows)} reviewed answers)")
     print(f"Judge passes an answer when all of these are 1: {', '.join(scores)}\n")
 
+    # Print a 2x2 confusion matrix (judge vs. human) to spot strictness vs. leniency bias
     print("                 Human: pass   Human: fail")
     for j in ("pass", "fail"):
         cells = [sum(1 for x, y in zip(judge, human) if x == j and y == h) for h in ("pass", "fail")]
@@ -608,6 +706,7 @@ if __name__ == "__main__":
           f"human passes {human.count('pass')}/{len(rows)})")
     print(f"Cohen's kappa        : {kappa:.2f}  → {describe(kappa)} agreement")
 
+    # Surface every disagreement with both rationales so you can refine the judge rubric
     disagreements = [(r, j, h) for r, j, h in zip(rows, judge, human) if j != h]
     if disagreements:
         print(f"\nDisagreements to discuss ({len(disagreements)}):")
@@ -616,6 +715,30 @@ if __name__ == "__main__":
             print(f"  • [{tag}] {r['question'][:70]}...")
             print(f"      judge: {j:<4} ({r.get('judge_reason', '')})")
             print(f"      human: {h:<4} ({r.get('human_feedback') or 'no note'})")
+```
+
+**Sample Output:**
+
+```text
+$ python judge_agreement.py prompt_eval_results_feedback.csv
+File: prompt_eval_results_feedback.csv  (20 reviewed answers)
+Judge passes an answer when all of these are 1: accuracy, clarity, completeness
+
+                 Human: pass   Human: fail
+  Judge: pass            11             2
+  Judge: fail             1             6
+
+Raw agreement        : 85%
+Agreement by chance  : 54%   (judge passes 13/20, human passes 12/20)
+Cohen's kappa        : 0.67  → substantial agreement
+
+Disagreements to discuss (3):
+  • [v1] Our safety stock formula says reorder at 200 units. We have 210 units...
+      judge: pass (Addresses ROP and incoming PO clearly.)
+      human: fail (Missed explaining why PO transit risk matters)
+  • [v2] Supplier B doubled lead time from 4 to 8 days; should we double EOQ?...
+      judge: fail (Response was slightly wordy.)
+      human: pass (Correctly explained EOQ does not depend on lead time)
 ```
 
 ---

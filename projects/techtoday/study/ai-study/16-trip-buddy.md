@@ -54,15 +54,17 @@ AI agents need a **single source of truth** for exact facts like destination nam
 ```python
 import sqlite3
 
-# ":memory:" = the database lives in RAM and disappears when the script ends.
-# Perfect for learning: every run starts fresh.
+# ":memory:" keeps the database in RAM so every run starts from a clean slate
+# without creating or locking a file on disk.
 conn = sqlite3.connect(":memory:")
-conn.row_factory = sqlite3.Row   # lets us do row["column_name"]
+# sqlite3.Row returns dict-like rows so we can access columns by name (row["name"])
+# instead of fragile positional indices (row[1]).
+conn.row_factory = sqlite3.Row
 cur = conn.cursor()              # the cursor is the "pen" that reads/writes the DB
 
 # ── 1. Create the tables ──────────────────────────────────────────────────────
-# places = where we could go
-# stays  = where we would sleep there, and the price of one room per night
+# Normalizing into two tables (places + stays) linked by place_id avoids duplicating
+# destination metadata if a place later has multiple stays or pricing tiers.
 cur.executescript("""
 CREATE TABLE places (
     place_id  TEXT PRIMARY KEY,
@@ -74,11 +76,14 @@ CREATE TABLE stays (
     place_id             TEXT PRIMARY KEY,
     stay_name            TEXT NOT NULL,
     room_price_per_night INTEGER NOT NULL,
+    -- Foreign key documents the 1-to-1 link back to places(place_id)
     FOREIGN KEY (place_id) REFERENCES places(place_id)
 );
 """)
 
 # ── 2. Add 3 places (executemany = one call, many rows) ───────────────────────
+# Parameterized "?" placeholders prevent SQL injection and let SQLite reuse the
+# compiled statement across all rows in the batch.
 cur.executemany("INSERT INTO places VALUES (?, ?, ?)", [
     ("GOA",   "Goa",   "Beach"),
     ("COORG", "Coorg", "Hills"),
@@ -91,12 +96,15 @@ cur.executemany("INSERT INTO stays VALUES (?, ?, ?)", [
     ("HAMPI", "Boulder View Guesthouse", 1500),
 ])
 
+# Commit flushes the transaction so subsequent reads see a consistent snapshot.
 conn.commit()
 
 # ── 3. JOIN: combine both tables into one view ────────────────────────────────
 print(f"{'ID':<8} {'Place':<8} {'Type':<10} {'Stay':<26} {'Room/night':>10}")
 print("-" * 66)
 
+# INNER JOIN merges each place with its matching stay on place_id; ORDER BY gives
+# deterministic output regardless of physical insertion order.
 rows = cur.execute("""
     SELECT p.place_id, p.name, p.trip_type,
            s.stay_name, s.room_price_per_night
@@ -111,6 +119,16 @@ for r in rows:
 
 # ── 4. A reusable lookup function ─────────────────────────────────────────────
 # ... (see full file: trip_01_sqlite_basics.py)
+```
+
+**Sample Output:**
+
+```text
+ID       Place    Type       Stay                       Room/night
+------------------------------------------------------------------
+COORG    Coorg    Hills      Coffee Estate Cottage            2800
+GOA      Goa      Beach      Sea Breeze Guesthouse            3000
+HAMPI    Hampi    Heritage   Boulder View Guesthouse          1500
 ```
 
 **Trip 07 Multi Chain** (`trip_07_multi_chain.py`)
@@ -129,6 +147,8 @@ from langchain_openai import ChatOpenAI
 load_dotenv()
 
 # ── 1. Database: 3 tables, 3 places ───────────────────────────────────────────
+# Splitting static destination facts, lodging rates, and transit/daily spend into
+# separate tables mirrors real travel systems where each domain updates independently.
 conn = sqlite3.connect(":memory:")
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
@@ -164,6 +184,8 @@ conn.commit()
 
 def fetch_place(place: str) -> dict | None:
     """JOIN all 3 tables and return one place's full record as a dict."""
+    # Case-insensitive matching on both place_id and display name lets downstream
+    # LLM chains pass either "GOA" or "Goa" without brittle normalization logic.
     row = cur.execute("""
         SELECT p.*, s.stay_name, s.room_price_per_night,
                c.travel_mode, c.travel_cost_per_person, c.daily_spend_per_person
@@ -172,9 +194,31 @@ def fetch_place(place: str) -> dict | None:
         JOIN costs c ON c.place_id = p.place_id
         WHERE UPPER(p.place_id) = UPPER(?) OR UPPER(p.name) = UPPER(?)
     """, (place, place)).fetchone()
+    # Converting sqlite3.Row to a plain dict ensures JSON-serializable tool/chain inputs.
     return dict(row) if row else None
 
 # ... (see full file: trip_07_multi_chain.py)
+```
+
+**Usage & Sample Output:**
+
+```text
+# Calling fetch_place("Goa") in the multi-chain pipeline:
+>>> fetch_place("Goa")
+{
+  'place_id': 'GOA',
+  'name': 'Goa',
+  'trip_type': 'Beach',
+  'best_months': 'Nov–Feb',
+  'stay_name': 'Sea Breeze Guesthouse',
+  'room_price_per_night': 3000.0,
+  'travel_mode': 'Overnight train',
+  'travel_cost_per_person': 2800.0,
+  'daily_spend_per_person': 1500.0
+}
+
+>>> fetch_place("Shimla")
+None
 ```
 
 ---
@@ -234,20 +278,24 @@ PASSAGES = [
     "Book trains 30-60 days early; last-week prices can double.",
 ]
 
-# A small, free, local model. Each sentence becomes a vector of 384 numbers.
+# all-MiniLM-L6-v2 runs locally on CPU with a small footprint and maps any text
+# into a 384-dimensional semantic vector space.
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 print("Embedding passages...")
-# normalize_embeddings=True makes every vector length 1,
-# so a plain dot product IS the cosine similarity.
+# normalize_embeddings=True scales every vector to unit L2 norm (||v|| = 1),
+# which makes matrix multiplication (dot product) mathematically identical to cosine similarity.
 passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
 print(f"Passage matrix shape: {passage_vectors.shape}\n")   # (6 passages, 384 numbers)
 
 
 def top_k(query: str, k: int = 3) -> list[tuple[float, str]]:
     """Return the k passages most similar in meaning to the query."""
+    # Query must be encoded with the exact same model and normalization as the corpus.
     qv = model.encode(query, normalize_embeddings=True)
+    # Vectorized matrix-vector dot product scores all passages in one fast BLAS op.
     scores = passage_vectors @ qv              # one score per passage, shape: (6,)
+    # argsort sorts ascending, so [::-1][:k] flips to descending and keeps the top k.
     ranked = np.argsort(scores)[::-1][:k]      # indexes of the highest scores first
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
 
@@ -265,24 +313,49 @@ for query in queries:
     print()
 ```
 
+**Sample Output:**
+
+```text
+Embedding passages...
+Passage matrix shape: (6, 384)
+
+Query: 'Where should I go to see the sea in winter?'
+  0.462  Beach (Goa, Gokarna, Pondicherry): best November-February; many shacks close in the monsoon.
+  0.331  Hills (Coorg, Ooty, Manali): avoid July-August, heavy rain and landslides. Carry a jacket.
+  0.278  Heritage (Hampi, Jaipur): explore early in the morning, afternoons get very hot in April-May.
+
+Query: 'Is it safe to go to the mountains in the rainy season?'
+  0.548  Hills (Coorg, Ooty, Manali): avoid July-August, heavy rain and landslides. Carry a jacket.
+  0.341  Beach (Goa, Gokarna, Pondicherry): best November-February; many shacks close in the monsoon.
+  0.214  Heritage (Hampi, Jaipur): explore early in the morning, afternoons get very hot in April-May.
+
+Query: 'How do we split hotel rooms between friends?'
+  0.573  One room fits 2 people, so rooms needed = people / 2, rounded up.
+  0.409  Trip cost per person = travel + stay share + daily spend x nights.
+  0.198  Book trains 30-60 days early; last-week prices can double.
+```
+
 **Trip 03 Chromadb Retrieval** (`trip_03_chromadb_retrieval.py`)
 
 ```python
 import chromadb
 from langchain_huggingface import HuggingFaceEmbeddings
 
-# Same free model as lesson 02, wrapped by LangChain so it plugs into other tools.
+# Wrapping SentenceTransformer in LangChain's HuggingFaceEmbeddings gives a standard
+# embed_documents() / embed_query() interface that plugs cleanly into RAG pipelines.
 embed = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
     model_kwargs={"device": "cpu"},
     encode_kwargs={"normalize_embeddings": True},
 )
 
-# In-memory Chroma client. "hnsw:space": "cosine" = compare vectors by cosine similarity.
+# In-memory Chroma client builds an HNSW approximate nearest-neighbor index.
+# Setting hnsw:space="cosine" ensures distance matches semantic angle rather than magnitude.
 client = chromadb.Client()
 collection = client.create_collection("trip_tips", metadata={"hnsw:space": "cosine"})
 
-# 8 tips, each with a shelf label in "meta"
+# Attaching structured metadata ("topic") enables pre-filtering before vector search,
+# combining exact symbolic constraints with semantic similarity.
 docs = [
     {"id": "trip-cost",  "text": "Trip cost per person = travel + stay share + daily spend x nights.",                              "meta": {"topic": "money"}},
     {"id": "rooms",      "text": "One room fits 2 people, so rooms needed = people / 2, rounded up. Stay share = rooms x room price x nights / people.", "meta": {"topic": "money"}},
@@ -295,6 +368,7 @@ docs = [
 ]
 
 print("Embedding and storing documents...")
+# Batch-embedding all documents upfront is much faster than one-by-one encoding.
 vectors = embed.embed_documents([d["text"] for d in docs])
 collection.add(
     ids=[d["id"] for d in docs],
@@ -313,9 +387,11 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -> list[str]:
     """
     qv = embed.embed_query(query)
     kwargs = {"query_embeddings": [qv], "n_results": n}
+    # Only pass `where` when provided; Chroma rejects an empty filter dict.
     if where:
         kwargs["where"] = where
     results = collection.query(**kwargs)
+    # Chroma supports batch queries, so results["documents"] is a list-of-lists; [0] unpacks our single query.
     return results["documents"][0]
 
 
@@ -327,6 +403,22 @@ print()
 
 print("=== Query: 'how do we split the cost' (money tips only) ===")
 # ... (see full file: trip_03_chromadb_retrieval.py)
+```
+
+**Sample Output:**
+
+```text
+Embedding and storing documents...
+Collection has 8 documents
+
+=== Query: 'Manali trip in the monsoon' ===
+ • Hill trips (Coorg, Ooty, Manali): best March-June and October. Avoid July-August: heavy rain and landslides.
+ • Beach trips (Goa, Gokarna, Pondicherry): best November-February. In the monsoon many beach shacks and water sports close.
+ • Adventure trips (Rishikesh, Dandeli): river rafting runs October-June and closes in the monsoon.
+
+=== Query: 'how do we split the cost' (money tips only) ===
+ • One room fits 2 people, so rooms needed = people / 2, rounded up. Stay share = rooms x room price x nights / people.
+ • Trip cost per person = travel + stay share + daily spend x nights.
 ```
 
 ---
@@ -379,14 +471,16 @@ load_dotenv()   # reads OPENAI_API_KEY (and optional OPENAI_MODEL) from .env
 
 # ── The model ─────────────────────────────────────────────────────────────────
 # gpt-6-luna is OpenAI's low-cost model. It can "think" before answering;
-# reasoning_effort="none" turns that off so replies are quick, like a classic
-# chat model. To try another model, set OPENAI_MODEL in .env.
+# reasoning_effort="none" disables hidden chain-of-thought tokens for lower latency
+# and cost when straightforward step-by-step prompting is enough.
 # (Older non-reasoning models such as gpt-4.1-mini: remove reasoning_effort
 #  and use temperature=0 instead.)
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 llm = ChatOpenAI(model=MODEL, reasoning_effort="none")
 
 # ── The prompt template ───────────────────────────────────────────────────────
+# Separating immutable business rules (system) from per-request data (human) keeps
+# prompt structure clean and lets us enforce a parseable final line (COST_PER_PERSON).
 prompt = ChatPromptTemplate.from_messages([
     ("system", """You are a trip planner for a group of friends.
 
@@ -410,14 +504,16 @@ COST_PER_PERSON: <number>"""),
 ])
 
 # ── The chain: prompt → model → plain string ──────────────────────────────────
+# LCEL pipe "|" composes Runnables so StrOutputParser extracts AIMessage.content directly.
 chain = prompt | llm | StrOutputParser()
 
 test_cases = [
     {"place": "Goa",    "people": 4, "nights": 3, "room_price_per_night": 3000, "travel_cost_per_person": 2800, "daily_spend_per_person": 1500},
     {"place": "Manali", "people": 3, "nights": 4, "room_price_per_night": 2500, "travel_cost_per_person": 9000, "daily_spend_per_person": 1300},
 ]
-# Correct answers (from the tool in lesson 06), so you can check the LLM:
-#   Goa → 11800        Manali → 20866.67  (3 friends still need 2 rooms!)
+# Ground-truth answers (verified by deterministic tool in lesson 06) highlight why
+# odd group sizes (3 friends -> 2 rooms) are a common place for LLM math slips:
+#   Goa → 11800        Manali → 20866.67
 
 for params in test_cases:
     print(f"\n{'='*60}")
@@ -425,6 +521,30 @@ for params in test_cases:
     print("="*60)
     result = chain.invoke(params)   # fills the {placeholders}, calls OpenAI, returns text
     print(result)
+```
+
+**Sample Output:**
+
+```text
+============================================================
+Trip: Goa — 4 friends, 3 nights
+============================================================
+1. Rooms needed = ceil(4 / 2) = 2 rooms
+2. Stay share   = 2 * ₹3,000 * 3 / 4 = ₹4,500
+3. Food and fun = ₹1,500 * 3 = ₹4,500
+4. Cost per person = ₹2,800 + ₹4,500 + ₹4,500 = ₹11,800
+
+COST_PER_PERSON: 11800
+
+============================================================
+Trip: Manali — 3 friends, 4 nights
+============================================================
+1. Rooms needed = ceil(3 / 2) = 2 rooms
+2. Stay share   = 2 * ₹2,500 * 4 / 3 = ₹6,666.67
+3. Food and fun = ₹1,300 * 4 = ₹5,200
+4. Cost per person = ₹9,000 + ₹6,666.67 + ₹5,200 = ₹20,866.67
+
+COST_PER_PERSON: 20866.67
 ```
 
 **Trip 05 Rag Chain** (`trip_05_rag_chain.py`)
@@ -451,6 +571,8 @@ embed = HuggingFaceEmbeddings(
 client = chromadb.Client()
 col = client.create_collection("trip_tips", metadata={"hnsw:space": "cosine"})
 
+# Small domain knowledge base containing specific rules (e.g., 10% buffer, monsoon closures)
+# that a general-purpose LLM wouldn't reliably cite without retrieval.
 KB = [
     ("cost",   "Trip cost per person = travel + stay share + daily spend x nights."),
     ("rooms",  "One room fits 2 people, so rooms needed = people / 2, rounded up."),
@@ -465,12 +587,15 @@ col.add(ids=[i for i, _ in KB], embeddings=vecs, documents=[t for _, t in KB])
 
 def retrieve_context(query: str, n: int = 3) -> str:
     """RETRIEVE step: find the n most relevant tips and return them as a bullet list."""
+    # Formatting retrieved chunks as a clean bullet list makes it easy for the LLM
+    # to ground its advice in the injected facts.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
     return "\n".join(f"- {c}" for c in res["documents"][0])
 
 
 # ── 2. Chain WITHOUT RAG ──────────────────────────────────────────────────────
+# Baseline prompt relies solely on the model's pretraining weights.
 bare_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a trip planner for a group of friends. Give advice on this trip plan."),
     ("human",
@@ -479,6 +604,8 @@ bare_prompt = ChatPromptTemplate.from_messages([
 ])
 
 # ── 3. Chain WITH RAG (only difference: {rag_context} in the system message) ──
+# Injecting retrieved domain tips into the system prompt grounds the response in
+# your specific house rules (10% buffer, landslide warning, packing advice).
 rag_prompt = ChatPromptTemplate.from_messages([
     ("system",
      "You are a trip planner for a group of friends. Give advice on this trip plan.\n\n"
@@ -489,6 +616,22 @@ rag_prompt = ChatPromptTemplate.from_messages([
 ])
 
 # ... (see full file: trip_05_rag_chain.py)
+```
+
+**Sample Output:**
+
+```text
+=== Retrieved RAG Context (Manali, July) ===
+- Hill trips (Coorg, Ooty, Manali): best March-June and October. Avoid July-August: heavy rain and landslides block hill roads.
+- Mountain weather changes fast: carry a rain jacket and warm layers even in summer.
+- Keep a 10% buffer on top of the total for surprises like a cab surge or a missed bus.
+
+=== WITHOUT RAG ===
+Manali is a scenic hill station for 4 friends. Book stays early and pack light woollens for chilly evenings.
+
+=== WITH RAG ===
+⚠️ Avoid Manali in July—heavy monsoon rain and landslides frequently block hill roads (March–June or October are much safer).
+If you reschedule, carry a rain jacket and warm layers even in summer, and keep a 10% buffer on top of your ₹15,000 budget for cab surges or delays.
 ```
 
 ---
@@ -558,6 +701,8 @@ from langchain_openai import ChatOpenAI
 load_dotenv()
 
 # ── Tool definitions ──────────────────────────────────────────────────────────
+# @tool inspects the function name, type annotations, and docstring to build the
+# JSON Schema sent to the LLM. Clear docstrings and types directly govern tool accuracy.
 
 @tool
 def calculate_stay_share(room_price_per_night: float, nights: int, people: int) -> dict:
@@ -566,6 +711,7 @@ def calculate_stay_share(room_price_per_night: float, nights: int, people: int) 
     One room fits 2 people, so rooms_needed = people / 2 rounded up.
     stay_share = rooms_needed * room_price_per_night * nights / people
     """
+    # Offloading ceiling division and rounding to Python eliminates LLM arithmetic drift.
     rooms_needed = math.ceil(people / 2)
     stay_share = round(rooms_needed * room_price_per_night * nights / people, 2)
     return {"rooms_needed": rooms_needed, "stay_share": stay_share}
@@ -587,13 +733,14 @@ def lookup_place(place: str) -> dict:
     Look up a destination's prices.
     Returns: place, trip_type, room_price_per_night, travel_cost_per_person, daily_spend_per_person
     """
-    # Simulated database (a real one arrives in lesson 07)
+    # Simulated database (a real SQLite DB replaces this in lesson 07)
     db = {
         "GOA":    {"trip_type": "Beach", "room_price_per_night": 3000, "travel_cost_per_person": 2800, "daily_spend_per_person": 1500},
         "COORG":  {"trip_type": "Hills", "room_price_per_night": 2800, "travel_cost_per_person": 1000, "daily_spend_per_person": 1100},
         "MANALI": {"trip_type": "Hills", "room_price_per_night": 2500, "travel_cost_per_person": 9000, "daily_spend_per_person": 1300},
     }
     record = db.get(place.upper())
+    # Returning a structured error dict (instead of raising) lets the LLM recover gracefully.
     if not record:
         return {"error": f"{place} not found"}
     return {"place": place.title(), **record}
@@ -602,9 +749,25 @@ def lookup_place(place: str) -> dict:
 # ── LLM with tools bound ──────────────────────────────────────────────────────
 tools = [calculate_stay_share, calculate_trip_cost, lookup_place]
 
+# bind_tools() attaches the tool schemas to every API call so the model can emit
+# structured tool_calls instead of guessing prices or doing mental math.
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 llm = ChatOpenAI(model=MODEL, reasoning_effort="none").bind_tools(tools)
 # ... (see full file: trip_06_tool_calling.py)
+```
+
+**Sample Output:**
+
+```text
+User: How much will a 4-night Manali trip cost per person for 3 friends?
+[tool_call] lookup_place({'place': 'Manali'})
+  → {'place': 'Manali', 'trip_type': 'Hills', 'room_price_per_night': 2500, 'travel_cost_per_person': 9000, 'daily_spend_per_person': 1300}
+[tool_call] calculate_stay_share({'room_price_per_night': 2500, 'nights': 4, 'people': 3})
+  → {'rooms_needed': 2, 'stay_share': 6666.67}
+[tool_call] calculate_trip_cost({'travel_cost_per_person': 9000, 'stay_share': 6666.67, 'daily_spend_per_person': 1300, 'nights': 4})
+  → 20866.67
+
+Assistant: For 3 friends spending 4 nights in Manali, you'll need 2 rooms (₹6,666.67 stay share per person). Adding ₹9,000 return travel and ₹5,200 daily spend brings the exact total to ₹20,866.67 per person.
 ```
 
 ---
@@ -655,12 +818,14 @@ load_dotenv()
 # =============================================================================
 # 1. Database (3 tables, 10 destinations)
 # =============================================================================
-# check_same_thread=False: Gradio answers chats on worker threads, so the
-# connection must be usable from a thread other than the one that created it.
+# check_same_thread=False is required because Gradio dispatches chat requests across
+# worker threads, while SQLite's default blocks cross-thread access on one connection.
 conn = sqlite3.connect(":memory:", check_same_thread=False)
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
 
+# Three normalized tables separate static destination info, lodging, and travel costs
+# so the agent's SQL tools can filter by trip_type or budget cleanly.
 cur.executescript("""
 CREATE TABLE places (
     place_id TEXT PRIMARY KEY, name TEXT NOT NULL, trip_type TEXT,
@@ -696,6 +861,22 @@ cur.executemany("INSERT INTO stays VALUES (?,?,?)", [   # one room fits 2 people
     ("OOTY",      "Nilgiri View Lodge",      2200), ("MANALI",  "Old Manali Cafe Stay",   2500),
     ("HAMPI",     "Boulder View Guesthouse", 1500), ("JAIPUR",  "Pink City Haveli",       2400),
 # ... (see full file: trip_08_full_agent.py)
+```
+
+**Sample Output:**
+
+```text
+$ uv run trip_08_full_agent.py
+* Running on local URL:  http://127.0.0.1:7860
+
+[Gradio Chat]
+User: We are 4 friends from Bengaluru with ₹8,000 each for 3 nights. Suggest a beach trip!
+Agent:
+  Gokarna fits comfortably under your ₹8,000 budget:
+  • Travel (Overnight bus): ₹1,200
+  • Stay (Om Beach Huts, 2 rooms × 3 nights / 4): ₹2,700
+  • Daily spend (₹900 × 3): ₹2,700
+  • Total: ₹6,600 per person (₹1,400 spare — plenty for a 10% buffer!)
 ```
 
 ---
@@ -758,11 +939,14 @@ from typing import Annotated
 from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
-mcp = FastMCP("Trip Buddy Server", log_level="WARNING")   # WARNING = hide the routine "Processing request" logs
+# log_level="WARNING" keeps stdio clean: MCP communicates over stdout JSON-RPC,
+# so noisy INFO logs can clutter stderr or interfere with client output.
+mcp = FastMCP("Trip Buddy Server", log_level="WARNING")
 
 # =============================================================================
 # 1. Database (same 3 tables and 10 places as lesson 08)
-#    Only the server touches the database now. The agent never sees SQL.
+#    Decoupling via MCP: only this server touches SQLite. Any MCP-compatible
+#    agent or IDE can discover and call these tools without knowing the schema.
 # =============================================================================
 conn = sqlite3.connect(":memory:", check_same_thread=False)
 conn.row_factory = sqlite3.Row
@@ -811,6 +995,17 @@ cur.executemany("INSERT INTO costs VALUES (?,?,?,?)", [  # travel = return trip 
 # ... (see full file: trip_mcp_server.py)
 ```
 
+**Usage & Sample Output:**
+
+```text
+# Launched automatically over stdio by an MCP client (e.g. trip_09_mcp_client_demo.py):
+$ uv run trip_mcp_server.py
+# (Waits silently on stdin/stdout for JSON-RPC initialize, list_tools, and call_tool requests)
+
+# Example JSON-RPC tool response for compute_trip_cost:
+{"rooms_needed": 2, "stay_share": 4500.0, "total_per_person": 11800.0, "within_budget": true}
+```
+
 **Trip 09 Mcp Client Demo** (`trip_09_mcp_client_demo.py`)
 
 ```python
@@ -822,7 +1017,8 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-# How to start the server: "run trip_mcp_server.py with the same Python as this file".
+# Using sys.executable guarantees the child MCP server runs inside the exact same
+# virtualenv/interpreter (with mcp + pydantic installed) as this client script.
 SERVER = StdioServerParameters(
     command=sys.executable,
     args=[str(Path(__file__).parent / "trip_mcp_server.py")],
@@ -834,11 +1030,12 @@ def title(text: str) -> None:
 
 
 async def main() -> None:
-    # 1. Start the server as a subprocess and connect to its stdin/stdout
+    # 1. Start the server as a subprocess and wire up async JSON-RPC streams over stdin/stdout.
     async with stdio_client(SERVER) as (read, write):
         async with ClientSession(read, write) as session:
 
-            # 2. Handshake: must happen before any other call
+            # 2. Handshake: negotiates protocol version and declares server capabilities
+            # (tools/resources/prompts) before any operational request is permitted.
             title("2. HANDSHAKE  session.initialize()")
             init = await session.initialize()
             print("server name     :", init.serverInfo.name)
@@ -846,7 +1043,8 @@ async def main() -> None:
             caps = init.capabilities
             print("server offers   :", [c for c in ("tools", "resources", "prompts") if getattr(caps, c)])
 
-            # 3. Tool discovery: this is exactly what the LLM will be shown
+            # 3. Tool discovery: returns each tool's name, docstring, and Pydantic JSON Schema—
+            # the exact metadata an agent host forwards to the LLM.
             title("3. TOOL DISCOVERY  session.list_tools()")
             tools = (await session.list_tools()).tools
             for t in tools:
@@ -854,7 +1052,7 @@ async def main() -> None:
                 print("  description:", (t.description or "").strip().splitlines()[0])
                 print("  inputs     :", json.dumps(t.inputSchema.get("properties", {}), ensure_ascii=False)[:160], "...")
 
-            # 4. Tool invocation
+            # 4. Tool invocation: executes deterministic server-side code over JSON-RPC.
             title("4. TOOL CALL  session.call_tool('compute_trip_cost', {...})")
             args = {"travel_cost_per_person": 2800, "room_price_per_night": 3000,
                     "daily_spend_per_person": 1500, "people": 4, "nights": 3,
@@ -864,15 +1062,54 @@ async def main() -> None:
             print("isError  :", result.isError)
             print("result   :", result.content[0].text)
 
-            # 5. A validation error: people must be between 1 and 20
+            # 5. Schema validation: Pydantic Field constraints reject invalid inputs on the
+            # server and return isError=True so the LLM can self-correct instead of crashing.
             title("5. VALIDATION ERROR  people = 0")
             bad = await session.call_tool("compute_trip_cost", {**args, "people": 0})
             print("isError  :", bad.isError)
             print("message  :", bad.content[0].text[:200])
 
-            # 6. Resources: read-only data at a URI
+            # 6. Resources: read-only data addressed by URI (like HTTP GET endpoints).
             title("6. RESOURCES  list_resources() / read_resource(uri)")
 # ... (see full file: trip_09_mcp_client_demo.py)
+```
+
+**Sample Output:**
+
+```text
+──────────────────────────────────────────────────────────────────────
+2. HANDSHAKE  session.initialize()
+──────────────────────────────────────────────────────────────────────
+server name     : Trip Buddy Server
+protocol version: 2024-11-05
+server offers   : ['tools', 'resources', 'prompts']
+
+──────────────────────────────────────────────────────────────────────
+3. TOOL DISCOVERY  session.list_tools()
+──────────────────────────────────────────────────────────────────────
+
+• lookup_place
+  description: Look up one destination by ID or name and return its full record.
+  inputs     : {"place": {"description": "Destination name or ID", "title": "Place", "type": "string"}} ...
+
+• compute_trip_cost
+  description: Compute rooms needed, stay share, and total trip cost per person.
+  inputs     : {"travel_cost_per_person": {"title": "Travel Cost Per Person", "type": "number"}, "room_price_per_night": {"title": "Room Price Per Night", "type": "number"} ...
+
+──────────────────────────────────────────────────────────────────────
+4. TOOL CALL  session.call_tool('compute_trip_cost', {...})
+──────────────────────────────────────────────────────────────────────
+arguments: {'travel_cost_per_person': 2800, 'room_price_per_night': 3000, 'daily_spend_per_person': 1500, 'people': 4, 'nights': 3, 'budget_per_person': 12000}
+isError  : False
+result   : {"rooms_needed": 2, "stay_share": 4500.0, "total_per_person": 11800.0, "within_budget": true, "margin": 200.0}
+
+──────────────────────────────────────────────────────────────────────
+5. VALIDATION ERROR  people = 0
+──────────────────────────────────────────────────────────────────────
+isError  : True
+message  : 1 validation error for compute_trip_costArguments
+people
+  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0]
 ```
 
 ---
@@ -942,6 +1179,8 @@ from pydantic import BaseModel, Field
 # =============================================================================
 def text_of(content) -> str:
     """Chat UIs sometimes store a message as plain text, sometimes as a list of parts. Get the text."""
+    # Normalizes Gradio/OpenAI multimodal content blocks into a plain string before
+    # memory extraction or token trimming.
     if isinstance(content, str):
         return content
     if isinstance(content, list):
@@ -951,6 +1190,7 @@ def text_of(content) -> str:
 
 def trim(messages: list[dict], keep_last: int = 10) -> list[dict]:
     """Short-term memory has a size limit (the context window). Keep only the last few messages."""
+    # Sliding-window truncation bounds prompt tokens and latency in long conversations.
     return messages[-keep_last:]
 
 
@@ -964,7 +1204,8 @@ class LongTermMemory:
         self.path = Path(__file__).parent / folder
         self.path.mkdir(exist_ok=True)
 
-        # The meaning machine (same model as lesson 02). Passed in, or created here.
+        # Allow callers to inject a shared embedding model to avoid loading the same
+        # transformer weights into RAM multiple times.
         if embed is None:
             from langchain_huggingface import HuggingFaceEmbeddings
             embed = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2",
@@ -972,14 +1213,16 @@ class LongTermMemory:
                                           encode_kwargs={"normalize_embeddings": True})
         self.embed = embed
 
-        # SEMANTIC + PROCEDURAL drawers: a SQLite file (a real file this time, not :memory:)
+        # SEMANTIC + PROCEDURAL drawers live in a persistent SQLite file because
+        # key-value facts and explicit rules benefit from exact upsert semantics.
         self.db = sqlite3.connect(self.path / "long_term.db", check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS facts (key TEXT PRIMARY KEY, value TEXT, updated TEXT);
             CREATE TABLE IF NOT EXISTS rules (rule TEXT PRIMARY KEY, added TEXT);
         """)
 
-        # EPISODIC drawer: ChromaDB saved to disk, so we can search past trips by meaning
+        # EPISODIC drawer uses ChromaDB PersistentClient because past trip experiences
+        # are recalled by semantic similarity ("last hill trip") rather than exact keys.
         self.chroma = chromadb.PersistentClient(path=str(self.path / "episodes"))
         self.episodes = self.chroma.get_or_create_collection("episodes", metadata={"hnsw:space": "cosine"})
 
@@ -987,6 +1230,22 @@ class LongTermMemory:
     def set_fact(self, key: str, value: str) -> dict:
         """Save a fact. Returns what happened: ADD (new), UPDATE (changed) or SKIP (same as before)."""
 # ... (see full file: trip_memory.py)
+```
+
+**Usage & Sample Output:**
+
+```text
+from trip_memory import LongTermMemory, trim
+
+ltm = LongTermMemory(folder="memory_store_demo")
+print(ltm.set_fact("home_city", "Bengaluru"))
+# {'action': 'ADD', 'key': 'home_city', 'text': 'home_city = Bengaluru'}
+
+print(ltm.set_fact("home_city", "Bengaluru"))
+# {'action': 'SKIP', 'key': 'home_city', 'text': 'home_city = Bengaluru'}
+
+print(trim([{"role": "user", "content": f"m{i}"} for i in range(5)], keep_last=2))
+# [{'role': 'user', 'content': 'm3'}, {'role': 'user', 'content': 'm4'}]
 ```
 
 **Trip 11 Memory Types** (`trip_11_memory_types.py`)
@@ -999,9 +1258,11 @@ def title(text: str) -> None:
     print(f"\n{'═' * 70}\n{text}\n{'═' * 70}")
 
 
-ltm = LongTermMemory(folder="memory_store_demo")   # demo filing cabinet (separate from lessons 12-13)
+# Isolate demo persistence in its own folder so it never pollutes lessons 12-13.
+ltm = LongTermMemory(folder="memory_store_demo")
 
 # ── 0. Is anything left from the last run? ────────────────────────────────────
+# Demonstrates true cross-process persistence: facts written on run #1 are reloaded on run #2.
 title("0. LONG-TERM MEMORY SURVIVES RESTARTS")
 facts = ltm.all_facts()
 if facts:
@@ -1017,13 +1278,14 @@ title("1. SHORT-TERM MEMORY  (the notepad during today's call)")
 messages = [
     {"role": "user",      "content": "Can 4 of us do Goa for 3 nights on ₹12,000 each?"},
     {"role": "assistant", "content": "Yes! ₹11,800 each, ₹200 left."},
-    {"role": "user",      "content": "And if we are 5 instead?"},     # ← makes sense ONLY with the turn above
+    {"role": "user",      "content": "And if we are 5 instead?"},     # ← relies on prior turns in the window
 ]
 print("Use case: follow-up questions. 'And if we are 5 instead?' only makes sense")
 print("because the earlier messages (Goa, 3 nights, ₹12,000) are still in the list:\n")
 for m in messages:
     print(f"  {m['role']:>9}: {m['content']}")
 
+# Sliding-window trimming keeps prompt size bounded, but older turns drop out permanently.
 long_chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"message {i + 1}"} for i in range(14)]
 kept = trim(long_chat, keep_last=6)
 print(f"\nLimit: the LLM can only read so much (context window). A chat with {len(long_chat)} messages")
@@ -1034,6 +1296,7 @@ messages = []   # the chat ends
 print("\nChat ends → messages = []  Short-term memory is gone. Without long-term memory, everything is forgotten.")
 
 # ── 2. SEMANTIC memory: facts about the group ─────────────────────────────────
+# Key-value storage enforces one current value per attribute (ADD / UPDATE / SKIP).
 title("2. SEMANTIC MEMORY  (the customer profile card)")
 print("Use case: no need to repeat yourself. Trip Buddy already knows your group.\n")
 for key, value in [("group_size", "4 friends"), ("home_city", "Bengaluru"),
@@ -1051,6 +1314,45 @@ title("3. EPISODIC MEMORY  (the trip history folder)")
 print("Use case: learn from experience: repeat what went well, avoid what went badly.\n")
 for ep in [
 # ... (see full file: trip_11_memory_types.py)
+```
+
+**Sample Output:**
+
+```text
+══════════════════════════════════════════════════════════════════════
+0. LONG-TERM MEMORY SURVIVES RESTARTS
+══════════════════════════════════════════════════════════════════════
+Nothing on disk yet. Run this file again after it finishes and you'll see the facts here.
+
+══════════════════════════════════════════════════════════════════════
+1. SHORT-TERM MEMORY  (the notepad during today's call)
+══════════════════════════════════════════════════════════════════════
+Use case: follow-up questions. 'And if we are 5 instead?' only makes sense
+because the earlier messages (Goa, 3 nights, ₹12,000) are still in the list:
+
+       user: Can 4 of us do Goa for 3 nights on ₹12,000 each?
+  assistant: Yes! ₹11,800 each, ₹200 left.
+       user: And if we are 5 instead?
+
+Limit: the LLM can only read so much (context window). A chat with 14 messages
+is trimmed to the last 6: ['message 9', 'message 10', 'message 11', 'message 12', 'message 13', 'message 14']
+Messages 1-8 fell out of short-term memory.
+
+Chat ends → messages = []  Short-term memory is gone. Without long-term memory, everything is forgotten.
+
+══════════════════════════════════════════════════════════════════════
+2. SEMANTIC MEMORY  (the customer profile card)
+══════════════════════════════════════════════════════════════════════
+Use case: no need to repeat yourself. Trip Buddy already knows your group.
+
+  ADD    group_size = 4 friends
+  ADD    home_city = Bengaluru
+  ADD    budget_per_person = ₹12,000 each
+  ADD    food = Aman is vegetarian
+
+Facts change. One key holds one value, so a new value replaces the old one:
+  UPDATE budget_per_person = ₹15,000 each   (was: ₹12,000 each)
+  SKIP   home_city = Bengaluru   (already known, nothing to do)
 ```
 
 ---
@@ -1127,6 +1429,8 @@ HOST, PORT = "127.0.0.1", 9999
 # =============================================================================
 # 1. AGENT CARD: the agent's public profile (how other agents discover it)
 # =============================================================================
+# AgentSkill advertises a capability with examples so a calling agent (like Trip Buddy)
+# can decide at runtime whether this remote specialist can answer a user's question.
 skill = AgentSkill(
     id="local_tips",
     name="Local tips",
@@ -1136,6 +1440,8 @@ skill = AgentSkill(
     examples=["What should we do in Hampi in December?"],
 )
 
+# Served at /.well-known/agent-card.json; declares supported modalities, streaming mode,
+# and the JSON-RPC transport endpoint so A2A clients can auto-configure themselves.
 agent_card = AgentCard(
     name="Local Guide Agent",
     description="Knows what to do, what to eat and what weather to expect at popular trips from Bengaluru.",
@@ -1149,7 +1455,8 @@ agent_card = AgentCard(
 
 # =============================================================================
 # 2. THE BRAIN: the guide's own notes + an LLM to write the answer
-#    (Trip Buddy does NOT have these notes: that's why it asks this agent)
+#    Private domain knowledge stays encapsulated inside this agent; Trip Buddy
+#    delegates over A2A instead of duplicating or coupling to these notes.
 # =============================================================================
 LOCAL_NOTES = {
     "goa":         "Do: Fort Aguada at sunset, Fontainhas walk in Panaji, Dudhsagar falls. Eat: fish thali, bebinca (veg: mushroom xacuti).",
@@ -1165,6 +1472,19 @@ LOCAL_NOTES = {
 }
 
 # ... (see full file: trip_guide_agent.py)
+```
+
+**Usage & Sample Output:**
+
+```text
+$ uv run trip_guide_agent.py
+INFO:     Started server process [41820]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:9999 (Press CTRL+C to quit)
+
+# Discovery endpoint exposed automatically:
+# GET http://127.0.0.1:9999/.well-known/agent-card.json -> {"name": "Local Guide Agent", "skills": [{"id": "local_tips", ...}]}
 ```
 
 **Trip 14 A2A Client Demo** (`trip_14_a2a_client_demo.py`)
@@ -1199,7 +1519,8 @@ GUIDE_URL = "http://127.0.0.1:9999"
 
 
 async def main() -> None:
-    # 1. DISCOVER: download the agent card from /.well-known/agent-card.json
+    # 1. DISCOVER: fetch /.well-known/agent-card.json so the client learns the agent's
+    # skills and JSON-RPC URL dynamically rather than hardcoding routes.
     async with httpx.AsyncClient() as http:
         card = await A2ACardResolver(httpx_client=http, base_url=GUIDE_URL).get_agent_card()
     print("── 1. AGENT CARD (discovery) " + "─" * 40)
@@ -1210,10 +1531,11 @@ async def main() -> None:
         print("example    :", list(s.examples))
     print("reach it at:", card.supported_interfaces[0].url, "using", card.supported_interfaces[0].protocol_binding)
 
-    # 2. ASK: send a message, get the reply
+    # 2. ASK: instantiate an A2A client from the discovered AgentCard and send a user message.
     question = "What should 4 friends do in Hampi in December?"
     print("\n── 2. SEND A MESSAGE " + "─" * 48)
     print("we ask     :", question)
+    # streaming=False matches the server's declared capability and returns a single completed response.
     client = await create_client(card, ClientConfig(streaming=False))
     request = SendMessageRequest(message=new_text_message(question, role=Role.ROLE_USER))
     async for response in client.send_message(request):
@@ -1225,7 +1547,23 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except (A2AClientError, httpx.HTTPError):
+        # Friendly fallback when the remote agent process isn't running yet.
         print("Can't reach the Local Guide agent. Start it first in another terminal:  uv run trip_guide_agent.py")
+```
+
+**Sample Output:**
+
+```text
+── 1. AGENT CARD (discovery) ────────────────────────────────────────
+name       : Local Guide Agent
+description: Knows what to do, what to eat and what weather to expect at popular trips from Bengaluru.
+skill      : Local tips (local_tips) - Things to do, local food to try and weather warnings for an Indian travel destination in a given month.
+example    : ['What should we do in Hampi in December?']
+reach it at: http://127.0.0.1:9999 using JSONRPC
+
+── 2. SEND A MESSAGE ────────────────────────────────────────────────
+we ask     : What should 4 friends do in Hampi in December?
+guide says : December is peak pleasant weather in Hampi! Catch sunrise at Matanga Hill, explore Virupaksha Temple, and take a coracle ride on the Tungabhadra River. For food, try local South Indian thali meals and banana pancakes at the riverside cafes.
 ```
 
 ---

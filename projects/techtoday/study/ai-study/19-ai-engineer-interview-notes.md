@@ -59,12 +59,26 @@ def reciprocal_rank_fusion(
     dense_ids: list[str], bm25_ids: list[str], k: int = 60
 ) -> list[tuple[str, float]]:
     """Fuse vector + BM25 rankings without brittle score normalization."""
+    # RRF uses rank positions rather than raw cosine/BM25 scores (which live on
+    # incompatible scales). k=60 dampens the dominance of rank #1 outliers while
+    # rewarding documents retrieved highly by BOTH semantic and lexical search.
     scores: dict[str, float] = {}
     for rank, doc_id in enumerate(dense_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
     for rank, doc_id in enumerate(bm25_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+```
+
+**Usage & Sample Output:**
+
+```text
+from hybrid_rrf import reciprocal_rank_fusion
+
+dense = ["doc_a", "doc_b", "doc_c"]
+bm25  = ["doc_c", "doc_a", "doc_d"]
+print(reciprocal_rank_fusion(dense, bm25))
+# [('doc_a', 0.03252247488101534), ('doc_c', 0.032266458495966696), ('doc_b', 0.016129032258064516), ('doc_d', 0.015873015873015872)]
 ```
 
 ---
@@ -125,11 +139,26 @@ Online Query Path:
 REFUSAL = "I don't have enough verified information in the provided documents to answer that."
 
 def retrieve_with_acl(query_vec, user_groups: list[str], index, min_score: float = 0.35):
-    # Always enforce permissions INSIDE retrieval, never in the system prompt
+    # Pre-filtering ACLs inside the vector index guarantees unauthorized chunks never
+    # enter the LLM context window (system-prompt instructions can be jailbroken).
     hits = index.search(query_vec, filter={"allowed_groups": {"$in": user_groups}}, top_k=5)
+    # Pre-LLM confidence gate: if no authorized chunk clears min_score, short-circuit
+    # with a deterministic refusal instead of letting the LLM hallucinate.
     if not hits or hits[0].score < min_score:
         return None, REFUSAL
     return hits, None
+```
+
+**Usage & Sample Output:**
+
+```text
+# Authorized user with strong match (top score 0.82 >= 0.35):
+hits, err = retrieve_with_acl(q_vec, ["engineering"], index)
+# hits = [Hit(id="runbook-14", score=0.82), ...], err = None
+
+# User lacking group access or low-similarity match (top score 0.21 < 0.35):
+hits, err = retrieve_with_acl(q_vec, ["interns"], index)
+# hits = None, err = "I don't have enough verified information in the provided documents to answer that."
 ```
 
 ---
@@ -179,18 +208,36 @@ A personalised tutor must remember a learner's lasting preferences across chats,
 
 ```python
 def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int = 12_000):
+    # Dual circuit breakers (step cap + cumulative token cap) prevent runaway ReAct
+    # loops from burning API budget or stalling requests on cyclic tool calls.
     tokens_used = 0
     for step in range(max_steps):
         resp = llm.invoke(messages, tools=tools)
         tokens_used += resp.usage_metadata.get("total_tokens", 0)
+        # No tool calls means the model converged on a final user-facing answer.
         if not resp.tool_calls:
             return resp.text
         if tokens_used >= max_tokens:
             return "Budget exceeded — returning best partial synthesis."
+        # Execute each requested tool and append its ToolMessage with matching tool_call_id
+        # so the next LLM turn can correlate outputs to calls.
         for call in resp.tool_calls:
             result = tools[call["name"]](**call["args"])
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": str(result)})
+    # Explicit escalation fallback when the step budget is exhausted without convergence.
     return "Max steps reached — escalating to human review."
+```
+
+**Usage & Sample Output:**
+
+```text
+# Normal convergence within budget (2 steps, 1,450 tokens):
+>>> run_bounded_agent(llm, tools, messages, max_steps=6, max_tokens=12_000)
+"Order #4821 was refunded on March 10; receipt emailed to the customer."
+
+# Runaway loop hitting max_steps=6:
+>>> run_bounded_agent(llm, tools, messages, max_steps=6, max_tokens=12_000)
+"Max steps reached — escalating to human review."
 ```
 
 ---
@@ -249,13 +296,27 @@ Parallel Independent Workers (7s ideal critical path):
 
 ```python
 def binary_judge_metrics(human: list[int], judge: list[int]) -> dict[str, float]:
+    # Decomposing raw agreement into TPR (catching true PASSes) and TNR (catching true
+    # FAILs) exposes class-imbalance traps where a rubber-stamp judge scores 90% accuracy
+    # while missing every real failure.
     tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))
     tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))
     fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))
     fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))
-    tpr = tp / max(tp + fn, 1)  # sensitivity on PASS
-    tnr = tn / max(tn + fp, 1)  # specificity on FAIL
+    tpr = tp / max(tp + fn, 1)  # sensitivity on PASS (guard against 0 denominator)
+    tnr = tn / max(tn + fp, 1)  # specificity on FAIL (critical for safety/eval gates)
     return {"agreement": round((tp + tn) / len(human), 3), "tpr": round(tpr, 3), "tnr": round(tnr, 3)}
+```
+
+**Usage & Sample Output:**
+
+```text
+from eval_calibration import binary_judge_metrics
+
+human = [1, 1, 1, 0, 0, 1, 0, 1]
+judge = [1, 1, 0, 0, 1, 1, 0, 1]
+print(binary_judge_metrics(human, judge))
+# {'agreement': 0.75, 'tpr': 0.8, 'tnr': 0.667}
 ```
 
 ---
@@ -310,15 +371,29 @@ Host App (Travel Assistant)
 ```python
 import re
 
+# Lightweight regex redaction runs deterministically in microseconds before logs,
+# prompts, or model outputs leave the trust boundary.
 PII_PATTERNS = {
     "EMAIL": r"[\w.+-]+@[\w-]+\.[\w.-]+",
     "PHONE": r"\b\d{10}\b",
 }
 
 def redact_pii(text: str) -> str:
+    # Replacing sensitive spans with typed placeholders preserves sentence structure
+    # for downstream LLM reasoning while preventing PII leakage into third-party APIs.
     for label, pattern in PII_PATTERNS.items():
         text = re.sub(pattern, f"[REDACTED_{label}]", text)
     return text
+```
+
+**Usage & Sample Output:**
+
+```text
+from security_pipeline import redact_pii
+
+sample = "Reach me at alice.dev@example.com or 9876543210 regarding ticket #42."
+print(redact_pii(sample))
+# Reach me at [REDACTED_EMAIL] or [REDACTED_PHONE] regarding ticket #42.
 ```
 
 ---

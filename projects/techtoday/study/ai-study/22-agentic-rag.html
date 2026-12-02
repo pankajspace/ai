@@ -150,11 +150,13 @@ DEFAULT_QUESTION = &quot;What is the self-attention mechanism in Transformers?&q
 
 def download_pdf(url: str, save_path: str) -&gt; None:
     &quot;&quot;&quot;Download the PDF only if we don&#x27;t already have it.&quot;&quot;&quot;
+    # Idempotent cache check: avoids re-downloading and re-indexing the PDF on every run
     if os.path.exists(save_path):
         print(f&quot;PDF already present: {save_path}&quot;)
         return
     os.makedirs(os.path.dirname(save_path) or &quot;.&quot;, exist_ok=True)
     print(f&quot;Downloading PDF from {url} ...&quot;)
+    # arXiv and several academic hosts reject default Python urllib User-Agents with 403
     request = urllib.request.Request(url, headers={&quot;User-Agent&quot;: &quot;Mozilla/5.0&quot;})
     with urllib.request.urlopen(request, timeout=60) as response, open(save_path, &quot;wb&quot;) as f:
         f.write(response.read())
@@ -163,9 +165,13 @@ def download_pdf(url: str, save_path: str) -&gt; None:
 
 def build_crew() -&gt; Crew:
     # ---- 1. TOOLS ---------------------------------------------------------
+    # Build (or load from disk) the local vector index before wiring agents so the
+    # Retriever agent can invoke it as a CrewAI tool during execution.
     rag_tool = create_rag_tool(config.PDF_PATH)  # builds the vector DB (indexing)
 
     # ---- 2. AGENTS --------------------------------------------------------
+    # Five single-responsibility agents separate routing, retrieval, relevance grading,
+    # hallucination checking, and final synthesis so each step can be audited independently.
     router = create_router_agent()
     retriever = create_retriever_agent()
     grader = create_answer_grader_agent()
@@ -173,12 +179,39 @@ def build_crew() -&gt; Crew:
     answer_generator = create_answer_generator_agent()
 
     # ---- 3. TASKS (each one can read the output of the ones before it) ----
+    # Explicit `context` dependencies form a deterministic pipeline:
+    # Router decides PDF vs. web -&gt; Retriever fetches evidence using the chosen tool -&gt;
+    # Grader checks chunk relevance -&gt; Hallucination Grader verifies faithfulness against
+    # both the retrieved context and the grader&#x27;s verdict before final answer synthesis.
     router_task = create_router_task(router)
     retriever_task = create_retriever_task(retriever, router_task, rag_tool, web_search_tool)
     grader_task = create_grader_task(grader, retriever_task)
     hallucination_task = create_hallucination_task(hallucination_grader, retriever_task, grader_task)
 # ... (see full file: main.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python main.py &quot;What is the self-attention mechanism in Transformers?&quot;
+PDF already present: data/attention_is_all_you_need.pdf
+[Router Agent]       Decision: vectorstore (question matches Transformer paper scope)
+[Retriever Agent]    Called rag_tool -&gt; retrieved 4 relevant chunks from PDF
+[Answer Grader]      Verdict: YES (chunks directly define scaled dot-product self-attention)
+[Hallucination Check] Verdict: YES (every claim is grounded in retrieved chunks)
+
+======================================================================
+QUESTION : What is the self-attention mechanism in Transformers?
+ANSWER   : Self-attention relates different positions of a single sequence
+           to compute a representation of the sequence. For each token,
+           the model projects its embedding into Query (Q), Key (K), and
+           Value (V) vectors, computes scaled dot products QK^T / sqrt(d_k),
+           applies softmax to obtain attention weights, and produces a
+           weighted sum of the Values.
+ROUTE    : vectorstore
+TIME     : 8.4 seconds  (5 agent steps)
+======================================================================
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -320,20 +353,26 @@ from tools import RAG_PROMPT, create_pdf_search_tool
 
 def plain_rag(question: str) -&gt; str:
     # 1. INDEXING (only slow the first time; the vectors are saved on disk)
+    # Reuses the persisted Chroma/embedding store so repeated queries skip chunking &amp; embedding.
     library = create_pdf_search_tool(config.PDF_PATH)
 
     # 2. RETRIEVAL: get the top-k most similar chunks
+    # Plain RAG always searches the local PDF blindly—there is no Router to detect out-of-scope
+    # questions and no Grader to discard irrelevant chunks before generation.
     chunks = library.run(query=question)
     print(&quot;\n----- CHUNKS FOUND (first 600 characters) -----&quot;)
     print(chunks[:600], &quot;...&quot;)
 
     # 3. GENERATION: one LLM call with question + chunks
+    # Uses the fast RAG helper LLM (e.g. Groq) and strips any &lt;think&gt;...&lt;/think&gt; reasoning tags
+    # via clean_text() so downstream checks like &quot;NOT_FOUND_IN_DOCUMENT&quot; match reliably.
     llm = get_rag_llm()
     answer = clean_text(llm.call(RAG_PROMPT.format(context=chunks, question=question)))
     return answer
 
 
 if __name__ == &quot;__main__&quot;:
+    # Fail fast before downloading or indexing if Groq mode is selected without credentials
     if config.RAG_LLM_MODE == &quot;groq&quot; and not config.GROQ_API_KEY:
         sys.exit(&quot;GROQ_API_KEY is empty. Add it to .env, or set RAG_LLM_MODE=same.&quot;)
 
@@ -347,10 +386,39 @@ if __name__ == &quot;__main__&quot;:
     print(&quot;ANSWER   :&quot;, answer)
     print(f&quot;TIME     : {time.time() - start:.1f} seconds  (1 LLM call)&quot;)
     print(&quot;=&quot; * 70)
+    # Sentinel string instructed by RAG_PROMPT when retrieved chunks do not contain the answer;
+    # demonstrates the exact limitation that Agentic RAG (main.py) solves via web-search fallback.
     if &quot;NOT_FOUND_IN_DOCUMENT&quot; in answer:
         print(&quot;Plain RAG had nowhere else to look. Agentic RAG (main.py) would\n&quot;
               &quot;route this question to the web instead.&quot;)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python step1_plain_rag.py &quot;What is multi-head attention?&quot;
+PDF already present: data/attention_is_all_you_need.pdf
+
+----- CHUNKS FOUND (first 600 characters) -----
+3.2.2 Multi-Head Attention
+Instead of performing a single attention function with d_model-dimensional keys,
+values and queries, we found it beneficial to linearly project the queries, keys
+and values h times with different, learned linear projections to d_k, d_k and d_v
+dimensions, respectively. On each of these projected versions of queries, keys and
+values we then perform the attention function in parallel, yielding d_v-dimensional
+output values. These are concatenated and once again projected, resulting in the
+final values... ...
+
+======================================================================
+QUESTION : What is multi-head attention?
+ANSWER   : Multi-head attention linearly projects queries, keys, and values
+           h times in parallel (h = 8 in the paper), runs scaled dot-product
+           attention on each projection so the model can attend to different
+           representation subspaces simultaneously, then concatenates and
+           projects the outputs back to d_model dimensions.
+TIME     : 1.3 seconds  (1 LLM call)
+======================================================================
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -501,6 +569,8 @@ from collections import Counter
 # ---------------------------------------------------------------------------
 # Our tiny &quot;private PDF&quot; (in real life this is a long document)
 # ---------------------------------------------------------------------------
+# Five short paragraphs simulate a multi-page technical document so you can trace
+# chunking, vector similarity, routing, and grading without any API keys or downloads.
 DOCUMENT = &quot;&quot;&quot;
 The Transformer is a neural network architecture based entirely on attention.
 It removes recurrence and convolutions completely, so it trains much faster.
@@ -519,7 +589,8 @@ Transformers have no recurrence, so positional encodings are added to the
 input embeddings to tell the model the order of the words.
 &quot;&quot;&quot;
 
-# Fake &quot;internet&quot; for the web search tool
+# Fake &quot;internet&quot; for the web search tool — simulates an external fallback source
+# used when the Router decides a query is outside the private PDF&#x27;s scope.
 FAKE_WEB = {
     &quot;weather&quot;: &quot;Web result: Today in Bengaluru it is 24 degrees C with light rain.&quot;,
     &quot;cricket&quot;: &quot;Web result: India won yesterday&#x27;s match by 6 wickets.&quot;,
@@ -527,6 +598,8 @@ FAKE_WEB = {
                   &quot;&#x27;heads&#x27; that each learn a different relationship, then joins them.&quot;,
 }
 
+# Filtering high-frequency function words prevents bag-of-words cosine similarity
+# from scoring unrelated paragraphs highly just because both contain &quot;the&quot; or &quot;is&quot;.
 STOP_WORDS = set(&quot;the a an is of to and in it its for on what how does do are with by &quot;
                  &quot;that this be at as from can each every&quot;.split())
 
@@ -537,6 +610,8 @@ def words(text: str) -&gt; list[str]:
     for w in re.findall(r&quot;[a-z]+&quot;, text.lower()):
         if w in STOP_WORDS:
             continue
+        # Lightweight stemming: strip trailing &#x27;s&#x27; (avoiding words like &#x27;loss&#x27; or &#x27;pass&#x27;)
+        # so singular queries match plural document terms in our zero-dependency retriever.
         if len(w) &gt; 3 and w.endswith(&quot;s&quot;) and not w.endswith(&quot;ss&quot;):
             w = w[:-1]
         out.append(w)
@@ -548,12 +623,34 @@ def words(text: str) -&gt; list[str]:
 # ---------------------------------------------------------------------------
 def split_into_chunks(text: str) -&gt; list[str]:
     &quot;&quot;&quot;Simplest chunking strategy: one paragraph = one chunk.&quot;&quot;&quot;
+    # Splitting on blank lines preserves semantic boundaries; normalizing internal
+    # whitespace makes each chunk clean for display and token counting.
     paragraphs = text.strip().split(&quot;\n\n&quot;)
     return [&quot; &quot;.join(p.split()) for p in paragraphs if p.strip()]
 
 
 # ... (see full file: step0_simulate_flow.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python step0_simulate_flow.py
+Indexed 5 chunks from DOCUMENT.
+
+--- Question 1: &quot;How does self-attention work?&quot; ---
+[Router]        -&gt; vectorstore (domain keywords matched)
+[Retriever]     -&gt; top chunk (score=0.58): &quot;Self-attention lets each word in a sentence...&quot;
+[Grader]        -&gt; RELEVANT (term overlap &gt;= threshold)
+[Hallucination] -&gt; GROUNDED (answer uses only retrieved chunk)
+[Final Answer]  -&gt; Self-attention lets each word in a sentence look at every other word...
+
+--- Question 2: &quot;What is the weather in Bengaluru today?&quot; ---
+[Router]        -&gt; web_search (out of PDF scope)
+[Retriever]     -&gt; Web result: Today in Bengaluru it is 24 degrees C with light rain.
+[Grader]        -&gt; RELEVANT
+[Final Answer]  -&gt; Today in Bengaluru it is 24 degrees C with light rain.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -892,6 +989,8 @@ import os
 from dotenv import load_dotenv
 
 # Read the .env file and put every line into &quot;environment variables&quot;.
+# Loading once at import time ensures every module sees the same configuration
+# without needing to pass keys or model names through function signatures.
 load_dotenv()
 
 # ---------------------------------------------------------------------------
@@ -910,6 +1009,7 @@ TAVILY_API_KEY = os.getenv(&quot;TAVILY_API_KEY&quot;, &quot;&quot;)          # 
 #    &quot;ollama&quot;     -&gt; DeepSeek running on your own laptop. Free and private,
 #                    but slow, and needs about 8 GB of free RAM.
 # ---------------------------------------------------------------------------
+# Normalizing with .strip().lower() prevents subtle .env bugs like trailing spaces or &quot;GROQ&quot;.
 LLM_MODE = os.getenv(&quot;LLM_MODE&quot;, &quot;openrouter&quot;).strip().lower()
 
 # DeepSeek model on OpenRouter. It must support &quot;tools&quot; (function calling),
@@ -926,6 +1026,8 @@ OLLAMA_BASE_URL = os.getenv(&quot;OLLAMA_BASE_URL&quot;, &quot;http://localhost:
 #    &quot;groq&quot;  -&gt; very fast cloud inference (needs GROQ_API_KEY)
 #    &quot;same&quot;  -&gt; reuse the main brain above (no Groq key needed)
 # ---------------------------------------------------------------------------
+# Splitting the &quot;reasoning brain&quot; from the &quot;fast RAG summarizer&quot; cuts latency and
+# token cost while keeping tool-calling reliability high for the 5 agents.
 RAG_LLM_MODE = os.getenv(&quot;RAG_LLM_MODE&quot;, &quot;groq&quot;).strip().lower()
 
 # One Groq model name, used for the RAG LLM (and for the brain if LLM_MODE=groq)
@@ -936,6 +1038,8 @@ GROQ_BASE_URL = &quot;https://api.groq.com/openai/v1&quot;
 # 4) EMBEDDINGS - the model that turns text into numbers (vectors).
 #    Runs locally on your laptop. Downloaded once from Hugging Face.
 # ---------------------------------------------------------------------------
+# BAAI/bge-small-en-v1.5 (384 dims, ~130 MB) gives strong retrieval quality on CPU
+# with zero per-token embedding API cost.
 EMBEDDING_MODEL = os.getenv(&quot;EMBEDDING_MODEL&quot;, &quot;BAAI/bge-small-en-v1.5&quot;)
 
 # ---------------------------------------------------------------------------
@@ -946,7 +1050,14 @@ PDF_URL = os.getenv(&quot;PDF_URL&quot;, &quot;https://arxiv.org/pdf/1706.03762&
 
 # One line that tells the Router agent WHAT is inside the PDF.
 # ... (see full file: config.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Llms</span><span class="code-ref-file">agentic-rag-code/llms.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python -c &quot;import config; print(config.LLM_MODE, &#x27;|&#x27;, config.RAG_LLM_MODE, &#x27;|&#x27;, config.EMBEDDING_MODEL)&quot;
+openrouter | groq | BAAI/bge-small-en-v1.5
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Llms</span><span class="code-ref-file">agentic-rag-code/llms.py</span></div>
 <pre><code data-lang="python">
 import re
 from functools import lru_cache
@@ -956,7 +1067,7 @@ from crewai import LLM
 import config
 
 
-@lru_cache(maxsize=1)  # build it once, then reuse the same object
+@lru_cache(maxsize=1)  # build it once, then reuse the same object across all 5 agents
 def get_main_llm() -&gt; LLM:
     &quot;&quot;&quot;The brain shared by every agent.&quot;&quot;&quot;
     if config.LLM_MODE == &quot;ollama&quot;:
@@ -966,7 +1077,7 @@ def get_main_llm() -&gt; LLM:
         return LLM(
             model=f&quot;ollama/{config.OLLAMA_MODEL}&quot;,
             base_url=config.OLLAMA_BASE_URL,
-            temperature=0.1,
+            temperature=0.1,  # low temperature keeps routing and grading decisions deterministic
         )
 
     if config.LLM_MODE == &quot;groq&quot;:
@@ -974,7 +1085,7 @@ def get_main_llm() -&gt; LLM:
         return _groq_llm()
 
     # Default: DeepSeek in the cloud through OpenRouter.
-    # The &quot;openrouter/&quot; prefix tells CrewAI which provider to call.
+    # The &quot;openrouter/&quot; prefix tells CrewAI&#x27;s LiteLLM backend which provider to call.
     return LLM(
         model=f&quot;openrouter/{config.OPENROUTER_MODEL}&quot;,
         api_key=config.OPENROUTER_API_KEY,
@@ -986,14 +1097,15 @@ def get_rag_llm() -&gt; LLM:
     &quot;&quot;&quot;The fast helper LLM used only inside the RAG tool.&quot;&quot;&quot;
     if config.RAG_LLM_MODE == &quot;groq&quot;:
         return _groq_llm()
-    # &quot;same&quot; -&gt; reuse the main brain
+    # &quot;same&quot; -&gt; reuse the main brain so users only need one API key
     return get_main_llm()
 
 
 @lru_cache(maxsize=1)
 def _groq_llm() -&gt; LLM:
-    # Groq speaks the same &quot;language&quot; (API format) as OpenAI,
-    # so we use the OpenAI connector and just point it at Groq&#x27;s address.
+    # Groq exposes an OpenAI-compatible REST API, so the &quot;openai/&quot; prefix plus
+    # custom base_url avoids needing a separate provider SDK.
+    # temperature=0.0 enforces strict faithfulness to the retrieved PDF chunks.
     return LLM(
         model=f&quot;openai/{config.GROQ_MODEL}&quot;,
         base_url=config.GROQ_BASE_URL,
@@ -1005,9 +1117,22 @@ def _groq_llm() -&gt; LLM:
 def clean_text(text) -&gt; str:
     &quot;&quot;&quot;Reasoning models like DeepSeek-R1 sometimes print their private
     &#x27;thinking&#x27; inside &lt;think&gt; ... &lt;/think&gt;. We only want the final answer.&quot;&quot;&quot;
+    # Coerce CrewOutput or other wrapper objects to plain str before regex stripping
     text = str(text)
 # ... (see full file: llms.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from llms import get_main_llm, get_rag_llm, clean_text
+&gt;&gt;&gt; get_main_llm().model
+&#x27;openrouter/deepseek/deepseek-v4-flash&#x27;
+&gt;&gt;&gt; get_rag_llm().model
+&#x27;openai/llama-3.3-70b-versatile&#x27;
+&gt;&gt;&gt; clean_text(&quot;&lt;think&gt;check chunk 2&lt;/think&gt;Self-attention weighs every token against all others.&quot;)
+&#x27;Self-attention weighs every token against all others.&#x27;
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

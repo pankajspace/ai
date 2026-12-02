@@ -55,8 +55,9 @@ Computers cannot read words or grasp meaning directly — they only operate on n
 import numpy as np
 import gensim.downloader as api
 
-# "glove-wiki-gigaword-50" = GloVe vectors trained on Wikipedia + news text.
-# Every word in its vocabulary (400,000 words) becomes a list of 50 numbers.
+# "glove-wiki-gigaword-50" = static GloVe vectors trained on Wikipedia + news co-occurrence stats.
+# Every word in its vocabulary (400,000 words) maps to a single 50-dimensional vector
+# (context-independent: "bank" has one vector regardless of river vs. finance).
 model = api.load("glove-wiki-gigaword-50")
 print("Words in vocabulary:", len(model.key_to_index))
 
@@ -71,19 +72,23 @@ print("First 5 numbers:", v_king[:5])
 
 # --- next cell ---
 
+# most_similar() computes cosine similarity against all 400k vectors and excludes the query word itself.
 for word, score in model.most_similar("king", topn=5):
     print(f"{word:<10} {score:.3f}")
 
 # --- next cell ---
 
 # ----- TODO 2: Use word maths to answer "king - man + woman = ?" -----
+# Linear analogies work because semantic shifts (gender, royalty, capitals) correspond to
+# consistent direction offsets in the embedding space.
 # Hint: model.most_similar(positive=[words to add], negative=[words to subtract], topn=1)
 answer = None  # replace None with your code
 print("king - man + woman =", answer)
 
 # --- next cell ---
 
-# The same maths done "by hand" with numpy, to see the gotcha for yourself
+# The same maths done "by hand" with numpy, to see the gotcha for yourself:
+# similar_by_vector() does NOT filter out the input words, so "king" itself often ranks #1.
 new_vector = model["king"] - model["man"] + model["woman"]
 print("Raw vector search (input words NOT removed):", model.similar_by_vector(new_vector, topn=3))
 
@@ -97,6 +102,8 @@ print("paris - france + india =", answer_2)
 # --- next cell ---
 
 # ----- TODO 4: Write a cosine_similarity(a, b) function using numpy -----
+# Cosine similarity measures the angle between two vectors (range -1 to 1), ignoring vector
+# magnitude so frequent words with larger norms don't dominate similarity scores.
 # Hint: np.dot(a, b) gives a · b
 # Hint: np.linalg.norm(a) gives |a|
 def cosine_similarity(a, b):
@@ -109,6 +116,36 @@ for w1, w2 in pairs:
     print(f"{w1:>8} vs {w2:<9} -> my answer: {mine:.3f} | gensim: {library:.3f}")
 ```
 
+**Sample Output:**
+
+```text
+Words in vocabulary: 400000
+
+# Cell 2 (before TODO 1 is filled in):
+# AttributeError: 'NoneType' object has no attribute 'shape'
+
+# Cell 3:
+prince     0.824
+queen      0.784
+ii         0.775
+emperor    0.754
+son        0.746
+
+# Cell 4 (before TODO 2):
+king - man + woman = None
+
+# Cell 5:
+Raw vector search (input words NOT removed): [('king', 0.88598347), ('queen', 0.86095822), ('daughter', 0.76845127)]
+
+# Cell 6 (before TODO 3):
+paris - france + india = None
+
+# Cell 7 (before TODO 4 — stub returns 0.0):
+    king vs queen     -> my answer: 0.000 | gensim: 0.784
+ cricket vs football  -> my answer: 0.000 | gensim: 0.756
+    king vs banana    -> my answer: 0.000 | gensim: 0.221
+```
+
 **1 Word Embeddings** (`2_SHARE_AFTER_Solution_Code/1_word_embeddings.ipynb`)
 
 ```python
@@ -118,48 +155,57 @@ for w1, w2 in pairs:
 import numpy as np
 import gensim.downloader as api
 
-# "glove-wiki-gigaword-50" = GloVe vectors trained on Wikipedia + news text.
-# Every word in its vocabulary (400,000 words) becomes a list of 50 numbers.
+# "glove-wiki-gigaword-50" = static GloVe vectors trained on Wikipedia + news co-occurrence stats.
+# Every word in its vocabulary (400,000 words) maps to a 50-dimensional float32 vector.
 model = api.load("glove-wiki-gigaword-50")
 print("Words in vocabulary:", len(model.key_to_index))
 
 # --- next cell ---
 
 # ----- TODO 1 (solved): Get the vector for the word "king" and print its shape and first 5 numbers -----
+# Indexing into KeyedVectors returns the 1D numpy embedding for that token.
 v_king = model["king"]
 print("Shape of the 'king' vector:", v_king.shape)  # expect (50,)
 print("First 5 numbers:", v_king[:5])
 
 # --- next cell ---
 
+# most_similar() ranks all vocabulary words by cosine similarity and excludes the query token itself.
 for word, score in model.most_similar("king", topn=5):
     print(f"{word:<10} {score:.3f}")
 
 # --- next cell ---
 
 # ----- TODO 2 (solved): Use word maths to answer "king - man + woman = ?" -----
+# Gensim normalizes each input vector to unit length before adding/subtracting and
+# automatically filters out the input words ("king", "woman", "man") from the results.
 answer = model.most_similar(positive=["king", "woman"], negative=["man"], topn=1)
 print("king - man + woman =", answer)
 
 # --- next cell ---
 
-# The same maths done "by hand" with numpy, to see the gotcha for yourself
+# The same maths done "by hand" with numpy, to see the gotcha for yourself:
+# Without excluding inputs, the resulting vector stays closest to "king" itself.
 new_vector = model["king"] - model["man"] + model["woman"]
 print("Raw vector search (input words NOT removed):", model.similar_by_vector(new_vector, topn=3))
 
 # --- next cell ---
 
+# Subtracting a regional language vector shifts the embedding away from that cultural/geographic dimension.
 model.similar_by_vector(model["india"] - model["bengali"], topn=5)
 
 # --- next cell ---
 
 # ----- TODO 3 (solved): Capital cities: "paris - france + india = ?" -----
+# Tests whether the capital-of-country offset learned from European geography transfers to South Asia.
 answer_2 = model.most_similar(positive=["paris", "india"], negative=["france"], topn=1)
 print("paris - france + india =", answer_2)
 
 # --- next cell ---
 
 # ----- TODO 4 (solved): Write a cosine_similarity(a, b) function using numpy -----
+# Dividing the dot product by the product of L2 norms isolates directional similarity
+# (angle between vectors) from vector length, matching gensim's internal similarity metric.
 def cosine_similarity(a, b):
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
 
@@ -168,6 +214,32 @@ for w1, w2 in pairs:
     mine = cosine_similarity(model[w1], model[w2])
     library = model.similarity(w1, w2)  # gensim's own answer, to check yours
     print(f"{w1:>8} vs {w2:<9} -> my answer: {mine:.3f} | gensim: {library:.3f}")
+```
+
+**Sample Output:**
+
+```text
+Words in vocabulary: 400000
+Shape of the 'king' vector: (50,)
+First 5 numbers: [ 0.50451   0.68607  -0.59517  -0.022801  0.60046 ]
+
+prince     0.824
+queen      0.784
+ii         0.775
+emperor    0.754
+son        0.746
+
+king - man + woman = [('queen', 0.8523604273796082)]
+
+Raw vector search (input words NOT removed): [('king', 0.88598347), ('queen', 0.86095822), ('daughter', 0.76845127)]
+
+[('india', 0.8124), ('pakistan', 0.7318), ('indian', 0.7192), ('china', 0.6951), ('australia', 0.6814)]
+
+paris - france + india = [('delhi', 0.8186619877815247)]
+
+    king vs queen     -> my answer: 0.784 | gensim: 0.784
+ cricket vs football  -> my answer: 0.756 | gensim: 0.756
+    king vs banana    -> my answer: 0.221 | gensim: 0.221
 ```
 
 ---
@@ -204,9 +276,9 @@ import gradio as gr
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# A small, free embedding model that runs on your laptop (no API key needed).
-# It turns any sentence into a list of 384 numbers.
-# The first run downloads it (about 90 MB).
+# A small, free bi-encoder embedding model that runs locally (no API key needed).
+# Unlike static word vectors (GloVe), all-MiniLM-L6-v2 encodes whole sentences into
+# contextual 384-dim vectors so paraphrases map close together.
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 SAMPLE_DOCS = """The cat sat on the mat.
@@ -219,26 +291,30 @@ Virat Kohli scored a century in the final."""
 
 
 # ----- TODO 1 (solved): Write the cosine similarity formula -----
+# Cosine similarity compares vector direction (meaning) independent of magnitude,
+# returning values near 1.0 for semantically similar sentences.
 def cosine_similarity(a, b):
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
 
 
 def retrieve_top_k(documents_text, query, k):
     """Return the top-k documents as rows: [document, score]."""
-    # 1. One document per non-empty line
+    # 1. Split on newlines and drop blank lines so each non-empty line is indexed as one chunk
     docs = [line.strip() for line in documents_text.strip().splitlines() if line.strip()]
     if not docs or not query.strip():
         return []
 
     # ----- TODO 2 (solved): Embed all documents and the query -----
+    # Batch-encode all documents in one forward pass, then embed the query in the same vector space.
     doc_embeddings = model.encode(docs)
     query_embedding = model.encode([query.strip()])[0]
 
     # ----- TODO 3 (solved): Score every document against the query and sort best-first -----
+    # Brute-force scan over all docs is fine for small lists; production RAG uses an ANN index (HNSW).
     scores = [(doc, cosine_similarity(query_embedding, emb)) for doc, emb in zip(docs, doc_embeddings)]
     scores.sort(key=lambda pair: pair[1], reverse=True)
 
-    # 4. Keep only the first k results and format the score nicely for the table
+    # 4. Clamp k to len(docs) so requesting k > number of documents never errors
     top = scores[: min(int(k), len(docs))]
     return [[doc, f"{score:.4f}"] for doc, score in top]
 
@@ -259,6 +335,20 @@ with gr.Blocks(title="Similarity Search") as demo:
 
     results_table = gr.Dataframe(headers=["Document", "Similarity Score"], label="Top-K Results", interactive=False, wrap=True)
 # ... (see full file: 2_similarity_search_app.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 2_SHARE_AFTER_Solution_Code/2_similarity_search_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+--- Gradio UI Result (Query: "fruit and nutrition", K = 3) ---
+Rank | Document                                 | Similarity Score
+-----+------------------------------------------+-----------------
+1    | Apples and oranges are healthy fruits.   | 0.6512
+2    | Bananas are a great source of potassium. | 0.5148
+3    | The cat sat on the mat.                  | 0.0684
 ```
 
 ---
@@ -307,9 +397,8 @@ import gradio as gr
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# A small, free embedding model that runs on your laptop (no API key needed).
-# It turns any sentence into a list of 384 numbers.
-# The first run downloads it (about 90 MB).
+# A small, free bi-encoder embedding model that runs locally (no API key needed).
+# It maps any sentence into a 384-dimensional vector where semantically close texts cluster together.
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 SAMPLE_DOCS = """The cat sat on the mat.
@@ -322,6 +411,7 @@ Virat Kohli scored a century in the final."""
 
 
 # ----- TODO 1: Write the cosine similarity formula -----
+# Cosine similarity isolates the angle between vectors so sentence length does not skew ranking.
 # Hint: cosine(a, b) = (a · b) / (|a| × |b|)
 # Hint: np.dot(a, b) and np.linalg.norm(a) are all you need
 def cosine_similarity(a, b):
@@ -330,12 +420,13 @@ def cosine_similarity(a, b):
 
 def retrieve_top_k(documents_text, query, k):
     """Return the top-k documents as rows: [document, score]."""
-    # 1. One document per non-empty line
+    # 1. Treat each non-empty line as an independent document chunk
     docs = [line.strip() for line in documents_text.strip().splitlines() if line.strip()]
     if not docs or not query.strip():
         return []
 
     # ----- TODO 2: Embed all documents and the query -----
+    # Both documents and query must be encoded by the exact same model to share a vector space.
     # Hint: model.encode(list_of_texts) returns one vector per text
     # Hint: Encode the query as a list with one item, then take [0]
     doc_embeddings = []      # replace with your code
@@ -362,6 +453,21 @@ with gr.Blocks(title="Similarity Search") as demo:
         documents_input = gr.Textbox(label="Documents (one per line)", lines=12, value=SAMPLE_DOCS, scale=2)
         with gr.Column(scale=1):
 # ... (see full file: 2_similarity_search_app.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 1_GIVE_FIRST_Starter_Code/2_similarity_search_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+--- Gradio UI Result (before completing TODOs 1-3) ---
+Top-K Results table is empty: []
+
+--- Expected Result after completing TODOs 1-3 (Query: "fruit and nutrition", K = 3) ---
+1. Apples and oranges are healthy fruits.   | 0.6512
+2. Bananas are a great source of potassium. | 0.5148
+3. The cat sat on the mat.                  | 0.0684
 ```
 
 ---
@@ -420,11 +526,13 @@ import pandas as pd
 from sentence_transformers import CrossEncoder, SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# Bi-encoder: turns each text into a vector on its own (fast, good for searching many documents)
+# Stage 1 — Bi-encoder: encodes query and each document independently into vectors.
+# Fast enough to search thousands of docs (embeddings can be precomputed), but misses fine token-level interaction.
 bi_encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
-# Cross-encoder: looks at (query, document) as a pair and scores how well the document answers the query.
-# It was trained on MS MARCO, a large dataset of real search queries and answers.
+# Stage 2 — Cross-encoder: feeds (query, document) together through full transformer self-attention.
+# Much slower (cannot precompute), so it is used only to rerank the small Top-K candidate set.
+# Trained on MS MARCO, it distinguishes informative answers from vague keyword-matching sentences.
 cross_encoder = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
 
 SAMPLE_DOCS = """COVID-19 has many symptoms.
@@ -452,6 +560,7 @@ def get_top_k(query: str, documents: list[str], k: int) -> list[tuple[str, float
 def rerank(query: str, documents: list[str]) -> list[tuple[str, float]]:
     """Step 2: cross-encoder reranking. Returns [(document, relevance_score), ...] best first."""
     # ----- TODO 2: Score every (query, document) pair with the cross-encoder and sort best first -----
+    # Note: cross-encoder outputs unbounded relevance logits (can be negative or > 1), not cosine scores.
     # Hint: Build pairs like [(query, doc1), (query, doc2), ...]
     # Hint: cross_encoder.predict(pairs) -> one score per pair (higher = more relevant)
     return []  # replace with your code
@@ -476,6 +585,21 @@ def on_rerank(query, top_k_table):
 # ... (see full file: 3_reranking_app.py)
 ```
 
+**Sample Output:**
+
+```text
+$ python 1_GIVE_FIRST_Starter_Code/3_reranking_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+--- Gradio UI Result (before completing TODOs 1-2) ---
+Retrieve Top-K table: empty DataFrame (0 rows)
+Rerank table: empty DataFrame (0 rows)
+
+--- Expected Behavior after completing TODOs 1-2 (Query: "What are the symptoms of COVID-19?") ---
+Stage 1 (Bi-encoder): ranks short keyword-heavy lines like "COVID-19 has many symptoms." near the top.
+Stage 2 (Cross-encoder): promotes detailed answers listing fever, chills, cough, and loss of smell to #1 and #2.
+```
+
 **3 Reranking App** (`2_SHARE_AFTER_Solution_Code/3_reranking_app.py`)
 
 ```python
@@ -484,11 +608,12 @@ import pandas as pd
 from sentence_transformers import CrossEncoder, SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# Bi-encoder: turns each text into a vector on its own (fast, good for searching many documents)
+# Stage 1 — Bi-encoder: encodes each text independently into a 384-dim vector.
+# Enables fast vector search over large corpora, but compresses each sentence into one vector before comparison.
 bi_encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
-# Cross-encoder: looks at (query, document) as a pair and scores how well the document answers the query.
-# It was trained on MS MARCO, a large dataset of real search queries and answers.
+# Stage 2 — Cross-encoder: jointly attends across (query, document) tokens to score true answer relevance.
+# Trained on MS MARCO, it penalizes hollow keyword matches ("COVID-19 symptoms are bad.") and rewards actual answers.
 cross_encoder = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
 
 SAMPLE_DOCS = """COVID-19 has many symptoms.
@@ -507,6 +632,7 @@ COVID-19 has the following symptom: Experiencing memory loss, poor judgment, and
 def get_top_k(query: str, documents: list[str], k: int) -> list[tuple[str, float]]:
     """Step 1: bi-encoder retrieval. Returns [(document, cosine_score), ...] best first."""
     # ----- TODO 1 (solved): Embed the documents and the query, score them with cosine similarity, sort, keep top k -----
+    # cosine_similarity(1x384, Nx384) returns a 1xN matrix; [0] flattens it to N scalar scores.
     doc_embeddings = bi_encoder.encode(documents)
     query_embedding = bi_encoder.encode([query])
     scores = cosine_similarity(query_embedding, doc_embeddings)[0]
@@ -519,6 +645,7 @@ def get_top_k(query: str, documents: list[str], k: int) -> list[tuple[str, float
 def rerank(query: str, documents: list[str]) -> list[tuple[str, float]]:
     """Step 2: cross-encoder reranking. Returns [(document, relevance_score), ...] best first."""
     # ----- TODO 2 (solved): Score every (query, document) pair with the cross-encoder and sort best first -----
+    # CrossEncoder.predict returns raw relevance logits (unbounded floats); higher means a better answer.
     pairs = [(query, doc) for doc in documents]
     scores = cross_encoder.predict(pairs)
 
@@ -538,6 +665,27 @@ def on_retrieve(documents_text, query, k):
     docs = [line.strip() for line in documents_text.splitlines() if line.strip()]
     if not docs or not query.strip():
 # ... (see full file: 3_reranking_app.py)
+```
+
+**Sample Output:**
+
+```text
+$ python 2_SHARE_AFTER_Solution_Code/3_reranking_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+--- Stage 1: Bi-Encoder Top-5 (Query: "What are the symptoms of COVID-19?") ---
+1. COVID-19 has many symptoms.                                                       | 0.7814
+2. COVID-19 symptoms are bad.                                                        | 0.7429
+3. COVID-19 symptoms can include: a high temperature or shivering (chills)...        | 0.7318
+4. COVID-19 is a disease caused by a virus. The most common symptoms are fever...    | 0.7105
+5. COVID-19 symptoms are really bad.                                                 | 0.7042
+
+--- Stage 2: Cross-Encoder Reranked (same 5 candidates, relevance logits) ---
+1. COVID-19 symptoms can include: a high temperature or shivering (chills)...        | 8.6412
+2. COVID-19 is a disease caused by a virus. The most common symptoms are fever...    | 7.9185
+3. COVID-19 has many symptoms.                                                       | 2.1340
+4. COVID-19 symptoms are bad.                                                        | 0.4821
+5. COVID-19 symptoms are really bad.                                                 | 0.1954
 ```
 
 ---

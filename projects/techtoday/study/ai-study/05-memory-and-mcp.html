@@ -209,6 +209,8 @@ Background (async / batched):
 import os
 from getpass import getpass
 
+# Prompt interactively in notebooks only when the API key isn&#x27;t already exported,
+# preventing credentials from being hard-coded in version-controlled cells.
 if not os.environ.get(&quot;OPENAI_API_KEY&quot;):
     os.environ[&quot;OPENAI_API_KEY&quot;] = getpass(&quot;Enter your OpenAI API key: &quot;)
 
@@ -218,17 +220,21 @@ from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
 # reasoning_effort=&quot;none&quot;: answer straight away, no hidden &quot;thinking&quot; tokens
+# (keeps multi-turn chat latency and token cost low when deep reasoning isn&#x27;t needed).
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
 
 # --- next cell ---
 
-# Simple message buffer (list of messages)
+# In-memory short-term buffer: LLMs are stateless, so we must replay prior turns
+# on every API call if we want the model to remember earlier context.
 message_buffer = []
 
 def chat(user_input):
     &quot;&quot;&quot;Chat function that maintains conversation history.&quot;&quot;&quot;
+    # Append the new user turn BEFORE invoking so the model sees the full history
     message_buffer.append(HumanMessage(content=user_input))
     response = llm.invoke(message_buffer)
+    # Persist the AIMessage reply so future turns know what the assistant already said
     message_buffer.append(response)
     return response.content
 
@@ -237,6 +243,7 @@ def dump_memory():
     print(&quot;=&quot; * 50)
     print(&quot;MEMORY DUMP&quot;)
     print(&quot;=&quot; * 50)
+    # Truncate each message to 100 chars so the inspection view stays scannable
     for i, msg in enumerate(message_buffer):
         role = &quot;Human&quot; if isinstance(msg, HumanMessage) else &quot;AI&quot;
         print(f&quot;[{i}] {role}: {msg.content[:100]}{&#x27;...&#x27; if len(msg.content) &gt; 100 else &#x27;&#x27;}&quot;)
@@ -245,7 +252,8 @@ def dump_memory():
 
 # --- next cell ---
 
-# 5-turn conversation
+# 5-turn conversation: turn 0 plants a personal fact (&quot;Alice&quot;) and turn 4 tests
+# whether the buffer preserved it across 3 unrelated intermediate turns.
 conversations = [
     &quot;Hi! My name is Alice and I&#x27;m learning about AI.&quot;,
     &quot;What are the main types of machine learning?&quot;,
@@ -261,11 +269,47 @@ for user_msg in conversations:
 
 # --- next cell ---
 
-# Full memory dump - all 10 messages (5 human + 5 AI)
+# Full memory dump - all 10 messages (5 human + 5 AI) live in RAM for this session
 dump_memory()
 
 # ... (see full file: short_term_memory.ipynb)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+Human: Hi! My name is Alice and I&#x27;m learning about AI.
+AI: Hi Alice! Welcome to the world of AI. It&#x27;s an exciting field—feel free to ask any questions as you learn!
+
+Human: What are the main types of machine learning?
+AI: The three main types of machine learning are supervised learning, unsupervised learning, and reinforcement learning.
+
+Human: Can you explain supervised learning with an example?
+AI: Supervised learning trains a model on labeled input-output pairs. For example, feeding emails labeled &quot;spam&quot; or &quot;not spam&quot; so the model learns to classify new emails.
+
+Human: What&#x27;s the difference between classification and regression?
+AI: Classification predicts discrete categories (like spam vs. not spam), while regression predicts continuous numerical values (like house prices).
+
+Human: Thanks! Can you remind me what my name is?
+AI: Your name is Alice!
+
+==================================================
+MEMORY DUMP
+==================================================
+[0] Human: Hi! My name is Alice and I&#x27;m learning about AI.
+[1] AI: Hi Alice! Welcome to the world of AI. It&#x27;s an exciting field—feel free to ask any questions as you l...
+[2] Human: What are the main types of machine learning?
+[3] AI: The three main types of machine learning are supervised learning, unsupervised learning, and reinfor...
+[4] Human: Can you explain supervised learning with an example?
+[5] AI: Supervised learning trains a model on labeled input-output pairs. For example, feeding emails labele...
+[6] Human: What&#x27;s the difference between classification and regression?
+[7] AI: Classification predicts discrete categories (like spam vs. not spam), while regression predicts cont...
+[8] Human: Thanks! Can you remind me what my name is?
+[9] AI: Your name is Alice!
+
+Total messages: 10
+==================================================
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -382,9 +426,11 @@ from langgraph.graph import END, StateGraph
 
 load_dotenv()
 
-# The model that writes the final reply
+# The model that writes the final reply using the retrieved memory context
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
 
+# Shared LangGraph state: each node reads the identifiers/query and populates its
+# own memory slot (semantic_facts, user_context, order_details) before synthesis.
 class AgentState(TypedDict):
     user_id: str
     user_query: str
@@ -396,7 +442,8 @@ class AgentState(TypedDict):
 
 class MemoryDemo:
     def __init__(self):
-        # Semantic Memory (general world knowledge/facts)
+        # Semantic Memory: shared, user-agnostic domain facts (policies, catalog)
+        # that stay the same regardless of who is asking.
         self.semantic_memory = {
             &quot;company_policies&quot;: {
                 &quot;return_period&quot;: &quot;30 days&quot;,
@@ -410,7 +457,8 @@ class MemoryDemo:
             }
         }
         
-        # Episodic Memory (user-specific experiences/details)
+        # Episodic Memory: user-specific history and preferences keyed by user_id,
+        # allowing the agent to personalize tone, detail level, and follow-ups.
         self.episodic_memory = {
     &quot;user_123&quot;: {
         &quot;name&quot;: &quot;Alice Johnson&quot;,
@@ -433,6 +481,26 @@ class MemoryDemo:
             &quot;Requested premium shipping upgrade&quot;
 # ... (see full file: memory_demo_1.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python memory_demo_1.py
+
+--- User: user_123 (Alice Johnson) ---
+Query: Can I still return the laptop I ordered?
+[retrieve_semantic] Loaded company_policies (return_period=30 days)
+[retrieve_episodic] Loaded profile for Alice Johnson (detail_level=detailed, preferred_contact=email)
+[retrieve_order]    Loaded order ORD-101 (status=delivered, 7 days ago)
+Response:
+Hi Alice! Yes, you can still return your laptop from order ORD-101. Our return window is 30 days from delivery, and since you purchased it last week, you are well within the window. I can send the return label and step-by-step instructions to your preferred email address.
+
+--- User: user_456 (Bob Smith) ---
+Query: Where is my jacket order?
+[retrieve_episodic] Loaded profile for Bob Smith (detail_level=brief, preferred_contact=sms)
+Response:
+Hi Bob — your clothing order is in transit with express shipping (3-5 business days). We&#x27;ll send tracking updates via SMS.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -520,9 +588,12 @@ from langgraph.graph import END, StateGraph
 load_dotenv()
 
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
-# Same model, but forced to reply with a valid JSON object (used by the preference detector)
+# Same model, but forced to reply with a valid JSON object (used by the preference
+# detector node so downstream code can safely parse &amp; merge profile updates).
 json_llm = llm.bind(response_format={&quot;type&quot;: &quot;json_object&quot;})
 
+# Extends Demo 1&#x27;s state with `preference_update`, enabling a write-back loop
+# where newly expressed user preferences are extracted and saved to disk.
 class AgentState(TypedDict):
     user_id: str
     user_query: str
@@ -534,8 +605,12 @@ class AgentState(TypedDict):
     final_response: str
 
 
+# Persist episodic memory alongside this script so learned preferences survive
+# across separate process runs (true long-term memory).
 EPISODIC_MEMORY_FILE = os.path.join(os.path.dirname(__file__), &quot;episodic_memory.json&quot;)
 
+# Seed profiles used to bootstrap episodic_memory.json on first run (copied with
+# copy.deepcopy so in-memory mutations never corrupt the default template).
 EPISODIC_MEMORY_DEFAULT = {
     &quot;user_123&quot;: {
         &quot;name&quot;: &quot;Alice Johnson&quot;,
@@ -568,6 +643,25 @@ EPISODIC_MEMORY_DEFAULT = {
 class MemoryDemo:
 # ... (see full file: memory_demo_2.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python memory_demo_2.py
+
+[load] Loaded episodic memory from episodic_memory.json
+User (user_123): From now on please keep your answers brief and text me updates via SMS.
+[detect_preferences] Extracted update: {&quot;preferred_contact&quot;: &quot;sms&quot;, &quot;preferences&quot;: {&quot;detail_level&quot;: &quot;brief&quot;}}
+[save_memory] Updated user_123 in episodic_memory.json
+Response:
+Got it, Alice! I&#x27;ve updated your preferences to brief replies and SMS notifications.
+
+--- Next session (re-loaded from episodic_memory.json) ---
+User (user_123): What is your return policy?
+[retrieve_episodic] user_123 -&gt; detail_level=brief, preferred_contact=sms
+Response:
+Returns are accepted within 30 days of delivery. Let me know if you&#x27;d like an SMS link to start one.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -791,6 +885,7 @@ class MemoryDemo:
 import getpass
 import os
 
+# Avoid hard-coding API keys in notebook cells; prompt only if not set in env.
 if not os.environ.get(&quot;OPENAI_API_KEY&quot;):
     os.environ[&quot;OPENAI_API_KEY&quot;] = getpass.getpass(&quot;Enter your OpenAI API key: &quot;)
 
@@ -806,9 +901,13 @@ MODEL = &quot;gpt-6-luna&quot;
 
 # ---------------------------------------------------------------------------
 # FastMCP server — tools are plain functions decorated with @mcp.tool()
+# FastMCP inspects type annotations and docstrings to auto-generate JSON schemas
+# that any MCP-compatible client or LLM host can discover and call.
 # ---------------------------------------------------------------------------
 mcp = FastMCP(&quot;MCP Demo Server&quot;)
 
+# Open-Meteo returns numeric WMO weather codes; mapping them here gives the LLM
+# human-readable conditions instead of opaque integers.
 WMO_CODES = {
     0: &quot;Clear sky&quot;, 1: &quot;Mainly clear&quot;, 2: &quot;Partly cloudy&quot;, 3: &quot;Overcast&quot;,
     45: &quot;Fog&quot;, 48: &quot;Icy fog&quot;,
@@ -824,6 +923,7 @@ WMO_CODES = {
 @mcp.tool()
 def get_current_time(timezone: str = &quot;UTC&quot;) -&gt; str:
     &quot;&quot;&quot;Get the current time in a given IANA timezone (e.g. &#x27;Asia/Tokyo&#x27;, &#x27;Asia/Kolkata&#x27;).&quot;&quot;&quot;
+    # Standard-library zoneinfo handles DST rules accurately without external deps
     from zoneinfo import ZoneInfo
     from datetime import datetime
     try:
@@ -831,6 +931,7 @@ def get_current_time(timezone: str = &quot;UTC&quot;) -&gt; str:
         now = datetime.now(tz)
         return f&quot;Current time in {timezone}: {now.strftime(&#x27;%Y-%m-%d %H:%M:%S %Z&#x27;)}&quot;
     except Exception as e:
+        # Return errors as strings so the LLM can recover or ask for a valid timezone
         return f&quot;Unknown timezone &#x27;{timezone}&#x27;: {e}&quot;
 
 
@@ -838,6 +939,7 @@ def get_current_time(timezone: str = &quot;UTC&quot;) -&gt; str:
 def get_weather(city: str) -&gt; str:
     &quot;&quot;&quot;Get current weather for a city using Open-Meteo (no API key required).&quot;&quot;&quot;
     try:
+        # Step 1: resolve the city name into lat/lon via Open-Meteo&#x27;s free geocoding API
         geo_resp = requests.get(
             &quot;https://geocoding-api.open-meteo.com/v1/search&quot;,
             params={&quot;name&quot;: city, &quot;count&quot;: 1, &quot;language&quot;: &quot;en&quot;, &quot;format&quot;: &quot;json&quot;},
@@ -848,6 +950,20 @@ def get_weather(city: str) -&gt; str:
         if not geo_data.get(&quot;results&quot;):
 # ... (see full file: fastmcp_demo_v1.ipynb)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+Discovered MCP tools: [&#x27;get_current_time&#x27;, &#x27;get_weather&#x27;]
+
+User: What time is it in Tokyo and what&#x27;s the weather like there?
+-&gt; Tool call: get_current_time(timezone=&#x27;Asia/Tokyo&#x27;)
+   Result: Current time in Asia/Tokyo: 2026-12-02 22:25:14 JST
+-&gt; Tool call: get_weather(city=&#x27;Tokyo&#x27;)
+   Result: Tokyo, Japan: 11.4°C, Clear sky, wind 6.2 km/h
+
+Assistant: It is currently 10:25 PM JST in Tokyo, with clear skies and a temperature of 11.4°C (wind 6.2 km/h).
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

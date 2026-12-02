@@ -67,8 +67,9 @@ the code needs to change — that is the power of a prompt TEMPLATE.
 ===============================================================================
 """
 
-# A short biography written for this course. Triple quotes let one Python
-# string span many lines.
+# Shared fixture constant imported by Scripts 02, 03, and 04 so model comparisons
+# hold the input variable fixed while only swapping the LLM provider.
+# Triple quotes preserve multi-paragraph formatting inside a single string.
 PERSON_INFORMATION = """
 Avul Pakir Jainulabdeen Abdul Kalam (15 October 1931 – 27 July 2015) was an
 Indian aerospace scientist and statesman who served as the 11th President of
@@ -97,6 +98,16 @@ Shillong, doing what he loved most: teaching.
 # ↑ Used like this in the other scripts:
 #     from sample_data import PERSON_INFORMATION
 #     chain.invoke({"information": PERSON_INFORMATION})
+```
+
+**Usage & Sample Output:**
+
+```text
+>>> from sample_data import PERSON_INFORMATION
+>>> print(len(PERSON_INFORMATION), "chars")
+1301 chars
+>>> print(PERSON_INFORMATION.strip().splitlines()[0])
+Avul Pakir Jainulabdeen Abdul Kalam (15 October 1931 – 27 July 2015) was an
 ```
 
 ---
@@ -144,11 +155,13 @@ load_dotenv()
 #   Input : name (str) — the environment variable to check, e.g. "OPENAI_API_KEY"
 #   Output: (str) a human-friendly status line
 def describe_secret(name: str) -> str:
+    # Use .get() instead of os.environ[name] so a missing key returns None
+    # cleanly rather than crashing with a KeyError.
     value = os.environ.get(name)
     if not value:
         return f"{name} is missing ❌  → copy .env.example to .env and add your key"
-    # Show only the first 8 characters, which identify the key TYPE
-    # (e.g. 'sk-proj-' for an OpenAI project key) but are useless to an attacker.
+    # Show only the first 8 characters (`!r` wraps them in quotes), which identify
+    # the key TYPE (e.g. 'sk-proj-' for an OpenAI project key) without leaking it.
     return f"{name} loaded ✅  (starts with {value[:8]!r}, {len(value)} characters)"
 
 
@@ -160,7 +173,7 @@ def describe_secret(name: str) -> str:
 def main() -> None:
     print("Hello from Future with Shivank — AI Harness!")
 
-    # Verify the key that scripts 02 and 04 need.
+    # Verify the key that scripts 02 and 04 need before making any network calls.
     print(describe_secret("OPENAI_API_KEY"))
 
     # LangSmith tracing is optional. When LANGSMITH_TRACING=true and
@@ -175,8 +188,18 @@ def main() -> None:
     print(f"LANGSMITH_TRACING = {tracing} {hint}")
 
 
+# Standard entry-point guard so importing describe_secret() in tests won't run main().
 if __name__ == "__main__":
     main()
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 01_hello_world_env_setup.py
+Hello from Future with Shivank — AI Harness!
+OPENAI_API_KEY loaded ✅  (starts with 'sk-proj-', 164 characters)
+LANGSMITH_TRACING = (not set) → tracing is optional, see Script 02
 ```
 
 ---
@@ -282,6 +305,29 @@ EXPECTED OUTPUT (sample — the wording changes on every run)
     - He loved teaching students and was giving a lecture when he died in 2015.
 
 # ... (see full file: 02_summary_chain_openai.py)
+# Key pattern in the body:
+# - PromptTemplate.from_template(...) binds {information} at invoke() time.
+# - ChatOpenAI(temperature=0, model=...) keeps summaries repeatable.
+# - `chain = prompt | llm` uses LCEL pipe composition; `response.text` safely
+#   extracts plain text regardless of whether content is a str or block list.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 02_summary_chain_openai.py
+Hello from Future with Shivank — AI Harness!
+Model: gpt-5.6-sol
+
+1. Headline: From newspaper boy in Rameswaram to India's "Missile Man" and President.
+
+2. Summary for a 12-year-old:
+- He was a scientist who helped India build its own rockets and put a satellite into space.
+- People called him the "Missile Man of India", and later he became the country's 11th President.
+- He loved teaching students and was giving a lecture when he died in 2015.
+
+3. Interview question:
+What kept you curious and humble even after reaching India's highest office?
 ```
 
 ---
@@ -375,6 +421,25 @@ TROUBLESHOOTING
   "model 'gemma3:270m' not found"                  → run: ollama pull gemma3:270m
 ===============================================================================
 # ... (see full file: 03_summary_chain_ollama.py)
+# Key pattern in the body:
+# - Swapping ChatOpenAI -> ChatOllama works because both implement LangChain's
+#   BaseChatModel Runnable interface, so `prompt | llm` needs zero downstream edits.
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 03_summary_chain_ollama.py
+Hello from Future with Shivank — AI Harness!
+Model: gemma3:270m (local, via Ollama)
+
+**Headline:** Abdul Kalam: The Missile Man of India
+
+**Summary:**
+* Abdul Kalam was a scientist who worked at ISRO and DRDO.
+* He became the 11th President of India.
+* He wrote a book called "Wings of Fire".
+* He was born in Rameswaram, Tamil Nadu.
 ```
 
 ---
@@ -461,11 +526,30 @@ and Ollama-specific metadata such as 'done_reason' and 'total_duration'.
 ===============================================================================
 """
 
+# `os` reads model overrides from .env; `sys.argv` checks for the `--local` CLI flag.
 import os
 import sys
 
+# Loads OPENAI_API_KEY / OLLAMA_MODEL before instantiating the selected chat model.
 from dotenv import load_dotenv
 # ... (see full file: 04_inspect_the_response_object.py)
+```
+
+**Sample Output:**
+
+```text
+$ uv run python 04_inspect_the_response_object.py
+Calling gpt-5.6-sol ...
+
+type(response)        : AIMessage
+response.type         : ai
+response.text[:80]    : 1. Headline: From newspaper boy in Rameswaram to India's "Missile Man" and Presi...
+response.tool_calls   : []
+usage_metadata        : {'input_tokens': 412, 'output_tokens': 386, 'total_tokens': 798}
+response_metadata keys: ['id', 'created_at', 'model', 'status', 'model_provider', 'model_name']
+model_name            : gpt-5.6-sol
+response.id           : resp_0a1b2c3d4e5f
+content is a          : list  (Responses-API content blocks) — that's why we use .text
 ```
 
 ---

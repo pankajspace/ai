@@ -141,28 +141,30 @@ import gradio as gr
 
 load_dotenv()
 
+# Environment-driven URL lets the same image target localhost, Docker Compose DNS, or AWS Cloud Map
 BACKEND_URL = os.getenv(&quot;BACKEND_URL&quot;, &quot;http://localhost:8000&quot;)
 API_KEY = os.getenv(&quot;API_KEY&quot;, &quot;dev-secret&quot;)
 HEADERS = {&quot;X-API-Key&quot;: API_KEY}
 
-# One session ID per server instance (good enough for local/single-user)
+# One session ID per server instance groups turns in the backend audit log (good enough for local/single-user)
 SESSION_ID = str(uuid.uuid4())
 
 
 def chat(user_message: str, history: list, sku_id: str) -&gt; tuple[str, list]:
     &quot;&quot;&quot;Send message to backend and return updated history.&quot;&quot;&quot;
-    # Convert gradio history format (list of dicts) to backend format
+    # Normalize Gradio history (messages dict format or legacy tuple format) into OpenAI-style role/content dicts
     backend_history = []
     for msg in history:
         if isinstance(msg, dict):
             backend_history.append({&quot;role&quot;: msg[&quot;role&quot;], &quot;content&quot;: msg[&quot;content&quot;]})
         else:
-            # fallback for tuple format
+            # Fallback for older Gradio versions that pass (user, assistant) tuples
             human, assistant = msg
             backend_history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: human})
             if assistant:
                 backend_history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: assistant})
 
+    # Strip optional SKU filter so empty whitespace becomes None instead of an invalid lookup key
     payload = {
         &quot;query&quot;: user_message,
         &quot;session_id&quot;: SESSION_ID,
@@ -171,6 +173,7 @@ def chat(user_message: str, history: list, sku_id: str) -&gt; tuple[str, list]:
     }
 
     try:
+        # 60s timeout accommodates multi-step LLM reasoning and tool calls on the backend
         resp = requests.post(f&quot;{BACKEND_URL}/chat&quot;, json=payload, headers=HEADERS, timeout=60)
         resp.raise_for_status()
         agent_reply = resp.json()[&quot;response&quot;]
@@ -181,6 +184,7 @@ def chat(user_message: str, history: list, sku_id: str) -&gt; tuple[str, list]:
     except Exception as e:
         agent_reply = f&quot;Unexpected error: {e}&quot;
 
+    # Return &quot;&quot; to clear the input textbox while appending both turns to the chatbot state
     history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_message})
     history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: agent_reply})
     return &quot;&quot;, history
@@ -190,9 +194,24 @@ def lookup_sku(sku_id: str) -&gt; str:
     if not sku_id.strip():
         return &quot;Enter a SKU ID above and click Lookup.&quot;
     try:
+        # Uppercase the SKU to match normalized primary keys in SQLite; shorter timeout since no LLM is involved
         resp = requests.get(f&quot;{BACKEND_URL}/inventory/{sku_id.strip().upper()}&quot;, headers=HEADERS, timeout=10)
 # ... (see full file: app.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Api</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/api.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python frontend/app.py
+* Running on local URL:  http://0.0.0.0:7860
+
+--- Sample UI interaction ---
+User (SKU: SKU001): Should we reorder SKU001 today?
+Assistant: SKU001 (Wireless Mouse) currently has 45 units on hand with an average
+demand of 12 units/day, a 5-day lead time, and 20 units of safety stock.
+Reorder point = (12 × 5) + 20 = 80 units. Since 45 &lt; 80, you should reorder
+at least 35 units now (recommended order: 95 units to cover the next cycle).
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Api</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/api.py</span></div>
 <pre><code data-lang="python">
 import os
 import uuid
@@ -209,6 +228,7 @@ import agent as agent_module
 load_dotenv()
 
 API_KEY = os.getenv(&quot;API_KEY&quot;, &quot;dev-secret&quot;)
+# auto_error=True immediately rejects requests missing X-API-Key with HTTP 403 before route logic runs
 api_key_header = APIKeyHeader(name=&quot;X-API-Key&quot;, auto_error=True)
 
 app = FastAPI(title=&quot;Inventory Planning Agent API&quot;)
@@ -219,6 +239,7 @@ app = FastAPI(title=&quot;Inventory Planning Agent API&quot;)
 # ---------------------------------------------------------------------------
 
 def verify_api_key(key: str = Security(api_key_header)) -&gt; str:
+    # Shared-secret gate used as a FastAPI dependency on protected endpoints
     if key != API_KEY:
         raise HTTPException(status_code=403, detail=&quot;Invalid API key&quot;)
     return key
@@ -230,6 +251,7 @@ def verify_api_key(key: str = Security(api_key_header)) -&gt; str:
 
 @app.on_event(&quot;startup&quot;)
 def startup():
+    # Idempotent bootstrap ensures tables and seed SKUs exist even on a brand-new EFS volume
     db_client.init_db()
     db_client.seed_sample_data()
 
@@ -239,6 +261,7 @@ def startup():
 # ---------------------------------------------------------------------------
 
 class ChatRequest(BaseModel):
+    # Pydantic validates incoming JSON types and auto-generates OpenAPI docs at /docs
     query: str
     session_id: Optional[str] = None
     sku_id: Optional[str] = None
@@ -254,6 +277,24 @@ class InventoryItem(BaseModel):
     sku_id: str
 # ... (see full file: api.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ uvicorn api:app --host 0.0.0.0 --port 8000
+INFO:     Started server process [12041]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+$ curl -s -X POST http://localhost:8000/chat \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;X-API-Key: dev-secret&quot; \
+  -d &#x27;{&quot;query&quot;: &quot;Do we need to reorder SKU001?&quot;, &quot;sku_id&quot;: &quot;SKU001&quot;}&#x27;
+{
+  &quot;session_id&quot;: &quot;6f2a9c18-4b10-4d3e-9a88-1c3e2b7f4091&quot;,
+  &quot;response&quot;: &quot;Yes — SKU001 has 45 units on hand, which is below its reorder point of 80 units (12 units/day × 5-day lead time + 20 safety stock). Recommend placing a reorder.&quot;
+}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -345,6 +386,7 @@ from tools.inventory_lookup import lookup_inventory
 
 load_dotenv()
 
+# System prompt enforces tool-first grounding so the model never invents stock counts or reorder math
 SYSTEM_PROMPT = &quot;&quot;&quot;You are an expert Inventory Planning Agent. Your job is to help users manage inventory and decide when and how much to reorder.
 
 You have access to two tools:
@@ -367,6 +409,8 @@ OPENAI_MODEL = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-4o-mini&quot;)
 
 
 def build_agent() -&gt; AgentExecutor:
+    # temperature=0 keeps tool selection and numerical reasoning deterministic;
+    # timeout and retries guard FastAPI workers against transient API stalls.
     llm = ChatOpenAI(
         model=OPENAI_MODEL,
         temperature=0,
@@ -375,6 +419,8 @@ def build_agent() -&gt; AgentExecutor:
         max_retries=2,
     )
 
+    # chat_history carries prior conversation turns; agent_scratchpad is required by
+    # create_tool_calling_agent to track intermediate tool calls and their outputs.
     prompt = ChatPromptTemplate.from_messages([
         (&quot;system&quot;, SYSTEM_PROMPT),
         MessagesPlaceholder(variable_name=&quot;chat_history&quot;),
@@ -383,25 +429,45 @@ def build_agent() -&gt; AgentExecutor:
     ])
 
     agent = create_tool_calling_agent(llm, TOOLS, prompt)
+    # max_iterations=6 prevents runaway tool-calling loops from burning tokens or timing out requests
     return AgentExecutor(agent=agent, tools=TOOLS, verbose=True, max_iterations=6)
 
 
-# Module-level singleton
+# Module-level singleton avoids rebuilding the LLM client and prompt graph on every HTTP request
 _executor: AgentExecutor | None = None
 
 
 def get_executor() -&gt; AgentExecutor:
 # ... (see full file: agent.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Inventory Lookup</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/tools/inventory_lookup.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt; Entering new AgentExecutor chain...
+
+Invoking: `lookup_inventory` with `{&#x27;sku_id&#x27;: &#x27;SKU001&#x27;}`
+SKU: SKU001 | Name: Wireless Mouse | Current Inventory: 45 units | Avg Demand: 12.0 units/day | Lead Time: 5 days | Safety Stock: 20 units
+
+Invoking: `calculate_reorder` with `{&#x27;current_inventory&#x27;: 45, &#x27;avg_demand&#x27;: 12.0, &#x27;lead_time&#x27;: 5, &#x27;safety_stock&#x27;: 20}`
+Reorder Needed: YES | Reorder Point: 80.0 units | Recommended Order Qty: 95 units
+
+You should reorder SKU001 (Wireless Mouse). Current stock (45 units) is below
+the reorder point of 80 units; recommended order quantity is 95 units.
+
+&gt; Finished chain.
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Inventory Lookup</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/tools/inventory_lookup.py</span></div>
 <pre><code data-lang="python">
 from langchain_core.tools import tool
 import sys
 import os
 
+# Add backend/ to sys.path so db_client resolves whether invoked from backend/ or repo root
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import db_client
 
 
+# @tool exposes the function signature and docstring as the JSON schema the LLM reads to call it
 @tool
 def lookup_inventory(sku_id: str) -&gt; str:
     &quot;&quot;&quot;
@@ -413,10 +479,13 @@ def lookup_inventory(sku_id: str) -&gt; str:
     Returns:
         Inventory details as a formatted string, or a not-found message.
     &quot;&quot;&quot;
+    # Normalize to uppercase so user inputs like &#x27;sku001&#x27; still hit the primary key
     row = db_client.get_inventory(sku_id.upper())
     if not row:
+        # Return a plain-text message instead of raising so the agent can recover and ask the user
         return f&quot;No inventory record found for SKU &#x27;{sku_id}&#x27;.&quot;
 
+    # Pipe-delimited summary gives the LLM explicit units alongside every field for downstream math
     return (
         f&quot;SKU: {row[&#x27;sku_id&#x27;]} | Name: {row[&#x27;name&#x27;]} | &quot;
         f&quot;Current Inventory: {row[&#x27;current_inventory&#x27;]} units | &quot;
@@ -425,6 +494,16 @@ def lookup_inventory(sku_id: str) -&gt; str:
         f&quot;Safety Stock: {row[&#x27;safety_stock&#x27;]} units&quot;
     )
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; from tools.inventory_lookup import lookup_inventory
+&gt;&gt;&gt; lookup_inventory.invoke({&quot;sku_id&quot;: &quot;sku001&quot;})
+&#x27;SKU: SKU001 | Name: Wireless Mouse | Current Inventory: 45 units | Avg Demand: 12.0 units/day | Lead Time: 5 days | Safety Stock: 20 units&#x27;
+&gt;&gt;&gt; lookup_inventory.invoke({&quot;sku_id&quot;: &quot;SKU999&quot;})
+&quot;No inventory record found for SKU &#x27;SKU999&#x27;.&quot;
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -501,10 +580,18 @@ def lookup_inventory(sku_id: str) -&gt; str:
 &quot;&quot;&quot;Run this once to initialize the database and seed sample data.&quot;&quot;&quot;
 import db_client
 
+# Both calls are idempotent (CREATE TABLE IF NOT EXISTS + upsert), so running on every container boot is safe
 db_client.init_db()
 db_client.seed_sample_data()
 print(&quot;Database initialized and seeded at:&quot;, db_client.DB_PATH)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Db Client</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/db_client.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python init_db.py
+Database initialized and seeded at: ../db/inventory.db
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Db Client</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/db_client.py</span></div>
 <pre><code data-lang="python">
 import sqlite3
 import os
@@ -519,12 +606,15 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;..&
 
 
 def _connect() -&gt; sqlite3.Connection:
+    # 30s lock timeout lets concurrent Uvicorn workers wait on SQLite writes instead of failing immediately
     conn = sqlite3.connect(DB_PATH, timeout=30)
+    # sqlite3.Row allows accessing columns by name (row[&quot;sku_id&quot;]) and converting cleanly with dict(row)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db() -&gt; None:
+    # Ensure the parent directory exists before SQLite attempts to create the file (important on fresh volumes)
     db_dir = os.path.dirname(os.path.abspath(DB_PATH))
     os.makedirs(db_dir, exist_ok=True)
     with open(SCHEMA_PATH) as f:
@@ -535,6 +625,7 @@ def init_db() -&gt; None:
 
 def get_inventory(sku_id: str) -&gt; Optional[dict]:
     with _connect() as conn:
+        # Parameterized ? placeholder prevents SQL injection
         row = conn.execute(
             &quot;SELECT * FROM inventory WHERE sku_id = ?&quot;, (sku_id,)
         ).fetchone()
@@ -545,6 +636,7 @@ def upsert_inventory(data: dict) -&gt; None:
     fields = [&quot;sku_id&quot;, &quot;name&quot;, &quot;current_inventory&quot;, &quot;avg_demand&quot;, &quot;lead_time&quot;, &quot;safety_stock&quot;]
     values = [data.get(f) for f in fields]
     with _connect() as conn:
+        # ON CONFLICT DO UPDATE makes both seeding and API updates idempotent atomic upserts
         conn.execute(
             &quot;&quot;&quot;
             INSERT INTO inventory (sku_id, name, current_inventory, avg_demand, lead_time, safety_stock)
@@ -566,6 +658,19 @@ def log_session(session_id: str, user_query: str, agent_response: str, sku_ref: 
         conn.execute(
 # ... (see full file: db_client.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+&gt;&gt;&gt; import db_client
+&gt;&gt;&gt; db_client.init_db()
+&gt;&gt;&gt; db_client.upsert_inventory({
+...     &quot;sku_id&quot;: &quot;SKU001&quot;, &quot;name&quot;: &quot;Wireless Mouse&quot;,
+...     &quot;current_inventory&quot;: 45, &quot;avg_demand&quot;: 12.0, &quot;lead_time&quot;: 5, &quot;safety_stock&quot;: 20
+... })
+&gt;&gt;&gt; db_client.get_inventory(&quot;SKU001&quot;)
+{&#x27;sku_id&#x27;: &#x27;SKU001&#x27;, &#x27;name&#x27;: &#x27;Wireless Mouse&#x27;, &#x27;current_inventory&#x27;: 45, &#x27;avg_demand&#x27;: 12.0, &#x27;lead_time&#x27;: 5, &#x27;safety_stock&#x27;: 20, &#x27;updated_at&#x27;: &#x27;2026-04-12 10:15:02&#x27;}
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -666,12 +771,14 @@ Description: &gt;
 # Parameters - all passed from the CLI (see docs/02-deploy-by-hand.html)
 # ---------------------------------------------------------------------------
 Parameters:
+  # Scopes every resource name so v1 and v2 stacks can run side-by-side for safe rollbacks
   Version:
     Type: String
     Description: Deployment version tag (v1, v2, ...). Used in every resource name.
     AllowedPattern: &quot;^[a-z0-9-]{1,12}$&quot;
     ConstraintDescription: lowercase letters, digits and dashes only (max 12 chars, e.g. v1, v2, demo-3)
 
+  # Immutable ECR URIs pin exact container builds for reproducible deploys
   BackendImage:
     Type: String
     Description: Full ECR image URI for the backend, e.g. 123456789012.dkr.ecr.us-east-1.amazonaws.com/inventory-backend:v1
@@ -680,6 +787,7 @@ Parameters:
     Type: String
     Description: Full ECR image URI for the frontend
 
+  # Pass SSM parameter *names* (not raw secret values) so secrets never appear in CloudFormation events
   OpenAIKeyParameterName:
     Type: String
     Default: /inventory/openai-api-key
@@ -695,6 +803,7 @@ Parameters:
     Default: gpt-4o-mini
     Description: OpenAI chat model used by the agent (must support tool calling)
 
+  # MinValue: 0 lets you scale Fargate tasks to zero to pause compute cost while keeping EFS data intact
   DesiredCount:
     Type: Number
     Default: 1
@@ -702,6 +811,7 @@ Parameters:
     MaxValue: 3
     Description: Number of tasks for each service (0 = stopped, like min-replicas 0)
 
+  # Fargate requires valid CPU/Memory pairs; 1024 CPU (1 vCPU) + 2048 MiB handles 2 Uvicorn workers comfortably
   BackendCpu:
     Type: Number
     Default: 1024
@@ -714,6 +824,22 @@ Parameters:
 
 # ... (see full file: inventory-stack.yaml)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ aws cloudformation deploy \
+    --template-file infra/inventory-stack.yaml \
+    --stack-name inventory-agent-v1 \
+    --capabilities CAPABILITY_NAMED_IAM \
+    --parameter-overrides Version=v1 \
+      BackendImage=123456789012.dkr.ecr.us-east-1.amazonaws.com/inventory-backend:v1 \
+      FrontendImage=123456789012.dkr.ecr.us-east-1.amazonaws.com/inventory-frontend:v1
+
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - inventory-agent-v1
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -945,12 +1071,14 @@ Description: &gt;
   access keys are stored in GitHub. Delete this stack to remove both.
 
 Parameters:
+  # Restricts the IAM trust policy to this exact owner/repo so no other GitHub repo can assume the role
   GitHubRepo:
     Type: String
     Description: GitHub repository allowed to deploy, as owner/name (e.g. shivank101/inventory-agent-aws)
     AllowedPattern: &quot;^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$&quot;
     ConstraintDescription: must be owner/name
 
+  # Toggle handles AWS&#x27;s limit of one OIDC provider per issuer URL per account
   CreateOidcProvider:
     Type: String
     Default: &quot;true&quot;
@@ -974,6 +1102,7 @@ Resources:
     Condition: MakeProvider
     Properties:
       Url: https://token.actions.githubusercontent.com
+      # Audience must match what aws-actions/configure-aws-credentials requests from GitHub
       ClientIdList:
         - sts.amazonaws.com
       # AWS validates GitHub&#x27;s certificate chain itself; these thumbprints are
@@ -987,16 +1116,41 @@ Resources:
     Properties:
       RoleName: !Ref RoleName
       Description: !Sub Assumed by GitHub Actions workflows of ${GitHubRepo} to deploy the inventory agent
+      # Caps temporary STS credentials to 1 hour to limit blast radius
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: &quot;2012-10-17&quot;
         Statement:
           - Effect: Allow
             Principal:
+              # Uses the newly created provider or references the existing account-level provider ARN
               Federated: !If
                 - MakeProvider
 # ... (see full file: github-oidc.yaml)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Deploy</span><span class="code-ref-file">inventory-agent-aws-deployment-code/.github/workflows/deploy.yml</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ aws cloudformation deploy \
+    --template-file infra/github-oidc.yaml \
+    --stack-name inventory-github-oidc \
+    --capabilities CAPABILITY_NAMED_IAM \
+    --parameter-overrides GitHubRepo=myorg/inventory-agent-aws
+
+Waiting for stack create/update to complete
+Successfully created/updated stack - inventory-github-oidc
+
+$ aws cloudformation describe-stacks --stack-name inventory-github-oidc \
+    --query &quot;Stacks[0].Outputs&quot; --output table
+--------------------------------------------------------------------------------------
+|                                  DescribeStacks                                    |
++---------------+--------------------------------------------------------------------+
+|  OutputKey    |                            OutputValue                             |
++---------------+--------------------------------------------------------------------+
+|  DeployRoleArn|  arn:aws:iam::123456789012:role/github-actions-inventory-agent-deploy|
++---------------+--------------------------------------------------------------------+
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Deploy</span><span class="code-ref-file">inventory-agent-aws-deployment-code/.github/workflows/deploy.yml</span></div>
 <pre><code data-lang="yaml">
 # =============================================================================
 # Deploy to AWS — the CI/CD version of docs/02-deploy-by-hand.html
@@ -1018,19 +1172,21 @@ name: Deploy to AWS
 on:
   push:
     branches: [main]
+    # Path filter skips expensive Docker builds &amp; deploys on docs-only commits
     paths:
       - &quot;backend/**&quot;
       - &quot;frontend/**&quot;
       - &quot;db/**&quot;
       - &quot;infra/inventory-stack.yaml&quot;
       - &quot;.github/workflows/deploy.yml&quot;
+  # Allows triggering a manual redeploy from the GitHub Actions UI
   workflow_dispatch:
 
 permissions:
   id-token: write   # needed to request the OIDC token for AWS
   contents: read
 
-# never run two deployments of the same version at once
+# Queue overlapping pushes instead of cancelling mid-flight CloudFormation updates
 concurrency:
   group: deploy-${{ vars.DEPLOY_VERSION || &#x27;v1&#x27; }}
   cancel-in-progress: false
@@ -1044,9 +1200,11 @@ jobs:
   deploy:
     name: Build, push and deploy
     runs-on: ubuntu-latest
+    # Failsafe timeout prevents a stalled ECS stabilization from burning runner minutes
     timeout-minutes: 40
 
     steps:
+      # Fail fast before building images if required repo variables or secrets are missing
       - name: Check repository configuration
         env:
           AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
@@ -1058,6 +1216,21 @@ jobs:
           [ -z &quot;$OPENAI_API_KEY&quot; ] &amp;&amp; missing=&quot;$missing OPENAI_API_KEY(secret)&quot;
 # ... (see full file: deploy.yml)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+GitHub Actions — Workflow: Deploy to AWS (main)
+  ✓ Check repository configuration (1s)
+  ✓ Configure AWS credentials via OIDC (2s)
+  ✓ Build and push backend &amp; frontend images to ECR (1m 42s)
+  ✓ Sync secrets to SSM Parameter Store (3s)
+  ✓ Deploy CloudFormation stack inventory-agent-v1 (4m 18s)
+
+Job Summary:
+  Stack:   inventory-agent-v1 (us-east-1)
+  App URL: http://inventory-alb-v1-984312045.us-east-1.elb.amazonaws.com
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1117,6 +1290,7 @@ jobs:
                         <div class="part-body" id="body-8-how-all-building-blocks-connect-code">
                             <div class="code-ref-header"><span class="code-ref-title">Dockerfile</span><span class="code-ref-file">inventory-agent-aws-deployment-code/backend/Dockerfile</span></div>
 <pre><code data-lang="dockerfile">
+# Slim base image keeps ECR pulls and ECS Fargate cold starts fast
 FROM python:3.11-slim
 
 # Set working directory to app root so relative paths (../db/) work correctly
@@ -1128,6 +1302,7 @@ COPY db/schema.sql ./db/schema.sql
 
 WORKDIR /app/backend
 
+# --no-cache-dir omits pip&#x27;s download cache to shrink the final container image
 RUN pip install --no-cache-dir -r requirements.txt
 
 # The SQLite file lives on a persistent volume mounted at /app/data (EFS on AWS).
@@ -1137,16 +1312,32 @@ ENV PORT=8000
 
 EXPOSE 8000
 
-# Health check without curl (not installed in python:slim)
+# Health check uses stdlib urllib so we don&#x27;t have to install curl in python:slim
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c &quot;import urllib.request,os; urllib.request.urlopen(&#x27;http://127.0.0.1:&#x27; + os.environ.get(&#x27;PORT&#x27;,&#x27;8000&#x27;) + &#x27;/health&#x27;, timeout=4)&quot; || exit 1
 
-# init_db.py is idempotent: creates schema + seeds sample data if not present
+# init_db.py is idempotent: creates schema + seeds sample data if not present before Uvicorn binds 0.0.0.0
 CMD [&quot;sh&quot;, &quot;-c&quot;, &quot;python init_db.py &amp;&amp; uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2&quot;]
-</code></pre><div class="code-ref-header"><span class="code-ref-title">Docker Compose</span><span class="code-ref-file">inventory-agent-aws-deployment-code/docker-compose.yaml</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ docker build -f backend/Dockerfile -t inventory-backend:v1 .
+[+] Building 18.4s (10/10) FINISHED
+ =&gt; exporting to image inventory-backend:v1
+
+$ docker run -p 8000:8000 -e OPENAI_API_KEY=sk-... inventory-backend:v1
+Database initialized and seeded at: /app/data/inventory.db
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started parent process [7]
+INFO:     Started server process [9]
+INFO:     Started server process [10]
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">Docker Compose</span><span class="code-ref-file">inventory-agent-aws-deployment-code/docker-compose.yaml</span></div>
 <pre><code data-lang="yaml">
 services:
   backend:
+    # Build context is repo root so backend/Dockerfile can COPY both backend/ and db/schema.sql
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -1158,6 +1349,7 @@ services:
       - .env
     environment:
       - DB_PATH=/app/data/inventory.db
+    # Mirrors the Dockerfile probe so Compose knows when /health is ready for frontend traffic
     healthcheck:
       test: [&quot;CMD&quot;, &quot;python&quot;, &quot;-c&quot;, &quot;import urllib.request; urllib.request.urlopen(&#x27;http://127.0.0.1:8000/health&#x27;, timeout=4)&quot;]
       interval: 30s
@@ -1176,13 +1368,28 @@ services:
     environment:
       - BACKEND_URL=http://backend:8000   # Overrides .env — uses Docker network name
       - PORT=7860
+    # Wait for backend&#x27;s healthcheck to pass so Gradio doesn&#x27;t serve requests before the API is up
     depends_on:
       backend:
         condition: service_healthy
 
+# Named volume managed by Docker; survives `docker compose down` unless `-v` is passed
 volumes:
   db_data:
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ docker compose up --build
+[+] Running 3/3
+ ✔ Network inventory-agent_default       Created
+ ✔ Container inventory-agent-backend-1   Healthy
+ ✔ Container inventory-agent-frontend-1  Started
+backend-1   | Database initialized and seeded at: /app/data/inventory.db
+backend-1   | INFO:     Uvicorn running on http://0.0.0.0:8000
+frontend-1  | * Running on local URL:  http://0.0.0.0:7860
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

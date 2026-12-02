@@ -90,8 +90,10 @@ services:
       POSTGRES_USER: auction
       POSTGRES_PASSWORD: auction
       POSTGRES_DB: postgres
+    # Map to non-default host port 55432 to avoid colliding with a local Postgres instance.
     ports:
       - "55432:5432"
+    # Healthcheck lets dependent setup scripts wait until Postgres accepts SQL connections.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U auction -d postgres"]
       interval: 2s
@@ -102,7 +104,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Disable RDB snapshots and AOF persistence: Redis is used only for ephemeral pub/sub & cache.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # Bind to loopback (127.0.0.1) so local dev services are not exposed on the LAN.
     ports:
       - "127.0.0.1:56379:6379"
     healthcheck:
@@ -116,9 +120,11 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: auction
       RABBITMQ_DEFAULT_PASS: auction
+    # 56726 = AMQP broker port; 15676 = web management UI for inspecting queues and DLQs.
     ports:
       - "127.0.0.1:56726:5672"
       - "127.0.0.1:15676:15672"
+    # RabbitMQ boots slower than Redis/Postgres, so allow up to 20 retries (40s).
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 2s
@@ -130,18 +136,41 @@ services:
   jaeger:
     image: jaegertracing/all-in-one:1.76.0
     environment:
+      # Whitelist every multi-bidder dev origin (including subdomains) so browser OTLP spans pass CORS.
       COLLECTOR_OTLP_HTTP_CORS_ALLOWED_ORIGINS: "http://localhost:5106,http://127.0.0.1:5106,http://bidder-two.localhost:5106,http://bidder-three.localhost:5106,http://localhost:5107,http://127.0.0.1:5107,http://bidder-two.localhost:5107,http://bidder-three.localhost:5107,http://localhost:5108,http://127.0.0.1:5108,http://bidder-two.localhost:5108,http://bidder-three.localhost:5108"
       COLLECTOR_OTLP_HTTP_CORS_ALLOWED_HEADERS: "Content-Type"
+    # Enable OTLP receiver so Node/browser OpenTelemetry SDKs can push traces directly to Jaeger.
     command:
       - "--collector.otlp.enabled=true"
+    # 16686 = Jaeger UI; 4318 = OTLP/HTTP trace ingestion endpoint.
     ports:
       - "127.0.0.1:16686:16686"
       - "127.0.0.1:4318:4318"
+    # Port 14269 is Jaeger's internal admin/health endpoint.
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:14269/"]
       interval: 2s
       timeout: 5s
 # ... (see full file: docker-compose.yml)
+```
+
+**Usage & Sample Output:**
+
+```text
+$ docker compose up -d
+[+] Running 5/5
+ ✔ Network codex-project-code_default       Created                 0.1s
+ ✔ Container codex-project-code-postgres-1  Healthy                 3.4s
+ ✔ Container codex-project-code-redis-1     Healthy                 2.6s
+ ✔ Container codex-project-code-rabbitmq-1  Healthy                 9.8s
+ ✔ Container codex-project-code-jaeger-1    Healthy                 2.9s
+
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE    STATUS                    PORTS
+jaeger     Up 14 seconds (healthy)   127.0.0.1:4318->4318/tcp, 127.0.0.1:16686->16686/tcp
+postgres   Up 14 seconds (healthy)   0.0.0.0:55432->5432/tcp
+rabbitmq   Up 14 seconds (healthy)   127.0.0.1:56726->5672/tcp, 127.0.0.1:15676->15672/tcp
+redis      Up 14 seconds (healthy)   127.0.0.1:56379->6379/tcp
 ```
 
 ---
@@ -193,11 +222,16 @@ import Fastify from 'fastify';
 import pg from 'pg';
 import { z } from 'zod';
 
+// Fall back to the local Docker Compose Postgres instance for Part 2's isolated database.
 const connectionString = process.env.DATABASE_URL ?? 'postgres://auction:auction@localhost:55432/auction_part_2';
 
+// Validate query/path params at the HTTP boundary before touching SQL.
 const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
 const categorySchema = z.enum(['GPUs', 'CPUs', 'Memory', 'Chassis', 'Networking', 'Cooling']);
+
+// Enforce domain invariants with Zod: integer cents avoid floating-point money bugs,
+// and the refine check ensures an auction cannot be created already expired or closing immediately.
 const createAuctionSchema = z.object({
   userId: z.number().int().positive(),
   title: z.string().trim().min(3).max(120),
@@ -211,11 +245,13 @@ const createAuctionSchema = z.object({
   message: 'Closing time must be in the future',
   path: ['endsAt'],
 });
+
 const createBidSchema = z.object({
   userId: z.number().int().positive(),
   amountCents: z.number().int().positive().max(1_000_000_000),
 });
 
+// Map display categories to frontend artwork asset keys.
 const artByCategory = {
   GPUs: 'gpu',
   CPUs: 'cpu',
@@ -225,11 +261,14 @@ const artByCategory = {
   Cooling: 'cooling',
 } as const;
 
+// Produce URL-safe slugs: NFKD decomposes accents so diacritics can be stripped cleanly,
+// and fallback to 'auction' if the title had only punctuation.
 function slugify(title: string): string {
   return title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'auction';
 }
 
+// Mirrors the joined SQL projection returned by auction listing and detail queries.
 type AuctionRow = {
   slug: string;
   title: string;
@@ -247,6 +286,34 @@ type AuctionRow = {
   condition: string;
   description: string;
 // ... (see full file: app.ts)
+```
+
+**Usage & Sample Output:**
+
+```text
+$ curl -s -X POST http://localhost:4002/api/auctions \
+  -H "Content-Type: application/json" \
+  -d '{"userId":1,"title":"NVIDIA RTX 4090 Founders Edition","category":"GPUs","description":"Lightly used in climate-controlled rack, original box included.","condition":"Mint","location":"Austin, TX","startingPriceCents":140000,"endsAt":"2026-12-03T18:00:00Z"}' | jq
+{
+  "slug": "nvidia-rtx-4090-founders-edition",
+  "title": "NVIDIA RTX 4090 Founders Edition",
+  "category": "GPUs",
+  "art": "gpu",
+  "currentPriceCents": 140000,
+  "bidCount": 0,
+  "currentBidder": null,
+  "endsAt": "2026-12-03T18:00:00.000Z"
+}
+
+$ curl -s -X POST http://localhost:4002/api/auctions/nvidia-rtx-4090-founders-edition/bids \
+  -H "Content-Type: application/json" \
+  -d '{"userId":2,"amountCents":145000}' | jq
+{
+  "slug": "nvidia-rtx-4090-founders-edition",
+  "currentPriceCents": 145000,
+  "bidCount": 1,
+  "currentBidder": "bidder-two"
+}
 ```
 
 ---
@@ -296,7 +363,9 @@ import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
 import pg from 'pg';
 import { z } from 'zod';
+// Real-time event contract published over Redis/SSE when bids, closes, or payments mutate an auction.
 import type { AuctionChangedEvent } from './realtime.js';
+// Payment client + HMAC signature verification + Zod payload schema for mock Stripe webhooks.
 import {
   createMockStripeClient,
   type StripeClient,
@@ -304,6 +373,7 @@ import {
   stripeWebhookEventSchema,
   verifyStripeSignature,
 } from './payments.js';
+// Distributed tracing helpers: propagate W3C traceparent across HTTP, RabbitMQ jobs, and Stripe callbacks.
 import {
   activeTraceparent,
   contextFromHeaders,
@@ -316,6 +386,8 @@ const connectionString = process.env.DATABASE_URL ?? 'postgres://auction:auction
 const listQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const slugParamsSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
 const categorySchema = z.enum(['GPUs', 'CPUs', 'Memory', 'Chassis', 'Networking', 'Cooling']);
+
+// Part 8 drops the >60s refine constraint so cross-stack tests can create fast-closing auctions.
 const createAuctionSchema = z.object({
   userId: z.number().int().positive(),
   title: z.string().trim().min(3).max(120),
@@ -326,10 +398,12 @@ const createAuctionSchema = z.object({
   startingPriceCents: z.number().int().positive().max(1_000_000_000),
   endsAt: z.string().datetime({ offset: true }),
 });
+
 const createBidSchema = z.object({
   userId: z.number().int().positive(),
   amountCents: z.number().int().positive().max(1_000_000_000),
 });
+// Checkout endpoints accept userId either in JSON body (POST) or coerced from query string (GET).
 const checkoutBodySchema = z.object({ userId: z.number().int().positive() });
 const checkoutQuerySchema = z.object({ userId: z.coerce.number().int().positive() });
 
@@ -351,6 +425,25 @@ type AuctionRow = {
   slug: string;
   title: string;
 // ... (see full file: app.ts)
+```
+
+**Usage & Sample Output:**
+
+```text
+$ curl -s -X POST http://localhost:4008/api/auctions/rtx-4090-fe/checkout \
+  -H "Content-Type: application/json" \
+  -H "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" \
+  -d '{"userId":2}' | jq
+{
+  "sessionId": "cs_test_9c8f1a2b",
+  "checkoutUrl": "http://localhost:4242/checkout/cs_test_9c8f1a2b",
+  "status": "open",
+  "amountCents": 145000
+}
+
+# After mock-stripe delivers signed POST /api/webhooks/stripe with the same traceparent:
+# HTTP/1.1 200 OK
+# {"received":true,"auctionSlug":"rtx-4090-fe","paymentStatus":"paid"}
 ```
 
 ---
@@ -388,24 +481,29 @@ Code written by an AI agent must be reviewed with the same rigor as a teammate's
 **Auctionclose** (`codex-project-code/part-8-cross-stack-debugging/web/src/auctionClose.ts`)
 
 ```typescript
+// Injectable clock/timer interface so unit tests can advance time deterministically without real sleeps.
 export type AuctionCloseRefreshEnvironment = {
   now(): number;
   setTimeout(callback: () => void, delayMs: number): number;
   clearTimeout(timer: number): void;
 };
 
+// Default runtime adapter bound to the browser's global clock and timers.
 const browserEnvironment: AuctionCloseRefreshEnvironment = {
   now: () => Date.now(),
   setTimeout: (callback, delayMs) => window.setTimeout(callback, delayMs),
   clearTimeout: (timer) => window.clearTimeout(timer),
 };
 
+// Ensures the UI learns the final close outcome even if an SSE/realtime close event is missed
+// or the backend worker finishes closing the auction slightly after `endsAt`.
 export function watchAuctionCloseOutcome(
   endsAt: string,
   closedAt: string | null,
   refresh: () => Promise<void>,
   environment: AuctionCloseRefreshEnvironment = browserEnvironment,
 ): () => void {
+  // Already closed on the server — no polling needed; return a no-op disposer.
   if (closedAt) return () => undefined;
 
   let stopped = false;
@@ -415,18 +513,42 @@ export function watchAuctionCloseOutcome(
   const schedule = (delayMs: number) => {
     timer = environment.setTimeout(() => {
       timer = null;
+      // Swallow transient network errors so a single failed fetch never kills the retry loop,
+      // then poll every 1s until the caller sees `closedAt` and invokes the cleanup callback.
       void refresh().catch(() => undefined).finally(() => {
         if (!stopped) schedule(1_000);
       });
     }, delayMs);
   };
 
+  // Sleep until the exact auction deadline (or fire immediately if already past `endsAt`).
   schedule(Math.max(0, deadline - environment.now()));
+
+  // Return a React useEffect-compatible cleanup function that halts any future retry.
   return () => {
     stopped = true;
     if (timer !== null) environment.clearTimeout(timer);
   };
 }
+```
+
+**Usage & Sample Output:**
+
+```text
+// Example usage in a React effect or test harness:
+const stopWatching = watchAuctionCloseOutcome(
+  '2026-12-02T14:00:05.000Z',
+  null,
+  async () => {
+    const auction = await fetchAuction('rtx-4090-fe');
+    console.log('refreshed closedAt:', auction.closedAt);
+    if (auction.closedAt) stopWatching();
+  },
+);
+
+// Console timeline (assuming current time is 14:00:00.000Z):
+// [14:00:05.002Z] refreshed closedAt: null                     // fires at deadline
+// [14:00:06.018Z] refreshed closedAt: 2026-12-02T14:00:05.412Z // 1s retry sees worker result -> stops
 ```
 
 ---
@@ -484,6 +606,7 @@ import { createRefreshCoalescer } from './liveAuction';
 describe('live auction refresh coalescing', () => {
   it('turns overlapping requests into one in-flight and one trailing refresh', async () => {
     let releaseFirst: (() => void) | undefined;
+    // First call pauses on a deferred promise so we can trigger overlapping SSE events while it's in flight.
     const refresh = vi.fn()
       .mockImplementationOnce(() => new Promise<void>((resolve) => {
         releaseFirst = resolve;
@@ -491,10 +614,13 @@ describe('live auction refresh coalescing', () => {
       .mockResolvedValue(undefined);
     const coalescedRefresh = createRefreshCoalescer(refresh);
 
+    // Three rapid events arrive; only the first starts immediately while the other two coalesce into one pending run.
     const first = coalescedRefresh();
     const second = coalescedRefresh();
     const third = coalescedRefresh();
     expect(refresh).toHaveBeenCalledTimes(1);
+
+    // Completing the first refresh drains the single trailing refresh so the UI still sees the latest state.
     releaseFirst?.();
     await Promise.all([first, second, third]);
 
@@ -502,6 +628,7 @@ describe('live auction refresh coalescing', () => {
   });
 
   it('allows a later event to retry after a failed background refresh', async () => {
+    // Verify the coalescer resets its in-flight state in a `finally` block so a rejected fetch doesn't wedge it.
     const refresh = vi.fn()
       .mockRejectedValueOnce(new Error('temporary read failure'))
       .mockResolvedValue(undefined);
@@ -512,6 +639,23 @@ describe('live auction refresh coalescing', () => {
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 });
+```
+
+**Sample Output:**
+
+```text
+$ npx vitest run src/liveAuction.test.ts
+
+ RUN  v3.1.1 /workspace/codex-project-code/part-8-cross-stack-debugging/web
+
+ ✓ src/liveAuction.test.ts (2 tests) 6ms
+   ✓ live auction refresh coalescing (2)
+     ✓ turns overlapping requests into one in-flight and one trailing refresh 3ms
+     ✓ allows a later event to retry after a failed background refresh 2ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  412ms
 ```
 
 ---
@@ -684,6 +828,8 @@ import {
   type SamplingResult,
 } from '@opentelemetry/sdk-trace-base';
 
+// Custom root sampler keeps Jaeger focused on business flows:
+// only root spans explicitly prefixed with `mock-stripe.` are recorded; noisy healthchecks are dropped.
 class StripeRootSampler implements Sampler {
   shouldSample(
     _parentContext: Parameters<Sampler['shouldSample']>[0],
@@ -702,13 +848,19 @@ class StripeRootSampler implements Sampler {
   }
 }
 
+// Must be initialized before the HTTP server starts so Undici's `fetch` is patched in time.
 const sdk = new NodeSDK({
   serviceName: process.env.OTEL_SERVICE_NAME ?? 'mock-stripe',
+  // Skip cloud/host resource detectors to keep local startup fast and deterministic.
   autoDetectResources: false,
+  // Respect incoming upstream sampling decisions (from the auction server), falling back to StripeRootSampler for roots.
   sampler: new ParentBasedSampler({ root: new StripeRootSampler() }),
+  // Exports OTLP/HTTP spans to OTEL_EXPORTER_OTLP_ENDPOINT (Jaeger on localhost:4318).
   traceExporter: new OTLPTraceExporter(),
   instrumentations: [new UndiciInstrumentation({
+    // Prevent orphan HTTP client spans from background traffic outside a traced business operation.
     requireParentforSpans: true,
+    // Give outbound webhook calls a domain-meaningful span name instead of generic "HTTP POST".
     requestHook(span, request) {
       if (request.path === '/api/webhooks/stripe') {
         span.updateName('winner.purchase.webhook HTTP');
@@ -719,8 +871,24 @@ const sdk = new NodeSDK({
 
 sdk.start();
 
+// Flush buffered spans cleanly on container stop or Ctrl+C.
 process.once('SIGTERM', () => void sdk.shutdown());
 process.once('SIGINT', () => void sdk.shutdown());
+```
+
+**Usage & Sample Output:**
+
+```text
+$ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+  node --import ./dist/otel.js ./dist/index.js
+mock-stripe listening on http://127.0.0.1:4242
+
+# Resulting trace tree visible in Jaeger (http://127.0.0.1:16686):
+# Trace 4bf92f3577b34da6a3ce929d0e0e4736 (total: 42.6ms)
+# ├─ [auction-server] winner.checkout.create            (14.2ms)
+# └─ [mock-stripe]    mock-stripe.checkout.complete     (21.8ms)
+#    └─ [mock-stripe] winner.purchase.webhook HTTP      (11.4ms)  <- renamed by requestHook
+#       └─ [auction-server] winner.purchase.webhook     ( 8.9ms)
 ```
 
 **Tracing** (`codex-project-code/stripe-service/src/tracing.ts`)
@@ -737,18 +905,25 @@ import {
   type Span,
 } from '@opentelemetry/api';
 
+// Named tracer scopes all manual business spans emitted by the mock Stripe service.
 const tracer = trace.getTracer('mock-stripe-business');
 
+// Reconstruct an OpenTelemetry Context from a stored or received W3C `traceparent` header
+// so asynchronous callbacks (e.g., webhook delivery) attach to the original checkout trace.
 export function contextFromTraceparent(traceparent?: string): Context {
   return traceparent ? propagation.extract(ROOT_CONTEXT, { traceparent }) : ROOT_CONTEXT;
 }
 
+// Serialize the currently active span context into a W3C `traceparent` string
+// for persisting in DB rows or forwarding over queues/webhooks.
 export function activeTraceparent(): string | null {
   const carrier: Record<string, string> = {};
   propagation.inject(context.active(), carrier);
   return carrier.traceparent ?? null;
 }
 
+// Run an async business operation inside a child span: guarantees context activation
+// (so outbound Undici fetches inherit this span), error recording, and `span.end()` on every exit path.
 export async function withStripeSpan<T>(
   name: string,
   attributes: Attributes,
@@ -760,6 +935,7 @@ export async function withStripeSpan<T>(
     try {
       return await work(span);
     } catch (error) {
+      // Attach stack trace + mark span ERROR so Jaeger highlights failed payment/webhook attempts.
       span.recordException(error instanceof Error ? error : String(error));
       span.setStatus({ code: SpanStatusCode.ERROR });
       throw error;
@@ -768,6 +944,26 @@ export async function withStripeSpan<T>(
     }
   });
 }
+```
+
+**Usage & Sample Output:**
+
+```text
+// Example usage when completing a checkout session and dispatching a webhook:
+const parentCtx = contextFromTraceparent(session.traceparent);
+
+await withStripeSpan(
+  'mock-stripe.checkout.complete',
+  { 'stripe.session_id': session.id, 'auction.slug': session.auctionSlug },
+  parentCtx,
+  async () => {
+    console.log('outbound traceparent:', activeTraceparent());
+    await deliverSignedWebhook(session);
+  },
+);
+
+// Output:
+// outbound traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-a91c4e82f01b3d74-01
 ```
 
 ---

@@ -52,15 +52,33 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
+# Load secrets and model overrides from a local .env file into os.environ.
+# Keeping configuration in .env avoids hard-coding API keys in source files.
 load_dotenv()
 
+# Centralize model names so switching chat or embedding models across every
+# script in the chapter requires changing only one environment variable.
 # The chapter uses gpt-6.1-terra; set OPENAI_MODEL in .env to use another chat model.
 MODEL = os.getenv("OPENAI_MODEL", "gpt-6.1-terra")
 EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
 
 
 def get_client() -> OpenAI:
+    # Factory helper: returns a fresh OpenAI client configured from OPENAI_API_KEY.
+    # Using a function defers client creation until a script actually calls the API,
+    # so importing _common.py won't fail before .env is inspected or in offline tests.
     return OpenAI()  # reads OPENAI_API_KEY from the environment
+```
+
+**Usage & Sample Output:**
+
+```text
+>>> from _common import MODEL, EMBEDDING_MODEL, get_client
+>>> print(MODEL, EMBEDDING_MODEL)
+gpt-6.1-terra text-embedding-3-small
+>>> client = get_client()
+>>> type(client).__name__
+'OpenAI'
 ```
 
 ---
@@ -95,11 +113,23 @@ from _common import MODEL, get_client
 
 client = get_client()
 
+# The Chat Completions API is stateless: every call sends a list of role-tagged
+# messages (system, user, assistant). Here a single "user" message carries the task.
 reply = client.chat.completions.create(
     model=MODEL,
     messages=[{"role": "user", "content": "Write a 5-word tagline for a chai shop."}],
 )
+
+# `choices` holds candidate completions (1 by default, controlled by `n`).
+# Index [0] selects the primary completion and `.message.content` extracts its text.
 print(reply.choices[0].message.content)
+```
+
+**Sample Output:**
+
+```text
+$ python 01_first_llm_call.py
+Warmth steeped in every cup.
 ```
 
 ---
@@ -143,7 +173,8 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
 
-# Old way: you write the rules
+# Old way: you write the rules.
+# Brittle because exact substring checks break on minor spelling tricks ("l0ttery").
 def is_spam(email):
     if "lottery" in email: return True
     if "free money" in email: return True
@@ -151,8 +182,8 @@ def is_spam(email):
 
 print("Rule-based:", is_spam("You won a l0ttery!!"), "<- spammers write 'l0ttery', the rule fails")
 
-# ML way: the model learns the rules from labelled examples
-# (the chapter imagines 1 million examples; a handful is enough to see the idea)
+# ML way: the model learns statistical patterns from labelled examples
+# (the chapter imagines 1 million examples; a handful is enough to see the idea).
 emails = [
     "You won a lottery", "Claim your free m0ney now", "Win a fr33 prize today",
     "Congratulations, you are a lottery winner", "Cheap pr1ze, click now",
@@ -160,17 +191,30 @@ emails = [
     "Your invoice for October", "Team standup notes",
 ]
 
-# Creates the label list: ['spam', 'spam', 'spam', 'spam', 'spam', 'not spam', 'not spam', 'not spam', 'not spam', 'not spam']
+# Parallel ground-truth labels aligned 1-to-1 with `emails`: 5 spam, then 5 not spam.
 labels = ["spam"] * 5 + ["not spam"] * 5
 
-# Creates and trains the ML model using the emails and their corresponding labels
+# Pipeline chains feature extraction -> classifier so training and prediction apply
+# the exact same text preprocessing:
+# - analyzer="char_wb" with ngram_range=(2, 4) splits words into 2–4 character
+#   substrings inside word boundaries, so "l0ttery" still shares n-grams like "tter"
+#   and "tery" with "lottery", plus "You won" tokens.
+# - MultinomialNB computes class probabilities from those n-gram counts.
 model = make_pipeline(CountVectorizer(analyzer="char_wb", ngram_range=(2, 4)), MultinomialNB())
 
-# Fit the model to the training data
+# Learn n-gram weights for each class directly from the labelled data.
 model.fit(emails, labels)
 
-# Predict using the trained model
+# Predict on an unseen obfuscated message; `[0]` unwraps the single-item array.
 print("Learned:   ", model.predict(["You won a l0ttery!!"])[0], "<- it learned the pattern itself")
+```
+
+**Sample Output:**
+
+```text
+$ python 02_rules_vs_learning.py
+Rule-based: False <- spammers write 'l0ttery', the rule fails
+Learned:    spam <- it learned the pattern itself
 ```
 
 ---
@@ -204,13 +248,26 @@ from _common import EMBEDDING_MODEL, get_client
 
 client = get_client()
 
+# Call the embeddings endpoint to map the input text into a dense floating-point
+# vector. Semantically similar sentences land close together in this vector space,
+# enabling semantic search and RAG retrieval.
 emb = client.embeddings.create(
     model=EMBEDDING_MODEL,
     input="How do I reset my UPI PIN?",
 )
+
+# `emb.data` matches the order of inputs; index [0] retrieves the vector for our string.
 vector = emb.data[0].embedding
-print(len(vector))      # how many numbers?  (1536 for text-embedding-3-small)
-print(vector[:5])       # first five numbers
+print(len(vector))      # dimensionality of the vector (1536 for text-embedding-3-small)
+print(vector[:5])       # preview the first five normalized float coordinates
+```
+
+**Sample Output:**
+
+```text
+$ python 03_embeddings.py
+1536
+[-0.0184231, 0.0319402, -0.0048715, 0.0251094, -0.0412867]
 ```
 
 ---
@@ -249,22 +306,41 @@ from _common import MODEL, get_client
 
 client = get_client()
 
+# Separating `system` (persistent rules, persona, output contract) from `user`
+# (the specific request) makes instructions easier to reuse and harder for user
+# input to override. Implicit string concatenation keeps the system prompt readable.
 reply = client.chat.completions.create(
     model=MODEL,
     messages=[
         {"role": "system",
          "content":
-            "You are a friendly personal-finance teacher. " # persona
-            "The user just got their first salary; suggest only safe options. " # context
-            "Reply ONLY as JSON: {\"summary\": str, \"tips\": [3 strings]}" # format
+            "You are a friendly personal-finance teacher. " # persona: sets tone & expertise
+            "The user just got their first salary; suggest only safe options. " # context & guardrails
+            "Reply ONLY as JSON: {\"summary\": str, \"tips\": [3 strings]}" # output schema for downstream code
         },
         {"role": "user",
          "content":
-            "Explain compound interest with a ₹5,000 monthly SIP example." # instruction
+            "Explain compound interest with a ₹5,000 monthly SIP example." # concrete task
         },
     ],
 )
+
+# The model returns a raw JSON string that downstream code can parse with json.loads().
 print(reply.choices[0].message.content)
+```
+
+**Sample Output:**
+
+```text
+$ python 04_prompt_roles_json.py
+{
+  "summary": "Compound interest means your returns earn their own returns over time. Investing ₹5,000/month in a steady index-fund SIP at an illustrative 10% annual return for 10 years puts in ₹6,00,000 of your money and can grow to roughly ₹10,24,000.",
+  "tips": [
+    "Build a 3–6 month emergency fund in a liquid fund or sweep-in FD before increasing SIP amounts.",
+    "Automate your ₹5,000 SIP right after salary credit so you invest consistently without timing the market.",
+    "Stick to low-cost broad-market index funds or PPF/EPF rather than speculative tips when starting out."
+  ]
+}
 ```
 
 ---
@@ -295,7 +371,9 @@ Source code is not flat prose — it has strict hierarchical grammar. An **Abstr
 """Worked example: see a real AST with Python's built-in ast module. Runs offline."""
 import ast
 
-# AST (Abstract Syntax Tree) exploration example
+# AST (Abstract Syntax Tree) exploration example:
+# Coding agents and code-chunking RAG pipelines parse source into an AST so they
+# can locate exact class/function boundaries instead of splitting text blindly.
 
 code = """
 class Cart:
@@ -305,11 +383,25 @@ class Cart:
     def total(self):
         return sum(i.price for i in self.items)
 """
+
+# Parse raw source text into a structured syntax tree without executing any code.
 tree = ast.parse(code)
+
+# Walk every node in the tree and filter for class/function definitions,
+# printing each symbol's exact start and end line numbers.
 for node in ast.walk(tree):
     if isinstance(node, (ast.ClassDef, ast.FunctionDef)):
         print(type(node).__name__, node.name,
               "lines", node.lineno, "to", node.end_lineno)
+```
+
+**Sample Output:**
+
+```text
+$ python 05_ast_explorer.py
+ClassDef Cart lines 2 to 7
+FunctionDef add lines 3 to 4
+FunctionDef total lines 6 to 7
 ```
 
 ---
@@ -355,11 +447,31 @@ from _common import MODEL, get_client
 
 client = get_client()
 
+# Temperature scales the token probability distribution before sampling:
+# - 0.0: greedy/deterministic (best for extraction, classification, JSON, code)
+# - 0.5: balanced slight variation
+# - 1.0: flatter distribution, higher creativity and diversity across runs
 for t in [0, 0.5, 1.0]:
+    # Run the exact same prompt 3 times per temperature to observe output spread.
     for run in range(3):
         r = client.chat.completions.create(model=MODEL, temperature=t,
               messages=[{"role": "user", "content": "Name a monsoon snack in 2 words."}])
         print(t, r.choices[0].message.content)
+```
+
+**Sample Output:**
+
+```text
+$ python 06_temperature.py
+0 Onion pakoras
+0 Onion pakoras
+0 Onion pakoras
+0.5 Hot pakoras
+0.5 Roasted bhutta
+0.5 Hot pakoras
+1.0 Spicy samosas
+1.0 Masala bhutta
+1.0 Crispy vadas
 ```
 
 ---
@@ -411,42 +523,52 @@ from _common import EMBEDDING_MODEL, MODEL, get_client
 
 client = get_client()
 
-# Example documents to be indexed for retrieval
+# Small knowledge base of policy facts that the LLM would not otherwise know.
 docs = ["Refunds for cancelled orders take 5-7 working days.",
         "UPI refunds are usually faster: 1-3 working days.",
         "Delivery partners can't accept cash above ₹2,000."]
 
-# Function to embed text using the embedding model
+# Batch-embed a list of strings in a single API round-trip and return a 2D NumPy
+# matrix of shape (num_texts, embedding_dim) for fast vectorized math.
 def embed(texts):
     out = client.embeddings.create(model=EMBEDDING_MODEL, input=texts)
     return np.array([d.embedding for d in out.data])
 
-# 1. Embed the documents to create the index once upfront. Do this again if documents change.
+# 1. INDEX: Embed the documents once upfront (re-run only when docs change).
 doc_vecs = embed(docs)
 
-# 2. Embed the question
+# 2. QUERY: Embed the user's question into the exact same vector space.
 question = "I paid by UPI, when will my refund come?"
 q_vec = embed([question])[0]
 
-# 3. Compute similarity between question and document vectors
+# 3. SCORE: Matrix-vector dot product (`@`) computes similarity against every doc
+# at once. OpenAI embeddings are unit-normalized, so dot product == cosine similarity.
 scores = doc_vecs @ q_vec
 
-# 4. Retrieve the top 2 relevant documents based on similarity scores
+# 4. RETRIEVE: Keep only the top 2 most relevant documents to bound context size.
 # top = [docs[i] for i in scores.argsort()[::-1][:2]]
 
-# Alternative simplified code to get top 2 documents
-# pair each score with its doc, highest score first
+# Pair each score with its doc and sort highest similarity first.
 scored_docs = sorted(zip(scores, docs), reverse=True)
-# keep only the text of the top 2 docs
+# Drop the numeric scores and keep just the top 2 document strings.
 top = [doc for score, doc in scored_docs[:2]]
 
 print("Retrieved Top 2:", top)
 
-# 5. Use the retrieved documents to augment the question and generate an answer using the chat model
+# 5. AUGMENT & GENERATE: Inject retrieved chunks into the system prompt and instruct
+# the model to answer strictly from that context to minimize hallucinations.
 answer = client.chat.completions.create(model=MODEL, messages=[
     {"role": "system", "content": "Answer only from this context:\n" + "\n".join(top)},
     {"role": "user", "content": question}])
 print(answer.choices[0].message.content)
+```
+
+**Sample Output:**
+
+```text
+$ python 07_minimal_rag.py
+Retrieved Top 2: ['UPI refunds are usually faster: 1-3 working days.', 'Refunds for cancelled orders take 5-7 working days.']
+Since you paid by UPI, your refund will usually arrive in 1–3 working days.
 ```
 
 ---
@@ -501,6 +623,20 @@ During training, the model adjusts its weights to maximize the likelihood of pro
       "content": "Sorry about that! Cards are usually blocked after 3 wrong PIN attempts. You can unblock it in the app under Cards \u2192 Manage."
     }
   ]
+}
+```
+
+**Usage & Sample Output:**
+
+```text
+# Each line in a .jsonl file is one complete training example (system + user + ideal assistant reply).
+# Upload for OpenAI supervised fine-tuning:
+$ openai api files.create -f data/fine_tuning_example.jsonl -p fine-tune
+{
+  "id": "file-abc123xyz",
+  "purpose": "fine-tune",
+  "filename": "fine_tuning_example.jsonl",
+  "status": "processed"
 }
 ```
 

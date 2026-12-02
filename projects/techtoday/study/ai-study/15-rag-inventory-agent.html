@@ -184,11 +184,13 @@
 import sqlite3
 
 # &quot;:memory:&quot; = a temporary database that lives in RAM and disappears when the script ends
+# Great for reproducible exercises and unit tests without leaving .db files on disk.
 conn = sqlite3.connect(&quot;:memory:&quot;)
-conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;]
+conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;] instead of positional index
 cur = conn.cursor()             # the &quot;pen&quot; we use to run SQL
 
-# 1) Create two tables linked by sku_id (a FOREIGN KEY)
+# 1) Create two normalized tables linked by sku_id (a FOREIGN KEY).
+#    Separating product inventory from supplier lead times mirrors real ERP schemas.
 cur.executescript(&quot;&quot;&quot;
 CREATE TABLE products (
     sku_id   TEXT PRIMARY KEY,
@@ -204,7 +206,8 @@ CREATE TABLE suppliers (
 );
 &quot;&quot;&quot;)
 
-# 2) Insert rows. executemany runs the same INSERT once per tuple. &quot;?&quot; = safe placeholder.
+# 2) Insert rows. executemany runs the same INSERT once per tuple.
+#    Using &quot;?&quot; placeholders (parameterized queries) prevents SQL injection and handles quoting safely.
 cur.executemany(&quot;INSERT INTO products VALUES (?, ?, ?)&quot;, [
     (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, 150),
     (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   800),
@@ -230,7 +233,8 @@ for r in rows:
     print(f&quot;{r[&#x27;sku_id&#x27;]:&lt;10} {r[&#x27;sku_name&#x27;]:&lt;22} {r[&#x27;stock&#x27;]:&gt;6} {r[&#x27;lead_time_days&#x27;]:&gt;12}  {r[&#x27;supplier_name&#x27;]}&quot;)
 
 
-# 4) A reusable lookup function: one SKU in, one dict out (or None)
+# 4) A reusable lookup function: one SKU in, one dict out (or None).
+#    Returning plain Python dicts makes the data directly JSON-serializable for LLM tool responses.
 def fetch_product(sku_id: str) -&gt; dict | None:
     # ----- TODO 2: Fetch ONE product (joined with its supplier) by sku_id; return it as a dict, or None if not found -----
     # Hint: Same JOIN as above + WHERE UPPER(p.sku_id) = UPPER(?)   (so &quot;sku-002&quot; also works)
@@ -240,16 +244,29 @@ def fetch_product(sku_id: str) -&gt; dict | None:
 
 
 # ... (see full file: 01_sqlite_basics.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">01 Sqlite Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/01_sqlite_basics.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/01_sqlite_basics.py
+# Before completing TODOs 1-2:
+SKU        Name                    Stock  Lead (days)  Supplier
+----------------------------------------------------------------------
+(no rows — fill in TODO 1)
+
+fetch_product(&#x27;sku-002&#x27;) -&gt; None
+fetch_product(&#x27;SKU-999&#x27;) -&gt; None
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">01 Sqlite Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/01_sqlite_basics.py</span></div>
 <pre><code data-lang="python">
 import sqlite3
 
-# &quot;:memory:&quot; = a temporary database that lives in RAM and disappears when the script ends
+# &quot;:memory:&quot; = a temporary database that lives in RAM and disappears when the script ends.
 conn = sqlite3.connect(&quot;:memory:&quot;)
-conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;]
+conn.row_factory = sqlite3.Row  # lets us read columns by name: row[&quot;sku_name&quot;] and convert via dict(row)
 cur = conn.cursor()             # the &quot;pen&quot; we use to run SQL
 
-# 1) Create two tables linked by sku_id (a FOREIGN KEY)
+# 1) Create two normalized tables linked by sku_id (a FOREIGN KEY).
 cur.executescript(&quot;&quot;&quot;
 CREATE TABLE products (
     sku_id   TEXT PRIMARY KEY,
@@ -265,7 +282,7 @@ CREATE TABLE suppliers (
 );
 &quot;&quot;&quot;)
 
-# 2) Insert rows. executemany runs the same INSERT once per tuple. &quot;?&quot; = safe placeholder.
+# 2) Insert rows. executemany runs the same INSERT once per tuple. &quot;?&quot; = safe parameterized placeholder.
 cur.executemany(&quot;INSERT INTO products VALUES (?, ?, ?)&quot;, [
     (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, 150),
     (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   800),
@@ -278,7 +295,7 @@ cur.executemany(&quot;INSERT INTO suppliers VALUES (?, ?, ?)&quot;, [
 ])
 conn.commit()
 
-# 3) Read both tables together with a JOIN
+# 3) Read both tables together with an INNER JOIN on sku_id.
 # ----- TODO 1 (solved): Write a JOIN query that returns sku_id, sku_name, stock, lead_time_days, supplier_name for every product -----
 rows = cur.execute(&quot;&quot;&quot;
     SELECT p.sku_id, p.sku_name, p.stock,
@@ -294,7 +311,8 @@ for r in rows:
     print(f&quot;{r[&#x27;sku_id&#x27;]:&lt;10} {r[&#x27;sku_name&#x27;]:&lt;22} {r[&#x27;stock&#x27;]:&gt;6} {r[&#x27;lead_time_days&#x27;]:&gt;12}  {r[&#x27;supplier_name&#x27;]}&quot;)
 
 
-# 4) A reusable lookup function: one SKU in, one dict out (or None)
+# 4) A reusable lookup function: one SKU in, one dict out (or None).
+#    Case-insensitive matching via UPPER() ensures agent calls like &quot;sku-002&quot; still match.
 def fetch_product(sku_id: str) -&gt; dict | None:
     # ----- TODO 2 (solved): Fetch ONE product (joined with its supplier) by sku_id; return it as a dict, or None if not found -----
     row = cur.execute(
@@ -302,6 +320,20 @@ def fetch_product(sku_id: str) -&gt; dict | None:
         &quot;FROM products p JOIN suppliers s ON s.sku_id = p.sku_id &quot;
 # ... (see full file: 01_sqlite_basics.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/01_sqlite_basics.py
+SKU        Name                    Stock  Lead (days)  Supplier
+----------------------------------------------------------------------
+SKU-001    Wireless Headphones       150           21  TechImports Ltd
+SKU-002    Paracetamol 500mg         800            7  MedSupply Co
+SKU-003    Instant Noodles           300            4  FoodDist Pvt
+
+fetch_product(&#x27;sku-002&#x27;) -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-002&#x27;, &#x27;sku_name&#x27;: &#x27;Paracetamol 500mg&#x27;, &#x27;stock&#x27;: 800, &#x27;lead_time_days&#x27;: 7, &#x27;supplier_name&#x27;: &#x27;MedSupply Co&#x27;}
+fetch_product(&#x27;SKU-999&#x27;) -&gt; None
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -390,7 +422,7 @@ Run it:
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# Our tiny &quot;knowledge base&quot;: six facts about inventory planning
+# Our tiny &quot;knowledge base&quot;: six domain-specific facts about inventory planning
 PASSAGES = [
     &quot;Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)&quot;,
     &quot;Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock&quot;,
@@ -400,12 +432,12 @@ PASSAGES = [
     &quot;ABC Analysis: A-items need tight control, C-items tolerate bulk orders.&quot;,
 ]
 
-# Free local model: every text -&gt; 384 numbers
+# Free local bi-encoder: maps any text into a 384-dimensional semantic vector
 model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
 
 print(&quot;Embedding passages...&quot;)
-# normalize_embeddings=True makes every vector length 1,
-# so cosine similarity becomes a simple dot product
+# normalize_embeddings=True scales every vector to unit L2 norm (|v| = 1),
+# so cosine similarity simplifies to a fast matrix-vector dot product (passage_vectors @ qv).
 passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
 print(f&quot;Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n&quot;)
 
@@ -430,7 +462,23 @@ for query in queries:
     for score, passage in top_k(query):
         print(f&quot;  {score:.3f}  {passage}&quot;)
     print()
-</code></pre><div class="code-ref-header"><span class="code-ref-title">02 Embeddings Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/02_embeddings_basics.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/02_embeddings_basics.py
+Embedding passages...
+Passage matrix shape: (6, 384)  (6 passages x 384 numbers)
+
+Query: &#x27;How do I calculate safety stock?&#x27;
+
+Query: &#x27;What should I know about electronics inventory?&#x27;
+
+Query: &#x27;Tell me about demand patterns for consumer goods.&#x27;
+
+# (top_k returns [] until TODO 1 is implemented)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">02 Embeddings Basics</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/02_embeddings_basics.py</span></div>
 <pre><code data-lang="python">
 &quot;&quot;&quot;
 Step 02 — Embeddings basics: find the most relevant passage for a question
@@ -446,7 +494,7 @@ Run it:
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# Our tiny &quot;knowledge base&quot;: six facts about inventory planning
+# Our tiny &quot;knowledge base&quot;: six domain-specific facts about inventory planning
 PASSAGES = [
     &quot;Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)&quot;,
     &quot;Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock&quot;,
@@ -456,12 +504,12 @@ PASSAGES = [
     &quot;ABC Analysis: A-items need tight control, C-items tolerate bulk orders.&quot;,
 ]
 
-# Free local model: every text -&gt; 384 numbers
+# Free local bi-encoder: every text -&gt; 384 numbers
 model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
 
 print(&quot;Embedding passages...&quot;)
-# normalize_embeddings=True makes every vector length 1,
-# so cosine similarity becomes a simple dot product
+# normalize_embeddings=True scales every vector to unit length (L2 norm = 1),
+# so cosine similarity equals the dot product without needing to divide by norms.
 passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
 print(f&quot;Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n&quot;)
 
@@ -470,7 +518,9 @@ def top_k(query: str, k: int = 3) -&gt; list[tuple[float, str]]:
     &quot;&quot;&quot;Return the k passages most similar to the query as (score, passage), best first.&quot;&quot;&quot;
     # ----- TODO 1 (solved): Embed the query, score it against every passage, and return the top k -----
     qv = model.encode(query, normalize_embeddings=True)
+    # Vectorized matrix-vector multiplication scores all passages in one BLAS call
     scores = passage_vectors @ qv              # one score per passage
+    # np.argsort sorts ascending; [::-1] reverses to descending and [:k] takes the top-k indices
     ranked = np.argsort(scores)[::-1][:k]      # biggest first
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
 
@@ -487,6 +537,29 @@ for query in queries:
         print(f&quot;  {score:.3f}  {passage}&quot;)
     print()
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/02_embeddings_basics.py
+Embedding passages...
+Passage matrix shape: (6, 384)  (6 passages x 384 numbers)
+
+Query: &#x27;How do I calculate safety stock?&#x27;
+  0.718  Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)
+  0.542  Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock
+  0.264  ABC Analysis: A-items need tight control, C-items tolerate bulk orders.
+
+Query: &#x27;What should I know about electronics inventory?&#x27;
+  0.631  Electronics: lead times 14-30 days, high obsolescence risk.
+  0.419  ABC Analysis: A-items need tight control, C-items tolerate bulk orders.
+  0.352  Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock
+
+Query: &#x27;Tell me about demand patterns for consumer goods.&#x27;
+  0.487  FMCG: short lead times 3-7 days, high steady demand.
+  0.341  Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)
+  0.312  Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -557,7 +630,8 @@ for query in queries:
 import chromadb
 from langchain_huggingface import HuggingFaceEmbeddings
 
-# Same local model as Step 02, wrapped by LangChain
+# Same local model as Step 02, wrapped by LangChain for a standard embed_documents/embed_query API.
+# Keeping normalize_embeddings=True ensures unit-length vectors aligned with cosine distance.
 embed = HuggingFaceEmbeddings(
     model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
     model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
@@ -565,8 +639,11 @@ embed = HuggingFaceEmbeddings(
 )
 
 client = chromadb.Client()  # in-memory ChromaDB (nothing saved to disk)
+# Configure the HNSW approximate nearest-neighbor index to use cosine space (default is L2).
 collection = client.create_collection(&quot;inventory_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
 
+# Each document carries structured metadata (&quot;topic&quot;) so retrieval can combine
+# semantic vector search with exact metadata filtering (hybrid pre-filtering).
 docs = [
     {&quot;id&quot;: &quot;ss-formula&quot;,  &quot;text&quot;: &quot;Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.&quot;,   &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
     {&quot;id&quot;: &quot;rop-formula&quot;, &quot;text&quot;: &quot;Reorder Point (ROP) = (avg_daily_demand * lead_time) + safety_stock.&quot;,                   &quot;meta&quot;: {&quot;topic&quot;: &quot;formula&quot;}},
@@ -607,12 +684,28 @@ for chunk in retrieve(&quot;how to calculate stock&quot;, where={&quot;topic&quo
 print(&quot;\n=== Query: &#x27;electronics inventory management&#x27; (categories only) ===&quot;)
 for chunk in retrieve(&quot;electronics inventory management&quot;, where={&quot;topic&quot;: &quot;category&quot;}):
     print(&quot; •&quot;, chunk)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">03 Chromadb Retrieval</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/03_chromadb_retrieval.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/03_chromadb_retrieval.py
+Embedding and storing documents...
+Collection has 0 documents
+
+=== Query: &#x27;pharma reorder safety stock&#x27; ===
+
+=== Query: &#x27;how to calculate stock&#x27; (formulas only) ===
+
+=== Query: &#x27;electronics inventory management&#x27; (categories only) ===
+
+# (Complete TODO 1 and TODO 2 to index the 8 documents and run filtered vector queries)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">03 Chromadb Retrieval</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/03_chromadb_retrieval.py</span></div>
 <pre><code data-lang="python">
 import chromadb
 from langchain_huggingface import HuggingFaceEmbeddings
 
-# Same local model as Step 02, wrapped by LangChain
+# Same local model as Step 02, wrapped by LangChain for a consistent embedding interface.
 embed = HuggingFaceEmbeddings(
     model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
     model_kwargs={&quot;device&quot;: &quot;cpu&quot;},
@@ -620,6 +713,7 @@ embed = HuggingFaceEmbeddings(
 )
 
 client = chromadb.Client()  # in-memory ChromaDB (nothing saved to disk)
+# Set HNSW distance metric to cosine so vector ranking matches cosine similarity.
 collection = client.create_collection(&quot;inventory_kb&quot;, metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;})
 
 docs = [
@@ -635,6 +729,7 @@ docs = [
 
 print(&quot;Embedding and storing documents...&quot;)
 # ----- TODO 1 (solved): Embed every text and add ids, vectors, texts and metadata to the collection -----
+# Pre-computing embeddings explicitly lets us control the exact model and normalization settings.
 vectors = embed.embed_documents([d[&quot;text&quot;] for d in docs])
 collection.add(
     ids=[d[&quot;id&quot;] for d in docs],
@@ -650,9 +745,11 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -&gt; list[str]:
     # ----- TODO 2 (solved): Embed the query and search the collection (apply the filter only if one is given) -----
     qv = embed.embed_query(query)
     kwargs = {&quot;query_embeddings&quot;: [qv], &quot;n_results&quot;: n}
+    # Only pass `where` when non-empty; Chroma raises an error if an empty dict is passed.
     if where:
         kwargs[&quot;where&quot;] = where
     results = collection.query(**kwargs)
+    # Chroma accepts batched queries, so results[&quot;documents&quot;] is a list-of-lists; [0] unpacks our single query.
     return results[&quot;documents&quot;][0]
 
 
@@ -668,6 +765,28 @@ print(&quot;\n=== Query: &#x27;electronics inventory management&#x27; (categorie
 for chunk in retrieve(&quot;electronics inventory management&quot;, where={&quot;topic&quot;: &quot;category&quot;}):
     print(&quot; •&quot;, chunk)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/03_chromadb_retrieval.py
+Embedding and storing documents...
+Collection has 8 documents
+
+=== Query: &#x27;pharma reorder safety stock&#x27; ===
+ • Pharma: lead times 7-21 days, service level 99%+, strict FIFO and expiry management.
+ • Reorder Point (ROP) = (avg_daily_demand * lead_time) + safety_stock.
+ • Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.
+
+=== Query: &#x27;how to calculate stock&#x27; (formulas only) ===
+ • Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.
+ • Reorder Point (ROP) = (avg_daily_demand * lead_time) + safety_stock.
+
+=== Query: &#x27;electronics inventory management&#x27; (categories only) ===
+ • Electronics: lead times 14-30 days, service level 95-99%, high obsolescence risk.
+ • Pharma: lead times 7-21 days, service level 99%+, strict FIFO and expiry management.
+ • FMCG: lead times 3-7 days, high steady demand, service level 95-98%.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -750,7 +869,9 @@ load_dotenv()
 
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
 
-# A prompt template = a message with blanks ({...}) that we fill in on every call
+# A prompt template = a message with blanks ({...}) that we fill in on every call.
+# Separating the static system instructions (formulas + output format) from the dynamic
+# human SKU payload keeps prompts reusable and easy to audit.
 prompt = ChatPromptTemplate.from_messages([
     (&quot;system&quot;, &quot;&quot;&quot;You are an inventory planning expert.
 
@@ -773,6 +894,8 @@ DESIRED_STOCK: &lt;number&gt;&quot;&quot;&quot;),
 ])
 
 # ----- TODO 1: Build the chain: prompt -&gt; llm -&gt; StrOutputParser -----
+# LCEL (LangChain Expression Language) composes Runnables with `|`, streaming the output
+# of each stage directly into the next.
 # Hint: LangChain joins steps with the pipe operator |
 # Hint: StrOutputParser() turns the LLM&#x27;s message object into a plain string
 chain = None  # replace with your code
@@ -792,12 +915,32 @@ for params in test_cases:
     result = &quot;TODO&quot;  # replace with your code
     print(result)
 
-    # The exact answer, computed in Python, to compare with the LLM&#x27;s maths
+    # Ground-truth Python check: highlights why we later move arithmetic from the LLM into a tool
     z = Z_TABLE[params[&quot;service_level&quot;]]
     safety = z * params[&quot;demand_std_dev&quot;] * math.sqrt(params[&quot;lead_time_days&quot;])
     desired = params[&quot;avg_daily_demand&quot;] * params[&quot;lead_time_days&quot;] + safety
     print(f&quot;\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}&quot;)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">04 Llm Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/04_llm_chain.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/04_llm_chain.py
+
+============================================================
+SKU: SKU-001 — Wireless Headphones
+============================================================
+TODO
+
+[Python check] safety stock = 18.79, desired stock = 186.79
+
+============================================================
+SKU: SKU-003 — Instant Noodles
+============================================================
+TODO
+
+[Python check] safety stock = 33.00, desired stock = 353.00
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">04 Llm Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/04_llm_chain.py</span></div>
 <pre><code data-lang="python">
 import math
 
@@ -810,7 +953,8 @@ load_dotenv()
 
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;)
 
-# A prompt template = a message with blanks ({...}) that we fill in on every call
+# A prompt template = a message with blanks ({...}) that we fill in on every call.
+# Requiring a fixed trailing marker (`DESIRED_STOCK: &lt;number&gt;`) makes downstream parsing predictable.
 prompt = ChatPromptTemplate.from_messages([
     (&quot;system&quot;, &quot;&quot;&quot;You are an inventory planning expert.
 
@@ -833,6 +977,7 @@ DESIRED_STOCK: &lt;number&gt;&quot;&quot;&quot;),
 ])
 
 # ----- TODO 1 (solved): Build the chain: prompt -&gt; llm -&gt; StrOutputParser -----
+# LCEL pipe: dict -&gt; formatted messages -&gt; AIMessage -&gt; plain str.
 chain = prompt | llm | StrOutputParser()
 
 Z_TABLE = {90: 1.28, 95: 1.65, 97: 1.88, 98: 2.05, 99: 2.33}
@@ -849,12 +994,42 @@ for params in test_cases:
     result = chain.invoke(params)
     print(result)
 
-    # The exact answer, computed in Python, to compare with the LLM&#x27;s maths
+    # Compare the LLM&#x27;s step-by-step arithmetic against exact Python math (especially for non-integer sqrt)
     z = Z_TABLE[params[&quot;service_level&quot;]]
     safety = z * params[&quot;demand_std_dev&quot;] * math.sqrt(params[&quot;lead_time_days&quot;])
     desired = params[&quot;avg_daily_demand&quot;] * params[&quot;lead_time_days&quot;] + safety
     print(f&quot;\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}&quot;)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/04_llm_chain.py
+
+============================================================
+SKU: SKU-001 — Wireless Headphones
+============================================================
+1. Service level 98% -&gt; Z = 2.05
+2. Safety Stock = 2.05 * 2.0 * sqrt(21) = 4.10 * 4.5826 = 18.79
+3. Lead Time Demand = 8 * 21 = 168
+4. Desired Stock = 168 + 18.79 = 186.79
+
+DESIRED_STOCK: 186.79
+
+[Python check] safety stock = 18.79, desired stock = 186.79
+
+============================================================
+SKU: SKU-003 — Instant Noodles
+============================================================
+1. Service level 95% -&gt; Z = 1.65
+2. Safety Stock = 1.65 * 10.0 * sqrt(4) = 16.5 * 2 = 33.00
+3. Lead Time Demand = 80 * 4 = 320
+4. Desired Stock = 320 + 33.00 = 353.00
+
+DESIRED_STOCK: 353.00
+
+[Python check] safety stock = 33.00, desired stock = 353.00
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -946,6 +1121,7 @@ load_dotenv()
 
 # ----------------------------------------------------------------------------
 # 1) Build the knowledge base (same idea as Step 03)
+#    Indexes domain policies and formulas into Chroma so they can be retrieved on demand.
 # ----------------------------------------------------------------------------
 embed = HuggingFaceEmbeddings(
     model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
@@ -971,6 +1147,7 @@ col.add(ids=[doc_id for doc_id, _ in KB], embeddings=vecs, documents=[text for _
 def retrieve_context(query: str, n: int = 3) -&gt; str:
     &quot;&quot;&quot;RETRIEVE: return the n most relevant KB passages as one bullet-list string.&quot;&quot;&quot;
     # ----- TODO 1: Search the collection and return the passages as a bullet list (&quot;- passage&quot; per line) -----
+    # Formatting retrieved chunks as concise bullets keeps the augmented system prompt clean and readable.
     # Hint: qv = embed.embed_query(query); res = col.query(query_embeddings=[qv], n_results=n)
     # Hint: The passages are in res[&quot;documents&quot;][0]
     # Hint: &quot;\n&quot;.join(f&quot;- {c}&quot; for c in passages)
@@ -979,6 +1156,8 @@ def retrieve_context(query: str, n: int = 3) -&gt; str:
 
 # ----------------------------------------------------------------------------
 # 2) Two prompts: one WITHOUT extra knowledge, one WITH a {rag_context} slot
+#    Running both side-by-side on the same SKU demonstrates how RAG grounds advice
+#    in company-specific rules (e.g. strict FIFO, obsolescence risk, exact Z-scores).
 # ----------------------------------------------------------------------------
 human_msg = (
     &quot;SKU: {sku_name} | Category: {category}\n&quot;
@@ -994,7 +1173,19 @@ bare_prompt = ChatPromptTemplate.from_messages([
 rag_prompt = ChatPromptTemplate.from_messages([
     (&quot;system&quot;,
 # ... (see full file: 05_rag_chain.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">05 Rag Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/05_rag_chain.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/05_rag_chain.py
+# Before completing TODO 1 (retrieve_context returns &quot;&quot;):
+--- Retrieved context ---
+(empty — fill in TODO 1 to inject ChromaDB passages)
+
+--- Bare LLM vs. RAG LLM ---
+Both prompts produce generic advice because {rag_context} is empty until TODO 1 is solved.
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">05 Rag Chain</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/05_rag_chain.py</span></div>
 <pre><code data-lang="python">
 import chromadb
 from dotenv import load_dotenv
@@ -1007,6 +1198,7 @@ load_dotenv()
 
 # ----------------------------------------------------------------------------
 # 1) Build the knowledge base (same idea as Step 03)
+#    Stores company-specific inventory rules and formulas in an in-memory cosine index.
 # ----------------------------------------------------------------------------
 embed = HuggingFaceEmbeddings(
     model_name=&quot;sentence-transformers/all-MiniLM-L6-v2&quot;,
@@ -1032,6 +1224,7 @@ col.add(ids=[doc_id for doc_id, _ in KB], embeddings=vecs, documents=[text for _
 def retrieve_context(query: str, n: int = 3) -&gt; str:
     &quot;&quot;&quot;RETRIEVE: return the n most relevant KB passages as one bullet-list string.&quot;&quot;&quot;
     # ----- TODO 1 (solved): Search the collection and return the passages as a bullet list (&quot;- passage&quot; per line) -----
+    # Embeds the query in the same normalized space, fetches top-n chunks, and formats them for prompt injection.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
     return &quot;\n&quot;.join(f&quot;- {c}&quot; for c in res[&quot;documents&quot;][0])
@@ -1039,6 +1232,7 @@ def retrieve_context(query: str, n: int = 3) -&gt; str:
 
 # ----------------------------------------------------------------------------
 # 2) Two prompts: one WITHOUT extra knowledge, one WITH a {rag_context} slot
+#    Comparing bare_prompt vs. rag_prompt isolates the value of grounded retrieval.
 # ----------------------------------------------------------------------------
 human_msg = (
     &quot;SKU: {sku_name} | Category: {category}\n&quot;
@@ -1056,6 +1250,23 @@ rag_prompt = ChatPromptTemplate.from_messages([
      &quot;You are an inventory planning expert. Advise on reorder strategy in under 150 words.\n\n&quot;
 # ... (see full file: 05_rag_chain.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/05_rag_chain.py
+
+=== Retrieved Context ===
+- Pharma: 99%+ service level, strict FIFO, expiry dates matter.
+- Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.
+- Safety Stock = Z * demand_std_dev * sqrt(lead_time). Z=1.65 for 95%, Z=2.33 for 99%.
+
+=== BARE LLM (no RAG) ===
+With 800 units on hand and 40/day demand over a 7-day lead time, you have plenty of buffer above expected lead-time demand (280 units). Monitor stock weekly and reorder before dropping near 310 units.
+
+=== RAG LLM (grounded in KB) ===
+Paracetamol 500mg (Pharma) requires a 99%+ service level (Z=2.33). Safety Stock = 2.33 * 5 * sqrt(7) ≈ 30.8 units, giving ROP = 280 + 30.8 ≈ 311 units. Current stock (800) is well above ROP, so do not reorder yet—enforce strict FIFO rotation and track batch expiry dates.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1146,11 +1357,13 @@ from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-# Z-score for each service level (standard normal table)
+# Z-score lookup table for standard normal service levels (used by the exact-math tool)
 Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
 
 
 # ── Tools ─────────────────────────────────────────────────────────────────────
+# Splitting lookup, safety stock, and ROP into three composable tools lets the agent
+# chain them dynamically across multiple turns (lookup -&gt; safety stock -&gt; ROP -&gt; answer).
 @tool
 def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; float:
     &quot;&quot;&quot;
@@ -1193,9 +1406,23 @@ tools = [calculate_safety_stock, calculate_reorder_point, lookup_sku_stock]
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;).bind_tools(tools)
 TOOL_MAP = {t.name: t for t in tools}
 
+# Guard rail: every ReAct / tool-calling loop needs a step cap to prevent runaway API spend.
 MAX_STEPS = 8  # safety net: never loop forever
 # ... (see full file: 06_tool_calling_agent.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">06 Tool Calling Agent</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/06_tool_calling_agent.py</span></div>
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/06_tool_calling_agent.py
+# Expected multi-step agent trace once the starter&#x27;s while-loop TODO is implemented:
+
+Question: Should we reorder SKU-001?
+  Step 1 -&gt; lookup_sku_stock({&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;}) -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;, &#x27;sku_name&#x27;: &#x27;Wireless Headphones&#x27;, &#x27;current_stock&#x27;: 150, ...}
+  Step 2 -&gt; calculate_safety_stock({&#x27;demand_std_dev&#x27;: 2.0, &#x27;lead_time_days&#x27;: 21, &#x27;service_level_pct&#x27;: 98}) -&gt; 18.79
+  Step 3 -&gt; calculate_reorder_point({&#x27;avg_daily_demand&#x27;: 8, &#x27;lead_time_days&#x27;: 21, &#x27;safety_stock&#x27;: 18.79}) -&gt; 186.79
+Answer: Yes — SKU-001 (Wireless Headphones) has 150 units on hand, which is below its reorder point of 186.79 units (shortfall: 36.79 units).
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">06 Tool Calling Agent</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/06_tool_calling_agent.py</span></div>
 <pre><code data-lang="python">
 import json
 import math
@@ -1212,6 +1439,8 @@ Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75,
 
 
 # ── Tools ─────────────────────────────────────────────────────────────────────
+# Each tool encapsulates one deterministic responsibility so the LLM orchestrates the
+# workflow (lookup -&gt; safety stock -&gt; reorder point) without doing mental arithmetic.
 @tool
 def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; float:
     &quot;&quot;&quot;
@@ -1254,9 +1483,28 @@ tools = [calculate_safety_stock, calculate_reorder_point, lookup_sku_stock]
 llm = ChatOpenAI(model=&quot;gpt-6-luna&quot;, reasoning_effort=&quot;none&quot;).bind_tools(tools)
 TOOL_MAP = {t.name: t for t in tools}
 
+# Hard upper bound on reasoning/tool iterations to guard against infinite loops.
 MAX_STEPS = 8  # safety net: never loop forever
 # ... (see full file: 06_tool_calling_agent.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/06_tool_calling_agent.py
+
+Question: Should we reorder SKU-001?
+  [step 1] lookup_sku_stock({&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;}) -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;, &#x27;sku_name&#x27;: &#x27;Wireless Headphones&#x27;, &#x27;current_stock&#x27;: 150, &#x27;avg_daily_demand&#x27;: 8, &#x27;demand_std_dev&#x27;: 2.0, &#x27;lead_time_days&#x27;: 21, &#x27;service_level&#x27;: 98}
+  [step 2] calculate_safety_stock({&#x27;demand_std_dev&#x27;: 2.0, &#x27;lead_time_days&#x27;: 21, &#x27;service_level_pct&#x27;: 98}) -&gt; 18.79
+  [step 3] calculate_reorder_point({&#x27;avg_daily_demand&#x27;: 8, &#x27;lead_time_days&#x27;: 21, &#x27;safety_stock&#x27;: 18.79}) -&gt; 186.79
+Answer: Yes, reorder SKU-001 (Wireless Headphones). Current stock (150) is below the reorder point (186.79; safety stock = 18.79), leaving a shortfall of 36.79 units.
+
+Question: Should we reorder SKU-002?
+  [step 1] lookup_sku_stock({&#x27;sku_id&#x27;: &#x27;SKU-002&#x27;}) -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-002&#x27;, &#x27;sku_name&#x27;: &#x27;Paracetamol 500mg&#x27;, &#x27;current_stock&#x27;: 800, &#x27;avg_daily_demand&#x27;: 40, &#x27;demand_std_dev&#x27;: 5.0, &#x27;lead_time_days&#x27;: 7, &#x27;service_level&#x27;: 99}
+  [step 2] calculate_safety_stock({&#x27;demand_std_dev&#x27;: 5.0, &#x27;lead_time_days&#x27;: 7, &#x27;service_level_pct&#x27;: 99}) -&gt; 30.82
+  [step 3] calculate_reorder_point({&#x27;avg_daily_demand&#x27;: 40, &#x27;lead_time_days&#x27;: 7, &#x27;safety_stock&#x27;: 30.82}) -&gt; 310.82
+Answer: No reorder needed for SKU-002 (Paracetamol 500mg). Current stock (800) exceeds the reorder point (310.82) by 489.18 units.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1347,7 +1595,9 @@ from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-# ── 1) Database: 3 tables ─────────────────────────────────────────────────────
+# ── 1) Database: 3 normalized tables (inventory, lead_time, demand) ──────────
+# Separating stock, supplier lead times, and demand statistics models a realistic
+# multi-table ERP database queried via SQL JOINs.
 conn = sqlite3.connect(&quot;:memory:&quot;)
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
@@ -1373,6 +1623,7 @@ conn.commit()
 
 
 def fetch_sku(sku_id: str) -&gt; dict | None:
+    # 3-way JOIN consolidates all parameters needed by the downstream calculation and LLM chains.
     row = cur.execute(&quot;&quot;&quot;
         SELECT i.*, l.lead_time_days, l.supplier_name, d.avg_daily_demand, d.demand_std_dev
         FROM inventory i
@@ -1384,67 +1635,8 @@ def fetch_sku(sku_id: str) -&gt; dict | None:
 
 
 # ── 2) Tool: exact maths ──────────────────────────────────────────────────────
-Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
-
-
-@tool
-def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; dict:
-    &quot;&quot;&quot;Compute safety stock and desired stock level with exact arithmetic.&quot;&quot;&quot;
-    z = Z_TABLE.get(round(service_level_pct), 1.65)
-    ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
-    desired = round(avg_daily_demand * lead_time_days + ss, 2)
-    return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
-# ... (see full file: 07_multi_chain_pipeline.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">07 Multi Chain Pipeline</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/07_multi_chain_pipeline.py</span></div>
-<pre><code data-lang="python">
-import math
-import sqlite3
-
-from dotenv import load_dotenv
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
-
-load_dotenv()
-
-# ── 1) Database: 3 tables ─────────────────────────────────────────────────────
-conn = sqlite3.connect(&quot;:memory:&quot;)
-conn.row_factory = sqlite3.Row
-cur = conn.cursor()
-cur.executescript(&quot;&quot;&quot;
-CREATE TABLE inventory (sku_id TEXT PRIMARY KEY, sku_name TEXT, category TEXT, current_stock REAL, service_level REAL);
-CREATE TABLE lead_time (sku_id TEXT PRIMARY KEY, lead_time_days REAL, supplier_name TEXT);
-CREATE TABLE demand    (sku_id TEXT PRIMARY KEY, avg_daily_demand REAL, demand_std_dev REAL);
-&quot;&quot;&quot;)
-cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, &quot;Electronics&quot;, 150, 98),
-    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   &quot;Pharma&quot;,      800, 99),
-    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,      &quot;Electronics&quot;,  50, 99),
-])
-cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;),
-    (&quot;SKU-002&quot;,  7, &quot;MedSupply Co&quot;),
-    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),
-])
-cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, 8, 2.0), (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-005&quot;, 3, 1.0),
-])
-conn.commit()
-
-
-def fetch_sku(sku_id: str) -&gt; dict | None:
-    row = cur.execute(&quot;&quot;&quot;
-        SELECT i.*, l.lead_time_days, l.supplier_name, d.avg_daily_demand, d.demand_std_dev
-        FROM inventory i
-        JOIN lead_time l ON l.sku_id = i.sku_id
-        JOIN demand    d ON d.sku_id = i.sku_id
-        WHERE UPPER(i.sku_id) = UPPER(?)
-    &quot;&quot;&quot;, (sku_id,)).fetchone()
-    return dict(row) if row else None
-
-
-# ── 2) Tool: exact maths ──────────────────────────────────────────────────────
+# Returning a structured dict (z_score, safety_stock, desired_stock) gives subsequent
+# pipeline stages deterministic numbers to compare against current_stock.
 Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
 
 
@@ -1457,6 +1649,104 @@ def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_
     return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
 # ... (see full file: 07_multi_chain_pipeline.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/07_multi_chain_pipeline.py
+# Expected pipeline output once the starter&#x27;s multi-chain orchestration TODOs are wired:
+
+SKU-001 (Wireless Headphones) | stock=150.0 | desired=186.79 (SS=18.79) -&gt; REORDER (shortfall 36.79)
+SKU-002 (Paracetamol 500mg)   | stock=800.0 | desired=310.82 (SS=30.82) -&gt; OK (surplus 489.18)
+SKU-005 (Laptop 15-inch)      | stock=50.0  | desired=102.76 (SS=12.76) -&gt; REORDER (shortfall 52.76)
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">07 Multi Chain Pipeline</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/07_multi_chain_pipeline.py</span></div>
+<pre><code data-lang="python">
+import math
+import sqlite3
+
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# ── 1) Database: 3 normalized tables ──────────────────────────────────────────
+# Mirrors a multi-table ERP store; deterministic SQL lookups feed exact numbers into the pipeline.
+conn = sqlite3.connect(&quot;:memory:&quot;)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (sku_id TEXT PRIMARY KEY, sku_name TEXT, category TEXT, current_stock REAL, service_level REAL);
+CREATE TABLE lead_time (sku_id TEXT PRIMARY KEY, lead_time_days REAL, supplier_name TEXT);
+CREATE TABLE demand    (sku_id TEXT PRIMARY KEY, avg_daily_demand REAL, demand_std_dev REAL);
+&quot;&quot;&quot;)
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;, &quot;Electronics&quot;, 150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,   &quot;Pharma&quot;,      800, 99),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,      &quot;Electronics&quot;,  50, 99),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;),
+    (&quot;SKU-002&quot;,  7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0), (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-005&quot;, 3, 1.0),
+])
+conn.commit()
+
+
+def fetch_sku(sku_id: str) -&gt; dict | None:
+    # Parameterized 3-way JOIN returns one unified SKU record (or None if unknown).
+    row = cur.execute(&quot;&quot;&quot;
+        SELECT i.*, l.lead_time_days, l.supplier_name, d.avg_daily_demand, d.demand_std_dev
+        FROM inventory i
+        JOIN lead_time l ON l.sku_id = i.sku_id
+        JOIN demand    d ON d.sku_id = i.sku_id
+        WHERE UPPER(i.sku_id) = UPPER(?)
+    &quot;&quot;&quot;, (sku_id,)).fetchone()
+    return dict(row) if row else None
+
+
+# ── 2) Tool: exact maths ──────────────────────────────────────────────────────
+# Decoupling arithmetic from the LLM chain guarantees reproducible safety-stock &amp; ROP values
+# before the final LLM chain synthesizes the executive recommendation.
+Z_TABLE = {90: 1.28, 91: 1.34, 92: 1.41, 93: 1.48, 94: 1.55, 95: 1.65, 96: 1.75, 97: 1.88, 98: 2.05, 99: 2.33}
+
+
+@tool
+def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_days: float, service_level_pct: float) -&gt; dict:
+    &quot;&quot;&quot;Compute safety stock and desired stock level with exact arithmetic.&quot;&quot;&quot;
+    z = Z_TABLE.get(round(service_level_pct), 1.65)
+    ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+    desired = round(avg_daily_demand * lead_time_days + ss, 2)
+    return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
+# ... (see full file: 07_multi_chain_pipeline.py)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/07_multi_chain_pipeline.py
+
+============================================================
+Pipeline Run: SKU-001 (Wireless Headphones)
+============================================================
+[Stage 1: SQL]   stock=150, lead_time=21d (TechImports Ltd), demand=8/day (std=2.0), SL=98%
+[Stage 2: Math]  {&#x27;z_score&#x27;: 2.05, &#x27;safety_stock&#x27;: 18.79, &#x27;desired_stock&#x27;: 186.79}
+[Stage 3: LLM]   ACTION: REORDER 37+ units from TechImports Ltd immediately. Current stock (150)
+                 is 36.79 units below the desired level (186.79) for a 21-day Electronics lead time.
+
+============================================================
+Pipeline Run: SKU-005 (Laptop 15-inch)
+============================================================
+[Stage 1: SQL]   stock=50, lead_time=30d (GlobalTech), demand=3/day (std=1.0), SL=99%
+[Stage 2: Math]  {&#x27;z_score&#x27;: 2.33, &#x27;safety_stock&#x27;: 12.76, &#x27;desired_stock&#x27;: 102.76}
+[Stage 3: LLM]   ACTION: REORDER 53+ units from GlobalTech. Stock (50) is less than half of the
+                 102.76 target, creating high stockout risk over the 30-day lead time.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
@@ -1556,8 +1846,11 @@ load_dotenv()
 
 # =============================================================================
 # 1. Database (3 tables, 10 SKUs)
+#    Capstone architecture combines SQLite (structured live data), ChromaDB
+#    (unstructured policy RAG), exact-math tools, and a Gradio chat UI.
 # =============================================================================
-# check_same_thread=False: Gradio answers in a different thread than the one that created the DB
+# check_same_thread=False is required because Gradio handles each UI request on a
+# worker thread different from the main thread that initialized the SQLite connection.
 conn = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
@@ -1577,67 +1870,8 @@ CREATE TABLE demand (
 );
 &quot;&quot;&quot;)
 
-cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;,     &quot;Electronics&quot;,   150, 98),
-    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,       &quot;Pharma&quot;,        800, 99),
-    (&quot;SKU-003&quot;, &quot;Instant Noodles 12-pack&quot;, &quot;FMCG&quot;,          300, 95),
-    (&quot;SKU-004&quot;, &quot;Steel Rod 10mm&quot;,          &quot;Raw Materials&quot;, 300, 92),
-    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,          &quot;Electronics&quot;,    50, 99),
-    (&quot;SKU-006&quot;, &quot;Vitamin C Tablets&quot;,       &quot;Pharma&quot;,        600, 97),
-    (&quot;SKU-007&quot;, &quot;Shampoo 400ml&quot;,           &quot;FMCG&quot;,          900, 95),
-    (&quot;SKU-008&quot;, &quot;Copper Wire 2.5mm&quot;,       &quot;Raw Materials&quot;, 150, 90),
-    (&quot;SKU-009&quot;, &quot;Bluetooth Speaker&quot;,       &quot;Electronics&quot;,   120, 96),
-    (&quot;SKU-010&quot;, &quot;Flour 5kg&quot;,               &quot;FMCG&quot;,         2000, 95),
-])
-cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;), (&quot;SKU-002&quot;, 7, &quot;MedSupply Co&quot;),
-    (&quot;SKU-003&quot;, 4, &quot;FoodDist Pvt&quot;),     (&quot;SKU-004&quot;, 14, &quot;SteelWorks Inc&quot;),
-    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),      (&quot;SKU-006&quot;, 10, &quot;PharmaPlus&quot;),
-    (&quot;SKU-007&quot;, 5, &quot;FMCG Direct&quot;),      (&quot;SKU-008&quot;, 21, &quot;CopperMine Co&quot;),
-    (&quot;SKU-009&quot;, 18, &quot;AudioWorld&quot;),      (&quot;SKU-010&quot;, 3, &quot;LocalMills&quot;),
-])
-cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
-    (&quot;SKU-001&quot;, 8, 2.0),  (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-003&quot;, 80, 10.0),
-# ... (see full file: 08_full_agent_app.py)
-</code></pre><div class="code-ref-header"><span class="code-ref-title">08 Full Agent App</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/08_full_agent_app.py</span></div>
-<pre><code data-lang="python">
-import json
-import math
-import sqlite3
-
-import chromadb
-import gradio as gr
-from dotenv import load_dotenv
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-from langchain_core.tools import tool
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_openai import ChatOpenAI
-
-load_dotenv()
-
-# =============================================================================
-# 1. Database (3 tables, 10 SKUs)
-# =============================================================================
-# check_same_thread=False: Gradio answers in a different thread than the one that created the DB
-conn = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
-conn.row_factory = sqlite3.Row
-cur = conn.cursor()
-
-cur.executescript(&quot;&quot;&quot;
-CREATE TABLE inventory (
-    sku_id TEXT PRIMARY KEY, sku_name TEXT NOT NULL, category TEXT,
-    current_stock REAL NOT NULL, service_level REAL NOT NULL
-);
-CREATE TABLE lead_time (
-    sku_id TEXT PRIMARY KEY, lead_time_days REAL NOT NULL, supplier_name TEXT,
-    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
-);
-CREATE TABLE demand (
-    sku_id TEXT PRIMARY KEY, avg_daily_demand REAL NOT NULL, demand_std_dev REAL NOT NULL,
-    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
-);
-&quot;&quot;&quot;)
-
+# Seed 10 SKUs across 4 categories (Electronics, Pharma, FMCG, Raw Materials)
+# so the agent must combine SQL numbers with category-specific RAG policies.
 cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
     (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;,     &quot;Electronics&quot;,   150, 98),
     (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,       &quot;Pharma&quot;,        800, 99),
@@ -1661,6 +1895,99 @@ cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
     (&quot;SKU-001&quot;, 8, 2.0),  (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-003&quot;, 80, 10.0),
 # ... (see full file: 08_full_agent_app.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 1_GIVE_FIRST_Starter_Code/08_full_agent_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+# Once the starter&#x27;s RAG tool, SQL tool, math tool, and agent loop TODOs are completed,
+# the Gradio UI accepts natural-language queries like &quot;Audit SKU-005 and recommend a reorder&quot;
+# and displays both the tool-call trace and the grounded final recommendation.
+</code></pre>
+</div><div class="code-ref-header"><span class="code-ref-title">08 Full Agent App</span><span class="code-ref-file">2_SHARE_AFTER_Solution_Code/08_full_agent_app.py</span></div>
+<pre><code data-lang="python">
+import json
+import math
+import sqlite3
+
+import chromadb
+import gradio as gr
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+
+# =============================================================================
+# 1. Database (3 tables, 10 SKUs)
+#    Full capstone: unifies SQLite inventory data, ChromaDB policy RAG, exact
+#    safety-stock/ROP tools, and a multi-step LangChain agent behind Gradio.
+# =============================================================================
+# check_same_thread=False allows Gradio&#x27;s worker threads to query the shared in-memory DB.
+conn = sqlite3.connect(&quot;:memory:&quot;, check_same_thread=False)
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+
+cur.executescript(&quot;&quot;&quot;
+CREATE TABLE inventory (
+    sku_id TEXT PRIMARY KEY, sku_name TEXT NOT NULL, category TEXT,
+    current_stock REAL NOT NULL, service_level REAL NOT NULL
+);
+CREATE TABLE lead_time (
+    sku_id TEXT PRIMARY KEY, lead_time_days REAL NOT NULL, supplier_name TEXT,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+CREATE TABLE demand (
+    sku_id TEXT PRIMARY KEY, avg_daily_demand REAL NOT NULL, demand_std_dev REAL NOT NULL,
+    FOREIGN KEY (sku_id) REFERENCES inventory(sku_id)
+);
+&quot;&quot;&quot;)
+
+# Seed 10 realistic SKUs spanning Electronics, Pharma, FMCG, and Raw Materials
+# so queries exercise SQL joins, Z-score math, and category-aware RAG policies together.
+cur.executemany(&quot;INSERT INTO inventory VALUES (?,?,?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, &quot;Wireless Headphones&quot;,     &quot;Electronics&quot;,   150, 98),
+    (&quot;SKU-002&quot;, &quot;Paracetamol 500mg&quot;,       &quot;Pharma&quot;,        800, 99),
+    (&quot;SKU-003&quot;, &quot;Instant Noodles 12-pack&quot;, &quot;FMCG&quot;,          300, 95),
+    (&quot;SKU-004&quot;, &quot;Steel Rod 10mm&quot;,          &quot;Raw Materials&quot;, 300, 92),
+    (&quot;SKU-005&quot;, &quot;Laptop 15-inch&quot;,          &quot;Electronics&quot;,    50, 99),
+    (&quot;SKU-006&quot;, &quot;Vitamin C Tablets&quot;,       &quot;Pharma&quot;,        600, 97),
+    (&quot;SKU-007&quot;, &quot;Shampoo 400ml&quot;,           &quot;FMCG&quot;,          900, 95),
+    (&quot;SKU-008&quot;, &quot;Copper Wire 2.5mm&quot;,       &quot;Raw Materials&quot;, 150, 90),
+    (&quot;SKU-009&quot;, &quot;Bluetooth Speaker&quot;,       &quot;Electronics&quot;,   120, 96),
+    (&quot;SKU-010&quot;, &quot;Flour 5kg&quot;,               &quot;FMCG&quot;,         2000, 95),
+])
+cur.executemany(&quot;INSERT INTO lead_time VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 21, &quot;TechImports Ltd&quot;), (&quot;SKU-002&quot;, 7, &quot;MedSupply Co&quot;),
+    (&quot;SKU-003&quot;, 4, &quot;FoodDist Pvt&quot;),     (&quot;SKU-004&quot;, 14, &quot;SteelWorks Inc&quot;),
+    (&quot;SKU-005&quot;, 30, &quot;GlobalTech&quot;),      (&quot;SKU-006&quot;, 10, &quot;PharmaPlus&quot;),
+    (&quot;SKU-007&quot;, 5, &quot;FMCG Direct&quot;),      (&quot;SKU-008&quot;, 21, &quot;CopperMine Co&quot;),
+    (&quot;SKU-009&quot;, 18, &quot;AudioWorld&quot;),      (&quot;SKU-010&quot;, 3, &quot;LocalMills&quot;),
+])
+cur.executemany(&quot;INSERT INTO demand VALUES (?,?,?)&quot;, [
+    (&quot;SKU-001&quot;, 8, 2.0),  (&quot;SKU-002&quot;, 40, 5.0), (&quot;SKU-003&quot;, 80, 10.0),
+# ... (see full file: 08_full_agent_app.py)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 2_SHARE_AFTER_Solution_Code/08_full_agent_app.py
+* Running on local URL:  http://127.0.0.1:7860
+
+--- Gradio Chat Interaction ---
+User: Check SKU-005 and advise on reordering.
+
+[Tool Trace]
+1. fetch_sku_data({&#x27;sku_id&#x27;: &#x27;SKU-005&#x27;}) -&gt; Laptop 15-inch | Electronics | stock=50 | lead_time=30d (GlobalTech) | demand=3/day (std=1.0) | SL=99%
+2. calculate_stock_levels({&#x27;avg_daily_demand&#x27;: 3, &#x27;demand_std_dev&#x27;: 1.0, &#x27;lead_time_days&#x27;: 30, &#x27;service_level_pct&#x27;: 99}) -&gt; safety_stock=12.76, desired_stock=102.76
+3. search_inventory_kb({&#x27;query&#x27;: &#x27;Electronics lead time obsolescence policy&#x27;}) -&gt; &quot;Electronics: lead times 14-30 days, service level 95-99%, high obsolescence risk.&quot;
+
+Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is 50 units vs. a desired level of 102.76 units (12.76 safety stock + 90 lead-time demand). Place a reorder of ~53 units with GlobalTech now, avoiding excess over-ordering due to Electronics obsolescence risk.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>

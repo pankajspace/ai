@@ -135,12 +135,16 @@ def fail(msg):
     print(f&quot;  [FAIL] {msg}&quot;)
 
 
+# Fail fast on unsupported Python versions because LangChain, ChromaDB, and typing syntax
+# (e.g. `dict | None` union types) require Python 3.10+.
 print(f&quot;Python {sys.version.split()[0]}&quot;)
 if sys.version_info &lt; (3, 10):
     fail(&quot;Python 3.10 or newer is needed (3.11 - 3.13 recommended)&quot;)
     sys.exit(1)
 
 # 1) Libraries --------------------------------------------------------------
+# Dynamically import every package used across Modules 11-15 so missing installs
+# are caught upfront rather than mid-workshop.
 print(&quot;\n1) Libraries&quot;)
 missing = []
 for name in [&quot;openai&quot;, &quot;langchain_core&quot;, &quot;langchain_openai&quot;, &quot;langchain_text_splitters&quot;, &quot;langchain_experimental&quot;,
@@ -157,20 +161,27 @@ if missing:
     sys.exit(1)
 
 # 2) Free local models -----------------------------------------------------
+# Pre-warm HuggingFace and Gensim caches before class so downloads (~160 MB total)
+# do not stall live demos or fail on restricted Wi-Fi.
 print(&quot;\n2) Free local models (the first time this takes a few minutes)&quot;)
 from sentence_transformers import CrossEncoder, SentenceTransformer  # noqa: E402
 
+# Bi-encoder (384-dim) for fast dense retrieval across candidate documents
 SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
 ok(&quot;all-MiniLM-L6-v2 (sentence embeddings)&quot;)
+# Cross-encoder for high-precision pairwise reranking of top-K candidates
 CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)
 ok(&quot;ms-marco-MiniLM-L6-v2 (reranker)&quot;)
 
 import gensim.downloader as api  # noqa: E402
 
+# Static 50-dim GloVe word vectors used to demonstrate vector arithmetic analogies
 api.load(&quot;glove-wiki-gigaword-50&quot;)
 ok(&quot;glove-wiki-gigaword-50 (word vectors)&quot;)
 
 # 3) OpenAI ------------------------------------------------------------------
+# Walk up parent directories to locate a shared .env file and verify API credentials
+# before making a lightweight connectivity check to OpenAI.
 print(&quot;\n3) OpenAI API key&quot;)
 from dotenv import load_dotenv  # noqa: E402
 
@@ -182,6 +193,40 @@ if not os.getenv(&quot;OPENAI_API_KEY&quot;):
 from openai import OpenAI  # noqa: E402
 # ... (see full file: check_setup.py)
 </code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ python 11-rag-setup/check_setup.py
+Python 3.12.4
+
+1) Libraries
+  [OK]   openai
+  [OK]   langchain_core
+  [OK]   langchain_openai
+  [OK]   langchain_text_splitters
+  [OK]   langchain_experimental
+  [OK]   langchain_chroma
+  [OK]   langchain_huggingface
+  [OK]   chromadb
+  [OK]   sentence_transformers
+  [OK]   gensim
+  [OK]   rank_bm25
+  [OK]   gradio
+  [OK]   sklearn
+  [OK]   pandas
+  [OK]   dotenv
+
+2) Free local models (the first time this takes a few minutes)
+  [OK]   all-MiniLM-L6-v2 (sentence embeddings)
+  [OK]   ms-marco-MiniLM-L6-v2 (reranker)
+  [OK]   glove-wiki-gigaword-50 (word vectors)
+
+3) OpenAI API key
+  [OK]   OPENAI_API_KEY loaded and API reachable
+
+All checks passed! You are ready for the RAG &amp; Agent modules.
+</code></pre>
+</div>
                         </div>
                     </div>
                 </div>
