@@ -406,6 +406,7 @@ const artByCategory = {
 function slugify(title: string): string {
   return title.normalize(&#x27;NFKD&#x27;).replace(/[\u0300-\u036f]/g, &#x27;&#x27;).toLowerCase()
     .replace(/[^a-z0-9]+/g, &#x27;-&#x27;).replace(/^-|-$/g, &#x27;&#x27;).slice(0, 80) || &#x27;auction&#x27;;
+  // -&gt; &#x27;NVIDIA RTX 4090 Founders Edition&#x27; -&gt; &#x27;nvidia-rtx-4090-founders-edition&#x27;
 }
 
 // Mirrors the joined SQL projection returned by auction listing and detail queries.
@@ -588,6 +589,7 @@ const createBidSchema = z.object({
 // Checkout endpoints accept userId either in JSON body (POST) or coerced from query string (GET).
 const checkoutBodySchema = z.object({ userId: z.number().int().positive() });
 const checkoutQuerySchema = z.object({ userId: z.coerce.number().int().positive() });
+// -&gt; parses query string { userId: &#x27;2&#x27; } -&gt; { userId: 2 }
 
 const artByCategory = {
   GPUs: &#x27;gpu&#x27;,
@@ -735,6 +737,7 @@ export function watchAuctionCloseOutcome(
   let stopped = false;
   let timer: number | null = null;
   const deadline = Date.parse(endsAt);
+  // -&gt; epoch ms for &#x27;2026-12-02T14:00:05.000Z&#x27;
 
   const schedule = (delayMs: number) =&gt; {
     timer = environment.setTimeout(() =&gt; {
@@ -743,12 +746,14 @@ export function watchAuctionCloseOutcome(
       // then poll every 1s until the caller sees `closedAt` and invokes the cleanup callback.
       void refresh().catch(() =&gt; undefined).finally(() =&gt; {
         if (!stopped) schedule(1_000);
+        // -&gt; retries 1s later (e.g. 14:00:06.018Z) until closedAt is set &amp; cleanup runs
       });
     }, delayMs);
   };
 
   // Sleep until the exact auction deadline (or fire immediately if already past `endsAt`).
   schedule(Math.max(0, deadline - environment.now()));
+  // -&gt; at 14:00:00.000Z: Math.max(0, 5000) = 5000 ms (fires at 14:00:05.000Z)
 
   // Return a React useEffect-compatible cleanup function that halts any future retry.
   return () =&gt; {
@@ -935,11 +940,13 @@ describe(&#x27;live auction refresh coalescing&#x27;, () =&gt; {
     const first = coalescedRefresh();
     const second = coalescedRefresh();
     const third = coalescedRefresh();
+    // -&gt; first is in-flight; second &amp; third share a single queued trailing refresh
     expect(refresh).toHaveBeenCalledTimes(1);
 
     // Completing the first refresh drains the single trailing refresh so the UI still sees the latest state.
     releaseFirst?.();
     await Promise.all([first, second, third]);
+    // -&gt; first resolves -&gt; queued trailing refresh executes once -&gt; total calls = 2
 
     expect(refresh).toHaveBeenCalledTimes(2);
   });
@@ -1386,6 +1393,7 @@ class StripeRootSampler implements Sampler {
       decision: spanName.startsWith(&#x27;mock-stripe.&#x27;)
         ? SamplingDecision.RECORD_AND_SAMPLED
         : SamplingDecision.NOT_RECORD,
+      // -&gt; &#x27;mock-stripe.checkout.complete&#x27; -&gt; RECORD_AND_SAMPLED; &#x27;GET /health&#x27; -&gt; NOT_RECORD
     };
   }
 
@@ -1410,6 +1418,7 @@ const sdk = new NodeSDK({
     requestHook(span, request) {
       if (request.path === &#x27;/api/webhooks/stripe&#x27;) {
         span.updateName(&#x27;winner.purchase.webhook HTTP&#x27;);
+        // -&gt; renames generic HTTP POST span in Jaeger for /api/webhooks/stripe
       }
     },
   })],
@@ -1455,6 +1464,7 @@ const tracer = trace.getTracer(&#x27;mock-stripe-business&#x27;);
 // so asynchronous callbacks (e.g., webhook delivery) attach to the original checkout trace.
 export function contextFromTraceparent(traceparent?: string): Context {
   return traceparent ? propagation.extract(ROOT_CONTEXT, { traceparent }) : ROOT_CONTEXT;
+  // -&gt; Context carrying traceId &#x27;4bf92f3577b34da6a3ce929d0e0e4736&#x27; from stored header
 }
 
 // Serialize the currently active span context into a W3C `traceparent` string
@@ -1462,6 +1472,7 @@ export function contextFromTraceparent(traceparent?: string): Context {
 export function activeTraceparent(): string | null {
   const carrier: Record&lt;string, string&gt; = {};
   propagation.inject(context.active(), carrier);
+  // -&gt; carrier = { traceparent: &#x27;00-4bf92f3577b34da6a3ce929d0e0e4736-a91c4e82f01b3d74-01&#x27; }
   return carrier.traceparent ?? null;
 }
 

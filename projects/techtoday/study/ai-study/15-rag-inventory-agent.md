@@ -209,6 +209,14 @@ rows = cur.execute("""
     JOIN   suppliers s ON s.sku_id = p.sku_id
     ORDER  BY p.sku_id
 """).fetchall()
+# -> [
+#      {'sku_id': 'SKU-001', 'sku_name': 'Wireless Headphones', 'stock': 150,
+#       'lead_time_days': 21, 'supplier_name': 'TechImports Ltd'},
+#      {'sku_id': 'SKU-002', 'sku_name': 'Paracetamol 500mg', 'stock': 800,
+#       'lead_time_days': 7, 'supplier_name': 'MedSupply Co'},
+#      {'sku_id': 'SKU-003', 'sku_name': 'Instant Noodles', 'stock': 300,
+#       'lead_time_days': 4, 'supplier_name': 'FoodDist Pvt'},
+#    ]  (sqlite3.Row objects accessible by column name)
 
 print(f"{'SKU':<10} {'Name':<22} {'Stock':>6} {'Lead (days)':>12}  Supplier")
 print("-" * 70)
@@ -387,6 +395,7 @@ print("Embedding passages...")
 # normalize_embeddings=True scales every vector to unit length (L2 norm = 1),
 # so cosine similarity equals the dot product without needing to divide by norms.
 passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
+# -> ndarray shape (6, 384), float32, each row unit-normalized (L2 norm = 1.0)
 print(f"Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n")
 
 
@@ -396,9 +405,14 @@ def top_k(query: str, k: int = 3) -> list[tuple[float, str]]:
     qv = model.encode(query, normalize_embeddings=True)
     # Vectorized matrix-vector multiplication scores all passages in one BLAS call
     scores = passage_vectors @ qv              # one score per passage
+    # -> array([0.718, 0.542, 0.141, 0.128, 0.109, 0.264])  (for 'How do I calculate safety stock?')
     # np.argsort sorts ascending; [::-1] reverses to descending and [:k] takes the top-k indices
     ranked = np.argsort(scores)[::-1][:k]      # biggest first
+    # -> array([0, 1, 5])  (top-3 passage indices in descending score order)
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
+    # -> [(0.718, 'Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)'),
+    #     (0.542, 'Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock'),
+    #     (0.264, 'ABC Analysis: A-items need tight control, C-items tolerate bulk orders.')]
 
 
 queries = [
@@ -574,6 +588,7 @@ print("Embedding and storing documents...")
 # ----- TODO 1 (solved): Embed every text and add ids, vectors, texts and metadata to the collection -----
 # Pre-computing embeddings explicitly lets us control the exact model and normalization settings.
 vectors = embed.embed_documents([d["text"] for d in docs])
+# -> list of 8 float lists, each length 384 (unit-normalized)
 collection.add(
     ids=[d["id"] for d in docs],
     embeddings=vectors,
@@ -592,6 +607,9 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -> list[str]:
     if where:
         kwargs["where"] = where
     results = collection.query(**kwargs)
+    # -> {'ids': [['ss-formula', 'rop-formula']],
+    #     'documents': [['Safety Stock = Z * ...', 'Reorder Point (ROP) = ...']],
+    #     'distances': [[0.28, 0.35]], ...}  (for where={'topic': 'formula'})
     # Chroma accepts batched queries, so results["documents"] is a list-of-lists; [0] unpacks our single query.
     return results["documents"][0]
 
@@ -806,12 +824,15 @@ for params in test_cases:
 
     # ----- TODO 2 (solved): Run the chain with this SKU's parameters and print the result -----
     result = chain.invoke(params)
+    # -> "1. Service level 98% -> Z = 2.05\n...\nDESIRED_STOCK: 186.79"  (for SKU-001)
     print(result)
 
     # Compare the LLM's step-by-step arithmetic against exact Python math (especially for non-integer sqrt)
     z = Z_TABLE[params["service_level"]]
     safety = z * params["demand_std_dev"] * math.sqrt(params["lead_time_days"])
+    # -> 18.788...  (SKU-001: 2.05 * 2.0 * sqrt(21))
     desired = params["avg_daily_demand"] * params["lead_time_days"] + safety
+    # -> 186.788...  (SKU-001: 8 * 21 + 18.79)
     print(f"\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}")
 ```
 
@@ -1016,7 +1037,14 @@ def retrieve_context(query: str, n: int = 3) -> str:
     # Embeds the query in the same normalized space, fetches top-n chunks, and formats them for prompt injection.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
+    # -> {'ids': [['ph', 'rop', 'ss']],
+    #     'documents': [['Pharma: 99%+ service level, strict FIFO, expiry dates matter.',
+    #                    'Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.',
+    #                    'Safety Stock = Z * demand_std_dev * sqrt(lead_time). ...']]}
     return "\n".join(f"- {c}" for c in res["documents"][0])
+    # -> "- Pharma: 99%+ service level, strict FIFO, expiry dates matter.\n"
+    #    "- Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.\n"
+    #    "- Safety Stock = Z * demand_std_dev * sqrt(lead_time). ..."
 
 
 # ----------------------------------------------------------------------------
@@ -1210,6 +1238,7 @@ def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service
     """
     z = Z_TABLE.get(round(service_level_pct), 1.65)
     return round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+    # -> 18.79  (for SKU-001: Z=2.05, std=2.0, lead_time=21)
 
 
 @tool
@@ -1219,6 +1248,7 @@ def calculate_reorder_point(avg_daily_demand: float, lead_time_days: float, safe
     ROP = (avg_daily_demand * lead_time_days) + safety_stock
     """
     return round(avg_daily_demand * lead_time_days + safety_stock, 2)
+    # -> 186.79  (for SKU-001: 8 * 21 + 18.79)
 
 
 @tool
@@ -1236,6 +1266,9 @@ def lookup_sku_stock(sku_id: str) -> dict:
     if not record:
         return {"error": f"{sku_id} not found"}
     return {"sku_id": sku_id.upper(), **record}
+    # -> {'sku_id': 'SKU-001', 'sku_name': 'Wireless Headphones', 'current_stock': 150,
+    #     'avg_daily_demand': 8, 'demand_std_dev': 2.0, 'lead_time_days': 21,
+    #     'service_level': 98}
 
 
 # ── LLM with tools bound ──────────────────────────────────────────────────────
@@ -1455,6 +1488,9 @@ def fetch_sku(sku_id: str) -> dict | None:
         WHERE UPPER(i.sku_id) = UPPER(?)
     """, (sku_id,)).fetchone()
     return dict(row) if row else None
+    # -> {'sku_id': 'SKU-001', 'sku_name': 'Wireless Headphones', 'category': 'Electronics',
+    #     'current_stock': 150.0, 'service_level': 98.0, 'lead_time_days': 21.0,
+    #     'supplier_name': 'TechImports Ltd', 'avg_daily_demand': 8.0, 'demand_std_dev': 2.0}
 
 
 # ── 2) Tool: exact maths ──────────────────────────────────────────────────────
@@ -1470,6 +1506,7 @@ def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_
     ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
     desired = round(avg_daily_demand * lead_time_days + ss, 2)
     return {"z_score": z, "safety_stock": ss, "desired_stock": desired}
+    # -> {'z_score': 2.05, 'safety_stock': 18.79, 'desired_stock': 186.79}  (for SKU-001)
 # ... (see full file: 07_multi_chain_pipeline.py)
 ```
 

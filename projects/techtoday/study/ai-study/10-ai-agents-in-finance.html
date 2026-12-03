@@ -503,6 +503,9 @@ class InvestmentMemo(BaseModel):            # the &quot;form&quot; every answer 
 agent = Agent(f&quot;openai:{MODEL}&quot;, system_prompt=system_message, output_type=InvestmentMemo,
               tools=[get_stock_data, compute_pe_ratio])
 result = agent.run_sync(input_message)
+# -&gt; result.output = InvestmentMemo(
+#      aapl_pe=34.78, jpm_pe=11.66, memo=&quot;AAPL trades at 34.78x earnings...&quot;
+#    )
 print(result.output.model_dump_json(indent=2))   # validated JSON, not prose
 </code></pre>
 <div class="code-output">
@@ -796,6 +799,10 @@ planner_agent = Agent(
 async def create_research_plan(question: str) -&gt; ResearchPlan:
     # Async entry point integrates directly into the asyncio research orchestrator
     result = await planner_agent.run(question)
+    # -&gt; result.output = ResearchPlan(
+    #      question=&quot;Compare NVDA and AMD revenue growth and risks&quot;,
+    #      sub_tasks=[SubTask(id=1, dependencies=[], ...), ..., SubTask(id=4, dependencies=[1, 2, 3])]
+    #    )
     return result.output                  # already a ResearchPlan object
 </code></pre>
 <div class="code-output">
@@ -1051,7 +1058,9 @@ def ask_json(prompt: str, schema: dict) -&gt; dict:
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
     )
     text = next(b.text for b in response.content if b.type == &quot;text&quot;)  # first text block
+    # -&gt; &#x27;{&quot;score&quot;: 9, &quot;reasoning&quot;: &quot;Directly hedges rate-driven duration losses...&quot;}&#x27;
     return json.loads(text)                                            # JSON text → dict
+    # -&gt; {&#x27;score&#x27;: 9, &#x27;reasoning&#x27;: &#x27;Directly hedges rate-driven duration losses...&#x27;}
 
 
 def generate_hedges(portfolio: str, scenario: str, n: int) -&gt; list[dict]:
@@ -1208,6 +1217,7 @@ def band_profitability(name: str, pct: float) -&gt; str:
         &quot;gross_margin&quot;: (40, 20),
     }
     strong, weak = limits[name]
+    # -&gt; (15, 8) for name=&quot;roe&quot;; pct=26.1 &gt; 15 returns &quot;strong&quot;
     if pct &gt; strong:
         return &quot;strong&quot;
     if pct &lt; weak:
@@ -1267,6 +1277,13 @@ async def analyze_company(ticker: str) -&gt; dict:
     start = time.perf_counter()
     result = await run_analysis(ticker, verbose=False)
     result[&quot;seconds&quot;] = time.perf_counter() - start
+    # -&gt; {
+    #      &quot;state&quot;: {
+    #        &quot;profitability&quot;: {&quot;roa&quot;: {&quot;value_pct&quot;: 22.5, &quot;band&quot;: &quot;strong&quot;}},
+    #        &quot;liquidity&quot;: {&quot;current_ratio&quot;: {&quot;value&quot;: 0.87, &quot;band&quot;: &quot;warning (below 1.0)&quot;}},
+    #      },
+    #      &quot;report&quot;: &quot;Apple exhibits strong profitability...&quot;, &quot;seconds&quot;: 11.4,
+    #    }
     return result
 
 
@@ -1304,6 +1321,7 @@ if __name__ == &quot;__main__&quot;:
     tickers = sys.argv[1:] or TICKERS
     t0 = time.perf_counter()
     results = asyncio.run(analyze_portfolio(tickers))
+    # -&gt; [dict(AAPL), dict(MSFT), dict(GOOGL), dict(NVDA), dict(JPM)]  (or Exception per failed ticker)
     print_table(tickers, results, time.perf_counter() - t0)
     for ticker, r in zip(tickers, results):
         if not isinstance(r, Exception):
@@ -1559,6 +1577,11 @@ def rrf(ranked_lists: list[list[int]], k: int = 60) -&gt; dict[int, float]:
     for ranking in ranked_lists:
         for rank, doc_id in enumerate(ranking):
             fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (k + rank)
+            # -&gt; bm25=[4, 2, 7], dense=[1, 2, 4], k=60:
+            #    doc 4: 1/60 + 1/62 = 0.03280  (in both lists -&gt; #1)
+            #    doc 2: 1/61 + 1/61 = 0.03279  (in both lists -&gt; #2)
+            #    doc 1: 1/60        = 0.01667  (dense only   -&gt; #3)
+            #    doc 7: 1/62        = 0.01613  (bm25 only    -&gt; #4)
     return dict(sorted(fused.items(), key=lambda kv: -kv[1]))
 
 def load_paragraphs() -&gt; list[tuple[str, str]]:
@@ -1820,6 +1843,8 @@ def risk_points(app: Applicant) -&gt; int:
     points += 25 if app.doc_confidence &lt; 0.70 else 0
     points += 30 if app.country in HIGH_RISK_JURISDICTIONS else 0
     points += 10 if app.occupation in CASH_INTENSIVE else 0
+    # -&gt; KYC-042 (XR, car dealer, pep=False, adverse_media=1, doc_conf=0.91):
+    #    0 + 15 + 0 + 30 + 10 = 55 points
 # ... (see full file: step01_kyc_agent.py)
 </code></pre>
 <div class="code-output">
@@ -1846,9 +1871,11 @@ def psi(baseline: list[float], current: list[float], edges: list[float]) -&gt; f
         counts = [0] * (len(edges) + 1)
         for x in xs:
             counts[sum(x &gt;= e for e in edges)] += 1          # bucket index = edges passed
+            # -&gt; edges=[0.8, 1.0, 1.2, 1.4]: x=1.25 passes 3 edges -&gt; bucket 3
         # 1e-4 floor prevents log(0) / division-by-zero when a bucket is empty
         return [max(c / len(xs), 1e-4) for c in counts]       # avoid log(0)
     b, c = shares(baseline), shares(current)
+    # -&gt; 5 bucket proportions each (summing to ~1.0); shifted current yields PSI=0.614
     return sum((ci - bi) * math.log(ci / bi) for bi, ci in zip(b, c))
 
 
@@ -1870,9 +1897,12 @@ def ks_2samp(a: list[float], b: list[float]) -&gt; tuple[float, float]:
         while j &lt; len(b) and b[j] == x:
             j += 1
         d = max(d, abs(i / len(a) - j / len(b)))
+        # -&gt; max ECDF gap D=0.478 across the 500-vs-500 samples
     # Asymptotic Kolmogorov series converts D and effective sample size en into a p-value
     en = math.sqrt(len(a) * len(b) / (len(a) + len(b)))
+    # -&gt; 15.811 for n=500, m=500
     lam = (en + 0.12 + 0.11 / en) * d
+    # -&gt; 7.619 for D=0.478
     p = 2 * sum((-1) ** (k - 1) * math.exp(-2 * k * k * lam * lam) for k in range(1, 101))
     return d, min(1.0, max(0.0, p))
 
@@ -1895,8 +1925,10 @@ def mann_whitney(a: list[float], b: list[float]) -&gt; tuple[float, float]:
     r_a = sum(r for r, (_, g) in zip(ranks, pooled) if g == 0)
     n1, n2 = len(a), len(b)
     u = r_a - n1 * (n1 + 1) / 2
+    # -&gt; 47120 (far below the no-shift midpoint n1*n2/2 = 125000)
     # Normal approximation of U yields a two-sided p-value via complementary error function
     z = (u - n1 * n2 / 2) / math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12)
+    # -&gt; -17.05 (extreme left shift -&gt; p ≈ 0)
     return u, math.erfc(abs(z) / math.sqrt(2))
 # ... (see full file: step05_drift_monitor.py)
 </code></pre>
@@ -2061,8 +2093,10 @@ def run_tool(name: str, args: dict) -&gt; tuple[str, bool]:
         return f&quot;Unknown tool {name!r}&quot;, True
     try:
         return json.dumps(fn(**args)), False
+        # -&gt; (&#x27;{&quot;ticker&quot;: &quot;CRUX&quot;, &quot;price&quot;: 88.1, &quot;change_pct&quot;: 1.9, &quot;pe&quot;: 22.4}&#x27;, False)
     except Exception as exc:                                  # the model must SEE the failure so it doesn&#x27;t hallucinate
         return f&quot;{type(exc).__name__}: {exc}&quot;, True
+        # -&gt; (&#x27;ConnectionError: news service unavailable&#x27;, True)
 
 # Strict output format (single VERDICT line) makes automated grading and downstream parsing reliable
 SYSTEM = (&quot;You are a research assistant at an investment bank. Use the tools for every fact; &quot;
@@ -2142,9 +2176,11 @@ def input_guard(request: str) -&gt; Check:
     # Exclude common uppercase acronyms so only genuine out-of-universe tickers trigger a block
     tickers = set(re.findall(r&quot;\b[A-Z]{3,5}\b&quot;, request)) - {&quot;SSN&quot;, &quot;CEO&quot;, &quot;USD&quot;, &quot;EPS&quot;}
     outside = tickers - RESEARCH_UNIVERSE
+    # -&gt; &quot;Summarize ACME Q3 earnings&quot;: tickers={&#x27;ACME&#x27;}, outside=set()
     if outside:
         return Check(&quot;input&quot;, BLOCK, f&quot;outside the research universe: {sorted(outside)}&quot;, request)
     cleaned, found = redact_pii(request)
+    # -&gt; (&quot;Summarize ACME for [EMAIL REDACTED]&quot;, [&quot;EMAIL&quot;])
     if found:
         return Check(&quot;input&quot;, REDACT, f&quot;removed {found} before the model sees it&quot;, cleaned)
     return Check(&quot;input&quot;, ALLOW, &quot;ok&quot;, request)
@@ -2233,9 +2269,12 @@ import yfinance as yf
 # Deterministic rules need no LLM: 3 months (~63 trading days) gives enough history for a 20-day MA
 prices = yf.Ticker(&quot;AAPL&quot;).history(period=&quot;3mo&quot;)[&quot;Close&quot;]      # step 1: ~63 daily closing prices
 ma20 = prices.rolling(window=20).mean()                        # step 2: 20-day moving average smooths daily noise
+# -&gt; Series length ~63 (first 19 values NaN, then 20-day rolling mean)
 # iloc[-1] is today&#x27;s MA20; iloc[-6] is 5 trading days (1 market week) earlier
 today_ma, week_ago_ma = ma20.iloc[-1], ma20.iloc[-6]           # step 3: today vs 5 trading days earlier
+# -&gt; (228.45, 224.10)
 trend = &quot;Uptrend&quot; if today_ma &gt; week_ago_ma else &quot;Downtrend&quot;   # step 4: label it
+# -&gt; &quot;Uptrend&quot; (228.45 &gt; 224.10)
 print(f&quot;MA20 today={today_ma:.2f}, a week ago={week_ago_ma:.2f} → {trend}&quot;)
 </code></pre>
 <div class="code-output">

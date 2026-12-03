@@ -296,8 +296,11 @@ def evaluate_response(question, expected_answer, actual_response):
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: eval_prompt}],
     )
     verdict = json.loads(response.choices[0].message.content)
+    # -&gt; {&quot;Accuracy&quot;: 1, &quot;Clarity&quot;: 0, &quot;Completeness&quot;: 0,
+    #     &quot;Reason&quot;: &quot;Does not account for the incoming PO arriving tomorrow.&quot;}
     # Normalize int/string/bool values defensively in case the model returns &quot;1&quot; or true
     scores = {m: 1 if verdict.get(m) in (1, &quot;1&quot;, True) else 0 for m in METRICS}
+    # -&gt; {&quot;Accuracy&quot;: 1, &quot;Clarity&quot;: 0, &quot;Completeness&quot;: 0}
     scores[&quot;Reason&quot;] = str(verdict.get(&quot;Reason&quot;, &quot;&quot;))
     return scores
 
@@ -552,7 +555,10 @@ def evaluate_rag_response(question, retrieved_context, generated_answer, referen
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: eval_prompt}],
     )
     verdict = json.loads(response.choices[0].message.content)
+    # -&gt; {&quot;Context Relevance&quot;: 0, &quot;Answer Groundedness&quot;: 1, &quot;Answer Correctness&quot;: 0,
+    #     &quot;Reason&quot;: &quot;Top-1 chunk missed safety stock exception policy.&quot;}
     scores = {m: 1 if verdict.get(m) in (1, &quot;1&quot;, True) else 0 for m in METRICS}
+    # -&gt; {&quot;Context Relevance&quot;: 0, &quot;Answer Groundedness&quot;: 1, &quot;Answer Correctness&quot;: 0}
     scores[&quot;Reason&quot;] = str(verdict.get(&quot;Reason&quot;, &quot;&quot;))
     return scores
 
@@ -702,6 +708,7 @@ TOOL_COST_PER_CALL = 0.0                             # these tools run locally, 
 def reorder_point_calculator(avg_daily_demand: float, lead_time_days: float, safety_stock: float = 0) -&gt; str:
     &quot;&quot;&quot;Calculate reorder point: ROP = (avg_daily_demand * lead_time_days) + safety_stock.&quot;&quot;&quot;
     rop = avg_daily_demand * lead_time_days + safety_stock
+    # -&gt; 12 * 5 + 20 = 80.0 (Case 1)
     return f&quot;Reorder Point = {rop:.1f} units (demand {avg_daily_demand}/day × {lead_time_days} days lead time + {safety_stock} safety stock)&quot;
 
 
@@ -712,6 +719,7 @@ def eoq_calculator(annual_demand: float, ordering_cost: float, holding_cost_per_
     if holding_cost_per_unit &lt;= 0:
         return &quot;Error: holding cost must be &gt; 0&quot;
     eoq = math.sqrt(2 * annual_demand * ordering_cost / holding_cost_per_unit)
+    # -&gt; sqrt(2 * 10000 * 50 / 2) = 707.106... -&gt; &quot;707.1&quot; (Case 2)
     return f&quot;EOQ = {eoq:.1f} units (D={annual_demand}, S=${ordering_cost}, H=${holding_cost_per_unit})&quot;
 
 
@@ -933,7 +941,9 @@ def router(state):
                               &quot;- supplier: comparing suppliers, lead times, vendor costs&quot;),
         HumanMessage(content=state[&quot;query&quot;]),
     ])
+    # -&gt; Route(category=&quot;reorder&quot;) for &quot;When should we place our next order...&quot;
     return {&quot;category&quot;: decision.category}
+    # -&gt; {&quot;category&quot;: &quot;reorder&quot;} (stored in State[&quot;category&quot;] for conditional edge)
 
 
 # ---------- 2. Three specialists: same model, different system prompts ----------
@@ -1132,9 +1142,13 @@ def cohens_kappa(a, b):
     # Cohen&#x27;s kappa adjusts for random agreement so we know if the judge truly aligns with humans.
     n = len(a)
     observed = sum(x == y for x, y in zip(a, b)) / n
+    # -&gt; 17 / 20 = 0.85 (85% raw agreement: 11 both-pass + 6 both-fail)
     labels = set(a) | set(b)
+    # -&gt; {&quot;pass&quot;, &quot;fail&quot;}
     chance = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
+    # -&gt; P(both pass) + P(both fail) ≈ 0.54 (judge 13/20, human 12/20)
     kappa = (observed - chance) / (1 - chance) if chance &lt; 1 else 1.0
+    # -&gt; (0.85 - 0.54) / (1 - 0.54) ≈ 0.67 -&gt; &quot;substantial&quot;
     return observed, chance, kappa
 
 
@@ -1155,9 +1169,12 @@ if __name__ == &quot;__main__&quot;:
         sys.exit(&quot;No rows with a human_label of pass/fail. Annotate the file in annotator.html first.&quot;)
 
     scores = [c for c in SCORE_COLUMNS if c in rows[0]]
+    # -&gt; [&quot;accuracy&quot;, &quot;clarity&quot;, &quot;completeness&quot;]
     # Strict all-or-nothing rollup: the judge passes an answer only if EVERY metric scored 1
     judge = [&quot;pass&quot; if all(r[c] == &quot;1&quot; for c in scores) else &quot;fail&quot; for r in rows]
+    # -&gt; 13 &quot;pass&quot;, 7 &quot;fail&quot; across 20 rows
     human = [r[&quot;human_label&quot;] for r in rows]
+    # -&gt; 12 &quot;pass&quot;, 8 &quot;fail&quot; across 20 rows
 
     print(f&quot;File: {path}  ({len(rows)} reviewed answers)&quot;)
     print(f&quot;Judge passes an answer when all of these are 1: {&#x27;, &#x27;.join(scores)}\n&quot;)
@@ -1166,6 +1183,7 @@ if __name__ == &quot;__main__&quot;:
     print(&quot;                 Human: pass   Human: fail&quot;)
     for j in (&quot;pass&quot;, &quot;fail&quot;):
         cells = [sum(1 for x, y in zip(judge, human) if x == j and y == h) for h in (&quot;pass&quot;, &quot;fail&quot;)]
+        # -&gt; [11, 2] when j == &quot;pass&quot;; [1, 6] when j == &quot;fail&quot;
         print(f&quot;  Judge: {j:&lt;5}   {cells[0]:&gt;10}   {cells[1]:&gt;11}&quot;)
 
     observed, chance, kappa = cohens_kappa(judge, human)
@@ -1176,6 +1194,7 @@ if __name__ == &quot;__main__&quot;:
 
     # Surface every disagreement with both rationales so you can refine the judge rubric
     disagreements = [(r, j, h) for r, j, h in zip(rows, judge, human) if j != h]
+    # -&gt; 3 mismatched (row, judge, human) tuples: 2 judge-pass/human-fail + 1 judge-fail/human-pass
     if disagreements:
         print(f&quot;\nDisagreements to discuss ({len(disagreements)}):&quot;)
         for r, j, h in disagreements:

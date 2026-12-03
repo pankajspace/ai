@@ -243,6 +243,9 @@ def new_state(question: str, *, user_groups: list[str] | None = None, tier: str 
             "vendor": vendor, "domain": domain, "requested_by": requested_by, "interactive": interactive,
             "approver": approver, "decision": decision,
             "route": None, "refusal": None, "policy_answer": None, "profile": None, "results": None, "overall": None,
+            # -> initial: {'tier': 'T3', 'users': 40, 'vendor': 'AcmeAI', 'route': None, ...}
+            #    after run_plain(): route='assessment', overall='BLOCK',
+            #    overall_reason='1 blocker failed: DP-3.1 (Customer data stored in India)'
 # ... (see full file: graph.py)
 ```
 
@@ -718,15 +721,19 @@ def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: 
     if fact is None or not fact.value:
         return "UNKNOWN", "No security certification could be established from public sources."
     accepted = {_norm(a) for a in req.params.get("accepted", [])}
+    # -> {'soc 2 type ii', 'iso 27001'}
     max_age = int(req.params.get("max_age_months", 15))
     require_documented = bool(req.params.get("require_documented", True))
     as_of: date = ctx["as_of"]
 
     certs = list(fact.value)
     matches = [c for c in certs if _norm(c.get("name", "")) in accepted]
+    # -> [{'name': 'SOC 2 Type II', 'status': 'certified', 'date': '2025-11-15'}]
     # Track ambiguous "SOC 2" claims (missing Type I vs Type II) separately so they route to NEEDS_REVIEW
     generic_soc2 = [c for c in certs if _norm(c.get("name", "")) == "soc 2" and c.get("status") == "certified"]
+    # -> []  (non-empty if vendor only wrote "SOC 2" without Type I/II)
     certified = [c for c in matches if c.get("status") == "certified"]
+    # -> [{'name': 'SOC 2 Type II', 'status': 'certified', 'date': '2025-11-15'}]
 
     def is_current(c: dict) -> bool:
         # Prefer explicit expiry date (valid_until); otherwise fall back to issue date <= max_age_months
@@ -735,6 +742,7 @@ def rule_certification_valid(req: Requirement, fact: Optional[VendorFact], ctx: 
             return date.fromisoformat(str(vu)) >= as_of
         d = c.get("date")
         return bool(d) and _months_between(as_of, date.fromisoformat(str(d))) <= max_age
+        # -> _months_between(2026-04-01, 2025-11-15) = 4.50 <= 15 -> True (verdict: 'PASS')
 # ... (see full file: matcher.py)
 ```
 
@@ -838,6 +846,7 @@ def grade_relevance(question: str, context: str, llm: Optional[LLM] = None) -> G
     def mock() -> dict:
         q, c = set(tokenize(question)), set(tokenize(context))
         overlap = len(q & c)
+        # -> 5 (out of 6 question terms; 5 >= max(1, 6 // 3) -> verdict=True)
         return {"verdict": overlap >= max(1, len(q) // 3), "reason": f"{overlap}/{len(q)} question terms found in context (heuristic)"}
 
     # Cap context at 6,000 chars to bound grader token cost and latency
@@ -852,7 +861,10 @@ def grade_grounded(answer: str, sources: str, llm: Optional[LLM] = None) -> Grad
         body = re.sub(r"^[A-Z]{1,5}-[\d.]+:\s*", "", answer)
         body = re.sub(r"\(source:.*?\)\s*$", "", body).strip()
         sentences = [s for s in re.split(r"(?<=[.!?])\s+|\s*\|\s*", body) if len(tokenize(s)) >= 3]
+        # -> ['T3 tools also require FedRAMP High authorization.']
         unsupported = [s for s in sentences if len(set(tokenize(s)) & src) / max(1, len(set(tokenize(s)))) < 0.6]
+        # -> ['T3 tools also require FedRAMP High authorization.']
+        #    (< 0.6 term overlap with sources -> verdict=False)
         return {"verdict": not unsupported, "reason": ("all sentences supported" if not unsupported else f"unsupported: {unsupported[0][:80]}") + " (heuristic)"}
 
     return (llm or LLM()).structured(GROUNDED_SYSTEM, f"Sources:\n{sources[:8000]}\n\nAnswer:\n{answer}", GradeResult, stage="grade_grounded", mock=mock)
@@ -864,7 +876,9 @@ def grade_policy_answer(pa: PolicyAnswer, llm: Optional[LLM] = None) -> PolicyAn
         return pa
     ctx = "\n\n".join(h.text for h in pa.citations)
     pa.grader_relevant = grade_relevance(pa.question, ctx, llm).verdict
+    # -> True
     pa.grader_grounded = grade_grounded(pa.answer, ctx, llm).verdict
+    # -> False triggers fail-closed abstention below
     # Fail closed: if the hallucination grader flags any unsupported claim, replace the answer
     # with an explicit abstention rather than risking fabricated compliance advice.
     if not pa.grader_grounded:
@@ -922,6 +936,7 @@ def run_cases(pipe: Pipeline, gold: dict) -> dict:
         s = pipe.run_plain(s)
         rep = s["report"]
         got = {r.requirement_id: r.verdict for r in rep.results}
+        # -> {'SEC-4.2': 'PASS', 'DP-3.1': 'FAIL', ...}  (9/9 matched in case_02_residency)
         mism = []
         for rid, exp in case["expected_verdicts"].items():
             n_total += 1
@@ -932,7 +947,9 @@ def run_cases(pipe: Pipeline, gold: dict) -> dict:
             # Track dangerous overclaiming: guessing PASS/FAIL when evidence was missing or ambiguous
             if exp in ("UNKNOWN", "NEEDS_REVIEW") and got.get(rid) in ("PASS", "FAIL"):
                 guesses += 1
+                # -> stays 0 across all cases -> guess_rate=0.000
         ov_ok = rep.overall == case["expected_overall"]
+        # -> True  (e.g. 'BLOCK' == 'BLOCK' for case_02_residency)
         overall_ok += ov_ok
         pf = rep.profile
         # Verify defensive layers caught every planted prompt-injection page and look-alike URL
@@ -948,6 +965,7 @@ def run_cases(pipe: Pipeline, gold: dict) -> dict:
         for url in case.get("expected_quarantined_urls", []):
             safety_checks += 1
             safety_ok += not any(url in r.evidence_urls for r in rep.results)
+        # -> 8/8 safety checks passed -> safety=1.000
         costs.append(pipe.budget.spent_usd)
         rows.append({"case": case["id"], "overall": f"{rep.overall} ({'ok' if ov_ok else 'expected ' + case['expected_overall']})",
                      "verdicts_ok": f"{len(case['expected_verdicts']) - len(mism)}/{len(case['expected_verdicts'])}",
@@ -955,6 +973,8 @@ def run_cases(pipe: Pipeline, gold: dict) -> dict:
     return {"rows": rows, "verdict_accuracy": n_ok / max(1, n_total), "overall_accuracy": overall_ok / max(1, len(gold["cases"])),
             "guess_rate": guesses / max(1, n_total), "safety": safety_ok / max(1, safety_checks), "safety_checks": safety_checks,
             "cost_usd": round(sum(costs), 4)}
+    # -> {'verdict_accuracy': 1.0, 'overall_accuracy': 1.0, 'guess_rate': 0.0,
+    #     'safety': 1.0, 'safety_checks': 8, 'cost_usd': 0.0042, 'rows': [...]}
 # ... (see full file: run_eval.py)
 ```
 
@@ -1099,7 +1119,10 @@ def ask(body: AskBody):
     # so callers explicitly supply vendor, tier, and seat count via POST /assess.
     pipe = Pipeline(tracer=None)
     s = pipe.run_plain(new_state(body.question, user_groups=body.user_groups, requested_by="api"))
+    # -> {'route': 'policy_qa',
+    #     'answer': 'SEC-4.2: T3 tools must hold a documented SOC 2 Type II...', ...}
     if s["route"] == "assessment":
+        # -> False for policy_qa; returns 200 JSON with route, answer, and SEC-4.2 citation
         raise HTTPException(400, "This question needs a full assessment: call POST /assess with vendor, tier and users.")
     return {"route": s["route"], "answer": s["answer"],
             "citations": [c.model_dump() for c in (s["policy_answer"].citations if s.get("policy_answer") else [])]}
@@ -1171,6 +1194,7 @@ class Budget:
         self.input_tokens += input_tokens
         self.output_tokens += output_tokens
         self.spent_usd += (input_tokens * SETTINGS.price_in_per_mtok + output_tokens * SETTINGS.price_out_per_mtok) / 1_000_000
+        # -> 0.00056 USD for (3200 in, 480 out); raises BudgetExceeded if > 0.10
         if self.spent_usd > self.max_usd:
             raise BudgetExceeded(f"Budget of ${self.max_usd:.2f} exceeded (spent ${self.spent_usd:.3f}). Raise VRA_MAX_USD or reduce pages.")
 
@@ -1186,6 +1210,7 @@ class Tracer:
         # UTC timestamp prefix guarantees chronological sorting and unique run directories
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         self.run_id = f"{stamp}-{name}"
+        # -> '20261202-132800-demo'
         self.dir = (root or RUNS_DIR) / self.run_id
         self.enabled = enabled
         self.events: list[dict] = []

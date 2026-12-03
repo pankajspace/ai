@@ -104,6 +104,9 @@ model = BedrockModel(model_id=MODEL_ID, region_name=REGION)
 agent = Agent(model=model)
 
 response = agent("Explain Amazon Bedrock AgentCore in three sentences.")
+# -> AgentResult(stop_reason='end_turn',
+#      message={'role': 'assistant', 'content': [{'text': 'Amazon Bedrock AgentCore is ...'}]},
+#      metrics=EventLoopMetrics(accumulated_usage={'inputTokens': 24, 'outputTokens': 61, 'totalTokens': 85}))
 
 # --- next cell ---
 
@@ -135,6 +138,8 @@ def current_time(timezone: str = "Asia/Kolkata") -> str:
 # Giving the agent real-time tools overcomes the LLM's static training cutoff.
 agent = Agent(model=model, tools=[current_time])
 agent("What time is it right now in Bangalore and in New York?")
+# -> dispatches current_time('Asia/Kolkata') & current_time('America/New_York')
+#    -> 'Saturday, 14 March 2026 07:30 PM IST' & 'Saturday, 14 March 2026 10:00 AM EDT'
 
 # --- next cell ---
 
@@ -143,6 +148,7 @@ from strands_tools import calculator
 
 agent = Agent(model=model, tools=[calculator, current_time])
 agent("What is 18% GST on a laptop that costs Rs 84,999? Give me the final price too.")
+# -> dispatches calculator('84999 * 0.18') -> 15299.82, then calculator('84999 + 15299.82') -> 100298.82
 
 # --- next cell ---
 
@@ -310,6 +316,8 @@ def check_server_status(server_url: str) -> str:  # Type hints
 # reads the returned string, and synthesizes a user-friendly status report.
 agent = Agent(model=model, tools=[check_server_status])
 response = agent("Is the staging server running? Check https://httpbin.org/get")
+# -> dispatches check_server_status({'server_url': 'https://httpbin.org/get'})
+#    -> 'Server is up. Status code: 200' -> AgentResult(stop_reason='end_turn', ...)
 
 # --- next cell ---
 
@@ -353,8 +361,11 @@ from strands_tools import calculator
 agent = Agent(model=model, tools=[calculator], system_prompt="You are a helpful math assistant.")
 
 agent("What's 42 raised to the power of 9?")
+# -> calculator({'expression': '42**9'}) -> 406671383849472
 agent("Solve the equation x^2 + 5x + 6 = 0")
+# -> calculator({'expression': 'x^2 + 5*x + 6', 'mode': 'solve'}) -> [-3, -2]
 agent("What's the derivative of sin(x) * cos(x)?")
+# -> calculator({'expression': 'sin(x) * cos(x)', 'mode': 'derive'}) -> cos(x)^2 - sin(x)^2
 
 # --- next cell ---
 
@@ -379,6 +390,8 @@ extract the daily maximum temperatures for Bangalore,
 calculate the average maximum temperature over the period,
 and save a short summary to weather_summary.txt
 """)
+# -> chains: http_request(GET open-meteo) -> calculator('(32.4+...+32.7)/7') = 32.63
+#    -> file_write(path='weather_summary.txt', content='Bangalore 7-Day Forecast Summary...')
 
 # --- next cell ---
 
@@ -579,6 +592,7 @@ memory = client.create_or_get_memory(
     name="MathLanggraphAgent",
     description="Short-term memory for the LangGraph math agent",
 )
+# -> {'id': 'MathLanggraphAgent-9f3a2c1b', 'name': 'MathLanggraphAgent', 'status': 'ACTIVE', ...}
 memory_id = memory["id"]
 print("Memory ID:", memory_id, "| status:", memory.get("status"))
 
@@ -615,6 +629,7 @@ graph = create_agent(
     system_prompt="You are a helpful assistant. Use the tools for every calculation.",
     checkpointer=checkpointer,
 )
+# -> CompiledStateGraph (persists each turn's messages & tool calls under thread_id in AgentCore Memory)
 graph
 
 # --- next cell ---
@@ -738,6 +753,7 @@ def get_stock_price(symbol: str) -> str:
     """
     try:
         info = yf.Ticker(symbol).info
+        # -> {'currentPrice': 228.45, 'marketCap': 3480120000000, 'fiftyTwoWeekHigh': 237.23, ...}  (for 'AAPL')
         return (
             f"Stock: {symbol}\n"
             f"Current Price: {_num(info.get('currentPrice') or info.get('regularMarketPrice'), money=True)}\n"
@@ -825,6 +841,9 @@ After receiving the specialist's response, present it to the student in a friend
 
 # Math → math_tutor
 response = teacher("Can you help me solve this quadratic equation: x^2 + 5x + 6 = 0?")
+# -> teacher delegates via tool call:
+#    math_tutor({'query': 'Solve the quadratic equation x^2 + 5x + 6 = 0 step by step.'})
+#    -> returns factored solution (x = -2 or x = -3) for teacher to present
 # ... (see full file: 02_agent_as_tool.ipynb)
 ```
 
@@ -926,6 +945,7 @@ def get_weather(city: str) -> str:
         "bangalore": "26°C, pleasant with light showers",
     }
     result = fake_weather.get(city.lower())
+    # -> '26°C, pleasant with light showers'  (for city='Bangalore')
     if result:
         return f"Weather in {city}: {result}"
     return f"Sorry, no weather data available for '{city}'."
@@ -939,6 +959,7 @@ def get_weather(city: str) -> str:
 async def list_client_roots(ctx: Context) -> str:
     """List the workspace roots the connected client has shared with this server."""
     result = await ctx.session.list_roots()
+    # -> ListRootsResult(roots=[Root(uri='file:///home/user/workspace', name='workspace')])
     if not result.roots:
         return "The client did not share any roots."
     return "\n".join(f"{root.name}: {root.uri}" for root in result.roots)
@@ -1074,7 +1095,9 @@ agent = Agent(
 # @app.entrypoint registers the function invoked on POST /invocations with the JSON payload.
 @app.entrypoint
 def handle(payload):
+    # payload -> {'prompt': 'What are the key clauses in a standard NDA?'}
     response = agent(payload.get("prompt"))
+    # -> AgentResult(message={'role': 'assistant', 'content': [{'text': 'A standard NDA typically ...'}]})
     return response.message["content"][0]["text"]
 
 
@@ -1124,6 +1147,7 @@ def lambda_handler(event, context):
     # Lambda test invokes often pass a plain dict—handling both simplifies local testing.
     if isinstance(event.get("body"), str):
         body = json.loads(event["body"])
+        # -> {'document_text': 'Auto-renews annually unless cancelled 90 days prior. Liability capped at $0.'}
     else:
         body = event.get("body") or event
 
@@ -1141,6 +1165,7 @@ def lambda_handler(event, context):
     # callback_handler=None avoids cluttering CloudWatch Logs with token-by-token prints.
     agent = Agent(model=model, system_prompt=SYSTEM_PROMPT, callback_handler=None)
     result = agent(f"Analyze this contract:\n\n{document_text}")
+    # -> AgentResult; str(result) -> "**Key Terms**: Annual auto-renewal with 90-day notice window.\n**Risks**: ..."
 
     return {
         "statusCode": 200,
@@ -1233,6 +1258,7 @@ def get_flight_info(origin: str, destination: str) -> str:
     }
     key = (origin.lower(), destination.lower())
     return flights.get(key, f"No direct flights found from {origin} to {destination}. Please check connecting options.")
+    # -> "Flight BA304 departs LHR at 08:00, arrives CDG at 10:15. Duration: 1h15m. Price: $120."  (('london', 'paris'))
 
 
 @tool
@@ -1260,6 +1286,7 @@ def get_hotel_recommendations(city: str, budget: str = "medium") -> str:
         return f"No hotel recommendations available for {city}."
     # Graceful fallback to "medium" if the LLM supplies an unexpected budget tier string.
     return city_hotels.get(budget.lower(), city_hotels["medium"])
+    # -> "Hotel des Grands Boulevards (€180/night) - Boutique hotel, rooftop terrace, great location."
 
 
 @tool
@@ -1319,6 +1346,7 @@ def lookup_account(account_id: str) -> str:
     account = accounts.get(account_id)
     if account:
         return f"Account {account_id}: {account['name']}, Tier: {account['tier']}, Balance: ${account['balance']:,.2f}"
+        # -> "Account ACC-001: Acme Corp, Tier: Enterprise, Balance: $142,500.00"
     return f"Account {account_id} not found."
 
 
@@ -1329,6 +1357,7 @@ def calculate_discount(amount: float, tier: str) -> str:
     rate = rates.get(tier, 0.0)
     discount = amount * rate
     return f"{tier} tier discount: {rate * 100:.0f}% off ${amount:,.2f} = ${discount:,.2f} savings"
+    # -> "Enterprise tier discount: 15% off $50,000.00 = $7,500.00 savings"
 
 
 model = BedrockModel(model_id=MODEL_ID)
@@ -1342,6 +1371,8 @@ agent = Agent(
 )
 
 response = agent("Look up account ACC-001 and calculate what discount they would get on a $50,000 purchase.")
+# -> Span 1: lookup_account({'account_id': 'ACC-001'}) -> discovers tier='Enterprise'
+# -> Span 2: calculate_discount({'amount': 50000, 'tier': 'Enterprise'}) -> '$7,500.00 savings'
 print(response)
 ```
 

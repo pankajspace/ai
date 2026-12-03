@@ -103,6 +103,7 @@ import gensim.downloader as api  # noqa: E402
 
 # Static 50-dim GloVe word vectors used to demonstrate vector arithmetic analogies
 api.load("glove-wiki-gigaword-50")
+# -> KeyedVectors(vector_size=50, count=400000) cached in ~/gensim-data/
 ok("glove-wiki-gigaword-50 (word vectors)")
 
 # 3) OpenAI ------------------------------------------------------------------
@@ -112,6 +113,7 @@ print("\n3) OpenAI API key")
 from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv()  # looks for a .env file in this folder and in the folders above it
+# -> True if a .env file was found and loaded into os.environ, else False
 if not os.getenv("OPENAI_API_KEY"):
     fail("OPENAI_API_KEY not found. Create the .env file in the main folder (see the setup guide).")
     sys.exit(1)

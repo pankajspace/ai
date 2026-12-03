@@ -112,6 +112,14 @@ rows = cur.execute("""
     JOIN   stays s ON s.place_id = p.place_id
     ORDER  BY p.place_id
 """).fetchall()
+# -> [
+#      {'place_id': 'COORG', 'name': 'Coorg', 'trip_type': 'Hills',
+#       'stay_name': 'Coffee Estate Cottage', 'room_price_per_night': 2800},
+#      {'place_id': 'GOA', 'name': 'Goa', 'trip_type': 'Beach',
+#       'stay_name': 'Sea Breeze Guesthouse', 'room_price_per_night': 3000},
+#      {'place_id': 'HAMPI', 'name': 'Hampi', 'trip_type': 'Heritage',
+#       'stay_name': 'Boulder View Guesthouse', 'room_price_per_night': 1500},
+#    ]  (sqlite3.Row objects ordered alphabetically by place_id)
 
 for r in rows:
     print(f"{r['place_id']:<8} {r['name']:<8} {r['trip_type']:<10} {r['stay_name']:<26} {r['room_price_per_night']:>10}")
@@ -196,6 +204,10 @@ def fetch_place(place: str) -> dict | None:
     """, (place, place)).fetchone()
     # Converting sqlite3.Row to a plain dict ensures JSON-serializable tool/chain inputs.
     return dict(row) if row else None
+    # -> {'place_id': 'GOA', 'name': 'Goa', 'trip_type': 'Beach', 'best_months': 'Nov–Feb',
+    #     'stay_name': 'Sea Breeze Guesthouse', 'room_price_per_night': 3000.0,
+    #     'travel_mode': 'Overnight train', 'travel_cost_per_person': 2800.0,
+    #     'daily_spend_per_person': 1500.0}  (for fetch_place("Goa"))
 
 # ... (see full file: trip_07_multi_chain.py)
 ```
@@ -295,8 +307,10 @@ def top_k(query: str, k: int = 3) -> list[tuple[float, str]]:
     qv = model.encode(query, normalize_embeddings=True)
     # Vectorized matrix-vector dot product scores all passages in one fast BLAS op.
     scores = passage_vectors @ qv              # one score per passage, shape: (6,)
+    # -> array([0.112, 0.089, 0.331, 0.462, 0.278, 0.145])  (for 'Where should I go to see the sea in winter?')
     # argsort sorts ascending, so [::-1][:k] flips to descending and keeps the top k.
     ranked = np.argsort(scores)[::-1][:k]      # indexes of the highest scores first
+    # -> array([3, 2, 4])  (Beach, Hills, Heritage)
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
 
 
@@ -370,6 +384,7 @@ docs = [
 print("Embedding and storing documents...")
 # Batch-embedding all documents upfront is much faster than one-by-one encoding.
 vectors = embed.embed_documents([d["text"] for d in docs])
+# -> list of 8 float lists, each length 384 (unit-normalized)
 collection.add(
     ids=[d["id"] for d in docs],
     embeddings=vectors,
@@ -391,6 +406,10 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -> list[str]:
     if where:
         kwargs["where"] = where
     results = collection.query(**kwargs)
+    # -> {'ids': [['rooms', 'trip-cost']],
+    #     'documents': [['One room fits 2 people, so rooms needed = ...',
+    #                    'Trip cost per person = travel + stay share + ...']],
+    #     'distances': [[0.34, 0.41]], ...}  (for where={'topic': 'money'})
     # Chroma supports batch queries, so results["documents"] is a list-of-lists; [0] unpacks our single query.
     return results["documents"][0]
 
@@ -520,6 +539,7 @@ for params in test_cases:
     print(f"Trip: {params['place']} — {params['people']} friends, {params['nights']} nights")
     print("="*60)
     result = chain.invoke(params)   # fills the {placeholders}, calls OpenAI, returns text
+    # -> "1. Rooms needed = ceil(4 / 2) = 2 rooms\n...\nCOST_PER_PERSON: 11800"  (for Goa)
     print(result)
 ```
 
@@ -591,7 +611,14 @@ def retrieve_context(query: str, n: int = 3) -> str:
     # to ground its advice in the injected facts.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
+    # -> {'ids': [['hills', 'pack', 'buffer']],
+    #     'documents': [['Hill trips (Coorg, Ooty, Manali): best March-June and October. ...',
+    #                    'Mountain weather changes fast: carry a rain jacket ...',
+    #                    'Keep a 10% buffer on top of the total ...']]}
     return "\n".join(f"- {c}" for c in res["documents"][0])
+    # -> "- Hill trips (Coorg, Ooty, Manali): ...\n"
+    #    "- Mountain weather changes fast: ...\n"
+    #    "- Keep a 10% buffer on top of the total ..."
 
 
 # ── 2. Chain WITHOUT RAG ──────────────────────────────────────────────────────
@@ -715,6 +742,7 @@ def calculate_stay_share(room_price_per_night: float, nights: int, people: int) 
     rooms_needed = math.ceil(people / 2)
     stay_share = round(rooms_needed * room_price_per_night * nights / people, 2)
     return {"rooms_needed": rooms_needed, "stay_share": stay_share}
+    # -> {'rooms_needed': 2, 'stay_share': 6666.67}  (Manali: ₹2,500, 4 nights, 3 people)
 
 
 @tool
@@ -725,6 +753,7 @@ def calculate_trip_cost(travel_cost_per_person: float, stay_share: float,
     total = travel_cost_per_person + stay_share + daily_spend_per_person * nights
     """
     return round(travel_cost_per_person + stay_share + daily_spend_per_person * nights, 2)
+    # -> 20866.67  (9000 + 6666.67 + 1300 * 4)
 
 
 @tool
@@ -744,6 +773,8 @@ def lookup_place(place: str) -> dict:
     if not record:
         return {"error": f"{place} not found"}
     return {"place": place.title(), **record}
+    # -> {'place': 'Manali', 'trip_type': 'Hills', 'room_price_per_night': 2500,
+    #     'travel_cost_per_person': 9000, 'daily_spend_per_person': 1300}
 
 
 # ── LLM with tools bound ──────────────────────────────────────────────────────
@@ -1054,6 +1085,8 @@ async def main() -> None:
             # (tools/resources/prompts) before any operational request is permitted.
             title("2. HANDSHAKE  session.initialize()")
             init = await session.initialize()
+            # -> InitializeResult(protocolVersion='2024-11-05',
+            #      serverInfo=Implementation(name='Trip Buddy Server'), ...)
             print("server name     :", init.serverInfo.name)
             print("protocol version:", init.protocolVersion)
             caps = init.capabilities
@@ -1063,6 +1096,8 @@ async def main() -> None:
             # the exact metadata an agent host forwards to the LLM.
             title("3. TOOL DISCOVERY  session.list_tools()")
             tools = (await session.list_tools()).tools
+            # -> [Tool(name='lookup_place', inputSchema={...}),
+            #     Tool(name='compute_trip_cost', inputSchema={...}), ...]
             for t in tools:
                 print(f"\n• {t.name}")
                 print("  description:", (t.description or "").strip().splitlines()[0])
@@ -1075,6 +1110,9 @@ async def main() -> None:
                     "budget_per_person": 12000}
             print("arguments:", args)
             result = await session.call_tool("compute_trip_cost", args)
+            # -> CallToolResult(isError=False, content=[TextContent(
+            #      text='{"rooms_needed": 2, "stay_share": 4500.0, "total_per_person": 11800.0, '
+            #           '"within_budget": true, "margin": 200.0}')])
             print("isError  :", result.isError)
             print("result   :", result.content[0].text)
 
@@ -1082,6 +1120,8 @@ async def main() -> None:
             # server and return isError=True so the LLM can self-correct instead of crashing.
             title("5. VALIDATION ERROR  people = 0")
             bad = await session.call_tool("compute_trip_cost", {**args, "people": 0})
+            # -> CallToolResult(isError=True, content=[TextContent(
+            #      text='1 validation error for compute_trip_costArguments\npeople\n  Input >= 1 ...')])
             print("isError  :", bad.isError)
             print("message  :", bad.content[0].text[:200])
 
@@ -1306,6 +1346,7 @@ for m in messages:
 # Sliding-window trimming keeps prompt size bounded, but older turns drop out permanently.
 long_chat = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"message {i + 1}"} for i in range(14)]
 kept = trim(long_chat, keep_last=6)
+# -> [{'role': 'user', 'content': 'message 9'}, ..., {'role': 'assistant', 'content': 'message 14'}]
 print(f"\nLimit: the LLM can only read so much (context window). A chat with {len(long_chat)} messages")
 print(f"is trimmed to the last {len(kept)}: {[m['content'] for m in kept]}")
 print("Messages 1-8 fell out of short-term memory.")
@@ -1323,8 +1364,10 @@ for key, value in [("group_size", "4 friends"), ("home_city", "Bengaluru"),
     print(f"  {r['action']:<6} {r['text']}")
 print("\nFacts change. One key holds one value, so a new value replaces the old one:")
 r = ltm.set_fact("budget_per_person", "₹15,000 each")
+# -> {'action': 'UPDATE', 'key': 'budget_per_person', 'text': 'budget_per_person = ₹15,000 each', 'old': '₹12,000 each'}
 print(f"  {r['action']:<6} {r['text']}   (was: {r['old']})")
 r = ltm.set_fact("home_city", "Bengaluru")
+# -> {'action': 'SKIP', 'key': 'home_city', 'text': 'home_city = Bengaluru'}
 print(f"  {r['action']:<6} {r['text']}   (already known, nothing to do)")
 
 # ── 3. EPISODIC memory: past trips ────────────────────────────────────────────
@@ -1548,6 +1591,8 @@ async def main() -> None:
     # skills and JSON-RPC URL dynamically rather than hardcoding routes.
     async with httpx.AsyncClient() as http:
         card = await A2ACardResolver(httpx_client=http, base_url=GUIDE_URL).get_agent_card()
+        # -> AgentCard(name='Local Guide Agent', skills=[AgentSkill(id='local_tips', ...)],
+        #      supported_interfaces=[AgentInterface(protocol_binding='JSONRPC', url='http://127.0.0.1:9999')])
     print("── 1. AGENT CARD (discovery) " + "─" * 40)
     print("name       :", card.name)
     print("description:", card.description)
@@ -1563,6 +1608,8 @@ async def main() -> None:
     # streaming=False matches the server's declared capability and returns a single completed response.
     client = await create_client(card, ClientConfig(streaming=False))
     request = SendMessageRequest(message=new_text_message(question, role=Role.ROLE_USER))
+    # -> SendMessageRequest(message=Message(role='user',
+    #      parts=[TextPart(text='What should 4 friends do in Hampi in December?')]))
     async for response in client.send_message(request):
         print("guide says :", get_stream_response_text(response))
     await client.close()

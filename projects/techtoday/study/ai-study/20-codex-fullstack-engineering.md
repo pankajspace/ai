@@ -266,6 +266,7 @@ const artByCategory = {
 function slugify(title: string): string {
   return title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'auction';
+  // -> 'NVIDIA RTX 4090 Founders Edition' -> 'nvidia-rtx-4090-founders-edition'
 }
 
 // Mirrors the joined SQL projection returned by auction listing and detail queries.
@@ -406,6 +407,7 @@ const createBidSchema = z.object({
 // Checkout endpoints accept userId either in JSON body (POST) or coerced from query string (GET).
 const checkoutBodySchema = z.object({ userId: z.number().int().positive() });
 const checkoutQuerySchema = z.object({ userId: z.coerce.number().int().positive() });
+// -> parses query string { userId: '2' } -> { userId: 2 }
 
 const artByCategory = {
   GPUs: 'gpu',
@@ -509,6 +511,7 @@ export function watchAuctionCloseOutcome(
   let stopped = false;
   let timer: number | null = null;
   const deadline = Date.parse(endsAt);
+  // -> epoch ms for '2026-12-02T14:00:05.000Z'
 
   const schedule = (delayMs: number) => {
     timer = environment.setTimeout(() => {
@@ -517,12 +520,14 @@ export function watchAuctionCloseOutcome(
       // then poll every 1s until the caller sees `closedAt` and invokes the cleanup callback.
       void refresh().catch(() => undefined).finally(() => {
         if (!stopped) schedule(1_000);
+        // -> retries 1s later (e.g. 14:00:06.018Z) until closedAt is set & cleanup runs
       });
     }, delayMs);
   };
 
   // Sleep until the exact auction deadline (or fire immediately if already past `endsAt`).
   schedule(Math.max(0, deadline - environment.now()));
+  // -> at 14:00:00.000Z: Math.max(0, 5000) = 5000 ms (fires at 14:00:05.000Z)
 
   // Return a React useEffect-compatible cleanup function that halts any future retry.
   return () => {
@@ -617,11 +622,13 @@ describe('live auction refresh coalescing', () => {
     const first = coalescedRefresh();
     const second = coalescedRefresh();
     const third = coalescedRefresh();
+    // -> first is in-flight; second & third share a single queued trailing refresh
     expect(refresh).toHaveBeenCalledTimes(1);
 
     // Completing the first refresh drains the single trailing refresh so the UI still sees the latest state.
     releaseFirst?.();
     await Promise.all([first, second, third]);
+    // -> first resolves -> queued trailing refresh executes once -> total calls = 2
 
     expect(refresh).toHaveBeenCalledTimes(2);
   });
@@ -853,6 +860,7 @@ class StripeRootSampler implements Sampler {
       decision: spanName.startsWith('mock-stripe.')
         ? SamplingDecision.RECORD_AND_SAMPLED
         : SamplingDecision.NOT_RECORD,
+      // -> 'mock-stripe.checkout.complete' -> RECORD_AND_SAMPLED; 'GET /health' -> NOT_RECORD
     };
   }
 
@@ -877,6 +885,7 @@ const sdk = new NodeSDK({
     requestHook(span, request) {
       if (request.path === '/api/webhooks/stripe') {
         span.updateName('winner.purchase.webhook HTTP');
+        // -> renames generic HTTP POST span in Jaeger for /api/webhooks/stripe
       }
     },
   })],
@@ -925,6 +934,7 @@ const tracer = trace.getTracer('mock-stripe-business');
 // so asynchronous callbacks (e.g., webhook delivery) attach to the original checkout trace.
 export function contextFromTraceparent(traceparent?: string): Context {
   return traceparent ? propagation.extract(ROOT_CONTEXT, { traceparent }) : ROOT_CONTEXT;
+  // -> Context carrying traceId '4bf92f3577b34da6a3ce929d0e0e4736' from stored header
 }
 
 // Serialize the currently active span context into a W3C `traceparent` string
@@ -932,6 +942,7 @@ export function contextFromTraceparent(traceparent?: string): Context {
 export function activeTraceparent(): string | null {
   const carrier: Record<string, string> = {};
   propagation.inject(context.active(), carrier);
+  // -> carrier = { traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-a91c4e82f01b3d74-01' }
   return carrier.traceparent ?? null;
 }
 

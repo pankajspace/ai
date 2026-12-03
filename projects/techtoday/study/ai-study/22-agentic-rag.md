@@ -140,9 +140,13 @@ def build_crew() -> Crew:
     # Grader checks chunk relevance -> Hallucination Grader verifies faithfulness against
     # both the retrieved context and the grader's verdict before final answer synthesis.
     router_task = create_router_task(router)
+    # -> Task output: "vectorstore" | "websearch"  (here -> "vectorstore")
     retriever_task = create_retriever_task(retriever, router_task, rag_tool, web_search_tool)
+    # -> Task output: "SOURCE: document\n..." + 4 retrieved PDF chunks
     grader_task = create_grader_task(grader, retriever_task)
+    # -> Task output: "yes" | "no"  (here -> "yes", chunks define self-attention)
     hallucination_task = create_hallucination_task(hallucination_grader, retriever_task, grader_task)
+    # -> Task output: "yes" | "no"  (here -> "yes", claims grounded in chunks)
 # ... (see full file: main.py)
 ```
 
@@ -251,6 +255,7 @@ def plain_rag(question: str) -> str:
     # Plain RAG always searches the local PDF blindly—there is no Router to detect out-of-scope
     # questions and no Grader to discard irrelevant chunks before generation.
     chunks = library.run(query=question)
+    # -> "3.2.2 Multi-Head Attention\nInstead of performing a single attention..." (top-4)
     print("\n----- CHUNKS FOUND (first 600 characters) -----")
     print(chunks[:600], "...")
 
@@ -259,6 +264,7 @@ def plain_rag(question: str) -> str:
     # via clean_text() so downstream checks like "NOT_FOUND_IN_DOCUMENT" match reliably.
     llm = get_rag_llm()
     answer = clean_text(llm.call(RAG_PROMPT.format(context=chunks, question=question)))
+    # -> "Multi-head attention linearly projects queries, keys, and values h times..."
     return answer
 
 
@@ -479,6 +485,7 @@ def words(text: str) -> list[str]:
             w = w[:-1]
         out.append(w)
     return out
+    # -> e.g. words("How does self-attention work?") -> ["self", "attention", "work"]
 
 
 # ---------------------------------------------------------------------------
@@ -489,7 +496,10 @@ def split_into_chunks(text: str) -> list[str]:
     # Splitting on blank lines preserves semantic boundaries; normalizing internal
     # whitespace makes each chunk clean for display and token counting.
     paragraphs = text.strip().split("\n\n")
+    # -> 5 raw paragraph strings from DOCUMENT
     return [" ".join(p.split()) for p in paragraphs if p.strip()]
+    # -> ["The Transformer is a neural network architecture...",
+    #     "Self-attention lets each word in a sentence...", ... (5 chunks total)]
 
 
 # ... (see full file: step0_simulate_flow.py)
@@ -855,6 +865,7 @@ def get_main_llm() -> LLM:
     # The "openrouter/" prefix tells CrewAI's LiteLLM backend which provider to call.
     return LLM(
         model=f"openrouter/{config.OPENROUTER_MODEL}",
+        # -> "openrouter/deepseek/deepseek-v4-flash"
         api_key=config.OPENROUTER_API_KEY,
         temperature=0.1,  # low temperature = calm, consistent answers
     )
@@ -875,6 +886,7 @@ def _groq_llm() -> LLM:
     # temperature=0.0 enforces strict faithfulness to the retrieved PDF chunks.
     return LLM(
         model=f"openai/{config.GROQ_MODEL}",
+        # -> "openai/llama-3.3-70b-versatile"
         base_url=config.GROQ_BASE_URL,
         api_key=config.GROQ_API_KEY,
         temperature=0.0,
@@ -886,6 +898,7 @@ def clean_text(text) -> str:
     'thinking' inside <think> ... </think>. We only want the final answer."""
     # Coerce CrewOutput or other wrapper objects to plain str before regex stripping
     text = str(text)
+    # -> "<think>check chunk 2</think>Self-attention weighs every token against all others."
 # ... (see full file: llms.py)
 ```
 

@@ -109,6 +109,10 @@ class State(BaseModel):
     new_function_string: str = ""   # the fixed code written by GPT ("" = no fix needed)
     attempts: int = 0               # how many times we have asked GPT to fix it (checked against MAX_FIX_ATTEMPTS)
     result: Any = None              # what the function returned on its last good run
+# -> Example State after Attempt 0 crash:
+#    State(function=<fn divide>, arguments=[10, 0], error=True,
+#          error_description='ZeroDivisionError: division by zero',
+#          new_function_string='', attempts=0, result=None)
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +132,9 @@ FIX_PROMPT = ChatPromptTemplate.from_template(
     "- Use the exact same function name and parameters.\n"
     "- Return only the function definition: no explanation, no markdown, no ``` fences."
 )
+# -> ChatPromptTemplate(input_variables=['arguments', 'error_description',
+#      'function_string']); when invoked on Attempt 1, renders a HumanMessage with
+#      divide(a, b), args [10, 0], and 'ZeroDivisionError: division by zero'.
 
 
 # ---------------------------------------------------------------------------

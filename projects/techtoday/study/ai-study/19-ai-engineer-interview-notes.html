@@ -213,9 +213,14 @@ def reciprocal_rank_fusion(
     scores: dict[str, float] = {}
     for rank, doc_id in enumerate(dense_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    # -&gt; for dense=[&#x27;doc_a&#x27;,&#x27;doc_b&#x27;,&#x27;doc_c&#x27;]:
+    # -&gt;   {&#x27;doc_a&#x27;: 1/61 (0.0164), &#x27;doc_b&#x27;: 1/62 (0.0161), &#x27;doc_c&#x27;: 1/63 (0.0159)}
     for rank, doc_id in enumerate(bm25_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    # -&gt; after bm25=[&#x27;doc_c&#x27;,&#x27;doc_a&#x27;,&#x27;doc_d&#x27;]:
+    # -&gt;   {&#x27;doc_a&#x27;: 0.0325, &#x27;doc_c&#x27;: 0.0323, &#x27;doc_b&#x27;: 0.0161, &#x27;doc_d&#x27;: 0.0159}
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+    # -&gt; [(&#x27;doc_a&#x27;, 0.0325...), (&#x27;doc_c&#x27;, 0.0323...), (&#x27;doc_b&#x27;, 0.0161...), (&#x27;doc_d&#x27;, 0.0159...)]
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
@@ -406,9 +411,11 @@ def retrieve_with_acl(query_vec, user_groups: list[str], index, min_score: float
     # Pre-filtering ACLs inside the vector index guarantees unauthorized chunks never
     # enter the LLM context window (system-prompt instructions can be jailbroken).
     hits = index.search(query_vec, filter={&quot;allowed_groups&quot;: {&quot;$in&quot;: user_groups}}, top_k=5)
+    # -&gt; e.g. for [&#x27;engineering&#x27;]: [Hit(id=&#x27;runbook-14&#x27;, score=0.82), ...]
     # Pre-LLM confidence gate: if no authorized chunk clears min_score, short-circuit
     # with a deterministic refusal instead of letting the LLM hallucinate.
     if not hits or hits[0].score &lt; min_score:
+        # -&gt; e.g. for [&#x27;interns&#x27;]: hits[0].score=0.21 &lt; 0.35 -&gt; returns (None, REFUSAL)
         return None, REFUSAL
     return hits, None
 </code></pre>
@@ -528,6 +535,7 @@ def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int 
     for step in range(max_steps):
         resp = llm.invoke(messages, tools=tools)
         tokens_used += resp.usage_metadata.get(&quot;total_tokens&quot;, 0)
+        # -&gt; e.g. step 0: 710, step 1: 1450 (&lt; max_tokens=12_000)
         # No tool calls means the model converged on a final user-facing answer.
         if not resp.tool_calls:
             return resp.text
@@ -538,6 +546,7 @@ def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int 
         for call in resp.tool_calls:
             result = tools[call[&quot;name&quot;]](**call[&quot;args&quot;])
             messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: str(result)})
+            # -&gt; appends {&#x27;role&#x27;: &#x27;tool&#x27;, &#x27;tool_call_id&#x27;: &#x27;call_1&#x27;, &#x27;content&#x27;: &quot;...&quot;}
     # Explicit escalation fallback when the step budget is exhausted without convergence.
     return &quot;Max steps reached — escalating to human review.&quot;
 </code></pre>
@@ -723,13 +732,16 @@ def binary_judge_metrics(human: list[int], judge: list[int]) -&gt; dict[str, flo
     # Decomposing raw agreement into TPR (catching true PASSes) and TNR (catching true
     # FAILs) exposes class-imbalance traps where a rubber-stamp judge scores 90% accuracy
     # while missing every real failure.
-    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))
-    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))
-    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))
-    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))
+    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))  # -&gt; 4
+    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))  # -&gt; 2
+    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))  # -&gt; 1
+    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))  # -&gt; 1
     tpr = tp / max(tp + fn, 1)  # sensitivity on PASS (guard against 0 denominator)
+    # -&gt; 4 / (4 + 1) = 0.8
     tnr = tn / max(tn + fp, 1)  # specificity on FAIL (critical for safety/eval gates)
+    # -&gt; 2 / (2 + 1) = 0.6667
     return {&quot;agreement&quot;: round((tp + tn) / len(human), 3), &quot;tpr&quot;: round(tpr, 3), &quot;tnr&quot;: round(tnr, 3)}
+    # -&gt; {&#x27;agreement&#x27;: 0.75, &#x27;tpr&#x27;: 0.8, &#x27;tnr&#x27;: 0.667}
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
@@ -849,6 +861,8 @@ def redact_pii(text: str) -&gt; str:
     # for downstream LLM reasoning while preventing PII leakage into third-party APIs.
     for label, pattern in PII_PATTERNS.items():
         text = re.sub(pattern, f&quot;[REDACTED_{label}]&quot;, text)
+        # -&gt; EMAIL pass: &quot;Reach me at [REDACTED_EMAIL] or 9876543210 regarding ticket #42.&quot;
+        # -&gt; PHONE pass: &quot;Reach me at [REDACTED_EMAIL] or [REDACTED_PHONE] regarding ticket #42.&quot;
     return text
 </code></pre>
 <div class="code-output">

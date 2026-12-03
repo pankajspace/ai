@@ -142,6 +142,12 @@ def chat_with_tools(user_message: str) -> str:
         reasoning_effort="none",
     )
     message = response.choices[0].message
+    # -> ChatCompletionMessage(content=None, tool_calls=[
+    #      ChatCompletionMessageToolCall(
+    #        id='call_abc123',
+    #        function=Function(name='square_root', arguments='{"number": 15241383937}')
+    #      )
+    #    ])  (once TODO 1 defines `tools`; otherwise tool_calls=None)
     # OpenAI requires the assistant message containing tool_calls to remain in `messages`
     # before any subsequent `role="tool"` responses, matching each call by `tool_call_id`.
     messages.append(message)  # keep the assistant's reply (including its tool requests) in the history
@@ -425,6 +431,7 @@ def square_root(number: float) -> float:
 
 tools = [square_root]
 tool_map = {t.name: t for t in tools}  # "square_root" -> the tool object
+# -> {'square_root': StructuredTool(name='square_root', args_schema=...)}
 
 # bind_tools() serializes each tool's schema into the API request so the LLM can call it.
 llm = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
@@ -435,6 +442,9 @@ def chat_with_tools(user_message: str) -> str:
     messages = [HumanMessage(content=user_message)]
 
     response = llm_with_tools.invoke(messages)  # Step 1: ask
+    # -> AIMessage(content='', tool_calls=[
+    #      {'name': 'square_root', 'args': {'number': 15241383937}, 'id': 'call_abc123'}
+    #    ])
     # Keep the assistant's AIMessage (with tool_calls) in the conversation history.
     messages.append(response)
 
@@ -447,8 +457,12 @@ def chat_with_tools(user_message: str) -> str:
     # Unlike raw OpenAI dicts, LangChain parses tc["args"] from JSON into a Python dict for us.
     for tc in response.tool_calls:  # Step 3: run the tools
         result = tool_map[tc["name"]].invoke(tc["args"])
+        # -> 123456.00000405003
         print(f"   [tool] {tc['name']}({tc['args']}) -> {result}")
         messages.append(ToolMessage(content=str(result), tool_call_id=tc["id"]))
+        # -> messages now has 3 items:
+        #    [HumanMessage(...), AIMessage(tool_calls=[...]),
+        #     ToolMessage(content='123456.00000405003', tool_call_id='call_abc123')]
 
     return llm_with_tools.invoke(messages).text  # Step 4: final answer (.text = plain text)
 
@@ -657,9 +671,11 @@ def get_stock_level(sku: str) -> str:
     """Return current stock level and reorder point for a given SKU."""
     sku = sku.upper()
     item = INVENTORY.get(sku)
+    # -> {'name': 'Hydraulic Pump', 'stock': 18, 'reorder_point': 25, 'unit_cost': 35000}
     if not item:
         return f"SKU {sku} not found."
     status = "LOW" if item["stock"] <= item["reorder_point"] else "OK"
+    # -> 'LOW'  (for SKU-002: 18 <= 25)
     return f"{item['name']} ({sku}): stock={item['stock']}, reorder_point={item['reorder_point']}, status={status}"
 
 
@@ -676,10 +692,13 @@ def calculate_reorder_quantity(sku: str, lead_time_days: int = 7) -> str:
     #   safety buffer                = the same amount again (in case of delays / spikes)
     #   order                        = (wait demand + buffer) - what we already have
     lead_time_demand = daily * lead_time_days
+    # -> 21  (for SKU-002: 3 units/day * 7 days)
     safety_buffer = lead_time_demand
     # Clamp at 0 so well-stocked SKUs never return a negative reorder recommendation
     reorder_qty = max(lead_time_demand + safety_buffer - item["stock"], 0)
+    # -> 24  (max(21 + 21 - 18, 0))
     total_cost = reorder_qty * item["unit_cost"]
+    # -> 840000  (24 * Rs 35,000)
     return (
         f"{item['name']} ({sku}): recommend ordering {reorder_qty} units "
         f"(lead_time_demand={lead_time_demand}, safety_buffer={safety_buffer}, "

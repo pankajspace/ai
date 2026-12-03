@@ -199,7 +199,11 @@ for size in chunk_sizes:
     # Recursive splitting prefers paragraph/line/word boundaries before cutting mid-word;
     # 10% overlap repeats boundary tokens so key facts are not severed across adjacent chunks.
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=int(size * 0.1))
+    # -> chunk_overlap: 5 (size=50), 15 (size=150), 40 (size=400)
     chunks = text_splitter.split_documents(documents)
+    # -> size=50:  15 Documents (fragmented mid-sentence)
+    # -> size=150:  5 Documents (each inherits metadata={'source': 'heart_article'})
+    # -> size=400:  2 Documents (half the article per chunk)
     chunked_documents[size] = chunks
     print(f"chunk_size={size:<4} -> {len(chunks)} chunks")
 

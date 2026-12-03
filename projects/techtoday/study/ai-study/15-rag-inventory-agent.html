@@ -305,6 +305,14 @@ rows = cur.execute(&quot;&quot;&quot;
     JOIN   suppliers s ON s.sku_id = p.sku_id
     ORDER  BY p.sku_id
 &quot;&quot;&quot;).fetchall()
+# -&gt; [
+#      {&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;, &#x27;sku_name&#x27;: &#x27;Wireless Headphones&#x27;, &#x27;stock&#x27;: 150,
+#       &#x27;lead_time_days&#x27;: 21, &#x27;supplier_name&#x27;: &#x27;TechImports Ltd&#x27;},
+#      {&#x27;sku_id&#x27;: &#x27;SKU-002&#x27;, &#x27;sku_name&#x27;: &#x27;Paracetamol 500mg&#x27;, &#x27;stock&#x27;: 800,
+#       &#x27;lead_time_days&#x27;: 7, &#x27;supplier_name&#x27;: &#x27;MedSupply Co&#x27;},
+#      {&#x27;sku_id&#x27;: &#x27;SKU-003&#x27;, &#x27;sku_name&#x27;: &#x27;Instant Noodles&#x27;, &#x27;stock&#x27;: 300,
+#       &#x27;lead_time_days&#x27;: 4, &#x27;supplier_name&#x27;: &#x27;FoodDist Pvt&#x27;},
+#    ]  (sqlite3.Row objects accessible by column name)
 
 print(f&quot;{&#x27;SKU&#x27;:&lt;10} {&#x27;Name&#x27;:&lt;22} {&#x27;Stock&#x27;:&gt;6} {&#x27;Lead (days)&#x27;:&gt;12}  Supplier&quot;)
 print(&quot;-&quot; * 70)
@@ -512,6 +520,7 @@ print(&quot;Embedding passages...&quot;)
 # normalize_embeddings=True scales every vector to unit length (L2 norm = 1),
 # so cosine similarity equals the dot product without needing to divide by norms.
 passage_vectors = model.encode(PASSAGES, normalize_embeddings=True)
+# -&gt; ndarray shape (6, 384), float32, each row unit-normalized (L2 norm = 1.0)
 print(f&quot;Passage matrix shape: {passage_vectors.shape}  (6 passages x 384 numbers)\n&quot;)
 
 
@@ -521,9 +530,14 @@ def top_k(query: str, k: int = 3) -&gt; list[tuple[float, str]]:
     qv = model.encode(query, normalize_embeddings=True)
     # Vectorized matrix-vector multiplication scores all passages in one BLAS call
     scores = passage_vectors @ qv              # one score per passage
+    # -&gt; array([0.718, 0.542, 0.141, 0.128, 0.109, 0.264])  (for &#x27;How do I calculate safety stock?&#x27;)
     # np.argsort sorts ascending; [::-1] reverses to descending and [:k] takes the top-k indices
     ranked = np.argsort(scores)[::-1][:k]      # biggest first
+    # -&gt; array([0, 1, 5])  (top-3 passage indices in descending score order)
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
+    # -&gt; [(0.718, &#x27;Safety Stock = Z-score * demand_std_dev * sqrt(lead_time_days)&#x27;),
+    #     (0.542, &#x27;Reorder Point = (avg_daily_demand * lead_time_days) + safety_stock&#x27;),
+    #     (0.264, &#x27;ABC Analysis: A-items need tight control, C-items tolerate bulk orders.&#x27;)]
 
 
 queries = [
@@ -732,6 +746,7 @@ print(&quot;Embedding and storing documents...&quot;)
 # ----- TODO 1 (solved): Embed every text and add ids, vectors, texts and metadata to the collection -----
 # Pre-computing embeddings explicitly lets us control the exact model and normalization settings.
 vectors = embed.embed_documents([d[&quot;text&quot;] for d in docs])
+# -&gt; list of 8 float lists, each length 384 (unit-normalized)
 collection.add(
     ids=[d[&quot;id&quot;] for d in docs],
     embeddings=vectors,
@@ -750,6 +765,9 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -&gt; list[str]:
     if where:
         kwargs[&quot;where&quot;] = where
     results = collection.query(**kwargs)
+    # -&gt; {&#x27;ids&#x27;: [[&#x27;ss-formula&#x27;, &#x27;rop-formula&#x27;]],
+    #     &#x27;documents&#x27;: [[&#x27;Safety Stock = Z * ...&#x27;, &#x27;Reorder Point (ROP) = ...&#x27;]],
+    #     &#x27;distances&#x27;: [[0.28, 0.35]], ...}  (for where={&#x27;topic&#x27;: &#x27;formula&#x27;})
     # Chroma accepts batched queries, so results[&quot;documents&quot;] is a list-of-lists; [0] unpacks our single query.
     return results[&quot;documents&quot;][0]
 
@@ -993,12 +1011,15 @@ for params in test_cases:
 
     # ----- TODO 2 (solved): Run the chain with this SKU&#x27;s parameters and print the result -----
     result = chain.invoke(params)
+    # -&gt; &quot;1. Service level 98% -&gt; Z = 2.05\n...\nDESIRED_STOCK: 186.79&quot;  (for SKU-001)
     print(result)
 
     # Compare the LLM&#x27;s step-by-step arithmetic against exact Python math (especially for non-integer sqrt)
     z = Z_TABLE[params[&quot;service_level&quot;]]
     safety = z * params[&quot;demand_std_dev&quot;] * math.sqrt(params[&quot;lead_time_days&quot;])
+    # -&gt; 18.788...  (SKU-001: 2.05 * 2.0 * sqrt(21))
     desired = params[&quot;avg_daily_demand&quot;] * params[&quot;lead_time_days&quot;] + safety
+    # -&gt; 186.788...  (SKU-001: 8 * 21 + 18.79)
     print(f&quot;\n[Python check] safety stock = {safety:.2f}, desired stock = {desired:.2f}&quot;)
 </code></pre>
 <div class="code-output">
@@ -1287,7 +1308,14 @@ def retrieve_context(query: str, n: int = 3) -&gt; str:
     # Embeds the query in the same normalized space, fetches top-n chunks, and formats them for prompt injection.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
+    # -&gt; {&#x27;ids&#x27;: [[&#x27;ph&#x27;, &#x27;rop&#x27;, &#x27;ss&#x27;]],
+    #     &#x27;documents&#x27;: [[&#x27;Pharma: 99%+ service level, strict FIFO, expiry dates matter.&#x27;,
+    #                    &#x27;Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.&#x27;,
+    #                    &#x27;Safety Stock = Z * demand_std_dev * sqrt(lead_time). ...&#x27;]]}
     return &quot;\n&quot;.join(f&quot;- {c}&quot; for c in res[&quot;documents&quot;][0])
+    # -&gt; &quot;- Pharma: 99%+ service level, strict FIFO, expiry dates matter.\n&quot;
+    #    &quot;- Reorder Point (ROP) = (avg_daily_demand * lead_time) + Safety Stock.\n&quot;
+    #    &quot;- Safety Stock = Z * demand_std_dev * sqrt(lead_time). ...&quot;
 
 
 # ----------------------------------------------------------------------------
@@ -1510,6 +1538,7 @@ def calculate_safety_stock(demand_std_dev: float, lead_time_days: float, service
     &quot;&quot;&quot;
     z = Z_TABLE.get(round(service_level_pct), 1.65)
     return round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
+    # -&gt; 18.79  (for SKU-001: Z=2.05, std=2.0, lead_time=21)
 
 
 @tool
@@ -1519,6 +1548,7 @@ def calculate_reorder_point(avg_daily_demand: float, lead_time_days: float, safe
     ROP = (avg_daily_demand * lead_time_days) + safety_stock
     &quot;&quot;&quot;
     return round(avg_daily_demand * lead_time_days + safety_stock, 2)
+    # -&gt; 186.79  (for SKU-001: 8 * 21 + 18.79)
 
 
 @tool
@@ -1536,6 +1566,9 @@ def lookup_sku_stock(sku_id: str) -&gt; dict:
     if not record:
         return {&quot;error&quot;: f&quot;{sku_id} not found&quot;}
     return {&quot;sku_id&quot;: sku_id.upper(), **record}
+    # -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;, &#x27;sku_name&#x27;: &#x27;Wireless Headphones&#x27;, &#x27;current_stock&#x27;: 150,
+    #     &#x27;avg_daily_demand&#x27;: 8, &#x27;demand_std_dev&#x27;: 2.0, &#x27;lead_time_days&#x27;: 21,
+    #     &#x27;service_level&#x27;: 98}
 
 
 # ── LLM with tools bound ──────────────────────────────────────────────────────
@@ -1853,6 +1886,9 @@ def fetch_sku(sku_id: str) -&gt; dict | None:
         WHERE UPPER(i.sku_id) = UPPER(?)
     &quot;&quot;&quot;, (sku_id,)).fetchone()
     return dict(row) if row else None
+    # -&gt; {&#x27;sku_id&#x27;: &#x27;SKU-001&#x27;, &#x27;sku_name&#x27;: &#x27;Wireless Headphones&#x27;, &#x27;category&#x27;: &#x27;Electronics&#x27;,
+    #     &#x27;current_stock&#x27;: 150.0, &#x27;service_level&#x27;: 98.0, &#x27;lead_time_days&#x27;: 21.0,
+    #     &#x27;supplier_name&#x27;: &#x27;TechImports Ltd&#x27;, &#x27;avg_daily_demand&#x27;: 8.0, &#x27;demand_std_dev&#x27;: 2.0}
 
 
 # ── 2) Tool: exact maths ──────────────────────────────────────────────────────
@@ -1868,6 +1904,7 @@ def safety_stock_tool(avg_daily_demand: float, demand_std_dev: float, lead_time_
     ss = round(z * demand_std_dev * math.sqrt(lead_time_days), 2)
     desired = round(avg_daily_demand * lead_time_days + ss, 2)
     return {&quot;z_score&quot;: z, &quot;safety_stock&quot;: ss, &quot;desired_stock&quot;: desired}
+    # -&gt; {&#x27;z_score&#x27;: 2.05, &#x27;safety_stock&#x27;: 18.79, &#x27;desired_stock&#x27;: 186.79}  (for SKU-001)
 # ... (see full file: 07_multi_chain_pipeline.py)
 </code></pre>
 <div class="code-output">

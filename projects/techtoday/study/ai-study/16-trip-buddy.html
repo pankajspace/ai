@@ -185,6 +185,14 @@ rows = cur.execute(&quot;&quot;&quot;
     JOIN   stays s ON s.place_id = p.place_id
     ORDER  BY p.place_id
 &quot;&quot;&quot;).fetchall()
+# -&gt; [
+#      {&#x27;place_id&#x27;: &#x27;COORG&#x27;, &#x27;name&#x27;: &#x27;Coorg&#x27;, &#x27;trip_type&#x27;: &#x27;Hills&#x27;,
+#       &#x27;stay_name&#x27;: &#x27;Coffee Estate Cottage&#x27;, &#x27;room_price_per_night&#x27;: 2800},
+#      {&#x27;place_id&#x27;: &#x27;GOA&#x27;, &#x27;name&#x27;: &#x27;Goa&#x27;, &#x27;trip_type&#x27;: &#x27;Beach&#x27;,
+#       &#x27;stay_name&#x27;: &#x27;Sea Breeze Guesthouse&#x27;, &#x27;room_price_per_night&#x27;: 3000},
+#      {&#x27;place_id&#x27;: &#x27;HAMPI&#x27;, &#x27;name&#x27;: &#x27;Hampi&#x27;, &#x27;trip_type&#x27;: &#x27;Heritage&#x27;,
+#       &#x27;stay_name&#x27;: &#x27;Boulder View Guesthouse&#x27;, &#x27;room_price_per_night&#x27;: 1500},
+#    ]  (sqlite3.Row objects ordered alphabetically by place_id)
 
 for r in rows:
     print(f&quot;{r[&#x27;place_id&#x27;]:&lt;8} {r[&#x27;name&#x27;]:&lt;8} {r[&#x27;trip_type&#x27;]:&lt;10} {r[&#x27;stay_name&#x27;]:&lt;26} {r[&#x27;room_price_per_night&#x27;]:&gt;10}&quot;)
@@ -266,6 +274,10 @@ def fetch_place(place: str) -&gt; dict | None:
     &quot;&quot;&quot;, (place, place)).fetchone()
     # Converting sqlite3.Row to a plain dict ensures JSON-serializable tool/chain inputs.
     return dict(row) if row else None
+    # -&gt; {&#x27;place_id&#x27;: &#x27;GOA&#x27;, &#x27;name&#x27;: &#x27;Goa&#x27;, &#x27;trip_type&#x27;: &#x27;Beach&#x27;, &#x27;best_months&#x27;: &#x27;Nov–Feb&#x27;,
+    #     &#x27;stay_name&#x27;: &#x27;Sea Breeze Guesthouse&#x27;, &#x27;room_price_per_night&#x27;: 3000.0,
+    #     &#x27;travel_mode&#x27;: &#x27;Overnight train&#x27;, &#x27;travel_cost_per_person&#x27;: 2800.0,
+    #     &#x27;daily_spend_per_person&#x27;: 1500.0}  (for fetch_place(&quot;Goa&quot;))
 
 # ... (see full file: trip_07_multi_chain.py)
 </code></pre>
@@ -399,8 +411,10 @@ def top_k(query: str, k: int = 3) -&gt; list[tuple[float, str]]:
     qv = model.encode(query, normalize_embeddings=True)
     # Vectorized matrix-vector dot product scores all passages in one fast BLAS op.
     scores = passage_vectors @ qv              # one score per passage, shape: (6,)
+    # -&gt; array([0.112, 0.089, 0.331, 0.462, 0.278, 0.145])  (for &#x27;Where should I go to see the sea in winter?&#x27;)
     # argsort sorts ascending, so [::-1][:k] flips to descending and keeps the top k.
     ranked = np.argsort(scores)[::-1][:k]      # indexes of the highest scores first
+    # -&gt; array([3, 2, 4])  (Beach, Hills, Heritage)
     return [(float(scores[i]), PASSAGES[i]) for i in ranked]
 
 
@@ -471,6 +485,7 @@ docs = [
 print(&quot;Embedding and storing documents...&quot;)
 # Batch-embedding all documents upfront is much faster than one-by-one encoding.
 vectors = embed.embed_documents([d[&quot;text&quot;] for d in docs])
+# -&gt; list of 8 float lists, each length 384 (unit-normalized)
 collection.add(
     ids=[d[&quot;id&quot;] for d in docs],
     embeddings=vectors,
@@ -492,6 +507,10 @@ def retrieve(query: str, n: int = 3, where: dict | None = None) -&gt; list[str]:
     if where:
         kwargs[&quot;where&quot;] = where
     results = collection.query(**kwargs)
+    # -&gt; {&#x27;ids&#x27;: [[&#x27;rooms&#x27;, &#x27;trip-cost&#x27;]],
+    #     &#x27;documents&#x27;: [[&#x27;One room fits 2 people, so rooms needed = ...&#x27;,
+    #                    &#x27;Trip cost per person = travel + stay share + ...&#x27;]],
+    #     &#x27;distances&#x27;: [[0.34, 0.41]], ...}  (for where={&#x27;topic&#x27;: &#x27;money&#x27;})
     # Chroma supports batch queries, so results[&quot;documents&quot;] is a list-of-lists; [0] unpacks our single query.
     return results[&quot;documents&quot;][0]
 
@@ -653,6 +672,7 @@ for params in test_cases:
     print(f&quot;Trip: {params[&#x27;place&#x27;]} — {params[&#x27;people&#x27;]} friends, {params[&#x27;nights&#x27;]} nights&quot;)
     print(&quot;=&quot;*60)
     result = chain.invoke(params)   # fills the {placeholders}, calls OpenAI, returns text
+    # -&gt; &quot;1. Rooms needed = ceil(4 / 2) = 2 rooms\n...\nCOST_PER_PERSON: 11800&quot;  (for Goa)
     print(result)
 </code></pre>
 <div class="code-output">
@@ -721,7 +741,14 @@ def retrieve_context(query: str, n: int = 3) -&gt; str:
     # to ground its advice in the injected facts.
     qv = embed.embed_query(query)
     res = col.query(query_embeddings=[qv], n_results=n)
+    # -&gt; {&#x27;ids&#x27;: [[&#x27;hills&#x27;, &#x27;pack&#x27;, &#x27;buffer&#x27;]],
+    #     &#x27;documents&#x27;: [[&#x27;Hill trips (Coorg, Ooty, Manali): best March-June and October. ...&#x27;,
+    #                    &#x27;Mountain weather changes fast: carry a rain jacket ...&#x27;,
+    #                    &#x27;Keep a 10% buffer on top of the total ...&#x27;]]}
     return &quot;\n&quot;.join(f&quot;- {c}&quot; for c in res[&quot;documents&quot;][0])
+    # -&gt; &quot;- Hill trips (Coorg, Ooty, Manali): ...\n&quot;
+    #    &quot;- Mountain weather changes fast: ...\n&quot;
+    #    &quot;- Keep a 10% buffer on top of the total ...&quot;
 
 
 # ── 2. Chain WITHOUT RAG ──────────────────────────────────────────────────────
@@ -881,6 +908,7 @@ def calculate_stay_share(room_price_per_night: float, nights: int, people: int) 
     rooms_needed = math.ceil(people / 2)
     stay_share = round(rooms_needed * room_price_per_night * nights / people, 2)
     return {&quot;rooms_needed&quot;: rooms_needed, &quot;stay_share&quot;: stay_share}
+    # -&gt; {&#x27;rooms_needed&#x27;: 2, &#x27;stay_share&#x27;: 6666.67}  (Manali: ₹2,500, 4 nights, 3 people)
 
 
 @tool
@@ -891,6 +919,7 @@ def calculate_trip_cost(travel_cost_per_person: float, stay_share: float,
     total = travel_cost_per_person + stay_share + daily_spend_per_person * nights
     &quot;&quot;&quot;
     return round(travel_cost_per_person + stay_share + daily_spend_per_person * nights, 2)
+    # -&gt; 20866.67  (9000 + 6666.67 + 1300 * 4)
 
 
 @tool
@@ -910,6 +939,8 @@ def lookup_place(place: str) -&gt; dict:
     if not record:
         return {&quot;error&quot;: f&quot;{place} not found&quot;}
     return {&quot;place&quot;: place.title(), **record}
+    # -&gt; {&#x27;place&#x27;: &#x27;Manali&#x27;, &#x27;trip_type&#x27;: &#x27;Hills&#x27;, &#x27;room_price_per_night&#x27;: 2500,
+    #     &#x27;travel_cost_per_person&#x27;: 9000, &#x27;daily_spend_per_person&#x27;: 1300}
 
 
 # ── LLM with tools bound ──────────────────────────────────────────────────────
@@ -1346,6 +1377,8 @@ async def main() -&gt; None:
             # (tools/resources/prompts) before any operational request is permitted.
             title(&quot;2. HANDSHAKE  session.initialize()&quot;)
             init = await session.initialize()
+            # -&gt; InitializeResult(protocolVersion=&#x27;2024-11-05&#x27;,
+            #      serverInfo=Implementation(name=&#x27;Trip Buddy Server&#x27;), ...)
             print(&quot;server name     :&quot;, init.serverInfo.name)
             print(&quot;protocol version:&quot;, init.protocolVersion)
             caps = init.capabilities
@@ -1355,6 +1388,8 @@ async def main() -&gt; None:
             # the exact metadata an agent host forwards to the LLM.
             title(&quot;3. TOOL DISCOVERY  session.list_tools()&quot;)
             tools = (await session.list_tools()).tools
+            # -&gt; [Tool(name=&#x27;lookup_place&#x27;, inputSchema={...}),
+            #     Tool(name=&#x27;compute_trip_cost&#x27;, inputSchema={...}), ...]
             for t in tools:
                 print(f&quot;\n• {t.name}&quot;)
                 print(&quot;  description:&quot;, (t.description or &quot;&quot;).strip().splitlines()[0])
@@ -1367,6 +1402,9 @@ async def main() -&gt; None:
                     &quot;budget_per_person&quot;: 12000}
             print(&quot;arguments:&quot;, args)
             result = await session.call_tool(&quot;compute_trip_cost&quot;, args)
+            # -&gt; CallToolResult(isError=False, content=[TextContent(
+            #      text=&#x27;{&quot;rooms_needed&quot;: 2, &quot;stay_share&quot;: 4500.0, &quot;total_per_person&quot;: 11800.0, &#x27;
+            #           &#x27;&quot;within_budget&quot;: true, &quot;margin&quot;: 200.0}&#x27;)])
             print(&quot;isError  :&quot;, result.isError)
             print(&quot;result   :&quot;, result.content[0].text)
 
@@ -1374,6 +1412,8 @@ async def main() -&gt; None:
             # server and return isError=True so the LLM can self-correct instead of crashing.
             title(&quot;5. VALIDATION ERROR  people = 0&quot;)
             bad = await session.call_tool(&quot;compute_trip_cost&quot;, {**args, &quot;people&quot;: 0})
+            # -&gt; CallToolResult(isError=True, content=[TextContent(
+            #      text=&#x27;1 validation error for compute_trip_costArguments\npeople\n  Input &gt;= 1 ...&#x27;)])
             print(&quot;isError  :&quot;, bad.isError)
             print(&quot;message  :&quot;, bad.content[0].text[:200])
 
@@ -1691,6 +1731,7 @@ for m in messages:
 # Sliding-window trimming keeps prompt size bounded, but older turns drop out permanently.
 long_chat = [{&quot;role&quot;: &quot;user&quot; if i % 2 == 0 else &quot;assistant&quot;, &quot;content&quot;: f&quot;message {i + 1}&quot;} for i in range(14)]
 kept = trim(long_chat, keep_last=6)
+# -&gt; [{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;message 9&#x27;}, ..., {&#x27;role&#x27;: &#x27;assistant&#x27;, &#x27;content&#x27;: &#x27;message 14&#x27;}]
 print(f&quot;\nLimit: the LLM can only read so much (context window). A chat with {len(long_chat)} messages&quot;)
 print(f&quot;is trimmed to the last {len(kept)}: {[m[&#x27;content&#x27;] for m in kept]}&quot;)
 print(&quot;Messages 1-8 fell out of short-term memory.&quot;)
@@ -1708,8 +1749,10 @@ for key, value in [(&quot;group_size&quot;, &quot;4 friends&quot;), (&quot;home_
     print(f&quot;  {r[&#x27;action&#x27;]:&lt;6} {r[&#x27;text&#x27;]}&quot;)
 print(&quot;\nFacts change. One key holds one value, so a new value replaces the old one:&quot;)
 r = ltm.set_fact(&quot;budget_per_person&quot;, &quot;₹15,000 each&quot;)
+# -&gt; {&#x27;action&#x27;: &#x27;UPDATE&#x27;, &#x27;key&#x27;: &#x27;budget_per_person&#x27;, &#x27;text&#x27;: &#x27;budget_per_person = ₹15,000 each&#x27;, &#x27;old&#x27;: &#x27;₹12,000 each&#x27;}
 print(f&quot;  {r[&#x27;action&#x27;]:&lt;6} {r[&#x27;text&#x27;]}   (was: {r[&#x27;old&#x27;]})&quot;)
 r = ltm.set_fact(&quot;home_city&quot;, &quot;Bengaluru&quot;)
+# -&gt; {&#x27;action&#x27;: &#x27;SKIP&#x27;, &#x27;key&#x27;: &#x27;home_city&#x27;, &#x27;text&#x27;: &#x27;home_city = Bengaluru&#x27;}
 print(f&quot;  {r[&#x27;action&#x27;]:&lt;6} {r[&#x27;text&#x27;]}   (already known, nothing to do)&quot;)
 
 # ── 3. EPISODIC memory: past trips ────────────────────────────────────────────
@@ -2041,6 +2084,8 @@ async def main() -&gt; None:
     # skills and JSON-RPC URL dynamically rather than hardcoding routes.
     async with httpx.AsyncClient() as http:
         card = await A2ACardResolver(httpx_client=http, base_url=GUIDE_URL).get_agent_card()
+        # -&gt; AgentCard(name=&#x27;Local Guide Agent&#x27;, skills=[AgentSkill(id=&#x27;local_tips&#x27;, ...)],
+        #      supported_interfaces=[AgentInterface(protocol_binding=&#x27;JSONRPC&#x27;, url=&#x27;http://127.0.0.1:9999&#x27;)])
     print(&quot;── 1. AGENT CARD (discovery) &quot; + &quot;─&quot; * 40)
     print(&quot;name       :&quot;, card.name)
     print(&quot;description:&quot;, card.description)
@@ -2056,6 +2101,8 @@ async def main() -&gt; None:
     # streaming=False matches the server&#x27;s declared capability and returns a single completed response.
     client = await create_client(card, ClientConfig(streaming=False))
     request = SendMessageRequest(message=new_text_message(question, role=Role.ROLE_USER))
+    # -&gt; SendMessageRequest(message=Message(role=&#x27;user&#x27;,
+    #      parts=[TextPart(text=&#x27;What should 4 friends do in Hampi in December?&#x27;)]))
     async for response in client.send_message(request):
         print(&quot;guide says :&quot;, get_stream_response_text(response))
     await client.close()

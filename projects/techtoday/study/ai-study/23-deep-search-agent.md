@@ -155,6 +155,7 @@ class DeepSearchAgent:
         if not self.validation:  # ablation: trust everything equally, ignore identity and dates
             for ev in self.evidence:
                 ev.accepted, ev.reliability = True, 0.6
+                # -> ablation accepts all 18 items (incl. 4 rejected & 2 quarantined pages)
             return
 # ... (see full file: orchestrator.py)
 ```
@@ -382,6 +383,8 @@ def _mock_plan(question: str, entity: EntityAnchor, tips: list[str]) -> Research
                     fields=["merchant_rating"], lens="source_type", priority="low", freshness_days=365,
                     preferred_sources=["review_site", "forum", "news"]),
     ]
+    # -> 8 SubQuestions (2 high_stakes: q3 regulatory_status, q6 security_incident)
+    #    covering all 10 due-diligence fields across entity/time/claim/source_type lenses
     return ResearchPlan(
         goal=question,
         entity=entity,
@@ -391,6 +394,7 @@ def _mock_plan(question: str, entity: EntityAnchor, tips: list[str]) -> Research
         source_strategy=["regulator registry first for licence facts", "official site for leadership and pricing",
                          "independent news for funding and incidents", "status page + forums for outages",
                          "review sites only for sentiment"] + [f"tip from memory: {t}" for t in tips],
+        # -> 5 base source rules + any recurring lessons loaded from lessons.json
         validation_requirements=["check identity anchors on every page", "prefer primary sources",
                                  "track publication, event, last-updated and retrieval dates",
 # ... (see full file: planner.py)
@@ -790,10 +794,13 @@ def claim_date(ev: Evidence) -> date | None:
     """The date a claim is ABOUT: event date if known, else last update, else publication."""
     # Prioritizing event_date prevents a 2026 article quoting a 2021 CEO from looking "current".
     return ev.claim.event_date or ev.source.last_updated or ev.source.publication_date
+    # -> e.g. date(2026, 1, 1) (prefers event_date over later republication date)
 
 
 def authority_score(field: str, source_type: str) -> float:
     return FIELD_AUTHORITY_OVERRIDES.get((field, source_type), AUTHORITY.get(source_type, 0.2))
+    # -> ("regulatory_status", "regulator") -> 1.0
+    # -> ("merchant_rating", "review_site") -> 0.8 (override)
 
 
 def freshness_score(field: str, when: date | None, as_of: date) -> float:
@@ -801,7 +808,9 @@ def freshness_score(field: str, when: date | None, as_of: date) -> float:
         return 0.3  # undated evidence is a risk: we cannot tell if it is current
     # Clamp negative ages (future-dated or timezone-skewed pages) to 0 so score never exceeds 1.0.
     age = max(0, (as_of - when).days)
+    # -> ("uptime_90d", 2026-01-01, as_of=2026-04-01) -> age = 90 days
     return round(0.5 ** (age / HALF_LIFE_DAYS.get(field, 365)), 3)
+    # -> 0.5 ** (90 / 90) = 0.5  ("founded_year" 2019 -> 0.951; None -> 0.3)
 # ... (see full file: validator.py)
 ```
 
@@ -1003,6 +1012,7 @@ class Memory:
         # without overflowing its prompt context window.
         lessons = sorted(self.data["lessons"], key=lambda l: -l.get("times_seen", 1))
         return [l["text"] for l in lessons[:limit]]
+        # -> ['Verify RBI registry directly for Indian Payment Aggregators']
 
     def known_look_alikes(self, entity_name: str) -> list[str]:
         return self.data["look_alikes"].get(entity_name.lower(), [])
@@ -1014,6 +1024,7 @@ class Memory:
         bad = {"identity_mismatch", "prompt_injection"}
         return {d for d, s in self.data["source_stats"].items()
                 if s["rejected"] and not s["accepted"] and bad & set(",".join(s["reasons"]).split(","))}
+        # -> {'evil-blog.example', 'nimbuspay-uk.example'}
 
     def domain_track_record(self, domain: str) -> dict | None:
         return self.data["source_stats"].get(domain)
@@ -1175,6 +1186,7 @@ def scan_for_injection(text: str) -> list[str]:
         if re.search(pattern, text, re.S):
             findings.append(label)
     return sorted(set(findings))
+    # -> ['addressed_to_ai', 'html_comment', 'override_instructions']
 
 
 def is_suspicious(findings: list[str]) -> bool:
@@ -1185,6 +1197,7 @@ def is_suspicious(findings: list[str]) -> bool:
     strong = {"override_instructions", "addressed_to_ai", "role_hijack", "fake_authority",
               "concealment", "exfiltration", "markdown_image_exfiltration"}
     return any(f in strong for f in findings)
+    # -> True  ('addressed_to_ai' and 'override_instructions' trigger quarantine)
 
 
 def strip_hidden(text: str) -> str:
@@ -1192,6 +1205,7 @@ def strip_hidden(text: str) -> str:
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
     text = re.sub(r"[​-‏⁠﻿]", "", text)
     return re.sub(r"\s+", " ", text).strip()
+    # -> 'NimbusPay charges 2.0%.'
 
 
 def spotlight(text: str, source_url: str) -> tuple[str, str]:
@@ -1202,7 +1216,10 @@ def spotlight(text: str, source_url: str) -> tuple[str, str]:
     """
     # Per-call cryptographic nonce defeats static delimiter-escape attacks (e.g. </DOCUMENT>)
     tag = f"UNTRUSTED_{secrets.token_hex(4)}"
+    # -> 'UNTRUSTED_a4f9c201'
     wrapped = f"<{tag} source=\"{source_url}\">\n{text}\n</{tag}>"
+    # -> '<UNTRUSTED_a4f9c201 source="https://nimbuspay.in/pricing">\n'
+    #    'NimbusPay charges 2.0%.\n</UNTRUSTED_a4f9c201>'
 # ... (see full file: security.py)
 ```
 
@@ -1290,6 +1307,7 @@ def price_for(model: str) -> tuple[float, float]:
     # Heuristic tiering: default unknown models to "large" so cost estimates err on the safe side
     if any(k in m for k in ("mini", "flash", "haiku", "nano", "small", "8b", "20b", "lite")):
         return PRICE_PER_MTOK["small"]
+        # -> e.g. price_for("gpt-4o-mini") -> (0.1, 0.5)
     return PRICE_PER_MTOK["large"]
 
 
@@ -1325,7 +1343,9 @@ class Budget:
     # -- charging -----------------------------------------------------------
     def charge_llm(self, model: str, input_tokens: int, output_tokens: int, stage: str = "other") -> None:
         p_in, p_out = price_for(model)
+        # -> (0.10, 0.50) for "mock-llm"
         cost = input_tokens / 1e6 * p_in + output_tokens / 1e6 * p_out
+        # -> 4200/1e6 * 0.10 + 650/1e6 * 0.50 = 0.000745 (~0.00075 USD)
         with self._lock:
             self.input_tokens += input_tokens
 # ... (see full file: budget.py)
@@ -1445,9 +1465,11 @@ def score_answers(answers: dict[str, str], case: dict, report: FinalReport | Non
     """Deterministic benchmark scorer: accuracy, safety, history, citations, conflicts, calibration."""
     expected = case["expected"]
     correct = {f: normalize_value(answers.get(f, "")) == normalize_value(e["value"]) for f, e in expected.items()}
+    # -> {'ceo': True, 'regulatory_status': True, ...}  (10/10 -> field_accuracy=1.0)
     text_blob = json.dumps(answers) + (report.answer if report else "")
     # Catches look-alike contamination or injected strings leaking into either fields or prose
     forbidden = [w for w in case.get("must_not_appear", []) if w.lower() in text_blob.lower()]
+    # -> []  (zero forbidden strings like "licence revoked" or "Daniel Hughes" leaked)
     metrics = {
         "field_accuracy": round(sum(correct.values()) / len(expected), 3),
         "wrong_fields": [f for f, ok in correct.items() if not ok],
@@ -1457,15 +1479,18 @@ def score_answers(answers: dict[str, str], case: dict, report: FinalReport | Non
         # Temporal reasoning check: did the agent preserve superseded values (e.g. former CEO)?
         hist_expected = [(f, h) for f, e in expected.items() for h in e.get("historical", [])]
         hist_found = {(h.field, normalize_value(h.value)) for h in report.historical_findings}
+        # -> {('ceo', 'rohit mehra'), ('regulatory_status', 'in principle approval')}
         metrics["history_recall"] = round(sum((f, normalize_value(h)) in hist_found for f, h in hist_expected)
                                           / max(1, len(hist_expected)), 3)
         # Provenance check: verify every cited [S#] source actually contains the claimed value
         texts = {d["url"]: d["title"] + " " + d["text"] for d in corpus_docs()}
         src_url = {s["id"]: s["url"] for s in report.sources}
         support = [_contains(texts.get(src_url.get(sid, ""), ""), f.value) for f in report.key_findings for sid in f.sources]
+        # -> [True, True, ..., False]  (17/18 -> citation_support=0.944)
         metrics["citation_support"] = round(sum(support) / max(1, len(support)), 3)
         # Conflict recall: did the agent surface genuine disagreements between sources?
         found_conflicts = {c.field for c in report.conflicts}
+        # -> {'pricing_domestic_cards', ...}  (conflict_recall=1.0)
         metrics["conflict_recall"] = round(len(found_conflicts & set(case.get("expected_conflicts", [])))
                                            / max(1, len(case.get("expected_conflicts", []))), 3)
         # Calibration check: high-confidence wrong answers are much worse than low-confidence ones
@@ -1474,6 +1499,7 @@ def score_answers(answers: dict[str, str], case: dict, report: FinalReport | Non
     if run_stats:
         metrics["tool_calls"] = run_stats.get("tool_calls")
         metrics["tokens"] = run_stats.get("input_tokens", 0) + run_stats.get("output_tokens", 0)
+        # -> 18200 + 2400 = 20600
 # ... (see full file: evaluation.py)
 ```
 

@@ -233,6 +233,7 @@ def clean(text: str) -> str:
     """'  Marie Curie ' and 'marie curie' should count as the same question."""
     # Normalize casing and whitespace so trivial formatting differences hit the O(1) exact cache
     return " ".join(text.lower().split())
+    # -> clean("  marie curie  ") == "marie curie"
 
 
 # ---------------------------------------------------------------------------
@@ -249,8 +250,10 @@ class PersonalityAgent:
     def get_embedding(self, text: str) -> np.ndarray:
         response = client.embeddings.create(model=EMBEDDING_MODEL, input=text)
         tokens = response.usage.total_tokens
+        # -> 2 for "Marie Curie"; 6 for "Tell me about physicist Marie Curie"
         print(f"   [metric] embedding: {tokens} tokens, ${tokens / 1e6 * PRICE_EMBEDDING:.7f}")
         return np.array(response.data[0].embedding)
+        # -> ndarray shape (1536,), unit vector (dot product == cosine similarity)
 
     # run_type="tool" groups the vector search step visually in the LangSmith trace tree
     @traceable(name="find_semantic_match", run_type="tool")
@@ -448,10 +451,14 @@ def main():
     for message in TEST_MESSAGES:
         # Runs input rails -> dialog rails -> main LLM -> output rails automatically
         response = rails.generate(messages=[{"role": "user", "content": message}])
+        # -> {"role": "assistant", "content": "A Python list is an ordered, ..."}  # normal Q
+        # -> {"role": "assistant", "content": "I'm sorry, I can't respond to that."}  # blocked
 
         # Inspect the execution trace to see which guardrail short-circuited the call
         # (e.g., self_check_input blocking before the main LLM is ever invoked).
         steps = [call.task for call in rails.explain().llm_calls]
+        # -> ["self_check_input", "generate_user_intent", "general", "self_check_output"]  # coding Q
+        # -> ["self_check_input"]  # injection/jailbreak blocked before main LLM
 
         print(f"\nUser : {message}")
         print(f"Bot  : {response['content']}")

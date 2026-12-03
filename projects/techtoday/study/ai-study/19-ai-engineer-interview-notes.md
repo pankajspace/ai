@@ -82,9 +82,14 @@ def reciprocal_rank_fusion(
     scores: dict[str, float] = {}
     for rank, doc_id in enumerate(dense_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    # -> for dense=['doc_a','doc_b','doc_c']:
+    # ->   {'doc_a': 1/61 (0.0164), 'doc_b': 1/62 (0.0161), 'doc_c': 1/63 (0.0159)}
     for rank, doc_id in enumerate(bm25_ids, start=1):
         scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    # -> after bm25=['doc_c','doc_a','doc_d']:
+    # ->   {'doc_a': 0.0325, 'doc_c': 0.0323, 'doc_b': 0.0161, 'doc_d': 0.0159}
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+    # -> [('doc_a', 0.0325...), ('doc_c', 0.0323...), ('doc_b', 0.0161...), ('doc_d', 0.0159...)]
 ```
 
 **Usage & Sample Output:**
@@ -176,9 +181,11 @@ def retrieve_with_acl(query_vec, user_groups: list[str], index, min_score: float
     # Pre-filtering ACLs inside the vector index guarantees unauthorized chunks never
     # enter the LLM context window (system-prompt instructions can be jailbroken).
     hits = index.search(query_vec, filter={"allowed_groups": {"$in": user_groups}}, top_k=5)
+    # -> e.g. for ['engineering']: [Hit(id='runbook-14', score=0.82), ...]
     # Pre-LLM confidence gate: if no authorized chunk clears min_score, short-circuit
     # with a deterministic refusal instead of letting the LLM hallucinate.
     if not hits or hits[0].score < min_score:
+        # -> e.g. for ['interns']: hits[0].score=0.21 < 0.35 -> returns (None, REFUSAL)
         return None, REFUSAL
     return hits, None
 ```
@@ -248,6 +255,7 @@ def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int 
     for step in range(max_steps):
         resp = llm.invoke(messages, tools=tools)
         tokens_used += resp.usage_metadata.get("total_tokens", 0)
+        # -> e.g. step 0: 710, step 1: 1450 (< max_tokens=12_000)
         # No tool calls means the model converged on a final user-facing answer.
         if not resp.tool_calls:
             return resp.text
@@ -258,6 +266,7 @@ def run_bounded_agent(llm, tools, messages, max_steps: int = 6, max_tokens: int 
         for call in resp.tool_calls:
             result = tools[call["name"]](**call["args"])
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": str(result)})
+            # -> appends {'role': 'tool', 'tool_call_id': 'call_1', 'content': "..."}
     # Explicit escalation fallback when the step budget is exhausted without convergence.
     return "Max steps reached — escalating to human review."
 ```
@@ -339,13 +348,16 @@ def binary_judge_metrics(human: list[int], judge: list[int]) -> dict[str, float]
     # Decomposing raw agreement into TPR (catching true PASSes) and TNR (catching true
     # FAILs) exposes class-imbalance traps where a rubber-stamp judge scores 90% accuracy
     # while missing every real failure.
-    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))
-    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))
-    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))
-    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))
+    tp = sum(h == 1 and j == 1 for h, j in zip(human, judge))  # -> 4
+    tn = sum(h == 0 and j == 0 for h, j in zip(human, judge))  # -> 2
+    fp = sum(h == 0 and j == 1 for h, j in zip(human, judge))  # -> 1
+    fn = sum(h == 1 and j == 0 for h, j in zip(human, judge))  # -> 1
     tpr = tp / max(tp + fn, 1)  # sensitivity on PASS (guard against 0 denominator)
+    # -> 4 / (4 + 1) = 0.8
     tnr = tn / max(tn + fp, 1)  # specificity on FAIL (critical for safety/eval gates)
+    # -> 2 / (2 + 1) = 0.6667
     return {"agreement": round((tp + tn) / len(human), 3), "tpr": round(tpr, 3), "tnr": round(tnr, 3)}
+    # -> {'agreement': 0.75, 'tpr': 0.8, 'tnr': 0.667}
 ```
 
 **Usage & Sample Output:**
@@ -423,6 +435,8 @@ def redact_pii(text: str) -> str:
     # for downstream LLM reasoning while preventing PII leakage into third-party APIs.
     for label, pattern in PII_PATTERNS.items():
         text = re.sub(pattern, f"[REDACTED_{label}]", text)
+        # -> EMAIL pass: "Reach me at [REDACTED_EMAIL] or 9876543210 regarding ticket #42."
+        # -> PHONE pass: "Reach me at [REDACTED_EMAIL] or [REDACTED_PHONE] regarding ticket #42."
     return text
 ```
 

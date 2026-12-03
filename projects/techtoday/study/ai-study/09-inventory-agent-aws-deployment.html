@@ -240,12 +240,17 @@ def chat(user_message: str, history: list, sku_id: str) -&gt; tuple[str, list]:
         &quot;sku_id&quot;: sku_id.strip() or None,
         &quot;history&quot;: backend_history,
     }
+    # -&gt; {
+    #      &quot;query&quot;: &quot;Should we reorder SKU001 today?&quot;,
+    #      &quot;session_id&quot;: &quot;6f2a9c18-...&quot;, &quot;sku_id&quot;: &quot;SKU001&quot;, &quot;history&quot;: []
+    #    }
 
     try:
         # 60s timeout accommodates multi-step LLM reasoning and tool calls on the backend
         resp = requests.post(f&quot;{BACKEND_URL}/chat&quot;, json=payload, headers=HEADERS, timeout=60)
         resp.raise_for_status()
         agent_reply = resp.json()[&quot;response&quot;]
+        # -&gt; &quot;SKU001 (Wireless Mouse) currently has 45 units on hand...&quot;
     except requests.exceptions.ConnectionError:
         agent_reply = &quot;Error: Cannot reach the backend. Make sure the backend server is running.&quot;
     except requests.exceptions.HTTPError as e:
@@ -550,6 +555,10 @@ def lookup_inventory(sku_id: str) -&gt; str:
     &quot;&quot;&quot;
     # Normalize to uppercase so user inputs like &#x27;sku001&#x27; still hit the primary key
     row = db_client.get_inventory(sku_id.upper())
+    # -&gt; {
+    #      &quot;sku_id&quot;: &quot;SKU001&quot;, &quot;name&quot;: &quot;Wireless Mouse&quot;, &quot;current_inventory&quot;: 45,
+    #      &quot;avg_demand&quot;: 12.0, &quot;lead_time&quot;: 5, &quot;safety_stock&quot;: 20
+    #    }
     if not row:
         # Return a plain-text message instead of raising so the agent can recover and ask the user
         return f&quot;No inventory record found for SKU &#x27;{sku_id}&#x27;.&quot;
@@ -704,6 +713,7 @@ def get_inventory(sku_id: str) -&gt; Optional[dict]:
 def upsert_inventory(data: dict) -&gt; None:
     fields = [&quot;sku_id&quot;, &quot;name&quot;, &quot;current_inventory&quot;, &quot;avg_demand&quot;, &quot;lead_time&quot;, &quot;safety_stock&quot;]
     values = [data.get(f) for f in fields]
+    # -&gt; [&#x27;SKU001&#x27;, &#x27;Wireless Mouse&#x27;, 45, 12.0, 5, 20]
     with _connect() as conn:
         # ON CONFLICT DO UPDATE makes both seeding and API updates idempotent atomic upserts
         conn.execute(

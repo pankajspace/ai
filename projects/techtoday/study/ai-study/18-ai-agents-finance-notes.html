@@ -163,6 +163,7 @@ def compute_cagr(start_val: float, end_val: float, years: float) -&gt; float:
         raise ValueError(&quot;start_val and years must be positive&quot;)
     # Compound Annual Growth Rate: ((V_end / V_start) ** (1 / n) - 1) * 100
     return round(((end_val / start_val) ** (1 / years) - 1) * 100, 2)
+    # -&gt; for (100_000, 161_051, 5): ((1.61051) ** 0.2 - 1) * 100 -&gt; 10.0
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
@@ -291,6 +292,9 @@ resp = client.beta.chat.completions.parse(
 )
 # .parsed returns a validated EarningsSummary instance directly (no manual json.loads).
 summary: EarningsSummary = resp.choices[0].message.parsed
+# -&gt; EarningsSummary(ticker=&#x27;ACME&#x27;, revenue_usd_m=4250.0, yoy_growth_pct=12.4,
+# -&gt;   key_risks=[&#x27;FX headwinds in EMEA markets&#x27;, ...],
+# -&gt;   source_citations=[&quot;Item 7, MD&amp;A p. 42: &#x27;FY2025 revenue rose 12.4% YoY...&#x27;&quot;])
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
@@ -793,8 +797,11 @@ def compute_nps(scores: list[int]) -&gt; float:
     # Standard Net Promoter Score formula: %Promoters (9–10) minus %Detractors (0–6);
     # Passives (7–8) remain in the denominator but contribute 0 to the numerator.
     promoters = sum(1 for s in scores if s &gt;= 9)
+    # -&gt; for [10, 9, 8, 5, 9, 3, 10, 7]: 4  (scores: 10, 9, 9, 10)
     detractors = sum(1 for s in scores if s &lt;= 6)
+    # -&gt; 2  (scores: 5, 3; passives 8 and 7 stay in len(scores)=8)
     return round(((promoters - detractors) / len(scores)) * 100, 1)
+    # -&gt; round(((4 - 2) / 8) * 100, 1) = 25.0
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>

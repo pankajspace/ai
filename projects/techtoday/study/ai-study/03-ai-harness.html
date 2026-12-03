@@ -133,6 +133,7 @@ def _one_line(text: str, limit: int = 160) -&gt; str:
     # str(text).split() collapses newlines, tabs, and repeated spaces in one pass;
     # casting to str() first also lets us pass dicts (like tool args) safely.
     flat = &quot; &quot;.join(str(text).split())
+    # -&gt; &quot;{&#x27;query&#x27;: &#x27;Bengaluru weather now&#x27;}&quot; (newlines/extra spaces collapsed)
     if len(flat) &lt;= limit:
         return flat
     # Show how many characters were omitted so the reader knows output was truncated.
@@ -150,13 +151,18 @@ def print_agent_trace(result: dict) -&gt; None:
     # LangChain agents return the entire conversation history (Human -&gt; AI tool call
     # -&gt; Tool result -&gt; final AI answer) so every step of the loop is inspectable.
     messages = result[&quot;messages&quot;]
+    # -&gt; [HumanMessage(&quot;What&#x27;s the weather...&quot;), AIMessage(tool_calls=[...]),
+    #     ToolMessage(name=&#x27;search&#x27;, ...), AIMessage(&quot;It&#x27;s about 24°C...&quot;)]
     print(f&quot;\nThe agent produced {len(messages)} messages:&quot;)
     for index, message in enumerate(messages):
         kind = type(message).__name__
+        # -&gt; &#x27;HumanMessage&#x27; | &#x27;AIMessage&#x27; | &#x27;ToolMessage&#x27;
         # AIMessages that request tools carry their calls in `.tool_calls` and
         # usually have empty text. `getattr(..., None)` safely handles Human/Tool
         # messages that don&#x27;t define that attribute.
         tool_calls = getattr(message, &quot;tool_calls&quot;, None) or []
+        # -&gt; [{&#x27;name&#x27;: &#x27;search&#x27;, &#x27;args&#x27;: {&#x27;query&#x27;: &#x27;Bengaluru weather now&#x27;}, ...}]
+        #    on msg [1]; [] on HumanMessage, ToolMessage, and final AIMessage
         if tool_calls:
             # One AIMessage can request multiple tools in parallel, so iterate over all.
             for call in tool_calls:

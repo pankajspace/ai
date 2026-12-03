@@ -166,6 +166,7 @@ print(&quot;king - man + woman =&quot;, answer)
 # The same maths done &quot;by hand&quot; with numpy, to see the gotcha for yourself:
 # similar_by_vector() does NOT filter out the input words, so &quot;king&quot; itself often ranks #1.
 new_vector = model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]
+# -&gt; ndarray shape (50,); raw nearest: [(&#x27;king&#x27;, 0.8860), (&#x27;queen&#x27;, 0.8610), (&#x27;daughter&#x27;, 0.7685)]
 print(&quot;Raw vector search (input words NOT removed):&quot;, model.similar_by_vector(new_vector, topn=3))
 
 # --- next cell ---
@@ -238,6 +239,7 @@ print(&quot;Words in vocabulary:&quot;, len(model.key_to_index))
 # ----- TODO 1 (solved): Get the vector for the word &quot;king&quot; and print its shape and first 5 numbers -----
 # Indexing into KeyedVectors returns the 1D numpy embedding for that token.
 v_king = model[&quot;king&quot;]
+# -&gt; ndarray shape (50,), float32: [0.5045, 0.6861, -0.5952, -0.0228, 0.6005, ...]
 print(&quot;Shape of the &#x27;king&#x27; vector:&quot;, v_king.shape)  # expect (50,)
 print(&quot;First 5 numbers:&quot;, v_king[:5])
 
@@ -253,6 +255,7 @@ for word, score in model.most_similar(&quot;king&quot;, topn=5):
 # Gensim normalizes each input vector to unit length before adding/subtracting and
 # automatically filters out the input words (&quot;king&quot;, &quot;woman&quot;, &quot;man&quot;) from the results.
 answer = model.most_similar(positive=[&quot;king&quot;, &quot;woman&quot;], negative=[&quot;man&quot;], topn=1)
+# -&gt; [(&#x27;queen&#x27;, 0.8524)]
 print(&quot;king - man + woman =&quot;, answer)
 
 # --- next cell ---
@@ -260,6 +263,7 @@ print(&quot;king - man + woman =&quot;, answer)
 # The same maths done &quot;by hand&quot; with numpy, to see the gotcha for yourself:
 # Without excluding inputs, the resulting vector stays closest to &quot;king&quot; itself.
 new_vector = model[&quot;king&quot;] - model[&quot;man&quot;] + model[&quot;woman&quot;]
+# -&gt; ndarray shape (50,); raw nearest: [(&#x27;king&#x27;, 0.8860), (&#x27;queen&#x27;, 0.8610), (&#x27;daughter&#x27;, 0.7685)]
 print(&quot;Raw vector search (input words NOT removed):&quot;, model.similar_by_vector(new_vector, topn=3))
 
 # --- next cell ---
@@ -272,6 +276,7 @@ model.similar_by_vector(model[&quot;india&quot;] - model[&quot;bengali&quot;], t
 # ----- TODO 3 (solved): Capital cities: &quot;paris - france + india = ?&quot; -----
 # Tests whether the capital-of-country offset learned from European geography transfers to South Asia.
 answer_2 = model.most_similar(positive=[&quot;paris&quot;, &quot;india&quot;], negative=[&quot;france&quot;], topn=1)
+# -&gt; [(&#x27;delhi&#x27;, 0.8187)]
 print(&quot;paris - france + india =&quot;, answer_2)
 
 # --- next cell ---
@@ -281,6 +286,7 @@ print(&quot;paris - france + india =&quot;, answer_2)
 # (angle between vectors) from vector length, matching gensim&#x27;s internal similarity metric.
 def cosine_similarity(a, b):
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+    # -&gt; 0.784 (&#x27;king&#x27;,&#x27;queen&#x27;), 0.756 (&#x27;cricket&#x27;,&#x27;football&#x27;), 0.221 (&#x27;king&#x27;,&#x27;banana&#x27;)
 
 pairs = [(&quot;king&quot;, &quot;queen&quot;), (&quot;cricket&quot;, &quot;football&quot;), (&quot;king&quot;, &quot;banana&quot;)]
 for w1, w2 in pairs:
@@ -420,12 +426,19 @@ def retrieve_top_k(documents_text, query, k):
     # ----- TODO 2 (solved): Embed all documents and the query -----
     # Batch-encode all documents in one forward pass, then embed the query in the same vector space.
     doc_embeddings = model.encode(docs)
+    # -&gt; ndarray shape (7, 384)  (one 384-dim vector per SAMPLE_DOCS line)
     query_embedding = model.encode([query.strip()])[0]
+    # -&gt; ndarray shape (384,)    for &quot;fruit and nutrition&quot;
 
     # ----- TODO 3 (solved): Score every document against the query and sort best-first -----
     # Brute-force scan over all docs is fine for small lists; production RAG uses an ANN index (HNSW).
     scores = [(doc, cosine_similarity(query_embedding, emb)) for doc, emb in zip(docs, doc_embeddings)]
     scores.sort(key=lambda pair: pair[1], reverse=True)
+    # -&gt; [
+    #      (&#x27;Apples and oranges are healthy fruits.&#x27;, 0.6512),
+    #      (&#x27;Bananas are a great source of potassium.&#x27;, 0.5148),
+    #      (&#x27;The cat sat on the mat.&#x27;, 0.0684), ...
+    #    ]
 
     # 4. Clamp k to len(docs) so requesting k &gt; number of documents never errors
     top = scores[: min(int(k), len(docs))]
@@ -941,12 +954,16 @@ def get_top_k(query: str, documents: list[str], k: int) -&gt; list[tuple[str, fl
     # ----- TODO 1 (solved): Embed the documents and the query, score them with cosine similarity, sort, keep top k -----
     # cosine_similarity(1x384, Nx384) returns a 1xN matrix; [0] flattens it to N scalar scores.
     doc_embeddings = bi_encoder.encode(documents)
+    # -&gt; ndarray shape (8, 384)  (8 SAMPLE_DOCS lines)
     query_embedding = bi_encoder.encode([query])
+    # -&gt; ndarray shape (1, 384)  (2D matrix required by sklearn cosine_similarity)
     scores = cosine_similarity(query_embedding, doc_embeddings)[0]
+    # -&gt; ndarray shape (8,): [0.7814, 0.7429, ..., 0.7105, 0.7318, ...]
 
     pairs = list(zip(documents, scores))
     pairs.sort(key=lambda pair: pair[1], reverse=True)
     return pairs[:k]
+    # -&gt; Top-5 starts with hollow echoes (&#x27;COVID-19 has many symptoms.&#x27;, 0.7814)
 
 
 def rerank(query: str, documents: list[str]) -&gt; list[tuple[str, float]]:
@@ -954,10 +971,17 @@ def rerank(query: str, documents: list[str]) -&gt; list[tuple[str, float]]:
     # ----- TODO 2 (solved): Score every (query, document) pair with the cross-encoder and sort best first -----
     # CrossEncoder.predict returns raw relevance logits (unbounded floats); higher means a better answer.
     pairs = [(query, doc) for doc in documents]
+    # -&gt; 5 (query, candidate_doc) tuples from Stage 1 Top-5
     scores = cross_encoder.predict(pairs)
+    # -&gt; ndarray shape (5,) of logits: [2.1340, 0.4821, 8.6412, 7.9185, 0.1954]
 
     ranked = list(zip(documents, scores))
     ranked.sort(key=lambda pair: pair[1], reverse=True)
+    # -&gt; [
+    #      (&#x27;COVID-19 symptoms can include: a high temperature...&#x27;, 8.6412),
+    #      (&#x27;COVID-19 is a disease caused by a virus. The most common...&#x27;, 7.9185),
+    #      (&#x27;COVID-19 has many symptoms.&#x27;, 2.1340), ...
+    #    ]
     return ranked
 
 

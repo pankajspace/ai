@@ -442,6 +442,7 @@ def clean(text: str) -&gt; str:
     &quot;&quot;&quot;&#x27;  Marie Curie &#x27; and &#x27;marie curie&#x27; should count as the same question.&quot;&quot;&quot;
     # Normalize casing and whitespace so trivial formatting differences hit the O(1) exact cache
     return &quot; &quot;.join(text.lower().split())
+    # -&gt; clean(&quot;  marie curie  &quot;) == &quot;marie curie&quot;
 
 
 # ---------------------------------------------------------------------------
@@ -458,8 +459,10 @@ class PersonalityAgent:
     def get_embedding(self, text: str) -&gt; np.ndarray:
         response = client.embeddings.create(model=EMBEDDING_MODEL, input=text)
         tokens = response.usage.total_tokens
+        # -&gt; 2 for &quot;Marie Curie&quot;; 6 for &quot;Tell me about physicist Marie Curie&quot;
         print(f&quot;   [metric] embedding: {tokens} tokens, ${tokens / 1e6 * PRICE_EMBEDDING:.7f}&quot;)
         return np.array(response.data[0].embedding)
+        # -&gt; ndarray shape (1536,), unit vector (dot product == cosine similarity)
 
     # run_type=&quot;tool&quot; groups the vector search step visually in the LangSmith trace tree
     @traceable(name=&quot;find_semantic_match&quot;, run_type=&quot;tool&quot;)
@@ -811,10 +814,14 @@ def main():
     for message in TEST_MESSAGES:
         # Runs input rails -&gt; dialog rails -&gt; main LLM -&gt; output rails automatically
         response = rails.generate(messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: message}])
+        # -&gt; {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;A Python list is an ordered, ...&quot;}  # normal Q
+        # -&gt; {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;I&#x27;m sorry, I can&#x27;t respond to that.&quot;}  # blocked
 
         # Inspect the execution trace to see which guardrail short-circuited the call
         # (e.g., self_check_input blocking before the main LLM is ever invoked).
         steps = [call.task for call in rails.explain().llm_calls]
+        # -&gt; [&quot;self_check_input&quot;, &quot;generate_user_intent&quot;, &quot;general&quot;, &quot;self_check_output&quot;]  # coding Q
+        # -&gt; [&quot;self_check_input&quot;]  # injection/jailbreak blocked before main LLM
 
         print(f&quot;\nUser : {message}&quot;)
         print(f&quot;Bot  : {response[&#x27;content&#x27;]}&quot;)

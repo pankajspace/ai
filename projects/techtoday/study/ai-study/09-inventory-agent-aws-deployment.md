@@ -108,12 +108,17 @@ def chat(user_message: str, history: list, sku_id: str) -> tuple[str, list]:
         "sku_id": sku_id.strip() or None,
         "history": backend_history,
     }
+    # -> {
+    #      "query": "Should we reorder SKU001 today?",
+    #      "session_id": "6f2a9c18-...", "sku_id": "SKU001", "history": []
+    #    }
 
     try:
         # 60s timeout accommodates multi-step LLM reasoning and tool calls on the backend
         resp = requests.post(f"{BACKEND_URL}/chat", json=payload, headers=HEADERS, timeout=60)
         resp.raise_for_status()
         agent_reply = resp.json()["response"]
+        # -> "SKU001 (Wireless Mouse) currently has 45 units on hand..."
     except requests.exceptions.ConnectionError:
         agent_reply = "Error: Cannot reach the backend. Make sure the backend server is running."
     except requests.exceptions.HTTPError as e:
@@ -388,6 +393,10 @@ def lookup_inventory(sku_id: str) -> str:
     """
     # Normalize to uppercase so user inputs like 'sku001' still hit the primary key
     row = db_client.get_inventory(sku_id.upper())
+    # -> {
+    #      "sku_id": "SKU001", "name": "Wireless Mouse", "current_inventory": 45,
+    #      "avg_demand": 12.0, "lead_time": 5, "safety_stock": 20
+    #    }
     if not row:
         # Return a plain-text message instead of raising so the agent can recover and ask the user
         return f"No inventory record found for SKU '{sku_id}'."
@@ -505,6 +514,7 @@ def get_inventory(sku_id: str) -> Optional[dict]:
 def upsert_inventory(data: dict) -> None:
     fields = ["sku_id", "name", "current_inventory", "avg_demand", "lead_time", "safety_stock"]
     values = [data.get(f) for f in fields]
+    # -> ['SKU001', 'Wireless Mouse', 45, 12.0, 5, 20]
     with _connect() as conn:
         # ON CONFLICT DO UPDATE makes both seeding and API updates idempotent atomic upserts
         conn.execute(

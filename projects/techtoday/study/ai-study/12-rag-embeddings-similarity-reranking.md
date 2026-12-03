@@ -90,6 +90,7 @@ print("king - man + woman =", answer)
 # The same maths done "by hand" with numpy, to see the gotcha for yourself:
 # similar_by_vector() does NOT filter out the input words, so "king" itself often ranks #1.
 new_vector = model["king"] - model["man"] + model["woman"]
+# -> ndarray shape (50,); raw nearest: [('king', 0.8860), ('queen', 0.8610), ('daughter', 0.7685)]
 print("Raw vector search (input words NOT removed):", model.similar_by_vector(new_vector, topn=3))
 
 # --- next cell ---
@@ -165,6 +166,7 @@ print("Words in vocabulary:", len(model.key_to_index))
 # ----- TODO 1 (solved): Get the vector for the word "king" and print its shape and first 5 numbers -----
 # Indexing into KeyedVectors returns the 1D numpy embedding for that token.
 v_king = model["king"]
+# -> ndarray shape (50,), float32: [0.5045, 0.6861, -0.5952, -0.0228, 0.6005, ...]
 print("Shape of the 'king' vector:", v_king.shape)  # expect (50,)
 print("First 5 numbers:", v_king[:5])
 
@@ -180,6 +182,7 @@ for word, score in model.most_similar("king", topn=5):
 # Gensim normalizes each input vector to unit length before adding/subtracting and
 # automatically filters out the input words ("king", "woman", "man") from the results.
 answer = model.most_similar(positive=["king", "woman"], negative=["man"], topn=1)
+# -> [('queen', 0.8524)]
 print("king - man + woman =", answer)
 
 # --- next cell ---
@@ -187,6 +190,7 @@ print("king - man + woman =", answer)
 # The same maths done "by hand" with numpy, to see the gotcha for yourself:
 # Without excluding inputs, the resulting vector stays closest to "king" itself.
 new_vector = model["king"] - model["man"] + model["woman"]
+# -> ndarray shape (50,); raw nearest: [('king', 0.8860), ('queen', 0.8610), ('daughter', 0.7685)]
 print("Raw vector search (input words NOT removed):", model.similar_by_vector(new_vector, topn=3))
 
 # --- next cell ---
@@ -199,6 +203,7 @@ model.similar_by_vector(model["india"] - model["bengali"], topn=5)
 # ----- TODO 3 (solved): Capital cities: "paris - france + india = ?" -----
 # Tests whether the capital-of-country offset learned from European geography transfers to South Asia.
 answer_2 = model.most_similar(positive=["paris", "india"], negative=["france"], topn=1)
+# -> [('delhi', 0.8187)]
 print("paris - france + india =", answer_2)
 
 # --- next cell ---
@@ -208,6 +213,7 @@ print("paris - france + india =", answer_2)
 # (angle between vectors) from vector length, matching gensim's internal similarity metric.
 def cosine_similarity(a, b):
     return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+    # -> 0.784 ('king','queen'), 0.756 ('cricket','football'), 0.221 ('king','banana')
 
 pairs = [("king", "queen"), ("cricket", "football"), ("king", "banana")]
 for w1, w2 in pairs:
@@ -307,12 +313,19 @@ def retrieve_top_k(documents_text, query, k):
     # ----- TODO 2 (solved): Embed all documents and the query -----
     # Batch-encode all documents in one forward pass, then embed the query in the same vector space.
     doc_embeddings = model.encode(docs)
+    # -> ndarray shape (7, 384)  (one 384-dim vector per SAMPLE_DOCS line)
     query_embedding = model.encode([query.strip()])[0]
+    # -> ndarray shape (384,)    for "fruit and nutrition"
 
     # ----- TODO 3 (solved): Score every document against the query and sort best-first -----
     # Brute-force scan over all docs is fine for small lists; production RAG uses an ANN index (HNSW).
     scores = [(doc, cosine_similarity(query_embedding, emb)) for doc, emb in zip(docs, doc_embeddings)]
     scores.sort(key=lambda pair: pair[1], reverse=True)
+    # -> [
+    #      ('Apples and oranges are healthy fruits.', 0.6512),
+    #      ('Bananas are a great source of potassium.', 0.5148),
+    #      ('The cat sat on the mat.', 0.0684), ...
+    #    ]
 
     # 4. Clamp k to len(docs) so requesting k > number of documents never errors
     top = scores[: min(int(k), len(docs))]
@@ -655,12 +668,16 @@ def get_top_k(query: str, documents: list[str], k: int) -> list[tuple[str, float
     # ----- TODO 1 (solved): Embed the documents and the query, score them with cosine similarity, sort, keep top k -----
     # cosine_similarity(1x384, Nx384) returns a 1xN matrix; [0] flattens it to N scalar scores.
     doc_embeddings = bi_encoder.encode(documents)
+    # -> ndarray shape (8, 384)  (8 SAMPLE_DOCS lines)
     query_embedding = bi_encoder.encode([query])
+    # -> ndarray shape (1, 384)  (2D matrix required by sklearn cosine_similarity)
     scores = cosine_similarity(query_embedding, doc_embeddings)[0]
+    # -> ndarray shape (8,): [0.7814, 0.7429, ..., 0.7105, 0.7318, ...]
 
     pairs = list(zip(documents, scores))
     pairs.sort(key=lambda pair: pair[1], reverse=True)
     return pairs[:k]
+    # -> Top-5 starts with hollow echoes ('COVID-19 has many symptoms.', 0.7814)
 
 
 def rerank(query: str, documents: list[str]) -> list[tuple[str, float]]:
@@ -668,10 +685,17 @@ def rerank(query: str, documents: list[str]) -> list[tuple[str, float]]:
     # ----- TODO 2 (solved): Score every (query, document) pair with the cross-encoder and sort best first -----
     # CrossEncoder.predict returns raw relevance logits (unbounded floats); higher means a better answer.
     pairs = [(query, doc) for doc in documents]
+    # -> 5 (query, candidate_doc) tuples from Stage 1 Top-5
     scores = cross_encoder.predict(pairs)
+    # -> ndarray shape (5,) of logits: [2.1340, 0.4821, 8.6412, 7.9185, 0.1954]
 
     ranked = list(zip(documents, scores))
     ranked.sort(key=lambda pair: pair[1], reverse=True)
+    # -> [
+    #      ('COVID-19 symptoms can include: a high temperature...', 8.6412),
+    #      ('COVID-19 is a disease caused by a virus. The most common...', 7.9185),
+    #      ('COVID-19 has many symptoms.', 2.1340), ...
+    #    ]
     return ranked
 
 

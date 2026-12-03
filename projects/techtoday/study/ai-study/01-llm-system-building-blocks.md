@@ -137,6 +137,11 @@ reply = client.chat.completions.create(
     model=MODEL,
     messages=[{"role": "user", "content": "Write a 5-word tagline for a chai shop."}],
 )
+# -> ChatCompletion(choices=[
+#      Choice(message=ChatCompletionMessage(
+#        role='assistant', content='Warmth steeped in every cup.'
+#      ))
+#    ])
 
 # `choices` holds candidate completions (1 by default, controlled by `n`).
 # Index [0] selects the primary completion and `.message.content` extracts its text.
@@ -222,9 +227,12 @@ model = make_pipeline(CountVectorizer(analyzer="char_wb", ngram_range=(2, 4)), M
 
 # Learn n-gram weights for each class directly from the labelled data.
 model.fit(emails, labels)
+# -> CountVectorizer builds a (10, ~310) matrix of 2-4 char n-grams (e.g. ' won',
+#    'tter', 'tery'); MultinomialNB learns spam vs. not-spam log-probabilities.
 
 # Predict on an unseen obfuscated message; `[0]` unwraps the single-item array.
 print("Learned:   ", model.predict(["You won a l0ttery!!"])[0], "<- it learned the pattern itself")
+# -> model.predict(...) returns array(['spam'], dtype='<U8'); [0] -> 'spam'
 ```
 
 **Sample Output:**
@@ -273,9 +281,13 @@ emb = client.embeddings.create(
     model=EMBEDDING_MODEL,
     input="How do I reset my UPI PIN?",
 )
+# -> CreateEmbeddingResponse(data=[
+#      Embedding(index=0, embedding=[-0.0184231, 0.0319402, ...])
+#    ])
 
 # `emb.data` matches the order of inputs; index [0] retrieves the vector for our string.
 vector = emb.data[0].embedding
+# -> list[float] of length 1536: [-0.0184231, 0.0319402, -0.0048715, 0.0251094, ...]
 print(len(vector))      # dimensionality of the vector (1536 for text-embedding-3-small)
 print(vector[:5])       # preview the first five normalized float coordinates
 ```
@@ -342,6 +354,8 @@ reply = client.chat.completions.create(
         },
     ],
 )
+# -> reply.choices[0].message.content is a JSON str:
+#    '{"summary": "Compound interest means ...", "tips": ["Build a 3-6 month ...", ...]}'
 
 # The model returns a raw JSON string that downstream code can parse with json.loads().
 print(reply.choices[0].message.content)
@@ -404,11 +418,19 @@ class Cart:
 
 # Parse raw source text into a structured syntax tree without executing any code.
 tree = ast.parse(code)
+# -> Module(body=[
+#      ClassDef(name='Cart', lineno=2, end_lineno=7, body=[
+#        FunctionDef(name='add', lineno=3, end_lineno=4, ...),
+#        FunctionDef(name='total', lineno=6, end_lineno=7, ...)
+#      ])
+#    ])
 
 # Walk every node in the tree and filter for class/function definitions,
 # printing each symbol's exact start and end line numbers.
 for node in ast.walk(tree):
+    # -> yields every AST node (Module, ClassDef, FunctionDef, Call, Attribute, ...)
     if isinstance(node, (ast.ClassDef, ast.FunctionDef)):
+        # -> matches: (Cart, lines 2..7), (add, lines 3..4), (total, lines 6..7)
         print(type(node).__name__, node.name,
               "lines", node.lineno, "to", node.end_lineno)
 ```
@@ -571,22 +593,32 @@ def embed(texts):
 
 # 1. INDEX: Embed the documents once upfront (re-run only when docs change).
 doc_vecs = embed(docs)
+# -> ndarray of shape (3, 1536) — 1 unit-normalized vector per doc:
+#    [[-0.012, 0.041, ...], [0.029, -0.018, ...], [0.007, 0.053, ...]]
 
 # 2. QUERY: Embed the user's question into the exact same vector space.
 question = "I paid by UPI, when will my refund come?"
 q_vec = embed([question])[0]
+# -> ndarray of shape (1536,) — single query vector: [0.025, -0.014, ...]
 
 # 3. SCORE: Matrix-vector dot product (`@`) computes similarity against every doc
 # at once. OpenAI embeddings are unit-normalized, so dot product == cosine similarity.
 scores = doc_vecs @ q_vec
+# -> ndarray of shape (3,) — cosine similarity in `docs` order:
+#    array([0.62, 0.78, 0.14])
 
 # 4. RETRIEVE: Keep only the top 2 most relevant documents to bound context size.
 # top = [docs[i] for i in scores.argsort()[::-1][:2]]
 
 # Pair each score with its doc and sort highest similarity first.
 scored_docs = sorted(zip(scores, docs), reverse=True)
+# -> [(0.78, 'UPI refunds are usually faster: 1-3 working days.'),
+#     (0.62, 'Refunds for cancelled orders take 5-7 working days.'),
+#     (0.14, "Delivery partners can't accept cash above ₹2,000.")]
 # Drop the numeric scores and keep just the top 2 document strings.
 top = [doc for score, doc in scored_docs[:2]]
+# -> ['UPI refunds are usually faster: 1-3 working days.',
+#     'Refunds for cancelled orders take 5-7 working days.']
 
 print("Retrieved Top 2:", top)
 

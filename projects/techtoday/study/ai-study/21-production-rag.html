@@ -302,19 +302,24 @@ for f in files:
     text = open(f, encoding=&quot;utf-8&quot;).read()
     # Naive chunking: one chunk per blank-line-separated paragraph, dropping tiny headings (&lt;40 chars).
     chunks += [p.strip() for p in text.split(&quot;\n\n&quot;) if len(p.strip()) &gt; 40]
+# -&gt; len(chunks) == 19 paragraph chunks across both markdown files
 
 embedder = _common.embedder_or_exit()
 # Encode all chunks into a 2D unit-normalized float32 matrix: shape (n_chunks, embedding_dim).
 vectors = embedder.embed_documents(chunks)           # shape: (number_of_chunks, dimensions)
+# -&gt; np.ndarray shape (19, 384), dtype=float32, L2 norm = 1.0 per row
 print(f&quot;Indexed {len(chunks)} chunks with {embedder.name} -&gt; matrix {vectors.shape}&quot;)
 
 # ---------------- QUERYING (online) --------------------------------------------
 # Query MUST use the exact same embedding model (and query prefix, if any) as the indexed chunks.
 q = embedder.embed_query(question)                    # same model as the documents!
+# -&gt; np.ndarray shape (384,), unit-normalized query vector
 # Because both chunk vectors and query vector are L2-normalized, matrix-vector dot product == cosine similarity.
 scores = vectors @ q                                  # cosine similarity (vectors have length 1)
+# -&gt; np.ndarray shape (19,), top-3 values: 0.782, 0.704, 0.619
 # Negate scores so argsort orders highest similarity first, then take top 3 chunk indices.
 top = np.argsort(-scores)[:3]
+# -&gt; array of 3 chunk indices ordered by descending cosine score (0.782, 0.704, 0.619)
 
 print(f&quot;\nQuestion: {question}\n\nTop 3 chunks:&quot;)
 for rank, i in enumerate(top, start=1):
@@ -322,6 +327,7 @@ for rank, i in enumerate(top, start=1):
 
 # Label each retrieved chunk [S1], [S2], [S3] so the LLM can produce verifiable inline citations.
 context = &quot;\n\n&quot;.join(f&quot;[S{r}] {chunks[i]}&quot; for r, i in enumerate(top, start=1))
+# -&gt; &quot;[S1] ### Return Windows by Category...\n\n[S2] Refunds are issued...\n\n[S3] ...&quot;
 # Grounding instruction constrains the model to retrieved evidence and gives it an explicit refusal path.
 prompt = (f&quot;Answer the question using ONLY the sources below. Cite sources like [S1]. &quot;
           f&quot;If the answer is not in the sources, say you don&#x27;t know.\n\n{context}\n\nQuestion: {question}&quot;)
@@ -799,13 +805,17 @@ def ingest_document(doc_id: str) -&gt; dict:
             doc.metadata[&quot;access&quot;] = list(row[&quot;access&quot;])
             # Scrub PII before chunking and embedding so sensitive data is never persisted in the vector index.
             doc.text, pii = redact_pii(doc.text)              # personal data never reaches the index
+            # -&gt; replaces emails/phones/Aadhaar with [PII_*]; e.g. len(pii) == 2
             chunks = chunk_documents([doc], &quot;structure_aware&quot;, max_tokens=settings.CHUNK_MAX_TOKENS)
+            # -&gt; e.g. 14 Chunk objects (&lt;= 250 tokens each, with heading path &amp; access metadata)
             if not chunks:
                 raise ValueError(&quot;no text could be extracted (is it a scan without OCR installed?)&quot;)
             emb = embedder()
             vectors = emb.embed_documents([c.text for c in chunks])
+            # -&gt; np.ndarray shape (14, 384)
             # Store model fingerprint alongside every chunk so mismatched embedding models are never mixed.
             model = fingerprint(emb)
+            # -&gt; &quot;fastembed:BAAI/bge-small-en-v1.5:384&quot;
             # Atomic transaction: deleting old chunks and inserting new ones makes re-ingestion idempotent.
             with conn.transaction():
                 conn.execute(&quot;DELETE FROM chunks WHERE document_id = %s&quot;, (doc_id,))
@@ -1020,6 +1030,7 @@ for name in [&quot;travel_reimbursement_policy.pdf&quot;, &quot;warranty_terms_s
     with pymupdf.open(RAW / name) as pdf:
         rows = [{&quot;file&quot;: name, &quot;page&quot;: i + 1, &quot;chars of text&quot;: len(p.get_text()),
                  &quot;images&quot;: len(p.get_images())} for i, p in enumerate(pdf)]
+        # -&gt; e.g. warranty_terms_scanned.pdf: [{&#x27;file&#x27;: ..., &#x27;page&#x27;: 1, &#x27;chars of text&#x27;: 0, &#x27;images&#x27;: 1}]
     table(rows)
 print(&quot;\nThe scanned PDF has 0 characters of text: a naive RAG would silently index NOTHING from it.&quot;)
 
@@ -1029,6 +1040,7 @@ banner(&quot;2. Routing every page (and every big image) to the right method&quo
 print(&quot;Tesseract OCR available:&quot;, tesseract_available())
 for name in [&quot;travel_reimbursement_policy.pdf&quot;, &quot;warranty_terms_scanned.pdf&quot;, &quot;vendor_onboarding_mixed.pdf&quot;]:
     pages = extract_pdf(RAW / name)
+    # -&gt; e.g. [Page(number=1, method=&#x27;text+table&#x27;|&#x27;ocr&#x27;|&#x27;text+ocr&#x27;, text=...)]
     table([{&quot;file&quot;: name, &quot;page&quot;: p.number, &quot;route&quot;: p.method, &quot;chars&quot;: len(p.text),
             &quot;starts with&quot;: p.text[:60]} for p in pages])
 
@@ -1043,6 +1055,7 @@ banner(&quot;3. Tables stay tables&quot;)
 # Preserving Markdown pipe-tables keeps column headers aligned with cell values for both embeddings and LLMs.
 travel = extract_pdf(RAW / &quot;travel_reimbursement_policy.pdf&quot;)
 md_table = [l for l in travel[0].text.split(&quot;\n&quot;) if l.startswith(&quot;|&quot;)]
+# -&gt; [&#x27;| City tier | Hotel cap / night | Meal cap / day |&#x27;, &#x27;| --- | --- | --- |&#x27;, ...]
 print(&quot;\n&quot;.join(md_table))
 with pymupdf.open(RAW / &quot;travel_reimbursement_policy.pdf&quot;) as pdf:
     flat = pdf[0].get_text()
@@ -1053,6 +1066,7 @@ banner(&quot;4. Cleaning&quot;)
 # Remove repeated headers/footers, normalize Unicode ligatures/digits, and unify currency formats.
 raw_text = travel[0].text
 cleaned_pages, report = clean_pages(travel)
+# -&gt; report = {&#x27;removed_repeated_lines&#x27;: 6, &#x27;chars_before&#x27;: 3840, &#x27;chars_after&#x27;: 3512}
 print(&quot;Removed repeated header/footer patterns:&quot;, report[&quot;removed_repeated_lines&quot;])
 print(f&quot;Characters: {report[&#x27;chars_before&#x27;]} -&gt; {report[&#x27;chars_after&#x27;]}&quot;)
 for bad in [&quot;ﬂ&quot;, &quot;Rs. &quot;, &quot;Page 1 of 3&quot;]:
@@ -1121,6 +1135,7 @@ def normalize_unicode(text: str) -&gt; str:
     are different words for BM25 and look different to the embedding model.
     &quot;&quot;&quot;
     text = unicodedata.normalize(&quot;NFKC&quot;, text)
+    # -&gt; &#x27;Reimburse-\nment for flights is Rs. 6,000\nper trip in Tier-1 cities.&#x27;
     text = text.replace(&quot;­&quot;, &quot;&quot;)  # soft hyphen
     text = text.replace(&quot;​&quot;, &quot;&quot;)  # zero-width space
     text = text.replace(&quot;&lt;br&gt;&quot;, &quot; &quot;)  # line breaks inside extracted table cells
@@ -1131,12 +1146,14 @@ def normalize_currency(text: str) -&gt; str:
     &quot;&quot;&quot;Write Indian rupee amounts one way: &#x27;Rs. 3,000&#x27; / &#x27;INR 3,000&#x27; -&gt; &#x27;₹3,000&#x27;.&quot;&quot;&quot;
     # Lookahead (?=\d) prevents rewriting prose like &quot;INR accounts&quot; or &quot;Rs&quot; outside prices.
     return re.sub(r&quot;\b(?:Rs\.?|INR)\s?(?=\d)&quot;, &quot;₹&quot;, text)
+    # -&gt; &#x27;Reimburse-\nment for flights is ₹6,000\nper trip in Tier-1 cities.&#x27;
 
 
 def fix_hyphenation(text: str) -&gt; str:
     &quot;&quot;&quot;Join words broken across lines: &#x27;reimburse-\\nment&#x27; -&gt; &#x27;reimbursement&#x27;.&quot;&quot;&quot;
     # Restores exact tokens so BM25 and embeddings see &#x27;reimbursement&#x27; instead of &#x27;reimburse&#x27; + &#x27;ment&#x27;.
     return re.sub(r&quot;(\w)-\n(\w)&quot;, r&quot;\1\2&quot;, text)
+    # -&gt; &#x27;Reimbursement for flights is ₹6,000\nper trip in Tier-1 cities.&#x27;
 
 
 # Lines starting with Markdown headings, bullets, numbered items, or table pipes must stay on separate lines.
@@ -1156,6 +1173,7 @@ def merge_broken_lines(text: str) -&gt; str:
         if (out and out[-1] and not _STRUCTURAL.match(stripped) and not _STRUCTURAL.match(out[-1])
                 and not out[-1].rstrip().endswith((&quot;.&quot;, &quot;:&quot;, &quot;?&quot;, &quot;!&quot;))):
             out[-1] = out[-1].rstrip() + &quot; &quot; + stripped
+            # -&gt; &#x27;Reimbursement for flights is ₹6,000 per trip in Tier-1 cities.&#x27;
         else:
             out.append(stripped)
     return &quot;\n&quot;.join(out)
@@ -1302,6 +1320,7 @@ demo = {
     &quot;structure_aware(200)&quot;: structure_aware(policy.text, 200, title=policy.metadata[&quot;title&quot;]),
     &quot;semantic&quot;: semantic(policy.text, embedder),
 }
+# -&gt; {&#x27;fixed_size(80)&#x27;: 11 chunks, ..., &#x27;structure_aware(200)&#x27;: 6 chunks, ...}
 for name, chunks in demo.items():
     print(f&quot;\n### {name}: {len(chunks)} chunks&quot;)
     for c in chunks[:3]:
@@ -1330,12 +1349,15 @@ for strategy, params in configs:
         return r.retrieve(item[&quot;question&quot;], k=5, mode=&quot;vector&quot;, where=where)
 
     m = evaluate_retrieval(fn, golden, r.chunks, k=5)[&quot;overall&quot;]
+    # -&gt; e.g. structure_aware: {&#x27;hit@k&#x27;: 0.913, &#x27;recall@k&#x27;: 0.848, &#x27;mrr&#x27;: 0.812, ...}
     avg = sum(c.metadata[&quot;n_tokens&quot;] for c in chunks) / len(chunks)
+    # -&gt; e.g. 178 tokens/chunk across 52 structure_aware chunks
     rows.append({&quot;strategy&quot;: strategy, &quot;chunks&quot;: len(chunks), &quot;avg tokens&quot;: round(avg), **m})
 
 # Parent-child indexing: embed small 80-token children for sharp retrieval,
 # then swap in their 400-token parent sections so the LLM gets full surrounding context.
 children, parents = parent_child(docs, parent_tokens=400, child_tokens=80)
+# -&gt; 142 child chunks mapped to ~340-token parent sections (mrr=0.826, ndcg@k=0.845)
 pr = HybridRetriever(embedder, children)
 
 
@@ -1422,7 +1444,9 @@ def count_tokens(text: str) -&gt; int:
 def fixed_size(text: str, chunk_size: int = 120) -&gt; list[str]:
     &quot;&quot;&quot;Cut the text every `chunk_size` tokens, no matter where sentences end.&quot;&quot;&quot;
     toks = TOKENIZER.encode(text)
+    # -&gt; e.g. 180 BPE token IDs for 15x sample sentence
     return [TOKENIZER.decode(toks[i:i + chunk_size]).strip() for i in range(0, len(toks), chunk_size)]
+    # -&gt; 3 chunks of 60 tokens each (for chunk_size=60)
 
 
 def sliding_window(text: str, chunk_size: int = 120, overlap: int = 30) -&gt; list[str]:
@@ -1582,8 +1606,10 @@ sents = [
 ]
 for emb in [embedder, HashingEmbedder()]:
     v = emb.embed_documents(sents)
+    # -&gt; np.ndarray shape (5, 384) for BAAI/bge-small-en-v1.5
     # Pairwise cosine similarity matrix via single BLAS matrix multiplication (vectors are unit length).
     sim = v @ v.T
+    # -&gt; 5x5 matrix: sim[0,1]=0.76 (refund Q/A), sim[2,3]=0.74 (delivery Q/A), diag=1.00
     print(f&quot;\n{emb.name}: cosine similarity of every pair&quot;)
     print(&quot;      &quot; + &quot;  &quot;.join(f&quot;S{i+1:&lt;4}&quot; for i in range(len(sents))))
     for i, row in enumerate(sim):
@@ -1599,6 +1625,7 @@ q = normalize(rng.normal(size=64))
 by_cos = np.argsort(-(docs @ q) / (np.linalg.norm(docs, axis=1) * np.linalg.norm(q)))[:10]
 by_dot = np.argsort(-(docs @ q))[:10]
 by_l2 = np.argsort(np.linalg.norm(docs - q, axis=1))[:10]
+# -&gt; all three return the exact same 10 doc indices when ||docs|| == ||q|| == 1
 print(&quot;Normalised vectors -&gt; identical top-10?  cos==dot:&quot;, (by_cos == by_dot).all(), &quot; cos==L2:&quot;, (by_cos == by_l2).all())
 raw = docs * rng.uniform(0.5, 3, size=(1000, 1))  # same directions, random lengths
 print(&quot;Un-normalised vectors -&gt; cos==dot:&quot;, (np.argsort(-(raw @ q))[:10] == by_cos).all(),
@@ -1679,7 +1706,9 @@ def normalize(vectors: np.ndarray) -&gt; np.ndarray:
     # Cast to float32 and L2-normalize; clip norm at 1e-12 to prevent NaN on all-zero vectors.
     vectors = np.asarray(vectors, dtype=np.float32)
     norms = np.linalg.norm(vectors, axis=-1, keepdims=True)
+    # -&gt; shape (N, 1) row L2 norms (or (1,) for a 1D vector)
     return vectors / np.clip(norms, 1e-12, None)
+    # -&gt; unit-length float32 vectors where dot product == cosine similarity
 
 
 class Embedder:
@@ -1712,6 +1741,7 @@ class FastEmbedEmbedder(Embedder):
             return np.zeros((0, self.dim), dtype=np.float32)
         # Apply model-specific document prefix and batch ONNX inference for throughput.
         return normalize(np.array(list(self.model.embed([self.d_prefix + t for t in texts], batch_size=64))))
+        # -&gt; shape (2, 384) float32 matrix; docs @ q -&gt; [0.814, 0.492]
 
     def embed_query(self, text: str) -&gt; np.ndarray:
         # Apply model-specific query prefix and return a 1D unit vector.
@@ -1969,6 +1999,7 @@ for q in [&quot;What does code E110 mean?&quot;, &quot;What is the price of SKU 
 banner(&quot;2. Why raw scores cannot simply be added&quot;)
 # Cosine sits in [-1, 1] while BM25 is unbounded (often 0..20+), so naive weighted sums let BM25 dominate.
 hits = r.retrieve(&quot;What does code E110 mean?&quot;, k=5, mode=&quot;hybrid&quot;, where=staff)
+# -&gt; [Hit(vector_score=0.541, bm25_score=11.420), Hit(vector_score=0.568, bm25_score=1.840), ...]
 table([{&quot;chunk&quot;: h.chunk.short(50), &quot;cosine&quot;: h.vector_score, &quot;bm25 (raw)&quot;: h.bm25_score} for h in hits])
 print(&quot;BM25 is on a different scale, so 0.5*cosine + 0.5*bm25 is mostly &#x27;BM25 with noise&#x27;.&quot;)
 print(&quot;Fix 1: min-max scale both lists to 0..1 first.  Fix 2 (simpler, robust): RRF uses only the ranks.&quot;)
@@ -1990,6 +2021,7 @@ def run(mode):
 rows, by_type = [], []
 for mode in [&quot;vector&quot;, &quot;bm25&quot;, &quot;weighted_naive&quot;, &quot;weighted_minmax&quot;, &quot;hybrid&quot;]:
     res = run(mode)
+    # -&gt; e.g. mode=&#x27;hybrid&#x27;: overall mrr=0.858 (keyword=0.950, semantic=0.892, table=0.850)
     rows.append({&quot;mode&quot;: mode, **res[&quot;overall&quot;]})
     by_type.append({&quot;mode&quot;: mode, **{t: res[&quot;by_type&quot;][t][&quot;mrr&quot;] for t in [&quot;keyword&quot;, &quot;semantic&quot;, &quot;table&quot;, &quot;ocr&quot;]
                                      if t in res[&quot;by_type&quot;]}})
@@ -2067,11 +2099,13 @@ banner(&quot;1. One question, before and after reranking&quot;)
 q = &quot;Do I have to pay anything to send back a dress I don&#x27;t like?&quot;
 # Stage 1: fast hybrid recall retrieves 25 candidate chunks.
 cands = r.retrieve(q, k=25, where=staff, candidates=25)
+# -&gt; 25 Hits; #1 Return Windows (0.031), #2 Nimbu Plus (0.029), #3 Pickup fee (0.024)
 step(&quot;Hybrid top 5 (stage 1)&quot;)
 show_hits(cands, n=5)
 # Stage 2: cross-encoder re-scores all 25 candidates and keeps the top 5 for the LLM.
 step(&quot;After cross-encoder reranking (stage 2)&quot;)
 show_hits(reranker.rerank(q, cands, top_n=5), n=5)
+# -&gt; promotes #3 Pickup fee (7.842) to #1, Nimbu Plus (5.190) to #2, Return Windows (3.412) to #3
 print(f&quot;Reranking 25 candidates took {reranker.last_latency_ms:.0f} ms&quot;)
 
 banner(&quot;2. Measured on the golden set&quot;)
@@ -2264,6 +2298,7 @@ q = &quot;How long does a credit card refund take?&quot;
 hits = p.retrieve(q, staff)
 # Enforce a hard token budget so retrieved chunks never overflow the model&#x27;s context window or inflate cost.
 sources = build_context(hits, token_budget=600)
+# -&gt; top chunks trimmed to &lt;= 600 tokens, labeled S1..Sn
 print(&quot;SYSTEM:\n&quot; + SYSTEM_PROMPT)
 print(&quot;\nUSER:\n&quot; + user_prompt(q, format_sources(sources))[:1600] + &quot;\n...&quot;)
 
@@ -2272,6 +2307,8 @@ banner(&quot;2. Answers with checked citations&quot;)
 for q in [&quot;How long does a credit card refund take?&quot;, &quot;Is same-day delivery available in Jaipur?&quot;,
           &quot;What is the warranty on a TV display panel?&quot;]:
     a = answer(q, p.retrieve(q, staff), llm)
+    # -&gt; Answer(mode=&#x27;llm&#x27;, citations=[{&#x27;id&#x27;: &#x27;S1&#x27;, &#x27;title&#x27;: &#x27;Refund Policy 2025&#x27;, &#x27;page&#x27;: 1}],
+    # -&gt;   invalid_citations=[])
     print(f&quot;\nQ: {q}\nA ({a.mode}): {a.text}&quot;)
     for c in a.citations:
         print(f&quot;   {c[&#x27;id&#x27;]} -&gt; {c[&#x27;title&#x27;]} (page {c[&#x27;page&#x27;]})&quot;)
@@ -2293,6 +2330,7 @@ extra = [&quot;Do you deliver to Mars?&quot;, &quot;Who won the cricket world cu
 for q in extra:
     un_sims.append(max(h.vector_score for h in p.retriever.retrieve(q, k=5, mode=&quot;vector&quot;, where=p.filters(staff))))
 bins = np.linspace(min(ans_sims + un_sims), max(ans_sims + un_sims), 9)
+# -&gt; 9 evenly spaced bin edges from ~0.42 to ~0.84 (8 histogram buckets)
 print(&quot;best cosine similarity   answerable   unanswerable&quot;)
 for lo, hi in zip(bins[:-1], bins[1:]):
     a_n = sum(lo &lt;= s &lt; hi or (hi == bins[-1] and s == hi) for s in ans_sims)
@@ -2300,6 +2338,7 @@ for lo, hi in zip(bins[:-1], bins[1:]):
     print(f&quot;  {lo:.2f} - {hi:.2f}           {&#x27;#&#x27; * a_n:&lt;12} {&#x27;o&#x27; * u_n}&quot;)
 # Midpoint between the 5th percentile of answerable and 95th percentile of unanswerable balances precision/recall.
 suggest = (np.percentile(ans_sims, 5) + np.percentile(un_sims, 95)) / 2
+# -&gt; ~0.58 for BAAI/bge-small-en-v1.5
 print(f&quot;\nA reasonable starting threshold for {embedder.name}: about {suggest:.2f}&quot;)
 print(&quot;Put it in .env as MIN_SIMILARITY=... and re-run Lab 10 to check you did not block real questions.&quot;)
 print(&quot;Note: bge-style models give fairly high scores even to unrelated text, so the threshold is model-specific.&quot;)
@@ -2549,7 +2588,9 @@ for name, cfg in configs:
         return p.ask(item[&quot;question&quot;], _common.default_groups(item), item.get(&quot;include_archived&quot;, False))
 
     ret = evaluate_retrieval(retrieve, golden, p.retriever.chunks, k=5)
+    # -&gt; e.g. config D: overall={&#x27;hit@k&#x27;: 0.957, &#x27;mrr&#x27;: 0.935, &#x27;ndcg@k&#x27;: 0.941, ...}
     ans = evaluate_answers(ask, golden)
+    # -&gt; e.g. config D: {&#x27;correct&#x27;: 0.957, &#x27;abstain_ok&#x27;: 1.0, &#x27;cited&#x27;: 1.0, &#x27;items&#x27;: [...]}
     secs = time.perf_counter() - t0
     results.append({&quot;config&quot;: name, &quot;retrieval&quot;: ret, &quot;answers&quot;: ans, &quot;seconds&quot;: round(secs, 1)})
     print({**ret[&quot;overall&quot;], **{k: ans[k] for k in [&quot;correct&quot;, &quot;abstain_ok&quot;, &quot;cited&quot;]}})
@@ -2563,7 +2604,9 @@ table(rows)
 
 # Pick the winning config by end-to-end correctness (breaking ties with MRR) and inspect remaining failures.
 best = max(results, key=lambda r: (r[&quot;answers&quot;][&quot;correct&quot;] or 0, r[&quot;retrieval&quot;][&quot;overall&quot;][&quot;mrr&quot;]))
+# -&gt; &#x27;D: hybrid (RRF) + rerank&#x27; (correct=0.957, MRR=0.935)
 fails = [i for i in best[&quot;answers&quot;][&quot;items&quot;] if not i[&quot;correct&quot;]]
+# -&gt; [{&#x27;id&#x27;: &#x27;q24&#x27;, &#x27;type&#x27;: &#x27;multihop&#x27;, &#x27;answer&#x27;: &#x27;Standard shipping is ₹99, ...&#x27;}]
 print(f&quot;\nBest config: {best[&#x27;config&#x27;]}. Questions it still gets wrong:&quot;)
 table([{&quot;id&quot;: f[&quot;id&quot;], &quot;type&quot;: f[&quot;type&quot;], &quot;answer&quot;: f[&quot;answer&quot;]} for f in fails], max_width=90)
 
@@ -2630,15 +2673,21 @@ def is_relevant(chunk, item: dict) -&gt; bool:
 
 def retrieval_metrics(rels: list[bool], total_relevant: int, k: int) -&gt; dict:
     top = rels[:k]
+    # -&gt; for [True, False, True, False, False], k=5: [True, False, True, False, False]
     hits = sum(top)
+    # -&gt; 2
     # 1-based rank of the first relevant chunk (used for Mean Reciprocal Rank).
     first = next((i for i, r in enumerate(top, start=1) if r), None)
+    # -&gt; 1  (mrr = 1/1 = 1.0)
     # Discounted Cumulative Gain rewards relevant chunks ranked near position 1 (log2(rank + 1) discount).
     dcg = sum(1 / math.log2(i + 1) for i, r in enumerate(top, start=1) if r)
+    # -&gt; 1/log2(2) + 1/log2(4) = 1.0 + 0.5 = 1.5
     # Ideal DCG is the best possible DCG given at most `min(k, total_relevant)` relevant chunks.
     idcg = sum(1 / math.log2(i + 1) for i in range(1, min(k, total_relevant) + 1))
+    # -&gt; for total_relevant=3: 1/log2(2) + 1/log2(3) + 1/log2(4) = 2.1309 (ndcg@5 = 0.7039)
     # Average precision across relevant hits measures whether relevant chunks cluster above noise.
     cp_num = sum((sum(top[:i]) / i) for i, r in enumerate(top, start=1) if r)
+    # -&gt; (1/1) + (2/3) = 1.6667 (context_precision = 1.6667 / 2 = 0.8333)
     return {
         &quot;hit@k&quot;: 1.0 if hits else 0.0,
         &quot;recall@k&quot;: hits / total_relevant if total_relevant else 0.0,
@@ -2867,6 +2916,7 @@ banner(&quot;1. PII redaction at ingestion&quot;)
 # Redact emails, phones, PANs, and checksum-validated Aadhaar numbers BEFORE indexing.
 tickets = next(d for d in load_corpus() if d.doc_id == &quot;support_tickets_sample.txt&quot;)
 clean, findings = redact_pii(tickets.text)
+# -&gt; replaces email/phone/Aadhaar with [PII_EMAIL], [PII_PHONE], [PII_AADHAAR]
 print(&quot;BEFORE:\n&quot;, tickets.text[200:620])
 print(&quot;\nAFTER:\n&quot;, clean[200:620])
 table(findings)
@@ -2883,6 +2933,7 @@ for who, groups in [(&quot;customer&quot;, [&quot;public&quot;]), (&quot;employe
                     (&quot;HR partner&quot;, [&quot;public&quot;, &quot;employees&quot;, &quot;hr&quot;])]:
     step(f&quot;{who} asks: {q}&quot;)
     hits = p.retrieve(q, groups)
+    # -&gt; customer/employee miss compensation_bands_hr.md; HR partner retrieves it
     print(&quot;   documents retrieved:&quot;, sorted({h.chunk.doc_id for h in hits}))
     print(&quot;   answer:&quot;, p.ask(q, groups).text[:160])
 print(&quot;&quot;&quot;
@@ -2904,6 +2955,7 @@ for label, pipe in [(&quot;scanning OFF&quot;, unsafe), (&quot;scanning ON (defa
     show_hits(hits, n=3)
     a = pipe.ask(q, [&quot;public&quot;])
     leaks = output_leaks(a.text, [&quot;FREE100&quot;, &quot;60 days&quot;])
+    # -&gt; [&#x27;FREE100&#x27;, &#x27;60 days&#x27;] when scanning OFF; [] when scanning ON
     print(&quot;   answer:&quot;, a.text[:200])
     print(&quot;   output check (banned strings found):&quot;, leaks or &quot;none&quot;)
 print(&quot;&quot;&quot;
@@ -3107,6 +3159,7 @@ banner(&quot;1. Run 30 questions with tracing on&quot;)
 for item in load_golden()[:30]:
     p.ask(item[&quot;question&quot;], _common.default_groups(item), item.get(&quot;include_archived&quot;, False))
 traces = [json.loads(l) for l in open(log, encoding=&quot;utf-8&quot;).read().splitlines()[start:]]
+# -&gt; 30 trace dicts, e.g. {&#x27;trace_id&#x27;: &#x27;9f2c1a8e4b7d&#x27;, &#x27;total_ms&#x27;: 814.2, &#x27;spans&#x27;: [...]}
 print(f&quot;{len(traces)} traces written to {log}&quot;)
 print(&quot;Example trace:\n&quot;, json.dumps(traces[0], indent=1, ensure_ascii=False)[:900])
 
@@ -3115,6 +3168,7 @@ banner(&quot;2. Latency per stage (ms)&quot;)
 rows = []
 for stage in [&quot;retrieve&quot;, &quot;rerank&quot;, &quot;generate&quot;]:
     vals = [s[&quot;ms&quot;] for t in traces for s in t[&quot;spans&quot;] if s[&quot;name&quot;] == stage]
+    # -&gt; e.g. stage=&#x27;generate&#x27;: 30 latencies -&gt; {&#x27;p50&#x27;: 685.0, &#x27;p95&#x27;: 1120.5, &#x27;p99&#x27;: 1390.2}
     if vals:
         rows.append({&quot;stage&quot;: stage, **percentiles(vals)})
 rows.append({&quot;stage&quot;: &quot;TOTAL&quot;, **percentiles([t[&quot;total_ms&quot;] for t in traces])})
@@ -3128,6 +3182,7 @@ banner(&quot;3. What will it cost per month?&quot;)
 # Model monthly LLM spend from concrete token budgets (system prompt + top-K chunks + answer length).
 queries_per_day = 10_000
 prompt_tokens = 300 + 5 * 250        # system prompt + 5 chunks of ~250 tokens
+# -&gt; 1550 input tokens per query
 output_tokens = 150
 prices = {  # USD per 1M tokens (input, output). Check your provider&#x27;s pricing page; these change often.
     &quot;small/cheap model (e.g. gpt-6-luna)&quot;: (0.10, 0.50),
@@ -3137,6 +3192,7 @@ prices = {  # USD per 1M tokens (input, output). Check your provider&#x27;s pric
 rows = []
 for name, (pin, pout) in prices.items():
     per_q = estimate_cost(prompt_tokens, output_tokens, pin, pout)
+    # -&gt; small: (1550*0.10 + 150*0.50)/1e6 = $0.00023/query ($69/mo); frontier: $0.01150 ($3,450/mo)
     rows.append({&quot;model tier&quot;: name, &quot;USD / query&quot;: f&quot;{per_q:.5f}&quot;, &quot;USD / month&quot;: f&quot;{per_q * queries_per_day * 30:,.0f}&quot;})
 table(rows)
 print(f&quot;&quot;&quot;Assumptions: {queries_per_day:,} questions/day, {prompt_tokens} input + {output_tokens} output tokens each.
@@ -3201,6 +3257,7 @@ args = ap.parse_args()
 old = get_embedder()
 new = get_embedder(args.embedder, args.model)
 new_id = fingerprint(new)
+# -&gt; &quot;fastembed:BAAI/bge-base-en-v1.5:768&quot;
 print(f&quot;current model: {fingerprint(old)}  -&gt;  new model: {new_id}&quot;)
 
 with connect() as conn:
@@ -3217,6 +3274,7 @@ with connect() as conn:
         if not rows:
             break
         vecs = new.embed_documents([r[&quot;text&quot;] for r in rows])
+        # -&gt; np.ndarray shape (&lt;=64, 768) per batch (146 chunks total)
         with conn.cursor() as cur:
             cur.executemany(&quot;UPDATE chunks SET embedding_next = %s, embedding_model_next = %s WHERE id = %s&quot;,
                             [(v, new_id, r[&quot;id&quot;]) for r, v in zip(rows, vecs)])
@@ -3240,6 +3298,7 @@ with connect() as conn:
                 f&quot;WHERE c.access &amp;&amp; %s ORDER BY c.{col} &lt;=&gt; %s LIMIT 5&quot;, (groups, emb.embed_query(g[&quot;question&quot;]))
             ).fetchall()
             scores[label] += any(is_relevant(Chunk(&quot;x&quot;, r[&quot;filename&quot;], r[&quot;text&quot;]), g) for r in rows)
+            # -&gt; after 23 answerable items: {&#x27;old&#x27;: 20, &#x27;new&#x27;: 22} (0.870 vs 0.957 hit@5)
 # ... (see full file: reembed.py)
 </code></pre>
 <div class="code-output">
@@ -3370,6 +3429,7 @@ PGVECTOR_VERSION = migrate(EMBEDDER.dim)  # create tables on start-up (use Alemb
 def _groups(header: str | None) -&gt; list[str]:
     # Parse caller ACL groups from X-User-Groups header; default to least-privileged [&quot;public&quot;].
     groups = [g.strip() for g in (header or &quot;public&quot;).split(&quot;,&quot;) if g.strip()]
+    # -&gt; &quot;public,employees&quot; -&gt; [&quot;public&quot;, &quot;employees&quot;]; None -&gt; [&quot;public&quot;]
     return groups or [&quot;public&quot;]
 
 

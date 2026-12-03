@@ -161,8 +161,11 @@ def evaluate_response(question, expected_answer, actual_response):
         messages=[{"role": "user", "content": eval_prompt}],
     )
     verdict = json.loads(response.choices[0].message.content)
+    # -> {"Accuracy": 1, "Clarity": 0, "Completeness": 0,
+    #     "Reason": "Does not account for the incoming PO arriving tomorrow."}
     # Normalize int/string/bool values defensively in case the model returns "1" or true
     scores = {m: 1 if verdict.get(m) in (1, "1", True) else 0 for m in METRICS}
+    # -> {"Accuracy": 1, "Clarity": 0, "Completeness": 0}
     scores["Reason"] = str(verdict.get("Reason", ""))
     return scores
 
@@ -325,7 +328,10 @@ def evaluate_rag_response(question, retrieved_context, generated_answer, referen
         messages=[{"role": "user", "content": eval_prompt}],
     )
     verdict = json.loads(response.choices[0].message.content)
+    # -> {"Context Relevance": 0, "Answer Groundedness": 1, "Answer Correctness": 0,
+    #     "Reason": "Top-1 chunk missed safety stock exception policy."}
     scores = {m: 1 if verdict.get(m) in (1, "1", True) else 0 for m in METRICS}
+    # -> {"Context Relevance": 0, "Answer Groundedness": 1, "Answer Correctness": 0}
     scores["Reason"] = str(verdict.get("Reason", ""))
     return scores
 
@@ -429,6 +435,7 @@ TOOL_COST_PER_CALL = 0.0                             # these tools run locally, 
 def reorder_point_calculator(avg_daily_demand: float, lead_time_days: float, safety_stock: float = 0) -> str:
     """Calculate reorder point: ROP = (avg_daily_demand * lead_time_days) + safety_stock."""
     rop = avg_daily_demand * lead_time_days + safety_stock
+    # -> 12 * 5 + 20 = 80.0 (Case 1)
     return f"Reorder Point = {rop:.1f} units (demand {avg_daily_demand}/day × {lead_time_days} days lead time + {safety_stock} safety stock)"
 
 
@@ -439,6 +446,7 @@ def eoq_calculator(annual_demand: float, ordering_cost: float, holding_cost_per_
     if holding_cost_per_unit <= 0:
         return "Error: holding cost must be > 0"
     eoq = math.sqrt(2 * annual_demand * ordering_cost / holding_cost_per_unit)
+    # -> sqrt(2 * 10000 * 50 / 2) = 707.106... -> "707.1" (Case 2)
     return f"EOQ = {eoq:.1f} units (D={annual_demand}, S=${ordering_cost}, H=${holding_cost_per_unit})"
 
 
@@ -565,7 +573,9 @@ def router(state):
                               "- supplier: comparing suppliers, lead times, vendor costs"),
         HumanMessage(content=state["query"]),
     ])
+    # -> Route(category="reorder") for "When should we place our next order..."
     return {"category": decision.category}
+    # -> {"category": "reorder"} (stored in State["category"] for conditional edge)
 
 
 # ---------- 2. Three specialists: same model, different system prompts ----------
@@ -689,9 +699,13 @@ def cohens_kappa(a, b):
     # Cohen's kappa adjusts for random agreement so we know if the judge truly aligns with humans.
     n = len(a)
     observed = sum(x == y for x, y in zip(a, b)) / n
+    # -> 17 / 20 = 0.85 (85% raw agreement: 11 both-pass + 6 both-fail)
     labels = set(a) | set(b)
+    # -> {"pass", "fail"}
     chance = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
+    # -> P(both pass) + P(both fail) ≈ 0.54 (judge 13/20, human 12/20)
     kappa = (observed - chance) / (1 - chance) if chance < 1 else 1.0
+    # -> (0.85 - 0.54) / (1 - 0.54) ≈ 0.67 -> "substantial"
     return observed, chance, kappa
 
 
@@ -712,9 +726,12 @@ if __name__ == "__main__":
         sys.exit("No rows with a human_label of pass/fail. Annotate the file in annotator.html first.")
 
     scores = [c for c in SCORE_COLUMNS if c in rows[0]]
+    # -> ["accuracy", "clarity", "completeness"]
     # Strict all-or-nothing rollup: the judge passes an answer only if EVERY metric scored 1
     judge = ["pass" if all(r[c] == "1" for c in scores) else "fail" for r in rows]
+    # -> 13 "pass", 7 "fail" across 20 rows
     human = [r["human_label"] for r in rows]
+    # -> 12 "pass", 8 "fail" across 20 rows
 
     print(f"File: {path}  ({len(rows)} reviewed answers)")
     print(f"Judge passes an answer when all of these are 1: {', '.join(scores)}\n")
@@ -723,6 +740,7 @@ if __name__ == "__main__":
     print("                 Human: pass   Human: fail")
     for j in ("pass", "fail"):
         cells = [sum(1 for x, y in zip(judge, human) if x == j and y == h) for h in ("pass", "fail")]
+        # -> [11, 2] when j == "pass"; [1, 6] when j == "fail"
         print(f"  Judge: {j:<5}   {cells[0]:>10}   {cells[1]:>11}")
 
     observed, chance, kappa = cohens_kappa(judge, human)
@@ -733,6 +751,7 @@ if __name__ == "__main__":
 
     # Surface every disagreement with both rationales so you can refine the judge rubric
     disagreements = [(r, j, h) for r, j, h in zip(rows, judge, human) if j != h]
+    # -> 3 mismatched (row, judge, human) tuples: 2 judge-pass/human-fail + 1 judge-fail/human-pass
     if disagreements:
         print(f"\nDisagreements to discuss ({len(disagreements)}):")
         for r, j, h in disagreements:

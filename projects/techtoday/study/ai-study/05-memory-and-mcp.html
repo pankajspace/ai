@@ -304,9 +304,12 @@ def chat(user_input):
     &quot;&quot;&quot;Chat function that maintains conversation history.&quot;&quot;&quot;
     # Append the new user turn BEFORE invoking so the model sees the full history
     message_buffer.append(HumanMessage(content=user_input))
+    # -&gt; turn 0: [HumanMessage(&quot;Hi! My name is Alice...&quot;)]; turn 4: 9 messages total
     response = llm.invoke(message_buffer)
+    # -&gt; turn 0: AIMessage(&quot;Hi Alice! Welcome...&quot;); turn 4: AIMessage(&quot;Your name is Alice!&quot;)
     # Persist the AIMessage reply so future turns know what the assistant already said
     message_buffer.append(response)
+    # -&gt; len(message_buffer) grows 2 -&gt; 4 -&gt; 6 -&gt; 8 -&gt; 10 across the 5 turns
     return response.content
 
 def dump_memory():
@@ -1124,7 +1127,9 @@ def get_current_time(timezone: str = &quot;UTC&quot;) -&gt; str:
     try:
         tz = ZoneInfo(timezone)
         now = datetime.now(tz)
+        # -&gt; datetime(2026, 12, 2, 22, 25, 14, tzinfo=ZoneInfo(&quot;Asia/Tokyo&quot;))
         return f&quot;Current time in {timezone}: {now.strftime(&#x27;%Y-%m-%d %H:%M:%S %Z&#x27;)}&quot;
+        # -&gt; &quot;Current time in Asia/Tokyo: 2026-12-02 22:25:14 JST&quot;
     except Exception as e:
         # Return errors as strings so the LLM can recover or ask for a valid timezone
         return f&quot;Unknown timezone &#x27;{timezone}&#x27;: {e}&quot;
@@ -1142,6 +1147,8 @@ def get_weather(city: str) -&gt; str:
         )
         geo_resp.raise_for_status()
         geo_data = geo_resp.json()
+        # -&gt; {&quot;results&quot;: [{&quot;name&quot;: &quot;Tokyo&quot;, &quot;country&quot;: &quot;Japan&quot;,
+        #                  &quot;latitude&quot;: 35.6895, &quot;longitude&quot;: 139.6917}]}
         if not geo_data.get(&quot;results&quot;):
 # ... (see full file: fastmcp_demo_v1.ipynb)
 </code></pre>
