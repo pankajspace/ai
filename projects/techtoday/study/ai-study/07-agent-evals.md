@@ -821,17 +821,88 @@ flowchart LR
 
 ## 10. Quick Self-Check Questions
 
-1. **Your prompt says "Answer the question," and the agent gives technically accurate replies that miss hidden edge cases. Which of the Three Gulfs is this?**
-   - The **Gulf of Specification** — your expectations (handling hidden assumptions and real-world caveats) were not explicitly written into the prompt.
-2. **When should you use reference-based metrics vs. reference-free metrics?**
-   - Use **reference-based** metrics offline during development when you have a golden answer key (for regression testing). Use **reference-free** metrics in live production (and for open-ended tasks) where ground truth isn't available and you must check output properties like groundedness or policy compliance directly.
-3. **In RAG evaluation, why can an answer score `1` on Answer Correctness yet `0` on Answer Groundedness?**
-   - Because the LLM can answer correctly using its own pretraining knowledge even when the retrieved context lacked those facts. Groundedness strictly checks that *every* claim is supported by the retrieved passages.
-4. **What does Tool Attribution Rate measure in `tool_evals_inventory.py`, and why does it matter?**
-   - It checks whether the key numeric result returned by a tool actually appears in the agent's final response — catching agents that invoke the right calculator but ignore or overwrite its output.
-5. **Why should synthetic query generation separate tuple creation from natural-language phrasing?**
-   - Asking an LLM directly for many test queries produces repetitive variations of the easiest scenarios. Generating structured `(dimension_1, dimension_2, ...)` tuples first guarantees systematic coverage across edge cases before the LLM phrases each tuple into natural language.
-6. **Why does `annotator.html` hide the LLM judge's scores while a human is reviewing answers?**
-   - To prevent anchoring bias. If reviewers see "Judge: PASS" first, they subconsciously defer to it, destroying the independent ground truth needed to audit the judge.
-7. **Two reviewers agree 85% of the time, and both mark 90% of answers as "pass." Is this strong agreement?**
-   - No. Expected chance agreement is $0.90 \times 0.90 + 0.10 \times 0.10 = 0.82$, giving Cohen's kappa $\kappa = \frac{0.85 - 0.82}{1 - 0.82} \approx 0.17$ — only **slight** agreement beyond random chance.
+
+1. **Your system prompt simply says "Answer the question," and your inventory agent produces fluent replies that consistently miss hidden domain edge cases like in-transit stock. Which of the **Three Gulfs** is this?**
+   - **A.** Gulf of Comprehension
+   - **B.** Gulf of Specification
+   - **C.** Gulf of Generalization
+   - **D.** Gulf of Attribution
+   - **Answer:** **B** — The Gulf of Specification (developer to LLM) happens when loose, underspecified prompts fail to state domain rules, edge-case checks, and output expectations explicitly.
+2. **When should you use **reference-based** evaluation metrics versus **reference-free** evaluation metrics?**
+   - **A.** Use reference-based metrics only in live production traffic, and reserve reference-free metrics strictly for offline SQL execution tests.
+   - **B.** Use reference-based metrics for open-ended creative writing, and use reference-free metrics whenever an exact golden answer key is available.
+   - **C.** Use reference-based metrics only for latency and token cost, and use reference-free metrics only for `Recall@k`.
+   - **D.** Use reference-based metrics offline during development and regression testing against a golden answer key, and use reference-free metrics in live production or open-ended tasks to check output properties (like groundedness or policy compliance) without an answer key.
+   - **Answer:** **D** — Reference-based checks compare outputs against golden answers offline before release, while reference-free checks verify required properties directly in production where ground truth does not exist in real time.
+3. **In RAG evaluation (`rag_evals_inventory.py`), why can a generated answer score `1` on **Answer Correctness** yet `0` on **Answer Groundedness**?**
+   - **A.** Because the LLM answered accurately using its own pretraining knowledge even though the retrieved context did not contain those facts, violating strict groundedness.
+   - **B.** Because `Recall@k` was `1.0`, which automatically sets Answer Groundedness to `0` when `k > 1`.
+   - **C.** Because Answer Correctness ignores the reference answer, whereas Answer Groundedness compares only against the reference answer.
+   - **D.** Because the judge only checks Answer Groundedness when the retrieved context is empty.
+   - **Answer:** **A** — Correct does not equal grounded. An LLM can leak pretraining knowledge to match the reference answer even when retrieval missed the needed passage; Answer Groundedness strictly requires every claim to be supported by the retrieved context alone.
+4. **What does **Tool Attribution Rate** measure in `tool_evals_inventory.py`, and why is it important?**
+   - **A.** It measures the fraction of tool calls that completed without throwing a Python exception.
+   - **B.** It measures how many tools the agent called compared to `optimal_tool_count`.
+   - **C.** It checks whether the primary numeric value returned by a tool actually appears in the agent's final response, catching agents that call a calculator and then ignore or hallucinate over its result.
+   - **D.** It calculates the percentage of total cost spent on external tool APIs versus LLM input tokens.
+   - **Answer:** **C** — Even if an agent picks the right tool and executes it cleanly, it can still ignore or overwrite the returned number in its final prose. Attribution Rate verifies that the tool's actual output made it into the answer.
+5. **Why should structured synthetic test-query generation separate **tuple creation** from **natural-language phrasing**?**
+   - **A.** Because LLMs cannot output JSON tuples and natural-language sentences using the same API key.
+   - **B.** Because asking an LLM directly for many test questions yields repetitive variants of the easiest case, whereas generating `(dimension_1, dimension_2, ...)` tuples first guarantees systematic coverage of edge cases before phrasing each tuple into a realistic query.
+   - **C.** Because tuple creation eliminates the need to define expected behaviors or replace synthetic data with real logs later.
+   - **D.** Because natural-language phrasing is only used for `no_tool` scenarios while tuples are used for RAG.
+   - **Answer:** **B** — Two-step generation avoids bland, repetitive synthetic prompts by systematically crossing domain dimensions into tuples first (including unusual and risky combinations) and asking the LLM only to phrase each tuple naturally.
+6. **Why does the custom review tool `annotator.html` deliberately **hide the LLM judge's scores** while a human reviewer is labeling answers?**
+   - **A.** Because `prompt_eval_results.csv` does not include the judge's scores or reasons.
+   - **B.** Because hiding scores reduces browser memory usage when loading large CSV files.
+   - **C.** Because reviewers are only allowed to grade formatting while the judge grades factual accuracy.
+   - **D.** To prevent anchoring bias — seeing "Judge: PASS" causes humans to subconsciously defer to the judge, corrupting the independent ground truth needed to calibrate it.
+   - **Answer:** **D** — Blind human annotation avoids anchoring bias so that human labels remain a truly independent benchmark for auditing and calibrating the LLM judge.
+7. **Two reviewers agree on 85% of items, and both mark 90% of answers as "pass." Using Cohen's kappa, is this strong agreement?**
+   - **A.** No — expected chance agreement is `0.90 × 0.90 + 0.10 × 0.10 = 0.82`, yielding `κ = (0.85 - 0.82) / (1 - 0.82) ≈ 0.17`, which is only **slight** agreement beyond random chance.
+   - **B.** Yes — any raw agreement above 80% automatically corresponds to "almost perfect" agreement under Landis & Koch.
+   - **C.** Yes — because both raters have identical pass rates, expected chance agreement is `0.0`, so `κ = 0.85`.
+   - **D.** No — because Cohen's kappa cannot be computed when raw agreement is higher than 50%.
+   - **Answer:** **A** — On imbalanced datasets where both raters mostly mark "pass," random chance alone produces 82% agreement. Subtracting chance agreement reveals `κ ≈ 0.17` (slight agreement), showing why raw percentage agreement can mislead.
+8. **An agent performs reliably on clean internal test examples, but behaves unpredictably when real production users submit noisy, out-of-distribution inputs. Which of the **Three Gulfs** does this illustrate?**
+   - **A.** Gulf of Comprehension
+   - **B.** Gulf of Specification
+   - **C.** Gulf of Generalization
+   - **D.** Gulf of Calibration
+   - **Answer:** **C** — The Gulf of Generalization (data to LLM) reflects a model's brittle or unpredictable behavior on unseen, out-of-distribution production inputs. Comprehension is developer-to-data, and Specification is developer-to-LLM.
+9. **In `prompt_evals_inventory.py`, why does `evaluate_response` use strict **binary `0/1` scores** plus a one-line `Reason` instead of a 1–5 rating scale?**
+   - **A.** Binary `0/1` criteria eliminate ambiguous middle-ground grades (like "3 vs. 4") for consistent pass/fail boundaries, while the one-line `Reason` explains *why* a case failed so you can run error analysis.
+   - **B.** JSON mode (`response_format={"type": "json_object"}`) does not support integers larger than `1`.
+   - **C.** Binary scoring removes the need to ever validate the LLM judge against human domain experts.
+   - **D.** A 1–5 scale cannot evaluate Accuracy, Clarity, and Completeness in the same JSON object.
+   - **Answer:** **A** — Strict `0/1` verdicts force crisp, repeatable decisions without noisy middle scores, and capturing a short `Reason` turns aggregate pass rates into actionable diagnostic evidence for error analysis.
+10. **In `rag_evals_inventory.py`, why did Config A (`k=1`) underperform Config C (`k=3`) on multi-passage inventory policy questions, and what is the trade-off of increasing `k` too much?**
+   - **A.** Config A retrieved too many irrelevant chunks, whereas increasing `k` too much causes `Recall@k` to drop to zero.
+   - **B.** Config A disabled vector embeddings, whereas increasing `k` too much disables Answer Groundedness checks.
+   - **C.** Config A used a stricter grounded prompt that refused to answer, whereas increasing `k` too much reduces latency.
+   - **D.** Config A starved multi-passage questions of critical caveats (low `Recall@k` and Context Relevance), whereas setting `k` too large injects irrelevant noise, lowers `Precision@k`, and increases prompt token cost.
+   - **Answer:** **D** — When policy facts span multiple documents, `k=1` misses essential caveats. Raising `k` improves recall, but pushing `k` too high adds distracting passages, reduces `Precision@k`, and inflates token usage.
+11. **Why must a tool-use evaluation suite (`tool_evals_inventory.py`) include `no_tool` and `ambiguous` scenarios alongside explicit `single_tool` prompts?**
+   - **A.** Because `create_agent` throws a runtime error if every test case invokes a tool.
+   - **B.** Because testing only explicit single-tool prompts hides over-eager tool calling on conceptual questions and masks weak tool-description matching when the tool isn't named directly.
+   - **C.** Because `no_tool` scenarios are the only way to compute Tool Attribution Rate.
+   - **D.** Because `ambiguous` scenarios automatically lower `INPUT_PRICE_PER_1M` during evaluation.
+   - **Answer:** **B** — Including `no_tool` tests verifies the agent does not waste calls on conceptual questions (protecting Tool Precision and efficiency), and `ambiguous` tests verify that tool docstrings are clear enough for the model to choose correctly without explicit hints.
+12. **In `langgraph_router.py`, why is the router bound with `llm.with_structured_output(Route)` using `Literal["reorder", "forecast", "supplier"]` and saved to `state["category"]`?**
+   - **A.** To let the router invoke all three specialist prompts in parallel and average their answers.
+   - **B.** To avoid writing system prompts for the three downstream specialist nodes.
+   - **C.** To guarantee the router emits only a valid route label for conditional edges and to allow measuring routing classification accuracy independently from specialist answer quality.
+   - **D.** To enable the router to dynamically invent new specialist categories when it sees unseen queries.
+   - **Answer:** **C** — Constrained `Literal` structured output prevents hallucinated route strings from breaking LangGraph conditional edges, and storing `state["category"]` lets you evaluate routing accuracy in isolation before grading specialist prose.
+13. **In **grounded-theory** error analysis, what is the correct bottom-up sequence for turning failed agent outputs into prioritized fixes?**
+   - **A.** Selective coding (pick a hypothesis) → Open coding (delete outliers) → Axial coding (compute latency).
+   - **B.** Axial coding (write prompts) → Selective coding (run A/B tests) → Open coding (deploy to production).
+   - **C.** Open coding (assign 1–5 scores) → Selective coding (hide judge scores) → Axial coding (compute Cohen's kappa).
+   - **D.** Open coding (attach descriptive labels to individual failures) → Axial coding (group related labels into failure categories) → Selective coding (synthesize the core root cause and fix the most frequent issue first).
+   - **Answer:** **D** — Grounded theory discovers failure modes bottom-up from real traces: open coding labels specific mistakes, axial coding clusters them into categories, and selective coding identifies the core root cause so you fix the highest-frequency issue first.
+14. **In `judge_agreement.py`, how does the script collapse multiple judge columns (e.g., `accuracy`, `clarity`, `completeness`) into an overall judge verdict, and how are disagreements with `human_label` used?**
+   - **A.** It marks the judge as `"pass"` if at least one metric equals `1`, and discards rows where the judge and human disagree.
+   - **B.** It averages the numeric scores and passes anything above `0.5`, using disagreements to retrain the embedding model.
+   - **C.** It uses a strict all-or-nothing rollup (`"pass"` only when **every** metric column equals `1`), prints the 2×2 confusion matrix and Cohen's kappa, and surfaces each disagreement side-by-side so you can add concrete rules to the judge prompt.
+   - **D.** It overwrites `human_label` with the judge's verdict whenever raw agreement exceeds 70%.
+   - **Answer:** **C** — `judge_agreement.py` passes an answer only if `all(r[c] == "1" for c in scores)`. Printing every disagreement with both `judge_reason` and `human_feedback` turns alignment gaps into explicit rubric updates before re-checking kappa.

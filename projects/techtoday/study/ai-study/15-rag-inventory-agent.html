@@ -2327,42 +2327,246 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#11-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-11-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why shouldn&#x27;t you rely on an LLM to calculate safety stock and desired stock directly, even when you put the exact formulas in the system prompt?</p>
-    <p>LLMs predict likely tokens rather than executing arithmetic. They frequently drift on decimals or square roots (<code>√lead_time</code>), and small errors across hundreds of SKUs cause costly stockouts or overstocking. Exact math belongs in deterministic Python tools.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why do Steps 02 and 03 set <code>normalize_embeddings=True</code> when encoding text with <code>all-MiniLM-L6-v2</code>?</p>
-    <p>Normalizing scales every embedding vector to unit length (length 1). For unit vectors, cosine similarity is mathematically identical to the dot product (<code>passage_vectors @ qv</code>), making similarity scoring fast and simple.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">What is the advantage of tagging documents with metadata (<code>{&quot;topic&quot;: &quot;formula&quot;}</code>, <code>{&quot;topic&quot;: &quot;category&quot;}</code>, etc.) in ChromaDB?</p>
-    <p>Metadata allows pre-filtering with <code>where={...}</code> before ranking by vector similarity, so you can restrict retrieval to only formulas or only category rules when needed.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">In Step 05, why retrieve only the top 3 notes instead of injecting all 13 knowledge-base notes into the system prompt?</p>
-    <p>Sending fewer notes lowers token cost and latency, prevents irrelevant notes from distracting the LLM, and builds the retrieval habit required when a real knowledge base has thousands of documents.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why is <code>MAX_STEPS</code> essential in the manual agent loop (Steps 06 and 08)?</p>
-    <p>If a tool repeatedly errors out or the LLM gets stuck re-requesting tools, an unbounded <code>while</code> loop would run forever, burning time and API spend. <code>MAX_STEPS</code> caps execution as a simple circuit breaker.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">When should you choose a multi-chain pipeline (Step 07) over a tool-calling agent (Steps 06 &amp; 08)?</p>
-    <p>Choose a <strong>pipeline</strong> when the workflow is fixed, repeatable, and needs predictable cost and testability (e.g., a nightly reorder report). Choose an <strong>agent</strong> when users ask open-ended, unpredictable questions (e.g., an interactive chat assistant).</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why does Step 08 pass <code>check_same_thread=False</code> to <code>sqlite3.connect(&quot;:memory:&quot;, ...)</code> and use <code>math.ceil</code> for reorder quantity?</p>
-    <p>Gradio handles chat requests in worker threads different from the main thread that created the SQLite connection, so SQLite would otherwise raise a thread-safety error. <code>math.ceil</code> rounds fractional reorder quantities <em>up</em> to whole units so you never order fewer units than required to meet the target service level.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should you not rely on an LLM to calculate safety stock and desired stock directly, even when you provide the exact formulas and Z-table in the system prompt?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>ChatPromptTemplate</code> strips mathematical symbols like <code>*</code> and <code>sqrt</code> when formatting system messages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because LLMs predict likely tokens rather than executing exact arithmetic; they can drift on decimals or square roots (<code>sqrt(lead_time)</code>), and small errors across hundreds of SKUs cause costly stockouts or overstocking.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>StrOutputParser()</code> rounds all floating-point numbers in the LLM response down to the nearest integer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because OpenAI blocks numeric outputs whenever <code>reasoning_effort=&quot;none&quot;</code> is enabled.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Step 04 demonstrates that LLMs approximate math via token prediction rather than running a calculator. Offloading exact formulas to deterministic Python tools keeps business math 100% reproducible while letting the LLM handle reasoning and communication.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do Steps 02 and 03 set <code>normalize_embeddings=True</code> when encoding passages and queries with <code>sentence-transformers/all-MiniLM-L6-v2</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It compresses the embedding vector from 1,536 dimensions down to 384 dimensions so it fits on CPU.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It removes stop words and punctuation from inventory notes before tokenization.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It enforces alphabetical sorting in <code>np.argsort(scores)</code> so passage IDs match SQLite primary keys.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It scales every embedding vector to unit length (L2 norm = 1), making cosine similarity mathematically identical to a fast dot product (<code>passage_vectors @ qv</code>).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Cosine similarity divides the dot product by the product of vector norms. When every vector is unit-normalized (<code>||v|| = 1</code>), the denominator is <code>1</code>, so a single vectorized matrix-vector dot product (<code>passage_vectors @ qv</code>) computes exact cosine similarity.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the main advantage of tagging each document in ChromaDB with metadata such as <code>{&quot;topic&quot;: &quot;formula&quot;}</code> or <code>{&quot;topic&quot;: &quot;category&quot;}</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It enables pre-filtering with <code>where={...}</code> before ranking by vector similarity, so you can restrict retrieval strictly to formulas or category guidelines without irrelevant notes crowding results.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It allows ChromaDB to execute SQL <code>JOIN</code> queries directly against SQLite&#x27;s <code>inventory</code> and <code>demand</code> tables.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It eliminates the need to embed queries with <code>embed.embed_query(query)</code> at retrieval time.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It automatically increases the Z-score from <code>1.65</code> to <code>2.33</code> whenever a Pharma SKU is queried.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Metadata tags combine exact symbolic constraints with semantic search. Passing <code>where={&quot;topic&quot;: &quot;formula&quot;}</code> scopes retrieval to the formula slice of the knowledge base so category policies do not displace formula definitions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Step 05 (<code>05_rag_chain.py</code>), why does the chain retrieve only the top 3 relevant notes from ChromaDB instead of stuffing the entire knowledge base into the system prompt?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>ChatPromptTemplate</code> throws a <code>ValueError</code> if <code>{rag_context}</code> contains more than three bullet points.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because ChromaDB&#x27;s <code>collection.query()</code> hard-caps <code>n_results</code> at <code>3</code> for in-memory collections.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Sending fewer, targeted notes lowers token cost and latency, improves signal-to-noise ratio so irrelevant rules do not distract the LLM, and establishes the selective retrieval pattern required for large enterprise knowledge bases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because injecting more than three notes disables <code>StrOutputParser()</code> in LCEL pipelines.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Even when a toy knowledge base is small enough to fit in a prompt, selective top-<code>k</code> retrieval reduces cost and latency, avoids diluting LLM attention with irrelevant notes, and scales cleanly to thousands of real enterprise documents.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is the <code>MAX_STEPS</code> constant essential in the manual agent loops of Steps 06 and 08?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It limits the maximum number of rows returned by SQLite <code>JOIN</code> queries to prevent memory overflow.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It acts as a circuit breaker capping tool-calling iterations so a confused model or repeatedly failing tool cannot trap the loop infinitely and burn runaway API costs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It sets the maximum number of SKUs allowed in the <code>inventory</code> table at startup.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It specifies how many ChromaDB passages are injected into the <code>SystemMessage</code> on each turn.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; If a tool errors repeatedly or the LLM keeps requesting tools without converging on an answer, an unbounded <code>while</code> loop would spin indefinitely. Bounding iterations with <code>MAX_STEPS</code> (<code>8</code> in Step 06, <code>15</code> in Step 08) protects latency and spend.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you choose a deterministic multi-chain pipeline (Step 07) over a dynamic tool-calling agent (Steps 06 and 08)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When users ask unpredictable, open-ended chat questions like &quot;Compare two SKUs and tell me which is riskier.&quot;</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When you want the LLM to decide at runtime whether to skip SQL lookups or invent new calculation steps.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When you want to avoid writing any Python code for database queries or arithmetic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When the workflow is fixed and repeatable—such as a nightly reorder report—and you need predictable step ordering, fixed LLM call cost, and straightforward testability.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In a multi-chain pipeline, your Python code dictates the exact sequence (SQL -&gt; exact math tool -&gt; Chain 1 -&gt; Chain 2), yielding predictable cost and easy testing. Reserve dynamic agents for interactive chat where user intents vary unpredictably.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Step 08 (<code>08_full_agent_app.py</code>), why does the app pass <code>check_same_thread=False</code> to <code>sqlite3.connect(&quot;:memory:&quot;, ...)</code> and use <code>math.ceil</code> for reorder quantity?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Gradio serves chat requests on worker threads different from the main thread that created the DB (requiring <code>check_same_thread=False</code>), and <code>math.ceil</code> rounds fractional reorder quantities up to whole units so you never under-order below your target service level.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>check_same_thread=False</code> persists the in-memory database to disk on shutdown, and <code>math.ceil</code> prevents negative safety stock values when <code>demand_std_dev</code> is zero.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>check_same_thread=False</code> allows ChromaDB and SQLite to share the same file lock, and <code>math.ceil</code> converts floating-point Z-scores into integers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>check_same_thread=False</code> enables multi-turn conversation memory in Gradio <code>history</code>, and <code>math.ceil</code> caps orders at the supplier&#x27;s minimum order quantity.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; SQLite connections default to single-thread affinity, which fails under Gradio&#x27;s worker threads unless <code>check_same_thread=False</code> is set. Rounding reorder quantity *up* with <code>math.ceil</code> guarantees whole-unit orders that still satisfy the target service level.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Using the module&#x27;s exact safety stock formula (<code>Z * demand_std_dev * sqrt(lead_time_days)</code>), roughly how much does safety stock increase when you raise a SKU&#x27;s service level from 95% (<code>Z = 1.65</code>) to 99% (<code>Z = 2.33</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">About 4%, matching the 4-percentage-point difference between 95% and 99%.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">About 15%, because the square root of lead time dampens changes in <code>Z</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">About 40%, because <code>Z</code> jumps from <code>1.65</code> to <code>2.33</code> and safety stock scales linearly with <code>Z</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">About 100%, because Pharma SKUs automatically double the calculated safety stock.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Safety stock is directly proportional to <code>Z</code>. Moving from 95% (<code>Z = 1.65</code>) to 99% (<code>Z = 2.33</code>) multiplies safety stock by <code>2.33 / 1.65 ≈ 1.41</code>—an increase of roughly 40% to cover the extreme tail of demand spikes.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>01_sqlite_basics.py</code>, why does the script set <code>conn.row_factory = sqlite3.Row</code> and filter lookups with <code>WHERE UPPER(p.sku_id) = UPPER(?)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To automatically encrypt SKU identifiers in RAM and convert SQLite tables into ChromaDB collections.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>sqlite3.Row</code> enables accessing columns by name (<code>row[&quot;sku_name&quot;]</code>) and converting rows via <code>dict(row)</code>, while <code>UPPER(?)</code> provides case-insensitive matching with safe parameterized placeholders that prevent SQL injection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>sqlite3.Row</code> forces SQLite to return <code>None</code> whenever a table has a <code>FOREIGN KEY</code>, and <code>UPPER(?)</code> speeds up full-table scans by disabling indexes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>sqlite3.Row</code> merges <code>products</code> and <code>suppliers</code> automatically without needing a SQL <code>JOIN</code> clause.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Named column access (<code>row[&quot;sku_name&quot;]</code>) and <code>dict(row)</code> make SQL results clean and JSON-serializable for LLM tools. Using <code>?</code> placeholders prevents SQL injection, and <code>UPPER()</code> ensures inputs like <code>&quot;sku-002&quot;</code> match <code>&quot;SKU-002&quot;</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the Inventory Planning Agent keep stock counts, lead times, and demand statistics in SQLite while storing category policies and formulas in ChromaDB?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because SQLite cannot store text strings longer than 255 characters, whereas ChromaDB cannot store integers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because LangChain requires at least two different database engines before <code>bind_tools</code> will activate.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because ChromaDB runs faster than SQLite for exact primary-key lookups on SKU IDs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because SQLite provides 100% deterministic, exact lookups on structured operational numbers, whereas ChromaDB provides semantic similarity retrieval over unstructured domain rules.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Mixing the two roles—such as embedding live stock counts into a vector store—produces stale, imprecise answers. Structured operational state belongs in SQL; unstructured guidelines and policies belong in a vector store for RAG.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>03_chromadb_retrieval.py</code>, what does <code>metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;}</code> configure, and why does <code>retrieve()</code> only include <code>where</code> in <code>collection.query(**kwargs)</code> when a filter is provided?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>hnsw:space: cosine</code> configures ChromaDB&#x27;s HNSW index to rank by cosine distance instead of default L2, and omitting <code>where</code> when <code>None</code>/empty avoids unexpected ChromaDB filter errors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>hnsw:space: cosine</code> switches the embedding model from MiniLM to OpenAI, and omitting <code>where</code> disables vector search so all documents return in insertion order.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>hnsw:space: cosine</code> enables persistent disk storage, and passing <code>where=None</code> deletes matching metadata tags from the collection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>hnsw:space: cosine</code> forces exact brute-force NumPy dot products instead of HNSW indexing, and <code>where</code> is only valid on SQLite cursors.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; ChromaDB defaults to L2 distance unless <code>hnsw:space</code> is set to <code>cosine</code>. Because Chroma can error on an empty or <code>None</code> <code>where</code> argument, <code>retrieve()</code> conditionally adds <code>kwargs[&quot;where&quot;] = where</code> only when a filter dict is supplied.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>04_llm_chain.py</code>, what is the role of <code>StrOutputParser()</code> in <code>chain = prompt | llm | StrOutputParser()</code>, and what happens if a <code>{variable}</code> placeholder is missing from the dict passed to <code>chain.invoke(params)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>StrOutputParser()</code> parses <code>DESIRED_STOCK: &lt;number&gt;</code> into a Python <code>float</code>, and missing placeholders default to <code>0</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>StrOutputParser()</code> formats the <code>{variable}</code> slots inside <code>ChatPromptTemplate</code>, and missing placeholders are silently omitted from the prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>StrOutputParser()</code> extracts the plain text string from the LLM&#x27;s returned <code>AIMessage</code>, and omitting any required <code>{variable}</code> key raises a <code>KeyError</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>StrOutputParser()</code> validates the LLM&#x27;s math against <code>Z_TABLE</code>, and missing placeholders trigger an automatic SQLite lookup.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; In LCEL, <code>prompt | llm | StrOutputParser()</code> pipes the formatted messages into <code>ChatOpenAI</code> and converts the resulting <code>AIMessage</code> into a plain Python <code>str</code>. Every <code>{name}</code> placeholder in the template must exist in the input dict or LangChain raises a <code>KeyError</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Step 08 (<code>08_full_agent_app.py</code>), why are safety stock, desired stock, and reorder quantity consolidated into one <code>compute_stock_metrics</code> tool instead of separate tools?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because Gradio <code>ChatInterface</code> only allows an agent to bind a single <code>@tool</code> function at a time.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because returning <code>z_score</code>, <code>safety_stock</code>, <code>desired_stock</code>, <code>reorder_quantity</code>, and <code>reorder_needed</code> in one atomic call reduces agent loop turns and API latency.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>calculate_reorder_point</code> cannot accept a <code>float</code> argument in OpenAI&#x27;s JSON Schema.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because consolidating tools removes the need to query SQLite before computing metrics.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; In Step 06, the agent had to chain separate turns for <code>calculate_safety_stock</code> and <code>calculate_reorder_point</code>. Consolidating those tightly coupled calculations into <code>compute_stock_metrics</code> saves round-trips and makes multi-SKU audits faster within <code>MAX_STEPS = 15</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Step 08, <code>SKU-009</code> (Bluetooth Speaker) has current stock <code>120</code> against a desired stock of <code>119.14</code>—less than 1 unit of margin. What practical lesson does this edge case highlight?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">That <code>math.ceil</code> should be replaced with <code>math.floor</code> so borderline SKUs always trigger an automatic reorder.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">That <code>MAX_STEPS</code> should be reduced to <code>3</code> so the agent stops before noticing small margins.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">That ChromaDB should replace SQLite for tracking borderline inventory counts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">That while tools provide exact deterministic math, human planners still bring essential judgment around upcoming demand spikes, supplier reliability, minimum order quantities, and in-transit shipments.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Exact math says <code>120 &gt; 119.14</code> (<code>reorder_needed = False</code>), yet a margin under 1 unit is razor-thin in real operations. AI agents augment decision-making with accurate numbers and policy context, while human managers weigh real-world operational nuances.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -1539,46 +1539,246 @@ def clean_text(text) -&gt; str:
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#13-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-13-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why must you always embed user questions and PDF chunks with the exact same embedding model?</p>
-    <p>Different embedding models map text into completely different vector spaces (and often different dimensions). Comparing vectors from two different models yields meaningless similarity distances or a dimension mismatch error.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why does the system use two separate graders—an Answer Grader and a Hallucination Grader—instead of just one?</p>
-    <p>Relevance and grounding are independent properties. An answer can be completely on-topic while inventing facts not in the source (relevant = <code>yes</code>, grounded = <code>no</code>), or strictly faithful to the source while failing to answer what the user actually asked (relevant = <code>no</code>, grounded = <code>yes</code>).</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">In the Hallucination Grader task, what does an output of <code>yes</code> mean?</p>
-    <p><code>yes</code> means the answer is <strong>grounded and safe</strong> (no hallucination detected). A <code>no</code> means unsupported facts were found and triggers the Answer Generator&#x27;s web-search fallback.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">How does the Router decide between <code>vectorstore</code> and <code>websearch</code> without reading the PDF, and what protects the system if it guesses wrong?</p>
-    <p>It compares the semantic meaning of the question against the one-line <code>PDF_TOPIC</code> hint. If it mistakenly routes to <code>vectorstore</code>, the Retriever falls back to <code>web_search_tool</code> upon receiving <code>NOT_FOUND_IN_DOCUMENT</code>, and the two graders + Answer Generator provide a second fallback net.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why does this architecture use two different LLMs instead of one?</p>
-    <p>Different roles have different priorities. The five orchestrating agents need strong reasoning and reliable tool calling (DeepSeek), whereas the inner <code>rag_tool</code> only summarizes retrieved chunks mid-flow, where a fast Groq model keeps total latency down.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why does <code>rag_tool</code> return both the synthesized answer and the 4 raw chunks?</p>
-    <p>The raw chunks serve as verifiable &quot;receipts&quot; passed via task <code>context</code> to the Hallucination Grader so it can check whether every claim in the draft answer is actually supported by the source text.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">When an agent calls a tool with missing arguments or outputs rambling text that breaks the next step, what should you fix first?</p>
-    <p>Fix the prompts—specifically the tool&#x27;s docstring, the agent&#x27;s <code>backstory</code>, and the task&#x27;s <code>description</code> and <code>expected_output</code> (e.g., enforcing one-word grader outputs and explicitly telling the agent to pass <code>{question}</code>)—before rewriting Python code.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">When should you stick with Plain RAG instead of building Agentic RAG?</p>
-    <p>Stick with Plain RAG when all answers live strictly inside static documents, you need 1–2 second responses at near-zero cost, and occasional mistakes are low-stakes. Upgrade to Agentic RAG when you need live/external data or when hallucinations are costly (finance, healthcare, legal).</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must you always embed user questions and PDF chunks with the exact same embedding model?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Different embedding models map text into incompatible vector spaces (and often different dimensions), making similarity distances meaningless or causing a dimension mismatch error.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">ChromaDB deletes its local disk directory automatically if two different model names are imported in the same Python process.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">CrewAI&#x27;s <code>PDFSearchTool</code> requires the embedding model to have the same parameter count as the main reasoning LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Using a different query embedding model disables Tavily web search fallback inside <code>retriever_task</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Each embedding model learns its own coordinate space and dimensionality (e.g., 384 dimensions for <code>BAAI/bge-small-en-v1.5</code>). Comparing vectors produced by two different models yields meaningless distances or fails with a dimension mismatch.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the Agentic RAG team use two separate graders—an Answer Grader and a Hallucination Grader—instead of a single combined grader?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">CrewAI restricts each agent to reading at most one sentence of context, so two agents are required to inspect four chunks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Relevance and grounding are independent properties: an answer can be on-topic while inventing facts not in the chunks (<code>yes</code> / <code>no</code>), or strictly faithful to the chunks while failing to answer the user&#x27;s question (<code>no</code> / <code>yes</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The Answer Grader runs on Groq while the Hallucination Grader runs locally on Ollama to save API credits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The Answer Grader checks only web results while the Hallucination Grader checks only PDF results.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Relevance (&#x27;Did you answer what was asked?&#x27;) and grounding (&#x27;Is every claim backed by the retrieved receipts?&#x27;) are orthogonal. Separating them into two focused specialists prevents a plausible-sounding fabrication or an accurate-but-off-topic excerpt from slipping through.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>hallucination_task</code>, what does an output of <code>yes</code> from the Hallucination Grader mean?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Yes, a hallucination was detected and the Answer Generator must immediately discard the draft.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Yes, the user&#x27;s question is out of scope for the PDF and should be re-routed to the Router agent.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Yes, the draft answer is grounded and safe (supported by the retrieved evidence), with no hallucination detected.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Yes, the Retriever must fetch four additional chunks from ChromaDB before synthesis.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; A common pitfall is misreading <code>yes</code> as &#x27;yes, there is a hallucination.&#x27; In this architecture, <code>yes</code> means <strong>grounded/safe</strong>, whereas <code>no</code> means unsupported claims were found and triggers the Answer Generator&#x27;s fresh web-search fallback.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does the Router agent decide between <code>vectorstore</code> and <code>websearch</code> without opening the PDF, and what protects the system if it guesses wrong?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It runs a full SQL <code>LIKE</code> query against the PDF filename, and if it guesses wrong, ChromaDB automatically queries Google.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It inspects the first 10 pages of the PDF at startup, and if it guesses wrong, <code>Process.sequential</code> restarts the crew from Task 1.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It routes purely by checking whether the question contains exact keywords from the PDF title, with no fallback if it misses.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It compares the semantic meaning of the question against the one-line <code>PDF_TOPIC</code> hint; if it wrongly picks <code>vectorstore</code>, the Retriever falls back to <code>web_search_tool</code> on <code>NOT_FOUND_IN_DOCUMENT</code>, and the dual graders plus Answer Generator provide a second fallback net.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; The Router never reads the PDF—it relies on <code>PDF_TOPIC</code> (which must be updated whenever you swap PDFs). If it misroutes an out-of-scope question to <code>vectorstore</code>, <code>rag_tool</code> returns <code>NOT_FOUND_IN_DOCUMENT</code>, prompting the Retriever to call <code>web_search_tool</code>, backed up by the graders and Answer Generator.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does this CrewAI architecture use two different LLMs (<code>get_main_llm()</code> and <code>get_rag_llm()</code>) instead of one?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The five orchestrating agents need strong reasoning and reliable tool calling (e.g., DeepSeek via OpenRouter), whereas the inner <code>rag_tool</code> only summarizes retrieved chunks mid-flow, where an ultra-fast Groq model keeps total latency down.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">CrewAI forbids two tasks in the same <code>Crew</code> from sharing the same LLM instance.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">OpenRouter models cannot read text extracted from PDFs, so Groq must be used for all document-related tasks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Groq models are required to compute the 384-dimensional ChromaDB embeddings while OpenRouter generates the final prose.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Different roles have different priorities. Pairing a strong reasoning/tool-calling main LLM with an ultra-low-latency Groq summarizer (<code>temperature=0.0</code>) inside <code>rag_tool</code> keeps multi-step runs snappy without sacrificing orchestration quality.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>rag_tool</code> return both the synthesized draft answer AND the 4 raw retrieved chunks?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">So the Router agent can update <code>PDF_TOPIC</code> automatically on the next turn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The raw chunks act as verifiable &#x27;receipts&#x27; passed via task <code>context</code> to the Hallucination Grader so it can audit whether every claim in the draft answer is supported by source text.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>PDFSearchTool</code> cannot return fewer than 4 chunks without throwing a Pydantic validation error.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">So the Answer Generator can print all 4 raw chunks verbatim at the bottom of the user&#x27;s final response.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Without the raw chunks, the Hallucination Grader would have nothing to verify the draft answer against. Passing both the draft answer and raw chunks via <code>context=[retriever_task, grader_task]</code> gives the auditor concrete receipts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">During testing, the Retriever calls <code>web_search_tool</code> with missing arguments, or a grader outputs a full paragraph instead of <code>yes</code>/<code>no</code> and confuses the next agent. What should you fix first?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Switch ChromaDB to a managed cloud vector database and double <code>TOP_K</code> from 4 to 8.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Increase <code>temperature</code> from <code>0.1</code> to <code>0.9</code> so the agents explore more creative tool calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Read the terminal trace and tighten the prompts first—specifically the tool&#x27;s docstring, the agent&#x27;s <code>backstory</code>, and the task&#x27;s <code>description</code> and <code>expected_output</code>—before rewriting Python code.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Set <code>allow_delegation=True</code> on all five agents so they can ask each other for the missing arguments.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; In CrewAI, tool docstrings, agent backstories, and task descriptions/expected outputs *are* the control prompts. Real-world bugs like missing tool arguments or chatty graders are fixed by tightening those instructions (e.g., &#x27;pass <code>{question}</code>&#x27; and &#x27;output exactly one word: <code>yes</code> or <code>no</code>&#x27;).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you stick with Plain RAG instead of building Agentic RAG?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When users frequently ask about live news, weather, or external APIs alongside internal PDFs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When hallucinated policies carry severe financial, medical, or legal risk and must be audited before delivery.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When you need to route queries dynamically across a private document store, a SQL database, and web search.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When all answers live strictly inside static documents, you need 1–2 second responses at near-zero cost, and occasional mistakes are low-stakes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Agentic RAG trades ~7–8 LLM calls and ~15–30 seconds of latency for dynamic routing and double verification. Start with Plain RAG when the corpus is static, sub-2-second low-cost replies are required, and stakes are low.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Trace Path C (Failure / Fallback Line): the Router outputs <code>vectorstore</code>, the Retriever returns a draft answer with 4 PDF chunks, the Answer Grader outputs <code>yes</code>, and the Hallucination Grader outputs <code>no</code>. What happens next?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The Answer Generator sees a <code>no</code>, rejects the untrusted draft, runs a fresh <code>web_search_tool</code> query, and writes the final answer from the web results.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The crew immediately aborts and prints <code>NOT_FOUND_IN_DOCUMENT</code> to the user without calling the Answer Generator.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The Answer Generator polishes the PDF draft anyway because the Answer Grader already confirmed it was relevant.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">CrewAI automatically lowers <code>TOP_K</code> to 1 and re-runs <code>router_task</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>answer_task</code> receives <code>context=[retriever_task, grader_task, hallucination_task]</code> and has <code>tools=[web_search_tool]</code>. Only when <strong>both</strong> graders output <code>yes</code> does it polish the retrieved draft; if either outputs <code>no</code>, it triggers a fresh web search.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>agents.py</code> and <code>tasks.py</code>, why are tools attached to <code>Task</code> definitions rather than <code>Agent</code> definitions, and what purpose does <code>max_iter=5</code> serve?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Attaching tools to tasks lets the Router run without an LLM, and <code>max_iter=5</code> sets the number of PDF chunks fetched per query.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Attaching tools to tasks lets the same agent definition be reused with different toolsets across tasks, while <code>max_iter=5</code> acts as a loop safety brake to prevent runaway think-and-act credit burn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">CrewAI only supports <code>Process.sequential</code> when tools live on tasks, and <code>max_iter=5</code> caps the maximum number of characters in <code>expected_output</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Attaching tools to tasks bypasses <code>MAX_RPM</code> rate limits, and <code>max_iter=5</code> forces every agent to retry its tool call five times.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Placing tools on tasks keeps agent definitions clean and reusable. Setting <code>max_iter=5</code> caps an agent&#x27;s reasoning/tool loop so a confused model cannot spin indefinitely and burn API credits.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the role of <code>clean_text()</code> in <code>llms.py</code>, and why are low temperatures (<code>0.1</code> for main LLM, <code>0.0</code> for Groq RAG LLM) configured?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>clean_text()</code> translates non-English PDFs into English, and low temperatures increase output length.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>clean_text()</code> removes Markdown tables from chunks, and low temperatures disable tool calling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>clean_text()</code> strips <code>&lt;think&gt;...&lt;/think&gt;</code> reasoning blocks emitted by models like DeepSeek-R1 so downstream agents and sentinel checks (<code>NOT_FOUND_IN_DOCUMENT</code>) only see the clean answer, while low temperatures keep routing, grading, and faithfulness deterministic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>clean_text()</code> encrypts API keys loaded from <code>.env</code>, and low temperatures reduce ChromaDB disk usage.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Reasoning models like DeepSeek-R1 emit private chain-of-thought inside <code>&lt;think&gt;...&lt;/think&gt;</code> tags, which can break exact string checks or confuse downstream agents. <code>clean_text()</code> strips those blocks, and low temperatures (<code>0.1</code> / <code>0.0</code>) keep routing, grading, and grounded summarization consistent.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>tools.py</code> prevent vector-space collisions when you switch PDFs or embedding models, and how does <code>web_search_tool</code> handle Tavily API outages?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It wipes the entire disk folder on every run and lets Tavily exceptions crash the Python process immediately so the user restarts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It stores all PDFs in one shared <code>default</code> ChromaDB collection and retries Tavily infinitely in a <code>while True</code> loop.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It hashes the user&#x27;s question as the ChromaDB collection name and falls back to <code>urllib</code> scraping when Tavily fails.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It names each ChromaDB collection <code>&lt;pdf stem&gt;_&lt;embedding model&gt;</code> (sanitized and truncated to 60 chars) to isolate incompatible vector shelves, and wraps Tavily calls in <code>try/except</code> to return <code>WEB_SEARCH_FAILED: &lt;error&gt;</code> instead of crashing the crew.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Encoding both the PDF stem and embedding model name into <code>collection_name</code> guarantees that changing PDFs or <code>EMBEDDING_MODEL</code> creates a fresh isolated shelf automatically. Catching Tavily exceptions and returning <code>WEB_SEARCH_FAILED: ...</code> keeps the crew alive gracefully.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When running Agentic RAG locally via Ollama (<code>LLM_MODE=ollama</code>), why does the guide warn against using tiny 1.5B models instead of <code>deepseek-r1:8b</code> or larger?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Tiny 1.5B models frequently fail structured tool calling, causing the Retriever and Answer Generator to stall or omit tool arguments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Ollama only listens on port <code>11434</code> for models that are 8B parameters or larger.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">1.5B models cannot accept prompts shorter than 1,000 tokens without hallucinating <code>WEB_SEARCH_FAILED</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">CrewAI&#x27;s <code>@lru_cache(maxsize=1)</code> decorator only caches models that consume at least 8 GB of RAM.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; While 1.5B models download quickly, they struggle with reliable structured function calling, causing tool-using agents like the Retriever to stall. Using an 8B+ model (<code>deepseek-r1:8b</code>, ~8 GB RAM) is the practical floor for local agentic runs.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When scaling this CrewAI Agentic RAG architecture for multi-user enterprise production, which two upgrades does the guide recommend?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Remove both graders to cut latency to 1 second, and hard-code the OpenRouter model ID directly into <code>agents.py</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Give the Router a quick &#x27;peek&#x27; tool to probe vector similarity scores instead of relying solely on <code>PDF_TOPIC</code>, and place long-running multi-agent jobs behind a message queue with multiple replicas behind a load balancer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Merge all five agents into one monolithic prompt and store <code>.env</code> credentials inside ChromaDB metadata.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Replace <code>web_search_tool</code> with <code>step0_simulate_flow.py</code> and run <code>Process.sequential</code> inside a single synchronous HTTP request thread.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; A &#x27;peek&#x27; tool lets the Router inspect actual top-k similarity scores rather than guessing purely from <code>PDF_TOPIC</code>, and because multi-agent runs take seconds to minutes, production deployments decouple them behind a message queue with horizontally scaled workers behind a load balancer.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

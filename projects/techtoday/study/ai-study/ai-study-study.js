@@ -481,3 +481,102 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
     }
     window.addEventListener("hashchange", () => openAndScrollTo(window.location.hash));
 })();
+
+/* ----------------------------------------------------- interactive MCQs */
+
+(() => {
+    const quizzes = document.querySelectorAll(".mcq-quiz");
+    if (!quizzes.length) return;
+
+    quizzes.forEach((quiz) => {
+        const cards = [...quiz.querySelectorAll(".mcq-card")];
+        const total = cards.length;
+        const scoreEl = quiz.querySelector(".mcq-score");
+        const revealBtn = quiz.querySelector('[data-mcq-action="reveal"]');
+        const resetBtn = quiz.querySelector('[data-mcq-action="reset"]');
+
+        const updateScore = () => {
+            if (!scoreEl) return;
+            const answered = cards.filter((c) => c.classList.contains("is-answered")).length;
+            const correct = cards.filter((c) => c.classList.contains("is-correct")).length;
+            scoreEl.innerHTML = `Answered: <strong>${answered} / ${total}</strong> &middot; Score: <strong>${correct} / ${total}</strong>`;
+        };
+
+        const revealCard = (card) => {
+            if (card.classList.contains("is-answered")) return;
+            const correctKey = (card.dataset.answer || "").trim().toUpperCase();
+            card.classList.add("is-revealed");
+            card.querySelectorAll(".mcq-option").forEach((btn) => {
+                btn.disabled = true;
+                if ((btn.dataset.choice || "").trim().toUpperCase() === correctKey) {
+                    btn.classList.add("is-correct-choice");
+                }
+            });
+            const status = card.querySelector(".mcq-status");
+            if (status) status.textContent = `Answer: ${correctKey}`;
+            const exp = card.querySelector(".mcq-explanation");
+            if (exp) exp.hidden = false;
+        };
+
+        const resetQuiz = () => {
+            cards.forEach((card) => {
+                card.classList.remove("is-answered", "is-correct", "is-incorrect", "is-revealed");
+                card.querySelectorAll(".mcq-option").forEach((btn) => {
+                    btn.disabled = false;
+                    btn.classList.remove("is-correct-choice", "is-wrong-choice");
+                    btn.setAttribute("aria-pressed", "false");
+                });
+                const status = card.querySelector(".mcq-status");
+                if (status) status.textContent = "";
+                const exp = card.querySelector(".mcq-explanation");
+                if (exp) exp.hidden = true;
+            });
+            updateScore();
+        };
+
+        quiz.addEventListener("click", (e) => {
+            const optionBtn = e.target.closest(".mcq-option");
+            if (optionBtn && !optionBtn.disabled) {
+                const card = optionBtn.closest(".mcq-card");
+                if (!card || card.classList.contains("is-answered")) return;
+
+                const chosen = (optionBtn.dataset.choice || "").trim().toUpperCase();
+                const correctKey = (card.dataset.answer || "").trim().toUpperCase();
+                const isRight = chosen === correctKey;
+
+                card.classList.add("is-answered", isRight ? "is-correct" : "is-incorrect");
+                optionBtn.setAttribute("aria-pressed", "true");
+
+                card.querySelectorAll(".mcq-option").forEach((btn) => {
+                    btn.disabled = true;
+                    const key = (btn.dataset.choice || "").trim().toUpperCase();
+                    if (key === correctKey) {
+                        btn.classList.add("is-correct-choice");
+                    } else if (btn === optionBtn && !isRight) {
+                        btn.classList.add("is-wrong-choice");
+                    }
+                });
+
+                const status = card.querySelector(".mcq-status");
+                if (status) status.textContent = isRight ? "Correct" : `Incorrect (${correctKey})`;
+
+                const exp = card.querySelector(".mcq-explanation");
+                if (exp) exp.hidden = false;
+
+                updateScore();
+                return;
+            }
+
+            if (revealBtn && e.target.closest('[data-mcq-action="reveal"]')) {
+                cards.forEach(revealCard);
+                return;
+            }
+
+            if (resetBtn && e.target.closest('[data-mcq-action="reset"]')) {
+                resetQuiz();
+            }
+        });
+
+        updateScore();
+    });
+})();

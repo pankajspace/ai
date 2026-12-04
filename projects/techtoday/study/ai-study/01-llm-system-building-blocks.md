@@ -743,17 +743,88 @@ $ openai api files.create -f data/fine_tuning_example.jsonl -p fine-tune
 
 ## 11. Quick Self-Check Questions
 
-1. **Why do you have to resend previous messages to have a multi-turn conversation with an LLM API?**
-   - Because LLM APIs are stateless; the model retains no memory between HTTP requests.
-2. **Why did the ML spam filter catch `"l0ttery"` when the rule-based function missed it?**
-   - Character n-grams broke words into overlapping sub-word chunks (like `tter`, `tery`), letting the classifier match learned spam patterns despite the `0` typo.
-3. **Why does a simple dot product (`doc_vecs @ q_vec`) work as cosine similarity in minimal RAG?**
-   - Because OpenAI embeddings are unit-normalized (magnitude = 1), making dot product mathematically identical to cosine similarity.
-4. **What breaks if you index documents with one embedding model and embed user queries with another?**
-   - Retrieval fails because different embedding models produce incompatible vector spaces (and often different dimensions).
-5. **When should you choose `temperature = 0` vs. `temperature = 1.0`?**
-   - Use `0` for repeatable, factual, or structured tasks (JSON extraction, RAG, classification, code); use `1.0` for varied, creative tasks (brainstorming, taglines).
-6. **Why parse code with an AST instead of chunking by fixed line counts?**
-   - ASTs preserve syntax boundaries (whole classes and functions) and exact line numbers, preventing broken context and enabling accurate citations.
-7. **A company's refund policy changes every week. Should you use RAG or fine-tuning?**
-   - Use **RAG** — updating a policy only requires re-indexing the document, whereas fine-tuning is meant for stable behavioral style and tone rather than fast-changing facts.
+
+1. **Why must your application resend previous messages on every turn to maintain a multi-turn conversation with an LLM API?**
+   - **A.** Because chat endpoints only index the most recent message unless a session cookie is attached.
+   - **B.** Because LLM APIs are stateless HTTP endpoints that retain zero memory between requests.
+   - **C.** Because the token sampler clears its probability cache whenever a new `user` role arrives.
+   - **D.** Because OpenAI's SDK automatically drops prior turns unless `messages` is re-serialized as JSON.
+   - **Answer:** **B** — LLM APIs are stateless by default and keep no memory of previous HTTP requests. Multi-turn chat is maintained by your application appending prior replies and resending the relevant conversation history inside `messages`.
+2. **In `02_rules_vs_learning.py`, why did the scikit-learn spam classifier catch `"You won a l0ttery!!"` while the rule-based function missed it?**
+   - **A.** The classifier normalized all digits into letters before running an exact substring check.
+   - **B.** The Naive Bayes model queried a pre-trained spell-checker to rewrite `l0ttery` into `lottery`.
+   - **C.** Character n-grams (`analyzer="char_wb"`, `ngram_range=(2, 4)`) split words into overlapping sub-word chunks like `tter` and `tery` that matched learned spam patterns.
+   - **D.** The pipeline used an embedding model to map `l0ttery` close to `lottery` in a 1,536-dimensional vector space.
+   - **Answer:** **C** — Exact substring rules fail on minor obfuscations like `l0ttery`. By extracting 2–4 character n-grams inside word boundaries, `CountVectorizer` shares sub-word chunks (`tter`, `tery`, ` won`) with known spam examples so `MultinomialNB` classifies it accurately.
+3. **Why does a simple matrix-vector dot product (`doc_vecs @ q_vec`) equal cosine similarity in the minimal RAG example?**
+   - **A.** Because OpenAI embeddings are unit-normalized (vector length = 1.0), eliminating the need to divide by vector norms.
+   - **B.** Because NumPy's `@` operator automatically normalizes both operands before multiplying.
+   - **C.** Because every document in the knowledge base has the same character length after chunking.
+   - **D.** Because `text-embedding-3-small` outputs strictly positive integers whose dot product is bounded between 0 and 1.
+   - **Answer:** **A** — Cosine similarity divides the dot product by the product of both vector magnitudes. Because OpenAI embeddings are unit-normalized (magnitude = 1.0), the denominator is 1 and `doc_vecs @ q_vec` is mathematically identical to cosine similarity.
+4. **What happens in a RAG pipeline if you index documents with one embedding model and embed incoming user queries with a different embedding model?**
+   - **A.** Retrieval still works accurately as long as both models use cosine similarity instead of dot product.
+   - **B.** The LLM automatically aligns the two vector spaces during the augmentation stage.
+   - **C.** Similarity scores remain valid but require multiplying by a constant scaling factor.
+   - **D.** Retrieval breaks because different embedding models produce incompatible coordinate systems and often different vector dimensions.
+   - **Answer:** **D** — According to the Model Consistency Rule, vectors from different embedding models live in completely incompatible vector spaces (and may have different dimensionalities), so comparing them produces meaningless scores or shape errors.
+5. **When should you configure `temperature = 0` versus `temperature = 1.0` for an LLM call?**
+   - **A.** Use `0` for creative brainstorming and taglines; use `1.0` for strict JSON extraction and factual RAG.
+   - **B.** Use `0` for repeatable, factual, or structured tasks like JSON extraction, RAG, classification, and code; use `1.0` for varied, creative tasks like brainstorming and taglines.
+   - **C.** Use `0` to force the model to return a single candidate in `choices`; use `1.0` to return multiple candidates.
+   - **D.** Use `0` to shorten response latency by half; use `1.0` to allow longer multi-paragraph completions.
+   - **Answer:** **B** — `temperature = 0` sharpens the token probability distribution for greedy, consistent outputs ideal for extraction, RAG, classification, and code. `temperature = 1.0` flattens the distribution so lower-probability tokens can be sampled for creative diversity.
+6. **Why should code-RAG systems and coding agents parse source files with an Abstract Syntax Tree (AST) instead of chunking by fixed line or character counts?**
+   - **A.** ASTs execute the code in memory to measure runtime dependencies between modules.
+   - **B.** ASTs compress Python source files into smaller token counts before sending them to the LLM.
+   - **C.** ASTs preserve structural boundaries (`ClassDef`, `FunctionDef`) and exact line ranges (`lineno` to `end_lineno`), avoiding split functions and enabling accurate citations.
+   - **D.** ASTs automatically strip comments and docstrings so embeddings focus strictly on control flow.
+   - **Answer:** **C** — Naive fixed-size chunking slices functions in half and separates signatures from implementations. Walking an AST lets you chunk along complete class and function definitions while retaining symbol names and exact line numbers for citations.
+7. **A company updates its refund and delivery policies every week. Which customization lever should you choose to keep the assistant accurate?**
+   - **A.** **RAG**, because updating facts only requires re-indexing the changed policy documents without retraining the model.
+   - **B.** **Fine-tuning**, because baking weekly policy updates into model weights eliminates retrieval latency.
+   - **C.** **Temperature scaling**, because setting `temperature = 0` prevents the model from using outdated training data.
+   - **D.** **Character n-gram classification**, because sub-word matching adapts automatically to new policy wording.
+   - **Answer:** **A** — RAG injects live or private external knowledge at query time, so weekly policy changes only require re-indexing documents. Fine-tuning is best reserved for stable behavioral style, tone, and response patterns rather than fast-changing facts.
+8. **In `_common.py`, why is `OpenAI()` instantiated inside a `get_client()` factory function rather than at module import time?**
+   - **A.** The OpenAI SDK raises a deprecation warning if a client is stored in a module-level variable.
+   - **B.** Calling `get_client()` automatically refreshes expired API keys from the OpenAI dashboard.
+   - **C.** A new client instance is required for every individual HTTP request because the API is stateless.
+   - **D.** Deferring client creation prevents importing `_common.py` from failing before `.env` is inspected or during offline tests.
+   - **Answer:** **D** — Wrapping `OpenAI()` in `get_client()` defers client initialization until a script actually needs to call the API, allowing offline scripts or tests to import constants from `_common.py` without failing if `OPENAI_API_KEY` is unset.
+9. **Why does `client.chat.completions.create(...)` return completions inside a list accessed via `reply.choices[0].message.content`?**
+   - **A.** Because a single API call can request multiple candidate completions (`n > 1`), with index `0` holding the primary answer.
+   - **B.** Because each element in `choices` corresponds to one turn in the conversation history.
+   - **C.** Because the API splits long replies into fixed-size chunks inside `choices`.
+   - **D.** Because `choices[0]` holds the `user` prompt and `choices[1]` holds the `assistant` reply.
+   - **Answer:** **A** — The Chat Completions API supports generating multiple candidate completions for the same prompt using the `n` parameter, so responses are always wrapped in a `choices` list where `choices[0]` is the primary completion.
+10. **When using `text-embedding-3-small`, how does the output vector length differ between a 3-word query and a 3-paragraph document?**
+   - **A.** The 3-paragraph document produces a proportionally longer vector to store more semantic details.
+   - **B.** The 3-word query is zero-padded at the end until it matches the length of the longest document in the batch.
+   - **C.** Both inputs produce a fixed-length vector of 1,536 floating-point numbers regardless of input length.
+   - **D.** The embedding API returns one 1,536-float vector per sentence and concatenates them.
+   - **Answer:** **C** — Embedding models compress variable-length text into a fixed-dimensional vector space (1,536 floats for `text-embedding-3-small`), which is what allows comparing short queries directly against longer document chunks.
+11. **Why is adding `"Reply ONLY as JSON"` to the `system` prompt insufficient on its own for production pipelines?**
+   - **A.** Because the `system` role only controls persona and cannot influence output formatting.
+   - **B.** Because prompted JSON is not a guarantee—models may still add markdown code fences or commentary, so production apps should pair it with API-native `response_format` and schema validation.
+   - **C.** Because `json.loads()` cannot parse JSON returned from the Chat Completions API without setting `temperature = 1.0`.
+   - **D.** Because JSON formatting only works when specified inside the `user` message rather than the `system` message.
+   - **Answer:** **B** — Prompt instructions alone are not strict guarantees; models may wrap JSON in ```` ```json ```` fences or prepend prose. Production systems combine clear prompts with API-native Structured Outputs (`response_format`) and schema validators like Pydantic.
+12. **What is a major safety advantage of analyzing untrusted Python code with `ast.parse(code)`?**
+   - **A.** It automatically strips any `import` statements that access the filesystem or network.
+   - **B.** It runs the code inside an isolated Docker sandbox before returning symbol metadata.
+   - **C.** It rewrites unsafe expressions into read-only equivalents before evaluation.
+   - **D.** It builds a structured syntax tree directly from source text without executing any of the code.
+   - **Answer:** **D** — `ast.parse()` performs static syntax analysis on raw source text without executing it, making it safe to inspect class and function structures in untrusted code.
+13. **Even when you pass `temperature = 0` to an LLM API, why is the output described as *nearly* deterministic rather than strictly guaranteed?**
+   - **A.** Floating-point GPU batching and server-side routing can still introduce occasional minor differences across calls.
+   - **B.** The API ignores `temperature = 0` unless you also pass `n = 1` and a `system` message.
+   - **C.** Greedy sampling still picks randomly among the top 5 tokens on every step.
+   - **D.** Chat models automatically increase temperature slightly after the first 100 generated tokens.
+   - **Answer:** **A** — While `temperature = 0` selects the highest-probability token greedily, floating-point non-associativity during GPU batching and server-side routing can occasionally yield minor output variations across identical calls.
+14. **In a supervised fine-tuning `.jsonl` dataset like `fine_tuning_example.jsonl`, what does each line contain and what does training optimize?**
+   - **A.** Each line contains a document chunk and its embedding vector; training optimizes cosine similarity.
+   - **B.** Each line contains a prompt and a temperature value; training optimizes sampling speed.
+   - **C.** Each line is a self-contained JSON object with `system`, `user`, and gold-standard `assistant` messages; training adjusts model weights to maximize the likelihood of producing the `assistant` reply.
+   - **D.** Each line contains a rule-based `if/else` mapping; training compiles the rules into deterministic lookup tables.
+   - **Answer:** **C** — Supervised fine-tuning uses JSONL files where each line is a complete training example (`system`, `user`, and ideal `assistant` response). Training updates the model's weights to maximize the probability of generating the target `assistant` reply.

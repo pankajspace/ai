@@ -641,15 +641,88 @@ flowchart TD
 
 ## 8. Quick Self-Check Questions
 
-1. **Why should `load_dotenv()` run before initializing LangChain models, and what wins if a variable is already exported in your shell?**
-   - It populates `os.environ` so SDKs automatically discover `OPENAI_API_KEY` and `LANGSMITH_*`. Already-exported shell variables win over `.env` by default.
-2. **What does the pipe operator (`prompt | llm`) create in LangChain?**
-   - A **`RunnableSequence`** (LCEL chain) where calling `.invoke({...})` feeds the rendered prompt directly into the chat model.
-3. **Why should you read `response.text` instead of `response.content`?**
-   - Newer OpenAI models using the Responses API can return `.content` as a `list` of content blocks; `.text` always returns a plain string across all providers.
-4. **Why does switching from OpenAI to local Ollama only take one line of code, and what trade-off do you make with a tiny local model like `gemma3:270m`?**
-   - Both `ChatOpenAI` and `ChatOllama` implement LangChain's `Runnable` interface. Tiny local models are free, private, and offline, but have weaker instruction-following and formatting reliability than larger local or cloud models.
-5. **What is the difference between `response.usage_metadata` and `response.response_metadata` on an `AIMessage`?**
-   - `usage_metadata` gives standardized, provider-independent token counts (`input_tokens`, `output_tokens`, `total_tokens`), whereas `response_metadata` contains raw provider-specific fields (like OpenAI's `status` vs. Ollama's `total_duration`).
-6. **How do you enable LangSmith tracing across all scripts without changing Python code?**
-   - Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in `.env`.
+
+1. **Why should `load_dotenv()` execute before initializing LangChain models, and what happens if a variable is already exported in your terminal shell?**
+   - **A.** It registers provider adapters in `langchain-core`; values in `.env` always overwrite shell variables by default.
+   - **B.** It loads `.env` pairs into `os.environ` so SDKs automatically discover keys like `OPENAI_API_KEY` and `LANGSMITH_*`; already-exported shell variables take precedence over `.env` by default.
+   - **C.** It validates API key permissions over the network; shell variables are ignored whenever a `.env` file exists.
+   - **D.** It encrypts `.env` credentials in memory; LangChain merges shell and `.env` values into a list.
+   - **Answer:** **B** — Calling `load_dotenv()` early populates `os.environ` before SDKs initialize. By default, existing environment variables exported in your shell win over `.env`, which is helpful for temporary overrides in CI/CD or testing.
+2. **What does composing `prompt | llm` with the pipe operator create in LangChain?**
+   - **A.** A `RunnableSequence` (LCEL chain) where calling `.invoke({...})` passes the rendered prompt directly into the chat model.
+   - **B.** A parallel batch job that executes the prompt and model concurrently in separate threads.
+   - **C.** A raw Python string containing the formatted prompt concatenated with the model name.
+   - **D.** A stateful conversation buffer that stores previous `AIMessage` objects on disk.
+   - **Answer:** **A** — In LCEL (LangChain Expression Language), the pipe operator (`|`) chains `Runnable` components into a `RunnableSequence`, automatically feeding the output of the left component (`PromptTemplate`) as input to the right component (`ChatModel`).
+3. **Why should application code read `response.text` instead of `response.content` on a LangChain `AIMessage`?**
+   - **A.** `response.content` is deprecated and always returns `None` in `langchain-core`.
+   - **B.** `response.content` strips newline characters, whereas `response.text` preserves markdown formatting.
+   - **C.** `response.text` automatically removes hallucinated sentences using LangSmith guardrails.
+   - **D.** Newer OpenAI Responses-API models can return `.content` as a `list` of structured content blocks, whereas `.text` always normalizes the reply into a plain Python `str` across providers.
+   - **Answer:** **D** — On newer OpenAI models using the Responses API, `response.content` may be a list of structured content blocks rather than a string. Reading `response.text` guarantees a plain string across both cloud and local providers.
+4. **Why does switching from OpenAI (`ChatOpenAI`) to local Ollama (`ChatOllama`) require only a single line change, and what trade-off comes with a tiny local model like `gemma3:270m`?**
+   - **A.** Ollama translates OpenAI SDK calls automatically; tiny models are slower but follow complex formatting rules better.
+   - **B.** LangChain rewrites the prompt template for local models; tiny models require an internet connection for tokenization.
+   - **C.** Both adapters implement LangChain's uniform `Runnable` (`BaseChatModel`) interface; tiny local models are free, private, and offline, but have weaker instruction-following and formatting reliability.
+   - **D.** `ChatOllama` inherits directly from `ChatOpenAI`; tiny models cannot return `AIMessage` objects and return raw strings instead.
+   - **Answer:** **C** — Because every LangChain chat adapter implements the same `BaseChatModel`/`Runnable` interface, swapping `ChatOpenAI` for `ChatOllama` leaves the prompt, pipe chain, and `.invoke()` untouched. However, a 270M-parameter model trades strict instruction adherence for speed, privacy, and zero cost.
+5. **How does `response.usage_metadata` differ from `response.response_metadata` on an `AIMessage`?**
+   - **A.** `usage_metadata` is only populated when LangSmith tracing is enabled, while `response_metadata` is always present.
+   - **B.** `usage_metadata` provides standardized, provider-independent token counts (`input_tokens`, `output_tokens`, `total_tokens`), while `response_metadata` holds raw provider-specific fields such as OpenAI's `status` or Ollama's `total_duration`.
+   - **C.** `usage_metadata` stores the tool-calling arguments, while `response_metadata` stores the plain-text answer.
+   - **D.** `usage_metadata` reports wall-clock network latency in milliseconds, while `response_metadata` reports exact USD billing cost.
+   - **Answer:** **B** — `usage_metadata` normalizes token accounting across providers for cost estimation and budgeting, whereas `response_metadata` exposes backend-specific metadata (e.g., `model_provider` and `status` for OpenAI vs. `done_reason` and `total_duration` for Ollama).
+6. **How do you enable LangSmith tracing across all LangChain scripts without modifying any Python code?**
+   - **A.** Wrap every `chain.invoke()` call inside a `with langsmith.trace():` context manager.
+   - **B.** Replace `ChatOpenAI` with `TracedChatOpenAI` in each script's model definition.
+   - **C.** Run every script with the `--langsmith` command-line flag provided by `uv`.
+   - **D.** Set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in `.env`.
+   - **Answer:** **D** — LangChain provides zero-code observability with LangSmith: setting `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in `.env` automatically records every `Runnable` execution.
+7. **How does LangChain's modular package architecture divide responsibilities across `langchain-core`, provider packages (`langchain-openai`, `langchain-ollama`), and `langchain`?**
+   - **A.** `langchain-core` provides universal abstractions (`PromptTemplate`, `RunnableSequence`, `AIMessage`), provider packages act as thin LLM backend adapters, and `langchain` provides high-level orchestration.
+   - **B.** `langchain-core` handles HTTP requests to OpenAI, provider packages define prompt templates, and `langchain` manages `.env` files.
+   - **C.** `langchain` contains the base `AIMessage` class, while `langchain-core` is only needed for local Ollama deployments.
+   - **D.** Provider packages replace `langchain-core` completely so each vendor uses its own chain syntax.
+   - **Answer:** **A** — LangChain avoids a single monolith by placing universal abstractions in `langchain-core`, thin vendor integrations in dedicated provider packages (`langchain-openai`, `langchain-ollama`), and higher-level chains/agents in `langchain`.
+8. **How can you reroute a `ChatOpenAI` script to an OpenAI-compatible cloud provider such as Groq with zero Python code changes?**
+   - **A.** Install `langchain-ollama` and point it at Groq's localhost port.
+   - **B.** Change `response.text` to `response.content` so it parses Groq's JSON payload.
+   - **C.** Update `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL` in `.env`.
+   - **D.** Set `LANGSMITH_PROJECT=groq` in `.env` so LangChain proxies requests automatically.
+   - **Answer:** **C** — Many cloud providers implement OpenAI's HTTP schema. Updating `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL` in `.env` lets `ChatOpenAI` target those providers without touching application code.
+9. **Why do Scripts 02, 03, and 04 all import the same `PERSON_INFORMATION` fixture from `sample_data.py`?**
+   - **A.** Because `PromptTemplate` can only bind variables imported from a separate Python module.
+   - **B.** Because Ollama refuses to run unless the prompt text is at least 1,300 characters long.
+   - **C.** Because LangSmith requires identical input strings to group traces into the same project.
+   - **D.** Because holding the input constant lets you compare cloud and local models objectively, isolating model quality from prompt or data changes.
+   - **Answer:** **D** — Using a shared, fixed biography across scripts enables controlled experiments: when you swap providers or models, any difference in summary quality or format adherence is strictly due to the model.
+10. **In `01_hello_world_env_setup.py`, how does `describe_secret()` verify that `OPENAI_API_KEY` is loaded without risking a credential leak?**
+   - **A.** It hashes the key with SHA-256 and sends a test completion to verify billing status.
+   - **B.** It reads the variable via `os.environ.get()` and prints only its first 8 characters (identifying the key type) and total character length.
+   - **C.** It writes the full key to a temporary log file in `/tmp` and deletes it after printing `OK`.
+   - **D.** It accesses `os.environ[name]` directly and catches `ValueError` if the key is empty.
+   - **Answer:** **B** — `describe_secret()` safely uses `os.environ.get(name)` to avoid `KeyError` and reports only the 8-character prefix (e.g., `'sk-proj-'`) and length so raw secrets never appear in terminals, logs, or screenshots.
+11. **What happens when you initialize `ChatOpenAI(temperature=0, model=...)` with a reasoning model that does not accept custom temperature parameters?**
+   - **A.** LangChain automatically drops the unsupported `temperature` parameter so your code stays portable.
+   - **B.** LangChain raises a `TypeError` at chain construction time until you remove `temperature=0`.
+   - **C.** LangChain silently falls back to `ChatOllama` to honor the deterministic setting.
+   - **D.** The model clamps the temperature to `1.0` and disables `usage_metadata`.
+   - **Answer:** **A** — LangChain maintains portability across model families by automatically dropping the `temperature` parameter when targeting reasoning models that do not accept custom temperature overrides.
+12. **When running `03_summary_chain_ollama.py`, you encounter `ConnectionError: Failed to connect to Ollama`. What is the most likely cause?**
+   - **A.** Your `OPENAI_API_KEY` is missing or expired in `.env`.
+   - **B.** The `gemma3:270m` model returned four bullet points instead of three.
+   - **C.** The local Ollama background server is not running on `http://localhost:11434`.
+   - **D.** LangSmith tracing blocked the outbound local loopback request.
+   - **Answer:** **C** — `ChatOllama` communicates with Ollama's local HTTP server at `http://localhost:11434`. A `ConnectionError` indicates that Ollama is not running (whereas a missing model produces a `'model not found'` error fixed by `ollama pull`).
+13. **Which attribute on an `AIMessage` is an empty list (`[]`) during plain text generation and becomes populated when building tool-calling agents?**
+   - **A.** `response.type`
+   - **B.** `response.tool_calls`
+   - **C.** `response.response_metadata`
+   - **D.** `response.id`
+   - **Answer:** **B** — `AIMessage.tool_calls` is `[]` for ordinary text responses and carries structured tool-invocation requests when an LLM acts inside an agent loop, serving as the direct bridge from chains to agents.
+14. **In a LangSmith trace waterfall for `prompt | llm`, what key diagnostic detail does the `PromptTemplate` child span show?**
+   - **A.** The raw HTTP headers returned by the OpenAI or Ollama server.
+   - **B.** The GPU memory consumed during local inference.
+   - **C.** The exact USD cost breakdown of the `AIMessage` output tokens.
+   - **D.** The exact rendered prompt text after `{information}` substitution so you can verify what the model actually saw.
+   - **Answer:** **D** — The top-level `RunnableSequence` trace breaks down into child spans: the `PromptTemplate` span displays the exact rendered prompt after placeholder substitution, while the chat model span records latency, tokens, and metadata.

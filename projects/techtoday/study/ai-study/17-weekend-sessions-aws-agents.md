@@ -1410,19 +1410,88 @@ The seven weekend sessions form a single progressive architecture from prototype
 
 ## 9. Quick Self-Check Questions
 
-1. **What is the core difference between RAG and an AI Agent?**
-   - RAG retrieves external facts and injects them into the prompt so the model *knows more* (passive knowledge retrieval). An agent pairs the model with tools and a reasoning loop so it can plan, call tools, observe results, and *take action* in external systems.
-2. **Why should a database-backed tool be implemented as a class-based tool rather than a plain standalone `@tool` function?**
-   - A plain function opens and tears down a new database connection on every tool invocation, which fails under concurrency. A class-based tool initializes a reusable connection pool once and shares it across calls.
-3. **In a multi-user Mem0 setup, why should `user_id` be bound in Python code rather than passed as a tool parameter chosen by the LLM?**
-   - Binding `user_id` in code enforces a hard tenant-isolation boundary that cannot be bypassed by prompt injection; letting the LLM choose `user_id` risks leaking another user's private memories.
-4. **When should you choose a Graph pattern over a Swarm pattern in a multi-agent system?**
-   - Choose a **Graph** when you need deterministic, auditable, compliance-critical routing (e.g., guaranteeing every high-value order goes through manual review). Choose a **Swarm** for open-ended, creative collaboration where specialists dynamically hand off work without a rigid workflow.
-5. **How do MCP and A2A differ, and how do they work together?**
-   - **MCP** connects an LLM/agent to tools, resources, and prompts (LLM is on the client side; structured tool calls). **A2A** connects autonomous agents to other autonomous agents via Agent Cards, messages, tasks, and artifacts (both sides have LLMs and private internals). In production, they compose as **A2A outside, MCP inside**.
-6. **Why is Amazon Bedrock AgentCore Runtime often a better fit for interactive agents than AWS Lambda?**
-   - Lambda is stateless, suffers from cold starts, and has a hard 15-minute execution ceiling. AgentCore Runtime provides isolated per-session microVMs that stay warm for up to 8 hours while charging only for active compute time.
-7. **Why do you need AgentCore Policy (Cedar) if you already attached Bedrock Guardrails to your agent?**
-   - Bedrock Guardrails filter what the model *says* (content safety, denied topics, PII), but cannot reliably enforce deterministic business rules on tool calls. AgentCore Policy evaluates Cedar rules *outside* the model at the Gateway (**default deny**, **forbid wins**), deterministically blocking unauthorized actions like refunds over \$1,000 even under prompt injection.
-8. **What is the difference between a Session, a Trace, and a Span in agent observability and evaluation?**
-   - A **Session** is the entire multi-turn conversation (evaluated for `GoalSuccessRate`), a **Trace** is one end-to-end request/run (evaluated for `Correctness` and `Helpfulness`), and a **Span** is one atomic operation inside a trace (a single model call or tool execution).
+
+1. **What is the core architectural difference between Retrieval Augmented Generation (RAG) and an AI Agent?**
+   - **A.** RAG requires fine-tuning the base model weights on private documents, whereas an AI Agent uses zero-shot prompting without external data.
+   - **B.** RAG retrieves external facts to inject into the prompt so the model knows more, whereas an AI Agent pairs the model with tools and a reasoning loop to plan, act, and observe results.
+   - **C.** RAG runs an autonomous multi-step tool loop until `stop_reason` equals `end_turn`, whereas an AI Agent always executes a single deterministic vector lookup.
+   - **D.** RAG is only supported on Amazon SageMaker AI custom endpoints, whereas an AI Agent can only run on Amazon Bedrock cross-Region inference profiles.
+   - **Answer:** **B** — RAG passively supplies relevant external facts in the prompt so the LLM can answer with up-to-date or private knowledge, while an AI Agent combines the LLM with tools and an iterative reasoning loop so it can take actions in external systems and adapt based on tool observations.
+2. **Why should a database-backed tool in Strands be implemented as a class-based tool rather than a plain standalone `@tool` function?**
+   - **A.** Standalone `@tool` functions cannot accept typed parameters or return dictionaries to Amazon Bedrock.
+   - **B.** Class-based tools automatically convert synchronous SQL queries into parallel `asyncio` coroutines without changing the driver.
+   - **C.** A standalone function opens and closes a fresh database connection on every invocation, whereas a class-based tool initializes a reusable connection pool once in `__init__` and shares it across calls.
+   - **D.** Strands only exposes docstrings to the LLM when the tool is bound as a method on a Python class.
+   - **Answer:** **C** — Plain stateless functions tear down and recreate database connections on each tool call, which quickly exhausts connections under concurrency. Wrapping tools in a class lets you create a shared connection pool once in `__init__` and reuse it safely.
+3. **In a multi-user Mem0 setup with `Mem0MemoryTool`, why should `user_id` be bound in Python code inside the tool constructor rather than exposed as a tool argument chosen by the LLM?**
+   - **A.** Binding `user_id` in code enforces a hard tenant-isolation boundary that cannot be bypassed by prompt injection, whereas letting the LLM pick `user_id` risks leaking another user's private memories.
+   - **B.** Mem0's local FAISS vector store only accepts integer user IDs, which LLMs frequently serialize as strings.
+   - **C.** Amazon Bedrock strips `user_id` fields from tool arguments by default to reduce input token overhead.
+   - **D.** Passing `user_id` as a tool parameter forces Mem0 to re-embed the entire conversation history on every turn.
+   - **Answer:** **A** — Security boundaries belong in application code, not prompts. Hard-binding `user_id` in the Python constructor guarantees User A can never retrieve User B's memories even under adversarial prompt injection; cross-user access belongs only in a separate privileged admin agent.
+4. **When should you choose a Graph pattern over a Swarm pattern for a multi-agent system on AWS?**
+   - **A.** When you want decentralized peer-to-peer handoffs where agents dynamically decide who speaks next without predefined routing rules.
+   - **B.** When all specialist agents share identical prompts and models to run parallel majority-vote consensus.
+   - **C.** When you want to avoid writing conditional guard functions in Python and let the LLM choose every transition freely.
+   - **D.** When you need deterministic, auditable, compliance-critical routing—such as guaranteeing every high-value order passes manual review—with explicit nodes and conditional edges.
+   - **Answer:** **D** — A Graph pattern defines explicit nodes and code-level conditional edges (often as a DAG to prevent infinite loops), making execution order provable and auditable for compliance. A Swarm pattern fits open-ended, creative collaboration where peers hand off work dynamically.
+5. **How do MCP and A2A differ, and how are they typically composed in a production multi-agent architecture?**
+   - **A.** MCP is used only for AWS Lambda deployments while A2A is used only for Amazon ECS Fargate; they cannot be combined in the same workflow.
+   - **B.** MCP connects an agent to tools, resources, and prompts via structured calls, while A2A connects independent LLM-powered agents across boundaries via Agent Cards, tasks, and artifacts—composing as **A2A outside, MCP inside**.
+   - **C.** MCP requires both the client and server to run independent LLMs, whereas A2A exposes stateless read-only URIs without any agent reasoning on the server side.
+   - **D.** MCP handles outbound OAuth token injection for REST APIs, whereas A2A replaces OpenTelemetry for distributed trace visualization.
+   - **Answer:** **B** — In MCP, the LLM lives on the client side and invokes structured tools/resources on servers. In A2A, both sides are autonomous agents with private LLMs and tools that collaborate via Agent Cards, Messages, Tasks, and Artifacts. Production systems compose them as **A2A outside, MCP inside**.
+6. **Why is Amazon Bedrock AgentCore Runtime often a better fit for interactive, long-running agents than AWS Lambda?**
+   - **A.** AgentCore Runtime provides isolated per-session microVMs that stay warm for up to 8 hours while billing only for active compute, whereas Lambda is stateless, has cold starts, and hits a 15-minute execution ceiling.
+   - **B.** AgentCore Runtime eliminates the need for IAM roles or Cognito authentication, whereas Lambda requires custom VPC peering for every Bedrock call.
+   - **C.** Lambda cannot run Python container images or the Strands Agents SDK, whereas AgentCore Runtime supports Strands natively.
+   - **D.** AgentCore Runtime automatically fine-tunes Claude on session logs between turns, whereas Lambda discards all model weights on shutdown.
+   - **Answer:** **A** — Lambda excels at short, stateless, bursty tasks but faces cold starts and a hard 15-minute ceiling. AgentCore Runtime wraps any framework with `BedrockAgentCoreApp`, isolates each `runtimeSessionId` in its own microVM for up to 8 hours, and charges only for active compute.
+7. **Why do you still need Amazon Bedrock AgentCore Policy (Cedar) if you have already attached Amazon Bedrock Guardrails to your agent?**
+   - **A.** Bedrock Guardrails only inspect tool JSON outputs, whereas Cedar policies filter harmful natural-language prose before it reaches the user.
+   - **B.** Bedrock Guardrails only work with open-weights models on SageMaker, whereas Cedar policies are required to call Claude models on Bedrock.
+   - **C.** Bedrock Guardrails are probabilistic text filters that control what the agent says, whereas Cedar evaluates deterministic authorization rules outside the LLM at the Gateway to control what tool actions the agent can execute.
+   - **D.** Cedar policies automatically redact PII from CloudWatch logs, whereas Bedrock Guardrails cannot detect sensitive data patterns.
+   - **Answer:** **C** — Bedrock Guardrails govern speech (harmful content, denied topics, PII) probabilistically, so they cannot reliably enforce business limits like blocking a `$50,000` refund. AgentCore Policy evaluates deterministic Cedar rules (**default deny**, **forbid wins**) outside the LLM at the Gateway, making action control immune to prompt injection.
+8. **In agent observability and evaluation, what is the hierarchy and difference between a Session, a Trace, and a Span?**
+   - **A.** A Span is a full multi-turn conversation, a Session is a single tool invocation, and a Trace is an aggregated daily cost metric.
+   - **B.** A Trace is the entire multi-turn conversation across days, a Session is a single LLM prompt, and a Span is the IAM authentication check.
+   - **C.** A Session is a single HTTP request to Bedrock, a Trace is a Cedar policy decision, and a Span is an S3 Object Lock archive.
+   - **D.** A Session is the entire multi-turn conversation (e.g., `GoalSuccessRate`), a Trace is one end-to-end request run (e.g., `Correctness`), and a Span is one atomic operation like a single LLM call or tool execution.
+   - **Answer:** **D** — Telemetry nests cleanly from coarse to fine: **Session** (full multi-turn conversation) -> **Trace** (one end-to-end user request) -> **Span** (one atomic step such as `chat` or `execute_tool`).
+9. **When promoting a plain Python function like `check_server_status` into a Strands `@tool`, which three ingredients build the schema the LLM relies on, and how should transient network errors be handled?**
+   - **A.** The function name, explicit type hints with defaults, and a clear docstring; set a request timeout and return a readable status string on `RequestException` so the LLM can explain the outage instead of crashing the loop.
+   - **B.** The module filename, global environment variables, and inline `#` comments; raise an unhandled exception immediately so Strands retries the HTTP call automatically.
+   - **C.** A Pydantic subclass, an OpenAPI YAML file, and a `callback_handler`; omit timeouts so slow endpoints never return partial data.
+   - **D.** The function's line number, return-value length, and `BYPASS_TOOL_CONSENT`; suppress all errors by returning `None`.
+   - **Answer:** **A** — Strands constructs the Bedrock tool specification from the function name, type hints/defaults, and docstring (`Args`/`Returns`). Setting a `timeout` prevents a hung endpoint from stalling the agent loop, and returning a readable error string lets the LLM report the failure cleanly.
+10. **An agent needs to query inventory from three independent warehouses, each taking ~2 seconds over HTTP. What is the advantage of defining the tool as `async def`, and what model-level caveat must you watch for?**
+   - **A.** `async def` bypasses Bedrock rate limits automatically, though it requires switching from `BedrockModel` to `OpenAIModel`.
+   - **B.** `async def` lets the framework execute independent I/O calls concurrently so total latency approaches the slowest call (~2s instead of ~6s), but some smaller LLMs request only one tool per turn instead of emitting parallel tool calls.
+   - **C.** `async def` guarantees every LLM will batch all three calls in a single turn, eliminating the need to inspect traces.
+   - **D.** `async def` caches HTTP responses in Mem0 automatically, though it disables the `calculator` prebuilt tool.
+   - **Answer:** **B** — Async tools allow concurrent execution of independent I/O so total wait time equals the slowest call rather than the sum of all calls. However, parallel execution still depends on the LLM emitting multiple tool calls in the same turn—smaller models sometimes serialize them one per turn.
+11. **In `math_agent_with_checkpointing.ipynb`, how does `AgentCoreMemorySaver` integrate with LangGraph to preserve multi-turn state across Python process restarts?**
+   - **A.** It serializes the entire Python interpreter heap into a local FAISS index under `/tmp/mem0_384_faiss`.
+   - **B.** It injects all past conversations from every user into the `system_prompt` before invoking `BedrockModel`.
+   - **C.** It implements LangGraph's `BaseCheckpointSaver`, persisting each graph state transition as a durable AgentCore Memory event keyed by `thread_id` (mapped to `session_id`) so a restarted process resumes cleanly.
+   - **D.** It replaces the `add` and `multiply` tools with AWS Lambda functions that store intermediate results in S3.
+   - **Answer:** **C** — `AgentCoreMemorySaver(memory_id, region_name=REGION)` plugs into LangGraph's `checkpointer` parameter, saving graph state to managed AgentCore Memory at every step and isolating conversations by `thread_id` across restarts.
+12. **In the Strands Agent-as-Tool pattern (`02_agent_as_tool.ipynb`) versus the Swarm pattern (`04_swarm_pattern.ipynb`), how does each pattern prevent operational issues?**
+   - **A.** Agent-as-Tool requires rewriting `if`/`elif` routing branches for every new tutor, while Swarm uses a central supervisor to block all peer handoffs.
+   - **B.** Agent-as-Tool disables docstrings to save tokens, while Swarm forces every agent to call `use_aws` before handing off.
+   - **C.** Agent-as-Tool shares one mutable conversation buffer across all tutors, while Swarm enforces a strict DAG so agents can never collaborate.
+   - **D.** Agent-as-Tool lets you add a new specialist by simply passing an `Agent(name=..., description=..., callback_handler=None)` into `tools=[...]` without editing routing logic, while Swarm prevents ping-pong loops via `repetitive_handoff_detection_window` and `repetitive_handoff_min_unique_agents`.
+   - **Answer:** **D** — In Agent-as-Tool, each specialist's `name` and `description` become its tool schema and `callback_handler=None` suppresses duplicate stdout streaming. In Swarm, decentralized peer handoffs are guarded against infinite ping-pong loops using repetitive-handoff window and minimum-unique-agent limits.
+13. **How does Amazon Bedrock AgentCore Gateway solve both tool-catalog bloat (200+ enterprise APIs) and credential security?**
+   - **A.** It turns OpenAPI specs or Lambdas into MCP targets with semantic tool search to retrieve only top-K relevant tools per query, while separating inbound caller auth (Cognito JWT/IAM) from outbound API credentials injected by AgentCore Identity.
+   - **B.** It embeds all 200 OpenAPI schemas and their API keys directly into the agent's system prompt so Bedrock can cache them as a single prefix.
+   - **C.** It sets inbound authentication to `NONE` inside a VPC and asks the LLM to pass the external vendor's API key as a tool parameter.
+   - **D.** It converts every REST endpoint into a local `stdio` `FastMCP` subprocess running inside the user's browser.
+   - **Answer:** **A** — Dumping hundreds of tool schemas into context wastes tokens and degrades tool selection. AgentCore Gateway provides semantic tool search for top-K discovery, enforces inbound auth (Cognito/IAM), and uses AgentCore Identity to inject outbound credentials so secrets never touch agent code or prompts.
+14. **What is the recommended production rollout pattern for new Cedar policies in AgentCore Policy, and how do teams satisfy strict long-term audit requirements?**
+   - **A.** Deploy policies immediately in `ENFORCE` mode with `default permit` semantics, and rely on stdout print logs for compliance audits.
+   - **B.** Deploy new policies in `LOG_ONLY` mode first to verify behavior before switching to `ENFORCE` (under `default deny` and `forbid wins`), and archive traces immutably in S3 with Object Lock (WORM).
+   - **C.** Embed Cedar rules inside the agent's `system_prompt` so the LLM self-enforces them, and store audit logs in ephemeral Lambda `/tmp` storage.
+   - **D.** Disable CloudWatch tracing during rollout to save costs, and only enable Cedar policies after a production incident occurs.
+   - **Answer:** **B** — Rolling out Cedar policies in `LOG_ONLY` before `ENFORCE` prevents unexpected breakages while validating `default deny` and `forbid wins` rules. Pairing CloudWatch traces with immutable S3 Object Lock (WORM) archives ensures tamper-evident compliance audits.

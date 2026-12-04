@@ -466,23 +466,76 @@ flowchart TD
 
 ## 8. Quick Self-Check Questions
 
-1. **Why do we add 10%–20% overlap between chunks, and what breaks with zero overlap?**
-   - *Answer:* Without overlap, a sentence straddling a chunk boundary is split into two incomplete halves, neither of which matches a user's query well. Overlap repeats the boundary text so the full sentence stays intact in at least one chunk.
 
-2. **Why did `chunk_size=150` outperform both `50` and `400` on the short heart article?**
-   - *Answer:* `50` characters fragmented single facts across multiple pieces, while `400` characters packed half the article into one blurry block with unnecessary tokens. `150` characters kept roughly one complete idea per chunk.
-
-3. **What is the structural flaw in `CharacterTextSplitter(separator="\n")` even though it avoids breaking words?**
-   - *Answer:* It only tracks character counts and line breaks, not document hierarchy — so a heading (like `### Unsupervised Learning`) can end up at the bottom of one chunk while its explanation lands in the next.
-
-4. **You are building a RAG system over a 300-page HR policy PDF with clear section headings. Which chunking approach should you use?**
-   - *Answer:* Two-stage chunking: split by structure/headings first so every chunk stays aligned to a section and carries its heading path in metadata (useful for filtering and citations), then apply `RecursiveCharacterTextSplitter` to any section that is still too long.
-
-5. **When is the extra cost of `SemanticChunker` justified?**
-   - *Answer:* When documents lack headings or structural markers but shift topics frequently (such as meeting transcripts or long articles) and retrieval quality matters more than a one-time indexing cost.
-
-6. **How does `MarkdownHeaderTextSplitter` metadata help answer a specific query like "What is clustering?"**
-   - *Answer:* The chunk carries `Header 3: Unsupervised Learning` (plus parent headers) in `.metadata`, which you can prepend to the chunk before embedding for stronger retrieval, use to filter by section, or display as a clear source citation.
-
-7. **HyDE's hypothetical document can contain made-up facts or nonexistent product names. Why doesn't that corrupt the final RAG answer?**
-   - *Answer:* The hypothetical document is never shown to the user; it is used solely as a richer search query whose vocabulary and style match real indexed documents. The final answer is still generated strictly from the real retrieved documents.
+1. **Why do RAG pipelines typically add 10%–20% overlap between adjacent chunks, and what breaks when overlap is set to zero?**
+   - **A.** Overlap increases embedding dimensionality so vector stores can index shorter queries; with zero overlap, ChromaDB refuses to create cosine collections.
+   - **B.** Overlap repeats boundary text at the start of the next chunk so sentences straddling a split stay intact in at least one chunk; with zero overlap, those sentences break into incomplete halves that match queries poorly.
+   - **C.** Overlap deduplicates repeated headings across pages during ingestion; with zero overlap, the vector store inserts identical chunks multiple times in top-k results.
+   - **D.** Overlap forces every chunk to contain an equal number of tokens for the LLM; with zero overlap, variable-length chunks fail similarity search.
+   - **Answer:** **B** — When a key fact or sentence falls directly across a chunk boundary, zero overlap splits it into two incomplete fragments, neither of which scores strongly against a user query. Adding 10%–20% overlap repeats a small tail of each chunk at the start of the next so boundary sentences remain whole in at least one chunk.
+2. **In the controlled benchmark on the short heart article, why did `chunk_size=150` outperform both `50` and `400` characters?**
+   - **A.** `50` characters fragmented single facts mid-sentence across multiple pieces, while `400` characters packed half the article into one blurry embedding with wasted tokens; `150` kept roughly one complete idea per chunk.
+   - **B.** `50` characters exceeded OpenAI's minimum token threshold for `text-embedding-3-small`, while `400` characters exceeded ChromaDB's maximum document size limit.
+   - **C.** `150` characters is the universal optimal chunk size for all production RAG systems regardless of document length or domain.
+   - **D.** `150` characters automatically aligned with Markdown heading markers, whereas `50` and `400` ignored paragraph breaks.
+   - **Answer:** **A** — Like study sticky notes, `50`-character chunks tear sentences apart so no single chunk scores cleanly, while `400`-character chunks mix multiple topics into a diluted vector and waste LLM context tokens. `150` characters matched roughly one complete idea for that short article (for longer production documents, `500`–`1,000` characters is a typical starting point).
+3. **What structural flaw remains in `CharacterTextSplitter(separator="\n")` even though it avoids cutting words in half?**
+   - **A.** It strips out all punctuation and numeric characters when packing lines up to `chunk_size`.
+   - **B.** It requires calling an embedding model on every line, making indexing significantly slower than `SemanticChunker`.
+   - **C.** It only tracks character budgets and line breaks without understanding document hierarchy, so a heading like `### Unsupervised Learning` can end up orphaned at the bottom of one chunk while its explanation lands in the next.
+   - **D.** It merges the entire document into a single chunk whenever paragraph breaks (`\n\n`) are present.
+   - **Answer:** **C** — Line-aware fixed-length splitting keeps words intact by packing whole lines up to `chunk_size`, but it is still blind to section hierarchy. A section heading can be left at the end of Chunk 3 while the body text explaining that heading falls into Chunk 4.
+4. **You are building a RAG system over a 300-page HR policy PDF that has clear section headings. Which chunking strategy is best suited for this document?**
+   - **A.** Pure fixed-length splitting with `CharacterTextSplitter(separator="", chunk_size=100, chunk_overlap=0)` to guarantee uniform vector sizes.
+   - **B.** Using `MarkdownHeaderTextSplitter` alone without any secondary size cap, because every policy section is guaranteed to fit within a single embedding window.
+   - **C.** Replacing chunking entirely with HyDE so the retriever can search the full 300-page document in one pass.
+   - **D.** Two-stage hybrid chunking: split by structure/headings first so every chunk retains its section heading path in metadata, then apply `RecursiveCharacterTextSplitter` to any section that exceeds your maximum chunk size.
+   - **Answer:** **D** — Splitting by headings first keeps sections intact and attaches the heading hierarchy as metadata for filtering and citations. Because individual policy sections can still span thousands of words, passing oversized sections through `RecursiveCharacterTextSplitter` enforces a clean upper bound.
+5. **When is the extra indexing cost and latency of `SemanticChunker` most justified?**
+   - **A.** When documents already have strict Markdown or HTML heading hierarchies that cleanly define every section boundary.
+   - **B.** When documents lack headings or structural markers and drift across topics—such as meeting transcripts or long-form articles—and retrieval quality matters more than a one-time ingestion cost.
+   - **C.** When you need 100% deterministic, byte-identical cut points across different embedding models and software versions.
+   - **D.** When user queries are short and vague and you want to rewrite the query at runtime without changing how documents are indexed.
+   - **Answer:** **B** — `SemanticChunker` embeds every sentence during ingestion to split on meaning shifts, which adds one-time indexing cost and latency. That trade-off pays off on unstructured, topic-drifting text like transcripts or essays where structural splitters have no headings to follow.
+6. **How does metadata produced by `MarkdownHeaderTextSplitter` improve RAG quality for a targeted query like "What is clustering?"**
+   - **A.** Each chunk carries its full heading path (such as `Header 3: Unsupervised Learning`) in `.metadata`, which can be prepended before embedding for stronger semantic matching, used for section filtering, or shown as a clear source citation.
+   - **B.** It automatically translates vague user queries into hypothetical product descriptions before searching ChromaDB.
+   - **C.** It compresses the chunk text by removing parent section titles so the embedding focuses only on individual words.
+   - **D.** It enforces a hard 150-character cap on every section so no chunk ever spans multiple paragraphs.
+   - **Answer:** **A** — `MarkdownHeaderTextSplitter` records each chunk's structural address in `.metadata` (`Header 1`, `Header 2`, `Header 3`). Prepending that hierarchy links concepts like *clustering* explicitly to *Unsupervised Learning*, enables metadata filtering, and produces precise citations.
+7. **In HyDE (Hypothetical Document Embeddings), the LLM-generated hypothetical document can contain made-up facts or nonexistent product names. Why does that not corrupt the final RAG answer?**
+   - **A.** ChromaDB automatically fact-checks the hypothetical document against an external SQL database before embedding it.
+   - **B.** Setting `reasoning_effort="none"` mathematically guarantees that the LLM cannot hallucinate product names.
+   - **C.** The hypothetical document is discarded after retrieval and never shown to the user; it only acts as a domain-styled search query to surface real indexed documents, which strictly ground the final answer.
+   - **D.** HyDE runs during document ingestion rather than query time, so human reviewers edit out hallucinations before indexing.
+   - **Answer:** **C** — The fake passage is used strictly to bridge the vocabulary and style gap between a colloquial user query and the real corpus (turning question-to-answer search into answer-to-answer search). The final answer is generated solely from the real retrieved documents.
+8. **In what priority order does `RecursiveCharacterTextSplitter` attempt to split text before falling back to cutting mid-word?**
+   - **A.** Individual characters first, then spaces, then single line breaks, and finally paragraph breaks.
+   - **B.** Markdown headings first, then sentence embeddings, then fixed 100-character blocks.
+   - **C.** Spaces first, then paragraph breaks, then single line breaks, and finally punctuation marks.
+   - **D.** Paragraph breaks (`\n\n`) first, then single line breaks (`\n`), then spaces, and only inside a word as a last resort.
+   - **Answer:** **D** — `RecursiveCharacterTextSplitter` preserves natural text boundaries by trying larger structural separators in order (`\n\n` -> `\n` -> space -> character), making it the standard general-purpose baseline splitter.
+9. **What happens if you re-run `Chroma.from_documents(...)` on the same collection without passing explicit `ids`, and how do you make indexing idempotent?**
+   - **A.** Chroma appends duplicate copies of every chunk so the same text can appear multiple times in top-`k` results; passing deterministic `ids` (like `f"{size}-{i}"`) updates existing records instead.
+   - **B.** Chroma automatically overwrites the entire collection by hashing `page_content`; explicit `ids` are only required when using `BM25Okapi`.
+   - **C.** Chroma raises an `AuthenticationError` on the second run unless `k=min(k, len(chunks))` is configured.
+   - **D.** Chroma merges old and new chunks into larger vectors, doubling the embedding dimensionality on each re-run.
+   - **Answer:** **A** — Without deterministic `ids`, Chroma generates new random IDs on every call to `Chroma.from_documents(...)`, inserting duplicate chunks that crowd out unique results in top-`k` retrieval. Explicit `ids` make re-runs idempotent.
+10. **Why is normalizing whitespace with `textwrap.dedent` recommended before passing indented multiline strings into character-based splitters?**
+   - **A.** Because `RecursiveCharacterTextSplitter` raises a `SyntaxError` whenever lines begin with leading spaces.
+   - **B.** Because `OpenAIEmbeddings` ignores any line that starts with four or more spaces.
+   - **C.** Because character-based splitters count leading indentation spaces toward `chunk_size`, wasting character budget and polluting stored chunks with stray whitespace.
+   - **D.** Because `textwrap.dedent` automatically inserts `#` Markdown headers so `MarkdownHeaderTextSplitter` can split plain text.
+   - **Answer:** **C** — Indented multiline Python strings carry leading spaces on every line. Character splitters count those spaces against `chunk_size`, shrinking useful text per chunk and storing noisy whitespace unless cleaned first with `textwrap.dedent`.
+11. **How does `SemanticChunker` decide where to place a chunk boundary inside an unstructured document?**
+   - **A.** It counts tokens per paragraph and splits whenever a paragraph exceeds 500 characters.
+   - **B.** It asks a chat LLM to rewrite each paragraph into a standalone summary and stores each summary as one chunk.
+   - **C.** It scans for `#`, `##`, and `###` markers and groups sentences that share the same heading prefix.
+   - **D.** It splits the text into sentences, embeds each sentence, measures semantic distance between adjacent sentences, and starts a new chunk wherever the distance spikes above a statistical threshold (default > 95th percentile).
+   - **Answer:** **D** — `SemanticChunker` executes a four-step pipeline: split into sentences, embed every sentence, compute adjacent semantic distances, and place boundaries where distance spikes above a statistical threshold (such as the 95th percentile or `standard_deviation`).
+12. **What is the primary operational trade-off of enabling HyDE in a RAG pipeline, and when should you use it?**
+   - **A.** It slows down one-time document ingestion by requiring per-sentence embeddings, so it should only be used on small static corpora.
+   - **B.** It adds an extra LLM call (latency and API cost) on every user query, so it is best reserved for short, vague, or colloquial queries whose phrasing differs from the indexed documents.
+   - **C.** It replaces vector similarity with exact keyword matching, so it only works when users already know exact catalog product names.
+   - **D.** It disables metadata filtering in ChromaDB, so it should not be used alongside `MarkdownHeaderTextSplitter`.
+   - **Answer:** **B** — Unlike chunking (paid once at indexing time), HyDE runs at query time and incurs an extra LLM call per search. Using `reasoning_effort="none"` keeps it fast, and it delivers the biggest gain when user queries are short or differently worded from the target corpus.

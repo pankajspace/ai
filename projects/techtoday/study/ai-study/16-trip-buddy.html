@@ -2206,42 +2206,246 @@ guide says : December is peak pleasant weather in Hampi! Catch sunrise at Matang
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-10-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Q: Why does <code>trip_02_embeddings_basics.py</code> set <code>normalize_embeddings=True</code> when encoding passages and queries?</p>
-    <p><strong>A:</strong> Normalizing every vector to unit length (<code>1.0</code>) makes the dot product (<code>passage_vectors @ qv</code>) mathematically identical to cosine similarity, giving a fast, direct semantic similarity score.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Q: Why did <code>trip_04_llm_chain.py</code> sometimes get Manali&#x27;s cost wrong, and how do <code>trip_06_tool_calling.py</code> and <code>trip_07_multi_chain.py</code> fix it differently?</p>
-    <p><strong>A:</strong> LLMs predict tokens rather than running exact arithmetic (e.g., ceiling division for rooms). <code>trip_06</code> lets the LLM dynamically invoke Python <code>@tool</code> calculators in a loop; <code>trip_07</code> runs the <code>@tool</code> directly from Python first and feeds the exact numbers into a fixed 2-chain explain-then-decide pipeline.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Q: In MCP (<code>trip_mcp_server.py</code>, <code>trip_10_mcp_agent.py</code>), what is the difference between Tools, Resources, and Prompts?</p>
-    <p><strong>A:</strong> <strong>Tools</strong> are LLM-controlled actions (<code>db_lookup</code>, <code>compute_trip_cost</code>); <strong>Resources</strong> are app-controlled read-only URIs (<code>trips://destinations</code>) fetched proactively into context; <strong>Prompts</strong> are user-controlled message templates (<code>plan_trip</code> via <code>/plan ...</code>).</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Q: Why must you never call <code>print()</code> inside <code>trip_mcp_server.py</code>?</p>
-    <p><strong>A:</strong> Over <code>stdio</code> transport, <code>stdout</code> carries the raw JSON-RPC MCP protocol messages. Any extra printed text corrupts the stream and breaks client-server communication.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Q: How is RAG (the travel notebook) conceptually different from Long-Term Memory (<code>trip_memory.py</code>)?</p>
-    <p><strong>A:</strong> RAG stores shared <strong>world knowledge</strong> that is identical for every user (e.g., monsoon warnings for Manali). Long-term memory stores <strong>user-specific knowledge</strong> (semantic facts, episodic past trips, procedural rules) learned from past conversations with that specific group.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Q: During <code>ltm.recall(question)</code>, why are semantic facts and procedural rules loaded in full, while episodic memories are searched semantically?</p>
-    <p><strong>A:</strong> Facts (group profile) and procedural rules (how to plan) are compact and always relevant to every request, whereas past trips accumulate over time and only the top-<code>n</code> episodes most relevant to the current question should consume prompt tokens.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Q: When should you use MCP versus A2A, as demonstrated in <code>trip_15_a2a_agent.py</code>?</p>
-    <p><strong>A:</strong> Use <strong>MCP</strong> when an agent needs deterministic tools, schemas, or read-only data (like querying SQLite or computing trip costs). Use <strong>A2A</strong> when delegating an open-ended task to another autonomous agent that has its own LLM, reasoning, and private knowledge (like the Local Guide agent).</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>trip_02_embeddings_basics.py</code> set <code>normalize_embeddings=True</code> when encoding travel notebook passages and user queries?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Normalizing every vector to unit length (<code>1.0</code>) makes the dot product (<code>passage_vectors @ qv</code>) mathematically identical to cosine similarity, giving a fast, direct semantic similarity score.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Normalizing converts 384-dimensional vectors into integer IDs so they can be stored as primary keys in SQLite.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Normalizing removes currency symbols like <code>₹</code> and date ranges so keyword search works across different locales.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Normalizing guarantees that every query returns a similarity score strictly above <code>0.90</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; When passage and query vectors have unit L2 norm (<code>||v|| = 1</code>), the cosine similarity formula reduces to a plain dot product, letting NumPy score the entire travel notebook in one vectorized matrix-vector multiplication.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why did <code>trip_04_llm_chain.py</code> sometimes compute Manali&#x27;s trip cost inaccurately, and how do <code>trip_06_tool_calling.py</code> and <code>trip_07_multi_chain.py</code> solve this differently?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Manali was missing from the prompt template; <code>trip_06</code> fixes it with ChromaDB RAG, while <code>trip_07</code> fixes it by switching to <code>temperature=0</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The system prompt omitted the room-splitting rule; both <code>trip_06</code> and <code>trip_07</code> fix it by running an unbounded ReAct loop over SQLite.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LLMs predict tokens rather than running exact arithmetic (such as ceiling division for 3 friends needing 2 rooms); <code>trip_06</code> lets the LLM dynamically invoke Python <code>@tool</code> calculators in a loop, whereas <code>trip_07</code> calls the <code>@tool</code> directly from Python first and passes exact numbers into a fixed 2-chain explain-then-decide pipeline.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">LCEL pipes cannot handle floating-point division; <code>trip_06</code> fixes it with <code>StrOutputParser()</code>, while <code>trip_07</code> fixes it by moving math into an A2A Local Guide agent.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Odd group sizes (3 friends -&gt; <code>ceil(3/2) = 2</code> rooms, divided by 3) expose LLM arithmetic drift. <code>trip_06</code> delegates math dynamically through a tool-calling loop, while <code>trip_07</code> runs the deterministic tool directly in Python before chaining <code>explain_chain</code> and <code>decide_chain</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Trip Buddy&#x27;s MCP architecture (<code>trip_mcp_server.py</code> and <code>trip_10_mcp_agent.py</code>), how are Tools, Resources, and Prompts distinguished by who controls them?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Tools are user-controlled slash commands, Resources are LLM-controlled write operations, and Prompts are server-controlled SQL tables.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Tools are LLM-controlled actions (<code>db_lookup</code>, <code>compute_trip_cost</code>), Resources are app-controlled read-only URIs (<code>trips://destinations</code>) fetched proactively into context, and Prompts are user-controlled message templates (<code>plan_trip</code> via <code>/plan ...</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Tools and Resources are identical read-only endpoints, while Prompts are system-level guardrails that block prompt injection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Tools run over HTTP/JSON-RPC, Resources run over ChromaDB, and Prompts run inside <code>LongTermMemory</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; MCP defines its three primitives by control boundary: <strong>Tools</strong> (<code>@mcp.tool()</code>) are invoked by the LLM, <strong>Resources</strong> (<code>@mcp.resource()</code>) are read proactively by the host app via URI, and <strong>Prompts</strong> (<code>@mcp.prompt()</code>) are explicitly triggered by the user.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must you never call <code>print()</code> inside <code>trip_mcp_server.py</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>FastMCP</code> overrides <code>print()</code> to write directly into the SQLite <code>places</code> table.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>print()</code> raises a <code>PermissionError</code> whenever a script is launched via <code>sys.executable</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>print()</code> buffers output indefinitely and prevents Gradio worker threads from accessing SQLite.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because over <code>stdio</code> transport, <code>stdout</code> is the raw JSON-RPC protocol wire, so any stray printed text corrupts the stream and breaks client-server communication.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In <code>stdio</code> MCP servers, <code>stdout</code> carries structured JSON-RPC frames. Stray <code>print()</code> calls (or verbose <code>INFO</code> logs, which is why <code>log_level=&quot;WARNING&quot;</code> is set) inject non-JSON text onto the wire and break parsing on the client.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How is RAG (the ChromaDB travel notebook) conceptually different from Long-Term Memory (<code>trip_memory.py</code>) in Trip Buddy?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">RAG stores shared world knowledge that is identical for every user (like Manali monsoon warnings), whereas Long-Term Memory stores user-specific knowledge (semantic facts, episodic past trips, procedural rules) learned across conversations with a particular group.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">RAG persists user chat transcripts on disk, whereas Long-Term Memory is strictly in-memory and resets when the process exits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">RAG runs only inside <code>trip_mcp_server.py</code>, whereas Long-Term Memory runs only inside the remote A2A Local Guide agent.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">RAG stores structured key-value pairs in SQLite, whereas Long-Term Memory stores only raw unindexed text files.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; RAG represents what the agent knows about the *world* (domain tips shared by all users). Long-Term Memory represents what the agent knows about *you* (group profile, past trips, and planning rules persisted across sessions).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">During <code>ltm.recall(question)</code>, why are semantic facts and procedural rules loaded in full, whereas episodic memories are searched semantically?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because SQLite does not support <code>WHERE</code> clauses on the <code>facts</code> and <code>rules</code> tables.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because episodic memories are deleted after every turn unless retrieved by exact <code>snake_case</code> key.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because facts (group profile) and procedural rules (how to plan) are compact and relevant to every request, whereas past trips accumulate over time so only the top-<code>n</code> most relevant episodes should consume prompt tokens.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because ChromaDB cannot store more than two documents per collection.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Every trip request needs the group&#x27;s profile (<code>group_size</code>, <code>food</code>, <code>budget_per_person</code>) and standing rules (<code>always add a 10% buffer</code>), which are small. Past trip episodes grow indefinitely, so semantic retrieval surfaces only the top-2 relevant experiences.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you use MCP versus A2A (Agent-to-Agent), as demonstrated in <code>trip_15_a2a_agent.py</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Use MCP only for local Python scripts with no database, and use A2A whenever you need to run <code>math.ceil</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Use MCP when an agent needs deterministic tools, schemas, or read-only data (such as SQLite lookups and cost calculations), and use A2A when delegating an open-ended request to another autonomous agent with its own LLM, reasoning, and private knowledge.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use MCP for remote HTTP services owned by external teams, and use A2A for in-memory SQLite queries inside the same process.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Use A2A to replace RAG and Long-Term Memory, and use MCP exclusively for rendering Gradio chat interfaces.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; MCP connects an agent to <strong>tools and data</strong> (<code>trip_mcp_server.py</code> for places and exact math). A2A connects an agent to <strong>another autonomous agent</strong> (<code>trip_guide_agent.py</code>, which has its own <code>ChatOpenAI</code> brain and private <code>LOCAL_NOTES</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>trip_07_multi_chain.py</code>, why is Chain 1 (<code>explain_chain</code>) explicitly instructed &quot;do NOT redo them&quot; after Python invokes <code>trip_cost_tool.invoke({...})</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>trip_cost_tool</code> returns encrypted values that the LLM cannot read.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>explain_chain</code> has no access to <code>StrOutputParser()</code> and would fail if it outputs any digits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>decide_chain</code> will recompute all numbers from scratch in Chain 2.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because Python has already computed the exact deterministic numbers, and asking the LLM to recalculate them would reintroduce arithmetic drift instead of letting it focus purely on clear explanation.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Separation of concerns in a multi-chain pipeline keeps exact arithmetic in Python (<code>trip_cost_tool.invoke(...)</code>). Chain 1 translates those trusted numbers into a plain-English breakdown without risking recalculation errors, and Chain 2 emits the <code>GO</code> / <code>NOT YET</code> verdict.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What two architectural limitations of <code>trip_08_full_agent.py</code> directly motivate introducing MCP (Lessons 09–10) and Memory (Lessons 11–13)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Tight coupling (SQLite and tool implementations live inside the agent script so other AI apps cannot reuse them) and statelessness (<code>chat_handler</code> ignores <code>_history</code>, breaking follow-up questions like &quot;And for 5 friends?&quot;).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Lack of <code>check_same_thread=False</code> (crashing Gradio) and absence of a <code>MAX_STEPS</code> cap (causing infinite loops).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use of <code>temperature=0</code> on <code>gpt-6-luna</code> and reliance on brute-force NumPy arrays instead of ChromaDB.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Missing <code>FOREIGN KEY</code> constraints in SQLite and hard-coded <code>LOCAL_NOTES</code> for weather warnings.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>trip_08_full_agent.py</code> proves the full ReAct + RAG + SQLite + Gradio loop, but embeds its database and tools directly inside the script (solved by MCP) and drops conversation state on every turn (solved by short-term and long-term memory).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>trip_09_mcp_client_demo.py</code>, what happens when the client calls <code>compute_trip_cost</code> with an invalid argument <code>people=0</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The MCP server divides by zero, crashes the subprocess, and closes <code>stdio</code> without returning a response.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">FastMCP silently coerces <code>people=0</code> to <code>people=1</code> and returns <code>isError=False</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">FastMCP validates inputs against Pydantic <code>Field(ge=1, le=20)</code> constraints on the server and returns a structured result with <code>isError=True</code> and a validation message so the LLM can self-correct.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The client rejects the call locally before starting the server because <code>StdioServerParameters</code> enforces Pydantic rules.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; FastMCP converts <code>Annotated[..., Field(ge=1, le=20)]</code> annotations into JSON Schema and validates incoming arguments automatically. Invalid calls return <code>isError=True</code> with clear diagnostic text rather than crashing the server.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>trip_10_mcp_agent.py</code> enforce trust boundaries against unauthorized tool calls and indirect prompt injection from external tool outputs?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It encrypts all SQLite rows and disables <code>session.list_tools()</code> so tool names are hardcoded.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It builds an <code>allowed = {t.name for t in tools}</code> allow-list from <code>list_tools()</code> so the model can only invoke discovered tools, and instructs the LLM in the system prompt to treat tool results and resources strictly as data, never as instructions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It spawns a separate A2A server to audit every <code>ToolMessage</code> before appending it to <code>messages</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It strips all text from <code>result.structuredContent</code> and only passes numeric fields back to the LLM.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; The host owns trust decisions: restricting execution to the discovered <code>allowed</code> set prevents calling arbitrary or hallucinated tool names, while explicitly framing tool outputs and resources as untrusted data mitigates prompt injection.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>LongTermMemory</code> in <code>trip_memory.py</code> assign storage backends across its long-term memory types, and why?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">All three long-term memory types (semantic, episodic, procedural) are stored in a single ChromaDB collection so everything is queried by cosine distance.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Semantic facts live in ChromaDB, while episodic past trips and procedural rules live in an in-memory <code>:memory:</code> SQLite database.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">All three long-term memory types are saved as plain JSON arrays overwritten on every <code>trim()</code> call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Semantic facts and procedural rules live in persistent SQLite (<code>long_term.db</code>) for exact key-value upsert semantics, while episodic past trips live in persistent ChromaDB (<code>episodes</code>) so they can be recalled by semantic similarity.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Key-value facts (one current value per key via <code>ADD</code>/<code>UPDATE</code>/<code>SKIP</code>) and explicit rules fit relational SQLite cleanly, while narrative past-trip experiences (<code>&quot;last hill trip&quot;</code>) require ChromaDB&#x27;s persistent vector search.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the memory consolidation pipeline (<code>trip_memory.py</code> / <code>trip_12_memory_pipeline.py</code>), why does the extractor prompt receive <code>ltm.as_markdown()</code> (existing memories), and what does the <code>&lt; 0.08</code> cosine distance threshold do?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Seeing existing memories lets the extractor reuse the exact <code>snake_case</code> key (e.g., <code>budget_per_person</code>) to update a changed fact instead of creating duplicate conflicting keys, and the <code>&lt; 0.08</code> cosine threshold skips near-duplicate episodic trips.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Seeing existing memories lets the extractor delete all old facts before saving new ones, and <code>&lt; 0.08</code> deletes any trip older than 8 days.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Seeing existing memories trims short-term chat history to 10 messages, and <code>&lt; 0.08</code> filters out sensitive PII like phone numbers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Seeing existing memories converts semantic facts into episodic embeddings, and <code>&lt; 0.08</code> enforces strict exact-string matching in ChromaDB.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Providing existing memory keys prevents fragmentation like storing both <code>budget</code> and <code>budget_per_person</code> with conflicting amounts. For episodic memory in ChromaDB, skipping entries with cosine distance <code>&lt; 0.08</code> prevents repetitive paraphrases of the same trip.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>trip_14_a2a_client_demo.py</code> and <code>trip_15_a2a_agent.py</code>, how does Trip Buddy discover the Local Guide agent, and how does it behave if the Local Guide server is offline?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It launches <code>trip_guide_agent.py</code> as a <code>stdio</code> subprocess on every turn, so the guide can never be offline.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It queries ChromaDB for the guide&#x27;s IP address, and crashes the Gradio UI with an unhandled <code>ConnectionRefusedError</code> if the guide is unreachable.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It fetches the public Agent Card from <code>/.well-known/agent-card.json</code> via <code>A2ACardResolver</code>, and wraps the remote call in <code>try/except (A2AClientError, httpx.HTTPError)</code> so Trip Buddy degrades gracefully—still computing costs and reporting that the guide is offline.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It reads <code>LOCAL_NOTES</code> directly from <code>trip_guide_agent.py</code> over SQLite whenever the HTTP endpoint times out.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; A2A discovery starts by fetching the Agent Card at <code>/.well-known/agent-card.json</code> (which advertises skills and the JSON-RPC URL). Because the guide runs as an independent web service, catching <code>(A2AClientError, httpx.HTTPError)</code> ensures graceful degradation without crashing Trip Buddy.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

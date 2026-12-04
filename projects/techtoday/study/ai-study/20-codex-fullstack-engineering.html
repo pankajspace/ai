@@ -1601,42 +1601,246 @@ await withStripeSpan(
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#12-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-12-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why is <code>SELECT … FOR UPDATE</code> preferred over <code>READ COMMITTED</code> alone or <code>SERIALIZABLE</code> for handling simultaneous bids on an auction?</p>
-    <p><code>READ COMMITTED</code> alone allows check-then-act races where multiple concurrent requests read the same old price and insert duplicate bids. <code>SELECT … FOR UPDATE</code> locks only that single auction row so competing bids serialize cleanly without blocking other auctions or requiring <code>SERIALIZABLE</code> retry loops.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why does changing <code>FOR UPDATE</code> to <code>FOR SHARE</code> break bidding concurrency while leaving normal unit tests green?</p>
-    <p><code>FOR SHARE</code> permits multiple concurrent transactions to read the same auction row simultaneously, reintroducing the check-then-act race. Sequential unit tests only send one request at a time, so only a concurrent test (like the 4-window bidding war) exposes it.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why inject an app clock instead of calling <code>Date.now()</code> directly inside auction-closing logic?</p>
-    <p>Calling <code>Date.now()</code> couples business rules to real wall-clock time, making exact boundary tests (<code>1ms</code> before vs. after <code>endsAt</code>) impossible without waiting. An injected clock lets tests control time deterministically and ensures a single time source read <em>after</em> acquiring the row lock.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why does Socket.IO need a Redis pub/sub backplane, and why should events emit only after the database commits?</p>
-    <p>With multiple API server instances behind a load balancer, a browser connected to Instance 2 would miss bids processed by Instance 1 unless Redis fans events out to all instances. Emitting <em>after</em> <code>COMMIT</code> prevents broadcasting bids that later roll back.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What failure mode does the Transactional Outbox solve between PostgreSQL and RabbitMQ?</p>
-    <p>Because Postgres and RabbitMQ cannot share a single atomic transaction, a crash after closing an auction in Postgres but before publishing to RabbitMQ would permanently lose the close event. Writing the state change and outbox row in the same Postgres transaction guarantees the event is persisted and eventually published.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why must both RabbitMQ notification consumers and Stripe webhook handlers be idempotent (replay-safe)?</p>
-    <p>Both message queues and webhooks provide <strong>at-least-once</strong> delivery, meaning crashes or slow responses cause duplicate deliveries. Enforcing uniqueness in the database (<code>UNIQUE</code>, <code>ON CONFLICT DO NOTHING</code>) ensures processing the same event twice produces the same final state with no duplicate popups or payments.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">How does a single Jaeger trace stay connected across a bid, an auction close minutes later, and a notification worker?</p>
-    <p>By persisting the OpenTelemetry trace context in the PostgreSQL outbox row when the bid/close is recorded, propagating it in RabbitMQ message headers, and extracting it in the notification worker so each process continues the same trace ID instead of starting disconnected traces.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is PostgreSQL&#x27;s <code>READ COMMITTED</code> paired with <code>SELECT ... FOR UPDATE</code> preferred over <code>READ COMMITTED</code> alone or <code>SERIALIZABLE</code> for handling simultaneous bids on an auction?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>READ COMMITTED</code> alone permits check-then-act races that create duplicate winning bids; <code>SELECT ... FOR UPDATE</code> locks only that single auction row so competing bids serialize cleanly without blocking other auctions or requiring <code>SERIALIZABLE</code> retry loops.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>SERIALIZABLE</code> cannot detect concurrent bid conflicts in PostgreSQL, whereas <code>SELECT ... FOR UPDATE</code> locks the entire <code>auctions</code> table globally.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>SELECT ... FOR UPDATE</code> bypasses PostgreSQL transactions so bids commit faster without <code>BEGIN ... COMMIT</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>READ COMMITTED</code> automatically rolls back duplicate bids, while <code>SELECT ... FOR UPDATE</code> is only used to speed up read-only <code>GET /api/auctions</code> queries.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Default <code>READ COMMITTED</code> lets concurrent transactions read the same stale price and insert duplicate bids. Locking just the target auction row with <code>SELECT ... FOR UPDATE</code> inside a transaction serializes bids per auction without the abort-and-retry complexity of <code>SERIALIZABLE</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>part-5-hidden-defect-review</code>, why does changing a single word from <code>FOR UPDATE</code> to <code>FOR SHARE</code> break bidding concurrency while leaving normal unit tests green?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>FOR SHARE</code> raises a syntax error only when RabbitMQ is running, so local unit tests skip that code path.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>FOR SHARE</code> disables Zod schema validation on <code>amountCents</code>, which unit tests mock out.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>FOR SHARE</code> allows multiple concurrent transactions to read the same auction row simultaneously, reintroducing the check-then-act race; sequential unit tests send one request at a time, so only a concurrent test (like a 4-window bidding war) exposes it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>FOR SHARE</code> converts integer cents into floating-point dollars only when more than two bidders are logged in.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; <code>SELECT ... FOR UPDATE</code> acquires an exclusive lock that forces competing writers to wait, whereas <code>SELECT ... FOR SHARE</code> permits simultaneous readers. Sequential tests never trigger lock contention, so only a parallel concurrency test catches the regression.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should you inject an app clock dependency instead of calling <code>Date.now()</code> directly inside auction-closing business logic?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Node.js disables <code>Date.now()</code> inside Fastify route handlers when PostgreSQL transactions are open.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Calling <code>Date.now()</code> couples business rules to real wall-clock time, making exact boundary tests (<code>1ms</code> before vs. after <code>endsAt</code>) flaky or slow; an injected clock enables deterministic testing and ensures one consistent time read after acquiring the row lock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">An injected clock automatically converts browser local time into integer cents before writing to Postgres.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Calling <code>Date.now()</code> bypasses UTC <code>TIMESTAMPTZ</code> storage in PostgreSQL and writes naive local timestamps.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Injecting a clock lets production use the real system clock while tests control time deterministically to the millisecond. Reading the injected clock *after* acquiring the row lock guarantees the close decision and stored timestamp belong to the exact same serialized moment.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does Socket.IO require a Redis pub/sub backplane in production, and why must <code>auction:changed</code> events emit only after PostgreSQL <code>COMMIT</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Redis persists WebSocket messages permanently to disk with AOF enabled, and emitting before <code>COMMIT</code> slows down browser rendering.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Socket.IO cannot create per-auction rooms without Redis, and emitting after <code>COMMIT</code> allows the server to skip HTTP refetching.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Redis replaces PostgreSQL row locking across replicas, and emitting after <code>COMMIT</code> prevents CORS errors in Jaeger.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">With multiple API replicas behind a load balancer, a browser on Instance 2 would miss bids handled by Instance 1 unless Redis fans events out to all replicas; emitting only after <code>COMMIT</code> prevents broadcasting bids that later roll back.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In-memory Socket.IO only reaches sockets on the same Node process; a Redis pub/sub backplane relays room events across all API replicas. Emitting post-commit ensures viewers never receive notifications for rolled-back transactions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What distributed-systems failure mode does the Transactional Outbox pattern solve between PostgreSQL and RabbitMQ?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Postgres and RabbitMQ cannot share one atomic transaction, so a crash after closing an auction in Postgres but before publishing to RabbitMQ would permanently lose the close event; writing the close and an outbox row in the same Postgres transaction guarantees eventual publishing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">RabbitMQ cannot route messages with the <code>auction.closed</code> key unless every consumer polls PostgreSQL directly every second.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">PostgreSQL drops <code>TIMESTAMPTZ</code> columns when publishing to AMQP unless an outbox table converts them to strings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The Transactional Outbox eliminates the need for RabbitMQ publisher confirms or consumer idempotency.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Without an outbox, a crash between <code>COMMIT</code> in Postgres and <code>publish</code> to RabbitMQ leaves the auction closed with no notification ever sent. Recording both the state change and the outbox event in one local Postgres transaction—then marking it published only after RabbitMQ publisher confirms—prevents lost events.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must both RabbitMQ notification consumers and Stripe webhook handlers be idempotent (replay-safe)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Both RabbitMQ and Stripe guarantee exactly-once delivery, but Fastify executes every <code>POST</code> route twice by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Browsers automatically replay <code>POST /webhooks/stripe</code> every second until the user refreshes the page.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Both message brokers and webhooks provide at-least-once delivery—crashes before <code>ack</code> or slow responses trigger duplicate deliveries—so database uniqueness constraints (<code>UNIQUE</code>, <code>ON CONFLICT DO NOTHING</code>) ensure repeated processing causes no duplicate notifications or payments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Idempotency allows the server to skip cryptographic webhook signature verification on retried requests.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; At-least-once delivery means duplicates are a normal operating condition, not an edge case. Enforcing uniqueness at the database boundary (<code>PRIMARY KEY</code>, <code>UNIQUE (event, recipient)</code>, <code>ON CONFLICT DO NOTHING</code>) makes replays completely harmless.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does a single Jaeger &#x27;golden trace&#x27; stay connected across a bid, an auction close minutes later, a RabbitMQ notification worker, and Stripe webhook settlement?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Jaeger automatically merges all spans from the same IP address within a 15-minute window into one trace ID.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">By persisting the W3C <code>traceparent</code> context in the PostgreSQL outbox row and session record, copying it into RabbitMQ headers and webhook metadata, and extracting it in downstream workers (<code>contextFromTraceparent</code>) so each hop continues the same trace ID.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">By keeping a single HTTP connection open from bid creation until Stripe checkout completes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">By disabling <code>ParentBasedSampler</code> so every service generates a fresh root span with the auction slug as its trace ID.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; HTTP libraries propagate trace headers automatically, but async boundaries (DB outbox tables, message queues, delayed webhooks) break traces unless you explicitly persist <code>activeTraceparent()</code> and reconstruct the parent context with <code>contextFromTraceparent()</code> in each consumer.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Codex workflows, how do Model, Effort, and Speed differ, and how do Custom Instructions differ from <code>AGENTS.md</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Effort controls network latency while Speed controls reasoning quality; Custom Instructions apply only to one repo while <code>AGENTS.md</code> applies globally.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Using a cheaper model removes the need for automated tests; <code>AGENTS.md</code> is ignored by Codex unless imported via <code>@CLAUDE.md</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Speed and Effort are synonyms for token budget; both Custom Instructions and <code>AGENTS.md</code> should list every current file path in the repo.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Model is which brain you pick, Effort controls hidden reasoning tokens (overthinking wastes tokens on simple tasks), and Speed affects only latency; Custom Instructions apply silently across all chats while <code>AGENTS.md</code> lives in the repo to scope rules to that codebase.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Choosing the right Model and Effort prevents wasted reasoning tokens, and letting a strong model write plans/tests provides back pressure for cheaper implementation models. <code>AGENTS.md</code> scopes rules to a repository, whereas Custom Instructions apply globally across all projects.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should you build in vertical slices rather than horizontal layers, and what is the rule for maintaining <code>AGENTS.md</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Vertical slices complete all database migrations across all 8 parts before creating any UI; <code>AGENTS.md</code> should document the exact current state of every file.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A vertical slice cuts through DB migration, API endpoint, React UI, and tests at once to deliver one browser-reviewable behavior; curate <code>AGENTS.md</code> like a garden by keeping constraints and canonical commands while deleting stale descriptions of current file state.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Vertical slices skip automated tests in favor of text summaries from the agent; <code>AGENTS.md</code> is replaced by <code>GRILL.md</code> once Part 1 passes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Vertical slices keep frontend and backend in separate Git repositories; <code>AGENTS.md</code> cannot be shared with Claude Code.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Vertical slices (starting with the thin <code>React -&gt; Fastify -&gt; Postgres</code> <code>/api/health</code> slice) deliver end-to-end verifiable behavior early, and headed Playwright puts you in the reviewer&#x27;s chair. Keeping <code>AGENTS.md</code> focused on durable constraints/commands—and referencing <code>@AGENTS.md</code> in <code>CLAUDE.md</code>—prevents stale-doc drift.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does Grilling (<code>grill-with-docs</code>) improve on default Plan Mode, and which backend and context-hygiene practices are established alongside it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Grilling interviews you in structured rounds before coding to lock edge-case decisions into <code>GRILL.md</code> and 2-4 vertical slices; store money as integer <code>_cents</code>, timestamps as UTC <code>TIMESTAMPTZ</code>, use plain parameterized SQL, and keep chats clean via compaction, side chats, and a new chat per task.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Grilling skips human review by auto-accepting all agent assumptions; store money as <code>FLOAT</code> dollars, use an ORM to hide SQL, and keep all 8 parts in one continuous chat thread.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Grilling enforces business rules exclusively in React UI components to reduce Fastify latency, and relies on chat history instead of <code>GRILL.md</code> or ADRs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Grilling runs Playwright tests before writing a database schema, and avoids committing after each slice so all diffs stay in one large PR.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Grilling surfaces architectural assumptions early when changes are free. Pairing it with integer <code>_cents</code>, UTC <code>TIMESTAMPTZ</code>, parameterized SQL, API-enforced rules (<code>409 Conflict</code>), and disciplined context hygiene prevents both backend bugs and long-chat agent drift.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What are the best practices for running AI code reviews and writing debugging prompts when investigating a subtle defect?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Run <code>/review</code> in the same chat that wrote the code using the cheapest model so it remembers its own intent, and always use vague prompts like &#x27;find the bug&#x27;.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Treat every <code>P2</code> badge as a mandatory release blocker and delegate final triage decisions to the reviewer model.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Give the debugging agent production database credentials so it can reproduce concurrency issues against live customer traffic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Commit first, run <code>/review last commit</code> in a fresh chat with the strongest model (ideally pairing two different models like Codex + Claude to defeat shared blind spots), triage <code>P1</code> vs. <code>P2</code> as a human, and use prescriptive prompts to control investigation scope.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; A fresh chat prevents confirmation bias, cross-model reviews catch blind spots a single model misses, and <code>P1</code>/<code>P2</code> badges are advisory opinions triaged by the human. Prescriptive prompts prevent shortcutting when testing reasoning—or deliberately direct the agent to reproduce first and check Git history in real debugging.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the real-time and async-close architecture, how do <code>createRefreshCoalescer</code> (thin event pattern) and <code>FOR UPDATE SKIP LOCKED</code> work together to keep the system scalable?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>createRefreshCoalescer</code> cancels all incoming HTTP responses immediately, while <code>SKIP LOCKED</code> forces all Close Worker replicas to process the same expired auction for redundancy.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>createRefreshCoalescer</code> embeds full auction payloads inside Redis pub/sub messages, while <code>SKIP LOCKED</code> disables transactions in the Close Worker.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>createRefreshCoalescer</code> collapses overlapping socket bursts into one in-flight HTTP refetch plus at most one trailing refresh (resetting state in <code>finally</code>), while <code>FOR UPDATE SKIP LOCKED</code> lets multiple Close Worker replicas poll expired auctions in parallel without colliding on the same row.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>createRefreshCoalescer</code> retries failed fetches in an infinite synchronous loop, while <code>SKIP LOCKED</code> replaces the need for an outbox table.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Thin socket signals paired with <code>createRefreshCoalescer</code> avoid client-side state merge bugs and redundant HTTP floods during bidding wars. On the backend, <code>FOR UPDATE SKIP LOCKED</code> lets horizontal Close Worker replicas safely claim distinct expired auctions in parallel.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do <code>/goal</code> and Git worktrees change your engineering workflow for backlog issues, and what must you verify when reviewing an agent-authored PR?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>/goal</code> runs an autonomous plan -&gt; execute -&gt; verify -&gt; re-plan loop until acceptance criteria pass, Git worktrees isolate parallel branches in separate directories without file collisions, and PR review must verify test claims directly (e.g., confirming slow headed E2E tests actually ran).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>/goal</code> executes a single turn and stops immediately; Git worktrees copy the <code>.git</code> repository into a new cloud VM; and PR review can trust the agent&#x27;s summary without reading schema diffs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Vague exploratory issues always produce production-ready PRs under <code>/goal</code>, while concrete issues with acceptance criteria only produce ADRs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Git worktrees share a single working directory so two <code>/goal</code> runs can edit the same file simultaneously.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Unlike a normal turn, <code>/goal</code> iterates autonomously until criteria are met, and Git worktrees let a background <code>/goal</code> run cleanly in parallel with your main workspace. Because agents can over-claim test coverage (e.g., skipping slow E2E tests), always list required commands in <code>AGENTS.md</code> and verify directly.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Part 7 (Winner Checkout) and Part 8 (OpenTelemetry + Jaeger), which pair of security and observability practices is essential?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Trust the checkout price sent from the browser and mark the order paid upon redirect to the success URL; log full customer emails and card numbers in Jaeger span attributes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Mark every rejected low bid (<code>409 BID_TOO_LOW</code>) and declined test card as <code>SpanStatusCode.ERROR</code> so every business rejection turns red in Jaeger.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Disable <code>StripeRootSampler</code> so <code>/health</code> probes flood Jaeger with traces, and send raw credit card numbers through Fastify before forwarding to Mock Stripe.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Keep raw card numbers off the Auction API, read the authoritative winning bid from Postgres, mark paid only on a cryptographically verified <code>POST /webhooks/stripe</code> event; keep Jaeger high-signal by dropping noisy healthchecks (<code>StripeRootSampler</code>), excluding PII from tags, and reserving red error spans for real failures.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Server-owned pricing, hosted checkout, and signed webhooks prevent forged payments. In observability, custom root sampling (<code>StripeRootSampler</code>), PII-free IDs/amounts in attributes, and reserving <code>SpanStatusCode.ERROR</code> for genuine failures (<code>ECONNREFUSED</code>, timeouts, slow queries) keep traces actionable.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -997,26 +997,88 @@ Every layer in this system exists to cover a specific weakness of the layer bene
 
 ## 13. Quick Self-Check Questions
 
+
 1. **Why must you always embed user questions and PDF chunks with the exact same embedding model?**
-   *Answer:* Different embedding models map text into completely different vector spaces (and often different dimensions). Comparing vectors from two different models yields meaningless similarity distances or a dimension mismatch error.
-
-2. **Why does the system use two separate graders—an Answer Grader and a Hallucination Grader—instead of just one?**
-   *Answer:* Relevance and grounding are independent properties. An answer can be completely on-topic while inventing facts not in the source (relevant = `yes`, grounded = `no`), or strictly faithful to the source while failing to answer what the user actually asked (relevant = `no`, grounded = `yes`).
-
-3. **In the Hallucination Grader task, what does an output of `yes` mean?**
-   *Answer:* `yes` means the answer is **grounded and safe** (no hallucination detected). A `no` means unsupported facts were found and triggers the Answer Generator's web-search fallback.
-
-4. **How does the Router decide between `vectorstore` and `websearch` without reading the PDF, and what protects the system if it guesses wrong?**
-   *Answer:* It compares the semantic meaning of the question against the one-line `PDF_TOPIC` hint. If it mistakenly routes to `vectorstore`, the Retriever falls back to `web_search_tool` upon receiving `NOT_FOUND_IN_DOCUMENT`, and the two graders + Answer Generator provide a second fallback net.
-
-5. **Why does this architecture use two different LLMs instead of one?**
-   *Answer:* Different roles have different priorities. The five orchestrating agents need strong reasoning and reliable tool calling (DeepSeek), whereas the inner `rag_tool` only summarizes retrieved chunks mid-flow, where a fast Groq model keeps total latency down.
-
-6. **Why does `rag_tool` return both the synthesized answer and the 4 raw chunks?**
-   *Answer:* The raw chunks serve as verifiable "receipts" passed via task `context` to the Hallucination Grader so it can check whether every claim in the draft answer is actually supported by the source text.
-
-7. **When an agent calls a tool with missing arguments or outputs rambling text that breaks the next step, what should you fix first?**
-   *Answer:* Fix the prompts—specifically the tool's docstring, the agent's `backstory`, and the task's `description` and `expected_output` (e.g., enforcing one-word grader outputs and explicitly telling the agent to pass `{question}`)—before rewriting Python code.
-
+   - **A.** Different embedding models map text into incompatible vector spaces (and often different dimensions), making similarity distances meaningless or causing a dimension mismatch error.
+   - **B.** ChromaDB deletes its local disk directory automatically if two different model names are imported in the same Python process.
+   - **C.** CrewAI's `PDFSearchTool` requires the embedding model to have the same parameter count as the main reasoning LLM.
+   - **D.** Using a different query embedding model disables Tavily web search fallback inside `retriever_task`.
+   - **Answer:** **A** — Each embedding model learns its own coordinate space and dimensionality (e.g., 384 dimensions for `BAAI/bge-small-en-v1.5`). Comparing vectors produced by two different models yields meaningless distances or fails with a dimension mismatch.
+2. **Why does the Agentic RAG team use two separate graders—an Answer Grader and a Hallucination Grader—instead of a single combined grader?**
+   - **A.** CrewAI restricts each agent to reading at most one sentence of context, so two agents are required to inspect four chunks.
+   - **B.** Relevance and grounding are independent properties: an answer can be on-topic while inventing facts not in the chunks (`yes` / `no`), or strictly faithful to the chunks while failing to answer the user's question (`no` / `yes`).
+   - **C.** The Answer Grader runs on Groq while the Hallucination Grader runs locally on Ollama to save API credits.
+   - **D.** The Answer Grader checks only web results while the Hallucination Grader checks only PDF results.
+   - **Answer:** **B** — Relevance ('Did you answer what was asked?') and grounding ('Is every claim backed by the retrieved receipts?') are orthogonal. Separating them into two focused specialists prevents a plausible-sounding fabrication or an accurate-but-off-topic excerpt from slipping through.
+3. **In `hallucination_task`, what does an output of `yes` from the Hallucination Grader mean?**
+   - **A.** Yes, a hallucination was detected and the Answer Generator must immediately discard the draft.
+   - **B.** Yes, the user's question is out of scope for the PDF and should be re-routed to the Router agent.
+   - **C.** Yes, the draft answer is grounded and safe (supported by the retrieved evidence), with no hallucination detected.
+   - **D.** Yes, the Retriever must fetch four additional chunks from ChromaDB before synthesis.
+   - **Answer:** **C** — A common pitfall is misreading `yes` as 'yes, there is a hallucination.' In this architecture, `yes` means **grounded/safe**, whereas `no` means unsupported claims were found and triggers the Answer Generator's fresh web-search fallback.
+4. **How does the Router agent decide between `vectorstore` and `websearch` without opening the PDF, and what protects the system if it guesses wrong?**
+   - **A.** It runs a full SQL `LIKE` query against the PDF filename, and if it guesses wrong, ChromaDB automatically queries Google.
+   - **B.** It inspects the first 10 pages of the PDF at startup, and if it guesses wrong, `Process.sequential` restarts the crew from Task 1.
+   - **C.** It routes purely by checking whether the question contains exact keywords from the PDF title, with no fallback if it misses.
+   - **D.** It compares the semantic meaning of the question against the one-line `PDF_TOPIC` hint; if it wrongly picks `vectorstore`, the Retriever falls back to `web_search_tool` on `NOT_FOUND_IN_DOCUMENT`, and the dual graders plus Answer Generator provide a second fallback net.
+   - **Answer:** **D** — The Router never reads the PDF—it relies on `PDF_TOPIC` (which must be updated whenever you swap PDFs). If it misroutes an out-of-scope question to `vectorstore`, `rag_tool` returns `NOT_FOUND_IN_DOCUMENT`, prompting the Retriever to call `web_search_tool`, backed up by the graders and Answer Generator.
+5. **Why does this CrewAI architecture use two different LLMs (`get_main_llm()` and `get_rag_llm()`) instead of one?**
+   - **A.** The five orchestrating agents need strong reasoning and reliable tool calling (e.g., DeepSeek via OpenRouter), whereas the inner `rag_tool` only summarizes retrieved chunks mid-flow, where an ultra-fast Groq model keeps total latency down.
+   - **B.** CrewAI forbids two tasks in the same `Crew` from sharing the same LLM instance.
+   - **C.** OpenRouter models cannot read text extracted from PDFs, so Groq must be used for all document-related tasks.
+   - **D.** Groq models are required to compute the 384-dimensional ChromaDB embeddings while OpenRouter generates the final prose.
+   - **Answer:** **A** — Different roles have different priorities. Pairing a strong reasoning/tool-calling main LLM with an ultra-low-latency Groq summarizer (`temperature=0.0`) inside `rag_tool` keeps multi-step runs snappy without sacrificing orchestration quality.
+6. **Why does `rag_tool` return both the synthesized draft answer AND the 4 raw retrieved chunks?**
+   - **A.** So the Router agent can update `PDF_TOPIC` automatically on the next turn.
+   - **B.** The raw chunks act as verifiable 'receipts' passed via task `context` to the Hallucination Grader so it can audit whether every claim in the draft answer is supported by source text.
+   - **C.** Because `PDFSearchTool` cannot return fewer than 4 chunks without throwing a Pydantic validation error.
+   - **D.** So the Answer Generator can print all 4 raw chunks verbatim at the bottom of the user's final response.
+   - **Answer:** **B** — Without the raw chunks, the Hallucination Grader would have nothing to verify the draft answer against. Passing both the draft answer and raw chunks via `context=[retriever_task, grader_task]` gives the auditor concrete receipts.
+7. **During testing, the Retriever calls `web_search_tool` with missing arguments, or a grader outputs a full paragraph instead of `yes`/`no` and confuses the next agent. What should you fix first?**
+   - **A.** Switch ChromaDB to a managed cloud vector database and double `TOP_K` from 4 to 8.
+   - **B.** Increase `temperature` from `0.1` to `0.9` so the agents explore more creative tool calls.
+   - **C.** Read the terminal trace and tighten the prompts first—specifically the tool's docstring, the agent's `backstory`, and the task's `description` and `expected_output`—before rewriting Python code.
+   - **D.** Set `allow_delegation=True` on all five agents so they can ask each other for the missing arguments.
+   - **Answer:** **C** — In CrewAI, tool docstrings, agent backstories, and task descriptions/expected outputs *are* the control prompts. Real-world bugs like missing tool arguments or chatty graders are fixed by tightening those instructions (e.g., 'pass `{question}`' and 'output exactly one word: `yes` or `no`').
 8. **When should you stick with Plain RAG instead of building Agentic RAG?**
-   *Answer:* Stick with Plain RAG when all answers live strictly inside static documents, you need 1–2 second responses at near-zero cost, and occasional mistakes are low-stakes. Upgrade to Agentic RAG when you need live/external data or when hallucinations are costly (finance, healthcare, legal).
+   - **A.** When users frequently ask about live news, weather, or external APIs alongside internal PDFs.
+   - **B.** When hallucinated policies carry severe financial, medical, or legal risk and must be audited before delivery.
+   - **C.** When you need to route queries dynamically across a private document store, a SQL database, and web search.
+   - **D.** When all answers live strictly inside static documents, you need 1–2 second responses at near-zero cost, and occasional mistakes are low-stakes.
+   - **Answer:** **D** — Agentic RAG trades ~7–8 LLM calls and ~15–30 seconds of latency for dynamic routing and double verification. Start with Plain RAG when the corpus is static, sub-2-second low-cost replies are required, and stakes are low.
+9. **Trace Path C (Failure / Fallback Line): the Router outputs `vectorstore`, the Retriever returns a draft answer with 4 PDF chunks, the Answer Grader outputs `yes`, and the Hallucination Grader outputs `no`. What happens next?**
+   - **A.** The Answer Generator sees a `no`, rejects the untrusted draft, runs a fresh `web_search_tool` query, and writes the final answer from the web results.
+   - **B.** The crew immediately aborts and prints `NOT_FOUND_IN_DOCUMENT` to the user without calling the Answer Generator.
+   - **C.** The Answer Generator polishes the PDF draft anyway because the Answer Grader already confirmed it was relevant.
+   - **D.** CrewAI automatically lowers `TOP_K` to 1 and re-runs `router_task`.
+   - **Answer:** **A** — `answer_task` receives `context=[retriever_task, grader_task, hallucination_task]` and has `tools=[web_search_tool]`. Only when **both** graders output `yes` does it polish the retrieved draft; if either outputs `no`, it triggers a fresh web search.
+10. **In `agents.py` and `tasks.py`, why are tools attached to `Task` definitions rather than `Agent` definitions, and what purpose does `max_iter=5` serve?**
+   - **A.** Attaching tools to tasks lets the Router run without an LLM, and `max_iter=5` sets the number of PDF chunks fetched per query.
+   - **B.** Attaching tools to tasks lets the same agent definition be reused with different toolsets across tasks, while `max_iter=5` acts as a loop safety brake to prevent runaway think-and-act credit burn.
+   - **C.** CrewAI only supports `Process.sequential` when tools live on tasks, and `max_iter=5` caps the maximum number of characters in `expected_output`.
+   - **D.** Attaching tools to tasks bypasses `MAX_RPM` rate limits, and `max_iter=5` forces every agent to retry its tool call five times.
+   - **Answer:** **B** — Placing tools on tasks keeps agent definitions clean and reusable. Setting `max_iter=5` caps an agent's reasoning/tool loop so a confused model cannot spin indefinitely and burn API credits.
+11. **What is the role of `clean_text()` in `llms.py`, and why are low temperatures (`0.1` for main LLM, `0.0` for Groq RAG LLM) configured?**
+   - **A.** `clean_text()` translates non-English PDFs into English, and low temperatures increase output length.
+   - **B.** `clean_text()` removes Markdown tables from chunks, and low temperatures disable tool calling.
+   - **C.** `clean_text()` strips `<think>...</think>` reasoning blocks emitted by models like DeepSeek-R1 so downstream agents and sentinel checks (`NOT_FOUND_IN_DOCUMENT`) only see the clean answer, while low temperatures keep routing, grading, and faithfulness deterministic.
+   - **D.** `clean_text()` encrypts API keys loaded from `.env`, and low temperatures reduce ChromaDB disk usage.
+   - **Answer:** **C** — Reasoning models like DeepSeek-R1 emit private chain-of-thought inside `<think>...</think>` tags, which can break exact string checks or confuse downstream agents. `clean_text()` strips those blocks, and low temperatures (`0.1` / `0.0`) keep routing, grading, and grounded summarization consistent.
+12. **How does `tools.py` prevent vector-space collisions when you switch PDFs or embedding models, and how does `web_search_tool` handle Tavily API outages?**
+   - **A.** It wipes the entire disk folder on every run and lets Tavily exceptions crash the Python process immediately so the user restarts.
+   - **B.** It stores all PDFs in one shared `default` ChromaDB collection and retries Tavily infinitely in a `while True` loop.
+   - **C.** It hashes the user's question as the ChromaDB collection name and falls back to `urllib` scraping when Tavily fails.
+   - **D.** It names each ChromaDB collection `<pdf stem>_<embedding model>` (sanitized and truncated to 60 chars) to isolate incompatible vector shelves, and wraps Tavily calls in `try/except` to return `WEB_SEARCH_FAILED: <error>` instead of crashing the crew.
+   - **Answer:** **D** — Encoding both the PDF stem and embedding model name into `collection_name` guarantees that changing PDFs or `EMBEDDING_MODEL` creates a fresh isolated shelf automatically. Catching Tavily exceptions and returning `WEB_SEARCH_FAILED: ...` keeps the crew alive gracefully.
+13. **When running Agentic RAG locally via Ollama (`LLM_MODE=ollama`), why does the guide warn against using tiny 1.5B models instead of `deepseek-r1:8b` or larger?**
+   - **A.** Tiny 1.5B models frequently fail structured tool calling, causing the Retriever and Answer Generator to stall or omit tool arguments.
+   - **B.** Ollama only listens on port `11434` for models that are 8B parameters or larger.
+   - **C.** 1.5B models cannot accept prompts shorter than 1,000 tokens without hallucinating `WEB_SEARCH_FAILED`.
+   - **D.** CrewAI's `@lru_cache(maxsize=1)` decorator only caches models that consume at least 8 GB of RAM.
+   - **Answer:** **A** — While 1.5B models download quickly, they struggle with reliable structured function calling, causing tool-using agents like the Retriever to stall. Using an 8B+ model (`deepseek-r1:8b`, ~8 GB RAM) is the practical floor for local agentic runs.
+14. **When scaling this CrewAI Agentic RAG architecture for multi-user enterprise production, which two upgrades does the guide recommend?**
+   - **A.** Remove both graders to cut latency to 1 second, and hard-code the OpenRouter model ID directly into `agents.py`.
+   - **B.** Give the Router a quick 'peek' tool to probe vector similarity scores instead of relying solely on `PDF_TOPIC`, and place long-running multi-agent jobs behind a message queue with multiple replicas behind a load balancer.
+   - **C.** Merge all five agents into one monolithic prompt and store `.env` credentials inside ChromaDB metadata.
+   - **D.** Replace `web_search_tool` with `step0_simulate_flow.py` and run `Process.sequential` inside a single synchronous HTTP request thread.
+   - **Answer:** **B** — A 'peek' tool lets the Router inspect actual top-k similarity scores rather than guessing purely from `PDF_TOPIC`, and because multi-agent runs take seconds to minutes, production deployments decouple them behind a message queue with horizontally scaled workers behind a load balancer.

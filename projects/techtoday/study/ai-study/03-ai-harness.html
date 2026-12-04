@@ -1111,38 +1111,246 @@ sources (3):
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">6</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-7-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Does the LLM actually run the Python code inside a <code>@tool</code> function?</p>
-    <p>No. The LLM only outputs an <code>AIMessage</code> containing a structured <code>tool_calls</code> request (name + arguments). LangChain executes the Python function and passes the output back as a <code>ToolMessage</code>.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">What three pieces of information does <code>@tool</code> send to the LLM so it knows when and how to call a function?</p>
-    <p>The function <strong>name</strong>, <strong>type hints</strong>, and <strong>docstring</strong>.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why might a single <code>AIMessage</code> trigger multiple tool calls at the same step?</p>
-    <p>Modern LLMs support <strong>parallel tool calling</strong>, emitting multiple entries in <code>AIMessage.tool_calls</code> to gather information concurrently in one turn.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why is an official vendor tool like <code>TavilySearch()</code> usually better than a custom <code>search(query: str)</code> wrapper?</p>
-    <p>It removes wrapper maintenance and exposes a much richer parameter schema (<code>time_range</code>, <code>topic</code>, <code>search_depth</code>, domain filters) that the LLM can leverage autonomously.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What is the difference between <code>ProviderStrategy</code> and <code>ToolStrategy</code> for <code>response_format</code>?</p>
-    <p><code>ProviderStrategy</code> uses native provider-side JSON schema enforcement, while <code>ToolStrategy</code> emulates structured output on models without native support by registering a schema-typed tool for the final answer.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Where should application code read the validated Pydantic object from when <code>response_format</code> is enabled?</p>
-    <p>From <code>result[&quot;structured_response&quot;]</code> — never by manually parsing <code>result[&quot;messages&quot;][-1].text</code>.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Does the LLM itself execute the Python code inside a <code>@tool</code>-decorated function?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Yes; the LLM runs the Python bytecode inside its remote inference container and returns the result.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Yes, but only when <code>ProviderStrategy</code> is enabled on OpenAI or Anthropic models.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">No; the LLM only emits a structured <code>tool_calls</code> request (name and arguments) inside an <code>AIMessage</code>, while LangChain runs the Python function on the host and feeds back a <code>ToolMessage</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">No; <code>@tool</code> compiles the Python function into a prompt string that the LLM simulates mentally.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The execution boundary is fundamental in agent design: the LLM never runs code. It outputs an <code>AIMessage</code> with <code>tool_calls</code>, and the LangChain runtime executes the Python function and appends the output as a <code>ToolMessage</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What three pieces of information does LangChain&#x27;s <code>@tool</code> decorator extract from a Python function to build the &quot;menu card&quot; sent to the LLM?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The function <strong>name</strong>, <strong>type hints</strong>, and <strong>docstring</strong>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The function <strong>body</strong>, <strong>line numbers</strong>, and <strong>module filename</strong>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The function <strong>return value</strong>, <strong>execution latency</strong>, and <strong>exception types</strong>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The function <strong>author</strong>, <strong>unit tests</strong>, and <strong>environment variables</strong>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>@tool</code> inspects the function name (identifies the capability), type hints (defines the input/output JSON schema), and docstring (explains when to use the tool and what each argument means).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why might a single <code>AIMessage</code> in an agent trace contain multiple tool calls at the exact same step?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because the previous tool call failed and LangChain automatically retried it with modified arguments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>create_agent()</code> always duplicates each tool call to cross-check factual accuracy.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>agent_trace_printer.py</code> merges separate agent runs into one <code>AIMessage</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because modern LLMs support <strong>parallel tool calling</strong>, emitting multiple entries in <code>AIMessage.tool_calls</code> to gather information concurrently in one turn.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; For broad research queries (such as finding upcoming meetups), modern LLMs often emit multiple complementary tool calls in a single <code>AIMessage</code>. LangChain executes all of them and appends a <code>ToolMessage</code> for each before the next LLM turn.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is an official vendor tool like <code>langchain_tavily.TavilySearch()</code> usually preferable to a hand-written <code>search(query: str)</code> wrapper?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It bypasses the need for a <code>TAVILY_API_KEY</code> in <code>.env</code> by routing through LangChain&#x27;s servers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It removes wrapper maintenance and exposes a much richer parameter schema (<code>time_range</code>, <code>topic</code>, <code>search_depth</code>, domain filters) that the LLM can leverage autonomously.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It executes directly inside the LLM so no <code>ToolMessage</code> round-trip is required.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It forces the agent to run strictly one search call per query, preventing parallel tool calls.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Vendor-maintained tools eliminate SDK boilerplate and expose rich optional schema parameters (such as <code>time_range=&#x27;month&#x27;</code> or <code>include_domains</code>), allowing the LLM to narrow searches intelligently without extra prompting.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do <code>ProviderStrategy</code> and <code>ToolStrategy</code> differ when enforcing <code>response_format</code> on an agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>ProviderStrategy</code> validates outputs locally with regex, whereas <code>ToolStrategy</code> sends outputs to LangSmith for validation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>ProviderStrategy</code> only works with local Ollama models, whereas <code>ToolStrategy</code> is required for OpenAI and Anthropic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>ProviderStrategy</code> uses the model provider&#x27;s native JSON-schema structured output enforcement, whereas <code>ToolStrategy</code> injects a synthetic schema-typed tool that the model calls to deliver its final answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>ProviderStrategy</code> returns a plain dictionary, whereas <code>ToolStrategy</code> returns a Pydantic <code>BaseModel</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; LangChain automatically selects <code>ProviderStrategy</code> for providers with native structured-output support (OpenAI, Anthropic, xAI) and falls back to <code>ToolStrategy</code> (a synthetic final-answer tool whose arguments match the Pydantic schema) for other models.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When <code>response_format=AgentAnswer</code> is passed to <code>create_agent(...)</code>, where should downstream application code read the validated Pydantic object?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">From <code>result[&quot;structured_response&quot;]</code>, never by manually parsing <code>result[&quot;messages&quot;][-1].text</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">From <code>result[&quot;messages&quot;][0].content</code> using <code>json.loads()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">From <code>result[&quot;tool_calls&quot;][0][&quot;args&quot;]</code> inside the final <code>ToolMessage</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">From <code>result[&quot;response_metadata&quot;][&quot;pydantic&quot;]</code> on the root trace.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; When <code>response_format</code> is enabled, LangChain populates <code>result[&quot;structured_response&quot;]</code> with the validated Pydantic instance directly, eliminating fragile regex or JSON string parsing of raw message text.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the standard 4-message trajectory stored in <code>result[&quot;messages&quot;]</code> for an agent run that makes one tool call and then answers?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>SystemMessage</code> → <code>HumanMessage</code> → <code>ToolMessage</code> → <code>AIMessage</code></span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>HumanMessage</code> → <code>AIMessage</code> (with <code>tool_calls</code>) → <code>ToolMessage</code> → final <code>AIMessage</code> (no <code>tool_calls</code>)</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>HumanMessage</code> → <code>ToolMessage</code> → <code>AIMessage</code> (with <code>tool_calls</code>) → <code>HumanMessage</code></span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>AIMessage</code> → <code>HumanMessage</code> → <code>AIMessage</code> (with <code>tool_calls</code>) → <code>ToolMessage</code></span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; A single-round ReAct loop begins with <code>HumanMessage</code>, followed by an <code>AIMessage</code> requesting a tool call, a <code>ToolMessage</code> containing the tool&#x27;s output, and a final <code>AIMessage</code> with empty <code>tool_calls</code> synthesizing the answer.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>agent_trace_printer.py</code>, why does <code>print_agent_trace()</code> pass tool payloads through <code>_one_line(text, limit=160)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To reduce the number of tokens sent back to the LLM on the next ReAct iteration.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To strip HTML tags before saving the trace into a SQL database.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">To convert <code>ToolMessage</code> objects into <code>AIMessage</code> objects for LangSmith.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">To collapse whitespace and truncate large JSON search results so the reasoning trail stays readable without flooding the terminal.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Live search APIs return large JSON payloads that quickly overwhelm terminal output. <code>_one_line()</code> squashes whitespace and truncates long strings with a <code>(+N chars)</code> indicator so you can inspect the agent&#x27;s steps at a glance.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Your agent answers a live-weather question using outdated training knowledge instead of invoking your <code>@tool</code> search function. What is the most likely root cause?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">You forgot to pass <code>temperature=1.0</code> to <code>ChatOpenAI</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The tool function did not include a <code>print()</code> statement inside its body.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The tool&#x27;s docstring is vague or missing, so the LLM does not realize when it should call the tool.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The tool returned a <code>str</code> instead of a <code>dict</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Because the <code>@tool</code> docstring is sent directly to the LLM as part of its tool schema, an unclear or incomplete docstring often causes the model to skip the tool and answer from stale memory.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does Script 01 (<code>01_agent_with_placeholder_tool.py</code>) start with a hardcoded fake weather tool before integrating Tavily in Script 02?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It lets you deterministically verify the 4-message ReAct loop and unit-test the tool without external API keys, network flakiness, or rate limits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain requires registering a dummy tool before <code>TavilySearch</code> can be imported.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Placeholder tools skip the <code>ToolMessage</code> step to reduce OpenAI token costs by 50%.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Hardcoded tools run directly inside the LLM, whereas live tools run on the host.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Starting with a deterministic placeholder isolates the mechanics of the ReAct loop from external network dependencies, API keys, and rate limits, and demonstrates that swapping the tool body later leaves the agent loop untouched.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Script 02, the custom <code>search</code> tool returns Tavily&#x27;s Python <code>dict</code> containing <code>title</code>, <code>url</code>, <code>content</code>, and <code>score</code>. How does the LLM consume this dictionary?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">You must manually format the dictionary into Markdown bullet points or LangChain raises a <code>TypeError</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain automatically serializes the JSON-serializable <code>dict</code> into text inside the <code>ToolMessage</code> so the LLM can read and synthesize it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LangChain stores the <code>dict</code> in <code>result[&quot;structured_response&quot;]</code> and hides it from the LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The LLM only receives the <code>url</code> strings and fetches the web pages itself.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; LangChain automatically serializes JSON-serializable return values (such as dicts and lists) into text inside the <code>ToolMessage</code>, enabling the LLM to read structured search metadata directly.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In which scenario should you still write a custom <code>@tool</code> wrapper instead of adopting an official vendor tool?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Whenever you want the agent to support parallel tool calling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Whenever you want the LLM to automatically discover extra optional parameters like <code>time_range</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Whenever you plan to enable LangSmith tracing on the agent.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When integrating internal/proprietary APIs, enforcing custom business rules, or deliberately restricting which parameters the LLM is allowed to choose.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Official vendor tools are ideal for public third-party services, but custom <code>@tool</code> wrappers remain essential for proprietary internal APIs, custom business logic, or tightly constraining the parameter surface exposed to the LLM.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When defining <code>Source</code> and <code>AgentAnswer</code> as Pydantic models for <code>response_format</code>, why do class docstrings and <code>Field(description=...)</code> annotations matter?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">They are strictly for human developers and are stripped before calling the LLM API.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">They determine whether LangChain picks <code>ProviderStrategy</code> or <code>ToolStrategy</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">They are compiled into the JSON schema sent to the LLM, acting as prompt instructions that guide what belongs in each field.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">They automatically execute URL reachability checks on every <code>source.url</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Pydantic docstrings and <code>Field(description=...)</code> strings are embedded in the JSON schema sent to the model, functioning as explicit field-level prompt instructions (e.g., ensuring <code>url</code> holds an <code>https://</code> link).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Once you retrieve the validated Pydantic instance via <code>ans = result[&quot;structured_response&quot;]</code>, how do you convert it into a plain Python dictionary if a downstream API requires one?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Call <code>ans.model_dump()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Call <code>json.loads(ans.text)</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Access <code>ans.response_metadata</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Pass <code>ans</code> into <code>print_agent_trace()</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Because <code>result[&quot;structured_response&quot;]</code> is a validated Pydantic <code>BaseModel</code> instance, you can access typed attributes directly (<code>ans.sources</code>) or call <code>ans.model_dump()</code> when a plain <code>dict</code> is needed.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

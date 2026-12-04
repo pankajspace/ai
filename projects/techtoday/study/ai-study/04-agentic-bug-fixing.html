@@ -746,42 +746,214 @@ Final result: Error: Cannot divide by zero. (fixed in 1 attempt)
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">12</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-7-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why does <code>State</code> store both <code>function</code> (callable) and <code>function_string</code> (text)?</p>
-    <p>Python needs the live callable object to execute the function, while GPT needs the source text to read and rewrite it (and the UI needs the original text to compute the diff).</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why should <code>code_fix_node</code> only load the new function instead of executing it directly?</p>
-    <p>If the new function still crashes, letting <code>code_execution_node</code> run it keeps error handling, state updates, and retry routing cleanly inside the LangGraph loop instead of crashing <code>code_fix_node</code>.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">On retry attempt 2, should the agent send the original code or the latest failed fix to GPT?</p>
-    <p>The <strong>latest failed fix</strong> (<code>state.new_function_string or state.function_string</code>), so the model iterates on its previous attempt instead of repeating the same mistake from scratch.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why does <code>code_execution_node</code> record <code>f&quot;{type(e).__name__}: {e}&quot;</code> instead of <code>str(e)</code>?</p>
-    <p>Some exceptions have minimal messages (e.g., <code>str(KeyError(&#x27;INVALID&#x27;))</code> is just <code>&#x27;INVALID&#x27;</code>). Including the exception class name (<code>KeyError: &#x27;INVALID&#x27;</code>) gives the LLM far clearer diagnostic signal.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why does the agent report &quot;No errors detected&quot; on the <code>get_inventory_count</code> missing-SKU example?</p>
-    <p><code>dict.get(sku)</code> quietly returns <code>None</code> without raising an exception. Crash-driven agents cannot detect <strong>silent bugs</strong>; catching them requires assertions or test suites with expected outputs.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why is &quot;fixed&quot; not always the same as &quot;correct&quot; in this demo?</p>
-    <p>The prompt instructs GPT to return an error string on failure, which changes the function&#x27;s return type (e.g., returning <code>str</code> instead of <code>float</code>) and can break downstream callers expecting a number.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why is running <code>exec()</code> directly on the host unsafe in production, and how should it be hardened?</p>
-    <p><code>exec()</code> runs AI-written code with the host process&#x27;s full permissions (file access, <code>.env</code> secrets, network, infinite loops). Production systems must execute generated code in an isolated sandbox (container/VM/subprocess) with no secrets, no network, and a strict timeout.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 12</strong> &middot; Score: <strong>0 / 12</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the LangGraph <code>State</code> model store both <code>function</code> (a <code>Callable</code>) and <code>function_string</code> (a <code>str</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because LangGraph cannot serialize <code>str</code> fields unless paired with a live Python object.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because Python needs the live callable object to execute the function, while GPT needs the source text to rewrite it and the UI needs the original source to compute the diff.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>function</code> stores the patched version while <code>function_string</code> stores the JSON arguments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>exec()</code> requires passing both the original callable and its source string as arguments.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>code_execution_node</code> invokes the live callable <code>state.function(*state.arguments)</code>, whereas <code>code_fix_node</code> sends source text to the LLM and the Gradio/CLI diff viewer compares the original <code>function_string</code> against <code>new_function_string</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should <code>code_fix_node</code> only generate and dynamically load the replacement function rather than executing it immediately?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because LangGraph forbids calling Python functions inside nodes that also call an LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>exec()</code> can only compile a function once per node invocation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>code_fix_node</code> does not have access to <code>state.arguments</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">So that if the patched function still crashes, <code>code_execution_node</code> catches the error, updates <code>State</code>, and lets <code>error_router</code> handle retries cleanly inside the graph loop.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Separating fixing from execution keeps all runtime exception handling, state updates, and retry routing centralized in <code>code_execution_node</code> and <code>error_router</code>, preventing a broken patch from crashing <code>code_fix_node</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">On retry attempt 2, which version of the code should <code>code_fix_node</code> send to GPT?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The <strong>latest failed fix</strong> (<code>state.new_function_string or state.function_string</code>), so the model iterates on its previous attempt instead of repeating the same mistake from scratch.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Always the <strong>original</strong> <code>state.function_string</code>, so the model is not biased by its earlier attempt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A unified diff string from <code>difflib.unified_diff</code> with no full function body.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Only the exception traceback without any source code to minimize prompt tokens.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Sending <code>state.new_function_string or state.function_string</code> ensures that on attempt 2 and beyond, the LLM sees its most recent rewrite along with the new error and can iteratively refine it.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>code_execution_node</code> store <code>f&quot;{type(e).__name__}: {e}&quot;</code> in <code>error_description</code> instead of just <code>str(e)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>str(e)</code> raises a <code>TypeError</code> when serialized inside a Pydantic <code>BaseModel</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because LangGraph&#x27;s <code>error_router</code> parses the prefix before the colon to decide whether to stop.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because some exceptions have minimal messages (e.g., <code>str(KeyError(&#x27;INVALID&#x27;))</code> is just <code>&#x27;INVALID&#x27;</code>), so including the exception class name gives GPT far clearer diagnostic context.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>ChatPromptTemplate</code> requires every placeholder value to contain a colon.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Exceptions like <code>KeyError(&#x27;INVALID&#x27;)</code> stringify to just <code>&#x27;INVALID&#x27;</code>. Prefixing with <code>type(e).__name__</code> produces <code>KeyError: &#x27;INVALID&#x27;</code>, giving the LLM critical context about what failed.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the agent report <code>&quot;No errors detected&quot;</code> on the <code>get_inventory_count</code> example when given a missing SKU?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>MAX_FIX_ATTEMPTS</code> is reached before <code>code_execution_node</code> finishes running.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>dict.get(sku)</code> returns <code>None</code> without raising an exception, and a crash-driven agent cannot detect silent logic bugs without test assertions or expected outputs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>KeyError</code> is intentionally ignored by <code>error_router</code> to avoid modifying dictionary lookups.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>ast.parse()</code> skips functions that return <code>None</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; An exception-driven loop only triggers repairs when code crashes. Silent bugs (like returning <code>None</code> for a missing SKU) require automated test suites or assertions comparing actual outputs against expected values.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is a function being &quot;fixed&quot; by this demo agent not always the same as being &quot;correct&quot; in production software?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>textwrap.dedent()</code> removes Python docstrings from the rewritten function.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>gpt-5-mini</code> always renames the function parameters when adding error handling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because LangGraph discards <code>state.new_function_string</code> as soon as the graph reaches <code>END</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>FIX_PROMPT</code> instructs GPT to return an error string on failure, changing the return type (e.g., <code>str</code> instead of <code>float</code>) and potentially breaking downstream callers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Your prompt encodes an architectural contract: instructing the LLM to return a string on failure prevents the immediate crash, but downstream callers expecting a numeric <code>float</code> may break unless you specify typed exceptions or sentinels.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is running LLM-generated code with <code>exec()</code> directly on the host machine unsafe in production, and how must it be hardened?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>exec()</code> runs AI-written code with the host process&#x27;s full permissions (files, <code>.env</code> secrets, network, infinite loops); production systems must run generated code in an isolated sandbox (container, VM, or timeout-bounded subprocess) with no secrets, no network, and strict resource limits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>exec()</code> cannot define functions with type hints; production systems should replace it with <code>eval()</code> inside a <code>try/except</code> block.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>exec()</code> leaks memory whenever a function raises <code>ZeroDivisionError</code>; production systems should call <code>gc.collect()</code> after each retry.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>exec()</code> only executes code synchronously; production systems should wrap it in <code>async def</code> to isolate the filesystem.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Host-level <code>exec()</code> grants untrusted AI-generated code full access to files, <code>.env</code> credentials, outbound network calls, and unbounded CPU time. Production coding agents require isolated sandboxes with no secrets, no network access, and strict timeouts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In a successful one-shot repair traced with <code>agent.graph.stream(state, stream_mode=&quot;updates&quot;)</code>, how many node runs and LLM calls occur, and why is there a fixed edge from <code>code_fix_node</code> back to <code>code_execution_node</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">2 node runs and 1 LLM call; the fixed edge ensures <code>State.attempts</code> is reset to zero.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">4 node runs and 2 LLM calls; the fixed edge asks GPT to review its own diff before executing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">3 node runs and 1 LLM call; the fixed edge guarantees every proposed fix is re-executed and verified before the graph can reach <code>END</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">3 node runs and 3 LLM calls; the fixed edge runs up to <code>MAX_FIX_ATTEMPTS</code> even after a fix succeeds.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; A one-shot fix runs <code>code_execution_node</code> (crash) → <code>code_fix_node</code> (1 LLM call, <code>attempts=1</code>) → <code>code_execution_node</code> (passes) → <code>END</code>, totaling 3 node runs and 1 LLM call. The fixed edge guarantees no patch exits unverified.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>code_execution_node</code> save the function&#x27;s return value into <code>State.result</code> upon a successful run?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">So <code>run()</code> and <code>execute()</code> can return the answer directly without invoking the function a second time, preventing duplicate side effects like charging a card or sending an email.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>difflib.unified_diff</code> requires <code>State.result</code> to render the red/green HTML diff.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because LangGraph deletes <code>State.function</code> from memory as soon as <code>error</code> becomes <code>False</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>State.result</code> is passed into <code>FIX_PROMPT</code> on the next call to confirm the fix worked.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Caching the successful return value in <code>State.result</code> lets callers retrieve the output immediately without re-executing the target function, which is vital when functions trigger real-world side effects.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What two failure modes are prevented by defining <code>State</code> as a Pydantic <code>BaseModel</code> and setting <code>MAX_FIX_ATTEMPTS = 3</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">SQL injection in the Gradio UI and network timeouts during <code>load_dotenv()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Markdown fence formatting in GPT&#x27;s reply and <code>IndentationError</code> inside <code>exec()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Silent bugs in <code>dict.get()</code> lookups and return-type mismatches in downstream callers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Silent state corruption from misspelled dictionary keys (e.g., <code>erorr</code>) and unbounded retry loops that burn paid LLM calls.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Pydantic <code>BaseModel</code> validates field names and types so typos fail loudly instead of silently corrupting state, while <code>MAX_FIX_ATTEMPTS = 3</code> acts as a safety brake that bounds retry cost on stubborn bugs.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Even though <code>FIX_PROMPT</code> explicitly tells GPT &quot;no explanation, no markdown, no ```<code> </code>`<code> </code><code></code><code> fences&quot;, why does the host pipeline still run </code>clean_llm_code()<code> and </code>ast.parse()<code> before </code>exec()`?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>ChatOpenAI</code> automatically wraps all Python responses in markdown fences by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because prompt instructions are probabilistic requests, not guarantees; stripping fences, normalizing indentation with <code>textwrap.dedent()</code>, and parsing the AST prevent <code>IndentationError</code> or <code>SyntaxError</code> crashes during dynamic loading.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>ast.parse()</code> automatically fixes any remaining runtime bugs before <code>exec()</code> runs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>clean_llm_code()</code> converts synchronous functions into <code>async def</code> for LangGraph.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; LLMs frequently emit fenced code blocks or extra leading indentation despite prompt rules. Defensive cleaning (<code>clean_llm_code</code>) and static AST validation ensure malformed output is caught and retried gracefully instead of crashing the agent.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which pair of inference optimization techniques from Module 04 eliminates repeat LLM calls for identical crashes and improves perceived UI responsiveness during a rewrite?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Switching <code>State</code> to a plain <code>dict</code> and raising <code>MAX_FIX_ATTEMPTS</code> to 10.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Disabling <code>usage_metadata</code> tracking and running <code>ast.parse()</code> inside <code>code_execution_node</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Response caching keyed by a <code>sha256</code> hash of <code>(code + error)</code> and streaming tokens via <code>self.fix_chain.stream(...)</code> to reduce Time To First Token (TTFT).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Passing <code>temperature=1.0</code> to <code>ChatOpenAI</code> and replacing <code>difflib.unified_diff</code> with <code>html.escape</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Hashing <code>(code + error)</code> with <code>sha256</code> avoids paying for duplicate LLM calls on identical crashes, while streaming with <code>self.fix_chain.stream(...)</code> lowers Time To First Token (TTFT) so users see progress immediately in the UI.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -635,38 +635,214 @@ All checks passed! You are ready for the RAG &amp; Agent modules.
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#6-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">6</span>
+                                <span class="part-counter">12</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-6-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why should <code>.env</code> be placed in the main <code>00-basics</code> folder rather than duplicated inside every RAG subfolder?</p>
-    <p><code>python-dotenv</code>&#x27;s <code>load_dotenv()</code> walks upward from the current working directory into parent folders, so a single <code>.env</code> in <code>00-basics</code> serves <code>11-rag-setup</code> and all <code>12-rag-...</code> to <code>15-rag-...</code> modules without duplicating secrets.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why can <code>check_setup.py</code> pass in the terminal while a Jupyter notebook still raises <code>ModuleNotFoundError</code>?</p>
-    <p>Terminal activation of <code>.venv</code> does not automatically change a notebook&#x27;s kernel; the notebook is still executing against a different Python interpreter until you explicitly select the <code>.venv</code> kernel.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why does <code>requirements.txt</code> include both <code>chromadb</code> (with <code>sentence-transformers</code>) and <code>rank_bm25</code>?</p>
-    <p><code>chromadb</code> and embedding models power <strong>dense semantic search</strong>, while <code>rank_bm25</code> powers <strong>sparse keyword search</strong> — together they support hybrid retrieval.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">What is the conceptual difference between the two MiniLM models downloaded by <code>check_setup.py</code>?</p>
-    <p><code>all-MiniLM-L6-v2</code> is a <strong>bi-encoder</strong> that turns text into standalone embedding vectors for fast retrieval, whereas <code>ms-marco-MiniLM-L6-v2</code> is a <strong>cross-encoder reranker</strong> that scores <code>(query, candidate)</code> pairs jointly for higher relevance precision.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why does <code>check_setup.py</code> download local models and make two tiny OpenAI calls in a specific order?</p>
-    <p>It follows a fail-fast sequence (Python version → imports → local model cache warm-up → live API test) so local issues are caught before hitting paid APIs, and large model weights are cached ahead of time.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">What does a successful <code>text-embedding-3-small</code> check return, and why does the chat check pass <code>reasoning_effort=&quot;none&quot;</code>?</p>
-    <p><code>text-embedding-3-small</code> returns a <code>1536</code>-dimensional embedding vector, and <code>reasoning_effort=&quot;none&quot;</code> keeps the <code>gpt-6-luna</code> connectivity smoke test fast and minimal-cost.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 12</strong> &middot; Score: <strong>0 / 12</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should the <code>.env</code> file be placed in the parent <code>00-basics</code> folder rather than duplicated inside every RAG module subfolder?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">OpenAI&#x27;s Python SDK rejects API keys if more than one <code>.env</code> file exists anywhere on the local filesystem.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>python-dotenv</code>&#x27;s <code>load_dotenv()</code> searches the current working directory and walks upward through parent folders, so one <code>.env</code> in <code>00-basics</code> serves <code>11-rag-setup</code> and modules <code>12–15</code> without duplicating secrets.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Virtual environments (<code>.venv</code>) only grant read permissions to hidden dotfiles located at the same directory level as <code>.venv</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Gradio web apps automatically upload any <code>.env</code> file found inside a module subfolder to the browser client.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>load_dotenv()</code> walks up the directory tree from the current working directory until it finds a <code>.env</code> file. Keeping a single untracked <code>.env</code> in <code>00-basics</code> avoids duplicating credentials across <code>11-rag-setup</code> through <code>15-rag-...</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why can <code>check_setup.py</code> pass completely in the terminal while a Jupyter notebook (<code>.ipynb</code>) in VS Code still raises <code>ModuleNotFoundError</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Jupyter notebooks cannot import packages installed via <code>pip install -r requirements.txt</code> unless they are also installed globally.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>check_setup.py</code> runs in a sandboxed subprocess that mocks missing libraries like <code>chromadb</code> and <code>rank_bm25</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Jupyter notebooks ignore <code>OPENAI_API_KEY</code> in <code>.env</code>, which causes LangChain imports to fail before cell execution.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Activating <code>.venv</code> in a terminal only affects that shell session; notebooks maintain their own Python kernel selection and must explicitly point to the <code>.venv</code> interpreter.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Terminal virtual environment activation modifies <code>PATH</code> only for that terminal. Interactive notebooks run against whichever Python kernel is selected in the notebook UI, so they must explicitly select the <code>.venv</code> kernel.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>11-rag-setup/requirements.txt</code> install both <code>chromadb</code> (with <code>sentence-transformers</code>) and <code>rank_bm25</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>chromadb</code> and embedding models power <strong>dense semantic search</strong>, while <code>rank_bm25</code> powers <strong>sparse keyword search</strong>, preparing the workbench for hybrid retrieval.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>rank_bm25</code> is a required backend storage engine that <code>chromadb</code> uses to persist SQLite collections on disk.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>sentence-transformers</code> only works on English words, whereas <code>rank_bm25</code> is required to tokenize numbers and punctuation for OpenAI chat calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>chromadb</code> is used exclusively inside Jupyter notebooks, while <code>rank_bm25</code> is used exclusively inside Gradio web apps.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Dense vector search (<code>chromadb</code> + <code>sentence-transformers</code>) captures semantic meaning but can miss exact IDs, acronyms, or rare terms. Pairing it with <code>rank_bm25</code> enables <strong>hybrid retrieval</strong> combining semantic and lexical matching.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the conceptual difference between the two MiniLM models downloaded by <code>check_setup.py</code> (<code>all-MiniLM-L6-v2</code> vs. <code>ms-marco-MiniLM-L6-v2</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>all-MiniLM-L6-v2</code> generates chat completions locally on CPU, whereas <code>ms-marco-MiniLM-L6-v2</code> replaces <code>text-embedding-3-small</code> for 1536-dimensional embeddings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>all-MiniLM-L6-v2</code> is a static 50-dimensional word vector table, whereas <code>ms-marco-MiniLM-L6-v2</code> is a BM25 lexical tokenizer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>all-MiniLM-L6-v2</code> is a <strong>bi-encoder</strong> that embeds queries and chunks independently for fast retrieval, whereas <code>ms-marco-MiniLM-L6-v2</code> is a <strong>cross-encoder reranker</strong> that scores <code>(query, candidate)</code> pairs jointly for higher precision.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>all-MiniLM-L6-v2</code> runs in the OpenAI cloud, whereas <code>ms-marco-MiniLM-L6-v2</code> runs locally inside <code>chromadb</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The bi-encoder (<code>all-MiniLM-L6-v2</code>) produces standalone 384-dim vectors so thousands of documents can be indexed once and searched rapidly. The cross-encoder (<code>ms-marco-MiniLM-L6-v2</code>) reads the query and a candidate together as a second-stage precision reranker.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>check_setup.py</code> validate the environment in a specific order (Python version -&gt; 15 library imports -&gt; local model cache warm-up -&gt; OpenAI API smoke tests)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Python&#x27;s <code>importlib</code> cannot load <code>openai</code> until HuggingFace and Gensim caches exist on disk.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It acts as a <strong>fail-fast diagnostic gate</strong> ordered from cheapest/local checks to external/paid API calls, catching broken local setup before spending API quota and pre-warming large model caches.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">OpenAI&#x27;s API requires a cryptographic hash of the locally cached MiniLM weights in the request header.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Running the OpenAI check first would overwrite <code>os.environ</code> and prevent <code>sentence-transformers</code> from locating PyTorch.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Exiting immediately at the first failing layer saves debugging time and avoids unnecessary paid API calls when local Python versions, packages, or <code>.env</code> files are misconfigured, while pre-downloading ~160 MB of local weights ahead of class.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Stage 3 of <code>check_setup.py</code>, what does a successful <code>text-embedding-3-small</code> check verify, and why does the <code>gpt-6-luna</code> chat smoke test pass <code>reasoning_effort=&quot;none&quot;</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>text-embedding-3-small</code> verifies a 384-dimensional local vector, and <code>reasoning_effort=&quot;none&quot;</code> disables API key validation during offline runs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>text-embedding-3-small</code> verifies BM25 lexical indexing, and <code>reasoning_effort=&quot;none&quot;</code> forces the model to return a raw JSON schema.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>text-embedding-3-small</code> verifies a 50-dimensional GloVe analogy, and <code>reasoning_effort=&quot;none&quot;</code> downloads the model weights into <code>~/.cache</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>text-embedding-3-small</code> verifies a <code>1536</code>-dimensional embedding vector on a tiny <code>&quot;hello&quot;</code> input, and <code>reasoning_effort=&quot;none&quot;</code> keeps the chat connectivity check fast and minimal-cost.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Sending a single <code>&quot;hello&quot;</code> to <code>text-embedding-3-small</code> confirms a 1536-number vector is returned, and passing <code>reasoning_effort=&quot;none&quot;</code> with a tiny prompt confirms key validity and billing readiness on <code>gpt-6-luna</code> at negligible latency and cost.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the workspace include <code>.env.example</code> and <code>env_template.txt</code> alongside the untracked <code>.env</code> file, and what common Windows pitfall breaks <code>load_dotenv()</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Templates safely document required variable names (<code>OPENAI_API_KEY</code>) for sharing and version control without exposing live keys; on Windows, hidden file extensions often cause users to save <code>.env</code> as <code>.env.txt</code>, preventing <code>load_dotenv()</code> from finding it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>load_dotenv()</code> merges <code>.env.example</code> with <code>.env</code> at runtime to validate key formatting; on Windows, <code>.env</code> fails unless saved with <code>.txt</code> extension.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Templates store encrypted fallback API keys for offline workshops; on Windows, <code>python-dotenv</code> only reads files located inside <code>C:\Windows\System32</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Templates configure the <code>.venv</code> Python path for Jupyter kernels; on Windows, PowerShell deletes <code>.env</code> files automatically when execution policy is restricted.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>.env.example</code> and <code>env_template.txt</code> serve as safe blueprints showing which variables to set while keeping real secrets out of git, code, and screenshots. Saving the live file as <code>.env.txt</code> prevents <code>load_dotenv()</code> from discovering <code>OPENAI_API_KEY</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>check_setup.py</code> immediately exit with status <code>1</code> if <code>sys.version_info &lt; (3, 10)</code> (recommending <code>3.11–3.13</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Gradio web apps cannot bind to <code>127.0.0.1:7860</code> on Python versions older than 3.10.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>python-dotenv</code> only supports upward parent-directory <code>.env</code> scanning starting in Python 3.10.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Modern LangChain, ChromaDB, and typing syntax (such as <code>dict | None</code> union types) require Python 3.10+, while <code>3.11–3.13</code> balances modern SDK support with pre-built binary wheel availability for native extensions like PyTorch and <code>gensim</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">OpenAI&#x27;s <code>text-embedding-3-small</code> endpoint rejects TLS connections initiated by Python 3.9 and earlier.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The stack enforces <code>&gt;= 3.10</code> because modern libraries and union type syntax (<code>dict | None</code>) require it, and recommends <code>3.11–3.13</code> so heavy native packages (PyTorch, <code>gensim</code>) install cleanly from pre-built wheels.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>requirements.txt</code>, which package layer is primarily responsible for the 5–15 minute initial installation time, and what role does <code>gensim</code> play in the curriculum?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>sentence-transformers</code> pulls in PyTorch under the hood (driving most of the install time), while <code>gensim</code> loads classic static word vectors (<code>glove-wiki-gigaword-50</code>) to build intuition for vector similarity.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>python-dotenv</code> compiles C extensions for secret encryption, while <code>gensim</code> hosts the local Gradio web server.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>rank_bm25</code> downloads Wikipedia corpora during <code>pip install</code>, while <code>gensim</code> runs cross-encoder reranking over ChromaDB results.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>langchain-core</code> compiles Rust bindings for OpenAI streaming, while <code>gensim</code> splits long documents into semantic chunks.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Layer 2 (<code>sentence-transformers</code>) installs PyTorch as a dependency, which accounts for the bulk of download/install time. Layer 3 includes <code>gensim</code> specifically to load static 50-dim GloVe word vectors for foundational vector-math exercises.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A learner&#x27;s <code>check_setup.py</code> passes library imports but hangs or fails during Stage 2 (downloading Hugging Face / Gensim weights) on corporate Wi-Fi. What is the recommended fix?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Switch <code>OPENAI_API_KEY</code> to a paid tier so OpenAI proxies the Hugging Face model downloads.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Delete <code>sentence-transformers</code> from <code>requirements.txt</code> because local models are optional for Modules 12–15.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Change <code>sys.version_info</code> in <code>check_setup.py</code> to bypass Stage 2 and download weights inside Jupyter instead.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Run <code>check_setup.py</code> once over an unrestricted network (such as a mobile hotspot) to populate the local disk cache, after which all subsequent runs work offline anywhere.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Corporate and campus firewalls frequently block Hugging Face or Gensim model mirrors. Because <code>check_setup.py</code> caches the ~160 MB weights locally on disk (<code>~/gensim-data/</code> and Hugging Face cache), downloading once on an unrestricted network makes future runs work offline.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When running <code>check_setup.py</code>, how do the diagnostic errors <code>OPENAI_API_KEY not found</code> and <code>401 Incorrect API key</code> / <code>insufficient_quota</code> differ in root cause?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>OPENAI_API_KEY not found</code> means OpenAI&#x27;s servers are down, whereas <code>401</code> means <code>.venv</code> was not activated.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>OPENAI_API_KEY not found</code> indicates a missing, misnamed (<code>.env.txt</code>), or misplaced <code>.env</code> file, whereas <code>401</code> / <code>insufficient_quota</code> means <code>.env</code> was loaded but the key string is invalid or the OpenAI account lacks funded billing/quota.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>OPENAI_API_KEY not found</code> occurs only in Jupyter notebooks, whereas <code>insufficient_quota</code> occurs only when downloading local MiniLM models.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Both errors indicate that <code>python-dotenv</code> was not installed in <code>.venv</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>check_setup.py</code> checks <code>os.getenv(&quot;OPENAI_API_KEY&quot;)</code> before making any network request. Missing/misnamed <code>.env</code> files fail locally with <code>not found</code>, whereas <code>401</code> or <code>insufficient_quota</code> come back from OpenAI&#x27;s API after the key is successfully loaded.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which operational habit prevents subtle runtime bugs across the three exercise formats (<code>.ipynb</code> notebooks, <code>.py</code> scripts, and Gradio apps)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Run all <code>.py</code> scripts from the system root directory and keep every Gradio app running simultaneously on port <code>7860</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Copy <code>.env</code> into every subfolder and switch the notebook kernel back to system Python before running Gradio.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Select the <code>.venv</code> kernel for notebooks, run <code>.py</code> scripts from inside their specific module folder so relative data paths resolve, and stop (<code>Ctrl+C</code>) any running Gradio app on <code>127.0.0.1:7860</code> before launching the next one.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Deactivate <code>.venv</code> before starting Gradio apps so they can share the global port <code>7860</code> socket.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Each format has one key habit: notebooks need the <code>.venv</code> kernel selected, scripts expect to run inside their module folder for relative paths, and Gradio apps share <code>http://127.0.0.1:7860</code> so the prior server must be stopped with <code>Ctrl+C</code>.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

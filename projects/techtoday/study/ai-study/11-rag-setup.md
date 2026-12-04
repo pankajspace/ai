@@ -310,15 +310,76 @@ Every file in `11-rag-setup` plays a specific role in preparing the shared found
 
 ## 6. Quick Self-Check Questions
 
-1. **Why should `.env` be placed in the main `00-basics` folder rather than duplicated inside every RAG subfolder?**
-   - `python-dotenv`'s `load_dotenv()` walks upward from the current working directory into parent folders, so a single `.env` in `00-basics` serves `11-rag-setup` and all `12-rag-...` to `15-rag-...` modules without duplicating secrets.
-2. **Why can `check_setup.py` pass in the terminal while a Jupyter notebook still raises `ModuleNotFoundError`?**
-   - Terminal activation of `.venv` does not automatically change a notebook's kernel; the notebook is still executing against a different Python interpreter until you explicitly select the `.venv` kernel.
-3. **Why does `requirements.txt` include both `chromadb` (with `sentence-transformers`) and `rank_bm25`?**
-   - `chromadb` and embedding models power **dense semantic search**, while `rank_bm25` powers **sparse keyword search** — together they support hybrid retrieval.
-4. **What is the conceptual difference between the two MiniLM models downloaded by `check_setup.py`?**
-   - `all-MiniLM-L6-v2` is a **bi-encoder** that turns text into standalone embedding vectors for fast retrieval, whereas `ms-marco-MiniLM-L6-v2` is a **cross-encoder reranker** that scores `(query, candidate)` pairs jointly for higher relevance precision.
-5. **Why does `check_setup.py` download local models and make two tiny OpenAI calls in a specific order?**
-   - It follows a fail-fast sequence (Python version → imports → local model cache warm-up → live API test) so local issues are caught before hitting paid APIs, and large model weights are cached ahead of time.
-6. **What does a successful `text-embedding-3-small` check return, and why does the chat check pass `reasoning_effort="none"`?**
-   - `text-embedding-3-small` returns a `1536`-dimensional embedding vector, and `reasoning_effort="none"` keeps the `gpt-6-luna` connectivity smoke test fast and minimal-cost.
+
+1. **Why should the `.env` file be placed in the parent `00-basics` folder rather than duplicated inside every RAG module subfolder?**
+   - **A.** OpenAI's Python SDK rejects API keys if more than one `.env` file exists anywhere on the local filesystem.
+   - **B.** `python-dotenv`'s `load_dotenv()` searches the current working directory and walks upward through parent folders, so one `.env` in `00-basics` serves `11-rag-setup` and modules `12–15` without duplicating secrets.
+   - **C.** Virtual environments (`.venv`) only grant read permissions to hidden dotfiles located at the same directory level as `.venv`.
+   - **D.** Gradio web apps automatically upload any `.env` file found inside a module subfolder to the browser client.
+   - **Answer:** **B** — `load_dotenv()` walks up the directory tree from the current working directory until it finds a `.env` file. Keeping a single untracked `.env` in `00-basics` avoids duplicating credentials across `11-rag-setup` through `15-rag-...`.
+2. **Why can `check_setup.py` pass completely in the terminal while a Jupyter notebook (`.ipynb`) in VS Code still raises `ModuleNotFoundError`?**
+   - **A.** Jupyter notebooks cannot import packages installed via `pip install -r requirements.txt` unless they are also installed globally.
+   - **B.** `check_setup.py` runs in a sandboxed subprocess that mocks missing libraries like `chromadb` and `rank_bm25`.
+   - **C.** Jupyter notebooks ignore `OPENAI_API_KEY` in `.env`, which causes LangChain imports to fail before cell execution.
+   - **D.** Activating `.venv` in a terminal only affects that shell session; notebooks maintain their own Python kernel selection and must explicitly point to the `.venv` interpreter.
+   - **Answer:** **D** — Terminal virtual environment activation modifies `PATH` only for that terminal. Interactive notebooks run against whichever Python kernel is selected in the notebook UI, so they must explicitly select the `.venv` kernel.
+3. **Why does `11-rag-setup/requirements.txt` install both `chromadb` (with `sentence-transformers`) and `rank_bm25`?**
+   - **A.** `chromadb` and embedding models power **dense semantic search**, while `rank_bm25` powers **sparse keyword search**, preparing the workbench for hybrid retrieval.
+   - **B.** `rank_bm25` is a required backend storage engine that `chromadb` uses to persist SQLite collections on disk.
+   - **C.** `sentence-transformers` only works on English words, whereas `rank_bm25` is required to tokenize numbers and punctuation for OpenAI chat calls.
+   - **D.** `chromadb` is used exclusively inside Jupyter notebooks, while `rank_bm25` is used exclusively inside Gradio web apps.
+   - **Answer:** **A** — Dense vector search (`chromadb` + `sentence-transformers`) captures semantic meaning but can miss exact IDs, acronyms, or rare terms. Pairing it with `rank_bm25` enables **hybrid retrieval** combining semantic and lexical matching.
+4. **What is the conceptual difference between the two MiniLM models downloaded by `check_setup.py` (`all-MiniLM-L6-v2` vs. `ms-marco-MiniLM-L6-v2`)?**
+   - **A.** `all-MiniLM-L6-v2` generates chat completions locally on CPU, whereas `ms-marco-MiniLM-L6-v2` replaces `text-embedding-3-small` for 1536-dimensional embeddings.
+   - **B.** `all-MiniLM-L6-v2` is a static 50-dimensional word vector table, whereas `ms-marco-MiniLM-L6-v2` is a BM25 lexical tokenizer.
+   - **C.** `all-MiniLM-L6-v2` is a **bi-encoder** that embeds queries and chunks independently for fast retrieval, whereas `ms-marco-MiniLM-L6-v2` is a **cross-encoder reranker** that scores `(query, candidate)` pairs jointly for higher precision.
+   - **D.** `all-MiniLM-L6-v2` runs in the OpenAI cloud, whereas `ms-marco-MiniLM-L6-v2` runs locally inside `chromadb`.
+   - **Answer:** **C** — The bi-encoder (`all-MiniLM-L6-v2`) produces standalone 384-dim vectors so thousands of documents can be indexed once and searched rapidly. The cross-encoder (`ms-marco-MiniLM-L6-v2`) reads the query and a candidate together as a second-stage precision reranker.
+5. **Why does `check_setup.py` validate the environment in a specific order (Python version -> 15 library imports -> local model cache warm-up -> OpenAI API smoke tests)?**
+   - **A.** Python's `importlib` cannot load `openai` until HuggingFace and Gensim caches exist on disk.
+   - **B.** It acts as a **fail-fast diagnostic gate** ordered from cheapest/local checks to external/paid API calls, catching broken local setup before spending API quota and pre-warming large model caches.
+   - **C.** OpenAI's API requires a cryptographic hash of the locally cached MiniLM weights in the request header.
+   - **D.** Running the OpenAI check first would overwrite `os.environ` and prevent `sentence-transformers` from locating PyTorch.
+   - **Answer:** **B** — Exiting immediately at the first failing layer saves debugging time and avoids unnecessary paid API calls when local Python versions, packages, or `.env` files are misconfigured, while pre-downloading ~160 MB of local weights ahead of class.
+6. **In Stage 3 of `check_setup.py`, what does a successful `text-embedding-3-small` check verify, and why does the `gpt-6-luna` chat smoke test pass `reasoning_effort="none"`?**
+   - **A.** `text-embedding-3-small` verifies a 384-dimensional local vector, and `reasoning_effort="none"` disables API key validation during offline runs.
+   - **B.** `text-embedding-3-small` verifies BM25 lexical indexing, and `reasoning_effort="none"` forces the model to return a raw JSON schema.
+   - **C.** `text-embedding-3-small` verifies a 50-dimensional GloVe analogy, and `reasoning_effort="none"` downloads the model weights into `~/.cache`.
+   - **D.** `text-embedding-3-small` verifies a `1536`-dimensional embedding vector on a tiny `"hello"` input, and `reasoning_effort="none"` keeps the chat connectivity check fast and minimal-cost.
+   - **Answer:** **D** — Sending a single `"hello"` to `text-embedding-3-small` confirms a 1536-number vector is returned, and passing `reasoning_effort="none"` with a tiny prompt confirms key validity and billing readiness on `gpt-6-luna` at negligible latency and cost.
+7. **Why does the workspace include `.env.example` and `env_template.txt` alongside the untracked `.env` file, and what common Windows pitfall breaks `load_dotenv()`?**
+   - **A.** Templates safely document required variable names (`OPENAI_API_KEY`) for sharing and version control without exposing live keys; on Windows, hidden file extensions often cause users to save `.env` as `.env.txt`, preventing `load_dotenv()` from finding it.
+   - **B.** `load_dotenv()` merges `.env.example` with `.env` at runtime to validate key formatting; on Windows, `.env` fails unless saved with `.txt` extension.
+   - **C.** Templates store encrypted fallback API keys for offline workshops; on Windows, `python-dotenv` only reads files located inside `C:\Windows\System32`.
+   - **D.** Templates configure the `.venv` Python path for Jupyter kernels; on Windows, PowerShell deletes `.env` files automatically when execution policy is restricted.
+   - **Answer:** **A** — `.env.example` and `env_template.txt` serve as safe blueprints showing which variables to set while keeping real secrets out of git, code, and screenshots. Saving the live file as `.env.txt` prevents `load_dotenv()` from discovering `OPENAI_API_KEY`.
+8. **Why does `check_setup.py` immediately exit with status `1` if `sys.version_info < (3, 10)` (recommending `3.11–3.13`)?**
+   - **A.** Gradio web apps cannot bind to `127.0.0.1:7860` on Python versions older than 3.10.
+   - **B.** `python-dotenv` only supports upward parent-directory `.env` scanning starting in Python 3.10.
+   - **C.** Modern LangChain, ChromaDB, and typing syntax (such as `dict | None` union types) require Python 3.10+, while `3.11–3.13` balances modern SDK support with pre-built binary wheel availability for native extensions like PyTorch and `gensim`.
+   - **D.** OpenAI's `text-embedding-3-small` endpoint rejects TLS connections initiated by Python 3.9 and earlier.
+   - **Answer:** **C** — The stack enforces `>= 3.10` because modern libraries and union type syntax (`dict | None`) require it, and recommends `3.11–3.13` so heavy native packages (PyTorch, `gensim`) install cleanly from pre-built wheels.
+9. **In `requirements.txt`, which package layer is primarily responsible for the 5–15 minute initial installation time, and what role does `gensim` play in the curriculum?**
+   - **A.** `sentence-transformers` pulls in PyTorch under the hood (driving most of the install time), while `gensim` loads classic static word vectors (`glove-wiki-gigaword-50`) to build intuition for vector similarity.
+   - **B.** `python-dotenv` compiles C extensions for secret encryption, while `gensim` hosts the local Gradio web server.
+   - **C.** `rank_bm25` downloads Wikipedia corpora during `pip install`, while `gensim` runs cross-encoder reranking over ChromaDB results.
+   - **D.** `langchain-core` compiles Rust bindings for OpenAI streaming, while `gensim` splits long documents into semantic chunks.
+   - **Answer:** **A** — Layer 2 (`sentence-transformers`) installs PyTorch as a dependency, which accounts for the bulk of download/install time. Layer 3 includes `gensim` specifically to load static 50-dim GloVe word vectors for foundational vector-math exercises.
+10. **A learner's `check_setup.py` passes library imports but hangs or fails during Stage 2 (downloading Hugging Face / Gensim weights) on corporate Wi-Fi. What is the recommended fix?**
+   - **A.** Switch `OPENAI_API_KEY` to a paid tier so OpenAI proxies the Hugging Face model downloads.
+   - **B.** Delete `sentence-transformers` from `requirements.txt` because local models are optional for Modules 12–15.
+   - **C.** Change `sys.version_info` in `check_setup.py` to bypass Stage 2 and download weights inside Jupyter instead.
+   - **D.** Run `check_setup.py` once over an unrestricted network (such as a mobile hotspot) to populate the local disk cache, after which all subsequent runs work offline anywhere.
+   - **Answer:** **D** — Corporate and campus firewalls frequently block Hugging Face or Gensim model mirrors. Because `check_setup.py` caches the ~160 MB weights locally on disk (`~/gensim-data/` and Hugging Face cache), downloading once on an unrestricted network makes future runs work offline.
+11. **When running `check_setup.py`, how do the diagnostic errors `OPENAI_API_KEY not found` and `401 Incorrect API key` / `insufficient_quota` differ in root cause?**
+   - **A.** `OPENAI_API_KEY not found` means OpenAI's servers are down, whereas `401` means `.venv` was not activated.
+   - **B.** `OPENAI_API_KEY not found` indicates a missing, misnamed (`.env.txt`), or misplaced `.env` file, whereas `401` / `insufficient_quota` means `.env` was loaded but the key string is invalid or the OpenAI account lacks funded billing/quota.
+   - **C.** `OPENAI_API_KEY not found` occurs only in Jupyter notebooks, whereas `insufficient_quota` occurs only when downloading local MiniLM models.
+   - **D.** Both errors indicate that `python-dotenv` was not installed in `.venv`.
+   - **Answer:** **B** — `check_setup.py` checks `os.getenv("OPENAI_API_KEY")` before making any network request. Missing/misnamed `.env` files fail locally with `not found`, whereas `401` or `insufficient_quota` come back from OpenAI's API after the key is successfully loaded.
+12. **Which operational habit prevents subtle runtime bugs across the three exercise formats (`.ipynb` notebooks, `.py` scripts, and Gradio apps)?**
+   - **A.** Run all `.py` scripts from the system root directory and keep every Gradio app running simultaneously on port `7860`.
+   - **B.** Copy `.env` into every subfolder and switch the notebook kernel back to system Python before running Gradio.
+   - **C.** Select the `.venv` kernel for notebooks, run `.py` scripts from inside their specific module folder so relative data paths resolve, and stop (`Ctrl+C`) any running Gradio app on `127.0.0.1:7860` before launching the next one.
+   - **D.** Deactivate `.venv` before starting Gradio apps so they can share the global port `7860` socket.
+   - **Answer:** **C** — Each format has one key habit: notebooks need the `.venv` kernel selected, scripts expect to run inside their module folder for relative paths, and Gradio apps share `http://127.0.0.1:7860` so the prior server must be stopped with `Ctrl+C`.

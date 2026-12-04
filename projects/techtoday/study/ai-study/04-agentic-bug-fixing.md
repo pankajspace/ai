@@ -350,17 +350,76 @@ Every piece of `04-agentic-bug-fixing` fits into one cohesive self-healing archi
 
 ## 7. Quick Self-Check Questions
 
-1. **Why does `State` store both `function` (callable) and `function_string` (text)?**
-   - Python needs the live callable object to execute the function, while GPT needs the source text to read and rewrite it (and the UI needs the original text to compute the diff).
-2. **Why should `code_fix_node` only load the new function instead of executing it directly?**
-   - If the new function still crashes, letting `code_execution_node` run it keeps error handling, state updates, and retry routing cleanly inside the LangGraph loop instead of crashing `code_fix_node`.
-3. **On retry attempt 2, should the agent send the original code or the latest failed fix to GPT?**
-   - The **latest failed fix** (`state.new_function_string or state.function_string`), so the model iterates on its previous attempt instead of repeating the same mistake from scratch.
-4. **Why does `code_execution_node` record `f"{type(e).__name__}: {e}"` instead of `str(e)`?**
-   - Some exceptions have minimal messages (e.g., `str(KeyError('INVALID'))` is just `'INVALID'`). Including the exception class name (`KeyError: 'INVALID'`) gives the LLM far clearer diagnostic signal.
-5. **Why does the agent report "No errors detected" on the `get_inventory_count` missing-SKU example?**
-   - `dict.get(sku)` quietly returns `None` without raising an exception. Crash-driven agents cannot detect **silent bugs**; catching them requires assertions or test suites with expected outputs.
-6. **Why is "fixed" not always the same as "correct" in this demo?**
-   - The prompt instructs GPT to return an error string on failure, which changes the function's return type (e.g., returning `str` instead of `float`) and can break downstream callers expecting a number.
-7. **Why is running `exec()` directly on the host unsafe in production, and how should it be hardened?**
-   - `exec()` runs AI-written code with the host process's full permissions (file access, `.env` secrets, network, infinite loops). Production systems must execute generated code in an isolated sandbox (container/VM/subprocess) with no secrets, no network, and a strict timeout.
+
+1. **Why does the LangGraph `State` model store both `function` (a `Callable`) and `function_string` (a `str`)?**
+   - **A.** Because LangGraph cannot serialize `str` fields unless paired with a live Python object.
+   - **B.** Because Python needs the live callable object to execute the function, while GPT needs the source text to rewrite it and the UI needs the original source to compute the diff.
+   - **C.** Because `function` stores the patched version while `function_string` stores the JSON arguments.
+   - **D.** Because `exec()` requires passing both the original callable and its source string as arguments.
+   - **Answer:** **B** — `code_execution_node` invokes the live callable `state.function(*state.arguments)`, whereas `code_fix_node` sends source text to the LLM and the Gradio/CLI diff viewer compares the original `function_string` against `new_function_string`.
+2. **Why should `code_fix_node` only generate and dynamically load the replacement function rather than executing it immediately?**
+   - **A.** Because LangGraph forbids calling Python functions inside nodes that also call an LLM.
+   - **B.** Because `exec()` can only compile a function once per node invocation.
+   - **C.** Because `code_fix_node` does not have access to `state.arguments`.
+   - **D.** So that if the patched function still crashes, `code_execution_node` catches the error, updates `State`, and lets `error_router` handle retries cleanly inside the graph loop.
+   - **Answer:** **D** — Separating fixing from execution keeps all runtime exception handling, state updates, and retry routing centralized in `code_execution_node` and `error_router`, preventing a broken patch from crashing `code_fix_node`.
+3. **On retry attempt 2, which version of the code should `code_fix_node` send to GPT?**
+   - **A.** The **latest failed fix** (`state.new_function_string or state.function_string`), so the model iterates on its previous attempt instead of repeating the same mistake from scratch.
+   - **B.** Always the **original** `state.function_string`, so the model is not biased by its earlier attempt.
+   - **C.** A unified diff string from `difflib.unified_diff` with no full function body.
+   - **D.** Only the exception traceback without any source code to minimize prompt tokens.
+   - **Answer:** **A** — Sending `state.new_function_string or state.function_string` ensures that on attempt 2 and beyond, the LLM sees its most recent rewrite along with the new error and can iteratively refine it.
+4. **Why does `code_execution_node` store `f"{type(e).__name__}: {e}"` in `error_description` instead of just `str(e)`?**
+   - **A.** Because `str(e)` raises a `TypeError` when serialized inside a Pydantic `BaseModel`.
+   - **B.** Because LangGraph's `error_router` parses the prefix before the colon to decide whether to stop.
+   - **C.** Because some exceptions have minimal messages (e.g., `str(KeyError('INVALID'))` is just `'INVALID'`), so including the exception class name gives GPT far clearer diagnostic context.
+   - **D.** Because `ChatPromptTemplate` requires every placeholder value to contain a colon.
+   - **Answer:** **C** — Exceptions like `KeyError('INVALID')` stringify to just `'INVALID'`. Prefixing with `type(e).__name__` produces `KeyError: 'INVALID'`, giving the LLM critical context about what failed.
+5. **Why does the agent report `"No errors detected"` on the `get_inventory_count` example when given a missing SKU?**
+   - **A.** Because `MAX_FIX_ATTEMPTS` is reached before `code_execution_node` finishes running.
+   - **B.** Because `dict.get(sku)` returns `None` without raising an exception, and a crash-driven agent cannot detect silent logic bugs without test assertions or expected outputs.
+   - **C.** Because `KeyError` is intentionally ignored by `error_router` to avoid modifying dictionary lookups.
+   - **D.** Because `ast.parse()` skips functions that return `None`.
+   - **Answer:** **B** — An exception-driven loop only triggers repairs when code crashes. Silent bugs (like returning `None` for a missing SKU) require automated test suites or assertions comparing actual outputs against expected values.
+6. **Why is a function being "fixed" by this demo agent not always the same as being "correct" in production software?**
+   - **A.** Because `textwrap.dedent()` removes Python docstrings from the rewritten function.
+   - **B.** Because `gpt-5-mini` always renames the function parameters when adding error handling.
+   - **C.** Because LangGraph discards `state.new_function_string` as soon as the graph reaches `END`.
+   - **D.** Because `FIX_PROMPT` instructs GPT to return an error string on failure, changing the return type (e.g., `str` instead of `float`) and potentially breaking downstream callers.
+   - **Answer:** **D** — Your prompt encodes an architectural contract: instructing the LLM to return a string on failure prevents the immediate crash, but downstream callers expecting a numeric `float` may break unless you specify typed exceptions or sentinels.
+7. **Why is running LLM-generated code with `exec()` directly on the host machine unsafe in production, and how must it be hardened?**
+   - **A.** `exec()` runs AI-written code with the host process's full permissions (files, `.env` secrets, network, infinite loops); production systems must run generated code in an isolated sandbox (container, VM, or timeout-bounded subprocess) with no secrets, no network, and strict resource limits.
+   - **B.** `exec()` cannot define functions with type hints; production systems should replace it with `eval()` inside a `try/except` block.
+   - **C.** `exec()` leaks memory whenever a function raises `ZeroDivisionError`; production systems should call `gc.collect()` after each retry.
+   - **D.** `exec()` only executes code synchronously; production systems should wrap it in `async def` to isolate the filesystem.
+   - **Answer:** **A** — Host-level `exec()` grants untrusted AI-generated code full access to files, `.env` credentials, outbound network calls, and unbounded CPU time. Production coding agents require isolated sandboxes with no secrets, no network access, and strict timeouts.
+8. **In a successful one-shot repair traced with `agent.graph.stream(state, stream_mode="updates")`, how many node runs and LLM calls occur, and why is there a fixed edge from `code_fix_node` back to `code_execution_node`?**
+   - **A.** 2 node runs and 1 LLM call; the fixed edge ensures `State.attempts` is reset to zero.
+   - **B.** 4 node runs and 2 LLM calls; the fixed edge asks GPT to review its own diff before executing.
+   - **C.** 3 node runs and 1 LLM call; the fixed edge guarantees every proposed fix is re-executed and verified before the graph can reach `END`.
+   - **D.** 3 node runs and 3 LLM calls; the fixed edge runs up to `MAX_FIX_ATTEMPTS` even after a fix succeeds.
+   - **Answer:** **C** — A one-shot fix runs `code_execution_node` (crash) → `code_fix_node` (1 LLM call, `attempts=1`) → `code_execution_node` (passes) → `END`, totaling 3 node runs and 1 LLM call. The fixed edge guarantees no patch exits unverified.
+9. **Why does `code_execution_node` save the function's return value into `State.result` upon a successful run?**
+   - **A.** So `run()` and `execute()` can return the answer directly without invoking the function a second time, preventing duplicate side effects like charging a card or sending an email.
+   - **B.** Because `difflib.unified_diff` requires `State.result` to render the red/green HTML diff.
+   - **C.** Because LangGraph deletes `State.function` from memory as soon as `error` becomes `False`.
+   - **D.** Because `State.result` is passed into `FIX_PROMPT` on the next call to confirm the fix worked.
+   - **Answer:** **A** — Caching the successful return value in `State.result` lets callers retrieve the output immediately without re-executing the target function, which is vital when functions trigger real-world side effects.
+10. **What two failure modes are prevented by defining `State` as a Pydantic `BaseModel` and setting `MAX_FIX_ATTEMPTS = 3`?**
+   - **A.** SQL injection in the Gradio UI and network timeouts during `load_dotenv()`.
+   - **B.** Markdown fence formatting in GPT's reply and `IndentationError` inside `exec()`.
+   - **C.** Silent bugs in `dict.get()` lookups and return-type mismatches in downstream callers.
+   - **D.** Silent state corruption from misspelled dictionary keys (e.g., `erorr`) and unbounded retry loops that burn paid LLM calls.
+   - **Answer:** **D** — Pydantic `BaseModel` validates field names and types so typos fail loudly instead of silently corrupting state, while `MAX_FIX_ATTEMPTS = 3` acts as a safety brake that bounds retry cost on stubborn bugs.
+11. **Even though `FIX_PROMPT` explicitly tells GPT "no explanation, no markdown, no ```` ``` ```` fences", why does the host pipeline still run `clean_llm_code()` and `ast.parse()` before `exec()`?**
+   - **A.** Because `ChatOpenAI` automatically wraps all Python responses in markdown fences by default.
+   - **B.** Because prompt instructions are probabilistic requests, not guarantees; stripping fences, normalizing indentation with `textwrap.dedent()`, and parsing the AST prevent `IndentationError` or `SyntaxError` crashes during dynamic loading.
+   - **C.** Because `ast.parse()` automatically fixes any remaining runtime bugs before `exec()` runs.
+   - **D.** Because `clean_llm_code()` converts synchronous functions into `async def` for LangGraph.
+   - **Answer:** **B** — LLMs frequently emit fenced code blocks or extra leading indentation despite prompt rules. Defensive cleaning (`clean_llm_code`) and static AST validation ensure malformed output is caught and retried gracefully instead of crashing the agent.
+12. **Which pair of inference optimization techniques from Module 04 eliminates repeat LLM calls for identical crashes and improves perceived UI responsiveness during a rewrite?**
+   - **A.** Switching `State` to a plain `dict` and raising `MAX_FIX_ATTEMPTS` to 10.
+   - **B.** Disabling `usage_metadata` tracking and running `ast.parse()` inside `code_execution_node`.
+   - **C.** Response caching keyed by a `sha256` hash of `(code + error)` and streaming tokens via `self.fix_chain.stream(...)` to reduce Time To First Token (TTFT).
+   - **D.** Passing `temperature=1.0` to `ChatOpenAI` and replacing `difflib.unified_diff` with `html.escape`.
+   - **Answer:** **C** — Hashing `(code + error)` with `sha256` avoids paying for duplicate LLM calls on identical crashes, while streaming with `self.fix_chain.stream(...)` lowers Time To First Token (TTFT) so users see progress immediately in the UI.

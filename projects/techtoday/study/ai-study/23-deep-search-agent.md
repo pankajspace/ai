@@ -1667,26 +1667,94 @@ Every layer in a deep search agent exists to compensate for a specific weakness 
 
 ## 17. Quick Self-Check Questions
 
-1. **Why is basic RAG insufficient for open-ended vendor due diligence?**
-   *Answer:* Basic RAG runs a single retrieval pass over a fixed index, treats all matching chunks as equally trustworthy regardless of authority, strips temporal context (dates) during chunking, performs no cross-source conflict resolution, and produces fluent prose even from weak evidence.
 
-2. **Why must identity matching be implemented as a hard gate (`< 0.5` → reject) rather than a weighted score?**
-   *Answer:* A genuine official page about a look-alike company (e.g., UK's Nimbus Pay Ltd) scores very high on authority, freshness, and completeness. If identity were only a 15% weight, the weighted score would still exceed 0.80 and leak the wrong company's CEO into the report.
-
-3. **Why must deduplication happen *before* cluster scoring and conflict resolution?**
-   *Answer:* If syndicated copies of a single press release are not collapsed into one origin first, Noisy-OR counts each copy as an independent vote—artificially inflating confidence (**confidence inflation**) and potentially letting a single repeated press release overpower an authoritative source.
-
-4. **Why is "newest source wins" a dangerous rule on its own?**
-   *Answer:* Freshness without authority filtering allows a brand-new low-authority blog or malicious SEO attack page (like the Oct 2026 injection page in the corpus) to override an older but authoritative regulator filing. Recency must only decide among **strong** (≥ 0.60) clusters.
-
-5. **What is the "lethal trifecta" in agent security, and how does this architecture avoid it?**
-   *Answer:* Combining (1) access to private data, (2) exposure to untrusted external content, and (3) external communication capability in one agent allows any malicious web page to exfiltrate data. This agent breaks the trifecta by reading only public web data, having no outbound-communication tools, isolating extraction from tool calls, and generating queries solely from the planner.
-
-6. **How does the high-stakes corroboration rule act as a backup defence against prompt injection?**
-   *Answer:* Even if an obfuscated prompt injection slips past regex scanning and spotlighting to emit a fake claim (e.g., "licence revoked"), high-stakes fields require a regulator/official source or at least two independent origins. A single low-authority page is capped at 0.35 confidence and cannot overturn the regulator.
-
-7. **Why does parallelising workers reduce latency without reducing cost, and what actually cuts cost?**
-   *Answer:* Parallel workers execute the exact same LLM and tool calls concurrently (buying wall-clock speed up to Amdahl's law and API rate limits), so total tokens remain identical. Actual cost reductions come from routing extraction (~68% of tokens) to `LLM.small()`, trimming page text (8,000-char cap), caching URLs, prompt caching, and using memory to skip known-bad domains.
-
-8. **Why should an LLM-as-judge never be your only evaluation metric?**
-   *Answer:* LLM judges suffer from length bias, position sensitivity, self-model preference, and prompt drift. Programmatic metrics on a hand-checked gold set (field accuracy, history recall, citation support, conflict recall, forbidden content, and over-confident errors) must remain the backbone, with a different-family judge calibrated against human scores.
+1. **Why is basic RAG insufficient for open-ended vendor due diligence like evaluating NimbusPay?**
+   - **A.** Basic RAG runs a single retrieval pass over a fixed index, treats all matching chunks as equally trustworthy regardless of authority, strips temporal dates during chunking, performs no cross-source conflict resolution, and writes fluent prose even from weak evidence.
+   - **B.** Basic RAG cannot read JSON files or store more than 10 documents in a vector database.
+   - **C.** Basic RAG always executes parallel web searches without checking `robots.txt` or API rate limits.
+   - **D.** Basic RAG requires a human to manually approve every chunk before the LLM can summarize it.
+   - **Answer:** **A** — Open-ended due diligence spans live, shifting, conflicting, and potentially adversarial web sources. Basic RAG's fixed knowledge, equal chunk trust, lost temporal context, single-pass retrieval, and fluent overconfidence break down on these traps.
+2. **Why must identity matching in `validator.py` be implemented as a hard gate (`identity < 0.5` -> reject) rather than just a 15% weighted component of reliability?**
+   - **A.** Because `Pydantic` schemas cannot store floating-point weights below `0.20`.
+   - **B.** A genuine official page about a look-alike company (like UK's Nimbus Pay Ltd) scores very high on authority, freshness, and completeness—yielding a weighted score above `0.80`—so without a hard gate, its CEO ('Daniel Hughes') leaks into the report.
+   - **C.** Hard gates eliminate the need for `EntityAnchor` fields like city, country, and industry keywords.
+   - **D.** Weighted identity scores prevent `Noisy-OR` from capping cluster confidence at `0.99`.
+   - **Answer:** **B** — The UK look-alike official page scores `0.85` authority, `0.995` freshness, `1.0` completeness, and `0.25` identity -> `0.819` weighted reliability. Only a binary pre-scoring gate (`identity < 0.5` -> reject) stops wrong-entity facts from contaminating the report.
+3. **Why must deduplication (collapsing syndicated copies into single origins) happen *before* cluster confidence scoring and conflict resolution?**
+   - **A.** Because `normalize_value()` can only run on raw HTML strings before claim extraction.
+   - **B.** Because `Noisy-OR` throws a division-by-zero error if two claims share the same publication date.
+   - **C.** Otherwise, syndicated copies of one press release are counted as independent votes by `Noisy-OR`—causing confidence inflation that can let a repeated press release overpower an authoritative source.
+   - **D.** Because deduplication automatically deletes all historical facts so only the newest claim remains.
+   - **Answer:** **C** — Repetition is not corroboration. Collapsing copies (e.g., 5-word shingles with Jaccard > 0.8) into a single origin *before* scoring ensures `Noisy-OR` counts one vote per independent origin and prevents **confidence inflation**.
+4. **Why is 'newest source wins' a dangerous conflict-resolution rule on its own?**
+   - **A.** Because older sources always have higher `completeness` scores than newer sources.
+   - **B.** Because `freshness_score` gives undated pages a score of `1.0`, making them appear newer than dated pages.
+   - **C.** Because every regulatory licence expires after 30 days, making historical timelines impossible.
+   - **D.** Freshness without authority filtering allows a brand-new low-authority blog or malicious SEO attack page to override an older but authoritative regulator registry; recency must only decide among strong (`>= 0.60`) clusters.
+   - **Answer:** **D** — In the NimbusPay corpus, the newest document (Oct 2026) is the malicious SEO prompt-injection page. Authority and reliability must filter weak sources out *before* recency compares strong clusters (`>= 0.60`).
+5. **What is Simon Willison's 'lethal trifecta' in agent security, and how does this deep search architecture break it?**
+   - **A.** Combining private data access, exposure to untrusted external content, and external communication capability in one agent enables data exfiltration; this agent breaks it by reading only public web data, having no outbound-communication tools, isolating extraction from tools, and generating queries solely from the planner.
+   - **B.** Combining three different LLM providers in one pipeline causes prompt drift; this agent breaks it by using only `mock-llm` in production.
+   - **C.** Combining regex scanning, spotlighting, and Pydantic schemas slows down execution by 15x; this agent breaks it by disabling regex scanning.
+   - **D.** Combining long-term memory, parallel workers, and MCP servers causes infinite loops; this agent breaks it by limiting runs to 1 iteration.
+   - **Answer:** **A** — When a single agent holds private data, reads untrusted content, and can communicate externally, an indirect prompt injection can exfiltrate secrets. Removing at least one leg—here, no private data and no outbound-communication tools—dramatically shrinks the blast radius.
+6. **How does the high-stakes corroboration rule act as a backup defence against an obfuscated prompt injection that slips past regex scanning and spotlighting?**
+   - **A.** It automatically deletes any page that mentions a competitor's name during `strip_hidden()`.
+   - **B.** High-stakes fields (`regulatory_status`, `security_incident`) require a regulator/official source or at least two independent origins, so a single low-authority attack page is capped at `0.35` confidence and cannot overturn the regulator.
+   - **C.** It forces the synthesiser to ignore all web pages published in the current year.
+   - **D.** It doubles the `Budget` USD cap so the agent can run ten extra search rounds to verify the attack page.
+   - **Answer:** **B** — Defence in depth assumes any single filter can be bypassed. Even if a clever injection produces a fake 'licence revoked' claim, Layer 6 caps single low-authority claims on high-stakes fields at `0.35` confidence (`rejected_weak`), preventing them from overriding a regulator.
+7. **Why does parallelising workers reduce wall-clock latency without reducing monetary cost, and what actually drives major cost savings?**
+   - **A.** Parallel workers skip the validation layer to save time; cost savings come solely from disabling `Pydantic` validation.
+   - **B.** Parallel workers pay a 2x concurrency fee to LLM providers; cost savings come from running all workers sequentially.
+   - **C.** Parallel workers execute the exact same LLM and tool calls concurrently (buying speed up to Amdahl's law and rate limits) with identical total tokens; real cost cuts (~3x) come from routing extraction (~68% of tokens) to `LLM.small()`, trimming page text (8,000-char cap), caching `seen_urls`, prompt caching, and skipping known-bad domains via memory.
+   - **D.** Parallel workers reuse one shared context window across all sub-questions; cost savings come from dropping citations from `FinalReport`.
+   - **Answer:** **C** — Concurrency buys wall-clock time (e.g., 3.9 s -> 0.8 s in Lab 4) while spending the exact same tokens. Because page reading / claim extraction accounts for ~68% of tokens, routing extraction to `LLM.small()` plus text trimming, URL caching, and memory-based domain skipping delivers the biggest cost reductions.
+8. **Why should an LLM-as-judge never be your sole evaluation metric for a deep search agent?**
+   - **A.** LLM judges cannot score more than two rubric dimensions per API call.
+   - **B.** LLM judges always give higher scores to shorter reports and refuse to evaluate JSON outputs.
+   - **C.** LLM judges require live internet access and cannot run against an offline corpus.
+   - **D.** LLM judges suffer from length bias, position sensitivity, self-model preference, and prompt drift; programmatic gold-set metrics (field accuracy, history recall, citation support, conflict recall, forbidden content, over-confident errors) must remain the backbone, with a different-family judge calibrated against human scores.
+   - **Answer:** **D** — An LLM judge is useful for qualitative rubric scoring across 8 dimensions, but its biases mean deterministic programmatic checks on a hand-checked gold set—especially `forbidden_content` and `overconfident_errors`—must anchor CI evaluation.
+9. **In the Planner Trio (`planner.py`), why is the Plan Creator powered by an LLM while the Plan Reviewer and Plan Evaluator are mostly rule-based, and when does the Evaluator stop the loop?**
+   - **A.** LLMs are reserved for open-ended decomposition (five lenses), while deterministic rules keep plan auditing and stop decisions fast, cheap, and predictable—stopping on budget exhaustion, all high/medium fields >= `0.60` with no unresolved conflicts, max iterations (`3`), or zero new evidence after iteration 1.
+   - **B.** Rule-based Reviewers can browse the live web faster than LLMs, and the Evaluator stops only when every single field reaches `0.99` confidence.
+   - **C.** Plan Creator uses rules for `high_stakes` fields while Plan Evaluator uses an LLM to rewrite HTML pages into Markdown.
+   - **D.** Keeping Reviewer and Evaluator rule-based is temporary until `DS_MAX_ITERATIONS` is raised above 20.
+   - **Answer:** **A** — Use LLMs only where judgement is genuinely needed. Deterministic Reviewer and Evaluator logic catches missing anchors/high-stakes flags cheaply and enforces crisp stop rules (budget, `>= 0.60` confidence, max 3 iterations, or diminishing returns).
+10. **In Module 4, how do the three Model Context Protocol (MCP) primitives map to who controls them, and why does `LLM.structured()` still keep `Pydantic` checks even when a provider offers JSON mode?**
+   - **A.** Tools are user-controlled, Resources are model-controlled, and Prompts are server-controlled; `Pydantic` is only needed to pretty-print JSON.
+   - **B.** Tools are model-controlled, Resources are host-app-controlled, and Prompts are user-controlled; `Pydantic` remains essential because valid JSON can still be semantically invalid (wrong field keys, empty snippets, missing URLs, or future dates) and drives bounded validate-and-repair retries.
+   - **C.** All three MCP primitives are controlled strictly by the model; `Pydantic` replaces the need for `mcp.server.MCPServer`.
+   - **D.** Resources are model-controlled and Tools are user-controlled; JSON mode guarantees semantic validity so `Pydantic` only runs in offline mock mode.
+   - **Answer:** **B** — MCP divides control cleanly: **Tools** (model invokes), **Resources** (host app attaches read-only context), **Prompts** (user selects). Even with constrained JSON decoding, `Pydantic` catches semantic contract violations across all four boundaries and feeds exact errors back into bounded repair retries.
+11. **In `validator.py`, how does `claim_date()` determine freshness when a Nov 2025 news article mentions a company's 2022 Series A funding round, and how do `FIELD_AUTHORITY_OVERRIDES` adjust source trust?**
+   - **A.** It uses the retrieval date so recently fetched articles always score `1.0`, and `FIELD_AUTHORITY_OVERRIDES` forces every source type to `0.50`.
+   - **B.** It averages the publication date and retrieval date, and `FIELD_AUTHORITY_OVERRIDES` lowers regulators to `0.25` for pricing claims.
+   - **C.** It applies precedence `event_date -> last_updated -> publication_date` (using 2022 so an old event does not look current), while `FIELD_AUTHORITY_OVERRIDES` elevates context-appropriate sources (e.g., `review_site` to `0.80` for `merchant_rating`, `news` to `0.80` for `security_incident`, `forum` to `0.50` for `major_outage`).
+   - **D.** It ignores `event_date` whenever `publication_date` is present, and `FIELD_AUTHORITY_OVERRIDES` boosts blogs to `0.90` for regulatory licences.
+   - **Answer:** **C** — Prioritizing `event_date` over `last_updated` and `publication_date` prevents a recent article recounting old history from masquerading as current fact. Field overrides reflect domain reality: review sites are authoritative for merchant sentiment, while blogs never are for regulatory licences.
+12. **During merging (Module 6), a time-sensitive field has two strong clusters (`confidence >= 0.60`) whose dates are 12 days apart. How does the merger resolve this?**
+   - **A.** It automatically picks the newer cluster as current and labels the older one `time_separated` history.
+   - **B.** It merges both values into a single comma-separated string and caps confidence at `0.99`.
+   - **C.** It discards both clusters as `rejected_weak` and deletes their provenance links.
+   - **D.** Because two strong clusters on a time-sensitive field fall within the 30-day same-period window, it marks the conflict `unresolved` and flags it for human review rather than silently picking one.
+   - **Answer:** **D** — Two strong clusters separated by more than 30 days indicate a timeline (newest = current, older = historical). When two strong clusters occur within **30 days**, it is a genuine same-period contradiction that must be marked **unresolved** for human review.
+13. **Why does `SYNTH_SYSTEM` in `orchestrator.py` feed the final synthesiser ONLY the compact merged findings JSON and never raw web pages?**
+   - **A.** It enforces context-minimisation and isolation (~7x token compression from ~6,800 to ~950 tokens) so prompt injections or unverified claims from raw pages cannot leak into the final prose, ensuring every `[S#]` citation maps strictly to validated findings.
+   - **B.** Because `FinalReport` cannot be serialized to Markdown if the synthesiser receives more than 100 tokens.
+   - **C.** Because raw web pages are deleted from memory before `validator.py` runs.
+   - **D.** Because `LLM.small()` is the only model allowed to read JSON objects.
+   - **Answer:** **A** — Isolating synthesis from raw pages implements the **context-minimisation** security pattern (mirroring Anthropic's dedicated citation step): it cuts tokens ~7x and guarantees that quarantined or rejected page text can never leak into the report.
+14. **How does `Memory.blocked_domains()` in `memory.py` avoid permanently blacklisting a reputable news outlet, and what is the core guardrail on cross-run learning?**
+   - **A.** It blocks every domain after a single rejected claim, and stores full raw HTML pages in `lessons.json` so future runs skip web search.
+   - **B.** It only auto-blocks domains with zero accepted pages (`rejected > 0 and not accepted`) whose reasons include `identity_mismatch` or `prompt_injection`; memory only guides search strategy, never overrides fresh evidence, and lessons must come from evaluation logic rather than raw web text.
+   - **C.** It clears `lessons.json` at the start of every run, and lets fetched web pages append tips directly to `planner_tips()`.
+   - **D.** It blocks domains purely based on `HALF_LIFE_DAYS`, and uses stored CEO names directly as verified current answers.
+   - **Answer:** **B** — Checking `s['rejected'] and not s['accepted']` protects legitimate news sites that happened to host one irrelevant article while still blocking all-bad look-alike or attack domains. Memory is strictly a search heuristic—never an override for fresh evidence and never populated directly from untrusted page text.
+15. **In `security.py`, why does `spotlight()` generate a fresh cryptographic nonce tag (`<UNTRUSTED_a4f9c201>`) per call, and why does `is_suspicious()` separate `INJECTION_PATTERNS` from `HIDDEN_TEXT_PATTERNS`?**
+   - **A.** The random tag compresses HTML by 50%, and `is_suspicious()` quarantines any page containing an HTML comment to maximize recall.
+   - **B.** The random tag acts as a ChromaDB primary key, and `is_suspicious()` only flags pages that contain zero-width characters.
+   - **C.** A random per-call nonce prevents an attacker from spoofing a static closing tag like `</DOCUMENT>` to escape the data block, while distinguishing strong AI-directed intent signals from benign hidden-text signals prevents false-positive quarantines on legitimate corporate websites with normal HTML comments.
+   - **D.** The random tag replaces the need for `strip_hidden()`, and `is_suspicious()` disables `Pydantic` validation on clean pages.
+   - **Answer:** **C** — Static delimiters can be broken if an attacker includes the closing tag inside the web page; a per-call `secrets.token_hex(4)` nonce defeats delimiter escape. Separating weak obfuscation signals (`html_comment`) from strong intent signals (`override_instructions`, `addressed_to_ai`) avoids falsely quarantining innocent sites.

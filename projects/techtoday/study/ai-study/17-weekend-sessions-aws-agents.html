@@ -1953,46 +1953,246 @@ On a $50,000 purchase, their 15% Enterprise discount saves $7,500.00 (net total:
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-9-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">What is the core difference between RAG and an AI Agent?</p>
-    <p>RAG retrieves external facts and injects them into the prompt so the model <em>knows more</em> (passive knowledge retrieval). An agent pairs the model with tools and a reasoning loop so it can plan, call tools, observe results, and <em>take action</em> in external systems.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why should a database-backed tool be implemented as a class-based tool rather than a plain standalone <code>@tool</code> function?</p>
-    <p>A plain function opens and tears down a new database connection on every tool invocation, which fails under concurrency. A class-based tool initializes a reusable connection pool once and shares it across calls.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">In a multi-user Mem0 setup, why should <code>user_id</code> be bound in Python code rather than passed as a tool parameter chosen by the LLM?</p>
-    <p>Binding <code>user_id</code> in code enforces a hard tenant-isolation boundary that cannot be bypassed by prompt injection; letting the LLM choose <code>user_id</code> risks leaking another user&#x27;s private memories.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">When should you choose a Graph pattern over a Swarm pattern in a multi-agent system?</p>
-    <p>Choose a <strong>Graph</strong> when you need deterministic, auditable, compliance-critical routing (e.g., guaranteeing every high-value order goes through manual review). Choose a <strong>Swarm</strong> for open-ended, creative collaboration where specialists dynamically hand off work without a rigid workflow.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">How do MCP and A2A differ, and how do they work together?</p>
-    <p><strong>MCP</strong> connects an LLM/agent to tools, resources, and prompts (LLM is on the client side; structured tool calls). <strong>A2A</strong> connects autonomous agents to other autonomous agents via Agent Cards, messages, tasks, and artifacts (both sides have LLMs and private internals). In production, they compose as <strong>A2A outside, MCP inside</strong>.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why is Amazon Bedrock AgentCore Runtime often a better fit for interactive agents than AWS Lambda?</p>
-    <p>Lambda is stateless, suffers from cold starts, and has a hard 15-minute execution ceiling. AgentCore Runtime provides isolated per-session microVMs that stay warm for up to 8 hours while charging only for active compute time.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why do you need AgentCore Policy (Cedar) if you already attached Bedrock Guardrails to your agent?</p>
-    <p>Bedrock Guardrails filter what the model <em>says</em> (content safety, denied topics, PII), but cannot reliably enforce deterministic business rules on tool calls. AgentCore Policy evaluates Cedar rules <em>outside</em> the model at the Gateway (<strong>default deny</strong>, <strong>forbid wins</strong>), deterministically blocking unauthorized actions like refunds over \$1,000 even under prompt injection.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">What is the difference between a Session, a Trace, and a Span in agent observability and evaluation?</p>
-    <p>A <strong>Session</strong> is the entire multi-turn conversation (evaluated for <code>GoalSuccessRate</code>), a <strong>Trace</strong> is one end-to-end request/run (evaluated for <code>Correctness</code> and <code>Helpfulness</code>), and a <strong>Span</strong> is one atomic operation inside a trace (a single model call or tool execution).</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the core architectural difference between Retrieval Augmented Generation (RAG) and an AI Agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">RAG requires fine-tuning the base model weights on private documents, whereas an AI Agent uses zero-shot prompting without external data.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">RAG retrieves external facts to inject into the prompt so the model knows more, whereas an AI Agent pairs the model with tools and a reasoning loop to plan, act, and observe results.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">RAG runs an autonomous multi-step tool loop until <code>stop_reason</code> equals <code>end_turn</code>, whereas an AI Agent always executes a single deterministic vector lookup.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">RAG is only supported on Amazon SageMaker AI custom endpoints, whereas an AI Agent can only run on Amazon Bedrock cross-Region inference profiles.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; RAG passively supplies relevant external facts in the prompt so the LLM can answer with up-to-date or private knowledge, while an AI Agent combines the LLM with tools and an iterative reasoning loop so it can take actions in external systems and adapt based on tool observations.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should a database-backed tool in Strands be implemented as a class-based tool rather than a plain standalone <code>@tool</code> function?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Standalone <code>@tool</code> functions cannot accept typed parameters or return dictionaries to Amazon Bedrock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Class-based tools automatically convert synchronous SQL queries into parallel <code>asyncio</code> coroutines without changing the driver.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A standalone function opens and closes a fresh database connection on every invocation, whereas a class-based tool initializes a reusable connection pool once in <code>__init__</code> and shares it across calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Strands only exposes docstrings to the LLM when the tool is bound as a method on a Python class.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Plain stateless functions tear down and recreate database connections on each tool call, which quickly exhausts connections under concurrency. Wrapping tools in a class lets you create a shared connection pool once in <code>__init__</code> and reuse it safely.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In a multi-user Mem0 setup with <code>Mem0MemoryTool</code>, why should <code>user_id</code> be bound in Python code inside the tool constructor rather than exposed as a tool argument chosen by the LLM?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Binding <code>user_id</code> in code enforces a hard tenant-isolation boundary that cannot be bypassed by prompt injection, whereas letting the LLM pick <code>user_id</code> risks leaking another user&#x27;s private memories.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Mem0&#x27;s local FAISS vector store only accepts integer user IDs, which LLMs frequently serialize as strings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Amazon Bedrock strips <code>user_id</code> fields from tool arguments by default to reduce input token overhead.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Passing <code>user_id</code> as a tool parameter forces Mem0 to re-embed the entire conversation history on every turn.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Security boundaries belong in application code, not prompts. Hard-binding <code>user_id</code> in the Python constructor guarantees User A can never retrieve User B&#x27;s memories even under adversarial prompt injection; cross-user access belongs only in a separate privileged admin agent.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you choose a Graph pattern over a Swarm pattern for a multi-agent system on AWS?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When you want decentralized peer-to-peer handoffs where agents dynamically decide who speaks next without predefined routing rules.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When all specialist agents share identical prompts and models to run parallel majority-vote consensus.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When you want to avoid writing conditional guard functions in Python and let the LLM choose every transition freely.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When you need deterministic, auditable, compliance-critical routing—such as guaranteeing every high-value order passes manual review—with explicit nodes and conditional edges.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; A Graph pattern defines explicit nodes and code-level conditional edges (often as a DAG to prevent infinite loops), making execution order provable and auditable for compliance. A Swarm pattern fits open-ended, creative collaboration where peers hand off work dynamically.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do MCP and A2A differ, and how are they typically composed in a production multi-agent architecture?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">MCP is used only for AWS Lambda deployments while A2A is used only for Amazon ECS Fargate; they cannot be combined in the same workflow.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">MCP connects an agent to tools, resources, and prompts via structured calls, while A2A connects independent LLM-powered agents across boundaries via Agent Cards, tasks, and artifacts—composing as <strong>A2A outside, MCP inside</strong>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">MCP requires both the client and server to run independent LLMs, whereas A2A exposes stateless read-only URIs without any agent reasoning on the server side.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">MCP handles outbound OAuth token injection for REST APIs, whereas A2A replaces OpenTelemetry for distributed trace visualization.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; In MCP, the LLM lives on the client side and invokes structured tools/resources on servers. In A2A, both sides are autonomous agents with private LLMs and tools that collaborate via Agent Cards, Messages, Tasks, and Artifacts. Production systems compose them as <strong>A2A outside, MCP inside</strong>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is Amazon Bedrock AgentCore Runtime often a better fit for interactive, long-running agents than AWS Lambda?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AgentCore Runtime provides isolated per-session microVMs that stay warm for up to 8 hours while billing only for active compute, whereas Lambda is stateless, has cold starts, and hits a 15-minute execution ceiling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AgentCore Runtime eliminates the need for IAM roles or Cognito authentication, whereas Lambda requires custom VPC peering for every Bedrock call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Lambda cannot run Python container images or the Strands Agents SDK, whereas AgentCore Runtime supports Strands natively.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">AgentCore Runtime automatically fine-tunes Claude on session logs between turns, whereas Lambda discards all model weights on shutdown.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Lambda excels at short, stateless, bursty tasks but faces cold starts and a hard 15-minute ceiling. AgentCore Runtime wraps any framework with <code>BedrockAgentCoreApp</code>, isolates each <code>runtimeSessionId</code> in its own microVM for up to 8 hours, and charges only for active compute.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do you still need Amazon Bedrock AgentCore Policy (Cedar) if you have already attached Amazon Bedrock Guardrails to your agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Bedrock Guardrails only inspect tool JSON outputs, whereas Cedar policies filter harmful natural-language prose before it reaches the user.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Bedrock Guardrails only work with open-weights models on SageMaker, whereas Cedar policies are required to call Claude models on Bedrock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Bedrock Guardrails are probabilistic text filters that control what the agent says, whereas Cedar evaluates deterministic authorization rules outside the LLM at the Gateway to control what tool actions the agent can execute.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Cedar policies automatically redact PII from CloudWatch logs, whereas Bedrock Guardrails cannot detect sensitive data patterns.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Bedrock Guardrails govern speech (harmful content, denied topics, PII) probabilistically, so they cannot reliably enforce business limits like blocking a <code>$50,000</code> refund. AgentCore Policy evaluates deterministic Cedar rules (<strong>default deny</strong>, <strong>forbid wins</strong>) outside the LLM at the Gateway, making action control immune to prompt injection.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In agent observability and evaluation, what is the hierarchy and difference between a Session, a Trace, and a Span?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">A Span is a full multi-turn conversation, a Session is a single tool invocation, and a Trace is an aggregated daily cost metric.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A Trace is the entire multi-turn conversation across days, a Session is a single LLM prompt, and a Span is the IAM authentication check.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A Session is a single HTTP request to Bedrock, a Trace is a Cedar policy decision, and a Span is an S3 Object Lock archive.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">A Session is the entire multi-turn conversation (e.g., <code>GoalSuccessRate</code>), a Trace is one end-to-end request run (e.g., <code>Correctness</code>), and a Span is one atomic operation like a single LLM call or tool execution.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Telemetry nests cleanly from coarse to fine: <strong>Session</strong> (full multi-turn conversation) -&gt; <strong>Trace</strong> (one end-to-end user request) -&gt; <strong>Span</strong> (one atomic step such as <code>chat</code> or <code>execute_tool</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When promoting a plain Python function like <code>check_server_status</code> into a Strands <code>@tool</code>, which three ingredients build the schema the LLM relies on, and how should transient network errors be handled?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The function name, explicit type hints with defaults, and a clear docstring; set a request timeout and return a readable status string on <code>RequestException</code> so the LLM can explain the outage instead of crashing the loop.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The module filename, global environment variables, and inline <code>#</code> comments; raise an unhandled exception immediately so Strands retries the HTTP call automatically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A Pydantic subclass, an OpenAPI YAML file, and a <code>callback_handler</code>; omit timeouts so slow endpoints never return partial data.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The function&#x27;s line number, return-value length, and <code>BYPASS_TOOL_CONSENT</code>; suppress all errors by returning <code>None</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Strands constructs the Bedrock tool specification from the function name, type hints/defaults, and docstring (<code>Args</code>/<code>Returns</code>). Setting a <code>timeout</code> prevents a hung endpoint from stalling the agent loop, and returning a readable error string lets the LLM report the failure cleanly.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">An agent needs to query inventory from three independent warehouses, each taking ~2 seconds over HTTP. What is the advantage of defining the tool as <code>async def</code>, and what model-level caveat must you watch for?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>async def</code> bypasses Bedrock rate limits automatically, though it requires switching from <code>BedrockModel</code> to <code>OpenAIModel</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>async def</code> lets the framework execute independent I/O calls concurrently so total latency approaches the slowest call (~2s instead of ~6s), but some smaller LLMs request only one tool per turn instead of emitting parallel tool calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>async def</code> guarantees every LLM will batch all three calls in a single turn, eliminating the need to inspect traces.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>async def</code> caches HTTP responses in Mem0 automatically, though it disables the <code>calculator</code> prebuilt tool.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Async tools allow concurrent execution of independent I/O so total wait time equals the slowest call rather than the sum of all calls. However, parallel execution still depends on the LLM emitting multiple tool calls in the same turn—smaller models sometimes serialize them one per turn.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>math_agent_with_checkpointing.ipynb</code>, how does <code>AgentCoreMemorySaver</code> integrate with LangGraph to preserve multi-turn state across Python process restarts?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It serializes the entire Python interpreter heap into a local FAISS index under <code>/tmp/mem0_384_faiss</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It injects all past conversations from every user into the <code>system_prompt</code> before invoking <code>BedrockModel</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It implements LangGraph&#x27;s <code>BaseCheckpointSaver</code>, persisting each graph state transition as a durable AgentCore Memory event keyed by <code>thread_id</code> (mapped to <code>session_id</code>) so a restarted process resumes cleanly.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It replaces the <code>add</code> and <code>multiply</code> tools with AWS Lambda functions that store intermediate results in S3.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; <code>AgentCoreMemorySaver(memory_id, region_name=REGION)</code> plugs into LangGraph&#x27;s <code>checkpointer</code> parameter, saving graph state to managed AgentCore Memory at every step and isolating conversations by <code>thread_id</code> across restarts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the Strands Agent-as-Tool pattern (<code>02_agent_as_tool.ipynb</code>) versus the Swarm pattern (<code>04_swarm_pattern.ipynb</code>), how does each pattern prevent operational issues?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Agent-as-Tool requires rewriting <code>if</code>/<code>elif</code> routing branches for every new tutor, while Swarm uses a central supervisor to block all peer handoffs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Agent-as-Tool disables docstrings to save tokens, while Swarm forces every agent to call <code>use_aws</code> before handing off.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Agent-as-Tool shares one mutable conversation buffer across all tutors, while Swarm enforces a strict DAG so agents can never collaborate.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Agent-as-Tool lets you add a new specialist by simply passing an <code>Agent(name=..., description=..., callback_handler=None)</code> into <code>tools=[...]</code> without editing routing logic, while Swarm prevents ping-pong loops via <code>repetitive_handoff_detection_window</code> and <code>repetitive_handoff_min_unique_agents</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In Agent-as-Tool, each specialist&#x27;s <code>name</code> and <code>description</code> become its tool schema and <code>callback_handler=None</code> suppresses duplicate stdout streaming. In Swarm, decentralized peer handoffs are guarded against infinite ping-pong loops using repetitive-handoff window and minimum-unique-agent limits.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does Amazon Bedrock AgentCore Gateway solve both tool-catalog bloat (200+ enterprise APIs) and credential security?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It turns OpenAPI specs or Lambdas into MCP targets with semantic tool search to retrieve only top-K relevant tools per query, while separating inbound caller auth (Cognito JWT/IAM) from outbound API credentials injected by AgentCore Identity.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It embeds all 200 OpenAPI schemas and their API keys directly into the agent&#x27;s system prompt so Bedrock can cache them as a single prefix.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It sets inbound authentication to <code>NONE</code> inside a VPC and asks the LLM to pass the external vendor&#x27;s API key as a tool parameter.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It converts every REST endpoint into a local <code>stdio</code> <code>FastMCP</code> subprocess running inside the user&#x27;s browser.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Dumping hundreds of tool schemas into context wastes tokens and degrades tool selection. AgentCore Gateway provides semantic tool search for top-K discovery, enforces inbound auth (Cognito/IAM), and uses AgentCore Identity to inject outbound credentials so secrets never touch agent code or prompts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the recommended production rollout pattern for new Cedar policies in AgentCore Policy, and how do teams satisfy strict long-term audit requirements?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Deploy policies immediately in <code>ENFORCE</code> mode with <code>default permit</code> semantics, and rely on stdout print logs for compliance audits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Deploy new policies in <code>LOG_ONLY</code> mode first to verify behavior before switching to <code>ENFORCE</code> (under <code>default deny</code> and <code>forbid wins</code>), and archive traces immutably in S3 with Object Lock (WORM).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Embed Cedar rules inside the agent&#x27;s <code>system_prompt</code> so the LLM self-enforces them, and store audit logs in ephemeral Lambda <code>/tmp</code> storage.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Disable CloudWatch tracing during rollout to save costs, and only enable Cedar policies after a production incident occurs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Rolling out Cedar policies in <code>LOG_ONLY</code> before <code>ENFORCE</code> prevents unexpected breakages while validating <code>default deny</code> and <code>forbid wins</code> rules. Pairing CloudWatch traces with immutable S3 Object Lock (WORM) archives ensures tamper-evident compliance audits.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

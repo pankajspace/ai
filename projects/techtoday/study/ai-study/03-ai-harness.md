@@ -669,15 +669,88 @@ Each script in `03-ai-harness` introduces **exactly one new concept** on top of 
 
 ## 7. Quick Self-Check Questions
 
-1. **Does the LLM actually run the Python code inside a `@tool` function?**
-   - No. The LLM only outputs an `AIMessage` containing a structured `tool_calls` request (name + arguments). LangChain executes the Python function and passes the output back as a `ToolMessage`.
-2. **What three pieces of information does `@tool` send to the LLM so it knows when and how to call a function?**
-   - The function **name**, **type hints**, and **docstring**.
-3. **Why might a single `AIMessage` trigger multiple tool calls at the same step?**
-   - Modern LLMs support **parallel tool calling**, emitting multiple entries in `AIMessage.tool_calls` to gather information concurrently in one turn.
-4. **Why is an official vendor tool like `TavilySearch()` usually better than a custom `search(query: str)` wrapper?**
-   - It removes wrapper maintenance and exposes a much richer parameter schema (`time_range`, `topic`, `search_depth`, domain filters) that the LLM can leverage autonomously.
-5. **What is the difference between `ProviderStrategy` and `ToolStrategy` for `response_format`?**
-   - `ProviderStrategy` uses native provider-side JSON schema enforcement, while `ToolStrategy` emulates structured output on models without native support by registering a schema-typed tool for the final answer.
-6. **Where should application code read the validated Pydantic object from when `response_format` is enabled?**
-   - From `result["structured_response"]` — never by manually parsing `result["messages"][-1].text`.
+
+1. **Does the LLM itself execute the Python code inside a `@tool`-decorated function?**
+   - **A.** Yes; the LLM runs the Python bytecode inside its remote inference container and returns the result.
+   - **B.** Yes, but only when `ProviderStrategy` is enabled on OpenAI or Anthropic models.
+   - **C.** No; the LLM only emits a structured `tool_calls` request (name and arguments) inside an `AIMessage`, while LangChain runs the Python function on the host and feeds back a `ToolMessage`.
+   - **D.** No; `@tool` compiles the Python function into a prompt string that the LLM simulates mentally.
+   - **Answer:** **C** — The execution boundary is fundamental in agent design: the LLM never runs code. It outputs an `AIMessage` with `tool_calls`, and the LangChain runtime executes the Python function and appends the output as a `ToolMessage`.
+2. **What three pieces of information does LangChain's `@tool` decorator extract from a Python function to build the "menu card" sent to the LLM?**
+   - **A.** The function **name**, **type hints**, and **docstring**.
+   - **B.** The function **body**, **line numbers**, and **module filename**.
+   - **C.** The function **return value**, **execution latency**, and **exception types**.
+   - **D.** The function **author**, **unit tests**, and **environment variables**.
+   - **Answer:** **A** — `@tool` inspects the function name (identifies the capability), type hints (defines the input/output JSON schema), and docstring (explains when to use the tool and what each argument means).
+3. **Why might a single `AIMessage` in an agent trace contain multiple tool calls at the exact same step?**
+   - **A.** Because the previous tool call failed and LangChain automatically retried it with modified arguments.
+   - **B.** Because `create_agent()` always duplicates each tool call to cross-check factual accuracy.
+   - **C.** Because `agent_trace_printer.py` merges separate agent runs into one `AIMessage`.
+   - **D.** Because modern LLMs support **parallel tool calling**, emitting multiple entries in `AIMessage.tool_calls` to gather information concurrently in one turn.
+   - **Answer:** **D** — For broad research queries (such as finding upcoming meetups), modern LLMs often emit multiple complementary tool calls in a single `AIMessage`. LangChain executes all of them and appends a `ToolMessage` for each before the next LLM turn.
+4. **Why is an official vendor tool like `langchain_tavily.TavilySearch()` usually preferable to a hand-written `search(query: str)` wrapper?**
+   - **A.** It bypasses the need for a `TAVILY_API_KEY` in `.env` by routing through LangChain's servers.
+   - **B.** It removes wrapper maintenance and exposes a much richer parameter schema (`time_range`, `topic`, `search_depth`, domain filters) that the LLM can leverage autonomously.
+   - **C.** It executes directly inside the LLM so no `ToolMessage` round-trip is required.
+   - **D.** It forces the agent to run strictly one search call per query, preventing parallel tool calls.
+   - **Answer:** **B** — Vendor-maintained tools eliminate SDK boilerplate and expose rich optional schema parameters (such as `time_range='month'` or `include_domains`), allowing the LLM to narrow searches intelligently without extra prompting.
+5. **How do `ProviderStrategy` and `ToolStrategy` differ when enforcing `response_format` on an agent?**
+   - **A.** `ProviderStrategy` validates outputs locally with regex, whereas `ToolStrategy` sends outputs to LangSmith for validation.
+   - **B.** `ProviderStrategy` only works with local Ollama models, whereas `ToolStrategy` is required for OpenAI and Anthropic.
+   - **C.** `ProviderStrategy` uses the model provider's native JSON-schema structured output enforcement, whereas `ToolStrategy` injects a synthetic schema-typed tool that the model calls to deliver its final answer.
+   - **D.** `ProviderStrategy` returns a plain dictionary, whereas `ToolStrategy` returns a Pydantic `BaseModel`.
+   - **Answer:** **C** — LangChain automatically selects `ProviderStrategy` for providers with native structured-output support (OpenAI, Anthropic, xAI) and falls back to `ToolStrategy` (a synthetic final-answer tool whose arguments match the Pydantic schema) for other models.
+6. **When `response_format=AgentAnswer` is passed to `create_agent(...)`, where should downstream application code read the validated Pydantic object?**
+   - **A.** From `result["structured_response"]`, never by manually parsing `result["messages"][-1].text`.
+   - **B.** From `result["messages"][0].content` using `json.loads()`.
+   - **C.** From `result["tool_calls"][0]["args"]` inside the final `ToolMessage`.
+   - **D.** From `result["response_metadata"]["pydantic"]` on the root trace.
+   - **Answer:** **A** — When `response_format` is enabled, LangChain populates `result["structured_response"]` with the validated Pydantic instance directly, eliminating fragile regex or JSON string parsing of raw message text.
+7. **What is the standard 4-message trajectory stored in `result["messages"]` for an agent run that makes one tool call and then answers?**
+   - **A.** `SystemMessage` → `HumanMessage` → `ToolMessage` → `AIMessage`
+   - **B.** `HumanMessage` → `AIMessage` (with `tool_calls`) → `ToolMessage` → final `AIMessage` (no `tool_calls`)
+   - **C.** `HumanMessage` → `ToolMessage` → `AIMessage` (with `tool_calls`) → `HumanMessage`
+   - **D.** `AIMessage` → `HumanMessage` → `AIMessage` (with `tool_calls`) → `ToolMessage`
+   - **Answer:** **B** — A single-round ReAct loop begins with `HumanMessage`, followed by an `AIMessage` requesting a tool call, a `ToolMessage` containing the tool's output, and a final `AIMessage` with empty `tool_calls` synthesizing the answer.
+8. **In `agent_trace_printer.py`, why does `print_agent_trace()` pass tool payloads through `_one_line(text, limit=160)`?**
+   - **A.** To reduce the number of tokens sent back to the LLM on the next ReAct iteration.
+   - **B.** To strip HTML tags before saving the trace into a SQL database.
+   - **C.** To convert `ToolMessage` objects into `AIMessage` objects for LangSmith.
+   - **D.** To collapse whitespace and truncate large JSON search results so the reasoning trail stays readable without flooding the terminal.
+   - **Answer:** **D** — Live search APIs return large JSON payloads that quickly overwhelm terminal output. `_one_line()` squashes whitespace and truncates long strings with a `(+N chars)` indicator so you can inspect the agent's steps at a glance.
+9. **Your agent answers a live-weather question using outdated training knowledge instead of invoking your `@tool` search function. What is the most likely root cause?**
+   - **A.** You forgot to pass `temperature=1.0` to `ChatOpenAI`.
+   - **B.** The tool function did not include a `print()` statement inside its body.
+   - **C.** The tool's docstring is vague or missing, so the LLM does not realize when it should call the tool.
+   - **D.** The tool returned a `str` instead of a `dict`.
+   - **Answer:** **C** — Because the `@tool` docstring is sent directly to the LLM as part of its tool schema, an unclear or incomplete docstring often causes the model to skip the tool and answer from stale memory.
+10. **Why does Script 01 (`01_agent_with_placeholder_tool.py`) start with a hardcoded fake weather tool before integrating Tavily in Script 02?**
+   - **A.** It lets you deterministically verify the 4-message ReAct loop and unit-test the tool without external API keys, network flakiness, or rate limits.
+   - **B.** LangChain requires registering a dummy tool before `TavilySearch` can be imported.
+   - **C.** Placeholder tools skip the `ToolMessage` step to reduce OpenAI token costs by 50%.
+   - **D.** Hardcoded tools run directly inside the LLM, whereas live tools run on the host.
+   - **Answer:** **A** — Starting with a deterministic placeholder isolates the mechanics of the ReAct loop from external network dependencies, API keys, and rate limits, and demonstrates that swapping the tool body later leaves the agent loop untouched.
+11. **In Script 02, the custom `search` tool returns Tavily's Python `dict` containing `title`, `url`, `content`, and `score`. How does the LLM consume this dictionary?**
+   - **A.** You must manually format the dictionary into Markdown bullet points or LangChain raises a `TypeError`.
+   - **B.** LangChain automatically serializes the JSON-serializable `dict` into text inside the `ToolMessage` so the LLM can read and synthesize it.
+   - **C.** LangChain stores the `dict` in `result["structured_response"]` and hides it from the LLM.
+   - **D.** The LLM only receives the `url` strings and fetches the web pages itself.
+   - **Answer:** **B** — LangChain automatically serializes JSON-serializable return values (such as dicts and lists) into text inside the `ToolMessage`, enabling the LLM to read structured search metadata directly.
+12. **In which scenario should you still write a custom `@tool` wrapper instead of adopting an official vendor tool?**
+   - **A.** Whenever you want the agent to support parallel tool calling.
+   - **B.** Whenever you want the LLM to automatically discover extra optional parameters like `time_range`.
+   - **C.** Whenever you plan to enable LangSmith tracing on the agent.
+   - **D.** When integrating internal/proprietary APIs, enforcing custom business rules, or deliberately restricting which parameters the LLM is allowed to choose.
+   - **Answer:** **D** — Official vendor tools are ideal for public third-party services, but custom `@tool` wrappers remain essential for proprietary internal APIs, custom business logic, or tightly constraining the parameter surface exposed to the LLM.
+13. **When defining `Source` and `AgentAnswer` as Pydantic models for `response_format`, why do class docstrings and `Field(description=...)` annotations matter?**
+   - **A.** They are strictly for human developers and are stripped before calling the LLM API.
+   - **B.** They determine whether LangChain picks `ProviderStrategy` or `ToolStrategy`.
+   - **C.** They are compiled into the JSON schema sent to the LLM, acting as prompt instructions that guide what belongs in each field.
+   - **D.** They automatically execute URL reachability checks on every `source.url`.
+   - **Answer:** **C** — Pydantic docstrings and `Field(description=...)` strings are embedded in the JSON schema sent to the model, functioning as explicit field-level prompt instructions (e.g., ensuring `url` holds an `https://` link).
+14. **Once you retrieve the validated Pydantic instance via `ans = result["structured_response"]`, how do you convert it into a plain Python dictionary if a downstream API requires one?**
+   - **A.** Call `ans.model_dump()`.
+   - **B.** Call `json.loads(ans.text)`.
+   - **C.** Access `ans.response_metadata`.
+   - **D.** Pass `ans` into `print_agent_trace()`.
+   - **Answer:** **A** — Because `result["structured_response"]` is a validated Pydantic `BaseModel` instance, you can access typed attributes directly (`ans.sources`) or call `ans.model_dump()` when a plain `dict` is needed.

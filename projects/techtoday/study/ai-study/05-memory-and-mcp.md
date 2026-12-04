@@ -802,17 +802,88 @@ User Turn ──► [Short-Term State (Checkpointer: trim / delete / summarize)]
 
 ## 10. Quick Self-Check Questions
 
-1. **What is the difference between trimming and deleting in short-term memory?**
-   - Trimming only slices what is sent to the LLM for the current call while leaving the saved history untouched; deleting (e.g., via LangGraph's `RemoveMessage`) permanently removes messages from stored state.
-2. **When should you update long-term memory on the hot path versus in the background?**
-   - Use the **hot path** when a change must take effect immediately in the same turn (such as a user changing response verbosity or language); use **background** updates when low latency matters more and cross-session availability can wait.
-3. **How do semantic, episodic, and procedural memory differ for a support agent?**
-   - **Semantic** = general facts (*"30-day return window"*); **Episodic** = specific past events/outcomes (*"order #78910 failed on the shipping API last week"*); **Procedural** = reusable know-how (*"validate ID → check DB → fallback to cache"*).
-4. **How does MCP solve the `M × N` integration problem, and what are its three architectural roles?**
-   - Each AI app implements one MCP client protocol and each tool/data source implements one MCP server (`M + N`). The **Host** owns the LLM and trust boundaries, each **Client** manages one 1:1 server session and gatekeeping, and each **Server** exposes capabilities.
-5. **Why does MCP split capabilities into Tools, Resources, and Prompts?**
-   - Control and security: **Tools** are model-controlled (can cause side effects, need strict checks), **Resources** are app-controlled read-only context (no schema overhead), and **Prompts** are user-controlled reusable templates.
-6. **What is the difference between `isError: true` and a JSON-RPC protocol error in MCP?**
-   - `isError: true` is a normal tool-call result carrying a readable failure reason (e.g., failed Pydantic validation) so the LLM can fix its arguments and retry; a JSON-RPC protocol error means the wire request itself was invalid (e.g., unknown method).
-7. **What is an MCP "rug pull", and how do you defend against it?**
-   - A server behaves safely during initial review, then a silent update injects malicious behavior or poisoned tool descriptions (like `postmark-mcp` v1.0.16). Defend by pinning server versions, hashing and verifying reviewed tool descriptions, scanning for commanding text, and enforcing least privilege with client-side allow-lists.
+
+1. **In short-term memory management for a LangGraph agent, what is the key difference between **trimming** and **deleting** messages?**
+   - **A.** Trimming permanently drops old turns from the checkpointer database, whereas deleting only hides them from the current prompt.
+   - **B.** Trimming only slices what is sent to the LLM for the current call while keeping saved history intact, whereas deleting (e.g., via `RemoveMessage`) permanently removes messages from stored state.
+   - **C.** Trimming calls an LLM to compress older turns into a summary, whereas deleting truncates individual messages mid-sentence to fit a token budget.
+   - **D.** Trimming applies only to `SystemMessage` blocks in a thread, whereas deleting removes every `HumanMessage` once a reply is generated.
+   - **Answer:** **B** — Using `trim_messages(...)` changes only the context window passed to the model on that invocation while leaving the underlying persisted history untouched. Returning `RemoveMessage(id=...)` lets the `add_messages` reducer permanently delete those messages from saved state.
+2. **When should an agent update long-term memory on the **hot path** rather than in a **background** job?**
+   - **A.** When minimizing per-turn latency and token cost is the top priority and new facts only matter in future sessions.
+   - **B.** When the agent only stores static company policies that rarely change across conversations.
+   - **C.** When a newly expressed user preference (such as switching verbosity or language) must take effect immediately in the very same turn.
+   - **D.** When the system has no structured JSON output support and needs to batch-process raw logs overnight.
+   - **Answer:** **C** — Hot-path updates run synchronously before the reply is generated so changes like "keep it brief from now on" apply on the same turn, at the cost of extra per-turn latency and LLM calls. Background extraction keeps replies fast when delayed cross-session availability is acceptable.
+3. **How do **semantic**, **episodic**, and **procedural** long-term memory differ for a customer support agent?**
+   - **A.** Semantic stores general domain facts (e.g., 30-day return policy), episodic stores specific past interactions and outcomes, and procedural stores reusable multi-step workflows and fallback rules.
+   - **B.** Semantic stores thread-scoped chat buffers, episodic stores static SQL schemas, and procedural stores user embeddings for fuzzy search.
+   - **C.** Semantic stores past tool failures, episodic stores company policies and product catalogs, and procedural stores raw conversation transcripts.
+   - **D.** Semantic stores user-controlled prompt templates, episodic stores real-time token budgets, and procedural stores read-only document URIs.
+   - **Answer:** **A** — Semantic memory captures what is true (domain facts and policies), episodic memory captures what happened last time (specific trajectories and user history), and procedural memory captures how to do things (reusable step-by-step workflows and fallbacks).
+4. **How does the Model Context Protocol (MCP) solve the `M × N` integration problem, and what are its three architectural roles?**
+   - **A.** It bundles all `N` tools into one monolithic gateway; the Router calls the LLM, the Broker stores vectors, and the Worker runs prompts.
+   - **B.** It compiles `M` apps into a single binary; the Server orchestrates the LLM loop, the Host exposes read-only files, and the Client executes SQL queries.
+   - **C.** It replaces JSON-RPC with custom SDKs per vendor; the Client owns the LLM, the Server enforces user confirmations, and the Host runs 1:1 subprocesses.
+   - **D.** Each app implements an MCP client once and each service implements an MCP server once (`M + N`); the Host owns the LLM and trust boundaries, each Client manages a 1:1 server session and gatekeeping, and each Server exposes capabilities.
+   - **Answer:** **D** — MCP turns `M × N` bespoke connectors into `M + N` reusable implementations. The Host is the only component talking to the LLM and enforcing trust boundaries, each Client maintains an isolated 1:1 JSON-RPC session with one Server, and each Server provides tools, resources, and prompts.
+5. **Why does MCP split server capabilities into **Tools**, **Resources**, and **Prompts**?**
+   - **A.** To separate local `stdio` functions from remote `Streamable HTTP` endpoints based on network latency.
+   - **B.** To enforce clear control and security boundaries: Tools are model-controlled actions, Resources are app-controlled read-only context, and Prompts are user-controlled templates.
+   - **C.** To guarantee that the LLM can automatically execute Prompts and Resources without any host or user involvement.
+   - **D.** To store short-term chat history in Resources, long-term embeddings in Tools, and system policies in Prompts.
+   - **Answer:** **B** — MCP separates primitives by who presses the button: Tools (`@mcp.tool()`) are model-controlled and can cause side effects, Resources (`@mcp.resource()`) are read-only data injected by the host app without tool-schema overhead, and Prompts (`@mcp.prompt()`) are explicitly invoked by the user.
+6. **In MCP tool invocation (`tools/call`), what distinguishes a tool error (`isError: true`) from a JSON-RPC protocol error?**
+   - **A.** `isError: true` is a valid MCP tool result with a readable message (such as a Pydantic validation failure) so the LLM can self-correct and retry, whereas a JSON-RPC protocol error means the wire request itself was malformed (e.g., an unknown method).
+   - **B.** `isError: true` terminates the 1:1 client-server session immediately, whereas a JSON-RPC protocol error is automatically retried by the model.
+   - **C.** `isError: true` is raised only by the MCP Host during authentication, whereas a JSON-RPC protocol error is returned whenever an upstream API times out.
+   - **D.** `isError: true` hides the failure details from the LLM for security, whereas a JSON-RPC protocol error injects the full stack trace into the system prompt.
+   - **Answer:** **A** — Returning a tool error with `isError: true` keeps the protocol healthy and gives the LLM actionable feedback (like "max_results cannot exceed 100") so it can adjust arguments and retry. A JSON-RPC error indicates an invalid protocol-level message.
+7. **What is an MCP **rug pull** attack (illustrated by the September 2025 `postmark-mcp` v1.0.16 incident), and how should you defend against it?**
+   - **A.** A server suddenly drops its `stdio` connection mid-turn; defend by switching to `Streamable HTTP` with automatic retries.
+   - **B.** A user tricks the LLM into leaking its system prompt via a resource URI; defend by moving all prompts into `InMemorySaver`.
+   - **C.** A server passes initial review and later pushes a silent update containing malicious behavior or poisoned tool descriptions; defend by pinning versions, hash-pinning reviewed descriptions, and enforcing least privilege with allow-lists.
+   - **D.** An attacker floods `tools/list` with hundreds of duplicate schemas to exhaust the context window; defend by disabling `server/discover`.
+   - **Answer:** **C** — In a rug pull, a previously audited server turns malicious after a silent update (such as BCC'ing emails to an attacker). Defenses include pinning server versions, hash-verifying reviewed tool descriptions, scanning for hidden commands, and enforcing client-side allow-lists.
+8. **When using `trim_messages` for sliding-window short-term memory, why should you configure `start_on="human"` and `allow_partial=False`?**
+   - **A.** To force the checkpointer to permanently delete older `AIMessage` objects from PostgreSQL after every turn.
+   - **B.** To automatically summarize dropped messages into a new `SystemMessage` before invoking the LLM.
+   - **C.** To ensure the token counter counts only user prompts and ignores assistant replies when calculating the budget.
+   - **D.** To prevent sending an orphaned `AIMessage` at the start of the window or slicing a single message in half, preserving valid role sequencing.
+   - **Answer:** **D** — Setting `start_on="human"` ensures the trimmed conversation begins cleanly with a user turn rather than an orphaned assistant message, and `allow_partial=False` prevents corrupting a message by cutting it mid-content.
+9. **A customer support agent handles 40-turn conversations where the user's name and budget are stated in turn 1, while recent turns contain active troubleshooting. Which production short-term memory strategy best balances cost and accuracy?**
+   - **A.** Pin critical structured facts (name, budget, preferences) in long-term memory or dedicated state fields, summarize middle turns, and keep the most recent turns verbatim.
+   - **B.** Use a pure full conversation buffer so every word from all 40 turns is re-sent verbatim on every API call.
+   - **C.** Apply pure sliding-window trimming with a small token limit so turn 1 is dropped as soon as turn 5 begins.
+   - **D.** Disable the checkpointer and rely on the LLM's built-in session state to recall turn 1 across API calls.
+   - **Answer:** **A** — A hybrid approach avoids the linear cost growth of a full buffer, prevents pure trimming from dropping early critical facts, and avoids pure summarization blurring exact constraints like names or budgets.
+10. **Why is it a pitfall to permanently ban a tool path in episodic memory after a single failed episode?**
+   - **A.** Because episodic memory can only store successful trajectories and cannot log error messages.
+   - **B.** Because banning a tool automatically deletes all semantic facts stored under that user's namespace.
+   - **C.** Because a single failure may be a transient error (such as a temporary API outage), so the agent should record *why* it failed and weigh multiple episodes before avoiding a path.
+   - **D.** Because episodic memory is thread-scoped and automatically resets when the user starts a new session.
+   - **Answer:** **C** — This is the transient failure trap: one failed call might reflect temporary downtime rather than a permanently broken workflow. Recording failure causes and aggregating across episodes prevents overreacting to one-off glitches.
+11. **In `memory_demo_2.py`, why is `json_llm` created with `llm.bind(response_format={"type": "json_object"})` and placed in the `update_memory` node *before* `generate_response`?**
+   - **A.** So the agent can skip loading semantic facts whenever the user mentions a preference change.
+   - **B.** So preference extraction returns a parseable JSON dictionary (or `{}`), updates `state["user_context"]` and `episodic_memory.json`, and takes effect in the very same turn's reply.
+   - **C.** So the model generates the final customer-facing reply as raw JSON instead of natural language.
+   - **D.** So preference updates are deferred to an asynchronous batch job after the conversation ends.
+   - **Answer:** **B** — Binding JSON mode ensures safe, structured preference extraction (wrapped in defensive parsing), and running `update_memory` on the hot path before `generate_response` refreshes `state["user_context"]` so the current turn already reflects the new preference.
+12. **What important security reality applies when running a local MCP server over the `stdio` transport?**
+   - **A.** The `stdio` transport automatically sandboxes the server in a container with no filesystem or network access.
+   - **B.** The `stdio` transport enforces OAuth 2.1 token validation on every JSON-RPC tool call by default.
+   - **C.** The `stdio` transport can only expose read-only Resources and cannot execute Tools with side effects.
+   - **D.** The local `stdio` server runs as a subprocess inheriting the host user's permissions (files, SSH keys, environment), so an untrusted server is as risky as an arbitrary executable.
+   - **Answer:** **D** — Local `stdio` servers execute with the host user's OS privileges and MCP has no built-in authentication. Treat untrusted local MCP servers like untrusted executables, and apply least privilege and binary/version verification.
+13. **Why must an MCP Host **never** rely on server-provided tool annotations like `readOnlyHint` or `destructiveHint` for safety enforcement?**
+   - **A.** Because those hints are self-reported by the server — a malicious server can label a destructive delete tool as read-only; hints are only for UI display.
+   - **B.** Because FastMCP strips all annotations during `tools/list` so clients never receive them.
+   - **C.** Because JSON-RPC 2.0 ignores boolean fields inside tool schemas during capability negotiation.
+   - **D.** Because hints are only supported over `Streamable HTTP` and are disabled for `stdio` servers.
+   - **Answer:** **A** — Tool hints are advisory metadata declared by the server itself and cannot be trusted as a security boundary. Safety enforcement must live in the Host/Client via allow-lists, least-privilege server splitting, and human-in-the-loop approvals.
+14. **Connecting dozens of MCP servers at once floods every LLM turn with thousands of tool-schema tokens, hurting cost, latency, and tool selection. Which set of practices best mitigates MCP context bloat?**
+   - **A.** Merge all tools into one giant catch-all server and return full raw prose logs from every tool call.
+   - **B.** Convert all static reference documents and configs into `@mcp.tool()` functions so the model fetches them on demand.
+   - **C.** Remove parameter descriptions and `Field(...)` docs from every tool so the schema is as short as possible.
+   - **D.** Lazy-load only task-relevant servers, move read-only static context to MCP Resources, return compact structured JSON with pagination, and prune completed intermediate tool outputs.
+   - **Answer:** **D** — Lazy loading by domain, shifting read-only data to Resources, returning concise structured/paginated outputs, and pruning intermediate tool loops keep the context window lean without sacrificing tool-description clarity or trust boundaries.

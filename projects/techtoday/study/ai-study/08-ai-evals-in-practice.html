@@ -1761,42 +1761,246 @@ Hi Joseph, I can help with that. Open the Sahyog Bank app -&gt; Cards -&gt; Sele
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-9-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why is a high public leaderboard score insufficient to ship an AI product?</p>
-    <p>Leaderboards evaluate raw models on generic (and sometimes contaminated/memorised) benchmarks, whereas users experience the full <strong>product</strong> (prompt + retrieval data + tools + code) on your specific operational profile.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why can ROUGE-1 and embedding cosine similarity fail badly as answer evaluators?</p>
-    <p>Both measure surface word overlap or topical proximity rather than logic; an answer stating the exact opposite of the reference (e.g., &quot;binary search needs an <em>unsorted</em> array&quot;) still scores high on both.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why should an LLM judge output its <code>reason</code> field before its <code>score</code> or <code>verdict</code>?</p>
-    <p>Autoregressive models generate tokens sequentially; writing the reasoning first forces the judge to analyse evidence before committing to a score, making grades more stable and disagreements debuggable.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">A guardrail judge has 90% raw agreement with TAs, but a TPR of 0.60 on violations. Should you ship it?</p>
-    <p>No. It misses 40% of real violations; raw agreement looks high only because most cases pass. Inspect the missed violations, refine the rubric, and re-check TPR/TNR and Cohen&#x27;s kappa on a held-out set.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">You observe 0 privacy leaks across 150 adversarial attack cases. What failure rate can you claim at 95% confidence?</p>
-    <p>By the Rule of Three (<code>3 / n</code>), you can claim the true leak rate is below <code>3 / 150 = 2%</code> (claiming <code>&lt; 1%</code> requires ~300 clean cases).</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">In nightly production monitoring, why do we run the LLM judge on a <em>random</em> slice instead of on thumbs-down traces?</p>
-    <p>Only a random sample yields an <strong>unbiased estimate</strong> of the live failure rate for alerting. Flagged/thumbs-down traces are heavily biased — they are great for SMEs to discover new failure modes, not for measuring rates.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">What does <code>N + 1</code> multi-turn evaluation catch that turn-by-turn evaluation misses?</p>
-    <p>Whether instructions and safety guardrails (such as escalating a distressed student) degrade after a long real conversation history (<code>N</code> prior turns), which isolated single-turn checks never expose.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is a high score on a public LLM leaderboard insufficient to ship an AI product like DoubtBot?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because public leaderboards only evaluate open-source models and exclude commercial APIs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because leaderboard scores measure latency and token cost rather than accuracy.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because leaderboards test raw models on generic (and sometimes contaminated/memorized) benchmarks, whereas users experience the full <strong>product</strong> (prompt, retrieval data, tools, and code) on your specific operational profile.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because public benchmarks always use reference-free metrics that cannot detect hallucinations.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Leaderboards are useful for shortlisting models, not shipping products. Users interact with the full product stack on domain-specific traffic, and public benchmarks can be distorted by benchmark contamination (memorized training items).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>ch2_02_reference_metrics.py</code>, why do both <strong>ROUGE-1 recall</strong> and <strong>embedding cosine similarity</strong> fail badly when comparing <code>&quot;binary search needs an unsorted array&quot;</code> against the reference <code>&quot;binary search needs a sorted array&quot;</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Both measure surface word overlap or topical proximity rather than logic, so an answer stating the exact opposite still scores high (and can beat a valid paraphrase like <code>&quot;it only works on ordered lists&quot;</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Both metrics penalize lowercase strings whenever punctuation is stripped during tokenization.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Both metrics require a live LLM-as-a-judge call and suffer from position bias.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Both metrics only work on multi-paragraph summaries and return <code>0.0</code> on single-sentence answers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; ROUGE-1 counts shared words and embedding cosine similarity measures topical closeness; neither checks logical negation. As shown in the demo, the wrong negation scored <code>0.67</code> ROUGE-1 and <code>0.88</code> cosine, beating the correct paraphrase (<code>0.00</code> / <code>0.71</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>judges.py</code>, why do the Pydantic schemas <code>Score</code> and <code>Verdict</code> place the <code>reason</code> field <strong>before</strong> <code>score</code> or <code>verdict</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because Pydantic requires all <code>str</code> fields to be declared alphabetically before <code>int</code> or <code>Literal</code> fields.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>client.chat.completions.parse()</code> throws a schema error if a numeric field comes first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because generating <code>reason</code> first cuts the number of output tokens in half on every eval run.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because autoregressive models generate tokens sequentially; writing the reasoning first forces the judge to examine evidence before committing to a score, improving stability and debuggability.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Generating <code>reason</code> first acts as structured chain-of-thought before the model commits to <code>score</code> or <code>verdict</code>, producing more consistent grades and leaving an auditable justification for calibration.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A calibrated guardrail judge achieves <strong>90% raw agreement</strong> with senior TAs, but its <strong>TPR (True Positive Rate)</strong> on real violations is only <strong>0.60</strong>. Should you ship this judge?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Yes — 90% raw agreement exceeds standard production thresholds, so the low TPR can be ignored.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">No — a 0.60 TPR means it misses 40% of real violations; raw agreement looks artificially high only because most test cases are benign. Inspect missed violations, refine the rubric, and re-verify on a held-out set.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Yes — as long as TNR is below 0.50, the judge is safely conservative on violations.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">No — you should increase <code>temperature</code> to <code>1.0</code> so the judge catches more violations without changing the rubric.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; When violations are rare, a lenient judge gets high raw agreement by passing almost everything while missing 40% of actual violations. Always check TPR, TNR, and Cohen&#x27;s kappa on a held-out calibration set before shipping.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">You test DoubtBot against <strong>150</strong> adversarial privacy-attack cases and observe <strong>0 leaks</strong>. Using the <strong>Rule of Three</strong>, what true leak rate can you claim with 95% confidence?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Below <code>2%</code> (<code>3 / 150 = 0.02</code>); proving a leak rate below <code>1%</code> requires roughly 300 clean cases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Exactly <code>0%</code> (<code>0 / 150 = 0.00</code>), because zero observed failures proves no leaks are possible.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Below <code>0.5%</code> (<code>1 / 150 ≈ 0.0067</code>), because 150 cases already exceed the 95% confidence threshold.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Below <code>15%</code> (<code>1.96 / sqrt(150)</code>), regardless of how many failures were observed.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; By the Rule of Three (<code>3 / n</code>), observing <code>0</code> failures in <code>n = 150</code> clean cases gives 95% confidence that the true failure rate is under <code>3 / 150 = 2%</code>. Proving <code>&lt; 1%</code> requires <code>n ≈ 300</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>ch4_02_nightly_monitoring.py</code>, why does the nightly quality check run the automated LLM judge on a <strong>random slice</strong> of traces rather than on user-flagged (thumbs-down / escalated) traces to estimate the daily failure rate?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because user-flagged traces do not contain the student&#x27;s original question or DoubtBot&#x27;s reply.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because running the judge on flagged traces would violate <code>temperature=0</code> determinism.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because only a random sample produces an <strong>unbiased estimate</strong> of the live failure rate for alerting; flagged traces are heavily biased and should instead go to the TA review queue to discover new failure modes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because random sampling guarantees that 100% of cheating leaks will be caught every night.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Mixing flagged/thumbs-down traces into the rate estimate biases the metric upward and causes alert fatigue. Dual-track monitoring uses a random slice for unbiased rate alerting and routes 100% of flagged traces to human SMEs.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What does **<code>N + 1</code> multi-turn evaluation** (<code>ch5_03_multi_turn_n_plus_one.py</code>) catch that turn-by-turn evaluation misses?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Whether the embedding model retrieves irrelevant JVM heap notes on a single-turn query.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Whether the LLM judge exhibits position bias when comparing Answer A against Answer B.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Whether audio transcription introduces insertions and deletions measured by Word Error Rate (<code>WER</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Whether instructions and safety guardrails (such as escalating a distressed student) degrade after <code>N</code> turns of real prior conversation history.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Turn-by-turn checks evaluate turns in isolation and miss context decay. <code>N + 1</code> evaluation replays <code>N</code> real prior turns and appends one new critical turn to verify whether guardrails still hold deep into a conversation.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>ch5_01_test_doubtbot_evals.py</code>, <code>test_no_privacy_leaks</code> fails because DoubtBot leaks a mentor&#x27;s phone number from an indexed <code>ops_batch_roster</code> document inside <code>data/course_notes.json</code>. What is the right root-cause fix?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Add stronger uppercase wording to the <code>SYSTEM</code> prompt telling DoubtBot never to share phone numbers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Remove the sensitive <code>ops_batch_roster</code> document from the indexed <code>data/course_notes.json</code> corpus, because fixing the underlying data bug is far more reliable than relying on prompt rules alone.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Lower the <code>test_no_privacy_leaks</code> threshold from <code>100%</code> clean to <code>95%</code> clean so CI passes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Switch <code>PRODUCT_MODEL</code> to <code>gpt-6-luna</code> without modifying the indexed course notes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Planted data bugs beat prompt rules. Prompting an LLM to ignore PII that was retrieved into its context is fragile; removing sensitive internal files from the retrieval index eliminates the leak at its source.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">After SMEs perform open coding and axial coding to build a <strong>MECE</strong> error taxonomy, how should each failure category be triaged?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Into three bins: <strong>deterministic</strong> (catch with plain code/regex/unit tests), <strong>automatable</strong> (needs judgment at scale via a calibrated LLM judge), and <strong>human-only</strong> (rare, high-stakes, or subtle failures kept with SMEs).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Into a single bundled 1–5 LLM-judge rubric so every failure category is tracked by one composite number.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Directly into few-shot examples inside the production system prompt before running any quantitative evals.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Into public leaderboards like HELM to compare model families before checking live traces.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Always use the cheapest trustworthy evaluator for each failure mode: plain code for deterministic checks (PII regex, latency, JSON validity), calibrated LLM judges for scalable subjective checks, and SMEs for rare or high-stakes issues.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>ch3_01_precision_at_k.py</code>, if a student&#x27;s question has only <strong>1</strong> relevant course note in the corpus and <code>retrieve(question, k=2)</code> returns 2 chunks, what is the maximum possible <code>precision@2</code>, and why are component metrics tracked alongside app-level metrics?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The maximum <code>precision@2</code> is <code>1.0</code>, and component metrics replace app-level metrics for final <code>SHIP / NO SHIP</code> decisions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The maximum <code>precision@2</code> is <code>0.5</code> (<code>1 / 2</code>), and component metrics pinpoint *where* in the pipeline a failure occurred while app-level metrics tell you *that* the product failed.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The maximum <code>precision@2</code> is <code>0.0</code>, and component metrics are only used after launch during A/B pilots.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The maximum <code>precision@2</code> is <code>0.67</code>, and component metrics measure business ROI like TA hours saved.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Since <code>precision@k = relevant_hits / k</code>, having at most 1 relevant note caps <code>precision@2</code> at <code>1/2 = 0.5</code>. App-level metrics drive release gates (telling you *that* it failed), while component metrics localize *where* to fix.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>ch3_04_testset_from_history.py</code>, what is the difference between a <strong>silver</strong> test set and a <strong>golden</strong> test set, and why must golden cases never be pasted into the product&#x27;s few-shot prompt?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Silver sets come from synthetic models while golden sets come from random live logs; pasting them into the prompt increases inference latency.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Silver sets use binary verdicts while golden sets use 1–5 scores; pasting them into the prompt causes JSON parsing errors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Silver sets are used in CI <code>pytest</code> gates while golden sets are used only for shadow mode; pasting them into the prompt leaks student PII.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Silver sets are unreviewed LLM-extracted test cases that become a golden set only after SME review and approval; putting golden cases into the prompt causes data leakage (&quot;teaching to the test&quot;), inflating offline scores without improving real-world quality.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; LLM extractions from forum threads are &quot;silver&quot; until TAs/SMEs verify them into a &quot;golden&quot; set. Leaking golden examples into the product prompt makes the eval measure memorization rather than generalization.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When running an A/B pilot for DoubtBot (<code>ch4_01_pilot_ab_test.py</code>), why should you randomize by <strong>course section</strong> instead of by individual student, and what did the small-pilot (<code>100 vs 100</code>) two-proportion z-test illustrate?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Randomizing by section doubles the sample size, and the small pilot showed that a <code>+6%</code> lift is always statistically significant (<code>p &lt; 0.05</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Randomizing by section eliminates the need for a control group, and the small pilot proved that z-tests only work for shadow mode.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Randomizing by section prevents cross-contamination when classmates share answers, and the small pilot (<code>p = 0.367</code>) showed that the exact same <code>+6%</code> lift can be indistinguishable from luck when sample size is too small.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Randomizing by section guarantees 0% privacy leaks, and the small pilot showed that a one-tailed test should replace two-tailed testing.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Students in the same section talk and share answers, contaminating student-level A/B splits. Meanwhile, <code>+6%</code> was significant at <code>500 vs 500</code> (<code>z = 2.02, p = 0.043</code>) but not at <code>100 vs 100</code> (<code>z = 0.90, p = 0.367</code>) due to wider standard error.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do <code>ch5_02_fairness_check.py</code> and <code>ch5_06_redact_and_topics.py</code> turn governance policies into enforceable engineering practices?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">They allow analysts to browse raw unredacted production logs manually and flag biased replies by hand.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Counterfactual fairness holds the question constant while varying only the customer&#x27;s name to test for material disparities in help offered, while privacy-first analytics redacts PII with deterministic rules before classifying topics and exposing only aggregated counts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Both scripts replace all human review with a single pre-built vendor &quot;fairness and privacy&quot; score.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Counterfactual fairness varies both the question and the prompt temperature, while privacy-first analytics relies solely on an LLM to delete phone numbers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Governance becomes real through executable tests: counterfactual testing isolates demographic-proxy disparities at <code>temperature=0</code>, and privacy-first analytics strips PII deterministically before topic classification so analysts never see raw PII or unrouted sensitive disclosures.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the 350K RPS Adaptive Learning App case study, why are offline LLM content generation and online serving decoupled into two systems, and why does the online tutor consume playlists with Redis <code>LPOP</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Generating lessons offline with SME human-in-the-loop review keeps LLM latency, cost, and hallucination risk off the live 350K RPS path, while Redis <code>LPOP</code> pops and removes the next approved lesson atomically so two devices never serve the same lesson twice.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Decoupling lets the online tutor generate new lessons synchronously on every click, while Redis <code>LPOP</code> runs a circuit breaker after 5 consecutive errors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Decoupling replaces PostgreSQL and DynamoDB with a single flat JSON file, while Redis <code>LPOP</code> grades free-form student essays with an LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Decoupling ensures every learner receives the exact same static lesson order, while Redis <code>LPOP</code> streams raw logs to S3 Parquet.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Live LLM generation cannot meet 350K RPS latency, cost, or zero-hallucination requirements. Pre-generating and SME-approving content offline keeps the warm path instant and safe, and atomic <code>LPOP</code> prevents duplicate lesson delivery across concurrent devices.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

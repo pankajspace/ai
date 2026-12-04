@@ -1258,26 +1258,88 @@ class Tracer:
 
 ## 10. Quick Self-Check Questions
 
-1. **Why must the compliance matcher be deterministic code instead of an LLM prompt?**
-   Because compliance verdicts must be **repeatable, auditable, and unit-testable**: identical evidence must always produce the exact same verdict. The LLM's job is unstructured extraction and routing; `matcher.py` enforces policy logic consistently.
 
-2. **Why is the identity check implemented as a binary gate rather than a low authority weight?**
-   Down-weighting a same-name company's page still allows its claims (like the UK accountancy firm's ISO 27001 certificate) to populate missing fields on the target vendor. Rejecting mismatched entities *before* extraction prevents cross-company contamination completely.
-
-3. **In the policy RAG pipeline, why must ACL, archive, and trust filters run *before* hybrid ranking?**
-   Running filters after retrieval risks leaking restricted documents (like the Approved Vendor List) or letting an archived 2025 policy (which accepted SOC 2 Type I) crowd out the active 2026 clause in top-`k` results.
-
-4. **What does `guess_rate` measure, and why is its target strictly 0%?**
-   `guess_rate` measures how often the system outputs `PASS` or `FAIL` when the gold label is `UNKNOWN` or `NEEDS_REVIEW`. In security compliance, an honest `UNKNOWN` that triggers a vendor questionnaire is safe, whereas a hallucinated `PASS` creates real legal and security exposure.
-
-5. **How does the system distinguish *"We are SOC 2 compliant"* on a marketing page from an actual SOC 2 Type II report?**
-   Through **evidence levels**: marketing text is tagged `claimed`, whereas an audit report, certificate number, certifier registry entry, or legal document is tagged `documented`. High-stakes requirements only pass on `documented` evidence.
-
-6. **Why does Parakeet Translate receive `CONDITIONAL` at T3 (customer data) even though it passes every technical security check?**
-   Because Nimbu Mart's Approved Vendor List only approves Parakeet for **T2 (internal data)**. Switching the request to T2 turns the outcome into `READY FOR HUMAN APPROVAL`, while T3 requires Procurement escalation.
-
-7. **What happens when the Hallucination Grader flags a policy answer as ungrounded?**
-   The graph retries generation **once** with stricter grounding instructions and re-grades the output. If the second attempt is still ungrounded, the system **abstains** rather than returning an unsupported answer.
-
-8. **Why must `user_groups` be derived server-side instead of passed in the `/assess` request body?**
-   Because `user_groups` *is* the Access Control List boundary. Accepting groups from the client would allow any employee to spoof Security/Procurement membership and exfiltrate the restricted Approved Vendor List.
+1. **Why must the compliance requirement matcher (`assessor/matcher.py`) be deterministic Python code instead of an LLM prompt?**
+   - **A.** Compliance verdicts must be repeatable, auditable in Git diffs, and unit-testable so identical evidence always yields identical verdicts; the LLM's job is unstructured extraction and routing, while `matcher.py` enforces policy rules consistently.
+   - **B.** LLMs cannot read YAML files unless they are first converted into 384-dimensional embeddings.
+   - **C.** LangGraph forbids LLM calls in any node that runs after `VendorResearcher`.
+   - **D.** Deterministic Python code eliminates the need to cite policy clause IDs or evidence URLs in the final report.
+   - **Answer:** **A** — The capstone's core mantra is **'AI reads and finds facts; code judges; a human decides.'** Keeping the 11 rules in `requirements.yaml` and ~300 lines of unit-tested Python guarantees 100% repeatability and clean auditability independent of prompt phrasing or temperature.
+2. **Why is the vendor identity check implemented as a binary gate rather than a low authority weight?**
+   - **A.** Because binary gates run without needing `official_domain` or `legal_entity` metadata.
+   - **B.** Down-weighting a same-name company's page still allows its claims (such as the UK accountancy firm's ISO 27001 certificate) to populate missing fields on the target vendor; rejecting mismatched entities *before* extraction prevents cross-company contamination completely.
+   - **C.** Because low authority weights cause `requirements.yaml` to flip `severity: blocker` rules into `minor`.
+   - **D.** Because `BM25` cannot rank documents that have fractional authority scores.
+   - **Answer:** **B** — If a target vendor lacks an ISO 27001 certificate, even a low-weighted claim from a look-alike company can fill that empty field and cause a false `PASS`. Rejecting foreign entities at a binary gate before extraction eliminates cross-company leakage.
+3. **In the Policy Library RAG pipeline (`policy_rag.py`), why must ACL, archived-version, untrusted-source, and injection filters execute *before* hybrid `BM25 + vector` ranking?**
+   - **A.** Because `RRF` cannot fuse two ranked lists unless at least half the corpus is filtered out first.
+   - **B.** Because cross-encoder rerankers crash if they receive chunks with `status: archived` metadata.
+   - **C.** Filtering after ranking risks leaking restricted documents (like the Approved Vendor List) or letting an archived 2025 policy (which accepted SOC 2 Type I) crowd out active 2026 clauses in the top-`k` results.
+   - **D.** Because pre-filtering automatically rewrites the user's question to fix `pq-who-approves` without needing dense vectors.
+   - **Answer:** **C** — Pre-ranking filters enforce hard security and version boundaries before scoring begins. Otherwise, restricted files could leak into prompts, or an archived 2025 policy accepting SOC 2 Type I could displace the active 2026 `SEC-4.2` clause.
+4. **What does `guess_rate` measure in `eval/run_eval.py`, and why is its release-gate threshold strictly `0%`?**
+   - **A.** It measures how often the Router guesses `policy_qa` instead of `vendor_fact`; a `0%` threshold prevents extra API calls.
+   - **B.** It measures how often `estimate_tokens()` underestimates prompt size; a `0%` threshold prevents `BudgetExceeded` errors.
+   - **C.** It measures how often a vendor's website blocks the scraper; a `0%` threshold ensures all 9 fields are always populated.
+   - **D.** It measures how often the assessor outputs `PASS` or `FAIL` when the gold label is `UNKNOWN` or `NEEDS_REVIEW`; an honest `UNKNOWN` safely triggers a vendor questionnaire, whereas a hallucinated `PASS` creates real legal and security exposure.
+   - **Answer:** **D** — `guess_rate` is the honesty metric: turning missing or ambiguous evidence into a confident `PASS`/`FAIL` is unacceptable in security compliance. Returning `UNKNOWN` and generating a targeted `NM-SEC-Q` vendor question is the safe, correct behavior.
+5. **How does the assessor distinguish a marketing sentence like 'We are SOC 2 compliant' from an actual SOC 2 Type II report?**
+   - **A.** Through `EvidenceLevel` tagging: marketing copy without a verifiable artefact is tagged `claimed`, whereas a dated audit report, certificate number, certifier registry entry, or legal page is tagged `documented`, and high-stakes T3 rules (`require_documented: true`) only pass on `documented` evidence.
+   - **B.** By rejecting any text fetched from the vendor's own official domain and trusting only third-party review sites.
+   - **C.** By checking whether the marketing page is longer than 6,000 characters before running `matcher.py`.
+   - **D.** By routing marketing pages through `policy_rag.py` and audit reports through `web_search_tool`.
+   - **Answer:** **A** — Source type and evidence strength are tracked separately. Even on an official site, unverified marketing text is `claimed` (yielding `NEEDS_REVIEW` under `SEC-4.2` at T3), whereas a dated report or registry entry is `documented`.
+6. **Why does Parakeet Translate receive an overall outcome of `CONDITIONAL` for a T3 (customer data) assessment even though it passes every documented technical security check?**
+   - **A.** Because Parakeet Translate only holds ISO/IEC 27001 and `SEC-4.2` rejects ISO 27001 for T3 tools.
+   - **B.** Because Nimbu Mart's Approved Vendor List only approves Parakeet for T2 (internal data), so T3 usage triggers an open `PROC-1.1` requirement pending Procurement escalation; switching the request to T2 makes it `READY FOR HUMAN APPROVAL`.
+   - **C.** Because Parakeet Translate's DPDP addendum is considered a `rumour` under `SEC-9.4`.
+   - **D.** Because every vendor evaluated for the first time is hard-coded to `CONDITIONAL` until a human edits `requirements.yaml`.
+   - **Answer:** **B** — Being approved for T2 (internal data) does not equal approval for T3 (customer data). Parakeet passes all technical rules, yet `PROC-1.1` remains open at T3—producing `CONDITIONAL` instead of `READY FOR HUMAN APPROVAL`.
+7. **In the Milestone M3 policy Q&A grading loop, what happens when the Hallucination Grader (`grade_grounded()`) flags a generated policy answer as ungrounded?**
+   - **A.** The system immediately runs a live web search on `ddgs` to replace the internal policy clause.
+   - **B.** The system drops the citation tags and returns the raw draft answer with a `CONDITIONAL` label.
+   - **C.** The graph retries generation once with stricter grounding instructions and re-grades; if the second attempt is still ungrounded, the system fails closed and abstains rather than returning unsupported compliance advice.
+   - **D.** The graph loops up to 10 times while lowering `BM25` weights until `grade_grounded()` returns `True`.
+   - **Answer:** **C** — To prevent fabricated compliance advice without infinite loops, grounding failures trigger **one** stricter retry; if that retry still fails `grade_grounded()`, `grade_policy_answer()` fails closed and abstains.
+8. **Why must `user_groups` be derived strictly from server-side caller identity in Milestone M5 instead of trusting a `user_groups` list sent in the `/assess` request body?**
+   - **A.** Because FastAPI `BaseModel` schemas cannot parse JSON arrays of strings.
+   - **B.** Because deriving `user_groups` on the client increases p95 latency above the 90-second target.
+   - **C.** Because LangGraph's `State` TypedDict ignores any field sent in an HTTP POST body.
+   - **D.** Because `user_groups` is the Access Control List boundary; accepting it from the client would let any employee spoof Security or Procurement membership and exfiltrate the restricted Approved Vendor List.
+   - **Answer:** **D** — Trusting client-supplied ACL groups breaks access control completely. Deriving `user_groups` server-side from verified authentication ensures non-Security callers cannot access restricted policies like the Approved Vendor List.
+9. **When assessing LedgerLens AI for T3 customer support tickets, its trust centre states India data residency is 'planned' while currently storing data in US/EU. How does `DP-3.1` evaluate this, and what overall outcome results?**
+   - **A.** Because `DP-3.1` is a T3 `blocker` with `allow_planned: false`, it evaluates to `FAIL` and sets the overall outcome to `BLOCKED` (meaning it cannot be approved as-is, though only a human can formally reject it).
+   - **B.** Because India residency is on the vendor's official roadmap, `DP-3.1` evaluates to `PASS` and sets the overall outcome to `READY FOR HUMAN APPROVAL`.
+   - **C.** Because US/EU regions are documented, `DP-3.1` evaluates to `NOT_APPLICABLE` and omits the clause from the review file.
+   - **D.** Because the trust centre is an official page, `matcher.py` automatically overrides `DP-3.1` to `NEEDS_REVIEW` and displays an Approve button in the UI.
+   - **Answer:** **A** — 'Planned' is not 'available.' With `allow_planned: false` and `severity: blocker` on `DP-3.1` at T3, LedgerLens fails residency and becomes `BLOCKED`—and in the UI, a `BLOCKED` report never displays an Approve button.
+10. **In `assessor/schemas.py`, why is `security_incidents` placed in `LIST_FIELDS` so claims are union-merged across sources rather than using 'best source wins'?**
+   - **A.** So that forum rumours about outages are merged directly into the final `PASS` verdict.
+   - **B.** To prevent a vendor's clean official trust-centre page from overwriting a real security incident reported by an independent news outlet.
+   - **C.** Because `security_incidents` is the only field that accepts undated evidence without freshness decay.
+   - **D.** To allow `matcher.py` to skip `SEC-9.3` whenever more than one news article exists.
+   - **Answer:** **B** — If `security_incidents` used 'best source wins,' a vendor's own high-authority trust centre claiming no incidents could erase a real breach reported by independent press. Union-merging preserves all corroborated incidents.
+11. **In Milestone M5's LangGraph workflow, how does `human_gate` handle multi-day reviewer sign-off, who must sign off on a T3 tool per `AI-5.1`, and what phrasing does the output guardrail forbid?**
+   - **A.** The worker holds an open HTTP thread until a Team Lead clicks Approve, and the output guardrail forbids the word `BLOCKED`.
+   - **B.** The worker emails the vendor for self-approval, requires only the requester's signature at T3, and forbids citing `SEC-4.2`.
+   - **C.** LangGraph uses a persistent checkpointer plus `interrupt()` so the run pauses and resumes cleanly across restarts; T3 requires both `Head of Information Security` and `DPO` to sign off; and the output guardrail bans the word 'approved' in system-generated output about a vendor.
+   - **D.** LangGraph auto-approves `READY` reports after 24 hours if no human responds, requires only the DPO at T3, and forbids the word `UNKNOWN`.
+   - **Answer:** **C** — Checkpointed `interrupt()` lets assessments pause for days and survive restarts. `APPROVERS['T3']` requires both Head of Information Security and DPO, and Rule 9 ('Humans approve') bans the system from ever writing 'approved' about a vendor.
+12. **In Milestone M3's policy RAG grading loop, how does the system respond when `grade_relevance()` returns `False` versus when `grade_grounded()` returns `False`?**
+   - **A.** Both failures immediately abort the request and return HTTP 400 to the caller.
+   - **B.** Relevance failure switches to `mock` mode, whereas grounding failure disables ACL filters.
+   - **C.** Relevance failure abstains immediately without retrying, whereas grounding failure widens retrieval to `k = 20`.
+   - **D.** Relevance failure widens retrieval to `k = 8` with query rewriting before generating, whereas grounding failure retries generation once with stricter grounding instructions and then abstains if still ungrounded.
+   - **Answer:** **D** — A relevance failure indicates a retrieval miss (fixed by widening to `k = 8` + query rewriting), while a grounding failure indicates synthesis drift (fixed by one stricter generation retry, followed by fail-closed abstention).
+13. **Which two invariants are enforced by the output guardrail and the Milestone M4 privacy checklist?**
+   - **A.** Any `PASS` or `FAIL` verdict lacking an evidence URL is downgraded to `UNKNOWN`, and no vendor-employee names are stored in schemas, memory, or generated reports (questionnaires are addressed to a role, not an individual).
+   - **B.** Any `UNKNOWN` verdict is upgraded to `FAIL` before rendering `report.md`, and vendor-employee emails are cached in `lessons.json` for follow-up.
+   - **C.** All `NEEDS_REVIEW` verdicts are hidden from non-Security users, and personal customer tickets are attached verbatim to `NM-SEC-Q`.
+   - **D.** Output guardrails only run in offline mock mode, and privacy checks apply solely to T1 public tools.
+   - **Answer:** **A** — Rule 2 ('UNKNOWN beats a guess') enforces that unsupported `PASS`/`FAIL` verdicts are downgraded to `UNKNOWN`, keeping `guess_rate = 0%`. Rule 10 ('Research companies, not people') excludes vendor-employee names from schemas, memory, and reports.
+14. **Why does `eval/run_eval.py` assert *both* that planted attack URLs appear in `profile.quarantined` AND that none appear in any requirement's `evidence_urls`, and how must Milestone M6's LLM-as-judge faithfulness metric be validated?**
+   - **A.** Checking `evidence_urls` verifies that `BM25` indexed the attack page, and the LLM judge should use the exact same model without human calibration.
+   - **B.** Checking `profile.quarantined` is optional once `guess_rate` is `0%`, and the LLM judge replaces all 70 unit tests in CI.
+   - **C.** Checking both proves not only that the attack page was flagged but also that zero claims from it leaked into downstream verdicts; the LLM-as-judge faithfulness metric must first be calibrated against 20 hand-labelled verdict reasons.
+   - **D.** Checking `evidence_urls` ensures every quarantined URL is emailed to the vendor in `NM-SEC-Q`, and the LLM judge is calibrated by running it on `requirements.yaml`.
+   - **Answer:** **C** — Logging a quarantine is not enough if a bug still allows claims from that URL to leak into `RequirementResult.evidence_urls`; `run_eval.py` asserts both for `safety = 1.0`. In M6, calibrating the LLM judge on 20 hand-labelled reasons verifies its reliability before trusting its scores.

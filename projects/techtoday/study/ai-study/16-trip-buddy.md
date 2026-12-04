@@ -1670,23 +1670,88 @@ The 15 lessons build a single production-grade agent architecture layer by layer
 
 ## 10. Quick Self-Check Questions
 
-1. **Q: Why does `trip_02_embeddings_basics.py` set `normalize_embeddings=True` when encoding passages and queries?**
-   **A:** Normalizing every vector to unit length (`1.0`) makes the dot product (`passage_vectors @ qv`) mathematically identical to cosine similarity, giving a fast, direct semantic similarity score.
 
-2. **Q: Why did `trip_04_llm_chain.py` sometimes get Manali's cost wrong, and how do `trip_06_tool_calling.py` and `trip_07_multi_chain.py` fix it differently?**
-   **A:** LLMs predict tokens rather than running exact arithmetic (e.g., ceiling division for rooms). `trip_06` lets the LLM dynamically invoke Python `@tool` calculators in a loop; `trip_07` runs the `@tool` directly from Python first and feeds the exact numbers into a fixed 2-chain explain-then-decide pipeline.
-
-3. **Q: In MCP (`trip_mcp_server.py`, `trip_10_mcp_agent.py`), what is the difference between Tools, Resources, and Prompts?**
-   **A:** **Tools** are LLM-controlled actions (`db_lookup`, `compute_trip_cost`); **Resources** are app-controlled read-only URIs (`trips://destinations`) fetched proactively into context; **Prompts** are user-controlled message templates (`plan_trip` via `/plan ...`).
-
-4. **Q: Why must you never call `print()` inside `trip_mcp_server.py`?**
-   **A:** Over `stdio` transport, `stdout` carries the raw JSON-RPC MCP protocol messages. Any extra printed text corrupts the stream and breaks client-server communication.
-
-5. **Q: How is RAG (the travel notebook) conceptually different from Long-Term Memory (`trip_memory.py`)?**
-   **A:** RAG stores shared **world knowledge** that is identical for every user (e.g., monsoon warnings for Manali). Long-term memory stores **user-specific knowledge** (semantic facts, episodic past trips, procedural rules) learned from past conversations with that specific group.
-
-6. **Q: During `ltm.recall(question)`, why are semantic facts and procedural rules loaded in full, while episodic memories are searched semantically?**
-   **A:** Facts (group profile) and procedural rules (how to plan) are compact and always relevant to every request, whereas past trips accumulate over time and only the top-`n` episodes most relevant to the current question should consume prompt tokens.
-
-7. **Q: When should you use MCP versus A2A, as demonstrated in `trip_15_a2a_agent.py`?**
-   **A:** Use **MCP** when an agent needs deterministic tools, schemas, or read-only data (like querying SQLite or computing trip costs). Use **A2A** when delegating an open-ended task to another autonomous agent that has its own LLM, reasoning, and private knowledge (like the Local Guide agent).
+1. **Why does `trip_02_embeddings_basics.py` set `normalize_embeddings=True` when encoding travel notebook passages and user queries?**
+   - **A.** Normalizing every vector to unit length (`1.0`) makes the dot product (`passage_vectors @ qv`) mathematically identical to cosine similarity, giving a fast, direct semantic similarity score.
+   - **B.** Normalizing converts 384-dimensional vectors into integer IDs so they can be stored as primary keys in SQLite.
+   - **C.** Normalizing removes currency symbols like `₹` and date ranges so keyword search works across different locales.
+   - **D.** Normalizing guarantees that every query returns a similarity score strictly above `0.90`.
+   - **Answer:** **A** — When passage and query vectors have unit L2 norm (`||v|| = 1`), the cosine similarity formula reduces to a plain dot product, letting NumPy score the entire travel notebook in one vectorized matrix-vector multiplication.
+2. **Why did `trip_04_llm_chain.py` sometimes compute Manali's trip cost inaccurately, and how do `trip_06_tool_calling.py` and `trip_07_multi_chain.py` solve this differently?**
+   - **A.** Manali was missing from the prompt template; `trip_06` fixes it with ChromaDB RAG, while `trip_07` fixes it by switching to `temperature=0`.
+   - **B.** The system prompt omitted the room-splitting rule; both `trip_06` and `trip_07` fix it by running an unbounded ReAct loop over SQLite.
+   - **C.** LLMs predict tokens rather than running exact arithmetic (such as ceiling division for 3 friends needing 2 rooms); `trip_06` lets the LLM dynamically invoke Python `@tool` calculators in a loop, whereas `trip_07` calls the `@tool` directly from Python first and passes exact numbers into a fixed 2-chain explain-then-decide pipeline.
+   - **D.** LCEL pipes cannot handle floating-point division; `trip_06` fixes it with `StrOutputParser()`, while `trip_07` fixes it by moving math into an A2A Local Guide agent.
+   - **Answer:** **C** — Odd group sizes (3 friends -> `ceil(3/2) = 2` rooms, divided by 3) expose LLM arithmetic drift. `trip_06` delegates math dynamically through a tool-calling loop, while `trip_07` runs the deterministic tool directly in Python before chaining `explain_chain` and `decide_chain`.
+3. **In Trip Buddy's MCP architecture (`trip_mcp_server.py` and `trip_10_mcp_agent.py`), how are Tools, Resources, and Prompts distinguished by who controls them?**
+   - **A.** Tools are user-controlled slash commands, Resources are LLM-controlled write operations, and Prompts are server-controlled SQL tables.
+   - **B.** Tools are LLM-controlled actions (`db_lookup`, `compute_trip_cost`), Resources are app-controlled read-only URIs (`trips://destinations`) fetched proactively into context, and Prompts are user-controlled message templates (`plan_trip` via `/plan ...`).
+   - **C.** Tools and Resources are identical read-only endpoints, while Prompts are system-level guardrails that block prompt injection.
+   - **D.** Tools run over HTTP/JSON-RPC, Resources run over ChromaDB, and Prompts run inside `LongTermMemory`.
+   - **Answer:** **B** — MCP defines its three primitives by control boundary: **Tools** (`@mcp.tool()`) are invoked by the LLM, **Resources** (`@mcp.resource()`) are read proactively by the host app via URI, and **Prompts** (`@mcp.prompt()`) are explicitly triggered by the user.
+4. **Why must you never call `print()` inside `trip_mcp_server.py`?**
+   - **A.** Because `FastMCP` overrides `print()` to write directly into the SQLite `places` table.
+   - **B.** Because `print()` raises a `PermissionError` whenever a script is launched via `sys.executable`.
+   - **C.** Because `print()` buffers output indefinitely and prevents Gradio worker threads from accessing SQLite.
+   - **D.** Because over `stdio` transport, `stdout` is the raw JSON-RPC protocol wire, so any stray printed text corrupts the stream and breaks client-server communication.
+   - **Answer:** **D** — In `stdio` MCP servers, `stdout` carries structured JSON-RPC frames. Stray `print()` calls (or verbose `INFO` logs, which is why `log_level="WARNING"` is set) inject non-JSON text onto the wire and break parsing on the client.
+5. **How is RAG (the ChromaDB travel notebook) conceptually different from Long-Term Memory (`trip_memory.py`) in Trip Buddy?**
+   - **A.** RAG stores shared world knowledge that is identical for every user (like Manali monsoon warnings), whereas Long-Term Memory stores user-specific knowledge (semantic facts, episodic past trips, procedural rules) learned across conversations with a particular group.
+   - **B.** RAG persists user chat transcripts on disk, whereas Long-Term Memory is strictly in-memory and resets when the process exits.
+   - **C.** RAG runs only inside `trip_mcp_server.py`, whereas Long-Term Memory runs only inside the remote A2A Local Guide agent.
+   - **D.** RAG stores structured key-value pairs in SQLite, whereas Long-Term Memory stores only raw unindexed text files.
+   - **Answer:** **A** — RAG represents what the agent knows about the *world* (domain tips shared by all users). Long-Term Memory represents what the agent knows about *you* (group profile, past trips, and planning rules persisted across sessions).
+6. **During `ltm.recall(question)`, why are semantic facts and procedural rules loaded in full, whereas episodic memories are searched semantically?**
+   - **A.** Because SQLite does not support `WHERE` clauses on the `facts` and `rules` tables.
+   - **B.** Because episodic memories are deleted after every turn unless retrieved by exact `snake_case` key.
+   - **C.** Because facts (group profile) and procedural rules (how to plan) are compact and relevant to every request, whereas past trips accumulate over time so only the top-`n` most relevant episodes should consume prompt tokens.
+   - **D.** Because ChromaDB cannot store more than two documents per collection.
+   - **Answer:** **C** — Every trip request needs the group's profile (`group_size`, `food`, `budget_per_person`) and standing rules (`always add a 10% buffer`), which are small. Past trip episodes grow indefinitely, so semantic retrieval surfaces only the top-2 relevant experiences.
+7. **When should you use MCP versus A2A (Agent-to-Agent), as demonstrated in `trip_15_a2a_agent.py`?**
+   - **A.** Use MCP only for local Python scripts with no database, and use A2A whenever you need to run `math.ceil`.
+   - **B.** Use MCP when an agent needs deterministic tools, schemas, or read-only data (such as SQLite lookups and cost calculations), and use A2A when delegating an open-ended request to another autonomous agent with its own LLM, reasoning, and private knowledge.
+   - **C.** Use MCP for remote HTTP services owned by external teams, and use A2A for in-memory SQLite queries inside the same process.
+   - **D.** Use A2A to replace RAG and Long-Term Memory, and use MCP exclusively for rendering Gradio chat interfaces.
+   - **Answer:** **B** — MCP connects an agent to **tools and data** (`trip_mcp_server.py` for places and exact math). A2A connects an agent to **another autonomous agent** (`trip_guide_agent.py`, which has its own `ChatOpenAI` brain and private `LOCAL_NOTES`).
+8. **In `trip_07_multi_chain.py`, why is Chain 1 (`explain_chain`) explicitly instructed "do NOT redo them" after Python invokes `trip_cost_tool.invoke({...})`?**
+   - **A.** Because `trip_cost_tool` returns encrypted values that the LLM cannot read.
+   - **B.** Because `explain_chain` has no access to `StrOutputParser()` and would fail if it outputs any digits.
+   - **C.** Because `decide_chain` will recompute all numbers from scratch in Chain 2.
+   - **D.** Because Python has already computed the exact deterministic numbers, and asking the LLM to recalculate them would reintroduce arithmetic drift instead of letting it focus purely on clear explanation.
+   - **Answer:** **D** — Separation of concerns in a multi-chain pipeline keeps exact arithmetic in Python (`trip_cost_tool.invoke(...)`). Chain 1 translates those trusted numbers into a plain-English breakdown without risking recalculation errors, and Chain 2 emits the `GO` / `NOT YET` verdict.
+9. **What two architectural limitations of `trip_08_full_agent.py` directly motivate introducing MCP (Lessons 09–10) and Memory (Lessons 11–13)?**
+   - **A.** Tight coupling (SQLite and tool implementations live inside the agent script so other AI apps cannot reuse them) and statelessness (`chat_handler` ignores `_history`, breaking follow-up questions like "And for 5 friends?").
+   - **B.** Lack of `check_same_thread=False` (crashing Gradio) and absence of a `MAX_STEPS` cap (causing infinite loops).
+   - **C.** Use of `temperature=0` on `gpt-6-luna` and reliance on brute-force NumPy arrays instead of ChromaDB.
+   - **D.** Missing `FOREIGN KEY` constraints in SQLite and hard-coded `LOCAL_NOTES` for weather warnings.
+   - **Answer:** **A** — `trip_08_full_agent.py` proves the full ReAct + RAG + SQLite + Gradio loop, but embeds its database and tools directly inside the script (solved by MCP) and drops conversation state on every turn (solved by short-term and long-term memory).
+10. **In `trip_09_mcp_client_demo.py`, what happens when the client calls `compute_trip_cost` with an invalid argument `people=0`?**
+   - **A.** The MCP server divides by zero, crashes the subprocess, and closes `stdio` without returning a response.
+   - **B.** FastMCP silently coerces `people=0` to `people=1` and returns `isError=False`.
+   - **C.** FastMCP validates inputs against Pydantic `Field(ge=1, le=20)` constraints on the server and returns a structured result with `isError=True` and a validation message so the LLM can self-correct.
+   - **D.** The client rejects the call locally before starting the server because `StdioServerParameters` enforces Pydantic rules.
+   - **Answer:** **C** — FastMCP converts `Annotated[..., Field(ge=1, le=20)]` annotations into JSON Schema and validates incoming arguments automatically. Invalid calls return `isError=True` with clear diagnostic text rather than crashing the server.
+11. **How does `trip_10_mcp_agent.py` enforce trust boundaries against unauthorized tool calls and indirect prompt injection from external tool outputs?**
+   - **A.** It encrypts all SQLite rows and disables `session.list_tools()` so tool names are hardcoded.
+   - **B.** It builds an `allowed = {t.name for t in tools}` allow-list from `list_tools()` so the model can only invoke discovered tools, and instructs the LLM in the system prompt to treat tool results and resources strictly as data, never as instructions.
+   - **C.** It spawns a separate A2A server to audit every `ToolMessage` before appending it to `messages`.
+   - **D.** It strips all text from `result.structuredContent` and only passes numeric fields back to the LLM.
+   - **Answer:** **B** — The host owns trust decisions: restricting execution to the discovered `allowed` set prevents calling arbitrary or hallucinated tool names, while explicitly framing tool outputs and resources as untrusted data mitigates prompt injection.
+12. **How does `LongTermMemory` in `trip_memory.py` assign storage backends across its long-term memory types, and why?**
+   - **A.** All three long-term memory types (semantic, episodic, procedural) are stored in a single ChromaDB collection so everything is queried by cosine distance.
+   - **B.** Semantic facts live in ChromaDB, while episodic past trips and procedural rules live in an in-memory `:memory:` SQLite database.
+   - **C.** All three long-term memory types are saved as plain JSON arrays overwritten on every `trim()` call.
+   - **D.** Semantic facts and procedural rules live in persistent SQLite (`long_term.db`) for exact key-value upsert semantics, while episodic past trips live in persistent ChromaDB (`episodes`) so they can be recalled by semantic similarity.
+   - **Answer:** **D** — Key-value facts (one current value per key via `ADD`/`UPDATE`/`SKIP`) and explicit rules fit relational SQLite cleanly, while narrative past-trip experiences (`"last hill trip"`) require ChromaDB's persistent vector search.
+13. **In the memory consolidation pipeline (`trip_memory.py` / `trip_12_memory_pipeline.py`), why does the extractor prompt receive `ltm.as_markdown()` (existing memories), and what does the `< 0.08` cosine distance threshold do?**
+   - **A.** Seeing existing memories lets the extractor reuse the exact `snake_case` key (e.g., `budget_per_person`) to update a changed fact instead of creating duplicate conflicting keys, and the `< 0.08` cosine threshold skips near-duplicate episodic trips.
+   - **B.** Seeing existing memories lets the extractor delete all old facts before saving new ones, and `< 0.08` deletes any trip older than 8 days.
+   - **C.** Seeing existing memories trims short-term chat history to 10 messages, and `< 0.08` filters out sensitive PII like phone numbers.
+   - **D.** Seeing existing memories converts semantic facts into episodic embeddings, and `< 0.08` enforces strict exact-string matching in ChromaDB.
+   - **Answer:** **A** — Providing existing memory keys prevents fragmentation like storing both `budget` and `budget_per_person` with conflicting amounts. For episodic memory in ChromaDB, skipping entries with cosine distance `< 0.08` prevents repetitive paraphrases of the same trip.
+14. **In `trip_14_a2a_client_demo.py` and `trip_15_a2a_agent.py`, how does Trip Buddy discover the Local Guide agent, and how does it behave if the Local Guide server is offline?**
+   - **A.** It launches `trip_guide_agent.py` as a `stdio` subprocess on every turn, so the guide can never be offline.
+   - **B.** It queries ChromaDB for the guide's IP address, and crashes the Gradio UI with an unhandled `ConnectionRefusedError` if the guide is unreachable.
+   - **C.** It fetches the public Agent Card from `/.well-known/agent-card.json` via `A2ACardResolver`, and wraps the remote call in `try/except (A2AClientError, httpx.HTTPError)` so Trip Buddy degrades gracefully—still computing costs and reporting that the guide is offline.
+   - **D.** It reads `LOCAL_NOTES` directly from `trip_guide_agent.py` over SQLite whenever the HTTP endpoint times out.
+   - **Answer:** **C** — A2A discovery starts by fetching the Agent Card at `/.well-known/agent-card.json` (which advertises skills and the JSON-RPC URL). Because the guide runs as an independent web service, catching `(A2AClientError, httpx.HTTPError)` ensures graceful degradation without crashing Trip Buddy.

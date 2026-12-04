@@ -781,23 +781,88 @@ Suggested order quantity: 35–45 units (enough to cover 1 week of demand plus 1
 
 ## 10. Quick Self-Check Questions
 
-1. **Q: What is the core difference between monitoring and observability for an AI agent?**
-   **A:** Monitoring is question-driven and alerts on *predefined, known* metrics (uptime, CPU, average latency). Observability is exploration-driven: it captures rich context and step-level traces on every request so you can investigate *unknown* failure modes (e.g., why prompt v2 fails only in Europe) without shipping new code first.
 
-2. **Q: In the MELT framework, why are Traces considered the most important pillar for AI agents, and how do they connect to Metrics, Events, and Logs?**
-   **A:** An agent executes a multi-step tree of LLM calls and tool calls where any intermediate step can silently corrupt the final answer. A trace links every span of a single request via a shared `trace_id`, allowing you to jump from a bad metric or event straight to the exact failing span and its raw prompt/completion logs.
-
-3. **Q: Why did the buggy flight-booking agent's `book_flight` tool show a green checkmark in traces even though bookings were failing?**
-   **A:** The tool returned a normal dictionary (`{"status": "failed", ...}`) instead of raising an exception or marking the span as failed, and the agent blindly passed that raw error to the LLM with an open-ended prompt. The fix is twofold: handle tool failures deterministically in code and report failures properly so spans turn red and error metrics count them.
-
-4. **Q: Why is indirect prompt injection harder to defend against than direct prompt injection, and what are the two main defenses?**
-   **A:** In indirect injection, the user is innocent and the attack is hidden inside untrusted external data (web pages, emails, documents) the agent reads. Because LLMs mix instructions and data in one token stream, you must both **fence external data off** with clear delimiters/instructions *and* enforce **least-privilege access control** on the agent's tools so it cannot exfiltrate data or take destructive actions.
-
-5. **Q: Why is putting a secret (like an internal discount code or API key) in a system prompt with an output filter still unsafe?**
-   **A:** Assume anything inside a system prompt can eventually be extracted through prompt leaking. Secrets belong in backend code behind explicit permission checks, never in prompt text; an output guardrail is only a last-resort safety net.
-
-6. **Q: What is the difference between rule-based and hybrid guardrails, and what happens if you run a safety check in parallel with LLM generation?**
-   **A:** Rule-based guardrails (keywords/regex) are fast and deterministic but suffer from false positives (e.g., `"act as"` matching `"impact assessment"`) and false negatives on reworded attacks; hybrid guardrails (like NeMo Guardrails) combine rules/Colang flows with embeddings and ML/LLM checks. Running a safety check in parallel with generation hides latency for safe requests, *but* you pay for discarded tokens on blocked requests and must never stream output to the user until the check passes.
-
-7. **Q: In `inventoryplanner_v7.py`, why is `calculate_reorder_quantity` implemented as a Python tool instead of letting the LLM do the arithmetic, and why does `Guardrails.check()` run before `InputCache.get()`?**
-   **A:** LLMs can make arithmetic mistakes, so offloading reorder math to deterministic Python guarantees exact numbers while the LLM handles conversation and tool orchestration. Running guardrails before the cache ensures unsafe or adversarial inputs are rejected immediately and never probe or pollute cached responses.
+1. **What is the core difference between **monitoring** and **observability** for a production AI agent?**
+   - **A.** Monitoring is question-driven and alerts on predefined, known metrics, whereas observability is exploration-driven and captures rich per-request context so you can investigate unknown failure modes without shipping new code first.
+   - **B.** Monitoring records full prompt and completion logs for every request, whereas observability only tracks server uptime and CPU usage.
+   - **C.** Monitoring is used exclusively for non-deterministic LLMs, whereas observability is used only for deterministic SQL databases.
+   - **D.** Monitoring prevents prompt injections before they reach the model, whereas observability replaces unit tests in CI/CD.
+   - **Answer:** **A** — Monitoring tells you *that* a known metric crossed a threshold (like a dashboard warning light). Observability captures structured traces and metadata up front so you can slice and diagnose *why* an unexpected failure happened after the fact.
+2. **In the **MELT** framework, why are **Traces** considered the most important pillar for AI agents, and how do they connect to Metrics, Events, and Logs?**
+   - **A.** Traces automatically redact PII from prompts, eliminating the need to collect Metrics or Events.
+   - **B.** Traces aggregate daily token spend into dashboards, while Logs reconstruct the nested tree of tool calls.
+   - **C.** An agent runs a multi-step tree of LLM and tool calls where any intermediate step can silently corrupt the final answer; a shared `trace_id` links bad Metrics or Events directly to the failing span and its raw prompt/completion Logs.
+   - **D.** Traces force the LLM to become deterministic by replaying cached tool outputs across identical `trace_id` values.
+   - **Answer:** **C** — Traces capture the end-to-end span tree of one request. Tied together by `trace_id`, they bridge high-level Metrics and discrete Events straight down to the exact failing span and its forensic Logs.
+3. **In the "booking agent that lies" debugging scenario, why did the failing `book_flight` tool still show a **green checkmark** in traces?**
+   - **A.** Because LangSmith ignores errors inside tool spans unless `temperature` is set to zero.
+   - **B.** Because the tool caught the error and returned a normal dictionary (`{"status": "failed", ...}`) instead of raising an exception or marking the span as failed, hiding the error from trace status and error metrics.
+   - **C.** Because the semantic cache served a stale booking confirmation without ever invoking `book_flight`.
+   - **D.** Because the output guardrail rewrote the tool's exception into a polite confirmation number.
+   - **Answer:** **B** — Swallowing an exception and returning a normal dictionary makes the observability platform think the tool succeeded (green checkmark, 0% error rate), while passing that raw error into an open-ended prompt led the LLM to hallucinate a confirmation.
+4. **Why is **indirect prompt injection** harder to defend against than direct prompt injection, and what are the two essential defenses?**
+   - **A.** Because it targets only the embedding model; defend by raising `SIMILARITY_THRESHOLD` and disabling caching.
+   - **B.** Because it requires stealing the developer's API key; defend by rotating keys weekly and enabling HTTPS.
+   - **C.** Because it only occurs in multi-turn chats; defend by trimming conversation history after every two turns.
+   - **D.** Because the user is innocent and malicious instructions are hidden inside external data (web pages, emails, PDFs) mixed into the same token stream; defend by fencing untrusted data with delimiters and enforcing least-privilege access control on tools.
+   - **Answer:** **D** — LLMs process instructions and untrusted external text as one continuous token stream. Since prompt-level data fencing alone cannot guarantee immunity against indirect injection, it must be paired with least-privilege tool permissions.
+5. **Why is placing a secret (such as an internal discount code or API key) inside a system prompt still unsafe even when paired with an output guardrail?**
+   - **A.** Because anything written in a system prompt can eventually be extracted through prompt leaking; secrets belong in backend code behind explicit permission checks, with output filters only as a last-resort safety net.
+   - **B.** Because output guardrails only inspect user inputs and never scan assistant completions.
+   - **C.** Because system prompts are automatically logged in plaintext to every user's browser console.
+   - **D.** Because adding secrets to a system prompt disables RLHF alignment in the underlying model.
+   - **Answer:** **A** — Never rely on prompt secrecy. Assume system prompt text can be leaked via clever phrasing or encoding; keep credentials and privileged data in backend code gated by deterministic authorization.
+6. **How do **rule-based** and **hybrid** guardrails differ, and what is the key operational caveat when running a safety check in **parallel** with LLM generation?**
+   - **A.** Rule-based rails require GPU inference while hybrid rails use only regex; parallel execution cuts token cost in half on blocked prompts.
+   - **B.** Rule-based rails detect paraphrased intent while hybrid rails match exact keywords; parallel execution lets you stream partial tokens before the check finishes.
+   - **C.** Rule-based rails are fast and deterministic but prone to false positives/negatives, whereas hybrid rails combine rules with embeddings or ML/LLM checks; parallel execution hides latency for safe requests, but you still pay for discarded tokens on blocked requests and must never stream output before the check passes.
+   - **D.** Rule-based rails run only on outputs while hybrid rails run only on inputs; parallel execution eliminates the need for input validation.
+   - **Answer:** **C** — Regex/keyword filters are fast but brittle (e.g., `"act as"` matching `"impact assessment"`). Hybrid rails (like NeMo Guardrails) add semantic/ML checks. Parallel checks hide latency on safe traffic, but blocked responses still incur generation cost and must be buffered until cleared.
+7. **In `inventoryplanner_v7.py`, why is `calculate_reorder_quantity` implemented as a Python `@tool`, and why does `Guardrails.check()` run **before** `InputCache.get()`?**
+   - **A.** Python tools reduce the system prompt length, and checking guardrails before the cache increases semantic cache hit rates.
+   - **B.** Python tools are required for LangSmith tracing, and checking guardrails first prevents the cache from expiring after 300 seconds.
+   - **C.** LLMs cannot read SQLite databases without arithmetic tools, and `InputCache.get()` only accepts outputs from `Guardrails.check()`.
+   - **D.** Offloading reorder math to deterministic Python eliminates LLM arithmetic errors, while running guardrails before the cache stops adversarial inputs from probing or polluting cached responses.
+   - **Answer:** **D** — Deterministic Python guarantees exact reorder arithmetic while the LLM handles language and orchestration. Gating the cache behind `Guardrails.check()` ensures blocked queries are rejected immediately and never touch cached entries.
+8. **When instrumenting logs and traces for a production AI agent, which practice is essential for privacy and reliability?**
+   - **A.** Log raw emails, phone numbers, and API keys verbatim so engineers can reproduce customer sessions faster.
+   - **B.** Redact or mask secrets and PII before storage, use opaque `user_id` values with retention limits, and avoid relying on hidden internal chain-of-thought tokens.
+   - **C.** Disable logging of intermediate tool inputs and outputs so traces contain only the final response string.
+   - **D.** Store all traces exclusively in local RAM dictionaries without `trace_id` correlation.
+   - **Answer:** **B** — Production observability must protect user privacy by stripping secrets and PII (using opaque `user_id`s and retention policies) and log only framework-exposed steps since many reasoning models hide internal chain-of-thought tokens.
+9. **When choosing an observability stack, what is the main trade-off between **specialized AI tools** (e.g., LangSmith, Langfuse), **general APM platforms** (e.g., Datadog, Grafana), and **DIY OpenTelemetry**?**
+   - **A.** Specialized AI tools offer fastest agent trace trees, prompt versioning, and feedback out of the box (at the cost of another vendor); general APMs unify all microservices in one view (requiring more manual LLM instrumentation); DIY OpenTelemetry avoids lock-in (with the highest engineering overhead).
+   - **B.** Specialized AI tools only work with LangChain and cannot trace plain Python or the OpenAI SDK; general APMs automatically run LLM-as-a-judge evals; DIY OpenTelemetry requires zero maintenance.
+   - **C.** General APMs are always free and open source; specialized AI tools cannot record latency or token counts; DIY OpenTelemetry cannot capture nested spans.
+   - **D.** DIY OpenTelemetry is the fastest to set up for small prototypes; specialized AI tools cannot export traces; general APMs do not support alerting.
+   - **Answer:** **A** — Each option trades setup speed against unification and control: specialized tools (like LangSmith, which also supports plain Python via `@traceable` and `wrap_openai()`) give rich AI features fast, APMs unify infra, and DIY OpenTelemetry maximizes control at higher engineering cost.
+10. **In `obs_demo_langsmith.py`, how does the two-tier cache handle the query `"Tell me about physicist Marie Curie"` after `"Marie Curie"` was previously answered, and what is the risk of setting `SIMILARITY_THRESHOLD` too low?**
+   - **A.** It hits the exact cache via `clean(text)` with zero cost; setting the threshold too low causes the exact cache to miss whitespace variants.
+   - **B.** It bypasses both caches and always calls `gpt-6-luna`; setting the threshold too low doubles the embedding vector dimension.
+   - **C.** It deletes the original `"Marie Curie"` entry and re-embeds the entire catalog; setting the threshold too low causes `wrap_openai()` to drop spans.
+   - **D.** It misses the exact cache, embeds the query with `text-embedding-3-small`, and scores above `0.70` for a semantic cache hit (0 chat tokens); setting `SIMILARITY_THRESHOLD` too low risks false semantic hits that return an answer for a different question.
+   - **Answer:** **D** — Exact matching only catches normalized string identity, whereas the semantic tier compares unit-vector dot products (cosine similarity) against `SIMILARITY_THRESHOLD` (`0.70`). Too low a threshold causes unrelated questions to reuse the wrong cached answer.
+11. **Which AI-specific attack vector involves serving a fake, flattering web page to an AI browsing agent while human visitors see the real page?**
+   - **A.** Tool poisoning
+   - **B.** Website cloaking
+   - **C.** Recursive prompt injection
+   - **D.** Inter-agent vulnerability
+   - **Answer:** **B** — Website cloaking serves deceptive content specifically to AI browsing agents while displaying the genuine page to humans. Tool poisoning hides commands in tool descriptions/outputs, and inter-agent vulnerabilities exploit blind trust between agents.
+12. **In the four concentric safety rings of defense in depth, which two rings are owned by the **application developer** rather than the **model developer**?**
+   - **A.** Model pre-training and model alignment (RLHF).
+   - **B.** Model alignment and external guardrails.
+   - **C.** System prompt / defensive prompting and external guardrails (input validation, output monitoring, access controls).
+   - **D.** Model pre-training and system prompt / defensive prompting.
+   - **Answer:** **C** — The model developer owns the inner two rings (pre-training data filtering and safety alignment/RLHF), while the application developer owns the outer two rings (defensive prompting/context isolation and independent external guardrails).
+13. **In the NeMo Guardrails demo (`guardrails_demo`), how are responsibilities split across `config.yml`, `prompts.yml`, and `rails.co`, and what does `rails.explain().llm_calls` show?**
+   - **A.** `config.yml` stores Colang dialog flows, `prompts.yml` configures SQLite connections, `rails.co` sets OpenAI pricing, and `rails.explain().llm_calls` deletes blocked prompts.
+   - **B.** `config.yml` selects models, instructions, and rail flow order; `prompts.yml` defines the Yes/No policy judge prompts; `rails.co` defines Colang intents and deterministic dialog flows; and `rails.explain().llm_calls` reveals every internal LLM call executed per turn.
+   - **C.** `config.yml` holds regex PII filters, `prompts.yml` stores user chat history, `rails.co` defines Python `@tool` calculators, and `rails.explain().llm_calls` returns only the final assistant string.
+   - **D.** `config.yml` runs output rails only, `prompts.yml` runs input rails only, `rails.co` disables embeddings, and `rails.explain().llm_calls` measures cosine similarity.
+   - **Answer:** **B** — NeMo Guardrails cleanly separates model/pipeline config (`config.yml`), self-check prompts (`prompts.yml`), and Colang dialog flows (`rails.co`) so models can be swapped in one line. `rails.explain().llm_calls` makes the multi-call cost of safety transparent.
+14. **In the capstone Inventory Agent (`v5`–`v7`), why is SMTP email sending triggered via an explicit UI button rather than exposed as an autonomous `@tool`, and what is a known trade-off of `InputCache`?**
+   - **A.** Keeping email behind a user button creates a human-in-the-loop safety boundary for external write actions, while `InputCache`'s 5-minute TTL means cached answers can be briefly stale if inventory changes within that window.
+   - **B.** Gradio cannot invoke `@tool` functions over SMTP, while `InputCache` requires an external Redis cluster to compute MD5 hashes.
+   - **C.** Autonomous tools cannot send strings longer than 5000 characters, while `InputCache` permanently stores answers without eviction.
+   - **D.** Keeping email in the UI avoids LangSmith tracing overhead, while `InputCache` blocks all paraphrased queries with a guardrail error.
+   - **Answer:** **A** — Write actions with real-world side effects (like sending emails) benefit from an explicit human-in-the-loop trigger. Meanwhile, `InputCache` (`ttl_seconds=300`) trades brief staleness for lower latency and cost on repeated normalized queries.

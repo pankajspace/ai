@@ -793,17 +793,88 @@ flowchart LR
 
 ## 7. Quick Self-Check Questions
 
-1. **Why does raw vector search on `model["king"] - model["man"] + model["woman"]` return `king` as the #1 match?**
-   - Subtracting *man* and adding *woman* shifts the vector only slightly, so it remains closest to the starting point (`king`). `most_similar(positive=..., negative=...)` fixes this by excluding the input words from candidate results.
-2. **Why do RAG systems use cosine similarity instead of subtracting vector coordinates (Euclidean distance)?**
-   - Cosine similarity normalizes by vector length and measures only the **angle (direction)** between vectors. A short phrase and a long paragraph about the same topic point in the same direction even if their lengths differ.
-3. **How can semantic search retrieve *"Bananas are a great source of potassium."* for the query `"fruit and nutrition"` with zero overlapping words?**
-   - A sentence-embedding model (`all-MiniLM-L6-v2`) maps both texts into nearby regions of 384-dimensional meaning space, giving them a high cosine similarity despite having no shared keywords.
-4. **Why not skip the bi-encoder and run a cross-encoder on all 1,000,000 documents directly?**
-   - A cross-encoder must run a full model forward pass on every `(query, document)` pair at query time because nothing can be pre-computed. A bi-encoder pre-computes document vectors once so Stage 1 search takes milliseconds, leaving only `K` candidates for the cross-encoder.
-5. **What does it mean if a cross-encoder outputs a negative score like `-2.4`?**
-   - Cross-encoder outputs (such as from `ms-marco-MiniLM-L6-v2`) are raw relevance scores, not probabilities bounded between `0` and `1`. Negative scores are normal; only the relative ranking order (higher = more relevant) matters.
-6. **In Exercise 1.3, why didn't the cross-encoder sink the false sentence *"COVID-19 has the following symptom: Experiencing memory loss..."* to the bottom?**
-   - Because a reranker judges **relevance** (topic + answer shape), not **factual truth**. Preventing misinformation in RAG requires curating trusted source documents in the knowledge base.
-7. **If you set `K = 2` in Stage 1, can Stage 2 reranking still find the best document in your corpus?**
-   - Only if Stage 1 already placed that document inside the top 2. A reranker can only re-order the candidates it receives, which is why real systems retrieve a wider pool (e.g., `K = 20–50`) and rerank down to the top `3–5`.
+
+1. **Why does raw vector search (`model.similar_by_vector`) on `model["king"] - model["man"] + model["woman"]` typically return `king` as the #1 match?**
+   - **A.** GloVe 50-dimensional vectors do not encode gender relationships, so subtracting `man` and adding `woman` produces a zero vector.
+   - **B.** `similar_by_vector` uses Euclidean distance instead of cosine similarity, which always favors the first operand.
+   - **C.** Subtracting `man` and adding `woman` shifts the vector only slightly from `king`, and `similar_by_vector` does not exclude input words — unlike `most_similar(positive=..., negative=...)`.
+   - **D.** The word `queen` is missing from the 400,000-word `glove-wiki-gigaword-50` vocabulary.
+   - **Answer:** **C** — The shifted vector remains very close to its starting point (`king` at ~`0.886` vs. `queen` at ~`0.861`). `model.most_similar(positive=["king", "woman"], negative=["man"])` normalizes inputs and automatically filters out the input words so `queen` ranks #1.
+2. **Why do RAG systems use **cosine similarity** instead of subtracting vector coordinates (**Euclidean distance**) to compare text embeddings?**
+   - **A.** Cosine similarity divides by vector magnitudes (`|a| * |b|`) to measure only the **angle (direction)** between vectors, so a short phrase and a long paragraph on the same topic still score highly despite differing vector lengths.
+   - **B.** Euclidean distance cannot be computed in Python on vectors with more than 50 dimensions.
+   - **C.** Cosine similarity guarantees that every document score is strictly positive between `0` and `1`.
+   - **D.** Euclidean distance only works on sparse BM25 vectors and raises a `ValueError` on dense `float32` embeddings.
+   - **Answer:** **A** — In embedding spaces, **direction carries meaning while length does not**. Normalizing out vector norms via `(a · b) / (|a| * |b|)` prevents document length or word frequency norms from skewing semantic similarity.
+3. **How can semantic search retrieve *"Bananas are a great source of potassium."* for the query `"fruit and nutrition"` even though they share **zero overlapping words**?**
+   - **A.** Gradio's `gr.Dataframe` automatically expands queries using a built-in English synonym dictionary before calling `retrieve_top_k`.
+   - **B.** The script splits words into character n-grams and matches overlapping letter substrings between `bananas` and `nutrition`.
+   - **C.** Cosine similarity boosts any sentence that contains a chemical element name like `potassium`.
+   - **D.** The sentence-embedding model (`all-MiniLM-L6-v2`) projects both texts into nearby regions of 384-dimensional meaning space, yielding a high cosine similarity despite zero shared keywords.
+   - **Answer:** **D** — Contextual sentence encoders like `all-MiniLM-L6-v2` map paraphrases and related concepts (`bananas`/`potassium` and `fruit`/`nutrition`) to vectors pointing in similar directions, overcoming the vocabulary-mismatch limit of keyword search.
+4. **Why don't production RAG systems skip the bi-encoder and run a cross-encoder directly over all 1,000,000 documents in a corpus?**
+   - **A.** Cross-encoders can only accept a maximum of 20 documents per Python process before running out of vocabulary tokens.
+   - **B.** A cross-encoder must run a full transformer forward pass on every `(query, document)` pair at query time because nothing can be pre-computed, whereas a bi-encoder pre-computes document vectors once for millisecond Stage 1 search.
+   - **C.** Cross-encoders cannot handle queries longer than 5 words without losing cosine normalization.
+   - **D.** Cross-encoders require an OpenAI API key for every document scored, whereas bi-encoders are always free.
+   - **Answer:** **B** — Because a cross-encoder jointly encodes `(query, document)` together, document representations cannot be pre-indexed. Running 1,000,000 full forward passes per query is prohibitively slow, so a fast bi-encoder narrows the pool to Top-K first.
+5. **What does it mean when the `cross-encoder/ms-marco-MiniLM-L6-v2` reranker outputs a negative score such as `-2.4` for a candidate document?**
+   - **A.** The candidate document is factually false or contradicts another document in the Top-K table.
+   - **B.** The vector norm of the document was zero, causing a sign flip in `cosine_similarity`.
+   - **C.** An error occurred during tokenization and the document should be re-embedded with GloVe.
+   - **D.** Cross-encoder outputs are unbounded raw relevance logits rather than probabilities in `[0, 1]`; negative scores are normal, and only the relative ordering (higher = more relevant) matters.
+   - **Answer:** **D** — Unlike cosine similarity (`-1` to `1`), `ms-marco-MiniLM-L6-v2` emits raw logits that can be negative or much greater than `1` (e.g., `8.64`). You compare candidates strictly by relative rank order.
+6. **In Exercise 1.3 (`3_reranking_app.py`), why didn't the cross-encoder push the false sentence *"COVID-19 has the following symptom: Experiencing memory loss, poor judgment, and confusion."* to the bottom?**
+   - **A.** The cross-encoder was trained on Wikipedia articles that mistakenly listed memory loss as the primary symptom of COVID-19.
+   - **B.** The sentence was too short for transformer self-attention to compare it against the query.
+   - **C.** A reranker judges **relevance** (matching topic and direct-answer shape), not **factual truth**; preventing misinformation requires curating trusted source documents in the knowledge base.
+   - **D.** The bi-encoder assigned it a cosine score above `0.90`, which locked its position during Stage 2 reranking.
+   - **Answer:** **C** — Rerankers optimize for whether a passage *looks like a direct answer* to the query, never whether the claim is medically or factually true. Curating accurate, trusted knowledge-base sources is non-negotiable in RAG.
+7. **In `3_reranking_app.py`, if you set `K = 2` in Stage 1 and the truly best document ranked #5 in bi-encoder retrieval, can Stage 2 reranking still surface it?**
+   - **A.** No — Stage 1 (`K`) is the recall ceiling for Stage 2; the cross-encoder only re-orders the exact `K` candidates it receives and never sees document #5.
+   - **B.** Yes — the cross-encoder automatically falls back to scanning the full corpus whenever Top-2 logits are below `5.0`.
+   - **C.** Yes — as long as `cosine_similarity` is computed with `sklearn` instead of `numpy`, Stage 2 recovers missed candidates.
+   - **D.** No — because `CrossEncoder.predict()` requires `K >= 5` to compute relative logits.
+   - **Answer:** **A** — Reranking can only promote documents that survived Stage 1 retrieval. If `K` is too small and the best document falls outside Top-K, Stage 2 never sees it.
+8. **Which statement accurately describes a limitation of static word embeddings like `glove-wiki-gigaword-50`?**
+   - **A.** Each coordinate out of the 50 numbers corresponds to a single human-readable concept such as 'royalty' or 'geography'.
+   - **B.** It has a fixed, lower-case vocabulary (raising `KeyError` on unknown or capitalized words) and assigns one static vector per word regardless of context (e.g., river `bank` vs. financial `bank`).
+   - **C.** It produces 384-dimensional vectors that require a GPU and an OpenAI API key to query.
+   - **D.** It cannot represent semantic analogies like `paris - france + india` because co-occurrence vectors lack directional geometry.
+   - **Answer:** **B** — GloVe maps 400,000 lower-case English words to 50-dim distributed vectors (meaning lives in the overall pattern, not single coordinates). Out-of-vocabulary or capitalized tokens raise `KeyError`, and polysemous words share a single context-independent vector.
+9. **In Exercise 1.1 (`1_word_embeddings.ipynb`), which `gensim` call correctly solves the capital-city analogy `paris - france + india = ?` and returns `delhi`?**
+   - **A.** `model.most_similar(positive=["paris", "france"], negative=["india"], topn=1)`
+   - **B.** `model.similarity("paris", "india") - model.similarity("france", "india")`
+   - **C.** `model.similar_by_vector(model["paris"] + model["france"] - model["india"], topn=1)`
+   - **D.** `model.most_similar(positive=["paris", "india"], negative=["france"], topn=1)`
+   - **Answer:** **D** — To compute `paris - france + india`, `paris` and `india` are passed in `positive` (words to add) and `france` in `negative` (word to subtract). `most_similar` excludes input words and returns `[('delhi', ~0.819)]`.
+10. **Which Python implementation correctly computes cosine similarity between two 1D NumPy vectors `a` and `b`?**
+   - **A.** `float(np.linalg.norm(a - b) / (np.dot(a, b)))`
+   - **B.** `float(np.sum(a * b) / (len(a) * len(b)))`
+   - **C.** `float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))`
+   - **D.** `float((np.linalg.norm(a) * np.linalg.norm(b)) / np.dot(a, b))`
+   - **Answer:** **C** — Cosine similarity is defined as `(a · b) / (|a| * |b|)`. In NumPy, `np.dot(a, b)` computes the dot product and `np.linalg.norm(...)` computes each vector's L2 magnitude.
+11. **In `3_reranking_app.py`, why is the query encoded as `bi_encoder.encode([query])` (a 1-element list) when calling `sklearn.metrics.pairwise.cosine_similarity(query_embedding, doc_embeddings)[0]`?**
+   - **A.** `sklearn`'s `cosine_similarity` expects 2D matrices (`(1, 384)` vs. `(N, 384)`) and returns a `(1, N)` matrix, so `[0]` flattens it into `N` scalar scores.
+   - **B.** `SentenceTransformer.encode()` raises a `TypeError` if passed a single Python string instead of a list.
+   - **C.** Wrapping `query` in a list switches `all-MiniLM-L6-v2` from bi-encoder mode into cross-encoder mode.
+   - **D.** Encoding as a list clamps `k` to `len(documents)` automatically inside `sklearn`.
+   - **Answer:** **A** — `sklearn.metrics.pairwise.cosine_similarity` operates on 2D arrays. Passing `[query]` produces shape `(1, 384)`, comparing it against `(N, 384)` yields a `(1, N)` score matrix, and `[0]` extracts the 1D array of `N` document scores.
+12. **Why did the bi-encoder rank hollow sentences like *"COVID-19 has many symptoms."* above detailed symptom lists for `"What are the symptoms of COVID-19?"`, and how does the cross-encoder fix this?**
+   - **A.** The bi-encoder ignores words longer than 8 characters; the cross-encoder fixes this by using a larger 50-dimensional GloVe table.
+   - **B.** Because the bi-encoder compresses the query and each document into separate vectors independently, short keyword echoes score high; the cross-encoder runs full joint self-attention across `(query, document)` tokens to reward passages that actually answer the question.
+   - **C.** The bi-encoder ranks documents by ascending character length; the cross-encoder reverses the sort order to favor longer paragraphs.
+   - **D.** The bi-encoder uses BM25 term frequency; the cross-encoder fixes this by replacing BM25 with Euclidean distance.
+   - **Answer:** **B** — Independent encoding prevents token-level interaction between query and candidate, letting superficial word echoes score highly. Jointly encoding `(query, doc)` lets every query token attend to every document token, promoting passages that actually list symptoms.
+13. **When verifying retrieval outputs across different laptops or library versions, what should you use to judge whether your embedding pipeline is working correctly?**
+   - **A.** Exact 6-decimal equality with the reference cosine similarity scores.
+   - **B.** Whether every returned score in Stage 2 is strictly between `0.0` and `1.0`.
+   - **C.** Whether the vector magnitude `np.linalg.norm(emb)` is identical across all documents.
+   - **D.** The **ranking order** of the retrieved documents rather than exact floating-point scores, because hardware and library versions can slightly shift decimal places.
+   - **Answer:** **D** — Minor floating-point differences across CPUs, GPUs, and PyTorch/NumPy versions can nudge decimal places slightly. In RAG retrieval, the relative **ranking order** of relevant vs. irrelevant documents is what determines quality.
+14. **What is the standard production rule of thumb for choosing candidate counts in a two-stage Retrieve-and-Rerank RAG pipeline?**
+   - **A.** Retrieve `K = 2–3` candidates in Stage 1 for low latency, then expand them into `20–50` chunks in Stage 2.
+   - **B.** Retrieve the entire corpus in Stage 1, then randomly sample `10` candidates for Stage 2 cross-encoder scoring.
+   - **C.** Retrieve generously in Stage 1 (e.g., `K = 20–50` for high **recall**), then rerank with the cross-encoder down to the best `3–5` chunks for high **precision** before passing context to the LLM.
+   - **D.** Set `K` equal to the embedding dimension (`384`) in Stage 1 and pass all `384` reranked chunks directly into the LLM prompt.
+   - **Answer:** **C** — The two-stage funnel optimizes recall first (`K = 20–50` via fast bi-encoder search so the true answer is captured) and precision second (reranking down to the top `3–5` highest-relevance chunks to keep the LLM context clean and focused).

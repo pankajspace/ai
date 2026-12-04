@@ -1785,23 +1785,88 @@ Every file in `15-rag-inventory-agent` adds exactly one architectural layer to t
 
 ## 11. Quick Self-Check Questions
 
-1. **Why shouldn't you rely on an LLM to calculate safety stock and desired stock directly, even when you put the exact formulas in the system prompt?**
-   - LLMs predict likely tokens rather than executing arithmetic. They frequently drift on decimals or square roots (`√lead_time`), and small errors across hundreds of SKUs cause costly stockouts or overstocking. Exact math belongs in deterministic Python tools.
 
-2. **Why do Steps 02 and 03 set `normalize_embeddings=True` when encoding text with `all-MiniLM-L6-v2`?**
-   - Normalizing scales every embedding vector to unit length (length 1). For unit vectors, cosine similarity is mathematically identical to the dot product (`passage_vectors @ qv`), making similarity scoring fast and simple.
-
-3. **What is the advantage of tagging documents with metadata (`{"topic": "formula"}`, `{"topic": "category"}`, etc.) in ChromaDB?**
-   - Metadata allows pre-filtering with `where={...}` before ranking by vector similarity, so you can restrict retrieval to only formulas or only category rules when needed.
-
-4. **In Step 05, why retrieve only the top 3 notes instead of injecting all 13 knowledge-base notes into the system prompt?**
-   - Sending fewer notes lowers token cost and latency, prevents irrelevant notes from distracting the LLM, and builds the retrieval habit required when a real knowledge base has thousands of documents.
-
-5. **Why is `MAX_STEPS` essential in the manual agent loop (Steps 06 and 08)?**
-   - If a tool repeatedly errors out or the LLM gets stuck re-requesting tools, an unbounded `while` loop would run forever, burning time and API spend. `MAX_STEPS` caps execution as a simple circuit breaker.
-
-6. **When should you choose a multi-chain pipeline (Step 07) over a tool-calling agent (Steps 06 & 08)?**
-   - Choose a **pipeline** when the workflow is fixed, repeatable, and needs predictable cost and testability (e.g., a nightly reorder report). Choose an **agent** when users ask open-ended, unpredictable questions (e.g., an interactive chat assistant).
-
-7. **Why does Step 08 pass `check_same_thread=False` to `sqlite3.connect(":memory:", ...)` and use `math.ceil` for reorder quantity?**
-   - Gradio handles chat requests in worker threads different from the main thread that created the SQLite connection, so SQLite would otherwise raise a thread-safety error. `math.ceil` rounds fractional reorder quantities *up* to whole units so you never order fewer units than required to meet the target service level.
+1. **Why should you not rely on an LLM to calculate safety stock and desired stock directly, even when you provide the exact formulas and Z-table in the system prompt?**
+   - **A.** Because `ChatPromptTemplate` strips mathematical symbols like `*` and `sqrt` when formatting system messages.
+   - **B.** Because LLMs predict likely tokens rather than executing exact arithmetic; they can drift on decimals or square roots (`sqrt(lead_time)`), and small errors across hundreds of SKUs cause costly stockouts or overstocking.
+   - **C.** Because `StrOutputParser()` rounds all floating-point numbers in the LLM response down to the nearest integer.
+   - **D.** Because OpenAI blocks numeric outputs whenever `reasoning_effort="none"` is enabled.
+   - **Answer:** **B** — Step 04 demonstrates that LLMs approximate math via token prediction rather than running a calculator. Offloading exact formulas to deterministic Python tools keeps business math 100% reproducible while letting the LLM handle reasoning and communication.
+2. **Why do Steps 02 and 03 set `normalize_embeddings=True` when encoding passages and queries with `sentence-transformers/all-MiniLM-L6-v2`?**
+   - **A.** It compresses the embedding vector from 1,536 dimensions down to 384 dimensions so it fits on CPU.
+   - **B.** It removes stop words and punctuation from inventory notes before tokenization.
+   - **C.** It enforces alphabetical sorting in `np.argsort(scores)` so passage IDs match SQLite primary keys.
+   - **D.** It scales every embedding vector to unit length (L2 norm = 1), making cosine similarity mathematically identical to a fast dot product (`passage_vectors @ qv`).
+   - **Answer:** **D** — Cosine similarity divides the dot product by the product of vector norms. When every vector is unit-normalized (`||v|| = 1`), the denominator is `1`, so a single vectorized matrix-vector dot product (`passage_vectors @ qv`) computes exact cosine similarity.
+3. **What is the main advantage of tagging each document in ChromaDB with metadata such as `{"topic": "formula"}` or `{"topic": "category"}`?**
+   - **A.** It enables pre-filtering with `where={...}` before ranking by vector similarity, so you can restrict retrieval strictly to formulas or category guidelines without irrelevant notes crowding results.
+   - **B.** It allows ChromaDB to execute SQL `JOIN` queries directly against SQLite's `inventory` and `demand` tables.
+   - **C.** It eliminates the need to embed queries with `embed.embed_query(query)` at retrieval time.
+   - **D.** It automatically increases the Z-score from `1.65` to `2.33` whenever a Pharma SKU is queried.
+   - **Answer:** **A** — Metadata tags combine exact symbolic constraints with semantic search. Passing `where={"topic": "formula"}` scopes retrieval to the formula slice of the knowledge base so category policies do not displace formula definitions.
+4. **In Step 05 (`05_rag_chain.py`), why does the chain retrieve only the top 3 relevant notes from ChromaDB instead of stuffing the entire knowledge base into the system prompt?**
+   - **A.** Because `ChatPromptTemplate` throws a `ValueError` if `{rag_context}` contains more than three bullet points.
+   - **B.** Because ChromaDB's `collection.query()` hard-caps `n_results` at `3` for in-memory collections.
+   - **C.** Sending fewer, targeted notes lowers token cost and latency, improves signal-to-noise ratio so irrelevant rules do not distract the LLM, and establishes the selective retrieval pattern required for large enterprise knowledge bases.
+   - **D.** Because injecting more than three notes disables `StrOutputParser()` in LCEL pipelines.
+   - **Answer:** **C** — Even when a toy knowledge base is small enough to fit in a prompt, selective top-`k` retrieval reduces cost and latency, avoids diluting LLM attention with irrelevant notes, and scales cleanly to thousands of real enterprise documents.
+5. **Why is the `MAX_STEPS` constant essential in the manual agent loops of Steps 06 and 08?**
+   - **A.** It limits the maximum number of rows returned by SQLite `JOIN` queries to prevent memory overflow.
+   - **B.** It acts as a circuit breaker capping tool-calling iterations so a confused model or repeatedly failing tool cannot trap the loop infinitely and burn runaway API costs.
+   - **C.** It sets the maximum number of SKUs allowed in the `inventory` table at startup.
+   - **D.** It specifies how many ChromaDB passages are injected into the `SystemMessage` on each turn.
+   - **Answer:** **B** — If a tool errors repeatedly or the LLM keeps requesting tools without converging on an answer, an unbounded `while` loop would spin indefinitely. Bounding iterations with `MAX_STEPS` (`8` in Step 06, `15` in Step 08) protects latency and spend.
+6. **When should you choose a deterministic multi-chain pipeline (Step 07) over a dynamic tool-calling agent (Steps 06 and 08)?**
+   - **A.** When users ask unpredictable, open-ended chat questions like "Compare two SKUs and tell me which is riskier."
+   - **B.** When you want the LLM to decide at runtime whether to skip SQL lookups or invent new calculation steps.
+   - **C.** When you want to avoid writing any Python code for database queries or arithmetic.
+   - **D.** When the workflow is fixed and repeatable—such as a nightly reorder report—and you need predictable step ordering, fixed LLM call cost, and straightforward testability.
+   - **Answer:** **D** — In a multi-chain pipeline, your Python code dictates the exact sequence (SQL -> exact math tool -> Chain 1 -> Chain 2), yielding predictable cost and easy testing. Reserve dynamic agents for interactive chat where user intents vary unpredictably.
+7. **In Step 08 (`08_full_agent_app.py`), why does the app pass `check_same_thread=False` to `sqlite3.connect(":memory:", ...)` and use `math.ceil` for reorder quantity?**
+   - **A.** Gradio serves chat requests on worker threads different from the main thread that created the DB (requiring `check_same_thread=False`), and `math.ceil` rounds fractional reorder quantities up to whole units so you never under-order below your target service level.
+   - **B.** `check_same_thread=False` persists the in-memory database to disk on shutdown, and `math.ceil` prevents negative safety stock values when `demand_std_dev` is zero.
+   - **C.** `check_same_thread=False` allows ChromaDB and SQLite to share the same file lock, and `math.ceil` converts floating-point Z-scores into integers.
+   - **D.** `check_same_thread=False` enables multi-turn conversation memory in Gradio `history`, and `math.ceil` caps orders at the supplier's minimum order quantity.
+   - **Answer:** **A** — SQLite connections default to single-thread affinity, which fails under Gradio's worker threads unless `check_same_thread=False` is set. Rounding reorder quantity *up* with `math.ceil` guarantees whole-unit orders that still satisfy the target service level.
+8. **Using the module's exact safety stock formula (`Z * demand_std_dev * sqrt(lead_time_days)`), roughly how much does safety stock increase when you raise a SKU's service level from 95% (`Z = 1.65`) to 99% (`Z = 2.33`)?**
+   - **A.** About 4%, matching the 4-percentage-point difference between 95% and 99%.
+   - **B.** About 15%, because the square root of lead time dampens changes in `Z`.
+   - **C.** About 40%, because `Z` jumps from `1.65` to `2.33` and safety stock scales linearly with `Z`.
+   - **D.** About 100%, because Pharma SKUs automatically double the calculated safety stock.
+   - **Answer:** **C** — Safety stock is directly proportional to `Z`. Moving from 95% (`Z = 1.65`) to 99% (`Z = 2.33`) multiplies safety stock by `2.33 / 1.65 ≈ 1.41`—an increase of roughly 40% to cover the extreme tail of demand spikes.
+9. **In `01_sqlite_basics.py`, why does the script set `conn.row_factory = sqlite3.Row` and filter lookups with `WHERE UPPER(p.sku_id) = UPPER(?)`?**
+   - **A.** To automatically encrypt SKU identifiers in RAM and convert SQLite tables into ChromaDB collections.
+   - **B.** `sqlite3.Row` enables accessing columns by name (`row["sku_name"]`) and converting rows via `dict(row)`, while `UPPER(?)` provides case-insensitive matching with safe parameterized placeholders that prevent SQL injection.
+   - **C.** `sqlite3.Row` forces SQLite to return `None` whenever a table has a `FOREIGN KEY`, and `UPPER(?)` speeds up full-table scans by disabling indexes.
+   - **D.** `sqlite3.Row` merges `products` and `suppliers` automatically without needing a SQL `JOIN` clause.
+   - **Answer:** **B** — Named column access (`row["sku_name"]`) and `dict(row)` make SQL results clean and JSON-serializable for LLM tools. Using `?` placeholders prevents SQL injection, and `UPPER()` ensures inputs like `"sku-002"` match `"SKU-002"`.
+10. **Why does the Inventory Planning Agent keep stock counts, lead times, and demand statistics in SQLite while storing category policies and formulas in ChromaDB?**
+   - **A.** Because SQLite cannot store text strings longer than 255 characters, whereas ChromaDB cannot store integers.
+   - **B.** Because LangChain requires at least two different database engines before `bind_tools` will activate.
+   - **C.** Because ChromaDB runs faster than SQLite for exact primary-key lookups on SKU IDs.
+   - **D.** Because SQLite provides 100% deterministic, exact lookups on structured operational numbers, whereas ChromaDB provides semantic similarity retrieval over unstructured domain rules.
+   - **Answer:** **D** — Mixing the two roles—such as embedding live stock counts into a vector store—produces stale, imprecise answers. Structured operational state belongs in SQL; unstructured guidelines and policies belong in a vector store for RAG.
+11. **In `03_chromadb_retrieval.py`, what does `metadata={"hnsw:space": "cosine"}` configure, and why does `retrieve()` only include `where` in `collection.query(**kwargs)` when a filter is provided?**
+   - **A.** `hnsw:space: cosine` configures ChromaDB's HNSW index to rank by cosine distance instead of default L2, and omitting `where` when `None`/empty avoids unexpected ChromaDB filter errors.
+   - **B.** `hnsw:space: cosine` switches the embedding model from MiniLM to OpenAI, and omitting `where` disables vector search so all documents return in insertion order.
+   - **C.** `hnsw:space: cosine` enables persistent disk storage, and passing `where=None` deletes matching metadata tags from the collection.
+   - **D.** `hnsw:space: cosine` forces exact brute-force NumPy dot products instead of HNSW indexing, and `where` is only valid on SQLite cursors.
+   - **Answer:** **A** — ChromaDB defaults to L2 distance unless `hnsw:space` is set to `cosine`. Because Chroma can error on an empty or `None` `where` argument, `retrieve()` conditionally adds `kwargs["where"] = where` only when a filter dict is supplied.
+12. **In `04_llm_chain.py`, what is the role of `StrOutputParser()` in `chain = prompt | llm | StrOutputParser()`, and what happens if a `{variable}` placeholder is missing from the dict passed to `chain.invoke(params)`?**
+   - **A.** `StrOutputParser()` parses `DESIRED_STOCK: <number>` into a Python `float`, and missing placeholders default to `0`.
+   - **B.** `StrOutputParser()` formats the `{variable}` slots inside `ChatPromptTemplate`, and missing placeholders are silently omitted from the prompt.
+   - **C.** `StrOutputParser()` extracts the plain text string from the LLM's returned `AIMessage`, and omitting any required `{variable}` key raises a `KeyError`.
+   - **D.** `StrOutputParser()` validates the LLM's math against `Z_TABLE`, and missing placeholders trigger an automatic SQLite lookup.
+   - **Answer:** **C** — In LCEL, `prompt | llm | StrOutputParser()` pipes the formatted messages into `ChatOpenAI` and converts the resulting `AIMessage` into a plain Python `str`. Every `{name}` placeholder in the template must exist in the input dict or LangChain raises a `KeyError`.
+13. **In Step 08 (`08_full_agent_app.py`), why are safety stock, desired stock, and reorder quantity consolidated into one `compute_stock_metrics` tool instead of separate tools?**
+   - **A.** Because Gradio `ChatInterface` only allows an agent to bind a single `@tool` function at a time.
+   - **B.** Because returning `z_score`, `safety_stock`, `desired_stock`, `reorder_quantity`, and `reorder_needed` in one atomic call reduces agent loop turns and API latency.
+   - **C.** Because `calculate_reorder_point` cannot accept a `float` argument in OpenAI's JSON Schema.
+   - **D.** Because consolidating tools removes the need to query SQLite before computing metrics.
+   - **Answer:** **B** — In Step 06, the agent had to chain separate turns for `calculate_safety_stock` and `calculate_reorder_point`. Consolidating those tightly coupled calculations into `compute_stock_metrics` saves round-trips and makes multi-SKU audits faster within `MAX_STEPS = 15`.
+14. **In Step 08, `SKU-009` (Bluetooth Speaker) has current stock `120` against a desired stock of `119.14`—less than 1 unit of margin. What practical lesson does this edge case highlight?**
+   - **A.** That `math.ceil` should be replaced with `math.floor` so borderline SKUs always trigger an automatic reorder.
+   - **B.** That `MAX_STEPS` should be reduced to `3` so the agent stops before noticing small margins.
+   - **C.** That ChromaDB should replace SQLite for tracking borderline inventory counts.
+   - **D.** That while tools provide exact deterministic math, human planners still bring essential judgment around upcoming demand spikes, supplier reliability, minimum order quantities, and in-transit shipments.
+   - **Answer:** **D** — Exact math says `120 > 119.14` (`reorder_needed = False`), yet a margin under 1 unit is razor-thin in real operations. AI agents augment decision-making with accurate numbers and policy context, while human managers weigh real-world operational nuances.

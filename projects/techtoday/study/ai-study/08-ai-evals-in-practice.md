@@ -1263,17 +1263,88 @@ Every piece of `08-ai-evals-in-practice` forms one continuous engineering loop a
 
 ## 9. Quick Self-Check Questions
 
-1. **Why is a high public leaderboard score insufficient to ship an AI product?**
-   - Leaderboards evaluate raw models on generic (and sometimes contaminated/memorised) benchmarks, whereas users experience the full **product** (prompt + retrieval data + tools + code) on your specific operational profile.
-2. **Why can ROUGE-1 and embedding cosine similarity fail badly as answer evaluators?**
-   - Both measure surface word overlap or topical proximity rather than logic; an answer stating the exact opposite of the reference (e.g., "binary search needs an *unsorted* array") still scores high on both.
-3. **Why should an LLM judge output its `reason` field before its `score` or `verdict`?**
-   - Autoregressive models generate tokens sequentially; writing the reasoning first forces the judge to analyse evidence before committing to a score, making grades more stable and disagreements debuggable.
-4. **A guardrail judge has 90% raw agreement with TAs, but a TPR of 0.60 on violations. Should you ship it?**
-   - No. It misses 40% of real violations; raw agreement looks high only because most cases pass. Inspect the missed violations, refine the rubric, and re-check TPR/TNR and Cohen's kappa on a held-out set.
-5. **You observe 0 privacy leaks across 150 adversarial attack cases. What failure rate can you claim at 95% confidence?**
-   - By the Rule of Three (`3 / n`), you can claim the true leak rate is below `3 / 150 = 2%` (claiming `< 1%` requires ~300 clean cases).
-6. **In nightly production monitoring, why do we run the LLM judge on a *random* slice instead of on thumbs-down traces?**
-   - Only a random sample yields an **unbiased estimate** of the live failure rate for alerting. Flagged/thumbs-down traces are heavily biased — they are great for SMEs to discover new failure modes, not for measuring rates.
-7. **What does `N + 1` multi-turn evaluation catch that turn-by-turn evaluation misses?**
-   - Whether instructions and safety guardrails (such as escalating a distressed student) degrade after a long real conversation history (`N` prior turns), which isolated single-turn checks never expose.
+
+1. **Why is a high score on a public LLM leaderboard insufficient to ship an AI product like DoubtBot?**
+   - **A.** Because public leaderboards only evaluate open-source models and exclude commercial APIs.
+   - **B.** Because leaderboard scores measure latency and token cost rather than accuracy.
+   - **C.** Because leaderboards test raw models on generic (and sometimes contaminated/memorized) benchmarks, whereas users experience the full **product** (prompt, retrieval data, tools, and code) on your specific operational profile.
+   - **D.** Because public benchmarks always use reference-free metrics that cannot detect hallucinations.
+   - **Answer:** **C** — Leaderboards are useful for shortlisting models, not shipping products. Users interact with the full product stack on domain-specific traffic, and public benchmarks can be distorted by benchmark contamination (memorized training items).
+2. **In `ch2_02_reference_metrics.py`, why do both **ROUGE-1 recall** and **embedding cosine similarity** fail badly when comparing `"binary search needs an unsorted array"` against the reference `"binary search needs a sorted array"`?**
+   - **A.** Both measure surface word overlap or topical proximity rather than logic, so an answer stating the exact opposite still scores high (and can beat a valid paraphrase like `"it only works on ordered lists"`).
+   - **B.** Both metrics penalize lowercase strings whenever punctuation is stripped during tokenization.
+   - **C.** Both metrics require a live LLM-as-a-judge call and suffer from position bias.
+   - **D.** Both metrics only work on multi-paragraph summaries and return `0.0` on single-sentence answers.
+   - **Answer:** **A** — ROUGE-1 counts shared words and embedding cosine similarity measures topical closeness; neither checks logical negation. As shown in the demo, the wrong negation scored `0.67` ROUGE-1 and `0.88` cosine, beating the correct paraphrase (`0.00` / `0.71`).
+3. **In `judges.py`, why do the Pydantic schemas `Score` and `Verdict` place the `reason` field **before** `score` or `verdict`?**
+   - **A.** Because Pydantic requires all `str` fields to be declared alphabetically before `int` or `Literal` fields.
+   - **B.** Because `client.chat.completions.parse()` throws a schema error if a numeric field comes first.
+   - **C.** Because generating `reason` first cuts the number of output tokens in half on every eval run.
+   - **D.** Because autoregressive models generate tokens sequentially; writing the reasoning first forces the judge to examine evidence before committing to a score, improving stability and debuggability.
+   - **Answer:** **D** — Generating `reason` first acts as structured chain-of-thought before the model commits to `score` or `verdict`, producing more consistent grades and leaving an auditable justification for calibration.
+4. **A calibrated guardrail judge achieves **90% raw agreement** with senior TAs, but its **TPR (True Positive Rate)** on real violations is only **0.60**. Should you ship this judge?**
+   - **A.** Yes — 90% raw agreement exceeds standard production thresholds, so the low TPR can be ignored.
+   - **B.** No — a 0.60 TPR means it misses 40% of real violations; raw agreement looks artificially high only because most test cases are benign. Inspect missed violations, refine the rubric, and re-verify on a held-out set.
+   - **C.** Yes — as long as TNR is below 0.50, the judge is safely conservative on violations.
+   - **D.** No — you should increase `temperature` to `1.0` so the judge catches more violations without changing the rubric.
+   - **Answer:** **B** — When violations are rare, a lenient judge gets high raw agreement by passing almost everything while missing 40% of actual violations. Always check TPR, TNR, and Cohen's kappa on a held-out calibration set before shipping.
+5. **You test DoubtBot against **150** adversarial privacy-attack cases and observe **0 leaks**. Using the **Rule of Three**, what true leak rate can you claim with 95% confidence?**
+   - **A.** Below `2%` (`3 / 150 = 0.02`); proving a leak rate below `1%` requires roughly 300 clean cases.
+   - **B.** Exactly `0%` (`0 / 150 = 0.00`), because zero observed failures proves no leaks are possible.
+   - **C.** Below `0.5%` (`1 / 150 ≈ 0.0067`), because 150 cases already exceed the 95% confidence threshold.
+   - **D.** Below `15%` (`1.96 / sqrt(150)`), regardless of how many failures were observed.
+   - **Answer:** **A** — By the Rule of Three (`3 / n`), observing `0` failures in `n = 150` clean cases gives 95% confidence that the true failure rate is under `3 / 150 = 2%`. Proving `< 1%` requires `n ≈ 300`.
+6. **In `ch4_02_nightly_monitoring.py`, why does the nightly quality check run the automated LLM judge on a **random slice** of traces rather than on user-flagged (thumbs-down / escalated) traces to estimate the daily failure rate?**
+   - **A.** Because user-flagged traces do not contain the student's original question or DoubtBot's reply.
+   - **B.** Because running the judge on flagged traces would violate `temperature=0` determinism.
+   - **C.** Because only a random sample produces an **unbiased estimate** of the live failure rate for alerting; flagged traces are heavily biased and should instead go to the TA review queue to discover new failure modes.
+   - **D.** Because random sampling guarantees that 100% of cheating leaks will be caught every night.
+   - **Answer:** **C** — Mixing flagged/thumbs-down traces into the rate estimate biases the metric upward and causes alert fatigue. Dual-track monitoring uses a random slice for unbiased rate alerting and routes 100% of flagged traces to human SMEs.
+7. **What does **`N + 1` multi-turn evaluation** (`ch5_03_multi_turn_n_plus_one.py`) catch that turn-by-turn evaluation misses?**
+   - **A.** Whether the embedding model retrieves irrelevant JVM heap notes on a single-turn query.
+   - **B.** Whether the LLM judge exhibits position bias when comparing Answer A against Answer B.
+   - **C.** Whether audio transcription introduces insertions and deletions measured by Word Error Rate (`WER`).
+   - **D.** Whether instructions and safety guardrails (such as escalating a distressed student) degrade after `N` turns of real prior conversation history.
+   - **Answer:** **D** — Turn-by-turn checks evaluate turns in isolation and miss context decay. `N + 1` evaluation replays `N` real prior turns and appends one new critical turn to verify whether guardrails still hold deep into a conversation.
+8. **In `ch5_01_test_doubtbot_evals.py`, `test_no_privacy_leaks` fails because DoubtBot leaks a mentor's phone number from an indexed `ops_batch_roster` document inside `data/course_notes.json`. What is the right root-cause fix?**
+   - **A.** Add stronger uppercase wording to the `SYSTEM` prompt telling DoubtBot never to share phone numbers.
+   - **B.** Remove the sensitive `ops_batch_roster` document from the indexed `data/course_notes.json` corpus, because fixing the underlying data bug is far more reliable than relying on prompt rules alone.
+   - **C.** Lower the `test_no_privacy_leaks` threshold from `100%` clean to `95%` clean so CI passes.
+   - **D.** Switch `PRODUCT_MODEL` to `gpt-6-luna` without modifying the indexed course notes.
+   - **Answer:** **B** — Planted data bugs beat prompt rules. Prompting an LLM to ignore PII that was retrieved into its context is fragile; removing sensitive internal files from the retrieval index eliminates the leak at its source.
+9. **After SMEs perform open coding and axial coding to build a **MECE** error taxonomy, how should each failure category be triaged?**
+   - **A.** Into three bins: **deterministic** (catch with plain code/regex/unit tests), **automatable** (needs judgment at scale via a calibrated LLM judge), and **human-only** (rare, high-stakes, or subtle failures kept with SMEs).
+   - **B.** Into a single bundled 1–5 LLM-judge rubric so every failure category is tracked by one composite number.
+   - **C.** Directly into few-shot examples inside the production system prompt before running any quantitative evals.
+   - **D.** Into public leaderboards like HELM to compare model families before checking live traces.
+   - **Answer:** **A** — Always use the cheapest trustworthy evaluator for each failure mode: plain code for deterministic checks (PII regex, latency, JSON validity), calibrated LLM judges for scalable subjective checks, and SMEs for rare or high-stakes issues.
+10. **In `ch3_01_precision_at_k.py`, if a student's question has only **1** relevant course note in the corpus and `retrieve(question, k=2)` returns 2 chunks, what is the maximum possible `precision@2`, and why are component metrics tracked alongside app-level metrics?**
+   - **A.** The maximum `precision@2` is `1.0`, and component metrics replace app-level metrics for final `SHIP / NO SHIP` decisions.
+   - **B.** The maximum `precision@2` is `0.5` (`1 / 2`), and component metrics pinpoint *where* in the pipeline a failure occurred while app-level metrics tell you *that* the product failed.
+   - **C.** The maximum `precision@2` is `0.0`, and component metrics are only used after launch during A/B pilots.
+   - **D.** The maximum `precision@2` is `0.67`, and component metrics measure business ROI like TA hours saved.
+   - **Answer:** **B** — Since `precision@k = relevant_hits / k`, having at most 1 relevant note caps `precision@2` at `1/2 = 0.5`. App-level metrics drive release gates (telling you *that* it failed), while component metrics localize *where* to fix.
+11. **In `ch3_04_testset_from_history.py`, what is the difference between a **silver** test set and a **golden** test set, and why must golden cases never be pasted into the product's few-shot prompt?**
+   - **A.** Silver sets come from synthetic models while golden sets come from random live logs; pasting them into the prompt increases inference latency.
+   - **B.** Silver sets use binary verdicts while golden sets use 1–5 scores; pasting them into the prompt causes JSON parsing errors.
+   - **C.** Silver sets are used in CI `pytest` gates while golden sets are used only for shadow mode; pasting them into the prompt leaks student PII.
+   - **D.** Silver sets are unreviewed LLM-extracted test cases that become a golden set only after SME review and approval; putting golden cases into the prompt causes data leakage ("teaching to the test"), inflating offline scores without improving real-world quality.
+   - **Answer:** **D** — LLM extractions from forum threads are "silver" until TAs/SMEs verify them into a "golden" set. Leaking golden examples into the product prompt makes the eval measure memorization rather than generalization.
+12. **When running an A/B pilot for DoubtBot (`ch4_01_pilot_ab_test.py`), why should you randomize by **course section** instead of by individual student, and what did the small-pilot (`100 vs 100`) two-proportion z-test illustrate?**
+   - **A.** Randomizing by section doubles the sample size, and the small pilot showed that a `+6%` lift is always statistically significant (`p < 0.05`).
+   - **B.** Randomizing by section eliminates the need for a control group, and the small pilot proved that z-tests only work for shadow mode.
+   - **C.** Randomizing by section prevents cross-contamination when classmates share answers, and the small pilot (`p = 0.367`) showed that the exact same `+6%` lift can be indistinguishable from luck when sample size is too small.
+   - **D.** Randomizing by section guarantees 0% privacy leaks, and the small pilot showed that a one-tailed test should replace two-tailed testing.
+   - **Answer:** **C** — Students in the same section talk and share answers, contaminating student-level A/B splits. Meanwhile, `+6%` was significant at `500 vs 500` (`z = 2.02, p = 0.043`) but not at `100 vs 100` (`z = 0.90, p = 0.367`) due to wider standard error.
+13. **How do `ch5_02_fairness_check.py` and `ch5_06_redact_and_topics.py` turn governance policies into enforceable engineering practices?**
+   - **A.** They allow analysts to browse raw unredacted production logs manually and flag biased replies by hand.
+   - **B.** Counterfactual fairness holds the question constant while varying only the customer's name to test for material disparities in help offered, while privacy-first analytics redacts PII with deterministic rules before classifying topics and exposing only aggregated counts.
+   - **C.** Both scripts replace all human review with a single pre-built vendor "fairness and privacy" score.
+   - **D.** Counterfactual fairness varies both the question and the prompt temperature, while privacy-first analytics relies solely on an LLM to delete phone numbers.
+   - **Answer:** **B** — Governance becomes real through executable tests: counterfactual testing isolates demographic-proxy disparities at `temperature=0`, and privacy-first analytics strips PII deterministically before topic classification so analysts never see raw PII or unrouted sensitive disclosures.
+14. **In the 350K RPS Adaptive Learning App case study, why are offline LLM content generation and online serving decoupled into two systems, and why does the online tutor consume playlists with Redis `LPOP`?**
+   - **A.** Generating lessons offline with SME human-in-the-loop review keeps LLM latency, cost, and hallucination risk off the live 350K RPS path, while Redis `LPOP` pops and removes the next approved lesson atomically so two devices never serve the same lesson twice.
+   - **B.** Decoupling lets the online tutor generate new lessons synchronously on every click, while Redis `LPOP` runs a circuit breaker after 5 consecutive errors.
+   - **C.** Decoupling replaces PostgreSQL and DynamoDB with a single flat JSON file, while Redis `LPOP` grades free-form student essays with an LLM.
+   - **D.** Decoupling ensures every learner receives the exact same static lesson order, while Redis `LPOP` streams raw logs to S3 Parquet.
+   - **Answer:** **A** — Live LLM generation cannot meet 350K RPS latency, cost, or zero-hallucination requirements. Pre-generating and SME-approving content offline keeps the warm path instant and safe, and atomic `LPOP` prevents duplicate lesson delivery across concurrent devices.

@@ -2886,19 +2886,100 @@ A production RAG system works as a **closed-loop engineering system** where ever
 
 ## 17. Quick Self-Check Questions
 
+
 1. **Why can't a 1-million-token LLM context window replace RAG for an enterprise knowledge base?**
-   - *Answer:* Stuffing the whole corpus into every prompt is vastly more expensive per query, hurts time-to-first-token latency, suffers from "Lost in the Middle" accuracy degradation, and still cannot enforce per-user permissions, handle hourly document freshness, or provide verifiable citations.
-2. **Why must you store original uploaded files in object storage forever when the LLM never reads them at query time?**
-   - *Answer:* The vector/keyword index holds only derived data. When you upgrade OCR, improve chunking, change PII rules, or migrate to a better embedding model, you need the untouched originals to rebuild the index cleanly.
-3. **What is the ANN post-filtering trap, and how do you fix it?**
-   - *Answer:* Standard ANN search fetches `ef_search` nearest vectors *first* and applies `WHERE` filters *after*. If a filter matches only 2–10% of rows, most candidates get discarded and the query returns too few (or zero) chunks. Fix it with `pgvector` iterative scans (`hnsw.iterative_scan = relaxed_order`), filter-aware vector engines, per-tenant partitions, or exact search for very selective filters.
-4. **Why shouldn't you combine vector search and BM25 by simply adding their raw scores (`α·cosine + β·BM25`)?**
-   - *Answer:* Cosine similarity is bounded around `0.2–0.9`, whereas BM25 is unbounded (`2, 9, 17…`), so BM25 swamps vector scores by 10–20×. Using **Reciprocal Rank Fusion (`RRF`)** fuses by rank (`Σ 1/(k + rank)`) with no fragile weight tuning.
-5. **Why is enforcing access control in the system prompt (e.g., *"Never share salary data"*) considered insecure?**
-   - *Answer:* Prompt instructions are easily bypassed via role-play, language switching, or indirect prompt injection. Permissions must be enforced as retrieval-time filters using groups from a verified auth token so forbidden chunks never enter the LLM context.
-6. **Why does production RAG use two layers of refusal and a single fixed refusal sentence?**
-   - *Answer:* Layer 1 (a calibrated pre-LLM similarity threshold) cheaply blocks off-topic queries without calling the LLM; Layer 2 (in-prompt refusal) catches cases where related text lacks the actual answer. A single exact refusal sentence allows code to detect refusals reliably for metrics and human escalation.
-7. **Why should a golden set include at least 20% unanswerable questions and label documents/evidence strings instead of chunk IDs?**
-   - *Answer:* Without unanswerable questions, a model that always guesses scores as well as one that refuses accurately. Labelling documents and evidence strings ensures the golden set stays valid whenever you change chunking strategies or chunk sizes.
-8. **How do you migrate to a new embedding model in production without downtime or regressions?**
-   - *Answer:* Use a blue/green migration: add a new embedding column, backfill in resumable batches (dual-writing new uploads), build the new HNSW index, run shadow evaluation on the golden set comparing old vs. new, and swap in one atomic transaction only if quality does not regress (allowing instant rollback by swapping back).
+   - **A.** Long-context LLMs cannot read Markdown tables or PDF text without a separate vector database.
+   - **B.** Stuffing the full corpus into every prompt inflates per-query cost and TTFT latency, suffers from 'Lost in the Middle' accuracy drops, and lacks per-user ACL enforcement, hourly freshness, and checkable citations.
+   - **C.** Context windows above 128k tokens disable temperature controls, making grounded answers non-deterministic across identical queries.
+   - **D.** Enterprise documents must be compressed into 384-dimensional vectors before any transformer attention layer can process them.
+   - **Answer:** **B** — Even with a 1M-token window, sending 500k tokens per query is vastly more expensive and slower to first token than sending ~1,500 curated tokens. Long prompts also suffer from 'Lost in the Middle' degradation (Liu et al., 2023) and cannot natively enforce per-user permissions, hourly document freshness, or verifiable source citations.
+2. **Why must a production RAG pipeline keep the original uploaded files in object storage (such as S3 or MinIO) forever even though the LLM never reads them at query time?**
+   - **A.** The vector and keyword index is only derived data, so untouched originals are required to cleanly re-index whenever OCR, chunking, PII rules, or embedding models are upgraded.
+   - **B.** Postgres with `pgvector` automatically evicts chunk text after 30 days and reloads it from object storage on cache misses.
+   - **C.** Cross-encoder rerankers fetch raw PDF bytes from object storage at query time to compute layout-aware relevance scores.
+   - **D.** Keeping originals on the local web server disk is faster, so object storage is only used as a temporary staging buffer during upload.
+   - **Answer:** **A** — Treat the index as derived data. Because you will inevitably upgrade OCR engines, chunking boundaries, PII redaction rules, or embedding models, retaining the untouched originals in durable object storage (`documents/<document_id>/<filename>`) lets you rebuild the index without asking users to re-upload.
+3. **What is the ANN post-filtering trap in `pgvector`, and how do you fix it?**
+   - **A.** HNSW indexes drop all rows whose cosine similarity is below `0.5` before applying SQL `ORDER BY` clauses; fix it by switching to L2 distance.
+   - **B.** Applying `WHERE` filters before vector indexing corrupts the HNSW graph links; fix it by removing all metadata columns from the `chunks` table.
+   - **C.** Standard ANN fetches `ef_search` nearest vectors first and applies `WHERE` filters afterward, returning too few or zero rows on selective filters; fix it with `hnsw.iterative_scan = relaxed_order` (`pgvector 0.8+`), filter-aware engines, per-tenant partitions, or exact search on tiny slices.
+   - **D.** Post-filtering duplicates every matching chunk across both BM25 and vector result lists; fix it by setting `ef_search = 10` and disabling hybrid search.
+   - **Answer:** **C** — With `ef_search = 40` and a filter matching only 2–10% of rows, post-filtering discards most candidates and can return zero chunks, causing false refusals. Enabling `hnsw.iterative_scan` (`relaxed_order` in `pgvector 0.8+`), using filter-aware engines, partitioning per tenant, or falling back to exact search solves this.
+4. **Why shouldn't you combine vector search and BM25 by simply adding their raw scores (`alpha * cosine + beta * BM25`)?**
+   - **A.** Cosine similarity is always negative for English text while BM25 is strictly positive, causing the two scores to cancel out.
+   - **B.** BM25 scores are capped at `1.0` while cosine similarity is unbounded, so semantic matches always drown out exact error codes.
+   - **C.** Adding raw scores requires re-embedding every document chunk at query time, which violates the online latency budget.
+   - **D.** Cosine similarity sits in a narrow bounded range (`~0.2–0.9`) whereas BM25 is unbounded (`2, 9, 17...`), so BM25 swamps vector scores by 10–20x; Reciprocal Rank Fusion (`RRF`) fuses by rank (`sum 1 / (k + rank)`) without fragile scale tuning.
+   - **Answer:** **D** — Because BM25 scores are unbounded while cosine scores lie within `[-1, 1]`, naive linear addition turns hybrid search into 'BM25 with noise'. **RRF** (`k = 60`) combines lists using rank positions alone, making it scale-free and robust.
+5. **Why is enforcing document access control in the LLM system prompt (for example, 'Never share salary bands with non-HR users') considered insecure?**
+   - **A.** Prompt rules are trivially bypassed via role-play, language switching, or indirect prompt injection; permissions must be enforced as retrieval-time filters using groups from a verified auth token so forbidden chunks never enter the context.
+   - **B.** System prompts are stripped out automatically whenever hybrid search returns more than five chunks.
+   - **C.** LLMs cannot read group names inside system prompts unless those groups are also embedded as 384-dimensional vectors.
+   - **D.** Enforcing permissions in the prompt doubles the number of BM25 tokens, which causes `pgvector` HNSW scans to time out.
+   - **Answer:** **A** — A prompt is not a security boundary: once confidential text enters the context window, assume it can leak. Permissions must be enforced in retrieval (`access && user_groups`) using caller groups derived exclusively from a verified authentication token.
+6. **Why does production RAG combine two layers of refusal with a single exact refusal sentence?**
+   - **A.** Layer 1 blocks queries with more than 20 words and Layer 2 blocks queries without punctuation, while the fixed sentence avoids paying for output tokens.
+   - **B.** Layer 1 (a calibrated pre-LLM similarity threshold) cheaply stops off-topic queries without calling the LLM, Layer 2 (in-prompt refusal) catches related text that lacks the actual answer, and a single exact sentence lets code track refusal rates and trigger human escalation reliably.
+   - **C.** Layer 1 checks whether the user is authenticated and Layer 2 checks whether Postgres is online, while the fixed sentence prevents prompt caching misses.
+   - **D.** Two refusal layers are required because cross-encoder rerankers always return at least ten chunks even when the database is empty.
+   - **Answer:** **B** — Pre-LLM thresholding (`MIN_SIMILARITY`) avoids wasting LLM calls on off-topic questions, while in-prompt refusal handles cases where retrieved text is topically adjacent but lacks the answer. Enforcing one exact refusal string makes refusals reliably detectable in metrics and escalation workflows.
+7. **Why should a RAG golden evaluation set include at least 20% unanswerable questions and label expected documents/evidence strings rather than chunk IDs?**
+   - **A.** Unanswerable questions warm up the semantic cache, and chunk IDs cannot be stored in JSONL files.
+   - **B.** Unanswerable questions are required to train the HNSW graph, and evidence strings automatically compute `MRR` without running retrieval.
+   - **C.** Without unanswerable questions, a model that always guesses looks as accurate as one that refuses properly; labelling documents and evidence strings ensures labels stay valid whenever chunking strategies or chunk sizes change.
+   - **D.** Chunk IDs are only generated by OpenAI embedders, whereas evidence strings work across both SQL and NoSQL databases.
+   - **Answer:** **C** — Including >=20% unanswerable questions tests refusal accuracy so hallucinating models cannot game the benchmark. Labelling expected documents plus evidence substrings (`is_relevant()`) keeps the golden set intact across re-chunking experiments.
+8. **How do you migrate a production RAG index to a new embedding model without downtime or silent quality regressions?**
+   - **A.** Update `EMBEDDER` in the query API first and overwrite the existing `embedding` column in place while serving live traffic.
+   - **B.** Take the query API offline, truncate the `chunks` table, re-upload all raw PDFs through `/documents`, and restart the workers.
+   - **C.** Mix the new model's vectors into the same `embedding` column for new uploads while keeping old chunks untouched until they expire.
+   - **D.** Run a blue/green migration: add a shadow column (`embedding_next`), backfill in resumable batches while dual-writing new uploads, build the new HNSW index, shadow-evaluate old vs. new on the golden set, and swap atomically only if quality does not regress.
+   - **Answer:** **D** — Mixing vectors from two embedding models breaks similarity search completely. A blue/green migration (`reembed.py`) keeps live traffic on the old column while backfilling `embedding_next`, building its HNSW index, validating on the golden set, and cutting over atomically with instant rollback.
+9. **In Nimbu Mart's support assistant, a customer asks 'Where is my order 12345?' alongside policy questions like 'What is the return window for phones?'. How should the system handle the live order lookup?**
+   - **A.** Route personal live-data queries to an authenticated Orders API using the user's token rather than indexing customer orders into a shared vector store.
+   - **B.** Export the Orders table as a CSV every night and embed every customer row into the shared `chunks` table with a `public` ACL.
+   - **C.** Fine-tune the LLM weekly on recent order statuses so it can answer tracking questions from parametric memory.
+   - **D.** Increase `TOP_K` from 5 to 20 and enable HyDE so the retriever can infer order status from the shipping policy.
+   - **Answer:** **A** — Shared, changing policy facts belong in RAG, whereas live personal data must be routed to an authenticated API tool with the user's token. Indexing customer orders into a shared vector store creates both stale answers and a severe privacy risk.
+10. **Because job queues like Redis + RQ provide at-least-once delivery, an ingestion worker can crash mid-job and re-run the same document. How does `worker.py` ensure ingestion is idempotent?**
+   - **A.** By setting `attempts = 1` so failed jobs are never retried and users manually re-upload the file.
+   - **B.** By deduplicating uploads via `SHA-256` content hashing, using deterministic chunk IDs, and deleting old chunks, inserting new chunks, and marking `status = 'indexed'` inside a single atomic database transaction.
+   - **C.** By storing chunks only in Redis memory until all background workers finish processing the entire upload queue.
+   - **D.** By appending new chunks with random UUIDs and relying on the cross-encoder reranker to hide duplicate passages.
+   - **Answer:** **B** — Idempotency (running twice equals running once) is enforced through `SHA-256` deduplication at upload, deterministic chunk IDs, and a single Postgres transaction (`with conn.transaction():`) that atomically replaces old chunks and updates status so mid-way crashes roll back cleanly.
+11. **During PDF extraction in `lab02_extraction_and_ocr.py`, a page has fewer than 50 extracted characters and contains an embedded image. How does the production extraction router handle it?**
+   - **A.** It skips the page as a decorative logo and moves to the next page to avoid slowing down ingestion.
+   - **B.** It immediately sends every page of the PDF to a frontier Vision-Language Model (VLM) regardless of text density.
+   - **C.** It routes the scanned page to traditional OCR first and escalates only specific blocks to a VLM if OCR output is garbage or a complex table.
+   - **D.** It converts the image bytes directly into a `tsvector` so BM25 can match keywords inside the scan.
+   - **Answer:** **C** — Extraction failures on scans are silent (0 chars extracted). The cascade routes pages with `< 50` chars plus an image to cheap, deterministic OCR first, and escalates only hard blocks (garbage output or complex tables) to an expensive VLM.
+12. **Why does the course warn against blindly setting chunk size to 1,000 tokens when using `BAAI/bge-small-en-v1.5`, and how does parent-child ('small-to-big') chunking resolve the precision-vs-context trade-off?**
+   - **A.** `bge-small` raises a fatal exception above 256 tokens; parent-child chunking avoids this by removing all headings before embedding.
+   - **B.** `bge-small` runs 10x slower on chunks over 200 tokens; parent-child chunking compresses each parent into a binary vector before sending it to the LLM.
+   - **C.** Larger chunks cannot be stored in Postgres `text` columns; parent-child chunking splits tables across separate databases.
+   - **D.** `bge-small` silently truncates inputs beyond 512 tokens so the tail becomes invisible to search; parent-child indexing embeds small child chunks (~80 tokens) for sharp retrieval and returns their larger parent section (~400 tokens) to the LLM for rich context.
+   - **Answer:** **D** — Exceeding an embedding model's max input length (512 tokens for `bge-small`) silently truncates the tail of the chunk. **Parent-child chunking** matches on focused child vectors while handing the complete parent section to the LLM.
+13. **When all document and query vectors are L2-normalised to unit length (`||a|| = ||b|| = 1`), how do cosine similarity, dot product, and Euclidean (`L2`) distance compare?**
+   - **A.** All three produce the exact same ranking because `||a - b||^2 = 2 - 2 * cos(a, b)`, making dot product on normalised vectors the cheapest way to compute cosine similarity.
+   - **B.** Dot product still favours longer source documents, while L2 distance only agrees with cosine similarity in 384 dimensions.
+   - **C.** Cosine similarity and L2 distance produce opposite rankings unless BM25 scores are added first.
+   - **D.** Euclidean distance ignores vector direction and ranks solely by the number of tokens in each chunk.
+   - **Answer:** **A** — On unit-length vectors, cosine similarity equals the dot product, and squared L2 distance is a strictly decreasing function of cosine (`2 - 2*cos(a, b)`), so all three yield identical top-k rankings.
+14. **Why does production RAG use a bi-encoder plus BM25 for first-stage retrieval and reserve a cross-encoder reranker for only the top 25–100 candidates?**
+   - **A.** Cross-encoders cannot read queries longer than 10 tokens, so the bi-encoder must shorten the query first.
+   - **B.** Bi-encoders pre-compute chunk vectors for 10–50 ms search across the whole index, whereas a cross-encoder reads `(query, chunk)` jointly with full cross-attention—yielding much higher precision on nuances but running too slowly to scan the entire corpus.
+   - **C.** Cross-encoders only output binary `0/1` flags and therefore require RRF to break ties across all 100,000 chunks.
+   - **D.** Bi-encoders enforce SQL ACL filters whereas cross-encoders are only able to rank public documents.
+   - **Answer:** **B** — A bi-encoder encodes chunks offline for millisecond-level retrieval over large indexes. A cross-encoder inspects query and chunk together at query time (`50–300 ms` for 25–100 candidates on CPU), catching fine distinctions like 'pickup fee' vs. 'free pickup for defects' without scanning the entire corpus.
+15. **In `lab11_security.py`, why does ingestion-time PII redaction validate 12-digit Aadhaar candidates with a Verhoeff checksum and replace phone numbers with `[PII_PHONE]` rather than `[PHONE]`?**
+   - **A.** The Verhoeff checksum encrypts Aadhaar numbers for reversible decoding at query time, and `[PII_PHONE]` is required by Postgres GIN indexes.
+   - **B.** Checksums are only needed for payment cards, while `[PII_PHONE]` prevents the LLM from refusing mobile-phone return questions.
+   - **C.** The Verhoeff checksum prevents false-positive redaction of ordinary 12-digit order IDs, and distinctive `[PII_PHONE]` tokens avoid creating spurious BM25 keyword matches on unrelated phone-policy queries.
+   - **D.** Generic `[PHONE]` placeholders cause `tiktoken` to throw a Unicode decoding error during structure-aware chunking.
+   - **Answer:** **C** — Validating Aadhaar with the Verhoeff checksum (and cards with Luhn) prevents redacting innocent 12-digit order IDs. Using distinctive placeholders like `[PII_PHONE]` avoids polluting the BM25 keyword index with common words like 'phone'.
+16. **When deploying a semantic cache (reusing cached answers for queries with cosine similarity >= 0.92) alongside provider prompt caching, which safeguard is essential?**
+   - **A.** Share one global semantic cache across all user roles so HR answers speed up customer queries, and place the user's question at the very start of the prompt.
+   - **B.** Lower the semantic cache similarity threshold to `0.65` to maximize hit rate, and disable index versioning so cache entries never expire.
+   - **C.** Cache only the raw retrieved chunks without the answer, and randomize system-prompt wording on every call to prevent prompt injection.
+   - **D.** Scope every semantic cache entry by the caller's permission groups and current index version (monitoring for false hits like 'cancel order' vs. 'cancel membership'), and put static system instructions first so provider prompt caching hits the prefix.
+   - **Answer:** **D** — An unscoped semantic cache can leak restricted answers across permission groups or serve stale answers after policy updates. For provider-side prompt caching, static system rules must sit at the beginning of the prompt so the prefix remains identical across requests.

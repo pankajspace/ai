@@ -1125,17 +1125,88 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
 
 ## 9. Quick Self-Check Questions
 
-1. **Why is the persistent volume mounted at `/app/data` instead of `/app/db`?**
-   - Because `db/schema.sql` is baked into the Docker image at `/app/db/schema.sql`. Mounting an empty EFS volume onto `/app/db` would hide `schema.sql` and crash `init_db()` on startup.
-2. **Why does the backend have two different IAM roles (`TaskExecutionRole` vs. `TaskRole`)?**
-   - `TaskExecutionRole` is used by the **ECS platform** before/around the container (pulling ECR images, writing CloudWatch logs, reading/decrypting SSM secrets). `TaskRole` is assumed by the **application inside the container** (EFS mount/write and ECS Exec `ssmmessages`).
-3. **If the backend is private (no public ALB), why does it still enforce `X-API-Key`?**
-   - **Defence in depth**: relying solely on network boundaries means a single misconfigured security group or load balancer rule would expose the API and OpenAI bill. Checking `X-API-Key` adds an independent application-layer lock.
-4. **Why do Fargate tasks in this stack sit in public subnets with public IPs instead of private subnets?**
-   - So tasks can make outbound calls (ECR image pulls, OpenAI API) through the Internet Gateway without paying ~\$32/month for a NAT Gateway, while Security Groups still block all unauthorized inbound traffic.
-5. **What is the difference between pausing ECS services (`--desired-count 0`) and deleting the CloudFormation stack?**
-   - Pausing stops Fargate compute charges, but you still pay ~\$1/day for the ALB, public IPs, and DNS (and ECS will not auto-wake on traffic). Deleting the stack removes all versioned resources and drops ongoing cost to nearly \$0.
-6. **Why does `deploy.yml` tag and deploy images with the 7-character commit SHA instead of reusing `:v1`?**
-   - Commit-SHA tags make every deployment immutable and traceable to an exact git commit, force ECS to register a new task definition revision on every push, and allow exact rollbacks without overwriting previous images.
-7. **Why must you run `destroy.yml` before deleting the `github-oidc-inventory-agent` CloudFormation stack?**
-   - Because `destroy.yml` assumes the IAM role created by `github-oidc-inventory-agent` via OIDC. Deleting that role stack first locks GitHub Actions out of AWS before it can delete the application stack.
+
+1. **Why is the persistent volume (Docker `db_data` locally or AWS EFS in the cloud) mounted at `/app/data` instead of `/app/db` inside the backend container?**
+   - **A.** AWS EFS mount targets refuse to bind to any directory path that contains `.sql` files.
+   - **B.** `db/schema.sql` is baked into the image at `/app/db/schema.sql`, so mounting an empty volume at `/app/db` would hide it and crash `init_db()`.
+   - **C.** SQLite requires database files to reside under a directory named `data` to enable concurrent write locking.
+   - **D.** Uvicorn workers only have read-write POSIX permissions inside `/app/data` when running on `python:3.11-slim`.
+   - **Answer:** **B** — The backend Dockerfile copies `db/schema.sql` into `/app/db/schema.sql`. Mounting a persistent volume onto `/app/db` masks the image's directory contents, hiding `schema.sql` from `init_db()`. Separating persistent storage at `/app/data` (`DB_PATH=/app/data/inventory.db`) keeps bundled code intact.
+2. **Why does the ECS Fargate backend task definition use two distinct IAM roles (`TaskExecutionRole` and `TaskRole`)?**
+   - **A.** `TaskExecutionRole` is used by the ECS platform to pull ECR images, push CloudWatch logs, and fetch SSM secrets, while `TaskRole` is assumed by the running app for EFS access and ECS Exec.
+   - **B.** `TaskExecutionRole` grants permissions for the Gradio frontend container, while `TaskRole` grants permissions exclusively for the FastAPI backend container.
+   - **C.** `TaskExecutionRole` handles inbound ALB traffic routing, while `TaskRole` handles outbound calls to the OpenAI API through the Internet Gateway.
+   - **D.** `TaskExecutionRole` is used only during initial CloudFormation stack creation, while `TaskRole` is used during rolling updates and circuit-breaker rollbacks.
+   - **Answer:** **A** — ECS separates platform lifecycle permissions (`TaskExecutionRole`: ECR image pulls, CloudWatch log delivery, and KMS-decrypted SSM secret injection) from runtime application permissions (`TaskRole`: EFS `ClientMount`/`ClientWrite` and `ssmmessages:*` for ECS Exec).
+3. **If the FastAPI backend is private inside the VPC and has no public ALB listener, why does it still enforce `X-API-Key` on `/chat` and `/inventory`?**
+   - **A.** AWS Cloud Map requires an `X-API-Key` header on every HTTP request to resolve `.local` private DNS records.
+   - **B.** FastAPI disables CORS and Pydantic request validation unless an `APIKeyHeader` security dependency is registered.
+   - **C.** Defence in depth: a single misconfigured security group or load balancer rule could expose the backend and OpenAI bill if network boundaries were the only lock.
+   - **D.** ECS Fargate health checks require an `X-API-Key` header to distinguish live Gradio traffic from container liveness probes.
+   - **Answer:** **C** — Relying solely on network isolation means one accidental security group or ALB misconfiguration would expose the API and OpenAI credits publicly. Requiring `X-API-Key` adds an independent application-layer lock (while `/health` stays unauthenticated for liveness probes).
+4. **Why are the ECS Fargate tasks in `infra/inventory-stack.yaml` placed in public subnets with `AssignPublicIp: ENABLED` instead of private subnets?**
+   - **A.** ECS Fargate tasks cannot mount AWS EFS Access Points unless they are assigned public IPv4 addresses.
+   - **B.** AWS Cloud Map private DNS namespaces only resolve service IPs for tasks launched inside public subnets.
+   - **C.** Public subnets allow the ALB to skip Security Group evaluation and forward traffic directly to container ports.
+   - **D.** Tasks can pull ECR images and call the OpenAI API via the Internet Gateway without paying ~$32/month for a NAT Gateway, while Security Groups block unauthorized inbound traffic.
+   - **Answer:** **D** — In a learning environment, placing tasks in public subnets with public IPs avoids the ~$32/month NAT Gateway cost for outbound ECR and OpenAI calls, while chained Security Groups still prevent direct public inbound access to containers.
+5. **How does pausing the ECS services (`--desired-count 0`) compare to deleting the CloudFormation stack (`delete-stack`)?**
+   - **A.** Pausing drops all AWS charges to $0 and automatically wakes tasks when HTTP traffic hits the ALB, whereas deleting the stack preserves the ALB.
+   - **B.** Pausing stops Fargate compute charges but still incurs ~$1/day for the ALB, public IPs, and DNS without auto-waking, whereas deleting the stack removes all versioned resources and drops ongoing cost to nearly $0.
+   - **C.** Pausing deletes the EFS SQLite database while keeping containers warm, whereas deleting the stack retains the EFS filesystem and VPC.
+   - **D.** Pausing removes the CloudFormation stack template from AWS, whereas deleting the stack only scales the backend and frontend services down to zero.
+   - **Answer:** **B** — Under the 'rented car' model, setting `--desired-count 0` turns off Fargate compute ('engine off') but still bills ~$1/day for the ALB and public IPs — and unlike Azure Container Apps, ECS Fargate does not auto-wake from 0. Running `delete-stack` tears down all versioned resources.
+6. **Why does `.github/workflows/deploy.yml` tag and deploy Docker images with the 7-character commit SHA (`${GITHUB_SHA::7}`) instead of reusing `:v1`?**
+   - **A.** Commit-SHA tags make every deployment immutable and traceable to an exact commit, force ECS to register a new task definition revision, and allow exact rollbacks.
+   - **B.** Amazon ECR rejects image pushes that reuse an existing tag like `:v1` unless the repository is recreated first.
+   - **C.** CloudFormation cannot parse version strings shorter than 7 characters inside `BackendImage` and `FrontendImage` parameters.
+   - **D.** GitHub OIDC temporary STS credentials only authorize `docker push` commands whose tag matches the current commit SHA.
+   - **Answer:** **A** — Treating commit-SHA tags like 'medicine batch numbers' ensures every CloudFormation update references a brand-new immutable image URI, forcing a clean ECS task definition rollout and making rollbacks trivial via `git revert` or re-running an earlier green workflow.
+7. **When tearing down the entire AWS setup, why must you run `destroy.yml` before deleting the `github-oidc-inventory-agent` CloudFormation stack?**
+   - **A.** CloudFormation blocks deletion of any IAM OIDC stack until all ECR images tagged with commit SHAs are manually purged.
+   - **B.** Deleting `github-oidc-inventory-agent` first automatically deletes the EFS volume without running the retry loop for ENIs.
+   - **C.** GitHub Actions requires the OIDC stack to remain active permanently so future repositories can reuse the same IAM role.
+   - **D.** `destroy.yml` assumes the IAM role created by `github-oidc-inventory-agent` via OIDC, so deleting that role stack first locks the workflow out of AWS.
+   - **Answer:** **D** — The `destroy.yml` workflow authenticates to AWS by exchanging a GitHub OIDC JWT for temporary credentials on the role defined in `github-oidc-inventory-agent`. Removing that role first prevents `destroy.yml` from deleting the application stack.
+8. **How is conversation memory handled between the Gradio frontend (`frontend/app.py`) and the FastAPI backend (`backend/api.py`)?**
+   - **A.** The FastAPI backend caches active chat sessions in a global Python dictionary keyed by `session_id` across Uvicorn workers.
+   - **B.** The LangChain `AgentExecutor` queries the SQLite `sessions` table on every request to reload prior conversation turns.
+   - **C.** The backend is stateless; Gradio holds conversation `history` in the browser session and sends it on every `POST /chat` call to be converted into `HumanMessage`/`AIMessage` objects.
+   - **D.** The ALB stores serialized chat transcripts inside the `lb_cookie` sticky session cookie and injects them into backend headers.
+   - **Answer:** **C** — Keeping conversation state in the Gradio client and passing `history` on each `POST /chat` request leaves the FastAPI backend completely stateless, allowing backend tasks to restart or scale out without dropping active chats.
+9. **For `SKU001` (`current_inventory=45`, `avg_demand=12.0` units/day, `lead_time=5` days, `safety_stock=20`), how does the deterministic `calculate_reorder` tool evaluate whether to reorder?**
+   - **A.** It computes `reorder_point = 12 * 5 + 20 = 80`; since `45 <= 80`, it flags a reorder with recommended quantity `80 + (12 * 5) - 45 = 95` units.
+   - **B.** It asks `gpt-4o-mini` at `temperature=0` to estimate the reorder point and safety buffer directly from the SKU description.
+   - **C.** It computes `reorder_point = 12 * 5 = 60` ignoring safety stock; since `45 < 60`, it recommends ordering `15` units.
+   - **D.** It compares `current_inventory` against `safety_stock` (`45 > 20`) and reports that no reorder is needed for another 2 days.
+   - **Answer:** **A** — The Python `@tool` function `calculate_reorder` computes `reorder_point = avg_demand * lead_time + safety_stock` (`12 * 5 + 20 = 80`). Because `45 <= 80`, a reorder is needed with `max(0, int(reorder_point + avg_demand * lead_time - current_inventory)) = 95` units.
+10. **A developer builds the backend image on an Apple Silicon Mac without extra flags and pushes it to ECR, causing the ECS Fargate (`X86_64`) task to crash on startup with `exec format error`. What fixes this?**
+   - **A.** Switching the Dockerfile health check from Python `urllib.request.urlopen` to `curl`.
+   - **B.** Explicitly building the Docker image with `--platform linux/amd64` so the binary architecture matches the `X86_64` Fargate task definition.
+   - **C.** Increasing `BackendCpu` from `1024` to `2048` in `infra/inventory-stack.yaml`.
+   - **D.** Running `python init_db.py` before `docker build` so the SQLite file is pre-compiled for Linux.
+   - **Answer:** **B** — Apple Silicon machines build ARM64 images by default, which fail with `exec format error` when run on `X86_64` ECS Fargate tasks. Building with `--platform linux/amd64` ensures architecture compatibility across developer machines and CI.
+11. **In the zero-trust chained Security Group architecture of `infra/inventory-stack.yaml`, which inbound rule is configured on `BackendSecurityGroup`?**
+   - **A.** Accepts HTTP `:80` and `:8000` from `0.0.0.0/0` so both the ALB and Gradio can reach it.
+   - **B.** Accepts `:8000` from `AlbSecurityGroup` and NFS `:2049` from `EfsSecurityGroup`.
+   - **C.** Accepts `:8000` from the entire VPC CIDR (`10.0.0.0/16`) so any subnet resource can query `/inventory`.
+   - **D.** Accepts `:8000` only from `FrontendSecurityGroup`, enforcing hop-by-hop least privilege (`ALB -> Frontend -> Backend -> EFS`).
+   - **Answer:** **D** — Each Security Group references only its immediate upstream Security Group ID rather than broad CIDR blocks: `AlbSecurityGroup` (:80 from `0.0.0.0/0`) -> `FrontendSecurityGroup` (:7860) -> `BackendSecurityGroup` (:8000) -> `EfsSecurityGroup` (NFS :2049).
+12. **Why is the public Application Load Balancer configured with a **120-second idle timeout** and **`lb_cookie` stickiness** on `FrontendTargetGroup`?**
+   - **A.** To give CloudFormation 120 seconds to register Cloud Map DNS records and to cache OpenAI API responses at the ALB edge.
+   - **B.** To wait for `init_db.py` to seed SQLite tables on every browser click and to encrypt HTTP `:80` traffic without ACM.
+   - **C.** To accommodate multi-step LLM + tool-calling response times without premature gateway timeouts, and to keep multi-replica Gradio browser sessions pinned to the same frontend task.
+   - **D.** To prevent the ECS `DeploymentCircuitBreaker` from rolling back healthy deployments while Uvicorn restarts workers.
+   - **Answer:** **C** — Multi-step LangChain reasoning and tool calls can exceed the default 60-second ALB timeout, so the ALB uses a 120-second idle timeout. Sticky `lb_cookie` routing ensures stateful Gradio sessions stay pinned to a single frontend replica.
+13. **What is the primary production limitation of running SQLite on AWS EFS when scaling the backend service to multiple concurrent ECS tasks?**
+   - **A.** Multiple concurrent backend tasks writing to a single SQLite file over NFS risk database lock contention, making managed Amazon RDS (PostgreSQL) the recommended production upgrade.
+   - **B.** AWS EFS mount targets only allow a single ECS Fargate task per VPC to mount an Access Point at a time.
+   - **C.** SQLite does not support `ON CONFLICT(sku_id) DO UPDATE` upserts when accessed over encrypted EFS transit.
+   - **D.** EFS wipes the `/inventorydb` directory whenever an ECS rolling update replaces a backend task.
+   - **Answer:** **A** — SQLite on EFS (`timeout=30`) is cost-free and works well for single-task demos, but concurrent writers across multiple replicas over NFS suffer from lock contention. Multi-replica production workloads should migrate to Amazon RDS (PostgreSQL).
+14. **How does `.github/workflows/deploy.yml` adjust CloudFormation rollback behavior between a brand-new stack creation and an update to an already-healthy stack?**
+   - **A.** It always passes `--disable-rollback` on every deployment so CloudWatch logs are preserved for 7 days.
+   - **B.** It uses `--disable-rollback` on initial creation so failed resources remain inspectable by diagnostics, but enables normal rollback plus the ECS circuit breaker when updating an existing healthy stack.
+   - **C.** It enables rollback on initial creation to avoid orphaned VPCs, but disables rollback on updates so partial blue-green traffic stays live.
+   - **D.** It deletes and recreates the entire stack on every push to `main`, relying on `concurrency` locking to prevent downtime.
+   - **Answer:** **B** — On first creation, `--disable-rollback` keeps failed resources around for the `if: failure()` 4-question diagnostics dump (and cleans up `CREATE_FAILED`/`ROLLBACK_COMPLETE` stacks on retry). Once healthy, updates use normal rollback + ECS circuit breaker so a bad commit never breaks the live app.

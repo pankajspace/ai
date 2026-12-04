@@ -771,17 +771,88 @@ This module builds tool calling in three deliberate layers, followed by the brid
 
 ## 7. Quick Self-Check Questions
 
-1. **Does the LLM ever execute your Python tool function directly?**
-   - No. The LLM only returns a structured request (`name`, `arguments`, `id`) in `tool_calls`. Your Python code executes the function and sends the result back in a tool message.
-2. **Why must every tool result include a matching `tool_call_id`?**
-   - An LLM can request multiple tools in a single turn. `tool_call_id` pairs each result with the exact request it answers (like a table number on an order slip), and the API rejects mismatched or missing IDs.
-3. **What three parts of a Python function does LangChain's `@tool` decorator inspect to build the JSON tool schema?**
-   - The **function name**, the **docstring** (tool description), and the **type hints** (argument names and types).
-4. **Why do Scripts 3.2 and 3.3 read `response.text` instead of `response.content`?**
-   - With tools bound on `gpt-6-luna`, LangChain uses OpenAI's Responses API, where `response.content` is a list of content blocks rather than a plain string. `response.text` always extracts the clean plain-text answer.
-5. **What happens if two tools have nearly identical or vague docstrings?**
-   - Because the LLM relies on docstrings to choose tools, overlapping descriptions cause it to pick arbitrarily between them or call both unnecessarily.
-6. **What kind of question breaks the 2-call structure used in Scripts 3.1–3.3, and how do you fix it?**
-   - A sequential multi-step question where the second tool depends on the first tool's output (e.g., finding low-stock SKUs and then calculating reorder quantities for each). The fix is a loop that keeps calling the LLM until it stops requesting tools.
-7. **How should you treat read-only tools differently from state-changing tools (like placing orders or deleting records)?**
-   - Read-only tools are low risk, whereas state-changing tools must validate inputs strictly and require a human approval step because LLMs can misunderstand intent or be tricked by untrusted text.
+
+1. **During LLM tool calling, does the LLM ever execute your Python tool function directly?**
+   - **A.** Yes; when you pass `tools` to the API, OpenAI uploads your Python bytecode and runs it inside a managed sandbox.
+   - **B.** Yes, but only when you use LangChain's `@tool` decorator rather than the raw OpenAI SDK.
+   - **C.** No; the LLM only emits a structured request (`name`, `arguments`, `id`) in `tool_calls`, and your local Python application executes the function and appends the result back to `messages`.
+   - **D.** No; the LLM executes read-only functions directly on the server but delegates state-changing functions to your local Python runtime.
+   - **Answer:** **C** — Like a restaurant waiter writing an order slip for the kitchen, the LLM never executes code. It returns structured `tool_calls` requests, your Python app runs the allow-listed function locally, and a subsequent LLM call synthesizes the final reply from the tool output.
+2. **Why must every tool result message include a matching `tool_call_id`?**
+   - **A.** Because an LLM can request multiple tools in a single turn, `tool_call_id` pairs each result with the exact request it answers, and the API rejects orphaned or mismatched tool messages.
+   - **B.** Because `tool_call_id` acts as an authentication token that authorizes Python to execute functions in `tool_map`.
+   - **C.** Because `tool_call_id` tells `json.loads(...)` which schema keys to coerce from strings into floats.
+   - **D.** Because OpenAI caches tool outputs permanently by `tool_call_id` so identical future prompts skip Python execution.
+   - **Answer:** **A** — A model can emit parallel `tool_calls` in one turn. Echoing the exact `tool_call_id` in each `role: "tool"` or `ToolMessage` entry links every output to its corresponding call; missing or mismatched IDs trigger an API validation error.
+3. **Which three parts of a Python function does LangChain's `@tool` decorator inspect to auto-generate the JSON tool schema?**
+   - **A.** The function's line count, return value at import time, and inline `#` comments.
+   - **B.** The function name, the docstring (tool description), and the Python type hints (parameter names and types).
+   - **C.** The function's global variables, module filename, and exception handlers.
+   - **D.** The function's default return string, `print()` statements, and `tool_map` dictionary keys.
+   - **Answer:** **B** — `@tool` builds a `StructuredTool` JSON Schema from the function's **name**, its **docstring** (which becomes the runtime description the LLM reads), and its **type hints** (which define parameter types and required arguments).
+4. **Why do the LangChain tool-calling scripts (`2_tool_calling_with_langchain.py` and `3_inventory_tools_demo.py`) read `response.text` instead of `response.content`?**
+   - **A.** `response.content` is always `None` after a `ToolMessage` is appended to `messages`.
+   - **B.** `response.content` returns raw unparsed JSON bytes, whereas `response.text` runs `json.loads()` automatically.
+   - **C.** `response.text` strips out any hallucinated numbers using regex before displaying the answer.
+   - **D.** When tools are bound on `gpt-6-luna`, LangChain routes through OpenAI's Responses API where `response.content` is a list of structured content blocks, while `response.text` always extracts clean plain text.
+   - **Answer:** **D** — With tools bound on `gpt-6-luna`, LangChain uses OpenAI's Responses API, returning `response.content` as a list of block dicts (such as `[{'type': 'text', ...}]`). Reading `response.text` reliably joins and returns the plain-text answer.
+5. **What happens in a multi-tool assistant if two tools have nearly identical or vague docstrings (such as "Get info about a SKU")?**
+   - **A.** Because the LLM relies on docstrings as routing rules, overlapping descriptions degrade tool-selection accuracy, causing it to pick arbitrarily or invoke both tools unnecessarily.
+   - **B.** LangChain raises a `DuplicateToolDescriptionError` at startup when `llm.bind_tools(tools)` is called.
+   - **C.** The OpenAI API automatically merges both tools into a single composite function schema.
+   - **D.** The model inspects the Python source code of both functions to disambiguate their behavior.
+   - **Answer:** **A** — The LLM never sees your Python implementation—only the tool name, docstring, and parameter schema. Clear, non-overlapping docstrings are essential for reliable multi-tool routing.
+6. **What kind of user question breaks the single-round (2-call) structure used in Scripts 3.1–3.3, and how do you fix it?**
+   - **A.** A general knowledge question like "What is the capital of France?"; fix it by forcing `tool_choice="required"`.
+   - **B.** A prompt requesting two independent lookups for the same SKU in parallel; fix it by removing the `for tc in response.tool_calls:` loop.
+   - **C.** A sequential multi-step question where Tool B requires Tool A's output (e.g., finding low-stock SKUs first, then calculating reorder quantities for each); fix it with a bounded `while` loop that keeps invoking the LLM until `response.tool_calls` is empty.
+   - **D.** A prompt referencing a nonexistent SKU like `SKU-999`; fix it by letting the tool raise an uncaught `KeyError`.
+   - **Answer:** **C** — A 2-call script allows only one round of tool execution before forcing a final text reply. Chained dependencies (where step 2 depends on step 1's output) require a bounded loop that continues calling the LLM and running tools until no `tool_calls` remain.
+7. **How should you design and govern state-changing tools (such as placing purchase orders or deleting records) differently from read-only tools?**
+   - **A.** State-changing tools should skip JSON Schema definitions so the model can pass flexible free-form text arguments.
+   - **B.** While read-only tools are low risk, state-changing tools require strict input validation in code and a human-in-the-loop approval step because LLMs can misunderstand instructions or be manipulated by prompt injection.
+   - **C.** State-changing tools should run inside an unbounded `while` loop so the LLM can automatically retry failed transactions until they succeed.
+   - **D.** Read-only tools require human approval on every call, whereas state-changing tools only need `reasoning_effort="none"`.
+   - **Answer:** **B** — Mistakes in read-only tools only affect the text response, whereas side-effecting tools modify external or financial state. They must be protected by strict server-side input validation and explicit human approval.
+8. **In `1_tool_calling_from_scratch.py`, why does omitting `messages.append(message)` before appending the `role: "tool"` result cause an OpenAI API error?**
+   - **A.** Because `messages` must contain at least four items before `client.chat.completions.create(...)` can be called a second time.
+   - **B.** Because `message` stores the `OPENAI_API_KEY` header required for the second HTTP request.
+   - **C.** Because `tool_map` reads the function name directly from `messages[-1]` instead of `tool_call.function.name`.
+   - **D.** Because the API enforces strict message ordering: every `role: "tool"` message must be preceded by the assistant message whose `tool_calls` list contains the matching `tool_call_id`.
+   - **Answer:** **D** — Tool calling is a conversation state machine (`[user]` -> `[user, assistant(tool_calls)]` -> `[user, assistant(tool_calls), tool(result)]`). If you omit appending the assistant message, the `role: "tool"` entry has no preceding `tool_calls` request and the API rejects it.
+9. **In raw OpenAI SDK tool calling, what is the runtime type of `tool_call.function.arguments`, and why should dispatch use an explicit `tool_map` dictionary?**
+   - **A.** `arguments` arrives as a serialized JSON string that must be parsed with `json.loads(...)`, and `tool_map` acts as an explicit allow-list that prevents arbitrary code execution (never use `eval()`).
+   - **B.** `arguments` arrives as a pre-parsed Python `dict`, and `tool_map` converts return values into JSON Schema.
+   - **C.** `arguments` arrives as a list of positional strings, and `tool_map` automatically retries network timeouts.
+   - **D.** `arguments` arrives as a `ToolMessage` object, and `tool_map` binds the functions to `ChatOpenAI`.
+   - **Answer:** **A** — In the raw OpenAI SDK, `tool_call.function.arguments` is a JSON string, so forgetting `json.loads(...)` breaks `**fn_args` unpacking. Resolving `tool_call.function.name` through an explicit `tool_map` allow-list ensures the model can only invoke approved functions.
+10. **What happens in the raw OpenAI Chat Completions script if you pass `tools=[]` or omit `reasoning_effort="none"` when calling `gpt-6-luna` with tools?**
+   - **A.** Passing `tools=[]` automatically enables built-in Python math tools, and omitting `reasoning_effort="none"` makes the call faster.
+   - **B.** Both settings are optional styling hints that only affect console logging.
+   - **C.** Passing an empty `tools=[]` list triggers a `BadRequestError`, and OpenAI requires `reasoning_effort="none"` for `gpt-6-luna` to enable tool calling in the Chat Completions API.
+   - **D.** Passing `tools=[]` switches LangChain to the Responses API, while omitting `reasoning_effort="none"` disables `tool_call_id` validation.
+   - **Answer:** **C** — OpenAI rejects an empty `tools=[]` array with a `BadRequestError`. Additionally, `gpt-6-luna` requires `reasoning_effort="none"` in Chat Completions to support tool calling (and keeps latency and token cost low).
+11. **Compared to raw OpenAI SDK tool calling (`1_tool_calling_from_scratch.py`), what does LangChain automate in `2_tool_calling_with_langchain.py`?**
+   - **A.** It executes the Python tool functions inside OpenAI's cloud servers so your local code never runs `tool_map`.
+   - **B.** It auto-generates the JSON Schema via `@tool`, binds schemas once via `llm.bind_tools(tools)`, pre-parses arguments into `tc["args"]`, and provides typed `ToolMessage` and provider portability.
+   - **C.** It eliminates the second LLM call completely by returning the raw Python tool output directly as the final answer.
+   - **D.** It automatically replaces single-round scripts with an infinite `while` loop that requires no `MAX_STEPS` guardrail.
+   - **Answer:** **B** — LangChain preserves the exact same 4-step wire protocol under the hood, but eliminates hand-written JSON schemas, manual `json.loads(...)` parsing, raw dict message assembly, and provider-specific SDK lock-in.
+12. **In `3_inventory_tools_demo.py`, when a user asks "What quantity of SKU-003 should I order if my supplier takes 10 days to deliver?", how does the LLM call `calculate_reorder_quantity(sku: str, lead_time_days: int = 7)`?**
+   - **A.** It ignores the 10-day phrase and always passes the default `lead_time_days=7` because default values cannot be overridden by tool calls.
+   - **B.** It passes the entire English sentence as the `sku` argument and relies on Python regex to parse out `10`.
+   - **C.** It calls `list_low_stock_items()` first because `calculate_reorder_quantity` cannot accept arguments from natural language.
+   - **D.** It performs semantic parameter extraction from the schema's parameter names, types, and descriptions, emitting `{"sku": "SKU-003", "lead_time_days": 10}`.
+   - **Answer:** **D** — By reading the function's parameter names, `int` type hint, and docstring, the LLM maps `"SKU-003"` to `sku` and `"my supplier takes 10 days"` to `lead_time_days=10` without brittle `if/else` parsing.
+13. **In `3_inventory_tools_demo.py`, why does `get_stock_level(sku)` return `"SKU SKU-999 not found."` instead of raising a `KeyError` when asked about a nonexistent product?**
+   - **A.** Returning a descriptive error string in the `ToolMessage` lets the LLM recover gracefully and explain the missing SKU politely to the user instead of crashing the program.
+   - **B.** LangChain's `@tool` decorator silently converts all Python exceptions into `0`, which would falsely report zero stock.
+   - **C.** OpenAI's JSON Schema validator prevents nonexistent SKUs from ever reaching Python code.
+   - **D.** Raising an exception inside a `@tool` permanently deletes the tool from `llm.bind_tools(tools)`.
+   - **Answer:** **A** — Graceful error strings (or structured error dicts) keep the conversation loop alive so the model can inform the user or ask for a corrected SKU rather than crashing the entire application.
+14. **Which warehouse prompt can succeed in a single round of the 2-call script (`3_inventory_tools_demo.py`) without needing a multi-step `while` loop?**
+   - **A.** "Find all SKUs that are low in stock, and then calculate the reorder quantity for each one."
+   - **B.** "Identify whichever SKU has the fewest days until stockout, and then double its reorder point in the database."
+   - **C.** "Show me the current stock level and days until stockout for SKU-005."
+   - **D.** "List low-stock items, look up the supplier lead time for the lowest one, and place a purchase order."
+   - **Answer:** **C** — Checking stock level and days until stockout for a known `SKU-005` are independent lookups. The LLM can emit both tool calls in parallel inside a single `response.tool_calls` list, and the `for tc in response.tool_calls:` loop executes both before the final synthesis.

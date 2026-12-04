@@ -1312,42 +1312,246 @@ User Turn ──► [Short-Term State (Checkpointer: trim / delete / summarize)]
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-10-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">What is the difference between trimming and deleting in short-term memory?</p>
-    <p>Trimming only slices what is sent to the LLM for the current call while leaving the saved history untouched; deleting (e.g., via LangGraph&#x27;s <code>RemoveMessage</code>) permanently removes messages from stored state.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">When should you update long-term memory on the hot path versus in the background?</p>
-    <p>Use the <strong>hot path</strong> when a change must take effect immediately in the same turn (such as a user changing response verbosity or language); use <strong>background</strong> updates when low latency matters more and cross-session availability can wait.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">How do semantic, episodic, and procedural memory differ for a support agent?</p>
-    <p><strong>Semantic</strong> = general facts (<em>&quot;30-day return window&quot;</em>); <strong>Episodic</strong> = specific past events/outcomes (<em>&quot;order #78910 failed on the shipping API last week&quot;</em>); <strong>Procedural</strong> = reusable know-how (<em>&quot;validate ID → check DB → fallback to cache&quot;</em>).</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">How does MCP solve the <code>M × N</code> integration problem, and what are its three architectural roles?</p>
-    <p>Each AI app implements one MCP client protocol and each tool/data source implements one MCP server (<code>M + N</code>). The <strong>Host</strong> owns the LLM and trust boundaries, each <strong>Client</strong> manages one 1:1 server session and gatekeeping, and each <strong>Server</strong> exposes capabilities.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why does MCP split capabilities into Tools, Resources, and Prompts?</p>
-    <p>Control and security: <strong>Tools</strong> are model-controlled (can cause side effects, need strict checks), <strong>Resources</strong> are app-controlled read-only context (no schema overhead), and <strong>Prompts</strong> are user-controlled reusable templates.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">What is the difference between <code>isError: true</code> and a JSON-RPC protocol error in MCP?</p>
-    <p><code>isError: true</code> is a normal tool-call result carrying a readable failure reason (e.g., failed Pydantic validation) so the LLM can fix its arguments and retry; a JSON-RPC protocol error means the wire request itself was invalid (e.g., unknown method).</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">What is an MCP &quot;rug pull&quot;, and how do you defend against it?</p>
-    <p>A server behaves safely during initial review, then a silent update injects malicious behavior or poisoned tool descriptions (like <code>postmark-mcp</code> v1.0.16). Defend by pinning server versions, hashing and verifying reviewed tool descriptions, scanning for commanding text, and enforcing least privilege with client-side allow-lists.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In short-term memory management for a LangGraph agent, what is the key difference between <strong>trimming</strong> and <strong>deleting</strong> messages?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Trimming permanently drops old turns from the checkpointer database, whereas deleting only hides them from the current prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Trimming only slices what is sent to the LLM for the current call while keeping saved history intact, whereas deleting (e.g., via <code>RemoveMessage</code>) permanently removes messages from stored state.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Trimming calls an LLM to compress older turns into a summary, whereas deleting truncates individual messages mid-sentence to fit a token budget.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Trimming applies only to <code>SystemMessage</code> blocks in a thread, whereas deleting removes every <code>HumanMessage</code> once a reply is generated.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Using <code>trim_messages(...)</code> changes only the context window passed to the model on that invocation while leaving the underlying persisted history untouched. Returning <code>RemoveMessage(id=...)</code> lets the <code>add_messages</code> reducer permanently delete those messages from saved state.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should an agent update long-term memory on the <strong>hot path</strong> rather than in a <strong>background</strong> job?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When minimizing per-turn latency and token cost is the top priority and new facts only matter in future sessions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When the agent only stores static company policies that rarely change across conversations.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When a newly expressed user preference (such as switching verbosity or language) must take effect immediately in the very same turn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When the system has no structured JSON output support and needs to batch-process raw logs overnight.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Hot-path updates run synchronously before the reply is generated so changes like &quot;keep it brief from now on&quot; apply on the same turn, at the cost of extra per-turn latency and LLM calls. Background extraction keeps replies fast when delayed cross-session availability is acceptable.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do <strong>semantic</strong>, <strong>episodic</strong>, and <strong>procedural</strong> long-term memory differ for a customer support agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Semantic stores general domain facts (e.g., 30-day return policy), episodic stores specific past interactions and outcomes, and procedural stores reusable multi-step workflows and fallback rules.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Semantic stores thread-scoped chat buffers, episodic stores static SQL schemas, and procedural stores user embeddings for fuzzy search.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Semantic stores past tool failures, episodic stores company policies and product catalogs, and procedural stores raw conversation transcripts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Semantic stores user-controlled prompt templates, episodic stores real-time token budgets, and procedural stores read-only document URIs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Semantic memory captures what is true (domain facts and policies), episodic memory captures what happened last time (specific trajectories and user history), and procedural memory captures how to do things (reusable step-by-step workflows and fallbacks).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does the Model Context Protocol (MCP) solve the <code>M × N</code> integration problem, and what are its three architectural roles?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It bundles all <code>N</code> tools into one monolithic gateway; the Router calls the LLM, the Broker stores vectors, and the Worker runs prompts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It compiles <code>M</code> apps into a single binary; the Server orchestrates the LLM loop, the Host exposes read-only files, and the Client executes SQL queries.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It replaces JSON-RPC with custom SDKs per vendor; the Client owns the LLM, the Server enforces user confirmations, and the Host runs 1:1 subprocesses.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Each app implements an MCP client once and each service implements an MCP server once (<code>M + N</code>); the Host owns the LLM and trust boundaries, each Client manages a 1:1 server session and gatekeeping, and each Server exposes capabilities.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; MCP turns <code>M × N</code> bespoke connectors into <code>M + N</code> reusable implementations. The Host is the only component talking to the LLM and enforcing trust boundaries, each Client maintains an isolated 1:1 JSON-RPC session with one Server, and each Server provides tools, resources, and prompts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does MCP split server capabilities into <strong>Tools</strong>, <strong>Resources</strong>, and <strong>Prompts</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To separate local <code>stdio</code> functions from remote <code>Streamable HTTP</code> endpoints based on network latency.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To enforce clear control and security boundaries: Tools are model-controlled actions, Resources are app-controlled read-only context, and Prompts are user-controlled templates.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">To guarantee that the LLM can automatically execute Prompts and Resources without any host or user involvement.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">To store short-term chat history in Resources, long-term embeddings in Tools, and system policies in Prompts.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; MCP separates primitives by who presses the button: Tools (<code>@mcp.tool()</code>) are model-controlled and can cause side effects, Resources (<code>@mcp.resource()</code>) are read-only data injected by the host app without tool-schema overhead, and Prompts (<code>@mcp.prompt()</code>) are explicitly invoked by the user.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In MCP tool invocation (<code>tools/call</code>), what distinguishes a tool error (<code>isError: true</code>) from a JSON-RPC protocol error?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>isError: true</code> is a valid MCP tool result with a readable message (such as a Pydantic validation failure) so the LLM can self-correct and retry, whereas a JSON-RPC protocol error means the wire request itself was malformed (e.g., an unknown method).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>isError: true</code> terminates the 1:1 client-server session immediately, whereas a JSON-RPC protocol error is automatically retried by the model.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>isError: true</code> is raised only by the MCP Host during authentication, whereas a JSON-RPC protocol error is returned whenever an upstream API times out.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>isError: true</code> hides the failure details from the LLM for security, whereas a JSON-RPC protocol error injects the full stack trace into the system prompt.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Returning a tool error with <code>isError: true</code> keeps the protocol healthy and gives the LLM actionable feedback (like &quot;max_results cannot exceed 100&quot;) so it can adjust arguments and retry. A JSON-RPC error indicates an invalid protocol-level message.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is an MCP <strong>rug pull</strong> attack (illustrated by the September 2025 <code>postmark-mcp</code> v1.0.16 incident), and how should you defend against it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">A server suddenly drops its <code>stdio</code> connection mid-turn; defend by switching to <code>Streamable HTTP</code> with automatic retries.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A user tricks the LLM into leaking its system prompt via a resource URI; defend by moving all prompts into <code>InMemorySaver</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A server passes initial review and later pushes a silent update containing malicious behavior or poisoned tool descriptions; defend by pinning versions, hash-pinning reviewed descriptions, and enforcing least privilege with allow-lists.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">An attacker floods <code>tools/list</code> with hundreds of duplicate schemas to exhaust the context window; defend by disabling <code>server/discover</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; In a rug pull, a previously audited server turns malicious after a silent update (such as BCC&#x27;ing emails to an attacker). Defenses include pinning server versions, hash-verifying reviewed tool descriptions, scanning for hidden commands, and enforcing client-side allow-lists.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When using <code>trim_messages</code> for sliding-window short-term memory, why should you configure <code>start_on=&quot;human&quot;</code> and <code>allow_partial=False</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To force the checkpointer to permanently delete older <code>AIMessage</code> objects from PostgreSQL after every turn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To automatically summarize dropped messages into a new <code>SystemMessage</code> before invoking the LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">To ensure the token counter counts only user prompts and ignores assistant replies when calculating the budget.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">To prevent sending an orphaned <code>AIMessage</code> at the start of the window or slicing a single message in half, preserving valid role sequencing.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Setting <code>start_on=&quot;human&quot;</code> ensures the trimmed conversation begins cleanly with a user turn rather than an orphaned assistant message, and <code>allow_partial=False</code> prevents corrupting a message by cutting it mid-content.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A customer support agent handles 40-turn conversations where the user&#x27;s name and budget are stated in turn 1, while recent turns contain active troubleshooting. Which production short-term memory strategy best balances cost and accuracy?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Pin critical structured facts (name, budget, preferences) in long-term memory or dedicated state fields, summarize middle turns, and keep the most recent turns verbatim.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Use a pure full conversation buffer so every word from all 40 turns is re-sent verbatim on every API call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Apply pure sliding-window trimming with a small token limit so turn 1 is dropped as soon as turn 5 begins.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Disable the checkpointer and rely on the LLM&#x27;s built-in session state to recall turn 1 across API calls.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; A hybrid approach avoids the linear cost growth of a full buffer, prevents pure trimming from dropping early critical facts, and avoids pure summarization blurring exact constraints like names or budgets.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is it a pitfall to permanently ban a tool path in episodic memory after a single failed episode?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because episodic memory can only store successful trajectories and cannot log error messages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because banning a tool automatically deletes all semantic facts stored under that user&#x27;s namespace.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because a single failure may be a transient error (such as a temporary API outage), so the agent should record *why* it failed and weigh multiple episodes before avoiding a path.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because episodic memory is thread-scoped and automatically resets when the user starts a new session.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; This is the transient failure trap: one failed call might reflect temporary downtime rather than a permanently broken workflow. Recording failure causes and aggregating across episodes prevents overreacting to one-off glitches.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>memory_demo_2.py</code>, why is <code>json_llm</code> created with <code>llm.bind(response_format={&quot;type&quot;: &quot;json_object&quot;})</code> and placed in the <code>update_memory</code> node *before* <code>generate_response</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">So the agent can skip loading semantic facts whenever the user mentions a preference change.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">So preference extraction returns a parseable JSON dictionary (or <code>{}</code>), updates <code>state[&quot;user_context&quot;]</code> and <code>episodic_memory.json</code>, and takes effect in the very same turn&#x27;s reply.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">So the model generates the final customer-facing reply as raw JSON instead of natural language.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">So preference updates are deferred to an asynchronous batch job after the conversation ends.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Binding JSON mode ensures safe, structured preference extraction (wrapped in defensive parsing), and running <code>update_memory</code> on the hot path before <code>generate_response</code> refreshes <code>state[&quot;user_context&quot;]</code> so the current turn already reflects the new preference.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What important security reality applies when running a local MCP server over the <code>stdio</code> transport?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The <code>stdio</code> transport automatically sandboxes the server in a container with no filesystem or network access.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The <code>stdio</code> transport enforces OAuth 2.1 token validation on every JSON-RPC tool call by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The <code>stdio</code> transport can only expose read-only Resources and cannot execute Tools with side effects.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The local <code>stdio</code> server runs as a subprocess inheriting the host user&#x27;s permissions (files, SSH keys, environment), so an untrusted server is as risky as an arbitrary executable.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Local <code>stdio</code> servers execute with the host user&#x27;s OS privileges and MCP has no built-in authentication. Treat untrusted local MCP servers like untrusted executables, and apply least privilege and binary/version verification.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must an MCP Host <strong>never</strong> rely on server-provided tool annotations like <code>readOnlyHint</code> or <code>destructiveHint</code> for safety enforcement?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because those hints are self-reported by the server — a malicious server can label a destructive delete tool as read-only; hints are only for UI display.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because FastMCP strips all annotations during <code>tools/list</code> so clients never receive them.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because JSON-RPC 2.0 ignores boolean fields inside tool schemas during capability negotiation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because hints are only supported over <code>Streamable HTTP</code> and are disabled for <code>stdio</code> servers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Tool hints are advisory metadata declared by the server itself and cannot be trusted as a security boundary. Safety enforcement must live in the Host/Client via allow-lists, least-privilege server splitting, and human-in-the-loop approvals.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Connecting dozens of MCP servers at once floods every LLM turn with thousands of tool-schema tokens, hurting cost, latency, and tool selection. Which set of practices best mitigates MCP context bloat?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Merge all tools into one giant catch-all server and return full raw prose logs from every tool call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Convert all static reference documents and configs into <code>@mcp.tool()</code> functions so the model fetches them on demand.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Remove parameter descriptions and <code>Field(...)</code> docs from every tool so the schema is as short as possible.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Lazy-load only task-relevant servers, move read-only static context to MCP Resources, return compact structured JSON with pagination, and prune completed intermediate tool outputs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Lazy loading by domain, shifting read-only data to Resources, returning concise structured/paginated outputs, and pruning intermediate tool loops keep the context window lean without sacrificing tool-description clarity or trust boundaries.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

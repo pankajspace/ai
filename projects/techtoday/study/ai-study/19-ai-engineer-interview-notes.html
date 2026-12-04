@@ -1017,46 +1017,246 @@ print(redact_pii(sample))
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-8-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why isn&#x27;t vector similarity plus reranking enough to prevent a policy assistant from citing another country&#x27;s leave policy?</p>
-    <p>Similarity measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability. You must derive the employee&#x27;s scope from trusted application identity and apply metadata filtering <em>before</em> selecting evidence.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">What is the difference between saved memory and the model&#x27;s context window, and how do you keep long chats cheap without losing exact values?</p>
-    <p>Saved memory is durable external storage (preferences, checkpoints, history), while context is the bounded token budget sent to a single model call. Combine recent turns, a compact summary, targeted memory retrieval, and <strong>explicit structured state</strong> for exact figures or pending confirmations.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why does marking functions <code>async def</code> not automatically cut a 12-second multi-agent pipeline (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis) down to 7 seconds?</p>
-    <p><code>async def</code> only enables cooperative pausing; awaiting workers sequentially still takes 12s, and blocking SDK calls stall the event loop. You must schedule independent async calls concurrently (e.g., <code>asyncio.gather</code>), isolate blocking work, and confirm overlapping spans in traces (<code>1 + max(3,2,4) + 2 = 7s</code>).</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">When should you pick a graph (<code>GraphBuilder</code>) over a supervisor or swarm?</p>
-    <p>Choose a graph when the business process has mandatory ordering and deterministic validation branches (e.g., validate required financial fields in Python code before report generation, routing incomplete data to <code>needs_review</code>).</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">How do you decide between AWS Lambda, ECS Fargate, and AgentCore Runtime for hosting an agent?</p>
-    <p>Use <strong>Lambda + API Gateway</strong> for short, stateless, bursty requests; <strong>ECS Fargate + ALB</strong> when you already have a containerized web service (e.g., FastAPI) needing container-level control without VM management; and <strong>AgentCore Runtime</strong> for managed code-based agent hosting with built-in session isolation and minimal infrastructure overhead.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">When should you use MCP versus A2A — and how do they work together?</p>
-    <p>Use <strong>MCP</strong> to standardize access to tool capabilities, resources, and prompt templates; use <strong>A2A</strong> to delegate multi-step tasks to an independently operated remote agent (via agent card, tasks, and artifacts). A host assistant can call a remote specialist over A2A while that specialist internally calls its own MCP tools.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why can&#x27;t Bedrock Guardrails alone stop an INR 30,000 automatic booking when the limit is INR 25,000?</p>
-    <p>Guardrails filter configured content risks (unsafe or sensitive text), not business authority. A polite request passes content filters; enforcing spending limits requires deterministic input/confirmation validation plus <strong>AgentCore Policy (Cedar rules)</strong> in enforcement mode at the gateway and backend protection against bypasses.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">How do you investigate and prevent a &quot;Your booking is confirmed&quot; message when the underlying booking tool actually failed?</p>
-    <p>Correlate the request/task ID across OpenTelemetry traces (CloudWatch / Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a regression test covering tool failure before rolling out under monitoring.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why are vector similarity search and cross-encoder reranking insufficient to prevent a company policy assistant from citing another country&#x27;s leave policy?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Vector embeddings cannot encode country names, so rerankers always sort documents alphabetically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Rerankers only operate on BM25 lexical scores and discard semantic matches from OpenSearch.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Vector databases do not support storing metadata fields like <code>country</code> or <code>department</code> alongside embeddings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Similarity only measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability, so you must derive scope from trusted caller identity and apply metadata pre-filtering before selecting evidence.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Semantic relevance is not permission. A leave policy from another country can be textually very similar to the user&#x27;s question, so access and applicability must be enforced via metadata pre-filtering derived from trusted application identity—never from unverified user text.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the difference between saved memory and the model&#x27;s context window, and how do you keep long chats affordable without losing exact operational values?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Saved memory is the system prompt while context is the vector index; you keep chats cheap by summarizing all numbers and pending confirmations into prose every turn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Saved memory is durable external storage (preferences, checkpoints, history) while context is the bounded token budget of one model call; combine recent turns, a compact summary, targeted memory retrieval, and explicit structured state for exact figures.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Saved memory and context window are identical in LangGraph; you keep chats cheap by increasing <code>top_k</code> and disabling sliding windows.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Saved memory only stores embeddings while context stores SQLite rows; you keep chats cheap by deleting all prior turns after each response.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Separating durable storage from per-call context lets you budget tokens deliberately. Because prose summaries are lossy, exact operational values (amounts, calculations, pending confirmations) should live in explicit structured state rather than a narrative summary.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A multi-agent financial research pipeline takes 12 seconds sequentially (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis). Why does simply marking the worker functions <code>async def</code> not automatically reduce latency to 7 seconds?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Python&#x27;s <code>async def</code> is limited to two concurrent tasks per process, so the third worker always waits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Amazon Bedrock rejects concurrent requests from the same <code>region_name</code>, serializing all <code>async def</code> workers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>async def</code> only enables cooperative pausing; awaiting workers sequentially still takes 12s and blocking SDK calls stall the event loop—you must schedule independent async calls concurrently (e.g., <code>asyncio.gather</code>), isolate blocking work, and verify overlapping spans in traces.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Marking functions <code>async def</code> doubles the synthesis time from 2s to 4s due to coroutine serialization overhead.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Writing <code>async def</code> alone does not create parallelism. You must launch independent coroutines concurrently with <code>asyncio.gather</code>, keep blocking SDK calls off the event loop, and confirm in distributed traces that the 3s, 2s, and 4s spans actually overlap (<code>1 + max(3, 2, 4) + 2 = 7s</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you choose an explicit graph (<code>GraphBuilder</code>) over a supervisor or swarm architecture?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When the business process has mandatory execution order and deterministic validation branches—such as validating required financial fields in Python code before report generation and routing incomplete data to <code>needs_review</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When you want agents to freely invent their own handoff order during exploratory brainstorming without code-defined edges.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When a single agent with two tools already answers accurately and you want to add extra LLM calls for higher fluency.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When you need to bypass Python validation and rely purely on system-prompt instructions to enforce compliance steps.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Never rely on a prompt alone to enforce mandatory business sequences. <code>GraphBuilder</code> puts required steps, deterministic Python validation nodes, and conditional edges directly in code so routing is guaranteed and auditable.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How should you choose between AWS Lambda + API Gateway, ECS Fargate + ALB, and Amazon Bedrock AgentCore Runtime for hosting an AI agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Use Lambda for stateful multi-hour sessions, ECS Fargate for zero-config serverless scripts without Docker, and AgentCore Runtime only for static S3 websites.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Always split every specialist agent into its own ECS Fargate microservice behind separate ALBs regardless of traffic shape.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use AgentCore Runtime only when you need custom Linux kernel modules, and use Lambda whenever you already have a containerized FastAPI server.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Use Lambda + API Gateway for short, stateless, bursty requests; ECS Fargate + ALB when you already have a containerized web service (e.g., FastAPI) needing container-level control without VMs; and AgentCore Runtime for managed code-based agent hosting with built-in session isolation.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Match compute to workload shape: Lambda fits short stateless bursts (and multiple agents can live in one deployment until splitting is justified), ECS Fargate fits containerized web services like FastAPI with custom dependencies, and AgentCore Runtime provides managed session-isolated agent hosting with minimal infra.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you use MCP versus A2A in a connected travel assistant, and how do the two protocols work together?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Use MCP to delegate multi-step booking workflows to another company&#x27;s remote agent, and use A2A to read local files over <code>stdio</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Use MCP to standardize access to tool capabilities, resources, and prompt templates; use A2A to delegate multi-step tasks to an independently operated remote agent (via Agent Card, Tasks, and Artifacts)—where a host calls a remote specialist over A2A that internally uses its own MCP tools.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use A2A for all REST APIs behind AgentCore Gateway and reserve MCP exclusively for OpenTelemetry trace export.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Use MCP and A2A interchangeably because both protocols expose the remote agent&#x27;s private prompt and internal tools to the host.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Integration boundaries drive protocol choice: MCP standardizes tool/resource/prompt access, while A2A standardizes opaque task delegation to independently operated remote agents. Composing them lets an A2A flight specialist internally invoke its own MCP tools.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why can&#x27;t Amazon Bedrock Guardrails alone stop an automatic <code>INR 30,000</code> travel booking when company policy sets a <code>INR 25,000</code> limit?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Bedrock Guardrails only support USD currency values and ignore INR amounts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Bedrock Guardrails only run offline during CI/CD evaluations and are disabled on live traffic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Guardrails filter configured content risks (unsafe or sensitive text), not business authority; a polite request passes content filters, so enforcing spending limits requires deterministic validation plus AgentCore Policy (Cedar) in enforcement mode at the gateway and backend protection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Bedrock Guardrails cannot inspect user inputs—they only inspect HTTP status codes returned by downstream booking APIs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Never conflate content safety with action authorization. A polite request for an <code>INR 30,000</code> booking is safe text and passes Guardrails; enforcing numeric spending limits requires deterministic Cedar policies in enforcement mode plus backend validation against direct bypasses.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A user receives &#x27;Your booking is confirmed&#x27; even though the underlying booking tool actually failed. How should you investigate and prevent this failure mode?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Correlate the request/task ID across OpenTelemetry traces (CloudWatch/Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a tool-failure regression test.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Check whether the HTTP endpoint returned <code>200 OK</code>, since <code>200 OK</code> confirms the AI workflow succeeded and the user must have misread the message.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Increase the LLM temperature so it phrases confirmations more cautiously, without changing tool error handling or traces.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Enable streaming SSE on the A2A task so that an open stream guarantees the booking succeeded on the backend.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; HTTP 200 and fluent prose never prove a correct AI outcome. Correlate traces by request/task ID to find where status was dropped, enforce that confirmation claims require verified backend evidence (e.g., a booking reference), and lock in a regression test.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>hybrid_rrf.py</code>, why does <code>reciprocal_rank_fusion(dense_ids, bm25_ids, k=60)</code> combine dense vector and BM25 lexical results using <code>1.0 / (k + rank)</code> instead of adding raw scores?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Cosine similarity and BM25 scores are already on the same <code>0..1</code> scale, so <code>k=60</code> simply converts them to percentages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Adding raw scores causes Python <code>ZeroDivisionError</code> whenever a document appears in both lists.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Dense cosine scores and BM25 scores live on incompatible scales; rank-based fusion with <code>k=60</code> avoids brittle score normalization, dampens rank-#1 outliers, and rewards documents ranked highly by both retrievers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Reciprocal Rank Fusion eliminates the need for ACL metadata filtering by pushing unauthorized documents below rank 60.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Because vector cosine similarity and BM25 scores are not directly comparable, RRF operates purely on rank positions. The constant <code>k=60</code> smooths out extreme top-rank dominance while boosting documents surfaced by both semantic and lexical search.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When a policy RAG assistant omits an important exception clause, how should you diagnose retrieval vs. generation, and what does <code>retrieve_with_acl</code> in <code>rag_gate.py</code> do when no authorized chunk clears <code>min_score</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Inspect the exact passages sent to the model (not just raw index hits) to separate chunk/prompt truncation from answer-contract issues; if no authorized chunk clears <code>min_score</code>, <code>retrieve_with_acl</code> short-circuits before the LLM with a deterministic refusal.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Immediately rebuild the entire vector index with a larger embedding model before checking the prompt; <code>retrieve_with_acl</code> lowers <code>min_score</code> to <code>0.0</code> so the LLM always attempts an answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Switch from fixed RAG to an unbounded agentic RAG loop; <code>retrieve_with_acl</code> removes the <code>allowed_groups</code> filter to broaden recall.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Inspect only the final user answer for fluency; <code>retrieve_with_acl</code> returns an empty list and lets the LLM answer from pretraining memory.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Checking the exact context delivered to the LLM immediately reveals whether the exception was lost during retrieval/truncation or ignored during generation. In <code>rag_gate.py</code>, pre-filtering ACLs inside the index and short-circuiting below <code>min_score</code> prevents hallucinations before the LLM is even called.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>bounded_agent.py</code> and ECS Fargate deployments, what do <code>run_bounded_agent</code> and IAM role separation protect against?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>run_bounded_agent</code> caches tool responses indefinitely, while ECS Fargate merges execution and application permissions into one admin role for simplicity.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>run_bounded_agent</code> enforces dual circuit breakers (<code>max_steps</code> and <code>max_tokens</code>) to stop runaway ReAct loops with explicit fallback/escalation, while ECS Fargate separates the task execution role (ECR/CloudWatch) from the application task role (Bedrock/memory).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>run_bounded_agent</code> retries failed tool calls without limit until <code>resp.tool_calls</code> is empty, while ECS Fargate stores mutable user checkpoints inside the Docker image.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>run_bounded_agent</code> strips <code>tool_call_id</code> to save tokens, while ECS Fargate requires an IAM task role only when calling public REST APIs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Dual circuit breakers (step count + token budget) prevent cyclic tool calls from stalling requests or blowing API budgets. In ECS Fargate, least-privilege design separates infrastructure pull/logging permissions (task execution role) from runtime AWS API permissions (application task role) and keeps state outside the container.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In a distributed financial research or document-processing system, which resilience and scaling strategy is correct?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Automatically retry state-changing booking or payment calls on timeout, because a timeout guarantees the downstream service never processed the request.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Hold the HTTP API Gateway request open for 10 minutes while processing large uploaded PDFs synchronously so the client avoids polling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Open a fresh relational database connection inside every concurrent tool invocation instead of using pooling or Amazon RDS Proxy.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Apply bounded retries with backoff only to transient read-only failures (never blind retries on state-changing actions), add circuit breakers + overall request budgets, and offload slow document jobs via S3 -&gt; EventBridge -&gt; SQS with a Dead-Letter Queue.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; A timeout does not prove a state-changing action failed, so blind retries risk duplicate side effects. Combine per-dependency timeouts, overall budgets, read-only retries, and circuit breakers, and buffer long-running async jobs through EventBridge and SQS with a DLQ + alarm.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What transport rule is critical when running a local <code>FastMCP</code> server over <code>stdio</code>, and how does AgentCore Gateway handle credentials when exposing a shared Weather REST API?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Keep <code>stdout</code> strictly for MCP protocol frames (send logs to <code>stderr</code>) so transport isn&#x27;t corrupted; AgentCore Gateway separates inbound caller auth (IAM or JWT/Cognito) from outbound API credentials stored in AgentCore Identity so the LLM never sees API keys.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Write debug logs to <code>stdout</code> so <code>ClientSession</code> can parse them; AgentCore Gateway embeds the Weather API key inside the S3 OpenAPI spec.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use <code>stdio</code> directly across public internet hosts without HTTP; AgentCore Gateway asks the LLM to supply both the city name and the vendor bearer token.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Close the <code>MCPClient</code> context manager immediately after <code>list_tools_sync()</code> before calling any tools; AgentCore Gateway reuses the caller&#x27;s Cognito JWT as the external vendor&#x27;s API key.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Over <code>stdio</code>, any non-protocol output on <code>stdout</code> corrupts MCP framing, so logs must go to <code>stderr</code>. On AgentCore Gateway, OpenAPI specs never embed secrets—inbound auth authenticates the caller, and AgentCore Identity injects outbound provider credentials at call time.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>eval_calibration.py</code>, why does <code>binary_judge_metrics(human, judge)</code> compute both TPR (sensitivity on PASS) and TNR (specificity on FAIL) instead of relying on raw agreement alone?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Raw agreement cannot be computed when <code>human</code> and <code>judge</code> lists contain binary <code>0</code> and <code>1</code> values.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">TPR measures token latency while TNR measures Bedrock API cost per trace.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Under class imbalance, a rubber-stamp judge that approves almost everything can still score high raw agreement (e.g., 90%) while missing real failures; TNR directly exposes whether the judge catches true FAIL cases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">High TNR proves that deterministic Python assertions are no longer needed for required fields or status codes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; When most examples pass, a lenient judge gets inflated raw accuracy while letting unsafe or broken outputs slip through. Tracking both TPR and TNR (calibrated against human labels) catches rubber-stamp judges, complementing deterministic Python assertions.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

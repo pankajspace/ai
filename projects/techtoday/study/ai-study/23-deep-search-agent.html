@@ -2469,46 +2469,262 @@ def score_answers(answers: dict[str, str], case: dict, report: FinalReport | Non
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#17-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">15</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-17-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why is basic RAG insufficient for open-ended vendor due diligence?</p>
-    <p>Basic RAG runs a single retrieval pass over a fixed index, treats all matching chunks as equally trustworthy regardless of authority, strips temporal context (dates) during chunking, performs no cross-source conflict resolution, and produces fluent prose even from weak evidence.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why must identity matching be implemented as a hard gate (<code>&lt; 0.5</code> → reject) rather than a weighted score?</p>
-    <p>A genuine official page about a look-alike company (e.g., UK&#x27;s Nimbus Pay Ltd) scores very high on authority, freshness, and completeness. If identity were only a 15% weight, the weighted score would still exceed 0.80 and leak the wrong company&#x27;s CEO into the report.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why must deduplication happen <em>before</em> cluster scoring and conflict resolution?</p>
-    <p>If syndicated copies of a single press release are not collapsed into one origin first, Noisy-OR counts each copy as an independent vote—artificially inflating confidence (<strong>confidence inflation</strong>) and potentially letting a single repeated press release overpower an authoritative source.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why is &quot;newest source wins&quot; a dangerous rule on its own?</p>
-    <p>Freshness without authority filtering allows a brand-new low-authority blog or malicious SEO attack page (like the Oct 2026 injection page in the corpus) to override an older but authoritative regulator filing. Recency must only decide among <strong>strong</strong> (≥ 0.60) clusters.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What is the &quot;lethal trifecta&quot; in agent security, and how does this architecture avoid it?</p>
-    <p>Combining (1) access to private data, (2) exposure to untrusted external content, and (3) external communication capability in one agent allows any malicious web page to exfiltrate data. This agent breaks the trifecta by reading only public web data, having no outbound-communication tools, isolating extraction from tool calls, and generating queries solely from the planner.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">How does the high-stakes corroboration rule act as a backup defence against prompt injection?</p>
-    <p>Even if an obfuscated prompt injection slips past regex scanning and spotlighting to emit a fake claim (e.g., &quot;licence revoked&quot;), high-stakes fields require a regulator/official source or at least two independent origins. A single low-authority page is capped at 0.35 confidence and cannot overturn the regulator.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why does parallelising workers reduce latency without reducing cost, and what actually cuts cost?</p>
-    <p>Parallel workers execute the exact same LLM and tool calls concurrently (buying wall-clock speed up to Amdahl&#x27;s law and API rate limits), so total tokens remain identical. Actual cost reductions come from routing extraction (~68% of tokens) to <code>LLM.small()</code>, trimming page text (8,000-char cap), caching URLs, prompt caching, and using memory to skip known-bad domains.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">Why should an LLM-as-judge never be your only evaluation metric?</p>
-    <p>LLM judges suffer from length bias, position sensitivity, self-model preference, and prompt drift. Programmatic metrics on a hand-checked gold set (field accuracy, history recall, citation support, conflict recall, forbidden content, and over-confident errors) must remain the backbone, with a different-family judge calibrated against human scores.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 15</strong> &middot; Score: <strong>0 / 15</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is basic RAG insufficient for open-ended vendor due diligence like evaluating NimbusPay?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Basic RAG runs a single retrieval pass over a fixed index, treats all matching chunks as equally trustworthy regardless of authority, strips temporal dates during chunking, performs no cross-source conflict resolution, and writes fluent prose even from weak evidence.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Basic RAG cannot read JSON files or store more than 10 documents in a vector database.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Basic RAG always executes parallel web searches without checking <code>robots.txt</code> or API rate limits.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Basic RAG requires a human to manually approve every chunk before the LLM can summarize it.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Open-ended due diligence spans live, shifting, conflicting, and potentially adversarial web sources. Basic RAG&#x27;s fixed knowledge, equal chunk trust, lost temporal context, single-pass retrieval, and fluent overconfidence break down on these traps.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must identity matching in <code>validator.py</code> be implemented as a hard gate (<code>identity &lt; 0.5</code> -&gt; reject) rather than just a 15% weighted component of reliability?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>Pydantic</code> schemas cannot store floating-point weights below <code>0.20</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A genuine official page about a look-alike company (like UK&#x27;s Nimbus Pay Ltd) scores very high on authority, freshness, and completeness—yielding a weighted score above <code>0.80</code>—so without a hard gate, its CEO (&#x27;Daniel Hughes&#x27;) leaks into the report.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Hard gates eliminate the need for <code>EntityAnchor</code> fields like city, country, and industry keywords.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Weighted identity scores prevent <code>Noisy-OR</code> from capping cluster confidence at <code>0.99</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; The UK look-alike official page scores <code>0.85</code> authority, <code>0.995</code> freshness, <code>1.0</code> completeness, and <code>0.25</code> identity -&gt; <code>0.819</code> weighted reliability. Only a binary pre-scoring gate (<code>identity &lt; 0.5</code> -&gt; reject) stops wrong-entity facts from contaminating the report.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must deduplication (collapsing syndicated copies into single origins) happen *before* cluster confidence scoring and conflict resolution?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>normalize_value()</code> can only run on raw HTML strings before claim extraction.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>Noisy-OR</code> throws a division-by-zero error if two claims share the same publication date.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Otherwise, syndicated copies of one press release are counted as independent votes by <code>Noisy-OR</code>—causing confidence inflation that can let a repeated press release overpower an authoritative source.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because deduplication automatically deletes all historical facts so only the newest claim remains.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Repetition is not corroboration. Collapsing copies (e.g., 5-word shingles with Jaccard &gt; 0.8) into a single origin *before* scoring ensures <code>Noisy-OR</code> counts one vote per independent origin and prevents <strong>confidence inflation</strong>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is &#x27;newest source wins&#x27; a dangerous conflict-resolution rule on its own?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because older sources always have higher <code>completeness</code> scores than newer sources.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>freshness_score</code> gives undated pages a score of <code>1.0</code>, making them appear newer than dated pages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because every regulatory licence expires after 30 days, making historical timelines impossible.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Freshness without authority filtering allows a brand-new low-authority blog or malicious SEO attack page to override an older but authoritative regulator registry; recency must only decide among strong (<code>&gt;= 0.60</code>) clusters.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In the NimbusPay corpus, the newest document (Oct 2026) is the malicious SEO prompt-injection page. Authority and reliability must filter weak sources out *before* recency compares strong clusters (<code>&gt;= 0.60</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is Simon Willison&#x27;s &#x27;lethal trifecta&#x27; in agent security, and how does this deep search architecture break it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Combining private data access, exposure to untrusted external content, and external communication capability in one agent enables data exfiltration; this agent breaks it by reading only public web data, having no outbound-communication tools, isolating extraction from tools, and generating queries solely from the planner.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Combining three different LLM providers in one pipeline causes prompt drift; this agent breaks it by using only <code>mock-llm</code> in production.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Combining regex scanning, spotlighting, and Pydantic schemas slows down execution by 15x; this agent breaks it by disabling regex scanning.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Combining long-term memory, parallel workers, and MCP servers causes infinite loops; this agent breaks it by limiting runs to 1 iteration.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; When a single agent holds private data, reads untrusted content, and can communicate externally, an indirect prompt injection can exfiltrate secrets. Removing at least one leg—here, no private data and no outbound-communication tools—dramatically shrinks the blast radius.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does the high-stakes corroboration rule act as a backup defence against an obfuscated prompt injection that slips past regex scanning and spotlighting?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It automatically deletes any page that mentions a competitor&#x27;s name during <code>strip_hidden()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">High-stakes fields (<code>regulatory_status</code>, <code>security_incident</code>) require a regulator/official source or at least two independent origins, so a single low-authority attack page is capped at <code>0.35</code> confidence and cannot overturn the regulator.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It forces the synthesiser to ignore all web pages published in the current year.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It doubles the <code>Budget</code> USD cap so the agent can run ten extra search rounds to verify the attack page.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Defence in depth assumes any single filter can be bypassed. Even if a clever injection produces a fake &#x27;licence revoked&#x27; claim, Layer 6 caps single low-authority claims on high-stakes fields at <code>0.35</code> confidence (<code>rejected_weak</code>), preventing them from overriding a regulator.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does parallelising workers reduce wall-clock latency without reducing monetary cost, and what actually drives major cost savings?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Parallel workers skip the validation layer to save time; cost savings come solely from disabling <code>Pydantic</code> validation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Parallel workers pay a 2x concurrency fee to LLM providers; cost savings come from running all workers sequentially.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Parallel workers execute the exact same LLM and tool calls concurrently (buying speed up to Amdahl&#x27;s law and rate limits) with identical total tokens; real cost cuts (~3x) come from routing extraction (~68% of tokens) to <code>LLM.small()</code>, trimming page text (8,000-char cap), caching <code>seen_urls</code>, prompt caching, and skipping known-bad domains via memory.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Parallel workers reuse one shared context window across all sub-questions; cost savings come from dropping citations from <code>FinalReport</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Concurrency buys wall-clock time (e.g., 3.9 s -&gt; 0.8 s in Lab 4) while spending the exact same tokens. Because page reading / claim extraction accounts for ~68% of tokens, routing extraction to <code>LLM.small()</code> plus text trimming, URL caching, and memory-based domain skipping delivers the biggest cost reductions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should an LLM-as-judge never be your sole evaluation metric for a deep search agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">LLM judges cannot score more than two rubric dimensions per API call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LLM judges always give higher scores to shorter reports and refuse to evaluate JSON outputs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LLM judges require live internet access and cannot run against an offline corpus.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">LLM judges suffer from length bias, position sensitivity, self-model preference, and prompt drift; programmatic gold-set metrics (field accuracy, history recall, citation support, conflict recall, forbidden content, over-confident errors) must remain the backbone, with a different-family judge calibrated against human scores.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; An LLM judge is useful for qualitative rubric scoring across 8 dimensions, but its biases mean deterministic programmatic checks on a hand-checked gold set—especially <code>forbidden_content</code> and <code>overconfident_errors</code>—must anchor CI evaluation.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the Planner Trio (<code>planner.py</code>), why is the Plan Creator powered by an LLM while the Plan Reviewer and Plan Evaluator are mostly rule-based, and when does the Evaluator stop the loop?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">LLMs are reserved for open-ended decomposition (five lenses), while deterministic rules keep plan auditing and stop decisions fast, cheap, and predictable—stopping on budget exhaustion, all high/medium fields &gt;= <code>0.60</code> with no unresolved conflicts, max iterations (<code>3</code>), or zero new evidence after iteration 1.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Rule-based Reviewers can browse the live web faster than LLMs, and the Evaluator stops only when every single field reaches <code>0.99</code> confidence.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Plan Creator uses rules for <code>high_stakes</code> fields while Plan Evaluator uses an LLM to rewrite HTML pages into Markdown.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Keeping Reviewer and Evaluator rule-based is temporary until <code>DS_MAX_ITERATIONS</code> is raised above 20.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Use LLMs only where judgement is genuinely needed. Deterministic Reviewer and Evaluator logic catches missing anchors/high-stakes flags cheaply and enforces crisp stop rules (budget, <code>&gt;= 0.60</code> confidence, max 3 iterations, or diminishing returns).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Module 4, how do the three Model Context Protocol (MCP) primitives map to who controls them, and why does <code>LLM.structured()</code> still keep <code>Pydantic</code> checks even when a provider offers JSON mode?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Tools are user-controlled, Resources are model-controlled, and Prompts are server-controlled; <code>Pydantic</code> is only needed to pretty-print JSON.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Tools are model-controlled, Resources are host-app-controlled, and Prompts are user-controlled; <code>Pydantic</code> remains essential because valid JSON can still be semantically invalid (wrong field keys, empty snippets, missing URLs, or future dates) and drives bounded validate-and-repair retries.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">All three MCP primitives are controlled strictly by the model; <code>Pydantic</code> replaces the need for <code>mcp.server.MCPServer</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Resources are model-controlled and Tools are user-controlled; JSON mode guarantees semantic validity so <code>Pydantic</code> only runs in offline mock mode.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; MCP divides control cleanly: <strong>Tools</strong> (model invokes), <strong>Resources</strong> (host app attaches read-only context), <strong>Prompts</strong> (user selects). Even with constrained JSON decoding, <code>Pydantic</code> catches semantic contract violations across all four boundaries and feeds exact errors back into bounded repair retries.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>validator.py</code>, how does <code>claim_date()</code> determine freshness when a Nov 2025 news article mentions a company&#x27;s 2022 Series A funding round, and how do <code>FIELD_AUTHORITY_OVERRIDES</code> adjust source trust?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It uses the retrieval date so recently fetched articles always score <code>1.0</code>, and <code>FIELD_AUTHORITY_OVERRIDES</code> forces every source type to <code>0.50</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It averages the publication date and retrieval date, and <code>FIELD_AUTHORITY_OVERRIDES</code> lowers regulators to <code>0.25</code> for pricing claims.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It applies precedence <code>event_date -&gt; last_updated -&gt; publication_date</code> (using 2022 so an old event does not look current), while <code>FIELD_AUTHORITY_OVERRIDES</code> elevates context-appropriate sources (e.g., <code>review_site</code> to <code>0.80</code> for <code>merchant_rating</code>, <code>news</code> to <code>0.80</code> for <code>security_incident</code>, <code>forum</code> to <code>0.50</code> for <code>major_outage</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It ignores <code>event_date</code> whenever <code>publication_date</code> is present, and <code>FIELD_AUTHORITY_OVERRIDES</code> boosts blogs to <code>0.90</code> for regulatory licences.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Prioritizing <code>event_date</code> over <code>last_updated</code> and <code>publication_date</code> prevents a recent article recounting old history from masquerading as current fact. Field overrides reflect domain reality: review sites are authoritative for merchant sentiment, while blogs never are for regulatory licences.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">During merging (Module 6), a time-sensitive field has two strong clusters (<code>confidence &gt;= 0.60</code>) whose dates are 12 days apart. How does the merger resolve this?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It automatically picks the newer cluster as current and labels the older one <code>time_separated</code> history.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It merges both values into a single comma-separated string and caps confidence at <code>0.99</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It discards both clusters as <code>rejected_weak</code> and deletes their provenance links.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because two strong clusters on a time-sensitive field fall within the 30-day same-period window, it marks the conflict <code>unresolved</code> and flags it for human review rather than silently picking one.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Two strong clusters separated by more than 30 days indicate a timeline (newest = current, older = historical). When two strong clusters occur within <strong>30 days</strong>, it is a genuine same-period contradiction that must be marked <strong>unresolved</strong> for human review.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>SYNTH_SYSTEM</code> in <code>orchestrator.py</code> feed the final synthesiser ONLY the compact merged findings JSON and never raw web pages?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It enforces context-minimisation and isolation (~7x token compression from ~6,800 to ~950 tokens) so prompt injections or unverified claims from raw pages cannot leak into the final prose, ensuring every <code>[S#]</code> citation maps strictly to validated findings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>FinalReport</code> cannot be serialized to Markdown if the synthesiser receives more than 100 tokens.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because raw web pages are deleted from memory before <code>validator.py</code> runs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>LLM.small()</code> is the only model allowed to read JSON objects.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Isolating synthesis from raw pages implements the <strong>context-minimisation</strong> security pattern (mirroring Anthropic&#x27;s dedicated citation step): it cuts tokens ~7x and guarantees that quarantined or rejected page text can never leak into the report.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>Memory.blocked_domains()</code> in <code>memory.py</code> avoid permanently blacklisting a reputable news outlet, and what is the core guardrail on cross-run learning?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It blocks every domain after a single rejected claim, and stores full raw HTML pages in <code>lessons.json</code> so future runs skip web search.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It only auto-blocks domains with zero accepted pages (<code>rejected &gt; 0 and not accepted</code>) whose reasons include <code>identity_mismatch</code> or <code>prompt_injection</code>; memory only guides search strategy, never overrides fresh evidence, and lessons must come from evaluation logic rather than raw web text.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It clears <code>lessons.json</code> at the start of every run, and lets fetched web pages append tips directly to <code>planner_tips()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It blocks domains purely based on <code>HALF_LIFE_DAYS</code>, and uses stored CEO names directly as verified current answers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Checking <code>s[&#x27;rejected&#x27;] and not s[&#x27;accepted&#x27;]</code> protects legitimate news sites that happened to host one irrelevant article while still blocking all-bad look-alike or attack domains. Memory is strictly a search heuristic—never an override for fresh evidence and never populated directly from untrusted page text.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 15</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>security.py</code>, why does <code>spotlight()</code> generate a fresh cryptographic nonce tag (<code>&lt;UNTRUSTED_a4f9c201&gt;</code>) per call, and why does <code>is_suspicious()</code> separate <code>INJECTION_PATTERNS</code> from <code>HIDDEN_TEXT_PATTERNS</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The random tag compresses HTML by 50%, and <code>is_suspicious()</code> quarantines any page containing an HTML comment to maximize recall.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The random tag acts as a ChromaDB primary key, and <code>is_suspicious()</code> only flags pages that contain zero-width characters.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A random per-call nonce prevents an attacker from spoofing a static closing tag like <code>&lt;/DOCUMENT&gt;</code> to escape the data block, while distinguishing strong AI-directed intent signals from benign hidden-text signals prevents false-positive quarantines on legitimate corporate websites with normal HTML comments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The random tag replaces the need for <code>strip_hidden()</code>, and <code>is_suspicious()</code> disables <code>Pydantic</code> validation on clean pages.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Static delimiters can be broken if an attacker includes the closing tag inside the web page; a per-call <code>secrets.token_hex(4)</code> nonce defeats delimiter escape. Separating weak obfuscation signals (<code>html_comment</code>) from strong intent signals (<code>override_instructions</code>, <code>addressed_to_ai</code>) avoids falsely quarantining innocent sites.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -1626,42 +1626,246 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#9-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-9-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why is the persistent volume mounted at <code>/app/data</code> instead of <code>/app/db</code>?</p>
-    <p>Because <code>db/schema.sql</code> is baked into the Docker image at <code>/app/db/schema.sql</code>. Mounting an empty EFS volume onto <code>/app/db</code> would hide <code>schema.sql</code> and crash <code>init_db()</code> on startup.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why does the backend have two different IAM roles (<code>TaskExecutionRole</code> vs. <code>TaskRole</code>)?</p>
-    <p><code>TaskExecutionRole</code> is used by the <strong>ECS platform</strong> before/around the container (pulling ECR images, writing CloudWatch logs, reading/decrypting SSM secrets). <code>TaskRole</code> is assumed by the <strong>application inside the container</strong> (EFS mount/write and ECS Exec <code>ssmmessages</code>).</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">If the backend is private (no public ALB), why does it still enforce <code>X-API-Key</code>?</p>
-    <p><strong>Defence in depth</strong>: relying solely on network boundaries means a single misconfigured security group or load balancer rule would expose the API and OpenAI bill. Checking <code>X-API-Key</code> adds an independent application-layer lock.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why do Fargate tasks in this stack sit in public subnets with public IPs instead of private subnets?</p>
-    <p>So tasks can make outbound calls (ECR image pulls, OpenAI API) through the Internet Gateway without paying ~\$32/month for a NAT Gateway, while Security Groups still block all unauthorized inbound traffic.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What is the difference between pausing ECS services (<code>--desired-count 0</code>) and deleting the CloudFormation stack?</p>
-    <p>Pausing stops Fargate compute charges, but you still pay ~\$1/day for the ALB, public IPs, and DNS (and ECS will not auto-wake on traffic). Deleting the stack removes all versioned resources and drops ongoing cost to nearly \$0.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why does <code>deploy.yml</code> tag and deploy images with the 7-character commit SHA instead of reusing <code>:v1</code>?</p>
-    <p>Commit-SHA tags make every deployment immutable and traceable to an exact git commit, force ECS to register a new task definition revision on every push, and allow exact rollbacks without overwriting previous images.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why must you run <code>destroy.yml</code> before deleting the <code>github-oidc-inventory-agent</code> CloudFormation stack?</p>
-    <p>Because <code>destroy.yml</code> assumes the IAM role created by <code>github-oidc-inventory-agent</code> via OIDC. Deleting that role stack first locks GitHub Actions out of AWS before it can delete the application stack.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is the persistent volume (Docker <code>db_data</code> locally or AWS EFS in the cloud) mounted at <code>/app/data</code> instead of <code>/app/db</code> inside the backend container?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AWS EFS mount targets refuse to bind to any directory path that contains <code>.sql</code> files.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>db/schema.sql</code> is baked into the image at <code>/app/db/schema.sql</code>, so mounting an empty volume at <code>/app/db</code> would hide it and crash <code>init_db()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">SQLite requires database files to reside under a directory named <code>data</code> to enable concurrent write locking.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Uvicorn workers only have read-write POSIX permissions inside <code>/app/data</code> when running on <code>python:3.11-slim</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; The backend Dockerfile copies <code>db/schema.sql</code> into <code>/app/db/schema.sql</code>. Mounting a persistent volume onto <code>/app/db</code> masks the image&#x27;s directory contents, hiding <code>schema.sql</code> from <code>init_db()</code>. Separating persistent storage at <code>/app/data</code> (<code>DB_PATH=/app/data/inventory.db</code>) keeps bundled code intact.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the ECS Fargate backend task definition use two distinct IAM roles (<code>TaskExecutionRole</code> and <code>TaskRole</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>TaskExecutionRole</code> is used by the ECS platform to pull ECR images, push CloudWatch logs, and fetch SSM secrets, while <code>TaskRole</code> is assumed by the running app for EFS access and ECS Exec.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>TaskExecutionRole</code> grants permissions for the Gradio frontend container, while <code>TaskRole</code> grants permissions exclusively for the FastAPI backend container.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>TaskExecutionRole</code> handles inbound ALB traffic routing, while <code>TaskRole</code> handles outbound calls to the OpenAI API through the Internet Gateway.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>TaskExecutionRole</code> is used only during initial CloudFormation stack creation, while <code>TaskRole</code> is used during rolling updates and circuit-breaker rollbacks.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; ECS separates platform lifecycle permissions (<code>TaskExecutionRole</code>: ECR image pulls, CloudWatch log delivery, and KMS-decrypted SSM secret injection) from runtime application permissions (<code>TaskRole</code>: EFS <code>ClientMount</code>/<code>ClientWrite</code> and <code>ssmmessages:*</code> for ECS Exec).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">If the FastAPI backend is private inside the VPC and has no public ALB listener, why does it still enforce <code>X-API-Key</code> on <code>/chat</code> and <code>/inventory</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AWS Cloud Map requires an <code>X-API-Key</code> header on every HTTP request to resolve <code>.local</code> private DNS records.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">FastAPI disables CORS and Pydantic request validation unless an <code>APIKeyHeader</code> security dependency is registered.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Defence in depth: a single misconfigured security group or load balancer rule could expose the backend and OpenAI bill if network boundaries were the only lock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">ECS Fargate health checks require an <code>X-API-Key</code> header to distinguish live Gradio traffic from container liveness probes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Relying solely on network isolation means one accidental security group or ALB misconfiguration would expose the API and OpenAI credits publicly. Requiring <code>X-API-Key</code> adds an independent application-layer lock (while <code>/health</code> stays unauthenticated for liveness probes).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why are the ECS Fargate tasks in <code>infra/inventory-stack.yaml</code> placed in public subnets with <code>AssignPublicIp: ENABLED</code> instead of private subnets?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">ECS Fargate tasks cannot mount AWS EFS Access Points unless they are assigned public IPv4 addresses.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AWS Cloud Map private DNS namespaces only resolve service IPs for tasks launched inside public subnets.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Public subnets allow the ALB to skip Security Group evaluation and forward traffic directly to container ports.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Tasks can pull ECR images and call the OpenAI API via the Internet Gateway without paying ~$32/month for a NAT Gateway, while Security Groups block unauthorized inbound traffic.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; In a learning environment, placing tasks in public subnets with public IPs avoids the ~$32/month NAT Gateway cost for outbound ECR and OpenAI calls, while chained Security Groups still prevent direct public inbound access to containers.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does pausing the ECS services (<code>--desired-count 0</code>) compare to deleting the CloudFormation stack (<code>delete-stack</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Pausing drops all AWS charges to $0 and automatically wakes tasks when HTTP traffic hits the ALB, whereas deleting the stack preserves the ALB.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Pausing stops Fargate compute charges but still incurs ~$1/day for the ALB, public IPs, and DNS without auto-waking, whereas deleting the stack removes all versioned resources and drops ongoing cost to nearly $0.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Pausing deletes the EFS SQLite database while keeping containers warm, whereas deleting the stack retains the EFS filesystem and VPC.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Pausing removes the CloudFormation stack template from AWS, whereas deleting the stack only scales the backend and frontend services down to zero.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Under the &#x27;rented car&#x27; model, setting <code>--desired-count 0</code> turns off Fargate compute (&#x27;engine off&#x27;) but still bills ~$1/day for the ALB and public IPs — and unlike Azure Container Apps, ECS Fargate does not auto-wake from 0. Running <code>delete-stack</code> tears down all versioned resources.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>.github/workflows/deploy.yml</code> tag and deploy Docker images with the 7-character commit SHA (<code>${GITHUB_SHA::7}</code>) instead of reusing <code>:v1</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Commit-SHA tags make every deployment immutable and traceable to an exact commit, force ECS to register a new task definition revision, and allow exact rollbacks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Amazon ECR rejects image pushes that reuse an existing tag like <code>:v1</code> unless the repository is recreated first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">CloudFormation cannot parse version strings shorter than 7 characters inside <code>BackendImage</code> and <code>FrontendImage</code> parameters.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">GitHub OIDC temporary STS credentials only authorize <code>docker push</code> commands whose tag matches the current commit SHA.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Treating commit-SHA tags like &#x27;medicine batch numbers&#x27; ensures every CloudFormation update references a brand-new immutable image URI, forcing a clean ECS task definition rollout and making rollbacks trivial via <code>git revert</code> or re-running an earlier green workflow.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When tearing down the entire AWS setup, why must you run <code>destroy.yml</code> before deleting the <code>github-oidc-inventory-agent</code> CloudFormation stack?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">CloudFormation blocks deletion of any IAM OIDC stack until all ECR images tagged with commit SHAs are manually purged.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Deleting <code>github-oidc-inventory-agent</code> first automatically deletes the EFS volume without running the retry loop for ENIs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">GitHub Actions requires the OIDC stack to remain active permanently so future repositories can reuse the same IAM role.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>destroy.yml</code> assumes the IAM role created by <code>github-oidc-inventory-agent</code> via OIDC, so deleting that role stack first locks the workflow out of AWS.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; The <code>destroy.yml</code> workflow authenticates to AWS by exchanging a GitHub OIDC JWT for temporary credentials on the role defined in <code>github-oidc-inventory-agent</code>. Removing that role first prevents <code>destroy.yml</code> from deleting the application stack.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How is conversation memory handled between the Gradio frontend (<code>frontend/app.py</code>) and the FastAPI backend (<code>backend/api.py</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The FastAPI backend caches active chat sessions in a global Python dictionary keyed by <code>session_id</code> across Uvicorn workers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The LangChain <code>AgentExecutor</code> queries the SQLite <code>sessions</code> table on every request to reload prior conversation turns.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The backend is stateless; Gradio holds conversation <code>history</code> in the browser session and sends it on every <code>POST /chat</code> call to be converted into <code>HumanMessage</code>/<code>AIMessage</code> objects.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The ALB stores serialized chat transcripts inside the <code>lb_cookie</code> sticky session cookie and injects them into backend headers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Keeping conversation state in the Gradio client and passing <code>history</code> on each <code>POST /chat</code> request leaves the FastAPI backend completely stateless, allowing backend tasks to restart or scale out without dropping active chats.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">For <code>SKU001</code> (<code>current_inventory=45</code>, <code>avg_demand=12.0</code> units/day, <code>lead_time=5</code> days, <code>safety_stock=20</code>), how does the deterministic <code>calculate_reorder</code> tool evaluate whether to reorder?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It computes <code>reorder_point = 12 * 5 + 20 = 80</code>; since <code>45 &lt;= 80</code>, it flags a reorder with recommended quantity <code>80 + (12 * 5) - 45 = 95</code> units.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It asks <code>gpt-4o-mini</code> at <code>temperature=0</code> to estimate the reorder point and safety buffer directly from the SKU description.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It computes <code>reorder_point = 12 * 5 = 60</code> ignoring safety stock; since <code>45 &lt; 60</code>, it recommends ordering <code>15</code> units.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It compares <code>current_inventory</code> against <code>safety_stock</code> (<code>45 &gt; 20</code>) and reports that no reorder is needed for another 2 days.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; The Python <code>@tool</code> function <code>calculate_reorder</code> computes <code>reorder_point = avg_demand * lead_time + safety_stock</code> (<code>12 * 5 + 20 = 80</code>). Because <code>45 &lt;= 80</code>, a reorder is needed with <code>max(0, int(reorder_point + avg_demand * lead_time - current_inventory)) = 95</code> units.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A developer builds the backend image on an Apple Silicon Mac without extra flags and pushes it to ECR, causing the ECS Fargate (<code>X86_64</code>) task to crash on startup with <code>exec format error</code>. What fixes this?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Switching the Dockerfile health check from Python <code>urllib.request.urlopen</code> to <code>curl</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Explicitly building the Docker image with <code>--platform linux/amd64</code> so the binary architecture matches the <code>X86_64</code> Fargate task definition.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Increasing <code>BackendCpu</code> from <code>1024</code> to <code>2048</code> in <code>infra/inventory-stack.yaml</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Running <code>python init_db.py</code> before <code>docker build</code> so the SQLite file is pre-compiled for Linux.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Apple Silicon machines build ARM64 images by default, which fail with <code>exec format error</code> when run on <code>X86_64</code> ECS Fargate tasks. Building with <code>--platform linux/amd64</code> ensures architecture compatibility across developer machines and CI.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the zero-trust chained Security Group architecture of <code>infra/inventory-stack.yaml</code>, which inbound rule is configured on <code>BackendSecurityGroup</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Accepts HTTP <code>:80</code> and <code>:8000</code> from <code>0.0.0.0/0</code> so both the ALB and Gradio can reach it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Accepts <code>:8000</code> from <code>AlbSecurityGroup</code> and NFS <code>:2049</code> from <code>EfsSecurityGroup</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Accepts <code>:8000</code> from the entire VPC CIDR (<code>10.0.0.0/16</code>) so any subnet resource can query <code>/inventory</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Accepts <code>:8000</code> only from <code>FrontendSecurityGroup</code>, enforcing hop-by-hop least privilege (<code>ALB -&gt; Frontend -&gt; Backend -&gt; EFS</code>).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Each Security Group references only its immediate upstream Security Group ID rather than broad CIDR blocks: <code>AlbSecurityGroup</code> (:80 from <code>0.0.0.0/0</code>) -&gt; <code>FrontendSecurityGroup</code> (:7860) -&gt; <code>BackendSecurityGroup</code> (:8000) -&gt; <code>EfsSecurityGroup</code> (NFS :2049).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is the public Application Load Balancer configured with a <strong>120-second idle timeout</strong> and **<code>lb_cookie</code> stickiness** on <code>FrontendTargetGroup</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To give CloudFormation 120 seconds to register Cloud Map DNS records and to cache OpenAI API responses at the ALB edge.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To wait for <code>init_db.py</code> to seed SQLite tables on every browser click and to encrypt HTTP <code>:80</code> traffic without ACM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">To accommodate multi-step LLM + tool-calling response times without premature gateway timeouts, and to keep multi-replica Gradio browser sessions pinned to the same frontend task.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">To prevent the ECS <code>DeploymentCircuitBreaker</code> from rolling back healthy deployments while Uvicorn restarts workers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Multi-step LangChain reasoning and tool calls can exceed the default 60-second ALB timeout, so the ALB uses a 120-second idle timeout. Sticky <code>lb_cookie</code> routing ensures stateful Gradio sessions stay pinned to a single frontend replica.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the primary production limitation of running SQLite on AWS EFS when scaling the backend service to multiple concurrent ECS tasks?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Multiple concurrent backend tasks writing to a single SQLite file over NFS risk database lock contention, making managed Amazon RDS (PostgreSQL) the recommended production upgrade.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AWS EFS mount targets only allow a single ECS Fargate task per VPC to mount an Access Point at a time.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">SQLite does not support <code>ON CONFLICT(sku_id) DO UPDATE</code> upserts when accessed over encrypted EFS transit.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">EFS wipes the <code>/inventorydb</code> directory whenever an ECS rolling update replaces a backend task.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; SQLite on EFS (<code>timeout=30</code>) is cost-free and works well for single-task demos, but concurrent writers across multiple replicas over NFS suffer from lock contention. Multi-replica production workloads should migrate to Amazon RDS (PostgreSQL).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>.github/workflows/deploy.yml</code> adjust CloudFormation rollback behavior between a brand-new stack creation and an update to an already-healthy stack?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It always passes <code>--disable-rollback</code> on every deployment so CloudWatch logs are preserved for 7 days.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It uses <code>--disable-rollback</code> on initial creation so failed resources remain inspectable by diagnostics, but enables normal rollback plus the ECS circuit breaker when updating an existing healthy stack.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It enables rollback on initial creation to avoid orphaned VPCs, but disables rollback on updates so partial blue-green traffic stays live.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It deletes and recreates the entire stack on every push to <code>main</code>, relying on <code>concurrency</code> locking to prevent downtime.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; On first creation, <code>--disable-rollback</code> keeps failed resources around for the <code>if: failure()</code> 4-question diagnostics dump (and cleans up <code>CREATE_FAILED</code>/<code>ROLLBACK_COMPLETE</code> stacks on retry). Once healthy, updates use normal rollback + ECS circuit breaker so a bad commit never breaks the live app.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

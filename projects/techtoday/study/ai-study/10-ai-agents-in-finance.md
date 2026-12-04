@@ -1688,19 +1688,94 @@ MA20 today=228.45, a week ago=224.10 → Uptrend
 
 ## 10. Quick Self-Check Questions
 
-1. **Why is "valid JSON" not enough for a financial earnings-call summarizer?**
-   - Different models can return valid JSON where `revenue` is a string (`"\$98.7B (+6% YoY)"`) instead of a number (`98700000000`), crashing downstream math. Always enforce exact keys, numeric types, and units via strict schemas (`output_type` / `response_format`).
-2. **Why did AutoGen burn ~10× more tokens than OpenAI Agents SDK, LangChain, or PydanticAI on the same P/E comparison task?**
-   - AutoGen runs even a single analyst inside a group-chat "meeting" that repeatedly re-reads the full conversation history; great for genuine multi-agent debate, wasteful for simple pipelines.
-3. **In the Deep Search Agent, why are validator checks written in plain Python instead of using an LLM checker?**
-   - As the AI Alliance three-attempt story showed, LLM checkers approve hallucinated numbers and reject valid ones while burning tokens. Deterministic Python checks run in milliseconds, cost nothing, and separate **errors** (block), **warnings** (surface in the memo), and **gaps** (trigger re-planning).
-4. **How do Self-Refine, CRITIC, and Reflexion differ?**
-   - **Self-Refine** critiques and polishes one answer using the model's own knowledge; **CRITIC** verifies claims against external tools before revising (no memory across runs); **Reflexion** writes plain-English lessons from failures into persistent memory to improve future runs.
-5. **When should you choose a multi-agent team over a single agent, and when should you use an agent-as-tool vs. a handoff?**
-   - Use a team for **separable** (pooled or sequential) work, distinct domains that dilute one prompt, or strict security boundaries — keep tightly coupled (reciprocal) work in one agent. Use **agents-as-tools** when a manager must stay in control to aggregate multiple specialists (and run them in parallel); use a **handoff** when the specialist should take over the conversation.
-6. **Why does hybrid search fuse dense and BM25 rankings using Reciprocal Rank Fusion (RRF) instead of adding their raw scores?**
-   - Cosine similarity sits around `0.3–0.8` while BM25 scores are unbounded (e.g., `7.54+`), so adding raw scores lets BM25 drown out semantic search. RRF sums $\frac{1}{60 + \text{rank}}$, rewarding chunks that appear in **both** lists.
-7. **Why does the KYC evaluation harness gate releases on severity rather than a weighted average score, and why calibrate LLM judges with Cohen's kappa?**
-   - A weighted average can score `97%` while hiding a catastrophic failure (like discriminatory approve-rate parity of `0.71` or a missed sanctions match). Cohen's kappa subtracts chance agreement, catching rubber-stamp or verbosity-biased judges that look good on raw agreement.
-8. **Why is retrying a timed-out order-placement tool dangerous, and how do you make it safe?**
-   - A timeout after the request was sent does not tell you whether the broker executed the order, so a blind retry can buy twice. Only retry read-only tools freely; protect side-effecting tools with an **idempotency key** so duplicate submissions return the original result without re-executing.
+
+1. **Why is getting 'valid JSON' from an LLM insufficient for a financial earnings-call summarizer?**
+   - **A.** Python's `json.loads()` cannot parse floating-point numbers larger than one billion without a custom decoder.
+   - **B.** LLMs cannot output nested JSON objects unless fine-tuned on SEC 10-K filings first.
+   - **C.** Different models can return valid JSON where `revenue` is a formatted string like `"$98.7B (+6% YoY)"` instead of a numeric contract (`98700000000`), breaking downstream math.
+   - **D.** Valid JSON strips out source citations unless wrapped inside an XML `<untrusted_data>` tag.
+   - **Answer:** **C** — In `step02_lab_1a_earnings_json.py`, valid JSON strings like `"$98.7 billion"` fail downstream numeric comparisons (`revenue > 90e9`). Financial pipelines must enforce exact keys, numeric types, and units via strict schemas (`output_type` / JSON Schema).
+2. **Why did AutoGen consume ~28k tokens (~10x more than OpenAI Agents SDK, LangChain, or PydanticAI) on the identical Apple vs. JPMorgan P/E comparison task?**
+   - **A.** AutoGen runs even a single analyst inside a group-chat 'meeting' architecture that repeatedly re-reads the full conversation history.
+   - **B.** AutoGen automatically invokes `yfinance` ten times per ticker to compute self-consistency majority votes.
+   - **C.** AutoGen does not support tool calling and must embed raw 10-K filings directly into the system prompt.
+   - **D.** AutoGen wraps every tool output in Pydantic validation retries before passing control to the runner.
+   - **Answer:** **A** — Architecture is a pricing decision: AutoGen's group-chat loop repeatedly replays conversation history across turns (~28k tokens vs. ~2.4k–2.8k tokens in OpenAI Agents SDK, LangChain, and PydanticAI), making it great for multi-agent debate but costly for simple pipelines.
+3. **In the Deep Search Agent (`section-3-deep-search-agents`), why are validation checks written in plain Python (`validator.py`) rather than using an LLM checker?**
+   - **A.** PydanticAI prohibits calling a second LLM inside an `asyncio.gather` wave execution loop.
+   - **B.** LLMs cannot inspect JSON objects returned by `CompanyMetrics` without first converting them to Markdown tables.
+   - **C.** SEC EDGAR rate limits forbid sending 10-K excerpts to more than one model per research session.
+   - **D.** LLM checkers approve hallucinated numbers and reject valid ones while burning tokens, whereas deterministic Python runs in milliseconds and cleanly separates errors (block), warnings (surface), and gaps (re-plan).
+   - **Answer:** **D** — The AI Alliance three-attempt lesson showed LLM checkers at every step hallucinate approvals and waste tokens. Plain Python checks deterministically separate impossible numbers (**errors**), plausible extremes like AMD's 195.3 P/E (**warnings**), and incomplete tasks (**gaps**).
+4. **How do the Self-Refine, CRITIC, and Reflexion reasoning paradigms differ from one another?**
+   - **A.** Self-Refine uses majority voting over N samples, CRITIC uses Monte Carlo Tree Search, and Reflexion fine-tunes model weights overnight.
+   - **B.** Self-Refine critiques and revises using the model's own knowledge, CRITIC verifies claims against external tools before revising without cross-run memory, and Reflexion persists plain-English lessons from failures for future runs.
+   - **C.** Self-Refine requires two different LLM providers, CRITIC runs only on local CPU classifiers like FinBERT, and Reflexion prunes branches with beam search.
+   - **D.** Self-Refine operates only on closed label spaces (`BUY/HOLD/SELL`), CRITIC stores episodic trajectories in Chroma, and Reflexion replaces tool calls with Python regexes.
+   - **Answer:** **B** — **Self-Refine** loops Generator -> Feedback -> Refiner internally; **CRITIC** inserts external tool verification between draft and critique (stateless across runs); **Reflexion** adds persistent plain-English lessons to memory so future runs avoid repeating past mistakes.
+5. **When should you choose a multi-agent team over a single agent, and when should you use **agents-as-tools** (`.as_tool()`) instead of a **handoff**?**
+   - **A.** Use a team for separable (pooled or sequential) work, distinct domains, or security boundaries; use agents-as-tools when an orchestrator must stay in control to run specialists in parallel and aggregate their outputs, and a handoff when the specialist should take over the conversation.
+   - **B.** Use a team for tightly coupled reciprocal work that requires constant back-and-forth; use agents-as-tools only for sequential pipelines and handoffs for parallel execution.
+   - **C.** Use a team whenever token budgets are tight because multi-agent designs use ~15x fewer tokens; use handoffs whenever you need deterministic Python aggregation.
+   - **D.** Use a team only when using AutoGen; use agents-as-tools when specialists need to share raw PII in `initial_state`, and handoffs when calling read-only APIs.
+   - **Answer:** **A** — Multi-agent teams often cost ~15x more tokens, so they are justified for separable work, specialization, or separation of duties (not tightly coupled reciprocal work). Wrapping specialists via `.as_tool()` keeps the orchestrator in charge for parallel fan-out and aggregation.
+6. **Why does hybrid search in Agentic RAG (`step01_rrf_by_hand.py`) combine dense vector search and BM25 using Reciprocal Rank Fusion (RRF) instead of adding raw scores?**
+   - **A.** Cosine similarity can only rank whole documents, whereas BM25 can only rank individual sentences.
+   - **B.** RRF uses a fine-tuned cross-encoder to normalize BM25 scores into probabilities between `0` and `1`.
+   - **C.** Cosine similarity sits around `0.3–0.8` while BM25 scores are unbounded (`7.54+`), so adding raw scores lets BM25 drown out dense search; RRF sums `1 / (k + rank)` (`k=60`) so chunks appearing in both lists win.
+   - **D.** Adding raw scores violates LlamaIndex's `VectorStoreIndex` schema whenever documents contain decimal ratios like `1.18`.
+   - **Answer:** **C** — Because BM25 and cosine similarity live on incompatible scales, raw score addition lets unbounded BM25 scores dominate. RRF ignores raw magnitudes and sums `1 / (60 + rank)`, rewarding consensus chunks retrieved by both lexical and semantic search.
+7. **Why does the KYC evaluation harness (`step03_kyc_eval.py`) gate releases on **severity** rather than an overall weighted score, and why calibrate LLM judges with **Cohen's kappa**?**
+   - **A.** Severity gates reduce `p99` latency during CI runs, and Cohen's kappa measures whether the judge's token cost stays within budget.
+   - **B.** A high weighted average (e.g., `97.0%`) can mask a catastrophic failure like biased approve-rate parity (`0.71`) or a missed sanctions check; Cohen's kappa subtracts chance agreement, catching rubber-stamp judges that look strong on raw agreement.
+   - **C.** Severity gates replace the need for stratified datasets, and Cohen's kappa guarantees 100% faithfulness without human-labelled cases.
+   - **D.** Weighted scores cannot be computed for `PROHIBITED` tiers, and Cohen's kappa automatically eliminates position bias in pointwise prompts.
+   - **Answer:** **B** — Injecting `--fault biased_rule` drops approve-rate parity to `0.71` (`p < 0.001`) while keeping the weighted score at `97.0%` — severity gating blocks the release. Similarly, an always-'yes' judge gets 80% raw agreement on an 80%-positive set, which Cohen's kappa exposes.
+8. **Why is blindly retrying a timed-out order-placement tool dangerous in financial production systems, and how do you make it safe?**
+   - **A.** Retrying triggers an `InvalidUpdateError` in LangGraph; you make it safe by switching to exponential backoff without jitter.
+   - **B.** Retrying causes the circuit breaker to stay permanently `HALF_OPEN`; you make it safe by caching the broker response in `SQLiteSession`.
+   - **C.** Retrying leaks PII into CloudWatch logs; you make it safe by wrapping the order payload in `<untrusted_data>` delimiters.
+   - **D.** A timeout after sending the request does not tell you whether the broker executed the trade, risking duplicate orders; only retry read-only tools freely and protect side-effecting tools with an **idempotency key**.
+   - **Answer:** **D** — Network timeouts are ambiguous for write operations. Side-effecting tools (like placing trades) must attach an idempotency key (hashing order details + client reference) so a retried submission returns the original outcome instead of executing twice.
+9. **In the Fundamental Analysis System (`section-2`), what caused the 'unit trap' when evaluating corporate leverage from Yahoo Finance data?**
+   - **A.** Yahoo Finance returns `debtToEquity` already multiplied by 100 (`102.63` means `1.03x`, not `102x`), causing an LLM checking `> 2.0x` to trigger false high-leverage alarms unless normalized in Python.
+   - **B.** Yahoo Finance reports Free Cash Flow in thousands while reporting market cap in millions, making every DCF upside negative.
+   - **C.** Yahoo Finance returns negative P/E ratios as positive strings, causing `ValuationAgent` to adopt the more aggressive verdict.
+   - **D.** Yahoo Finance's `current_ratio` excludes cash equivalents, misclassifying every technology company as distressed.
+   - **Answer:** **A** — Real-world financial APIs carry subtle unit traps: Yahoo Finance scales `debtToEquity` by 100 (`102.63` = `1.03x`). Normalizing units in deterministic tool code prevents false alarms when thresholds like `> 2.0x` are evaluated.
+10. **In the trading desk memory hierarchy (`section-1`), why are retrieved **episodic memory** entries from Chroma injected into Day 2's prompt as *'guidance, not strict rules'*?**
+   - **A.** Chroma vector stores cannot store exact JSON floats without rounding errors.
+   - **B.** Episodic memories only record tool execution latencies and never include portfolio allocation trajectories.
+   - **C.** Past trading lessons reflect earlier market regimes that may no longer apply, so treating them as hard mandates could force bad decisions when conditions shift.
+   - **D.** Compliance regulations prohibit LLMs from reading any memory stored outside in-RAM `SQLiteSession`.
+   - **Answer:** **C** — Episodic memory (flattened chat -> structured JSON summary -> Chroma) acts as an end-of-day trading journal. Because market regimes change, retrieved episodes should inform judgment as guidance rather than override current facts like strict semantic mandates.
+11. **In **LATS (Language Agent Tree Search)** (`step07_lats_trim.py`), how does the **UCT formula** respond if an early favorite branch (`c2`) starts producing weak child plans?**
+   - **A.** It immediately deletes `c2` from the search tree and restarts the entire tree from the root state.
+   - **B.** Backpropagation pulls `c2`'s running average value down as weak children are scored, causing UCT's exploitation-exploration balance to shift search effort toward higher-potential, less-explored branches like `c1`.
+   - **C.** It switches the evaluator from `SKILL.md` to a majority-vote Self-Consistency prompt at `temperature=1.0`.
+   - **D.** It freezes `c2`'s visit count so UCT always expands the deepest leaf node first.
+   - **Answer:** **B** — LATS combines ReAct, ToT, Reflexion, and MCTS. Backpropagation updates ancestor running averages `V(s)`, so weak children lower a branch's score and UCT naturally redirects expansion toward promising, less-visited alternatives.
+12. **In the compliance-first insurance claims pipeline (`section9_insurance_claims`), what critical privacy trap arises with LlamaIndex's `AgentWorkflow` `initial_state`, and how is it prevented?**
+   - **A.** `initial_state` is automatically uploaded to external fine-tuning endpoints; it is prevented by disabling `AgentStream`.
+   - **B.** `initial_state` bypasses `OWNED_FIELDS` write checks; it is prevented by running all seven agents on a local CPU model.
+   - **C.** `initial_state` is discarded after the first handoff; it is prevented by copying SSNs into every agent's system prompt.
+   - **D.** `AgentWorkflow` injects `initial_state` into the first LLM prompt, so raw PII must be kept under a separate store key (`case_inputs`) read only by tools, with `pytest` invariants asserting zero PII in prompts or logs.
+   - **Answer:** **D** — Because `AgentWorkflow` exposes `initial_state` to the LLM prompt, placing sensitive customer PII there leaks it to the model. Storing raw inputs under a separate tool-only store key (`case_inputs`) and enforcing `DATA_ACCESS` / `pytest` invariants prevents PII exposure.
+13. **In Agentic RAG (`section-6`), why does finance demand **1.0 Faithfulness** in the RAG Triad and enforce MNPI entitlements via **code-level metadata filters**?**
+   - **A.** Even 1 unsupported number in 10 (0.9 faithfulness) is a compliance violation, and asking an LLM to 'ignore' restricted documents is unreliable compared to filtering entitlements before retrieval.
+   - **B.** Faithfulness of 1.0 guarantees that the retriever fetched the correct reporting period (Q3 vs. FY2024) without needing routing.
+   - **C.** Code-level metadata filters reduce embedding dimensions from 1536 to 384, cutting OpenAI API costs by 75%.
+   - **D.** MNPI filters are only needed to prevent BM25 from splitting decimal numbers like `1.18` into separate tokens.
+   - **Answer:** **A** — The RAG Triad separates retriever quality (**Context relevancy**), grounding (**Faithfulness**, where any single hallucinated figure is a regulatory failure), and question alignment (**Answer relevancy**). Information barriers (MNPI) must always be enforced in retrieval code before the LLM sees any text.
+14. **In model risk evaluation (`section-7`), if your KYC evaluation suite observes **0 missed sanctions** across **20 sanctions test cases**, what does the **Rule of Three** tell you?**
+   - **A.** The agent is statistically proven to have at least 99.9% sanctions recall across production traffic.
+   - **B.** You must multiply the observed PSI by 3 before comparing it to the `0.25` action threshold.
+   - **C.** A 95% upper bound on the true miss rate is still `3 / 20 = 15%`, meaning catastrophic metrics require hundreds of cases plus hard per-case assertions.
+   - **D.** Three consecutive CI runs with zero misses are sufficient to skip shadow mode and deploy directly to 100% of traffic.
+   - **Answer:** **C** — The Rule of Three (`3 / n`) shows that zero failures in a small sample (`n = 20`) still leaves a plausible true failure rate up to `15%` at 95% confidence. High-stakes catastrophic checks need large test sets alongside deterministic assertions.
+15. **In production hardening (`section-8`, `step09_release_manifest.py` & `step10_guardrails.py`), what constitutes an agent's versioned **release manifest**, and how does the **tool-output guard** defend against indirect prompt injection?**
+   - **A.** The manifest fingerprints only the Git commit SHA of Python tool code, and the tool-output guard blocks any headline containing uppercase tickers.
+   - **B.** The manifest cryptographically fingerprints **4 artifacts together** (`model + prompts + tools + config`), and the tool-output guard strips instruction-like text from external news/PDFs and wraps content in `<untrusted_data>` delimiters.
+   - **C.** The manifest tracks only the pinned LLM model alias (`-latest`), and the tool-output guard replaces all numeric ratios with `[REDACTED]`.
+   - **D.** The manifest records `p95` latency and `cost_per_run`, and the tool-output guard runs a second reviewer LLM to assume fiduciary accountability.
+   - **Answer:** **B** — Deleting a single prompt sentence shifted 18% of verdicts with zero code changes, so versioning requires fingerprinting `model + prompts + tools + config` together. To stop indirect prompt injection inside retrieved data, the tool-output guard strips hidden instructions and isolates content inside `<untrusted_data>` delimiters.

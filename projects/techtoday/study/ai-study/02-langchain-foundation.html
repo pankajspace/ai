@@ -1108,38 +1108,246 @@ content is a          : list  (Responses-API content blocks) — that&#x27;s why
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">6</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-8-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why should <code>load_dotenv()</code> run before initializing LangChain models, and what wins if a variable is already exported in your shell?</p>
-    <p>It populates <code>os.environ</code> so SDKs automatically discover <code>OPENAI_API_KEY</code> and <code>LANGSMITH_*</code>. Already-exported shell variables win over <code>.env</code> by default.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">What does the pipe operator (<code>prompt | llm</code>) create in LangChain?</p>
-    <p>A <strong><code>RunnableSequence</code></strong> (LCEL chain) where calling <code>.invoke({...})</code> feeds the rendered prompt directly into the chat model.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Why should you read <code>response.text</code> instead of <code>response.content</code>?</p>
-    <p>Newer OpenAI models using the Responses API can return <code>.content</code> as a <code>list</code> of content blocks; <code>.text</code> always returns a plain string across all providers.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why does switching from OpenAI to local Ollama only take one line of code, and what trade-off do you make with a tiny local model like <code>gemma3:270m</code>?</p>
-    <p>Both <code>ChatOpenAI</code> and <code>ChatOllama</code> implement LangChain&#x27;s <code>Runnable</code> interface. Tiny local models are free, private, and offline, but have weaker instruction-following and formatting reliability than larger local or cloud models.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What is the difference between <code>response.usage_metadata</code> and <code>response.response_metadata</code> on an <code>AIMessage</code>?</p>
-    <p><code>usage_metadata</code> gives standardized, provider-independent token counts (<code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>), whereas <code>response_metadata</code> contains raw provider-specific fields (like OpenAI&#x27;s <code>status</code> vs. Ollama&#x27;s <code>total_duration</code>).</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">How do you enable LangSmith tracing across all scripts without changing Python code?</p>
-    <p>Set <code>LANGSMITH_TRACING=true</code>, <code>LANGSMITH_API_KEY</code>, and <code>LANGSMITH_PROJECT</code> in <code>.env</code>.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should <code>load_dotenv()</code> execute before initializing LangChain models, and what happens if a variable is already exported in your terminal shell?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It registers provider adapters in <code>langchain-core</code>; values in <code>.env</code> always overwrite shell variables by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It loads <code>.env</code> pairs into <code>os.environ</code> so SDKs automatically discover keys like <code>OPENAI_API_KEY</code> and <code>LANGSMITH_*</code>; already-exported shell variables take precedence over <code>.env</code> by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It validates API key permissions over the network; shell variables are ignored whenever a <code>.env</code> file exists.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It encrypts <code>.env</code> credentials in memory; LangChain merges shell and <code>.env</code> values into a list.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Calling <code>load_dotenv()</code> early populates <code>os.environ</code> before SDKs initialize. By default, existing environment variables exported in your shell win over <code>.env</code>, which is helpful for temporary overrides in CI/CD or testing.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What does composing <code>prompt | llm</code> with the pipe operator create in LangChain?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">A <code>RunnableSequence</code> (LCEL chain) where calling <code>.invoke({...})</code> passes the rendered prompt directly into the chat model.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A parallel batch job that executes the prompt and model concurrently in separate threads.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A raw Python string containing the formatted prompt concatenated with the model name.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">A stateful conversation buffer that stores previous <code>AIMessage</code> objects on disk.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; In LCEL (LangChain Expression Language), the pipe operator (<code>|</code>) chains <code>Runnable</code> components into a <code>RunnableSequence</code>, automatically feeding the output of the left component (<code>PromptTemplate</code>) as input to the right component (<code>ChatModel</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should application code read <code>response.text</code> instead of <code>response.content</code> on a LangChain <code>AIMessage</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>response.content</code> is deprecated and always returns <code>None</code> in <code>langchain-core</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>response.content</code> strips newline characters, whereas <code>response.text</code> preserves markdown formatting.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>response.text</code> automatically removes hallucinated sentences using LangSmith guardrails.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Newer OpenAI Responses-API models can return <code>.content</code> as a <code>list</code> of structured content blocks, whereas <code>.text</code> always normalizes the reply into a plain Python <code>str</code> across providers.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; On newer OpenAI models using the Responses API, <code>response.content</code> may be a list of structured content blocks rather than a string. Reading <code>response.text</code> guarantees a plain string across both cloud and local providers.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does switching from OpenAI (<code>ChatOpenAI</code>) to local Ollama (<code>ChatOllama</code>) require only a single line change, and what trade-off comes with a tiny local model like <code>gemma3:270m</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Ollama translates OpenAI SDK calls automatically; tiny models are slower but follow complex formatting rules better.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain rewrites the prompt template for local models; tiny models require an internet connection for tokenization.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Both adapters implement LangChain&#x27;s uniform <code>Runnable</code> (<code>BaseChatModel</code>) interface; tiny local models are free, private, and offline, but have weaker instruction-following and formatting reliability.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>ChatOllama</code> inherits directly from <code>ChatOpenAI</code>; tiny models cannot return <code>AIMessage</code> objects and return raw strings instead.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Because every LangChain chat adapter implements the same <code>BaseChatModel</code>/<code>Runnable</code> interface, swapping <code>ChatOpenAI</code> for <code>ChatOllama</code> leaves the prompt, pipe chain, and <code>.invoke()</code> untouched. However, a 270M-parameter model trades strict instruction adherence for speed, privacy, and zero cost.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>response.usage_metadata</code> differ from <code>response.response_metadata</code> on an <code>AIMessage</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>usage_metadata</code> is only populated when LangSmith tracing is enabled, while <code>response_metadata</code> is always present.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>usage_metadata</code> provides standardized, provider-independent token counts (<code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>), while <code>response_metadata</code> holds raw provider-specific fields such as OpenAI&#x27;s <code>status</code> or Ollama&#x27;s <code>total_duration</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>usage_metadata</code> stores the tool-calling arguments, while <code>response_metadata</code> stores the plain-text answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>usage_metadata</code> reports wall-clock network latency in milliseconds, while <code>response_metadata</code> reports exact USD billing cost.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>usage_metadata</code> normalizes token accounting across providers for cost estimation and budgeting, whereas <code>response_metadata</code> exposes backend-specific metadata (e.g., <code>model_provider</code> and <code>status</code> for OpenAI vs. <code>done_reason</code> and <code>total_duration</code> for Ollama).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do you enable LangSmith tracing across all LangChain scripts without modifying any Python code?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Wrap every <code>chain.invoke()</code> call inside a <code>with langsmith.trace():</code> context manager.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Replace <code>ChatOpenAI</code> with <code>TracedChatOpenAI</code> in each script&#x27;s model definition.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Run every script with the <code>--langsmith</code> command-line flag provided by <code>uv</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Set <code>LANGSMITH_TRACING=true</code>, <code>LANGSMITH_API_KEY</code>, and <code>LANGSMITH_PROJECT</code> in <code>.env</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; LangChain provides zero-code observability with LangSmith: setting <code>LANGSMITH_TRACING=true</code>, <code>LANGSMITH_API_KEY</code>, and <code>LANGSMITH_PROJECT</code> in <code>.env</code> automatically records every <code>Runnable</code> execution.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does LangChain&#x27;s modular package architecture divide responsibilities across <code>langchain-core</code>, provider packages (<code>langchain-openai</code>, <code>langchain-ollama</code>), and <code>langchain</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>langchain-core</code> provides universal abstractions (<code>PromptTemplate</code>, <code>RunnableSequence</code>, <code>AIMessage</code>), provider packages act as thin LLM backend adapters, and <code>langchain</code> provides high-level orchestration.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>langchain-core</code> handles HTTP requests to OpenAI, provider packages define prompt templates, and <code>langchain</code> manages <code>.env</code> files.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>langchain</code> contains the base <code>AIMessage</code> class, while <code>langchain-core</code> is only needed for local Ollama deployments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Provider packages replace <code>langchain-core</code> completely so each vendor uses its own chain syntax.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; LangChain avoids a single monolith by placing universal abstractions in <code>langchain-core</code>, thin vendor integrations in dedicated provider packages (<code>langchain-openai</code>, <code>langchain-ollama</code>), and higher-level chains/agents in <code>langchain</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How can you reroute a <code>ChatOpenAI</code> script to an OpenAI-compatible cloud provider such as Groq with zero Python code changes?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Install <code>langchain-ollama</code> and point it at Groq&#x27;s localhost port.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Change <code>response.text</code> to <code>response.content</code> so it parses Groq&#x27;s JSON payload.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Update <code>OPENAI_BASE_URL</code>, <code>OPENAI_API_KEY</code>, and <code>OPENAI_MODEL</code> in <code>.env</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Set <code>LANGSMITH_PROJECT=groq</code> in <code>.env</code> so LangChain proxies requests automatically.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Many cloud providers implement OpenAI&#x27;s HTTP schema. Updating <code>OPENAI_BASE_URL</code>, <code>OPENAI_API_KEY</code>, and <code>OPENAI_MODEL</code> in <code>.env</code> lets <code>ChatOpenAI</code> target those providers without touching application code.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do Scripts 02, 03, and 04 all import the same <code>PERSON_INFORMATION</code> fixture from <code>sample_data.py</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>PromptTemplate</code> can only bind variables imported from a separate Python module.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because Ollama refuses to run unless the prompt text is at least 1,300 characters long.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because LangSmith requires identical input strings to group traces into the same project.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because holding the input constant lets you compare cloud and local models objectively, isolating model quality from prompt or data changes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Using a shared, fixed biography across scripts enables controlled experiments: when you swap providers or models, any difference in summary quality or format adherence is strictly due to the model.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>01_hello_world_env_setup.py</code>, how does <code>describe_secret()</code> verify that <code>OPENAI_API_KEY</code> is loaded without risking a credential leak?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It hashes the key with SHA-256 and sends a test completion to verify billing status.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It reads the variable via <code>os.environ.get()</code> and prints only its first 8 characters (identifying the key type) and total character length.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It writes the full key to a temporary log file in <code>/tmp</code> and deletes it after printing <code>OK</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It accesses <code>os.environ[name]</code> directly and catches <code>ValueError</code> if the key is empty.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>describe_secret()</code> safely uses <code>os.environ.get(name)</code> to avoid <code>KeyError</code> and reports only the 8-character prefix (e.g., <code>&#x27;sk-proj-&#x27;</code>) and length so raw secrets never appear in terminals, logs, or screenshots.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens when you initialize <code>ChatOpenAI(temperature=0, model=...)</code> with a reasoning model that does not accept custom temperature parameters?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">LangChain automatically drops the unsupported <code>temperature</code> parameter so your code stays portable.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain raises a <code>TypeError</code> at chain construction time until you remove <code>temperature=0</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LangChain silently falls back to <code>ChatOllama</code> to honor the deterministic setting.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The model clamps the temperature to <code>1.0</code> and disables <code>usage_metadata</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; LangChain maintains portability across model families by automatically dropping the <code>temperature</code> parameter when targeting reasoning models that do not accept custom temperature overrides.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When running <code>03_summary_chain_ollama.py</code>, you encounter <code>ConnectionError: Failed to connect to Ollama</code>. What is the most likely cause?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Your <code>OPENAI_API_KEY</code> is missing or expired in <code>.env</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The <code>gemma3:270m</code> model returned four bullet points instead of three.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The local Ollama background server is not running on <code>http://localhost:11434</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">LangSmith tracing blocked the outbound local loopback request.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; <code>ChatOllama</code> communicates with Ollama&#x27;s local HTTP server at <code>http://localhost:11434</code>. A <code>ConnectionError</code> indicates that Ollama is not running (whereas a missing model produces a <code>&#x27;model not found&#x27;</code> error fixed by <code>ollama pull</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which attribute on an <code>AIMessage</code> is an empty list (<code>[]</code>) during plain text generation and becomes populated when building tool-calling agents?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>response.type</code></span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>response.tool_calls</code></span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>response.response_metadata</code></span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>response.id</code></span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>AIMessage.tool_calls</code> is <code>[]</code> for ordinary text responses and carries structured tool-invocation requests when an LLM acts inside an agent loop, serving as the direct bridge from chains to agents.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In a LangSmith trace waterfall for <code>prompt | llm</code>, what key diagnostic detail does the <code>PromptTemplate</code> child span show?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The raw HTTP headers returned by the OpenAI or Ollama server.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The GPU memory consumed during local inference.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The exact USD cost breakdown of the <code>AIMessage</code> output tokens.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The exact rendered prompt text after <code>{information}</code> substitution so you can verify what the model actually saw.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; The top-level <code>RunnableSequence</code> trace breaks down into child spans: the <code>PromptTemplate</code> span displays the exact rendered prompt after placeholder substitution, while the chat model span records latency, tokens, and metadata.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -3744,46 +3744,278 @@ pgvector: 0.8.0 | tables: [&#x27;chunks&#x27;, &#x27;documents&#x27;]
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#17-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">16</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-17-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why can&#x27;t a 1-million-token LLM context window replace RAG for an enterprise knowledge base?</p>
-    <p>Stuffing the whole corpus into every prompt is vastly more expensive per query, hurts time-to-first-token latency, suffers from &quot;Lost in the Middle&quot; accuracy degradation, and still cannot enforce per-user permissions, handle hourly document freshness, or provide verifiable citations.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why must you store original uploaded files in object storage forever when the LLM never reads them at query time?</p>
-    <p>The vector/keyword index holds only derived data. When you upgrade OCR, improve chunking, change PII rules, or migrate to a better embedding model, you need the untouched originals to rebuild the index cleanly.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">What is the ANN post-filtering trap, and how do you fix it?</p>
-    <p>Standard ANN search fetches <code>ef_search</code> nearest vectors <em>first</em> and applies <code>WHERE</code> filters <em>after</em>. If a filter matches only 2–10% of rows, most candidates get discarded and the query returns too few (or zero) chunks. Fix it with <code>pgvector</code> iterative scans (<code>hnsw.iterative_scan = relaxed_order</code>), filter-aware vector engines, per-tenant partitions, or exact search for very selective filters.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why shouldn&#x27;t you combine vector search and BM25 by simply adding their raw scores (<code>α·cosine + β·BM25</code>)?</p>
-    <p>Cosine similarity is bounded around <code>0.2–0.9</code>, whereas BM25 is unbounded (<code>2, 9, 17…</code>), so BM25 swamps vector scores by 10–20×. Using <strong>Reciprocal Rank Fusion (<code>RRF</code>)</strong> fuses by rank (<code>Σ 1/(k + rank)</code>) with no fragile weight tuning.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why is enforcing access control in the system prompt (e.g., <em>&quot;Never share salary data&quot;</em>) considered insecure?</p>
-    <p>Prompt instructions are easily bypassed via role-play, language switching, or indirect prompt injection. Permissions must be enforced as retrieval-time filters using groups from a verified auth token so forbidden chunks never enter the LLM context.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why does production RAG use two layers of refusal and a single fixed refusal sentence?</p>
-    <p>Layer 1 (a calibrated pre-LLM similarity threshold) cheaply blocks off-topic queries without calling the LLM; Layer 2 (in-prompt refusal) catches cases where related text lacks the actual answer. A single exact refusal sentence allows code to detect refusals reliably for metrics and human escalation.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why should a golden set include at least 20% unanswerable questions and label documents/evidence strings instead of chunk IDs?</p>
-    <p>Without unanswerable questions, a model that always guesses scores as well as one that refuses accurately. Labelling documents and evidence strings ensures the golden set stays valid whenever you change chunking strategies or chunk sizes.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">How do you migrate to a new embedding model in production without downtime or regressions?</p>
-    <p>Use a blue/green migration: add a new embedding column, backfill in resumable batches (dual-writing new uploads), build the new HNSW index, run shadow evaluation on the golden set comparing old vs. new, and swap in one atomic transaction only if quality does not regress (allowing instant rollback by swapping back).</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 16</strong> &middot; Score: <strong>0 / 16</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why can&#x27;t a 1-million-token LLM context window replace RAG for an enterprise knowledge base?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Long-context LLMs cannot read Markdown tables or PDF text without a separate vector database.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Stuffing the full corpus into every prompt inflates per-query cost and TTFT latency, suffers from &#x27;Lost in the Middle&#x27; accuracy drops, and lacks per-user ACL enforcement, hourly freshness, and checkable citations.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Context windows above 128k tokens disable temperature controls, making grounded answers non-deterministic across identical queries.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Enterprise documents must be compressed into 384-dimensional vectors before any transformer attention layer can process them.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Even with a 1M-token window, sending 500k tokens per query is vastly more expensive and slower to first token than sending ~1,500 curated tokens. Long prompts also suffer from &#x27;Lost in the Middle&#x27; degradation (Liu et al., 2023) and cannot natively enforce per-user permissions, hourly document freshness, or verifiable source citations.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must a production RAG pipeline keep the original uploaded files in object storage (such as S3 or MinIO) forever even though the LLM never reads them at query time?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The vector and keyword index is only derived data, so untouched originals are required to cleanly re-index whenever OCR, chunking, PII rules, or embedding models are upgraded.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Postgres with <code>pgvector</code> automatically evicts chunk text after 30 days and reloads it from object storage on cache misses.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Cross-encoder rerankers fetch raw PDF bytes from object storage at query time to compute layout-aware relevance scores.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Keeping originals on the local web server disk is faster, so object storage is only used as a temporary staging buffer during upload.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Treat the index as derived data. Because you will inevitably upgrade OCR engines, chunking boundaries, PII redaction rules, or embedding models, retaining the untouched originals in durable object storage (<code>documents/&lt;document_id&gt;/&lt;filename&gt;</code>) lets you rebuild the index without asking users to re-upload.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the ANN post-filtering trap in <code>pgvector</code>, and how do you fix it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">HNSW indexes drop all rows whose cosine similarity is below <code>0.5</code> before applying SQL <code>ORDER BY</code> clauses; fix it by switching to L2 distance.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Applying <code>WHERE</code> filters before vector indexing corrupts the HNSW graph links; fix it by removing all metadata columns from the <code>chunks</code> table.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Standard ANN fetches <code>ef_search</code> nearest vectors first and applies <code>WHERE</code> filters afterward, returning too few or zero rows on selective filters; fix it with <code>hnsw.iterative_scan = relaxed_order</code> (<code>pgvector 0.8+</code>), filter-aware engines, per-tenant partitions, or exact search on tiny slices.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Post-filtering duplicates every matching chunk across both BM25 and vector result lists; fix it by setting <code>ef_search = 10</code> and disabling hybrid search.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; With <code>ef_search = 40</code> and a filter matching only 2–10% of rows, post-filtering discards most candidates and can return zero chunks, causing false refusals. Enabling <code>hnsw.iterative_scan</code> (<code>relaxed_order</code> in <code>pgvector 0.8+</code>), using filter-aware engines, partitioning per tenant, or falling back to exact search solves this.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why shouldn&#x27;t you combine vector search and BM25 by simply adding their raw scores (<code>alpha * cosine + beta * BM25</code>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Cosine similarity is always negative for English text while BM25 is strictly positive, causing the two scores to cancel out.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">BM25 scores are capped at <code>1.0</code> while cosine similarity is unbounded, so semantic matches always drown out exact error codes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Adding raw scores requires re-embedding every document chunk at query time, which violates the online latency budget.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Cosine similarity sits in a narrow bounded range (<code>~0.2–0.9</code>) whereas BM25 is unbounded (<code>2, 9, 17...</code>), so BM25 swamps vector scores by 10–20x; Reciprocal Rank Fusion (<code>RRF</code>) fuses by rank (<code>sum 1 / (k + rank)</code>) without fragile scale tuning.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Because BM25 scores are unbounded while cosine scores lie within <code>[-1, 1]</code>, naive linear addition turns hybrid search into &#x27;BM25 with noise&#x27;. <strong>RRF</strong> (<code>k = 60</code>) combines lists using rank positions alone, making it scale-free and robust.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is enforcing document access control in the LLM system prompt (for example, &#x27;Never share salary bands with non-HR users&#x27;) considered insecure?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Prompt rules are trivially bypassed via role-play, language switching, or indirect prompt injection; permissions must be enforced as retrieval-time filters using groups from a verified auth token so forbidden chunks never enter the context.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">System prompts are stripped out automatically whenever hybrid search returns more than five chunks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LLMs cannot read group names inside system prompts unless those groups are also embedded as 384-dimensional vectors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Enforcing permissions in the prompt doubles the number of BM25 tokens, which causes <code>pgvector</code> HNSW scans to time out.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; A prompt is not a security boundary: once confidential text enters the context window, assume it can leak. Permissions must be enforced in retrieval (<code>access &amp;&amp; user_groups</code>) using caller groups derived exclusively from a verified authentication token.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does production RAG combine two layers of refusal with a single exact refusal sentence?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Layer 1 blocks queries with more than 20 words and Layer 2 blocks queries without punctuation, while the fixed sentence avoids paying for output tokens.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Layer 1 (a calibrated pre-LLM similarity threshold) cheaply stops off-topic queries without calling the LLM, Layer 2 (in-prompt refusal) catches related text that lacks the actual answer, and a single exact sentence lets code track refusal rates and trigger human escalation reliably.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Layer 1 checks whether the user is authenticated and Layer 2 checks whether Postgres is online, while the fixed sentence prevents prompt caching misses.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Two refusal layers are required because cross-encoder rerankers always return at least ten chunks even when the database is empty.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Pre-LLM thresholding (<code>MIN_SIMILARITY</code>) avoids wasting LLM calls on off-topic questions, while in-prompt refusal handles cases where retrieved text is topically adjacent but lacks the answer. Enforcing one exact refusal string makes refusals reliably detectable in metrics and escalation workflows.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should a RAG golden evaluation set include at least 20% unanswerable questions and label expected documents/evidence strings rather than chunk IDs?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Unanswerable questions warm up the semantic cache, and chunk IDs cannot be stored in JSONL files.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Unanswerable questions are required to train the HNSW graph, and evidence strings automatically compute <code>MRR</code> without running retrieval.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Without unanswerable questions, a model that always guesses looks as accurate as one that refuses properly; labelling documents and evidence strings ensures labels stay valid whenever chunking strategies or chunk sizes change.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Chunk IDs are only generated by OpenAI embedders, whereas evidence strings work across both SQL and NoSQL databases.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Including &gt;=20% unanswerable questions tests refusal accuracy so hallucinating models cannot game the benchmark. Labelling expected documents plus evidence substrings (<code>is_relevant()</code>) keeps the golden set intact across re-chunking experiments.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do you migrate a production RAG index to a new embedding model without downtime or silent quality regressions?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Update <code>EMBEDDER</code> in the query API first and overwrite the existing <code>embedding</code> column in place while serving live traffic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Take the query API offline, truncate the <code>chunks</code> table, re-upload all raw PDFs through <code>/documents</code>, and restart the workers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Mix the new model&#x27;s vectors into the same <code>embedding</code> column for new uploads while keeping old chunks untouched until they expire.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Run a blue/green migration: add a shadow column (<code>embedding_next</code>), backfill in resumable batches while dual-writing new uploads, build the new HNSW index, shadow-evaluate old vs. new on the golden set, and swap atomically only if quality does not regress.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Mixing vectors from two embedding models breaks similarity search completely. A blue/green migration (<code>reembed.py</code>) keeps live traffic on the old column while backfilling <code>embedding_next</code>, building its HNSW index, validating on the golden set, and cutting over atomically with instant rollback.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Nimbu Mart&#x27;s support assistant, a customer asks &#x27;Where is my order 12345?&#x27; alongside policy questions like &#x27;What is the return window for phones?&#x27;. How should the system handle the live order lookup?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Route personal live-data queries to an authenticated Orders API using the user&#x27;s token rather than indexing customer orders into a shared vector store.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Export the Orders table as a CSV every night and embed every customer row into the shared <code>chunks</code> table with a <code>public</code> ACL.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Fine-tune the LLM weekly on recent order statuses so it can answer tracking questions from parametric memory.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Increase <code>TOP_K</code> from 5 to 20 and enable HyDE so the retriever can infer order status from the shipping policy.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Shared, changing policy facts belong in RAG, whereas live personal data must be routed to an authenticated API tool with the user&#x27;s token. Indexing customer orders into a shared vector store creates both stale answers and a severe privacy risk.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Because job queues like Redis + RQ provide at-least-once delivery, an ingestion worker can crash mid-job and re-run the same document. How does <code>worker.py</code> ensure ingestion is idempotent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">By setting <code>attempts = 1</code> so failed jobs are never retried and users manually re-upload the file.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">By deduplicating uploads via <code>SHA-256</code> content hashing, using deterministic chunk IDs, and deleting old chunks, inserting new chunks, and marking <code>status = &#x27;indexed&#x27;</code> inside a single atomic database transaction.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">By storing chunks only in Redis memory until all background workers finish processing the entire upload queue.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">By appending new chunks with random UUIDs and relying on the cross-encoder reranker to hide duplicate passages.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Idempotency (running twice equals running once) is enforced through <code>SHA-256</code> deduplication at upload, deterministic chunk IDs, and a single Postgres transaction (<code>with conn.transaction():</code>) that atomically replaces old chunks and updates status so mid-way crashes roll back cleanly.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">During PDF extraction in <code>lab02_extraction_and_ocr.py</code>, a page has fewer than 50 extracted characters and contains an embedded image. How does the production extraction router handle it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It skips the page as a decorative logo and moves to the next page to avoid slowing down ingestion.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It immediately sends every page of the PDF to a frontier Vision-Language Model (VLM) regardless of text density.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It routes the scanned page to traditional OCR first and escalates only specific blocks to a VLM if OCR output is garbage or a complex table.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It converts the image bytes directly into a <code>tsvector</code> so BM25 can match keywords inside the scan.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Extraction failures on scans are silent (0 chars extracted). The cascade routes pages with <code>&lt; 50</code> chars plus an image to cheap, deterministic OCR first, and escalates only hard blocks (garbage output or complex tables) to an expensive VLM.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the course warn against blindly setting chunk size to 1,000 tokens when using <code>BAAI/bge-small-en-v1.5</code>, and how does parent-child (&#x27;small-to-big&#x27;) chunking resolve the precision-vs-context trade-off?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>bge-small</code> raises a fatal exception above 256 tokens; parent-child chunking avoids this by removing all headings before embedding.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>bge-small</code> runs 10x slower on chunks over 200 tokens; parent-child chunking compresses each parent into a binary vector before sending it to the LLM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Larger chunks cannot be stored in Postgres <code>text</code> columns; parent-child chunking splits tables across separate databases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>bge-small</code> silently truncates inputs beyond 512 tokens so the tail becomes invisible to search; parent-child indexing embeds small child chunks (~80 tokens) for sharp retrieval and returns their larger parent section (~400 tokens) to the LLM for rich context.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Exceeding an embedding model&#x27;s max input length (512 tokens for <code>bge-small</code>) silently truncates the tail of the chunk. <strong>Parent-child chunking</strong> matches on focused child vectors while handing the complete parent section to the LLM.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When all document and query vectors are L2-normalised to unit length (<code>||a|| = ||b|| = 1</code>), how do cosine similarity, dot product, and Euclidean (<code>L2</code>) distance compare?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">All three produce the exact same ranking because <code>||a - b||^2 = 2 - 2 * cos(a, b)</code>, making dot product on normalised vectors the cheapest way to compute cosine similarity.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Dot product still favours longer source documents, while L2 distance only agrees with cosine similarity in 384 dimensions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Cosine similarity and L2 distance produce opposite rankings unless BM25 scores are added first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Euclidean distance ignores vector direction and ranks solely by the number of tokens in each chunk.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; On unit-length vectors, cosine similarity equals the dot product, and squared L2 distance is a strictly decreasing function of cosine (<code>2 - 2*cos(a, b)</code>), so all three yield identical top-k rankings.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does production RAG use a bi-encoder plus BM25 for first-stage retrieval and reserve a cross-encoder reranker for only the top 25–100 candidates?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Cross-encoders cannot read queries longer than 10 tokens, so the bi-encoder must shorten the query first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Bi-encoders pre-compute chunk vectors for 10–50 ms search across the whole index, whereas a cross-encoder reads <code>(query, chunk)</code> jointly with full cross-attention—yielding much higher precision on nuances but running too slowly to scan the entire corpus.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Cross-encoders only output binary <code>0/1</code> flags and therefore require RRF to break ties across all 100,000 chunks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Bi-encoders enforce SQL ACL filters whereas cross-encoders are only able to rank public documents.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; A bi-encoder encodes chunks offline for millisecond-level retrieval over large indexes. A cross-encoder inspects query and chunk together at query time (<code>50–300 ms</code> for 25–100 candidates on CPU), catching fine distinctions like &#x27;pickup fee&#x27; vs. &#x27;free pickup for defects&#x27; without scanning the entire corpus.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 15</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>lab11_security.py</code>, why does ingestion-time PII redaction validate 12-digit Aadhaar candidates with a Verhoeff checksum and replace phone numbers with <code>[PII_PHONE]</code> rather than <code>[PHONE]</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The Verhoeff checksum encrypts Aadhaar numbers for reversible decoding at query time, and <code>[PII_PHONE]</code> is required by Postgres GIN indexes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Checksums are only needed for payment cards, while <code>[PII_PHONE]</code> prevents the LLM from refusing mobile-phone return questions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The Verhoeff checksum prevents false-positive redaction of ordinary 12-digit order IDs, and distinctive <code>[PII_PHONE]</code> tokens avoid creating spurious BM25 keyword matches on unrelated phone-policy queries.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Generic <code>[PHONE]</code> placeholders cause <code>tiktoken</code> to throw a Unicode decoding error during structure-aware chunking.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Validating Aadhaar with the Verhoeff checksum (and cards with Luhn) prevents redacting innocent 12-digit order IDs. Using distinctive placeholders like <code>[PII_PHONE]</code> avoids polluting the BM25 keyword index with common words like &#x27;phone&#x27;.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 16</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When deploying a semantic cache (reusing cached answers for queries with cosine similarity &gt;= 0.92) alongside provider prompt caching, which safeguard is essential?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Share one global semantic cache across all user roles so HR answers speed up customer queries, and place the user&#x27;s question at the very start of the prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Lower the semantic cache similarity threshold to <code>0.65</code> to maximize hit rate, and disable index versioning so cache entries never expire.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Cache only the raw retrieved chunks without the answer, and randomize system-prompt wording on every call to prevent prompt injection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Scope every semantic cache entry by the caller&#x27;s permission groups and current index version (monitoring for false hits like &#x27;cancel order&#x27; vs. &#x27;cancel membership&#x27;), and put static system instructions first so provider prompt caching hits the prefix.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; An unscoped semantic cache can leak restricted answers across permission groups or serve stale answers after policy updates. For provider-side prompt caching, static system rules must sit at the beginning of the prompt so the prefix remains identical across requests.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

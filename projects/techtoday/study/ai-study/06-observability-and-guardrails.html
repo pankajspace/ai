@@ -1285,42 +1285,246 @@ Suggested order quantity: 35–45 units (enough to cover 1 week of demand plus 1
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-10-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Q: What is the core difference between monitoring and observability for an AI agent?</p>
-    <p><strong>A:</strong> Monitoring is question-driven and alerts on <em>predefined, known</em> metrics (uptime, CPU, average latency). Observability is exploration-driven: it captures rich context and step-level traces on every request so you can investigate <em>unknown</em> failure modes (e.g., why prompt v2 fails only in Europe) without shipping new code first.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Q: In the MELT framework, why are Traces considered the most important pillar for AI agents, and how do they connect to Metrics, Events, and Logs?</p>
-    <p><strong>A:</strong> An agent executes a multi-step tree of LLM calls and tool calls where any intermediate step can silently corrupt the final answer. A trace links every span of a single request via a shared <code>trace_id</code>, allowing you to jump from a bad metric or event straight to the exact failing span and its raw prompt/completion logs.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Q: Why did the buggy flight-booking agent&#x27;s <code>book_flight</code> tool show a green checkmark in traces even though bookings were failing?</p>
-    <p><strong>A:</strong> The tool returned a normal dictionary (<code>{&quot;status&quot;: &quot;failed&quot;, ...}</code>) instead of raising an exception or marking the span as failed, and the agent blindly passed that raw error to the LLM with an open-ended prompt. The fix is twofold: handle tool failures deterministically in code and report failures properly so spans turn red and error metrics count them.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Q: Why is indirect prompt injection harder to defend against than direct prompt injection, and what are the two main defenses?</p>
-    <p><strong>A:</strong> In indirect injection, the user is innocent and the attack is hidden inside untrusted external data (web pages, emails, documents) the agent reads. Because LLMs mix instructions and data in one token stream, you must both <strong>fence external data off</strong> with clear delimiters/instructions <em>and</em> enforce <strong>least-privilege access control</strong> on the agent&#x27;s tools so it cannot exfiltrate data or take destructive actions.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Q: Why is putting a secret (like an internal discount code or API key) in a system prompt with an output filter still unsafe?</p>
-    <p><strong>A:</strong> Assume anything inside a system prompt can eventually be extracted through prompt leaking. Secrets belong in backend code behind explicit permission checks, never in prompt text; an output guardrail is only a last-resort safety net.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Q: What is the difference between rule-based and hybrid guardrails, and what happens if you run a safety check in parallel with LLM generation?</p>
-    <p><strong>A:</strong> Rule-based guardrails (keywords/regex) are fast and deterministic but suffer from false positives (e.g., <code>&quot;act as&quot;</code> matching <code>&quot;impact assessment&quot;</code>) and false negatives on reworded attacks; hybrid guardrails (like NeMo Guardrails) combine rules/Colang flows with embeddings and ML/LLM checks. Running a safety check in parallel with generation hides latency for safe requests, <em>but</em> you pay for discarded tokens on blocked requests and must never stream output to the user until the check passes.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Q: In <code>inventoryplanner_v7.py</code>, why is <code>calculate_reorder_quantity</code> implemented as a Python tool instead of letting the LLM do the arithmetic, and why does <code>Guardrails.check()</code> run before <code>InputCache.get()</code>?</p>
-    <p><strong>A:</strong> LLMs can make arithmetic mistakes, so offloading reorder math to deterministic Python guarantees exact numbers while the LLM handles conversation and tool orchestration. Running guardrails before the cache ensures unsafe or adversarial inputs are rejected immediately and never probe or pollute cached responses.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the core difference between <strong>monitoring</strong> and <strong>observability</strong> for a production AI agent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Monitoring is question-driven and alerts on predefined, known metrics, whereas observability is exploration-driven and captures rich per-request context so you can investigate unknown failure modes without shipping new code first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Monitoring records full prompt and completion logs for every request, whereas observability only tracks server uptime and CPU usage.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Monitoring is used exclusively for non-deterministic LLMs, whereas observability is used only for deterministic SQL databases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Monitoring prevents prompt injections before they reach the model, whereas observability replaces unit tests in CI/CD.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Monitoring tells you *that* a known metric crossed a threshold (like a dashboard warning light). Observability captures structured traces and metadata up front so you can slice and diagnose *why* an unexpected failure happened after the fact.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the <strong>MELT</strong> framework, why are <strong>Traces</strong> considered the most important pillar for AI agents, and how do they connect to Metrics, Events, and Logs?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Traces automatically redact PII from prompts, eliminating the need to collect Metrics or Events.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Traces aggregate daily token spend into dashboards, while Logs reconstruct the nested tree of tool calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">An agent runs a multi-step tree of LLM and tool calls where any intermediate step can silently corrupt the final answer; a shared <code>trace_id</code> links bad Metrics or Events directly to the failing span and its raw prompt/completion Logs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Traces force the LLM to become deterministic by replaying cached tool outputs across identical <code>trace_id</code> values.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Traces capture the end-to-end span tree of one request. Tied together by <code>trace_id</code>, they bridge high-level Metrics and discrete Events straight down to the exact failing span and its forensic Logs.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the &quot;booking agent that lies&quot; debugging scenario, why did the failing <code>book_flight</code> tool still show a <strong>green checkmark</strong> in traces?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because LangSmith ignores errors inside tool spans unless <code>temperature</code> is set to zero.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because the tool caught the error and returned a normal dictionary (<code>{&quot;status&quot;: &quot;failed&quot;, ...}</code>) instead of raising an exception or marking the span as failed, hiding the error from trace status and error metrics.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because the semantic cache served a stale booking confirmation without ever invoking <code>book_flight</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because the output guardrail rewrote the tool&#x27;s exception into a polite confirmation number.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Swallowing an exception and returning a normal dictionary makes the observability platform think the tool succeeded (green checkmark, 0% error rate), while passing that raw error into an open-ended prompt led the LLM to hallucinate a confirmation.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is <strong>indirect prompt injection</strong> harder to defend against than direct prompt injection, and what are the two essential defenses?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because it targets only the embedding model; defend by raising <code>SIMILARITY_THRESHOLD</code> and disabling caching.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because it requires stealing the developer&#x27;s API key; defend by rotating keys weekly and enabling HTTPS.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because it only occurs in multi-turn chats; defend by trimming conversation history after every two turns.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because the user is innocent and malicious instructions are hidden inside external data (web pages, emails, PDFs) mixed into the same token stream; defend by fencing untrusted data with delimiters and enforcing least-privilege access control on tools.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; LLMs process instructions and untrusted external text as one continuous token stream. Since prompt-level data fencing alone cannot guarantee immunity against indirect injection, it must be paired with least-privilege tool permissions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is placing a secret (such as an internal discount code or API key) inside a system prompt still unsafe even when paired with an output guardrail?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because anything written in a system prompt can eventually be extracted through prompt leaking; secrets belong in backend code behind explicit permission checks, with output filters only as a last-resort safety net.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because output guardrails only inspect user inputs and never scan assistant completions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because system prompts are automatically logged in plaintext to every user&#x27;s browser console.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because adding secrets to a system prompt disables RLHF alignment in the underlying model.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Never rely on prompt secrecy. Assume system prompt text can be leaked via clever phrasing or encoding; keep credentials and privileged data in backend code gated by deterministic authorization.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do <strong>rule-based</strong> and <strong>hybrid</strong> guardrails differ, and what is the key operational caveat when running a safety check in <strong>parallel</strong> with LLM generation?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Rule-based rails require GPU inference while hybrid rails use only regex; parallel execution cuts token cost in half on blocked prompts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Rule-based rails detect paraphrased intent while hybrid rails match exact keywords; parallel execution lets you stream partial tokens before the check finishes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Rule-based rails are fast and deterministic but prone to false positives/negatives, whereas hybrid rails combine rules with embeddings or ML/LLM checks; parallel execution hides latency for safe requests, but you still pay for discarded tokens on blocked requests and must never stream output before the check passes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Rule-based rails run only on outputs while hybrid rails run only on inputs; parallel execution eliminates the need for input validation.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Regex/keyword filters are fast but brittle (e.g., <code>&quot;act as&quot;</code> matching <code>&quot;impact assessment&quot;</code>). Hybrid rails (like NeMo Guardrails) add semantic/ML checks. Parallel checks hide latency on safe traffic, but blocked responses still incur generation cost and must be buffered until cleared.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>inventoryplanner_v7.py</code>, why is <code>calculate_reorder_quantity</code> implemented as a Python <code>@tool</code>, and why does <code>Guardrails.check()</code> run <strong>before</strong> <code>InputCache.get()</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Python tools reduce the system prompt length, and checking guardrails before the cache increases semantic cache hit rates.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Python tools are required for LangSmith tracing, and checking guardrails first prevents the cache from expiring after 300 seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">LLMs cannot read SQLite databases without arithmetic tools, and <code>InputCache.get()</code> only accepts outputs from <code>Guardrails.check()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Offloading reorder math to deterministic Python eliminates LLM arithmetic errors, while running guardrails before the cache stops adversarial inputs from probing or polluting cached responses.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Deterministic Python guarantees exact reorder arithmetic while the LLM handles language and orchestration. Gating the cache behind <code>Guardrails.check()</code> ensures blocked queries are rejected immediately and never touch cached entries.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When instrumenting logs and traces for a production AI agent, which practice is essential for privacy and reliability?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Log raw emails, phone numbers, and API keys verbatim so engineers can reproduce customer sessions faster.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Redact or mask secrets and PII before storage, use opaque <code>user_id</code> values with retention limits, and avoid relying on hidden internal chain-of-thought tokens.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Disable logging of intermediate tool inputs and outputs so traces contain only the final response string.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Store all traces exclusively in local RAM dictionaries without <code>trace_id</code> correlation.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Production observability must protect user privacy by stripping secrets and PII (using opaque <code>user_id</code>s and retention policies) and log only framework-exposed steps since many reasoning models hide internal chain-of-thought tokens.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When choosing an observability stack, what is the main trade-off between <strong>specialized AI tools</strong> (e.g., LangSmith, Langfuse), <strong>general APM platforms</strong> (e.g., Datadog, Grafana), and <strong>DIY OpenTelemetry</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Specialized AI tools offer fastest agent trace trees, prompt versioning, and feedback out of the box (at the cost of another vendor); general APMs unify all microservices in one view (requiring more manual LLM instrumentation); DIY OpenTelemetry avoids lock-in (with the highest engineering overhead).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Specialized AI tools only work with LangChain and cannot trace plain Python or the OpenAI SDK; general APMs automatically run LLM-as-a-judge evals; DIY OpenTelemetry requires zero maintenance.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">General APMs are always free and open source; specialized AI tools cannot record latency or token counts; DIY OpenTelemetry cannot capture nested spans.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">DIY OpenTelemetry is the fastest to set up for small prototypes; specialized AI tools cannot export traces; general APMs do not support alerting.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Each option trades setup speed against unification and control: specialized tools (like LangSmith, which also supports plain Python via <code>@traceable</code> and <code>wrap_openai()</code>) give rich AI features fast, APMs unify infra, and DIY OpenTelemetry maximizes control at higher engineering cost.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>obs_demo_langsmith.py</code>, how does the two-tier cache handle the query <code>&quot;Tell me about physicist Marie Curie&quot;</code> after <code>&quot;Marie Curie&quot;</code> was previously answered, and what is the risk of setting <code>SIMILARITY_THRESHOLD</code> too low?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It hits the exact cache via <code>clean(text)</code> with zero cost; setting the threshold too low causes the exact cache to miss whitespace variants.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It bypasses both caches and always calls <code>gpt-6-luna</code>; setting the threshold too low doubles the embedding vector dimension.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It deletes the original <code>&quot;Marie Curie&quot;</code> entry and re-embeds the entire catalog; setting the threshold too low causes <code>wrap_openai()</code> to drop spans.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It misses the exact cache, embeds the query with <code>text-embedding-3-small</code>, and scores above <code>0.70</code> for a semantic cache hit (0 chat tokens); setting <code>SIMILARITY_THRESHOLD</code> too low risks false semantic hits that return an answer for a different question.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Exact matching only catches normalized string identity, whereas the semantic tier compares unit-vector dot products (cosine similarity) against <code>SIMILARITY_THRESHOLD</code> (<code>0.70</code>). Too low a threshold causes unrelated questions to reuse the wrong cached answer.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which AI-specific attack vector involves serving a fake, flattering web page to an AI browsing agent while human visitors see the real page?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Tool poisoning</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Website cloaking</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Recursive prompt injection</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Inter-agent vulnerability</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Website cloaking serves deceptive content specifically to AI browsing agents while displaying the genuine page to humans. Tool poisoning hides commands in tool descriptions/outputs, and inter-agent vulnerabilities exploit blind trust between agents.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the four concentric safety rings of defense in depth, which two rings are owned by the <strong>application developer</strong> rather than the <strong>model developer</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Model pre-training and model alignment (RLHF).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Model alignment and external guardrails.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">System prompt / defensive prompting and external guardrails (input validation, output monitoring, access controls).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Model pre-training and system prompt / defensive prompting.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The model developer owns the inner two rings (pre-training data filtering and safety alignment/RLHF), while the application developer owns the outer two rings (defensive prompting/context isolation and independent external guardrails).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the NeMo Guardrails demo (<code>guardrails_demo</code>), how are responsibilities split across <code>config.yml</code>, <code>prompts.yml</code>, and <code>rails.co</code>, and what does <code>rails.explain().llm_calls</code> show?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>config.yml</code> stores Colang dialog flows, <code>prompts.yml</code> configures SQLite connections, <code>rails.co</code> sets OpenAI pricing, and <code>rails.explain().llm_calls</code> deletes blocked prompts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>config.yml</code> selects models, instructions, and rail flow order; <code>prompts.yml</code> defines the Yes/No policy judge prompts; <code>rails.co</code> defines Colang intents and deterministic dialog flows; and <code>rails.explain().llm_calls</code> reveals every internal LLM call executed per turn.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>config.yml</code> holds regex PII filters, <code>prompts.yml</code> stores user chat history, <code>rails.co</code> defines Python <code>@tool</code> calculators, and <code>rails.explain().llm_calls</code> returns only the final assistant string.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>config.yml</code> runs output rails only, <code>prompts.yml</code> runs input rails only, <code>rails.co</code> disables embeddings, and <code>rails.explain().llm_calls</code> measures cosine similarity.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; NeMo Guardrails cleanly separates model/pipeline config (<code>config.yml</code>), self-check prompts (<code>prompts.yml</code>), and Colang dialog flows (<code>rails.co</code>) so models can be swapped in one line. <code>rails.explain().llm_calls</code> makes the multi-call cost of safety transparent.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the capstone Inventory Agent (<code>v5</code>–<code>v7</code>), why is SMTP email sending triggered via an explicit UI button rather than exposed as an autonomous <code>@tool</code>, and what is a known trade-off of <code>InputCache</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Keeping email behind a user button creates a human-in-the-loop safety boundary for external write actions, while <code>InputCache</code>&#x27;s 5-minute TTL means cached answers can be briefly stale if inventory changes within that window.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Gradio cannot invoke <code>@tool</code> functions over SMTP, while <code>InputCache</code> requires an external Redis cluster to compute MD5 hashes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Autonomous tools cannot send strings longer than 5000 characters, while <code>InputCache</code> permanently stores answers without eviction.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Keeping email in the UI avoids LangSmith tracing overhead, while <code>InputCache</code> blocks all paraphrased queries with a guardrail error.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Write actions with real-world side effects (like sending emails) benefit from an explicit human-in-the-loop trigger. Meanwhile, <code>InputCache</code> (<code>ttl_seconds=300</code>) trades brief staleness for lower latency and cost on repeated normalized queries.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

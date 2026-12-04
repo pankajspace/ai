@@ -1177,42 +1177,246 @@ A: Two SKUs are below their reorder points:
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-7-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Does the LLM ever execute your Python tool function directly?</p>
-    <p>No. The LLM only returns a structured request (<code>name</code>, <code>arguments</code>, <code>id</code>) in <code>tool_calls</code>. Your Python code executes the function and sends the result back in a tool message.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why must every tool result include a matching <code>tool_call_id</code>?</p>
-    <p>An LLM can request multiple tools in a single turn. <code>tool_call_id</code> pairs each result with the exact request it answers (like a table number on an order slip), and the API rejects mismatched or missing IDs.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">What three parts of a Python function does LangChain&#x27;s <code>@tool</code> decorator inspect to build the JSON tool schema?</p>
-    <p>The <strong>function name</strong>, the <strong>docstring</strong> (tool description), and the <strong>type hints</strong> (argument names and types).</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">Why do Scripts 3.2 and 3.3 read <code>response.text</code> instead of <code>response.content</code>?</p>
-    <p>With tools bound on <code>gpt-6-luna</code>, LangChain uses OpenAI&#x27;s Responses API, where <code>response.content</code> is a list of content blocks rather than a plain string. <code>response.text</code> always extracts the clean plain-text answer.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">What happens if two tools have nearly identical or vague docstrings?</p>
-    <p>Because the LLM relies on docstrings to choose tools, overlapping descriptions cause it to pick arbitrarily between them or call both unnecessarily.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">What kind of question breaks the 2-call structure used in Scripts 3.1–3.3, and how do you fix it?</p>
-    <p>A sequential multi-step question where the second tool depends on the first tool&#x27;s output (e.g., finding low-stock SKUs and then calculating reorder quantities for each). The fix is a loop that keeps calling the LLM until it stops requesting tools.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">How should you treat read-only tools differently from state-changing tools (like placing orders or deleting records)?</p>
-    <p>Read-only tools are low risk, whereas state-changing tools must validate inputs strictly and require a human approval step because LLMs can misunderstand intent or be tricked by untrusted text.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">During LLM tool calling, does the LLM ever execute your Python tool function directly?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Yes; when you pass <code>tools</code> to the API, OpenAI uploads your Python bytecode and runs it inside a managed sandbox.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Yes, but only when you use LangChain&#x27;s <code>@tool</code> decorator rather than the raw OpenAI SDK.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">No; the LLM only emits a structured request (<code>name</code>, <code>arguments</code>, <code>id</code>) in <code>tool_calls</code>, and your local Python application executes the function and appends the result back to <code>messages</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">No; the LLM executes read-only functions directly on the server but delegates state-changing functions to your local Python runtime.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Like a restaurant waiter writing an order slip for the kitchen, the LLM never executes code. It returns structured <code>tool_calls</code> requests, your Python app runs the allow-listed function locally, and a subsequent LLM call synthesizes the final reply from the tool output.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must every tool result message include a matching <code>tool_call_id</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because an LLM can request multiple tools in a single turn, <code>tool_call_id</code> pairs each result with the exact request it answers, and the API rejects orphaned or mismatched tool messages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>tool_call_id</code> acts as an authentication token that authorizes Python to execute functions in <code>tool_map</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>tool_call_id</code> tells <code>json.loads(...)</code> which schema keys to coerce from strings into floats.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because OpenAI caches tool outputs permanently by <code>tool_call_id</code> so identical future prompts skip Python execution.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; A model can emit parallel <code>tool_calls</code> in one turn. Echoing the exact <code>tool_call_id</code> in each <code>role: &quot;tool&quot;</code> or <code>ToolMessage</code> entry links every output to its corresponding call; missing or mismatched IDs trigger an API validation error.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which three parts of a Python function does LangChain&#x27;s <code>@tool</code> decorator inspect to auto-generate the JSON tool schema?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The function&#x27;s line count, return value at import time, and inline <code>#</code> comments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The function name, the docstring (tool description), and the Python type hints (parameter names and types).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The function&#x27;s global variables, module filename, and exception handlers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The function&#x27;s default return string, <code>print()</code> statements, and <code>tool_map</code> dictionary keys.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>@tool</code> builds a <code>StructuredTool</code> JSON Schema from the function&#x27;s <strong>name</strong>, its <strong>docstring</strong> (which becomes the runtime description the LLM reads), and its <strong>type hints</strong> (which define parameter types and required arguments).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do the LangChain tool-calling scripts (<code>2_tool_calling_with_langchain.py</code> and <code>3_inventory_tools_demo.py</code>) read <code>response.text</code> instead of <code>response.content</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>response.content</code> is always <code>None</code> after a <code>ToolMessage</code> is appended to <code>messages</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>response.content</code> returns raw unparsed JSON bytes, whereas <code>response.text</code> runs <code>json.loads()</code> automatically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>response.text</code> strips out any hallucinated numbers using regex before displaying the answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When tools are bound on <code>gpt-6-luna</code>, LangChain routes through OpenAI&#x27;s Responses API where <code>response.content</code> is a list of structured content blocks, while <code>response.text</code> always extracts clean plain text.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; With tools bound on <code>gpt-6-luna</code>, LangChain uses OpenAI&#x27;s Responses API, returning <code>response.content</code> as a list of block dicts (such as <code>[{&#x27;type&#x27;: &#x27;text&#x27;, ...}]</code>). Reading <code>response.text</code> reliably joins and returns the plain-text answer.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens in a multi-tool assistant if two tools have nearly identical or vague docstrings (such as &quot;Get info about a SKU&quot;)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because the LLM relies on docstrings as routing rules, overlapping descriptions degrade tool-selection accuracy, causing it to pick arbitrarily or invoke both tools unnecessarily.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain raises a <code>DuplicateToolDescriptionError</code> at startup when <code>llm.bind_tools(tools)</code> is called.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The OpenAI API automatically merges both tools into a single composite function schema.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The model inspects the Python source code of both functions to disambiguate their behavior.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; The LLM never sees your Python implementation—only the tool name, docstring, and parameter schema. Clear, non-overlapping docstrings are essential for reliable multi-tool routing.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What kind of user question breaks the single-round (2-call) structure used in Scripts 3.1–3.3, and how do you fix it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">A general knowledge question like &quot;What is the capital of France?&quot;; fix it by forcing <code>tool_choice=&quot;required&quot;</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A prompt requesting two independent lookups for the same SKU in parallel; fix it by removing the <code>for tc in response.tool_calls:</code> loop.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A sequential multi-step question where Tool B requires Tool A&#x27;s output (e.g., finding low-stock SKUs first, then calculating reorder quantities for each); fix it with a bounded <code>while</code> loop that keeps invoking the LLM until <code>response.tool_calls</code> is empty.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">A prompt referencing a nonexistent SKU like <code>SKU-999</code>; fix it by letting the tool raise an uncaught <code>KeyError</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; A 2-call script allows only one round of tool execution before forcing a final text reply. Chained dependencies (where step 2 depends on step 1&#x27;s output) require a bounded loop that continues calling the LLM and running tools until no <code>tool_calls</code> remain.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How should you design and govern state-changing tools (such as placing purchase orders or deleting records) differently from read-only tools?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">State-changing tools should skip JSON Schema definitions so the model can pass flexible free-form text arguments.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">While read-only tools are low risk, state-changing tools require strict input validation in code and a human-in-the-loop approval step because LLMs can misunderstand instructions or be manipulated by prompt injection.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">State-changing tools should run inside an unbounded <code>while</code> loop so the LLM can automatically retry failed transactions until they succeed.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Read-only tools require human approval on every call, whereas state-changing tools only need <code>reasoning_effort=&quot;none&quot;</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Mistakes in read-only tools only affect the text response, whereas side-effecting tools modify external or financial state. They must be protected by strict server-side input validation and explicit human approval.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>1_tool_calling_from_scratch.py</code>, why does omitting <code>messages.append(message)</code> before appending the <code>role: &quot;tool&quot;</code> result cause an OpenAI API error?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>messages</code> must contain at least four items before <code>client.chat.completions.create(...)</code> can be called a second time.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>message</code> stores the <code>OPENAI_API_KEY</code> header required for the second HTTP request.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>tool_map</code> reads the function name directly from <code>messages[-1]</code> instead of <code>tool_call.function.name</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because the API enforces strict message ordering: every <code>role: &quot;tool&quot;</code> message must be preceded by the assistant message whose <code>tool_calls</code> list contains the matching <code>tool_call_id</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Tool calling is a conversation state machine (<code>[user]</code> -&gt; <code>[user, assistant(tool_calls)]</code> -&gt; <code>[user, assistant(tool_calls), tool(result)]</code>). If you omit appending the assistant message, the <code>role: &quot;tool&quot;</code> entry has no preceding <code>tool_calls</code> request and the API rejects it.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In raw OpenAI SDK tool calling, what is the runtime type of <code>tool_call.function.arguments</code>, and why should dispatch use an explicit <code>tool_map</code> dictionary?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>arguments</code> arrives as a serialized JSON string that must be parsed with <code>json.loads(...)</code>, and <code>tool_map</code> acts as an explicit allow-list that prevents arbitrary code execution (never use <code>eval()</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>arguments</code> arrives as a pre-parsed Python <code>dict</code>, and <code>tool_map</code> converts return values into JSON Schema.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>arguments</code> arrives as a list of positional strings, and <code>tool_map</code> automatically retries network timeouts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>arguments</code> arrives as a <code>ToolMessage</code> object, and <code>tool_map</code> binds the functions to <code>ChatOpenAI</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; In the raw OpenAI SDK, <code>tool_call.function.arguments</code> is a JSON string, so forgetting <code>json.loads(...)</code> breaks <code>**fn_args</code> unpacking. Resolving <code>tool_call.function.name</code> through an explicit <code>tool_map</code> allow-list ensures the model can only invoke approved functions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens in the raw OpenAI Chat Completions script if you pass <code>tools=[]</code> or omit <code>reasoning_effort=&quot;none&quot;</code> when calling <code>gpt-6-luna</code> with tools?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Passing <code>tools=[]</code> automatically enables built-in Python math tools, and omitting <code>reasoning_effort=&quot;none&quot;</code> makes the call faster.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Both settings are optional styling hints that only affect console logging.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Passing an empty <code>tools=[]</code> list triggers a <code>BadRequestError</code>, and OpenAI requires <code>reasoning_effort=&quot;none&quot;</code> for <code>gpt-6-luna</code> to enable tool calling in the Chat Completions API.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Passing <code>tools=[]</code> switches LangChain to the Responses API, while omitting <code>reasoning_effort=&quot;none&quot;</code> disables <code>tool_call_id</code> validation.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; OpenAI rejects an empty <code>tools=[]</code> array with a <code>BadRequestError</code>. Additionally, <code>gpt-6-luna</code> requires <code>reasoning_effort=&quot;none&quot;</code> in Chat Completions to support tool calling (and keeps latency and token cost low).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Compared to raw OpenAI SDK tool calling (<code>1_tool_calling_from_scratch.py</code>), what does LangChain automate in <code>2_tool_calling_with_langchain.py</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It executes the Python tool functions inside OpenAI&#x27;s cloud servers so your local code never runs <code>tool_map</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It auto-generates the JSON Schema via <code>@tool</code>, binds schemas once via <code>llm.bind_tools(tools)</code>, pre-parses arguments into <code>tc[&quot;args&quot;]</code>, and provides typed <code>ToolMessage</code> and provider portability.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It eliminates the second LLM call completely by returning the raw Python tool output directly as the final answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It automatically replaces single-round scripts with an infinite <code>while</code> loop that requires no <code>MAX_STEPS</code> guardrail.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; LangChain preserves the exact same 4-step wire protocol under the hood, but eliminates hand-written JSON schemas, manual <code>json.loads(...)</code> parsing, raw dict message assembly, and provider-specific SDK lock-in.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>3_inventory_tools_demo.py</code>, when a user asks &quot;What quantity of SKU-003 should I order if my supplier takes 10 days to deliver?&quot;, how does the LLM call <code>calculate_reorder_quantity(sku: str, lead_time_days: int = 7)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It ignores the 10-day phrase and always passes the default <code>lead_time_days=7</code> because default values cannot be overridden by tool calls.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It passes the entire English sentence as the <code>sku</code> argument and relies on Python regex to parse out <code>10</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It calls <code>list_low_stock_items()</code> first because <code>calculate_reorder_quantity</code> cannot accept arguments from natural language.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It performs semantic parameter extraction from the schema&#x27;s parameter names, types, and descriptions, emitting <code>{&quot;sku&quot;: &quot;SKU-003&quot;, &quot;lead_time_days&quot;: 10}</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; By reading the function&#x27;s parameter names, <code>int</code> type hint, and docstring, the LLM maps <code>&quot;SKU-003&quot;</code> to <code>sku</code> and <code>&quot;my supplier takes 10 days&quot;</code> to <code>lead_time_days=10</code> without brittle <code>if/else</code> parsing.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>3_inventory_tools_demo.py</code>, why does <code>get_stock_level(sku)</code> return <code>&quot;SKU SKU-999 not found.&quot;</code> instead of raising a <code>KeyError</code> when asked about a nonexistent product?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Returning a descriptive error string in the <code>ToolMessage</code> lets the LLM recover gracefully and explain the missing SKU politely to the user instead of crashing the program.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LangChain&#x27;s <code>@tool</code> decorator silently converts all Python exceptions into <code>0</code>, which would falsely report zero stock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">OpenAI&#x27;s JSON Schema validator prevents nonexistent SKUs from ever reaching Python code.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Raising an exception inside a <code>@tool</code> permanently deletes the tool from <code>llm.bind_tools(tools)</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Graceful error strings (or structured error dicts) keep the conversation loop alive so the model can inform the user or ask for a corrected SKU rather than crashing the entire application.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which warehouse prompt can succeed in a single round of the 2-call script (<code>3_inventory_tools_demo.py</code>) without needing a multi-step <code>while</code> loop?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">&quot;Find all SKUs that are low in stock, and then calculate the reorder quantity for each one.&quot;</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">&quot;Identify whichever SKU has the fewest days until stockout, and then double its reorder point in the database.&quot;</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">&quot;Show me the current stock level and days until stockout for SKU-005.&quot;</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">&quot;List low-stock items, look up the supplier lead time for the lowest one, and place a purchase order.&quot;</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Checking stock level and days until stockout for a known <code>SKU-005</code> are independent lookups. The LLM can emit both tool calls in parallel inside a single <code>response.tool_calls</code> list, and the <code>for tc in response.tool_calls:</code> loop executes both before the final synthesis.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

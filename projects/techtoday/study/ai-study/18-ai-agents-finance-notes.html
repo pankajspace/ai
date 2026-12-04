@@ -1038,42 +1038,246 @@ print(tag.model_dump())
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">14</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-8-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why should you evaluate data sensitivity <em>before</em> reasoning depth when picking a model at a bank?</p>
-    <p>If client or transaction data cannot legally leave the bank&#x27;s infrastructure, hosted closed models are immediately ruled out regardless of capability — you must use self-hosted open-weights models first, then size them for reasoning depth.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why is &quot;valid JSON&quot; not enough for a financial dashboard?</p>
-    <p>A model can return valid JSON with formatted strings like <code>&quot;$98.7B (+6% YoY)&quot;</code> instead of numeric values in a fixed unit (<code>98700000000</code>), causing downstream numeric comparisons to crash. Always enforce explicit types and units via structured schemas (<code>output_type</code> / JSON Schema).</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">Apple&#x27;s ROE is ~171% and its current ratio is ~0.89. What lesson do these two numbers teach agent builders?</p>
-    <p>Tools guarantee accurate numbers, not accurate interpretations. A ratio is a fraction: buybacks shrank Apple&#x27;s equity denominator (inflating ROE), and strong operating cash flow makes a sub-1.0 current ratio deliberate rather than distressed.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">What breaks in a multi-turn portfolio rebalancing chat if you forget to pass the same <code>SQLiteSession</code> on Turn 2?</p>
-    <p>Each run is stateless; without the session re-sending Turn 1, the agent loses the starting allocation (e.g., 70/20/10) and cannot size the required buy/sell trades accurately.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">Why are retrieved episodic memories injected into a rebalancing prompt as &quot;guidance, not strict rules&quot;?</p>
-    <p>Market regimes change (e.g., high-volatility declining yesterday vs. low-volatility bullish today). The agent should preserve client preferences and lessons learned without blindly repeating yesterday&#x27;s trades.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">In an Evaluator–Optimizer loop, why must the evaluator use a strict <code>output_type</code> (like <code>Literal[&quot;successful&quot;, &quot;unsuccessful&quot;]</code>) and a <code>max_iteration</code> cap?</p>
-    <p>A typed form gives Python a reliable pass/fail branch instead of parsing vague prose, and a hard retry cap prevents two LLMs from looping and burning tokens indefinitely.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">In the NPS Analyst capstone, why does the brief rank fixes in two ways (NPS points vs. ₹ lakh at risk) and run <code>fact_check.py</code> after the writer?</p>
-    <p>Because the loudest complaint by headcount is often not the most expensive one by revenue (<code>loud ≠ expensive</code>), and running a deterministic Python auditor after the LLM writer guarantees every headline number, sign, and unit in the CEO brief matches the underlying data.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 14</strong> &middot; Score: <strong>0 / 14</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When selecting an LLM for a financial institution, why must you evaluate data sensitivity before reasoning depth?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Reasoning models are always open-weights and self-hosted, whereas non-reasoning models are only available via closed APIs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Evaluating reasoning depth first violates SEC benchmark rules on <code>Financial PhraseBank</code> and <code>FinQA</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">If confidential client or transaction data cannot legally leave the bank&#x27;s infrastructure, hosted closed APIs are immediately ruled out regardless of capability—forcing self-hosted open-weights models first, then sizing for reasoning depth.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Data sensitivity determines whether you can use Chain-of-Thought prompting, which is prohibited on closed cloud APIs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; In banking, data governance is a hard gate. If prompts cannot leave the bank&#x27;s perimeter, closed cloud APIs (GPT, Claude, Gemini) are off the table regardless of benchmark scores; you start with self-hosted open-weights models and then choose fast &#x27;cashier&#x27; vs. deeper &#x27;auditor&#x27; reasoning tiers.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Lab 1A, why is receiving &#x27;valid JSON&#x27; from an LLM insufficient for a production financial dashboard?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Different models can emit valid JSON with formatted strings like <code>&quot;$98.7B (+6% YoY)&quot;</code> instead of typed numbers in a fixed unit (<code>98700000000</code>), crashing numeric comparisons like <code>summary[&quot;revenue&quot;] &gt; 90e9</code> unless a strict schema (<code>output_type</code> / JSON Schema) is enforced.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">JSON parsers in Python cannot deserialize floating-point numbers larger than one billion without Pydantic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Valid JSON strips out all fiscal quarter timestamps unless the prompt uses at least 100 few-shot examples.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Closed APIs refuse to return JSON when <code>temperature=0</code> is set.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Valid JSON syntax does not guarantee consistent keys, types, or units. One model may return a raw integer while another returns a human-formatted string, breaking downstream code. Enforce explicit field names, numeric types, and units via structured outputs (<code>output_type</code> / Pydantic).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Apple&#x27;s ROE is roughly <code>171%</code> and its current ratio is roughly <code>0.89</code>. What critical lesson do these two ratios teach builders of financial AI agents?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Live market APIs like <code>yfinance</code> and Financial Modeling Prep frequently invert numerators and denominators and should be replaced by LLM training memory.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Any company with a current ratio below <code>1.0</code> should automatically receive a <code>SELL</code> rating from the Decision Agent.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Ratios above <code>100%</code> indicate a <code>KeyError</code> in pandas and must be clamped to <code>100%</code> inside the Python tool.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Tools guarantee accurate numbers, not accurate interpretations: heavy share buybacks shrank Apple&#x27;s equity denominator (inflating ROE), and massive operating cash flow makes a sub-1.0 current ratio deliberate rather than distressed.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Live tools prevent hallucinated numbers, but an LLM can still give shallow textbook interpretations. Understanding ratio denominators, business models, and prompting for peer and historical comparisons is essential to avoid false liquidity warnings.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What breaks in a multi-turn portfolio rebalancing chat if you forget to pass the same <code>SQLiteSession</code> object on Turn 2?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">ChromaDB automatically deletes all historical episodic memories for that client.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Each agent run is stateless, so without the session re-sending Turn 1, the agent loses the client&#x27;s starting allocation (e.g., 70/20/10) and cannot accurately size the required buy/sell trades.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The OpenAI SDK raises an unhandled <code>KeyError</code> on the Pydantic <code>PortfolioMetrics</code> schema.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The compliance guardrail blocks the response because <code>SQLiteSession</code> is required to store filing citations.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Working memory (<code>SQLiteSession</code>) acts as today&#x27;s desk notepad. Because LLM calls are stateless, omitting the session on Turn 2 drops the starting portfolio weights and constraints established on Turn 1, leading to wrong trade sizing.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why are episodic memories retrieved from <code>ChromaDB</code> injected into a portfolio rebalancing prompt as &#x27;guidance, not strict rules&#x27;?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Vector databases cannot store exact numerical portfolio weights without rounding errors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Financial regulations prohibit using any prior session history when advising an existing client.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Market regimes change (e.g., high-volatility declining yesterday vs. low-volatility bullish today), so the agent should carry forward client preferences and lessons learned without blindly repeating outdated trades.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Treating retrieved episodes as strict rules disables the <code>compute_cagr</code> Python tool.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Past allocation trajectories happened under specific market conditions. Injecting retrieved episodes as guidance preserves client risk preferences and domain lessons while allowing the agent to adapt to the current market regime.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the Evaluator–Optimizer news verification loop (Lab 2E), why must the evaluator use a strict <code>output_type</code> (such as <code>Literal[&quot;successful&quot;, &quot;unsuccessful&quot;]</code>) together with a <code>max_iteration</code> cap?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">A typed output gives Python a deterministic pass/fail branch without parsing ambiguous prose, and a hard retry cap stops two LLMs from looping and burning tokens indefinitely.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Using <code>Literal</code> forces the evaluator to call <code>yfinance</code> directly, and <code>max_iteration</code> sets the HTTP timeout in seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Typed outputs allow the evaluator to bypass input guardrails, while <code>max_iteration</code> guarantees zero hallucinated links on the first attempt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Python cannot run a <code>while</code> loop around an LLM call unless the response is serialized as a <code>Literal</code> enum.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; A strict typed dataclass turns the judge into a reliable tick-box form for Python control flow, while <code>max_iteration</code> prevents runaway token burn when two LLMs repeatedly critique and revise.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the NPS Analyst in a Box capstone, why does the executive brief rank fixes in two separate ways (NPS points recovered vs. <code>₹ lakh</code> saved) and run <code>fact_check.py</code> after the LLM writer?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Ranking two ways is required to satisfy ChromaDB indexing rules, and <code>fact_check.py</code> translates the brief from JSON into HTML.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because the loudest complaint by headcount is always the most expensive one, and <code>fact_check.py</code> uses a second LLM to rewrite the tone for the CEO.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Ranking two ways hides low-sample segments from the CEO, and <code>fact_check.py</code> adjusts anomalous survey scores automatically before publishing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because the loudest complaint by headcount is often not the most expensive by revenue (<code>loud != expensive</code>), and running a deterministic Python auditor after the writer guarantees every headline number, sign, and unit matches the underlying data.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; A high-volume complaint (e.g., Savings/Card app OTP failures) can represent far less annual revenue at risk than a few unhappy Wealth clients. Ranking both ways highlights both volume and money impact, and deterministic <code>fact_check.py</code> verifies every number, sign, and <code>₹ lakh</code> unit before CEO delivery.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">A bank needs to tag 50,000 public financial news headlines per hour with sentiment labels and also wants an assistant to answer questions about live stock prices and private loan policies. Which combination best follows the module&#x27;s adaptation decision rule?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Fine-tune a single frontier reasoning model nightly on all 50,000 headlines, live prices, and private loan PDFs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Use a fast specialized classifier (<code>FinBERT</code>) for high-volume headline tagging, live data tools for fresh prices, and RAG for private bank policies.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Include 100 labeled few-shot examples in every prompt to a reasoning model so it handles all three workloads identically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Use zero-shot prompting on a general chat model without tools, relying on its training cutoff for prices and policies.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Specialized classifiers like <code>FinBERT</code> beat giant chat models on speed and cost for narrow high-volume tagging; live tools supply fresh prices; RAG handles private bank documents; and fine-tuning is rarely the first move because markets change weekly. Also, 100 few-shot examples hit the token/context wall.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>finance_tools.py</code> and <code>filing_extractor.py</code>, how do deterministic tools and structured extraction work together to make financial outputs auditable?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Python functions like <code>compute_cagr</code> handle exact arithmetic with input validation (avoiding LLM math errors), while <code>client.beta.chat.completions.parse(..., response_format=EarningsSummary, temperature=0)</code> enforces typed fields plus <code>source_citations</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The LLM computes CAGR inline inside a markdown table while <code>compute_cagr</code> parses the prose using regular expressions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Setting <code>temperature=1.0</code> in <code>filing_extractor.py</code> ensures the model invents missing <code>source_citations</code> whenever a 10-K excerpt is incomplete.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>EarningsSummary</code> omits numeric types and stores all metrics as free-text strings so dashboards can display currency symbols directly.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Never let an LLM do financial arithmetic—delegate calculations like CAGR to verified Python tools with bounds checks (<code>start_val &lt;= 0 or years &lt;= 0</code>). For 10-K extraction, constrained Structured Outputs at <code>temperature=0</code> with mandatory <code>source_citations</code> make every figure typed and traceable.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What compliance rule governs client preference profiles in financial memory systems, and what Python/ChromaDB pitfall must you handle when querying <code>collection.query(...)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Memory frameworks should automatically infer hidden client risk moods from tone, and <code>collection.query(...)</code> returns a flat dictionary keyed by date.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Client preferences must be stored inside the system prompt only, and <code>collection.query(...)</code> automatically deduplicates identical IDs by overwriting them.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Client preferences should be overwritten silently every night without timestamps, and <code>collection.query(...)</code> returns a single string requiring no indexing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Suitability rules require client preferences to be explicit, sourced, and correctable (never inferred personality traits); <code>collection.query(...)</code> returns nested lists (<code>[&#x27;documents&#x27;][0][0]</code> for first query, best match) and requires unique IDs or <code>upsert</code> so new memories aren&#x27;t skipped.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Financial suitability compliance forbids inferring hidden personality traits or moods—preferences must be explicit, sourced, and correctable. In ChromaDB, results are nested by <code>[query_index][rank_index]</code>, and reusing IDs with <code>add</code> silently skips new entries unless you generate unique IDs or use <code>upsert</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">For an ambiguous, high-stakes call (e.g., an earnings beat paired with shrinking margins and a CEO departure), how does self-consistency help, and what off-by-one detail applies to <code>nbr_iterations &gt; max_iteration</code> with <code>max_iteration = 4</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Self-consistency runs once at <code>temperature=0</code> to guarantee determinism, and <code>max_iteration = 4</code> allows 3 total runs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Self-consistency averages five different stock tickers, and <code>max_iteration = 4</code> allows exactly 4 total runs including the initial attempt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Self-consistency runs the same CoT prompt multiple times (e.g., 5 paths at <code>temperature=1.0</code>) and takes the majority vote so one brittle path doesn&#x27;t dominate; <code>nbr_iterations &gt; max_iteration</code> with <code>max_iteration = 4</code> allows 5 total runs (1 initial + 4 retries).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Self-consistency eliminates token overhead by caching one reasoning chain, and <code>max_iteration = 4</code> disables the evaluator after the first retry.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Self-consistency trades 5x token cost for higher reliability on ambiguous high-stakes calls by sampling diverse reasoning paths (<code>temperature=1.0</code>) and taking the majority vote. Checking <code>nbr_iterations &gt; 4</code> after incrementing allows 1 initial run plus 4 retries (5 total).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do the four guardrail layers in financial agents divide responsibility, and what does <code>check_compliance</code> in <code>compliance_guard.py</code> enforce?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Input guardrails validate JSON batons between agents, while <code>check_compliance</code> verifies stock ticker symbols before calling <code>yfinance</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Input guardrails reject out-of-scope requests, Tool guardrails block restricted-list tickers, Task guardrails validate intermediate JSON batons, and Output guardrails prevent leaks; <code>check_compliance</code> blocks prohibited guarantee phrases (case-insensitively) and requires non-empty filing citations.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Output guardrails are the only layer needed in finance because <code>check_compliance</code> automatically blocks restricted tickers and fixes malformed JSON batons.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Task guardrails redact client names from final replies, while <code>check_compliance</code> permits guarantee language as long as one citation is present.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Defense-in-depth separates Input (scope), Tool (ticker/restricted-list), Task (intermediate JSON baton integrity), and Output (leak/policy) guardrails. <code>check_compliance</code> provides a deterministic output check that rejects prohibited phrases like <code>&quot;guaranteed return&quot;</code> (lowercased) and refuses uncited claims.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the 3-agent sequential investment memo pipeline (Lab 2F: Retrieval -&gt; Analysis -&gt; Decision), why does Agent 2 carry raw <code>fundamentals</code> forward, why is the 3-item <code>watchlist</code> valuable to a PM, and what is &#x27;knowledge leakage&#x27;?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Carrying raw <code>fundamentals</code> forward lets downstream steps verify numbers; the <code>watchlist</code> turns a static <code>BUY|HOLD|SELL</code> stance into concrete flip-tripwires; and knowledge leakage occurs when the Analysis agent sneaks ungrounded claims from training memory into <code>risks</code> without citing an input metric.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Carrying raw <code>fundamentals</code> forward lets Agent 3 re-call <code>yfinance</code>; the <code>watchlist</code> lists restricted tickers; and knowledge leakage means exposing API keys in stdout logs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Carrying raw <code>fundamentals</code> forward reduces prompt length; the <code>watchlist</code> replaces <code>reasons</code>; and knowledge leakage happens when Agent 1 fetches liquidity ratios.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Carrying raw <code>fundamentals</code> forward encrypts the JSON baton; the <code>watchlist</code> tracks LLM token usage; and knowledge leakage refers to wrapping JSON in markdown code fences.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Separating Retrieval (facts only), Analysis (interpretation + carrying raw facts), and Decision (<code>BUY|HOLD|SELL</code> + reasons + concrete monitoring tripwires in <code>watchlist</code>) makes memos auditable. Even with strict instructions, LLMs can leak ungrounded training knowledge into <code>risks</code> unless required to cite input metrics.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>nps_analyst.py</code> and the NPS Analyst capstone, how is NPS calculated, how are segments with fewer than 30 responses handled, and what should an analyst do upon finding a customer who scored <code>0</code> but wrote &#x27;Excellent service, love it!&#x27;?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">NPS is <code>% Promoters (8-10) - % Detractors (0-5)</code> excluding Passives from the denominator; segments <code>&lt; 30</code> are merged into the largest segment; and the <code>0</code> score is silently changed to <code>10</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">NPS is <code>% Promoters (9-10) - % Detractors (0-6)</code> with Passives (7-8) kept in the denominator (a score from <code>-100</code> to <code>+100</code>, not a percentage); segments <code>&lt; 30</code> are flagged <code>low_sample</code> and barred from &#x27;best/worst&#x27; rankings; and the mismatch is flagged with an alternative NPS without silently altering the headline score.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">NPS is the arithmetic mean of all 0-10 scores multiplied by 10; segments <code>&lt; 30</code> are ranked normally with no margin of error; and mismatched comments are deleted from the CSV.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">NPS counts scores <code>7-10</code> as Promoters; segments <code>&lt; 30</code> are treated as high-confidence Wealth segments; and the score is replaced with the median score <code>5</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Standard NPS puts 9-10 in Promoters, 7-8 in Passives (still in the denominator), and 0-6 in Detractors, yielding a score from <code>-100</code> to <code>+100</code>. Small segments (<code>&lt; 30</code>) wobble statistically and are flagged <code>low_sample</code>, and score-comment anomalies are reported transparently alongside an alternative NPS without tampering with the official figure.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

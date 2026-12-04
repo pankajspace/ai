@@ -1021,17 +1021,88 @@ This module pairs **two reinforcing tracks** that evolve together from Part 1 to
 
 ## 12. Quick Self-Check Questions
 
-1. **Why is `SELECT … FOR UPDATE` preferred over `READ COMMITTED` alone or `SERIALIZABLE` for handling simultaneous bids on an auction?**
-   - `READ COMMITTED` alone allows check-then-act races where multiple concurrent requests read the same old price and insert duplicate bids. `SELECT … FOR UPDATE` locks only that single auction row so competing bids serialize cleanly without blocking other auctions or requiring `SERIALIZABLE` retry loops.
-2. **Why does changing `FOR UPDATE` to `FOR SHARE` break bidding concurrency while leaving normal unit tests green?**
-   - `FOR SHARE` permits multiple concurrent transactions to read the same auction row simultaneously, reintroducing the check-then-act race. Sequential unit tests only send one request at a time, so only a concurrent test (like the 4-window bidding war) exposes it.
-3. **Why inject an app clock instead of calling `Date.now()` directly inside auction-closing logic?**
-   - Calling `Date.now()` couples business rules to real wall-clock time, making exact boundary tests (`1ms` before vs. after `endsAt`) impossible without waiting. An injected clock lets tests control time deterministically and ensures a single time source read *after* acquiring the row lock.
-4. **Why does Socket.IO need a Redis pub/sub backplane, and why should events emit only after the database commits?**
-   - With multiple API server instances behind a load balancer, a browser connected to Instance 2 would miss bids processed by Instance 1 unless Redis fans events out to all instances. Emitting *after* `COMMIT` prevents broadcasting bids that later roll back.
-5. **What failure mode does the Transactional Outbox solve between PostgreSQL and RabbitMQ?**
-   - Because Postgres and RabbitMQ cannot share a single atomic transaction, a crash after closing an auction in Postgres but before publishing to RabbitMQ would permanently lose the close event. Writing the state change and outbox row in the same Postgres transaction guarantees the event is persisted and eventually published.
+
+1. **Why is PostgreSQL's `READ COMMITTED` paired with `SELECT ... FOR UPDATE` preferred over `READ COMMITTED` alone or `SERIALIZABLE` for handling simultaneous bids on an auction?**
+   - **A.** `READ COMMITTED` alone permits check-then-act races that create duplicate winning bids; `SELECT ... FOR UPDATE` locks only that single auction row so competing bids serialize cleanly without blocking other auctions or requiring `SERIALIZABLE` retry loops.
+   - **B.** `SERIALIZABLE` cannot detect concurrent bid conflicts in PostgreSQL, whereas `SELECT ... FOR UPDATE` locks the entire `auctions` table globally.
+   - **C.** `SELECT ... FOR UPDATE` bypasses PostgreSQL transactions so bids commit faster without `BEGIN ... COMMIT`.
+   - **D.** `READ COMMITTED` automatically rolls back duplicate bids, while `SELECT ... FOR UPDATE` is only used to speed up read-only `GET /api/auctions` queries.
+   - **Answer:** **A** — Default `READ COMMITTED` lets concurrent transactions read the same stale price and insert duplicate bids. Locking just the target auction row with `SELECT ... FOR UPDATE` inside a transaction serializes bids per auction without the abort-and-retry complexity of `SERIALIZABLE`.
+2. **In `part-5-hidden-defect-review`, why does changing a single word from `FOR UPDATE` to `FOR SHARE` break bidding concurrency while leaving normal unit tests green?**
+   - **A.** `FOR SHARE` raises a syntax error only when RabbitMQ is running, so local unit tests skip that code path.
+   - **B.** `FOR SHARE` disables Zod schema validation on `amountCents`, which unit tests mock out.
+   - **C.** `FOR SHARE` allows multiple concurrent transactions to read the same auction row simultaneously, reintroducing the check-then-act race; sequential unit tests send one request at a time, so only a concurrent test (like a 4-window bidding war) exposes it.
+   - **D.** `FOR SHARE` converts integer cents into floating-point dollars only when more than two bidders are logged in.
+   - **Answer:** **C** — `SELECT ... FOR UPDATE` acquires an exclusive lock that forces competing writers to wait, whereas `SELECT ... FOR SHARE` permits simultaneous readers. Sequential tests never trigger lock contention, so only a parallel concurrency test catches the regression.
+3. **Why should you inject an app clock dependency instead of calling `Date.now()` directly inside auction-closing business logic?**
+   - **A.** Node.js disables `Date.now()` inside Fastify route handlers when PostgreSQL transactions are open.
+   - **B.** Calling `Date.now()` couples business rules to real wall-clock time, making exact boundary tests (`1ms` before vs. after `endsAt`) flaky or slow; an injected clock enables deterministic testing and ensures one consistent time read after acquiring the row lock.
+   - **C.** An injected clock automatically converts browser local time into integer cents before writing to Postgres.
+   - **D.** Calling `Date.now()` bypasses UTC `TIMESTAMPTZ` storage in PostgreSQL and writes naive local timestamps.
+   - **Answer:** **B** — Injecting a clock lets production use the real system clock while tests control time deterministically to the millisecond. Reading the injected clock *after* acquiring the row lock guarantees the close decision and stored timestamp belong to the exact same serialized moment.
+4. **Why does Socket.IO require a Redis pub/sub backplane in production, and why must `auction:changed` events emit only after PostgreSQL `COMMIT`?**
+   - **A.** Redis persists WebSocket messages permanently to disk with AOF enabled, and emitting before `COMMIT` slows down browser rendering.
+   - **B.** Socket.IO cannot create per-auction rooms without Redis, and emitting after `COMMIT` allows the server to skip HTTP refetching.
+   - **C.** Redis replaces PostgreSQL row locking across replicas, and emitting after `COMMIT` prevents CORS errors in Jaeger.
+   - **D.** With multiple API replicas behind a load balancer, a browser on Instance 2 would miss bids handled by Instance 1 unless Redis fans events out to all replicas; emitting only after `COMMIT` prevents broadcasting bids that later roll back.
+   - **Answer:** **D** — In-memory Socket.IO only reaches sockets on the same Node process; a Redis pub/sub backplane relays room events across all API replicas. Emitting post-commit ensures viewers never receive notifications for rolled-back transactions.
+5. **What distributed-systems failure mode does the Transactional Outbox pattern solve between PostgreSQL and RabbitMQ?**
+   - **A.** Postgres and RabbitMQ cannot share one atomic transaction, so a crash after closing an auction in Postgres but before publishing to RabbitMQ would permanently lose the close event; writing the close and an outbox row in the same Postgres transaction guarantees eventual publishing.
+   - **B.** RabbitMQ cannot route messages with the `auction.closed` key unless every consumer polls PostgreSQL directly every second.
+   - **C.** PostgreSQL drops `TIMESTAMPTZ` columns when publishing to AMQP unless an outbox table converts them to strings.
+   - **D.** The Transactional Outbox eliminates the need for RabbitMQ publisher confirms or consumer idempotency.
+   - **Answer:** **A** — Without an outbox, a crash between `COMMIT` in Postgres and `publish` to RabbitMQ leaves the auction closed with no notification ever sent. Recording both the state change and the outbox event in one local Postgres transaction—then marking it published only after RabbitMQ publisher confirms—prevents lost events.
 6. **Why must both RabbitMQ notification consumers and Stripe webhook handlers be idempotent (replay-safe)?**
-   - Both message queues and webhooks provide **at-least-once** delivery, meaning crashes or slow responses cause duplicate deliveries. Enforcing uniqueness in the database (`UNIQUE`, `ON CONFLICT DO NOTHING`) ensures processing the same event twice produces the same final state with no duplicate popups or payments.
-7. **How does a single Jaeger trace stay connected across a bid, an auction close minutes later, and a notification worker?**
-   - By persisting the OpenTelemetry trace context in the PostgreSQL outbox row when the bid/close is recorded, propagating it in RabbitMQ message headers, and extracting it in the notification worker so each process continues the same trace ID instead of starting disconnected traces.
+   - **A.** Both RabbitMQ and Stripe guarantee exactly-once delivery, but Fastify executes every `POST` route twice by default.
+   - **B.** Browsers automatically replay `POST /webhooks/stripe` every second until the user refreshes the page.
+   - **C.** Both message brokers and webhooks provide at-least-once delivery—crashes before `ack` or slow responses trigger duplicate deliveries—so database uniqueness constraints (`UNIQUE`, `ON CONFLICT DO NOTHING`) ensure repeated processing causes no duplicate notifications or payments.
+   - **D.** Idempotency allows the server to skip cryptographic webhook signature verification on retried requests.
+   - **Answer:** **C** — At-least-once delivery means duplicates are a normal operating condition, not an edge case. Enforcing uniqueness at the database boundary (`PRIMARY KEY`, `UNIQUE (event, recipient)`, `ON CONFLICT DO NOTHING`) makes replays completely harmless.
+7. **How does a single Jaeger 'golden trace' stay connected across a bid, an auction close minutes later, a RabbitMQ notification worker, and Stripe webhook settlement?**
+   - **A.** Jaeger automatically merges all spans from the same IP address within a 15-minute window into one trace ID.
+   - **B.** By persisting the W3C `traceparent` context in the PostgreSQL outbox row and session record, copying it into RabbitMQ headers and webhook metadata, and extracting it in downstream workers (`contextFromTraceparent`) so each hop continues the same trace ID.
+   - **C.** By keeping a single HTTP connection open from bid creation until Stripe checkout completes.
+   - **D.** By disabling `ParentBasedSampler` so every service generates a fresh root span with the auction slug as its trace ID.
+   - **Answer:** **B** — HTTP libraries propagate trace headers automatically, but async boundaries (DB outbox tables, message queues, delayed webhooks) break traces unless you explicitly persist `activeTraceparent()` and reconstruct the parent context with `contextFromTraceparent()` in each consumer.
+8. **In Codex workflows, how do Model, Effort, and Speed differ, and how do Custom Instructions differ from `AGENTS.md`?**
+   - **A.** Effort controls network latency while Speed controls reasoning quality; Custom Instructions apply only to one repo while `AGENTS.md` applies globally.
+   - **B.** Using a cheaper model removes the need for automated tests; `AGENTS.md` is ignored by Codex unless imported via `@CLAUDE.md`.
+   - **C.** Speed and Effort are synonyms for token budget; both Custom Instructions and `AGENTS.md` should list every current file path in the repo.
+   - **D.** Model is which brain you pick, Effort controls hidden reasoning tokens (overthinking wastes tokens on simple tasks), and Speed affects only latency; Custom Instructions apply silently across all chats while `AGENTS.md` lives in the repo to scope rules to that codebase.
+   - **Answer:** **D** — Choosing the right Model and Effort prevents wasted reasoning tokens, and letting a strong model write plans/tests provides back pressure for cheaper implementation models. `AGENTS.md` scopes rules to a repository, whereas Custom Instructions apply globally across all projects.
+9. **Why should you build in vertical slices rather than horizontal layers, and what is the rule for maintaining `AGENTS.md`?**
+   - **A.** Vertical slices complete all database migrations across all 8 parts before creating any UI; `AGENTS.md` should document the exact current state of every file.
+   - **B.** A vertical slice cuts through DB migration, API endpoint, React UI, and tests at once to deliver one browser-reviewable behavior; curate `AGENTS.md` like a garden by keeping constraints and canonical commands while deleting stale descriptions of current file state.
+   - **C.** Vertical slices skip automated tests in favor of text summaries from the agent; `AGENTS.md` is replaced by `GRILL.md` once Part 1 passes.
+   - **D.** Vertical slices keep frontend and backend in separate Git repositories; `AGENTS.md` cannot be shared with Claude Code.
+   - **Answer:** **B** — Vertical slices (starting with the thin `React -> Fastify -> Postgres` `/api/health` slice) deliver end-to-end verifiable behavior early, and headed Playwright puts you in the reviewer's chair. Keeping `AGENTS.md` focused on durable constraints/commands—and referencing `@AGENTS.md` in `CLAUDE.md`—prevents stale-doc drift.
+10. **How does Grilling (`grill-with-docs`) improve on default Plan Mode, and which backend and context-hygiene practices are established alongside it?**
+   - **A.** Grilling interviews you in structured rounds before coding to lock edge-case decisions into `GRILL.md` and 2-4 vertical slices; store money as integer `_cents`, timestamps as UTC `TIMESTAMPTZ`, use plain parameterized SQL, and keep chats clean via compaction, side chats, and a new chat per task.
+   - **B.** Grilling skips human review by auto-accepting all agent assumptions; store money as `FLOAT` dollars, use an ORM to hide SQL, and keep all 8 parts in one continuous chat thread.
+   - **C.** Grilling enforces business rules exclusively in React UI components to reduce Fastify latency, and relies on chat history instead of `GRILL.md` or ADRs.
+   - **D.** Grilling runs Playwright tests before writing a database schema, and avoids committing after each slice so all diffs stay in one large PR.
+   - **Answer:** **A** — Grilling surfaces architectural assumptions early when changes are free. Pairing it with integer `_cents`, UTC `TIMESTAMPTZ`, parameterized SQL, API-enforced rules (`409 Conflict`), and disciplined context hygiene prevents both backend bugs and long-chat agent drift.
+11. **What are the best practices for running AI code reviews and writing debugging prompts when investigating a subtle defect?**
+   - **A.** Run `/review` in the same chat that wrote the code using the cheapest model so it remembers its own intent, and always use vague prompts like 'find the bug'.
+   - **B.** Treat every `P2` badge as a mandatory release blocker and delegate final triage decisions to the reviewer model.
+   - **C.** Give the debugging agent production database credentials so it can reproduce concurrency issues against live customer traffic.
+   - **D.** Commit first, run `/review last commit` in a fresh chat with the strongest model (ideally pairing two different models like Codex + Claude to defeat shared blind spots), triage `P1` vs. `P2` as a human, and use prescriptive prompts to control investigation scope.
+   - **Answer:** **D** — A fresh chat prevents confirmation bias, cross-model reviews catch blind spots a single model misses, and `P1`/`P2` badges are advisory opinions triaged by the human. Prescriptive prompts prevent shortcutting when testing reasoning—or deliberately direct the agent to reproduce first and check Git history in real debugging.
+12. **In the real-time and async-close architecture, how do `createRefreshCoalescer` (thin event pattern) and `FOR UPDATE SKIP LOCKED` work together to keep the system scalable?**
+   - **A.** `createRefreshCoalescer` cancels all incoming HTTP responses immediately, while `SKIP LOCKED` forces all Close Worker replicas to process the same expired auction for redundancy.
+   - **B.** `createRefreshCoalescer` embeds full auction payloads inside Redis pub/sub messages, while `SKIP LOCKED` disables transactions in the Close Worker.
+   - **C.** `createRefreshCoalescer` collapses overlapping socket bursts into one in-flight HTTP refetch plus at most one trailing refresh (resetting state in `finally`), while `FOR UPDATE SKIP LOCKED` lets multiple Close Worker replicas poll expired auctions in parallel without colliding on the same row.
+   - **D.** `createRefreshCoalescer` retries failed fetches in an infinite synchronous loop, while `SKIP LOCKED` replaces the need for an outbox table.
+   - **Answer:** **C** — Thin socket signals paired with `createRefreshCoalescer` avoid client-side state merge bugs and redundant HTTP floods during bidding wars. On the backend, `FOR UPDATE SKIP LOCKED` lets horizontal Close Worker replicas safely claim distinct expired auctions in parallel.
+13. **How do `/goal` and Git worktrees change your engineering workflow for backlog issues, and what must you verify when reviewing an agent-authored PR?**
+   - **A.** `/goal` runs an autonomous plan -> execute -> verify -> re-plan loop until acceptance criteria pass, Git worktrees isolate parallel branches in separate directories without file collisions, and PR review must verify test claims directly (e.g., confirming slow headed E2E tests actually ran).
+   - **B.** `/goal` executes a single turn and stops immediately; Git worktrees copy the `.git` repository into a new cloud VM; and PR review can trust the agent's summary without reading schema diffs.
+   - **C.** Vague exploratory issues always produce production-ready PRs under `/goal`, while concrete issues with acceptance criteria only produce ADRs.
+   - **D.** Git worktrees share a single working directory so two `/goal` runs can edit the same file simultaneously.
+   - **Answer:** **A** — Unlike a normal turn, `/goal` iterates autonomously until criteria are met, and Git worktrees let a background `/goal` run cleanly in parallel with your main workspace. Because agents can over-claim test coverage (e.g., skipping slow E2E tests), always list required commands in `AGENTS.md` and verify directly.
+14. **In Part 7 (Winner Checkout) and Part 8 (OpenTelemetry + Jaeger), which pair of security and observability practices is essential?**
+   - **A.** Trust the checkout price sent from the browser and mark the order paid upon redirect to the success URL; log full customer emails and card numbers in Jaeger span attributes.
+   - **B.** Mark every rejected low bid (`409 BID_TOO_LOW`) and declined test card as `SpanStatusCode.ERROR` so every business rejection turns red in Jaeger.
+   - **C.** Disable `StripeRootSampler` so `/health` probes flood Jaeger with traces, and send raw credit card numbers through Fastify before forwarding to Mock Stripe.
+   - **D.** Keep raw card numbers off the Auction API, read the authoritative winning bid from Postgres, mark paid only on a cryptographically verified `POST /webhooks/stripe` event; keep Jaeger high-signal by dropping noisy healthchecks (`StripeRootSampler`), excluding PII from tags, and reserving red error spans for real failures.
+   - **Answer:** **D** — Server-owned pricing, hosted checkout, and signed webhooks prevent forged payments. In observability, custom root sampling (`StripeRootSampler`), PII-free IDs/amounts in attributes, and reserving `SpanStatusCode.ERROR` for genuine failures (`ECONNREFUSED`, timeouts, slow queries) keep traces actionable.

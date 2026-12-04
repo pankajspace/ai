@@ -553,17 +553,88 @@ This module progresses from single-call finance basics to a full, auditable mult
 
 ## 8. Quick Self-Check Questions
 
-1. **Why should you evaluate data sensitivity *before* reasoning depth when picking a model at a bank?**
-   - If client or transaction data cannot legally leave the bank's infrastructure, hosted closed models are immediately ruled out regardless of capability — you must use self-hosted open-weights models first, then size them for reasoning depth.
-2. **Why is "valid JSON" not enough for a financial dashboard?**
-   - A model can return valid JSON with formatted strings like `"$98.7B (+6% YoY)"` instead of numeric values in a fixed unit (`98700000000`), causing downstream numeric comparisons to crash. Always enforce explicit types and units via structured schemas (`output_type` / JSON Schema).
-3. **Apple's ROE is ~171% and its current ratio is ~0.89. What lesson do these two numbers teach agent builders?**
-   - Tools guarantee accurate numbers, not accurate interpretations. A ratio is a fraction: buybacks shrank Apple's equity denominator (inflating ROE), and strong operating cash flow makes a sub-1.0 current ratio deliberate rather than distressed.
-4. **What breaks in a multi-turn portfolio rebalancing chat if you forget to pass the same `SQLiteSession` on Turn 2?**
-   - Each run is stateless; without the session re-sending Turn 1, the agent loses the starting allocation (e.g., 70/20/10) and cannot size the required buy/sell trades accurately.
-5. **Why are retrieved episodic memories injected into a rebalancing prompt as "guidance, not strict rules"?**
-   - Market regimes change (e.g., high-volatility declining yesterday vs. low-volatility bullish today). The agent should preserve client preferences and lessons learned without blindly repeating yesterday's trades.
-6. **In an Evaluator–Optimizer loop, why must the evaluator use a strict `output_type` (like `Literal["successful", "unsuccessful"]`) and a `max_iteration` cap?**
-   - A typed form gives Python a reliable pass/fail branch instead of parsing vague prose, and a hard retry cap prevents two LLMs from looping and burning tokens indefinitely.
-7. **In the NPS Analyst capstone, why does the brief rank fixes in two ways (NPS points vs. ₹ lakh at risk) and run `fact_check.py` after the writer?**
-   - Because the loudest complaint by headcount is often not the most expensive one by revenue (`loud ≠ expensive`), and running a deterministic Python auditor after the LLM writer guarantees every headline number, sign, and unit in the CEO brief matches the underlying data.
+
+1. **When selecting an LLM for a financial institution, why must you evaluate data sensitivity before reasoning depth?**
+   - **A.** Reasoning models are always open-weights and self-hosted, whereas non-reasoning models are only available via closed APIs.
+   - **B.** Evaluating reasoning depth first violates SEC benchmark rules on `Financial PhraseBank` and `FinQA`.
+   - **C.** If confidential client or transaction data cannot legally leave the bank's infrastructure, hosted closed APIs are immediately ruled out regardless of capability—forcing self-hosted open-weights models first, then sizing for reasoning depth.
+   - **D.** Data sensitivity determines whether you can use Chain-of-Thought prompting, which is prohibited on closed cloud APIs.
+   - **Answer:** **C** — In banking, data governance is a hard gate. If prompts cannot leave the bank's perimeter, closed cloud APIs (GPT, Claude, Gemini) are off the table regardless of benchmark scores; you start with self-hosted open-weights models and then choose fast 'cashier' vs. deeper 'auditor' reasoning tiers.
+2. **In Lab 1A, why is receiving 'valid JSON' from an LLM insufficient for a production financial dashboard?**
+   - **A.** Different models can emit valid JSON with formatted strings like `"$98.7B (+6% YoY)"` instead of typed numbers in a fixed unit (`98700000000`), crashing numeric comparisons like `summary["revenue"] > 90e9` unless a strict schema (`output_type` / JSON Schema) is enforced.
+   - **B.** JSON parsers in Python cannot deserialize floating-point numbers larger than one billion without Pydantic.
+   - **C.** Valid JSON strips out all fiscal quarter timestamps unless the prompt uses at least 100 few-shot examples.
+   - **D.** Closed APIs refuse to return JSON when `temperature=0` is set.
+   - **Answer:** **A** — Valid JSON syntax does not guarantee consistent keys, types, or units. One model may return a raw integer while another returns a human-formatted string, breaking downstream code. Enforce explicit field names, numeric types, and units via structured outputs (`output_type` / Pydantic).
+3. **Apple's ROE is roughly `171%` and its current ratio is roughly `0.89`. What critical lesson do these two ratios teach builders of financial AI agents?**
+   - **A.** Live market APIs like `yfinance` and Financial Modeling Prep frequently invert numerators and denominators and should be replaced by LLM training memory.
+   - **B.** Any company with a current ratio below `1.0` should automatically receive a `SELL` rating from the Decision Agent.
+   - **C.** Ratios above `100%` indicate a `KeyError` in pandas and must be clamped to `100%` inside the Python tool.
+   - **D.** Tools guarantee accurate numbers, not accurate interpretations: heavy share buybacks shrank Apple's equity denominator (inflating ROE), and massive operating cash flow makes a sub-1.0 current ratio deliberate rather than distressed.
+   - **Answer:** **D** — Live tools prevent hallucinated numbers, but an LLM can still give shallow textbook interpretations. Understanding ratio denominators, business models, and prompting for peer and historical comparisons is essential to avoid false liquidity warnings.
+4. **What breaks in a multi-turn portfolio rebalancing chat if you forget to pass the same `SQLiteSession` object on Turn 2?**
+   - **A.** ChromaDB automatically deletes all historical episodic memories for that client.
+   - **B.** Each agent run is stateless, so without the session re-sending Turn 1, the agent loses the client's starting allocation (e.g., 70/20/10) and cannot accurately size the required buy/sell trades.
+   - **C.** The OpenAI SDK raises an unhandled `KeyError` on the Pydantic `PortfolioMetrics` schema.
+   - **D.** The compliance guardrail blocks the response because `SQLiteSession` is required to store filing citations.
+   - **Answer:** **B** — Working memory (`SQLiteSession`) acts as today's desk notepad. Because LLM calls are stateless, omitting the session on Turn 2 drops the starting portfolio weights and constraints established on Turn 1, leading to wrong trade sizing.
+5. **Why are episodic memories retrieved from `ChromaDB` injected into a portfolio rebalancing prompt as 'guidance, not strict rules'?**
+   - **A.** Vector databases cannot store exact numerical portfolio weights without rounding errors.
+   - **B.** Financial regulations prohibit using any prior session history when advising an existing client.
+   - **C.** Market regimes change (e.g., high-volatility declining yesterday vs. low-volatility bullish today), so the agent should carry forward client preferences and lessons learned without blindly repeating outdated trades.
+   - **D.** Treating retrieved episodes as strict rules disables the `compute_cagr` Python tool.
+   - **Answer:** **C** — Past allocation trajectories happened under specific market conditions. Injecting retrieved episodes as guidance preserves client risk preferences and domain lessons while allowing the agent to adapt to the current market regime.
+6. **In the Evaluator–Optimizer news verification loop (Lab 2E), why must the evaluator use a strict `output_type` (such as `Literal["successful", "unsuccessful"]`) together with a `max_iteration` cap?**
+   - **A.** A typed output gives Python a deterministic pass/fail branch without parsing ambiguous prose, and a hard retry cap stops two LLMs from looping and burning tokens indefinitely.
+   - **B.** Using `Literal` forces the evaluator to call `yfinance` directly, and `max_iteration` sets the HTTP timeout in seconds.
+   - **C.** Typed outputs allow the evaluator to bypass input guardrails, while `max_iteration` guarantees zero hallucinated links on the first attempt.
+   - **D.** Python cannot run a `while` loop around an LLM call unless the response is serialized as a `Literal` enum.
+   - **Answer:** **A** — A strict typed dataclass turns the judge into a reliable tick-box form for Python control flow, while `max_iteration` prevents runaway token burn when two LLMs repeatedly critique and revise.
+7. **In the NPS Analyst in a Box capstone, why does the executive brief rank fixes in two separate ways (NPS points recovered vs. `₹ lakh` saved) and run `fact_check.py` after the LLM writer?**
+   - **A.** Ranking two ways is required to satisfy ChromaDB indexing rules, and `fact_check.py` translates the brief from JSON into HTML.
+   - **B.** Because the loudest complaint by headcount is always the most expensive one, and `fact_check.py` uses a second LLM to rewrite the tone for the CEO.
+   - **C.** Ranking two ways hides low-sample segments from the CEO, and `fact_check.py` adjusts anomalous survey scores automatically before publishing.
+   - **D.** Because the loudest complaint by headcount is often not the most expensive by revenue (`loud != expensive`), and running a deterministic Python auditor after the writer guarantees every headline number, sign, and unit matches the underlying data.
+   - **Answer:** **D** — A high-volume complaint (e.g., Savings/Card app OTP failures) can represent far less annual revenue at risk than a few unhappy Wealth clients. Ranking both ways highlights both volume and money impact, and deterministic `fact_check.py` verifies every number, sign, and `₹ lakh` unit before CEO delivery.
+8. **A bank needs to tag 50,000 public financial news headlines per hour with sentiment labels and also wants an assistant to answer questions about live stock prices and private loan policies. Which combination best follows the module's adaptation decision rule?**
+   - **A.** Fine-tune a single frontier reasoning model nightly on all 50,000 headlines, live prices, and private loan PDFs.
+   - **B.** Use a fast specialized classifier (`FinBERT`) for high-volume headline tagging, live data tools for fresh prices, and RAG for private bank policies.
+   - **C.** Include 100 labeled few-shot examples in every prompt to a reasoning model so it handles all three workloads identically.
+   - **D.** Use zero-shot prompting on a general chat model without tools, relying on its training cutoff for prices and policies.
+   - **Answer:** **B** — Specialized classifiers like `FinBERT` beat giant chat models on speed and cost for narrow high-volume tagging; live tools supply fresh prices; RAG handles private bank documents; and fine-tuning is rarely the first move because markets change weekly. Also, 100 few-shot examples hit the token/context wall.
+9. **In `finance_tools.py` and `filing_extractor.py`, how do deterministic tools and structured extraction work together to make financial outputs auditable?**
+   - **A.** Python functions like `compute_cagr` handle exact arithmetic with input validation (avoiding LLM math errors), while `client.beta.chat.completions.parse(..., response_format=EarningsSummary, temperature=0)` enforces typed fields plus `source_citations`.
+   - **B.** The LLM computes CAGR inline inside a markdown table while `compute_cagr` parses the prose using regular expressions.
+   - **C.** Setting `temperature=1.0` in `filing_extractor.py` ensures the model invents missing `source_citations` whenever a 10-K excerpt is incomplete.
+   - **D.** `EarningsSummary` omits numeric types and stores all metrics as free-text strings so dashboards can display currency symbols directly.
+   - **Answer:** **A** — Never let an LLM do financial arithmetic—delegate calculations like CAGR to verified Python tools with bounds checks (`start_val <= 0 or years <= 0`). For 10-K extraction, constrained Structured Outputs at `temperature=0` with mandatory `source_citations` make every figure typed and traceable.
+10. **What compliance rule governs client preference profiles in financial memory systems, and what Python/ChromaDB pitfall must you handle when querying `collection.query(...)`?**
+   - **A.** Memory frameworks should automatically infer hidden client risk moods from tone, and `collection.query(...)` returns a flat dictionary keyed by date.
+   - **B.** Client preferences must be stored inside the system prompt only, and `collection.query(...)` automatically deduplicates identical IDs by overwriting them.
+   - **C.** Client preferences should be overwritten silently every night without timestamps, and `collection.query(...)` returns a single string requiring no indexing.
+   - **D.** Suitability rules require client preferences to be explicit, sourced, and correctable (never inferred personality traits); `collection.query(...)` returns nested lists (`['documents'][0][0]` for first query, best match) and requires unique IDs or `upsert` so new memories aren't skipped.
+   - **Answer:** **D** — Financial suitability compliance forbids inferring hidden personality traits or moods—preferences must be explicit, sourced, and correctable. In ChromaDB, results are nested by `[query_index][rank_index]`, and reusing IDs with `add` silently skips new entries unless you generate unique IDs or use `upsert`.
+11. **For an ambiguous, high-stakes call (e.g., an earnings beat paired with shrinking margins and a CEO departure), how does self-consistency help, and what off-by-one detail applies to `nbr_iterations > max_iteration` with `max_iteration = 4`?**
+   - **A.** Self-consistency runs once at `temperature=0` to guarantee determinism, and `max_iteration = 4` allows 3 total runs.
+   - **B.** Self-consistency averages five different stock tickers, and `max_iteration = 4` allows exactly 4 total runs including the initial attempt.
+   - **C.** Self-consistency runs the same CoT prompt multiple times (e.g., 5 paths at `temperature=1.0`) and takes the majority vote so one brittle path doesn't dominate; `nbr_iterations > max_iteration` with `max_iteration = 4` allows 5 total runs (1 initial + 4 retries).
+   - **D.** Self-consistency eliminates token overhead by caching one reasoning chain, and `max_iteration = 4` disables the evaluator after the first retry.
+   - **Answer:** **C** — Self-consistency trades 5x token cost for higher reliability on ambiguous high-stakes calls by sampling diverse reasoning paths (`temperature=1.0`) and taking the majority vote. Checking `nbr_iterations > 4` after incrementing allows 1 initial run plus 4 retries (5 total).
+12. **How do the four guardrail layers in financial agents divide responsibility, and what does `check_compliance` in `compliance_guard.py` enforce?**
+   - **A.** Input guardrails validate JSON batons between agents, while `check_compliance` verifies stock ticker symbols before calling `yfinance`.
+   - **B.** Input guardrails reject out-of-scope requests, Tool guardrails block restricted-list tickers, Task guardrails validate intermediate JSON batons, and Output guardrails prevent leaks; `check_compliance` blocks prohibited guarantee phrases (case-insensitively) and requires non-empty filing citations.
+   - **C.** Output guardrails are the only layer needed in finance because `check_compliance` automatically blocks restricted tickers and fixes malformed JSON batons.
+   - **D.** Task guardrails redact client names from final replies, while `check_compliance` permits guarantee language as long as one citation is present.
+   - **Answer:** **B** — Defense-in-depth separates Input (scope), Tool (ticker/restricted-list), Task (intermediate JSON baton integrity), and Output (leak/policy) guardrails. `check_compliance` provides a deterministic output check that rejects prohibited phrases like `"guaranteed return"` (lowercased) and refuses uncited claims.
+13. **In the 3-agent sequential investment memo pipeline (Lab 2F: Retrieval -> Analysis -> Decision), why does Agent 2 carry raw `fundamentals` forward, why is the 3-item `watchlist` valuable to a PM, and what is 'knowledge leakage'?**
+   - **A.** Carrying raw `fundamentals` forward lets downstream steps verify numbers; the `watchlist` turns a static `BUY|HOLD|SELL` stance into concrete flip-tripwires; and knowledge leakage occurs when the Analysis agent sneaks ungrounded claims from training memory into `risks` without citing an input metric.
+   - **B.** Carrying raw `fundamentals` forward lets Agent 3 re-call `yfinance`; the `watchlist` lists restricted tickers; and knowledge leakage means exposing API keys in stdout logs.
+   - **C.** Carrying raw `fundamentals` forward reduces prompt length; the `watchlist` replaces `reasons`; and knowledge leakage happens when Agent 1 fetches liquidity ratios.
+   - **D.** Carrying raw `fundamentals` forward encrypts the JSON baton; the `watchlist` tracks LLM token usage; and knowledge leakage refers to wrapping JSON in markdown code fences.
+   - **Answer:** **A** — Separating Retrieval (facts only), Analysis (interpretation + carrying raw facts), and Decision (`BUY|HOLD|SELL` + reasons + concrete monitoring tripwires in `watchlist`) makes memos auditable. Even with strict instructions, LLMs can leak ungrounded training knowledge into `risks` unless required to cite input metrics.
+14. **In `nps_analyst.py` and the NPS Analyst capstone, how is NPS calculated, how are segments with fewer than 30 responses handled, and what should an analyst do upon finding a customer who scored `0` but wrote 'Excellent service, love it!'?**
+   - **A.** NPS is `% Promoters (8-10) - % Detractors (0-5)` excluding Passives from the denominator; segments `< 30` are merged into the largest segment; and the `0` score is silently changed to `10`.
+   - **B.** NPS is `% Promoters (9-10) - % Detractors (0-6)` with Passives (7-8) kept in the denominator (a score from `-100` to `+100`, not a percentage); segments `< 30` are flagged `low_sample` and barred from 'best/worst' rankings; and the mismatch is flagged with an alternative NPS without silently altering the headline score.
+   - **C.** NPS is the arithmetic mean of all 0-10 scores multiplied by 10; segments `< 30` are ranked normally with no margin of error; and mismatched comments are deleted from the CSV.
+   - **D.** NPS counts scores `7-10` as Promoters; segments `< 30` are treated as high-confidence Wealth segments; and the score is replaced with the median score `5`.
+   - **Answer:** **B** — Standard NPS puts 9-10 in Promoters, 7-8 in Passives (still in the denominator), and 0-6 in Detractors, yielding a score from `-100` to `+100`. Small segments (`< 30`) wobble statistically and are flagged `low_sample`, and score-comment anomalies are reported transparently alongside an alternative NPS without tampering with the official figure.

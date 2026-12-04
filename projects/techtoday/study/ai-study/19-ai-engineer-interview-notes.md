@@ -510,19 +510,88 @@ Every project in `AI Engineering — Interview Workshop.html` layers one core pr
 
 ## 8. Quick Self-Check Questions
 
-1. **Why isn't vector similarity plus reranking enough to prevent a policy assistant from citing another country's leave policy?**
-   - Similarity measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability. You must derive the employee's scope from trusted application identity and apply metadata filtering *before* selecting evidence.
-2. **What is the difference between saved memory and the model's context window, and how do you keep long chats cheap without losing exact values?**
-   - Saved memory is durable external storage (preferences, checkpoints, history), while context is the bounded token budget sent to a single model call. Combine recent turns, a compact summary, targeted memory retrieval, and **explicit structured state** for exact figures or pending confirmations.
-3. **Why does marking functions `async def` not automatically cut a 12-second multi-agent pipeline (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis) down to 7 seconds?**
-   - `async def` only enables cooperative pausing; awaiting workers sequentially still takes 12s, and blocking SDK calls stall the event loop. You must schedule independent async calls concurrently (e.g., `asyncio.gather`), isolate blocking work, and confirm overlapping spans in traces (`1 + max(3,2,4) + 2 = 7s`).
-4. **When should you pick a graph (`GraphBuilder`) over a supervisor or swarm?**
-   - Choose a graph when the business process has mandatory ordering and deterministic validation branches (e.g., validate required financial fields in Python code before report generation, routing incomplete data to `needs_review`).
-5. **How do you decide between AWS Lambda, ECS Fargate, and AgentCore Runtime for hosting an agent?**
-   - Use **Lambda + API Gateway** for short, stateless, bursty requests; **ECS Fargate + ALB** when you already have a containerized web service (e.g., FastAPI) needing container-level control without VM management; and **AgentCore Runtime** for managed code-based agent hosting with built-in session isolation and minimal infrastructure overhead.
-6. **When should you use MCP versus A2A — and how do they work together?**
-   - Use **MCP** to standardize access to tool capabilities, resources, and prompt templates; use **A2A** to delegate multi-step tasks to an independently operated remote agent (via agent card, tasks, and artifacts). A host assistant can call a remote specialist over A2A while that specialist internally calls its own MCP tools.
-7. **Why can't Bedrock Guardrails alone stop an INR 30,000 automatic booking when the limit is INR 25,000?**
-   - Guardrails filter configured content risks (unsafe or sensitive text), not business authority. A polite request passes content filters; enforcing spending limits requires deterministic input/confirmation validation plus **AgentCore Policy (Cedar rules)** in enforcement mode at the gateway and backend protection against bypasses.
-8. **How do you investigate and prevent a "Your booking is confirmed" message when the underlying booking tool actually failed?**
-   - Correlate the request/task ID across OpenTelemetry traces (CloudWatch / Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a regression test covering tool failure before rolling out under monitoring.
+
+1. **Why are vector similarity search and cross-encoder reranking insufficient to prevent a company policy assistant from citing another country's leave policy?**
+   - **A.** Vector embeddings cannot encode country names, so rerankers always sort documents alphabetically.
+   - **B.** Rerankers only operate on BM25 lexical scores and discard semantic matches from OpenSearch.
+   - **C.** Vector databases do not support storing metadata fields like `country` or `department` alongside embeddings.
+   - **D.** Similarity only measures textual resemblance and reranking only reorders candidates; neither enforces authorization or applicability, so you must derive scope from trusted caller identity and apply metadata pre-filtering before selecting evidence.
+   - **Answer:** **D** — Semantic relevance is not permission. A leave policy from another country can be textually very similar to the user's question, so access and applicability must be enforced via metadata pre-filtering derived from trusted application identity—never from unverified user text.
+2. **What is the difference between saved memory and the model's context window, and how do you keep long chats affordable without losing exact operational values?**
+   - **A.** Saved memory is the system prompt while context is the vector index; you keep chats cheap by summarizing all numbers and pending confirmations into prose every turn.
+   - **B.** Saved memory is durable external storage (preferences, checkpoints, history) while context is the bounded token budget of one model call; combine recent turns, a compact summary, targeted memory retrieval, and explicit structured state for exact figures.
+   - **C.** Saved memory and context window are identical in LangGraph; you keep chats cheap by increasing `top_k` and disabling sliding windows.
+   - **D.** Saved memory only stores embeddings while context stores SQLite rows; you keep chats cheap by deleting all prior turns after each response.
+   - **Answer:** **B** — Separating durable storage from per-call context lets you budget tokens deliberately. Because prose summaries are lossy, exact operational values (amounts, calculations, pending confirmations) should live in explicit structured state rather than a narrative summary.
+3. **A multi-agent financial research pipeline takes 12 seconds sequentially (1s route + 3s news + 2s finance + 4s sentiment + 2s synthesis). Why does simply marking the worker functions `async def` not automatically reduce latency to 7 seconds?**
+   - **A.** Python's `async def` is limited to two concurrent tasks per process, so the third worker always waits.
+   - **B.** Amazon Bedrock rejects concurrent requests from the same `region_name`, serializing all `async def` workers.
+   - **C.** `async def` only enables cooperative pausing; awaiting workers sequentially still takes 12s and blocking SDK calls stall the event loop—you must schedule independent async calls concurrently (e.g., `asyncio.gather`), isolate blocking work, and verify overlapping spans in traces.
+   - **D.** Marking functions `async def` doubles the synthesis time from 2s to 4s due to coroutine serialization overhead.
+   - **Answer:** **C** — Writing `async def` alone does not create parallelism. You must launch independent coroutines concurrently with `asyncio.gather`, keep blocking SDK calls off the event loop, and confirm in distributed traces that the 3s, 2s, and 4s spans actually overlap (`1 + max(3, 2, 4) + 2 = 7s`).
+4. **When should you choose an explicit graph (`GraphBuilder`) over a supervisor or swarm architecture?**
+   - **A.** When the business process has mandatory execution order and deterministic validation branches—such as validating required financial fields in Python code before report generation and routing incomplete data to `needs_review`.
+   - **B.** When you want agents to freely invent their own handoff order during exploratory brainstorming without code-defined edges.
+   - **C.** When a single agent with two tools already answers accurately and you want to add extra LLM calls for higher fluency.
+   - **D.** When you need to bypass Python validation and rely purely on system-prompt instructions to enforce compliance steps.
+   - **Answer:** **A** — Never rely on a prompt alone to enforce mandatory business sequences. `GraphBuilder` puts required steps, deterministic Python validation nodes, and conditional edges directly in code so routing is guaranteed and auditable.
+5. **How should you choose between AWS Lambda + API Gateway, ECS Fargate + ALB, and Amazon Bedrock AgentCore Runtime for hosting an AI agent?**
+   - **A.** Use Lambda for stateful multi-hour sessions, ECS Fargate for zero-config serverless scripts without Docker, and AgentCore Runtime only for static S3 websites.
+   - **B.** Always split every specialist agent into its own ECS Fargate microservice behind separate ALBs regardless of traffic shape.
+   - **C.** Use AgentCore Runtime only when you need custom Linux kernel modules, and use Lambda whenever you already have a containerized FastAPI server.
+   - **D.** Use Lambda + API Gateway for short, stateless, bursty requests; ECS Fargate + ALB when you already have a containerized web service (e.g., FastAPI) needing container-level control without VMs; and AgentCore Runtime for managed code-based agent hosting with built-in session isolation.
+   - **Answer:** **D** — Match compute to workload shape: Lambda fits short stateless bursts (and multiple agents can live in one deployment until splitting is justified), ECS Fargate fits containerized web services like FastAPI with custom dependencies, and AgentCore Runtime provides managed session-isolated agent hosting with minimal infra.
+6. **When should you use MCP versus A2A in a connected travel assistant, and how do the two protocols work together?**
+   - **A.** Use MCP to delegate multi-step booking workflows to another company's remote agent, and use A2A to read local files over `stdio`.
+   - **B.** Use MCP to standardize access to tool capabilities, resources, and prompt templates; use A2A to delegate multi-step tasks to an independently operated remote agent (via Agent Card, Tasks, and Artifacts)—where a host calls a remote specialist over A2A that internally uses its own MCP tools.
+   - **C.** Use A2A for all REST APIs behind AgentCore Gateway and reserve MCP exclusively for OpenTelemetry trace export.
+   - **D.** Use MCP and A2A interchangeably because both protocols expose the remote agent's private prompt and internal tools to the host.
+   - **Answer:** **B** — Integration boundaries drive protocol choice: MCP standardizes tool/resource/prompt access, while A2A standardizes opaque task delegation to independently operated remote agents. Composing them lets an A2A flight specialist internally invoke its own MCP tools.
+7. **Why can't Amazon Bedrock Guardrails alone stop an automatic `INR 30,000` travel booking when company policy sets a `INR 25,000` limit?**
+   - **A.** Bedrock Guardrails only support USD currency values and ignore INR amounts.
+   - **B.** Bedrock Guardrails only run offline during CI/CD evaluations and are disabled on live traffic.
+   - **C.** Guardrails filter configured content risks (unsafe or sensitive text), not business authority; a polite request passes content filters, so enforcing spending limits requires deterministic validation plus AgentCore Policy (Cedar) in enforcement mode at the gateway and backend protection.
+   - **D.** Bedrock Guardrails cannot inspect user inputs—they only inspect HTTP status codes returned by downstream booking APIs.
+   - **Answer:** **C** — Never conflate content safety with action authorization. A polite request for an `INR 30,000` booking is safe text and passes Guardrails; enforcing numeric spending limits requires deterministic Cedar policies in enforcement mode plus backend validation against direct bypasses.
+8. **A user receives 'Your booking is confirmed' even though the underlying booking tool actually failed. How should you investigate and prevent this failure mode?**
+   - **A.** Correlate the request/task ID across OpenTelemetry traces (CloudWatch/Jaeger) to compare selected tool, arguments, backend status, and final wording; require verified backend evidence (like a booking reference) before claiming completion; and add a tool-failure regression test.
+   - **B.** Check whether the HTTP endpoint returned `200 OK`, since `200 OK` confirms the AI workflow succeeded and the user must have misread the message.
+   - **C.** Increase the LLM temperature so it phrases confirmations more cautiously, without changing tool error handling or traces.
+   - **D.** Enable streaming SSE on the A2A task so that an open stream guarantees the booking succeeded on the backend.
+   - **Answer:** **A** — HTTP 200 and fluent prose never prove a correct AI outcome. Correlate traces by request/task ID to find where status was dropped, enforce that confirmation claims require verified backend evidence (e.g., a booking reference), and lock in a regression test.
+9. **In `hybrid_rrf.py`, why does `reciprocal_rank_fusion(dense_ids, bm25_ids, k=60)` combine dense vector and BM25 lexical results using `1.0 / (k + rank)` instead of adding raw scores?**
+   - **A.** Cosine similarity and BM25 scores are already on the same `0..1` scale, so `k=60` simply converts them to percentages.
+   - **B.** Adding raw scores causes Python `ZeroDivisionError` whenever a document appears in both lists.
+   - **C.** Dense cosine scores and BM25 scores live on incompatible scales; rank-based fusion with `k=60` avoids brittle score normalization, dampens rank-#1 outliers, and rewards documents ranked highly by both retrievers.
+   - **D.** Reciprocal Rank Fusion eliminates the need for ACL metadata filtering by pushing unauthorized documents below rank 60.
+   - **Answer:** **C** — Because vector cosine similarity and BM25 scores are not directly comparable, RRF operates purely on rank positions. The constant `k=60` smooths out extreme top-rank dominance while boosting documents surfaced by both semantic and lexical search.
+10. **When a policy RAG assistant omits an important exception clause, how should you diagnose retrieval vs. generation, and what does `retrieve_with_acl` in `rag_gate.py` do when no authorized chunk clears `min_score`?**
+   - **A.** Inspect the exact passages sent to the model (not just raw index hits) to separate chunk/prompt truncation from answer-contract issues; if no authorized chunk clears `min_score`, `retrieve_with_acl` short-circuits before the LLM with a deterministic refusal.
+   - **B.** Immediately rebuild the entire vector index with a larger embedding model before checking the prompt; `retrieve_with_acl` lowers `min_score` to `0.0` so the LLM always attempts an answer.
+   - **C.** Switch from fixed RAG to an unbounded agentic RAG loop; `retrieve_with_acl` removes the `allowed_groups` filter to broaden recall.
+   - **D.** Inspect only the final user answer for fluency; `retrieve_with_acl` returns an empty list and lets the LLM answer from pretraining memory.
+   - **Answer:** **A** — Checking the exact context delivered to the LLM immediately reveals whether the exception was lost during retrieval/truncation or ignored during generation. In `rag_gate.py`, pre-filtering ACLs inside the index and short-circuiting below `min_score` prevents hallucinations before the LLM is even called.
+11. **In `bounded_agent.py` and ECS Fargate deployments, what do `run_bounded_agent` and IAM role separation protect against?**
+   - **A.** `run_bounded_agent` caches tool responses indefinitely, while ECS Fargate merges execution and application permissions into one admin role for simplicity.
+   - **B.** `run_bounded_agent` enforces dual circuit breakers (`max_steps` and `max_tokens`) to stop runaway ReAct loops with explicit fallback/escalation, while ECS Fargate separates the task execution role (ECR/CloudWatch) from the application task role (Bedrock/memory).
+   - **C.** `run_bounded_agent` retries failed tool calls without limit until `resp.tool_calls` is empty, while ECS Fargate stores mutable user checkpoints inside the Docker image.
+   - **D.** `run_bounded_agent` strips `tool_call_id` to save tokens, while ECS Fargate requires an IAM task role only when calling public REST APIs.
+   - **Answer:** **B** — Dual circuit breakers (step count + token budget) prevent cyclic tool calls from stalling requests or blowing API budgets. In ECS Fargate, least-privilege design separates infrastructure pull/logging permissions (task execution role) from runtime AWS API permissions (application task role) and keeps state outside the container.
+12. **In a distributed financial research or document-processing system, which resilience and scaling strategy is correct?**
+   - **A.** Automatically retry state-changing booking or payment calls on timeout, because a timeout guarantees the downstream service never processed the request.
+   - **B.** Hold the HTTP API Gateway request open for 10 minutes while processing large uploaded PDFs synchronously so the client avoids polling.
+   - **C.** Open a fresh relational database connection inside every concurrent tool invocation instead of using pooling or Amazon RDS Proxy.
+   - **D.** Apply bounded retries with backoff only to transient read-only failures (never blind retries on state-changing actions), add circuit breakers + overall request budgets, and offload slow document jobs via S3 -> EventBridge -> SQS with a Dead-Letter Queue.
+   - **Answer:** **D** — A timeout does not prove a state-changing action failed, so blind retries risk duplicate side effects. Combine per-dependency timeouts, overall budgets, read-only retries, and circuit breakers, and buffer long-running async jobs through EventBridge and SQS with a DLQ + alarm.
+13. **What transport rule is critical when running a local `FastMCP` server over `stdio`, and how does AgentCore Gateway handle credentials when exposing a shared Weather REST API?**
+   - **A.** Keep `stdout` strictly for MCP protocol frames (send logs to `stderr`) so transport isn't corrupted; AgentCore Gateway separates inbound caller auth (IAM or JWT/Cognito) from outbound API credentials stored in AgentCore Identity so the LLM never sees API keys.
+   - **B.** Write debug logs to `stdout` so `ClientSession` can parse them; AgentCore Gateway embeds the Weather API key inside the S3 OpenAPI spec.
+   - **C.** Use `stdio` directly across public internet hosts without HTTP; AgentCore Gateway asks the LLM to supply both the city name and the vendor bearer token.
+   - **D.** Close the `MCPClient` context manager immediately after `list_tools_sync()` before calling any tools; AgentCore Gateway reuses the caller's Cognito JWT as the external vendor's API key.
+   - **Answer:** **A** — Over `stdio`, any non-protocol output on `stdout` corrupts MCP framing, so logs must go to `stderr`. On AgentCore Gateway, OpenAPI specs never embed secrets—inbound auth authenticates the caller, and AgentCore Identity injects outbound provider credentials at call time.
+14. **In `eval_calibration.py`, why does `binary_judge_metrics(human, judge)` compute both TPR (sensitivity on PASS) and TNR (specificity on FAIL) instead of relying on raw agreement alone?**
+   - **A.** Raw agreement cannot be computed when `human` and `judge` lists contain binary `0` and `1` values.
+   - **B.** TPR measures token latency while TNR measures Bedrock API cost per trace.
+   - **C.** Under class imbalance, a rubber-stamp judge that approves almost everything can still score high raw agreement (e.g., 90%) while missing real failures; TNR directly exposes whether the judge catches true FAIL cases.
+   - **D.** High TNR proves that deterministic Python assertions are no longer needed for required fields or status codes.
+   - **Answer:** **C** — When most examples pass, a lenient judge gets inflated raw accuracy while letting unsafe or broken outputs slip through. Tracking both TPR and TNR (calibrated against human labels) catches rubber-stamp judges, complementing deterministic Python assertions.

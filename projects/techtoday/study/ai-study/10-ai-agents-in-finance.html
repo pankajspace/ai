@@ -2310,46 +2310,262 @@ MA20 today=228.45, a week ago=224.10 → Uptrend
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#10-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">8</span>
+                                <span class="part-counter">15</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-10-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why is &quot;valid JSON&quot; not enough for a financial earnings-call summarizer?</p>
-    <p>Different models can return valid JSON where <code>revenue</code> is a string (<code>&quot;\$98.7B (+6% YoY)&quot;</code>) instead of a number (<code>98700000000</code>), crashing downstream math. Always enforce exact keys, numeric types, and units via strict schemas (<code>output_type</code> / <code>response_format</code>).</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why did AutoGen burn ~10× more tokens than OpenAI Agents SDK, LangChain, or PydanticAI on the same P/E comparison task?</p>
-    <p>AutoGen runs even a single analyst inside a group-chat &quot;meeting&quot; that repeatedly re-reads the full conversation history; great for genuine multi-agent debate, wasteful for simple pipelines.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">In the Deep Search Agent, why are validator checks written in plain Python instead of using an LLM checker?</p>
-    <p>As the AI Alliance three-attempt story showed, LLM checkers approve hallucinated numbers and reject valid ones while burning tokens. Deterministic Python checks run in milliseconds, cost nothing, and separate <strong>errors</strong> (block), <strong>warnings</strong> (surface in the memo), and <strong>gaps</strong> (trigger re-planning).</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">How do Self-Refine, CRITIC, and Reflexion differ?</p>
-    <p><strong>Self-Refine</strong> critiques and polishes one answer using the model&#x27;s own knowledge; <strong>CRITIC</strong> verifies claims against external tools before revising (no memory across runs); <strong>Reflexion</strong> writes plain-English lessons from failures into persistent memory to improve future runs.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">When should you choose a multi-agent team over a single agent, and when should you use an agent-as-tool vs. a handoff?</p>
-    <p>Use a team for <strong>separable</strong> (pooled or sequential) work, distinct domains that dilute one prompt, or strict security boundaries — keep tightly coupled (reciprocal) work in one agent. Use <strong>agents-as-tools</strong> when a manager must stay in control to aggregate multiple specialists (and run them in parallel); use a <strong>handoff</strong> when the specialist should take over the conversation.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">Why does hybrid search fuse dense and BM25 rankings using Reciprocal Rank Fusion (RRF) instead of adding their raw scores?</p>
-    <p>Cosine similarity sits around <code>0.3–0.8</code> while BM25 scores are unbounded (e.g., <code>7.54+</code>), so adding raw scores lets BM25 drown out semantic search. RRF sums $\frac{1}{60 + \text{rank}}$, rewarding chunks that appear in <strong>both</strong> lists.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">Why does the KYC evaluation harness gate releases on severity rather than a weighted average score, and why calibrate LLM judges with Cohen&#x27;s kappa?</p>
-    <p>A weighted average can score <code>97%</code> while hiding a catastrophic failure (like discriminatory approve-rate parity of <code>0.71</code> or a missed sanctions match). Cohen&#x27;s kappa subtracts chance agreement, catching rubber-stamp or verbosity-biased judges that look good on raw agreement.</p>
-</div><div class="worked">
-    <b>Question 8</b>
-    <p class="worked-q">Why is retrying a timed-out order-placement tool dangerous, and how do you make it safe?</p>
-    <p>A timeout after the request was sent does not tell you whether the broker executed the order, so a blind retry can buy twice. Only retry read-only tools freely; protect side-effecting tools with an <strong>idempotency key</strong> so duplicate submissions return the original result without re-executing.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 15</strong> &middot; Score: <strong>0 / 15</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is getting &#x27;valid JSON&#x27; from an LLM insufficient for a financial earnings-call summarizer?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Python&#x27;s <code>json.loads()</code> cannot parse floating-point numbers larger than one billion without a custom decoder.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LLMs cannot output nested JSON objects unless fine-tuned on SEC 10-K filings first.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Different models can return valid JSON where <code>revenue</code> is a formatted string like <code>&quot;$98.7B (+6% YoY)&quot;</code> instead of a numeric contract (<code>98700000000</code>), breaking downstream math.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Valid JSON strips out source citations unless wrapped inside an XML <code>&lt;untrusted_data&gt;</code> tag.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; In <code>step02_lab_1a_earnings_json.py</code>, valid JSON strings like <code>&quot;$98.7 billion&quot;</code> fail downstream numeric comparisons (<code>revenue &gt; 90e9</code>). Financial pipelines must enforce exact keys, numeric types, and units via strict schemas (<code>output_type</code> / JSON Schema).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why did AutoGen consume ~28k tokens (~10x more than OpenAI Agents SDK, LangChain, or PydanticAI) on the identical Apple vs. JPMorgan P/E comparison task?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AutoGen runs even a single analyst inside a group-chat &#x27;meeting&#x27; architecture that repeatedly re-reads the full conversation history.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AutoGen automatically invokes <code>yfinance</code> ten times per ticker to compute self-consistency majority votes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">AutoGen does not support tool calling and must embed raw 10-K filings directly into the system prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">AutoGen wraps every tool output in Pydantic validation retries before passing control to the runner.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Architecture is a pricing decision: AutoGen&#x27;s group-chat loop repeatedly replays conversation history across turns (~28k tokens vs. ~2.4k–2.8k tokens in OpenAI Agents SDK, LangChain, and PydanticAI), making it great for multi-agent debate but costly for simple pipelines.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the Deep Search Agent (<code>section-3-deep-search-agents</code>), why are validation checks written in plain Python (<code>validator.py</code>) rather than using an LLM checker?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">PydanticAI prohibits calling a second LLM inside an <code>asyncio.gather</code> wave execution loop.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">LLMs cannot inspect JSON objects returned by <code>CompanyMetrics</code> without first converting them to Markdown tables.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">SEC EDGAR rate limits forbid sending 10-K excerpts to more than one model per research session.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">LLM checkers approve hallucinated numbers and reject valid ones while burning tokens, whereas deterministic Python runs in milliseconds and cleanly separates errors (block), warnings (surface), and gaps (re-plan).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; The AI Alliance three-attempt lesson showed LLM checkers at every step hallucinate approvals and waste tokens. Plain Python checks deterministically separate impossible numbers (<strong>errors</strong>), plausible extremes like AMD&#x27;s 195.3 P/E (<strong>warnings</strong>), and incomplete tasks (<strong>gaps</strong>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How do the Self-Refine, CRITIC, and Reflexion reasoning paradigms differ from one another?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Self-Refine uses majority voting over N samples, CRITIC uses Monte Carlo Tree Search, and Reflexion fine-tunes model weights overnight.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Self-Refine critiques and revises using the model&#x27;s own knowledge, CRITIC verifies claims against external tools before revising without cross-run memory, and Reflexion persists plain-English lessons from failures for future runs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Self-Refine requires two different LLM providers, CRITIC runs only on local CPU classifiers like FinBERT, and Reflexion prunes branches with beam search.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Self-Refine operates only on closed label spaces (<code>BUY/HOLD/SELL</code>), CRITIC stores episodic trajectories in Chroma, and Reflexion replaces tool calls with Python regexes.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <strong>Self-Refine</strong> loops Generator -&gt; Feedback -&gt; Refiner internally; <strong>CRITIC</strong> inserts external tool verification between draft and critique (stateless across runs); <strong>Reflexion</strong> adds persistent plain-English lessons to memory so future runs avoid repeating past mistakes.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When should you choose a multi-agent team over a single agent, and when should you use <strong>agents-as-tools</strong> (<code>.as_tool()</code>) instead of a <strong>handoff</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Use a team for separable (pooled or sequential) work, distinct domains, or security boundaries; use agents-as-tools when an orchestrator must stay in control to run specialists in parallel and aggregate their outputs, and a handoff when the specialist should take over the conversation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Use a team for tightly coupled reciprocal work that requires constant back-and-forth; use agents-as-tools only for sequential pipelines and handoffs for parallel execution.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Use a team whenever token budgets are tight because multi-agent designs use ~15x fewer tokens; use handoffs whenever you need deterministic Python aggregation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Use a team only when using AutoGen; use agents-as-tools when specialists need to share raw PII in <code>initial_state</code>, and handoffs when calling read-only APIs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Multi-agent teams often cost ~15x more tokens, so they are justified for separable work, specialization, or separation of duties (not tightly coupled reciprocal work). Wrapping specialists via <code>.as_tool()</code> keeps the orchestrator in charge for parallel fan-out and aggregation.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does hybrid search in Agentic RAG (<code>step01_rrf_by_hand.py</code>) combine dense vector search and BM25 using Reciprocal Rank Fusion (RRF) instead of adding raw scores?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Cosine similarity can only rank whole documents, whereas BM25 can only rank individual sentences.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">RRF uses a fine-tuned cross-encoder to normalize BM25 scores into probabilities between <code>0</code> and <code>1</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Cosine similarity sits around <code>0.3–0.8</code> while BM25 scores are unbounded (<code>7.54+</code>), so adding raw scores lets BM25 drown out dense search; RRF sums <code>1 / (k + rank)</code> (<code>k=60</code>) so chunks appearing in both lists win.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Adding raw scores violates LlamaIndex&#x27;s <code>VectorStoreIndex</code> schema whenever documents contain decimal ratios like <code>1.18</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Because BM25 and cosine similarity live on incompatible scales, raw score addition lets unbounded BM25 scores dominate. RRF ignores raw magnitudes and sums <code>1 / (60 + rank)</code>, rewarding consensus chunks retrieved by both lexical and semantic search.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the KYC evaluation harness (<code>step03_kyc_eval.py</code>) gate releases on <strong>severity</strong> rather than an overall weighted score, and why calibrate LLM judges with <strong>Cohen&#x27;s kappa</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Severity gates reduce <code>p99</code> latency during CI runs, and Cohen&#x27;s kappa measures whether the judge&#x27;s token cost stays within budget.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">A high weighted average (e.g., <code>97.0%</code>) can mask a catastrophic failure like biased approve-rate parity (<code>0.71</code>) or a missed sanctions check; Cohen&#x27;s kappa subtracts chance agreement, catching rubber-stamp judges that look strong on raw agreement.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Severity gates replace the need for stratified datasets, and Cohen&#x27;s kappa guarantees 100% faithfulness without human-labelled cases.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Weighted scores cannot be computed for <code>PROHIBITED</code> tiers, and Cohen&#x27;s kappa automatically eliminates position bias in pointwise prompts.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Injecting <code>--fault biased_rule</code> drops approve-rate parity to <code>0.71</code> (<code>p &lt; 0.001</code>) while keeping the weighted score at <code>97.0%</code> — severity gating blocks the release. Similarly, an always-&#x27;yes&#x27; judge gets 80% raw agreement on an 80%-positive set, which Cohen&#x27;s kappa exposes.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is blindly retrying a timed-out order-placement tool dangerous in financial production systems, and how do you make it safe?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Retrying triggers an <code>InvalidUpdateError</code> in LangGraph; you make it safe by switching to exponential backoff without jitter.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Retrying causes the circuit breaker to stay permanently <code>HALF_OPEN</code>; you make it safe by caching the broker response in <code>SQLiteSession</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Retrying leaks PII into CloudWatch logs; you make it safe by wrapping the order payload in <code>&lt;untrusted_data&gt;</code> delimiters.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">A timeout after sending the request does not tell you whether the broker executed the trade, risking duplicate orders; only retry read-only tools freely and protect side-effecting tools with an <strong>idempotency key</strong>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Network timeouts are ambiguous for write operations. Side-effecting tools (like placing trades) must attach an idempotency key (hashing order details + client reference) so a retried submission returns the original outcome instead of executing twice.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the Fundamental Analysis System (<code>section-2</code>), what caused the &#x27;unit trap&#x27; when evaluating corporate leverage from Yahoo Finance data?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Yahoo Finance returns <code>debtToEquity</code> already multiplied by 100 (<code>102.63</code> means <code>1.03x</code>, not <code>102x</code>), causing an LLM checking <code>&gt; 2.0x</code> to trigger false high-leverage alarms unless normalized in Python.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Yahoo Finance reports Free Cash Flow in thousands while reporting market cap in millions, making every DCF upside negative.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Yahoo Finance returns negative P/E ratios as positive strings, causing <code>ValuationAgent</code> to adopt the more aggressive verdict.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Yahoo Finance&#x27;s <code>current_ratio</code> excludes cash equivalents, misclassifying every technology company as distressed.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Real-world financial APIs carry subtle unit traps: Yahoo Finance scales <code>debtToEquity</code> by 100 (<code>102.63</code> = <code>1.03x</code>). Normalizing units in deterministic tool code prevents false alarms when thresholds like <code>&gt; 2.0x</code> are evaluated.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the trading desk memory hierarchy (<code>section-1</code>), why are retrieved <strong>episodic memory</strong> entries from Chroma injected into Day 2&#x27;s prompt as *&#x27;guidance, not strict rules&#x27;*?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Chroma vector stores cannot store exact JSON floats without rounding errors.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Episodic memories only record tool execution latencies and never include portfolio allocation trajectories.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Past trading lessons reflect earlier market regimes that may no longer apply, so treating them as hard mandates could force bad decisions when conditions shift.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Compliance regulations prohibit LLMs from reading any memory stored outside in-RAM <code>SQLiteSession</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Episodic memory (flattened chat -&gt; structured JSON summary -&gt; Chroma) acts as an end-of-day trading journal. Because market regimes change, retrieved episodes should inform judgment as guidance rather than override current facts like strict semantic mandates.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <strong>LATS (Language Agent Tree Search)</strong> (<code>step07_lats_trim.py</code>), how does the <strong>UCT formula</strong> respond if an early favorite branch (<code>c2</code>) starts producing weak child plans?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It immediately deletes <code>c2</code> from the search tree and restarts the entire tree from the root state.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Backpropagation pulls <code>c2</code>&#x27;s running average value down as weak children are scored, causing UCT&#x27;s exploitation-exploration balance to shift search effort toward higher-potential, less-explored branches like <code>c1</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It switches the evaluator from <code>SKILL.md</code> to a majority-vote Self-Consistency prompt at <code>temperature=1.0</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It freezes <code>c2</code>&#x27;s visit count so UCT always expands the deepest leaf node first.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; LATS combines ReAct, ToT, Reflexion, and MCTS. Backpropagation updates ancestor running averages <code>V(s)</code>, so weak children lower a branch&#x27;s score and UCT naturally redirects expansion toward promising, less-visited alternatives.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the compliance-first insurance claims pipeline (<code>section9_insurance_claims</code>), what critical privacy trap arises with LlamaIndex&#x27;s <code>AgentWorkflow</code> <code>initial_state</code>, and how is it prevented?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>initial_state</code> is automatically uploaded to external fine-tuning endpoints; it is prevented by disabling <code>AgentStream</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>initial_state</code> bypasses <code>OWNED_FIELDS</code> write checks; it is prevented by running all seven agents on a local CPU model.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>initial_state</code> is discarded after the first handoff; it is prevented by copying SSNs into every agent&#x27;s system prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>AgentWorkflow</code> injects <code>initial_state</code> into the first LLM prompt, so raw PII must be kept under a separate store key (<code>case_inputs</code>) read only by tools, with <code>pytest</code> invariants asserting zero PII in prompts or logs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Because <code>AgentWorkflow</code> exposes <code>initial_state</code> to the LLM prompt, placing sensitive customer PII there leaks it to the model. Storing raw inputs under a separate tool-only store key (<code>case_inputs</code>) and enforcing <code>DATA_ACCESS</code> / <code>pytest</code> invariants prevents PII exposure.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In Agentic RAG (<code>section-6</code>), why does finance demand <strong>1.0 Faithfulness</strong> in the RAG Triad and enforce MNPI entitlements via <strong>code-level metadata filters</strong>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Even 1 unsupported number in 10 (0.9 faithfulness) is a compliance violation, and asking an LLM to &#x27;ignore&#x27; restricted documents is unreliable compared to filtering entitlements before retrieval.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Faithfulness of 1.0 guarantees that the retriever fetched the correct reporting period (Q3 vs. FY2024) without needing routing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Code-level metadata filters reduce embedding dimensions from 1536 to 384, cutting OpenAI API costs by 75%.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">MNPI filters are only needed to prevent BM25 from splitting decimal numbers like <code>1.18</code> into separate tokens.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; The RAG Triad separates retriever quality (<strong>Context relevancy</strong>), grounding (<strong>Faithfulness</strong>, where any single hallucinated figure is a regulatory failure), and question alignment (<strong>Answer relevancy</strong>). Information barriers (MNPI) must always be enforced in retrieval code before the LLM sees any text.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In model risk evaluation (<code>section-7</code>), if your KYC evaluation suite observes <strong>0 missed sanctions</strong> across <strong>20 sanctions test cases</strong>, what does the <strong>Rule of Three</strong> tell you?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The agent is statistically proven to have at least 99.9% sanctions recall across production traffic.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">You must multiply the observed PSI by 3 before comparing it to the <code>0.25</code> action threshold.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">A 95% upper bound on the true miss rate is still <code>3 / 20 = 15%</code>, meaning catastrophic metrics require hundreds of cases plus hard per-case assertions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Three consecutive CI runs with zero misses are sufficient to skip shadow mode and deploy directly to 100% of traffic.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The Rule of Three (<code>3 / n</code>) shows that zero failures in a small sample (<code>n = 20</code>) still leaves a plausible true failure rate up to <code>15%</code> at 95% confidence. High-stakes catastrophic checks need large test sets alongside deterministic assertions.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 15</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In production hardening (<code>section-8</code>, <code>step09_release_manifest.py</code> &amp; <code>step10_guardrails.py</code>), what constitutes an agent&#x27;s versioned <strong>release manifest</strong>, and how does the <strong>tool-output guard</strong> defend against indirect prompt injection?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The manifest fingerprints only the Git commit SHA of Python tool code, and the tool-output guard blocks any headline containing uppercase tickers.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The manifest cryptographically fingerprints <strong>4 artifacts together</strong> (<code>model + prompts + tools + config</code>), and the tool-output guard strips instruction-like text from external news/PDFs and wraps content in <code>&lt;untrusted_data&gt;</code> delimiters.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The manifest tracks only the pinned LLM model alias (<code>-latest</code>), and the tool-output guard replaces all numeric ratios with <code>[REDACTED]</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The manifest records <code>p95</code> latency and <code>cost_per_run</code>, and the tool-output guard runs a second reviewer LLM to assume fiduciary accountability.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Deleting a single prompt sentence shifted 18% of verdicts with zero code changes, so versioning requires fingerprinting <code>model + prompts + tools + config</code> together. To stop indirect prompt injection inside retrieved data, the tool-output guard strips hidden instructions and isolates content inside <code>&lt;untrusted_data&gt;</code> delimiters.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

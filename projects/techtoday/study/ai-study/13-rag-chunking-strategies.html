@@ -871,42 +871,214 @@ The medium (150) chunks look like this:
                                 <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#8-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">7</span>
+                                <span class="part-counter">12</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </span>
                             </div>
                         </div>
                         <div class="part-body" id="body-8-quick-self-check-questions-questions">
-                            <div class="worked">
-    <b>Question 1</b>
-    <p class="worked-q">Why do we add 10%–20% overlap between chunks, and what breaks with zero overlap?</p>
-    <p>Without overlap, a sentence straddling a chunk boundary is split into two incomplete halves, neither of which matches a user&#x27;s query well. Overlap repeats the boundary text so the full sentence stays intact in at least one chunk.</p>
-</div><div class="worked">
-    <b>Question 2</b>
-    <p class="worked-q">Why did <code>chunk_size=150</code> outperform both <code>50</code> and <code>400</code> on the short heart article?</p>
-    <p><code>50</code> characters fragmented single facts across multiple pieces, while <code>400</code> characters packed half the article into one blurry block with unnecessary tokens. <code>150</code> characters kept roughly one complete idea per chunk.</p>
-</div><div class="worked">
-    <b>Question 3</b>
-    <p class="worked-q">What is the structural flaw in <code>CharacterTextSplitter(separator=&quot;\n&quot;)</code> even though it avoids breaking words?</p>
-    <p>It only tracks character counts and line breaks, not document hierarchy — so a heading (like <code>### Unsupervised Learning</code>) can end up at the bottom of one chunk while its explanation lands in the next.</p>
-</div><div class="worked">
-    <b>Question 4</b>
-    <p class="worked-q">You are building a RAG system over a 300-page HR policy PDF with clear section headings. Which chunking approach should you use?</p>
-    <p>Two-stage chunking: split by structure/headings first so every chunk stays aligned to a section and carries its heading path in metadata (useful for filtering and citations), then apply <code>RecursiveCharacterTextSplitter</code> to any section that is still too long.</p>
-</div><div class="worked">
-    <b>Question 5</b>
-    <p class="worked-q">When is the extra cost of <code>SemanticChunker</code> justified?</p>
-    <p>When documents lack headings or structural markers but shift topics frequently (such as meeting transcripts or long articles) and retrieval quality matters more than a one-time indexing cost.</p>
-</div><div class="worked">
-    <b>Question 6</b>
-    <p class="worked-q">How does <code>MarkdownHeaderTextSplitter</code> metadata help answer a specific query like &quot;What is clustering?&quot;</p>
-    <p>The chunk carries <code>Header 3: Unsupervised Learning</code> (plus parent headers) in <code>.metadata</code>, which you can prepend to the chunk before embedding for stronger retrieval, use to filter by section, or display as a clear source citation.</p>
-</div><div class="worked">
-    <b>Question 7</b>
-    <p class="worked-q">HyDE&#x27;s hypothetical document can contain made-up facts or nonexistent product names. Why doesn&#x27;t that corrupt the final RAG answer?</p>
-    <p>The hypothetical document is never shown to the user; it is used solely as a richer search query whose vocabulary and style match real indexed documents. The final answer is still generated strictly from the real retrieved documents.</p>
-</div>
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 12</strong> &middot; Score: <strong>0 / 12</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do RAG pipelines typically add 10%–20% overlap between adjacent chunks, and what breaks when overlap is set to zero?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Overlap increases embedding dimensionality so vector stores can index shorter queries; with zero overlap, ChromaDB refuses to create cosine collections.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Overlap repeats boundary text at the start of the next chunk so sentences straddling a split stay intact in at least one chunk; with zero overlap, those sentences break into incomplete halves that match queries poorly.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Overlap deduplicates repeated headings across pages during ingestion; with zero overlap, the vector store inserts identical chunks multiple times in top-k results.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Overlap forces every chunk to contain an equal number of tokens for the LLM; with zero overlap, variable-length chunks fail similarity search.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; When a key fact or sentence falls directly across a chunk boundary, zero overlap splits it into two incomplete fragments, neither of which scores strongly against a user query. Adding 10%–20% overlap repeats a small tail of each chunk at the start of the next so boundary sentences remain whole in at least one chunk.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In the controlled benchmark on the short heart article, why did <code>chunk_size=150</code> outperform both <code>50</code> and <code>400</code> characters?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>50</code> characters fragmented single facts mid-sentence across multiple pieces, while <code>400</code> characters packed half the article into one blurry embedding with wasted tokens; <code>150</code> kept roughly one complete idea per chunk.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>50</code> characters exceeded OpenAI&#x27;s minimum token threshold for <code>text-embedding-3-small</code>, while <code>400</code> characters exceeded ChromaDB&#x27;s maximum document size limit.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>150</code> characters is the universal optimal chunk size for all production RAG systems regardless of document length or domain.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>150</code> characters automatically aligned with Markdown heading markers, whereas <code>50</code> and <code>400</code> ignored paragraph breaks.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Like study sticky notes, <code>50</code>-character chunks tear sentences apart so no single chunk scores cleanly, while <code>400</code>-character chunks mix multiple topics into a diluted vector and waste LLM context tokens. <code>150</code> characters matched roughly one complete idea for that short article (for longer production documents, <code>500</code>–<code>1,000</code> characters is a typical starting point).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What structural flaw remains in <code>CharacterTextSplitter(separator=&quot;\n&quot;)</code> even though it avoids cutting words in half?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It strips out all punctuation and numeric characters when packing lines up to <code>chunk_size</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It requires calling an embedding model on every line, making indexing significantly slower than <code>SemanticChunker</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It only tracks character budgets and line breaks without understanding document hierarchy, so a heading like <code>### Unsupervised Learning</code> can end up orphaned at the bottom of one chunk while its explanation lands in the next.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It merges the entire document into a single chunk whenever paragraph breaks (<code>\n\n</code>) are present.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Line-aware fixed-length splitting keeps words intact by packing whole lines up to <code>chunk_size</code>, but it is still blind to section hierarchy. A section heading can be left at the end of Chunk 3 while the body text explaining that heading falls into Chunk 4.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">You are building a RAG system over a 300-page HR policy PDF that has clear section headings. Which chunking strategy is best suited for this document?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Pure fixed-length splitting with <code>CharacterTextSplitter(separator=&quot;&quot;, chunk_size=100, chunk_overlap=0)</code> to guarantee uniform vector sizes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Using <code>MarkdownHeaderTextSplitter</code> alone without any secondary size cap, because every policy section is guaranteed to fit within a single embedding window.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Replacing chunking entirely with HyDE so the retriever can search the full 300-page document in one pass.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Two-stage hybrid chunking: split by structure/headings first so every chunk retains its section heading path in metadata, then apply <code>RecursiveCharacterTextSplitter</code> to any section that exceeds your maximum chunk size.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Splitting by headings first keeps sections intact and attaches the heading hierarchy as metadata for filtering and citations. Because individual policy sections can still span thousands of words, passing oversized sections through <code>RecursiveCharacterTextSplitter</code> enforces a clean upper bound.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When is the extra indexing cost and latency of <code>SemanticChunker</code> most justified?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">When documents already have strict Markdown or HTML heading hierarchies that cleanly define every section boundary.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">When documents lack headings or structural markers and drift across topics—such as meeting transcripts or long-form articles—and retrieval quality matters more than a one-time ingestion cost.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">When you need 100% deterministic, byte-identical cut points across different embedding models and software versions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">When user queries are short and vague and you want to rewrite the query at runtime without changing how documents are indexed.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; <code>SemanticChunker</code> embeds every sentence during ingestion to split on meaning shifts, which adds one-time indexing cost and latency. That trade-off pays off on unstructured, topic-drifting text like transcripts or essays where structural splitters have no headings to follow.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does metadata produced by <code>MarkdownHeaderTextSplitter</code> improve RAG quality for a targeted query like &quot;What is clustering?&quot;</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Each chunk carries its full heading path (such as <code>Header 3: Unsupervised Learning</code>) in <code>.metadata</code>, which can be prepended before embedding for stronger semantic matching, used for section filtering, or shown as a clear source citation.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It automatically translates vague user queries into hypothetical product descriptions before searching ChromaDB.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It compresses the chunk text by removing parent section titles so the embedding focuses only on individual words.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It enforces a hard 150-character cap on every section so no chunk ever spans multiple paragraphs.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>MarkdownHeaderTextSplitter</code> records each chunk&#x27;s structural address in <code>.metadata</code> (<code>Header 1</code>, <code>Header 2</code>, <code>Header 3</code>). Prepending that hierarchy links concepts like *clustering* explicitly to *Unsupervised Learning*, enables metadata filtering, and produces precise citations.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In HyDE (Hypothetical Document Embeddings), the LLM-generated hypothetical document can contain made-up facts or nonexistent product names. Why does that not corrupt the final RAG answer?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">ChromaDB automatically fact-checks the hypothetical document against an external SQL database before embedding it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Setting <code>reasoning_effort=&quot;none&quot;</code> mathematically guarantees that the LLM cannot hallucinate product names.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The hypothetical document is discarded after retrieval and never shown to the user; it only acts as a domain-styled search query to surface real indexed documents, which strictly ground the final answer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">HyDE runs during document ingestion rather than query time, so human reviewers edit out hallucinations before indexing.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The fake passage is used strictly to bridge the vocabulary and style gap between a colloquial user query and the real corpus (turning question-to-answer search into answer-to-answer search). The final answer is generated solely from the real retrieved documents.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In what priority order does <code>RecursiveCharacterTextSplitter</code> attempt to split text before falling back to cutting mid-word?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Individual characters first, then spaces, then single line breaks, and finally paragraph breaks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Markdown headings first, then sentence embeddings, then fixed 100-character blocks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Spaces first, then paragraph breaks, then single line breaks, and finally punctuation marks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Paragraph breaks (<code>\n\n</code>) first, then single line breaks (<code>\n</code>), then spaces, and only inside a word as a last resort.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; <code>RecursiveCharacterTextSplitter</code> preserves natural text boundaries by trying larger structural separators in order (<code>\n\n</code> -&gt; <code>\n</code> -&gt; space -&gt; character), making it the standard general-purpose baseline splitter.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens if you re-run <code>Chroma.from_documents(...)</code> on the same collection without passing explicit <code>ids</code>, and how do you make indexing idempotent?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Chroma appends duplicate copies of every chunk so the same text can appear multiple times in top-<code>k</code> results; passing deterministic <code>ids</code> (like <code>f&quot;{size}-{i}&quot;</code>) updates existing records instead.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Chroma automatically overwrites the entire collection by hashing <code>page_content</code>; explicit <code>ids</code> are only required when using <code>BM25Okapi</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Chroma raises an <code>AuthenticationError</code> on the second run unless <code>k=min(k, len(chunks))</code> is configured.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Chroma merges old and new chunks into larger vectors, doubling the embedding dimensionality on each re-run.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Without deterministic <code>ids</code>, Chroma generates new random IDs on every call to <code>Chroma.from_documents(...)</code>, inserting duplicate chunks that crowd out unique results in top-<code>k</code> retrieval. Explicit <code>ids</code> make re-runs idempotent.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why is normalizing whitespace with <code>textwrap.dedent</code> recommended before passing indented multiline strings into character-based splitters?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>RecursiveCharacterTextSplitter</code> raises a <code>SyntaxError</code> whenever lines begin with leading spaces.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>OpenAIEmbeddings</code> ignores any line that starts with four or more spaces.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because character-based splitters count leading indentation spaces toward <code>chunk_size</code>, wasting character budget and polluting stored chunks with stray whitespace.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>textwrap.dedent</code> automatically inserts <code>#</code> Markdown headers so <code>MarkdownHeaderTextSplitter</code> can split plain text.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Indented multiline Python strings carry leading spaces on every line. Character splitters count those spaces against <code>chunk_size</code>, shrinking useful text per chunk and storing noisy whitespace unless cleaned first with <code>textwrap.dedent</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>SemanticChunker</code> decide where to place a chunk boundary inside an unstructured document?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It counts tokens per paragraph and splits whenever a paragraph exceeds 500 characters.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It asks a chat LLM to rewrite each paragraph into a standalone summary and stores each summary as one chunk.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It scans for <code>#</code>, <code>##</code>, and <code>###</code> markers and groups sentences that share the same heading prefix.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It splits the text into sentences, embeds each sentence, measures semantic distance between adjacent sentences, and starts a new chunk wherever the distance spikes above a statistical threshold (default &gt; 95th percentile).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; <code>SemanticChunker</code> executes a four-step pipeline: split into sentences, embed every sentence, compute adjacent semantic distances, and place boundaries where distance spikes above a statistical threshold (such as the 95th percentile or <code>standard_deviation</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the primary operational trade-off of enabling HyDE in a RAG pipeline, and when should you use it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It slows down one-time document ingestion by requiring per-sentence embeddings, so it should only be used on small static corpora.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It adds an extra LLM call (latency and API cost) on every user query, so it is best reserved for short, vague, or colloquial queries whose phrasing differs from the indexed documents.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It replaces vector similarity with exact keyword matching, so it only works when users already know exact catalog product names.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It disables metadata filtering in ChromaDB, so it should not be used alongside <code>MarkdownHeaderTextSplitter</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Unlike chunking (paid once at indexing time), HyDE runs at query time and incurs an extra LLM call per search. Using <code>reasoning_effort=&quot;none&quot;</code> keeps it fast, and it delivers the biggest gain when user queries are short or differently worded from the target corpus.</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
