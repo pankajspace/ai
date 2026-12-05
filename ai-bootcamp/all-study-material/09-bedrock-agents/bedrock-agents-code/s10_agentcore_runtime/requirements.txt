@@ -1,0 +1,5 @@
+# What strands_claude.py needs INSIDE AgentCore Runtime.
+# launch() builds a container image from this list (AWS CodeBuild does the build, not your laptop).
+strands-agents          # Agent, @tool, BedrockModel
+bedrock-agentcore       # BedrockAgentCoreApp (the /ping + /invocations web server)
+boto3                   # AWS SDK (Strands uses it to call Bedrock)

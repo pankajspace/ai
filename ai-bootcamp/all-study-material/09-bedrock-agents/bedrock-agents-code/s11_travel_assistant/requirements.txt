@@ -1,0 +1,6 @@
+# What travel_assistant.py needs INSIDE AgentCore Runtime.
+# launch() installs these for Python 3.12 (Linux, ARM64), zips them with your code and uploads the zip.
+strands-agents>=1.69              # Agent, @tool, BedrockModel
+bedrock-agentcore>=1.30           # BedrockAgentCoreApp (the /ping + /invocations web server)
+boto3>=1.44                       # read the CSV files from S3
+aws-opentelemetry-distro>=0.24    # sends traces to CloudWatch so you can see every step

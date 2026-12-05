@@ -1,0 +1,14 @@
+# Packages YOUR LAPTOP needs to run Sections 10, 11 and 12 from VS Code.
+# Install once, inside the virtual environment:   pip install -r requirements.txt
+#
+# (Each agent folder also has its own small requirements.txt. That one lists what
+#  the agent needs INSIDE AWS, and AgentCore installs it there for you.)
+
+boto3>=1.44                                # AWS SDK for Python: talks to every AWS service
+bedrock-agentcore>=1.30                    # BedrockAgentCoreApp (agent web server) + MemoryClient (Section 12)
+bedrock-agentcore-starter-toolkit>=0.3.14  # Runtime(): configure / launch / invoke / destroy an agent from Python
+strands-agents>=1.69                       # Strands Agents SDK: Agent, @tool, hooks
+ddgs>=9.16                                 # DuckDuckGo web search, no API key needed (Section 12)
+requests>=2.32                             # send HTTP requests to our API (Section 11)
+uv>=0.9                                    # the starter toolkit uses uv to package code for direct_code_deploy (Section 11)
+ipykernel>=7.0                             # lets VS Code run the .ipynb notebooks with this environment
