@@ -450,70 +450,92 @@ LANGSMITH_TRACING = (not set) → tracing is optional, see Script 02
                         <div class="part-body" id="body-3-core-langchain-primitives-lcel-chains-code">
                             <div class="code-ref-header"><span class="code-ref-title">02 Summary Chain Openai</span><span class="code-ref-file">02_summary_chain_openai.py</span></div>
 <pre><code data-lang="python">
+import os
+
+from dotenv import load_dotenv
+
+# Load OPENAI_API_KEY (and optional LANGSMITH_* settings) from .env into os.environ.
+load_dotenv()
+
+from langchain_core.prompts import PromptTemplate  # noqa: E402
+from langchain_openai import ChatOpenAI  # noqa: E402
+
+from sample_data import PERSON_INFORMATION  # noqa: E402
+
+# Which OpenAI model to use. Override via OPENAI_MODEL in .env — no code edit needed.
+OPENAI_MODEL = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-5.6-sol&quot;)
+# -&gt; &quot;gpt-5.6-sol&quot;
+
+# -----------------------------------------------------------------------------
+# The prompt TEMPLATE
+# -----------------------------------------------------------------------------
+# {information} is a placeholder filled at invoke() time. Everything else is sent
+# to the model as-is. The numbered list acts as an &quot;output contract&quot; so every run
+# returns the same 3-part shape even when exact wording varies.
+PROFILE_TEMPLATE = &quot;&quot;&quot;Here is a short biography:
+{information}
+
+Using only this text, give me:
+1. A one-line headline about this person
+2. A three-bullet summary a 12-year-old would understand
+3. One question you would ask them in an interview
 &quot;&quot;&quot;
-===============================================================================
- Future with Shivank — AI Harness
- Section 1 · Script 02 · Your first LangChain chain: PromptTemplate | ChatOpenAI
-===============================================================================
 
-WHAT THIS FILE TEACHES
-----------------------
-The three building blocks you will use in EVERY later section:
 
-  1. PromptTemplate  – a prompt with {placeholders} that you fill at run time.
-  2. Chat model      – a Python object that talks to an LLM (here: OpenAI).
-  3. Chain (`|`)     – the pipe operator connects blocks, so the output of one
-                       becomes the input of the next (LCEL = LangChain
-                       Expression Language).
+# -----------------------------------------------------------------------------
+# build_profile_chain()
+# -----------------------------------------------------------------------------
+# Creates the LCEL chain:  PromptTemplate | ChatOpenAI.
+#
+#   Input : model_name (str) e.g. &quot;gpt-5.6-sol&quot;
+#   Output: a RunnableSequence. Call it with chain.invoke({&quot;information&quot;: &quot;...&quot;})
+def build_profile_chain(model_name: str):
+    # input_variables declares every {placeholder} the template expects at runtime.
+    profile_prompt_template = PromptTemplate(
+        input_variables=[&quot;information&quot;], template=PROFILE_TEMPLATE
+    )
+    # -&gt; PromptTemplate(input_variables=[&#x27;information&#x27;], template=&#x27;Here is a short biography:\n...&#x27;)
 
-        {&quot;information&quot;: &quot;&lt;bio text&gt;&quot;}
-                  │
-                  ▼
-        ┌───────────────────┐   fills {information} in the template
-        │  PromptTemplate   │
-        └─────────┬─────────┘
-                  │  StringPromptValue(&quot;Here is a short biography: ... interview&quot;)
-                  ▼
-        ┌───────────────────┐   sends the prompt to OpenAI
-        │    ChatOpenAI     │
-        └─────────┬─────────┘
-                  │  AIMessage(content=..., response_metadata=...)
-                  ▼
-           response.text  → the answer as a plain string
+    # temperature=0 requests the most deterministic output possible.
+    # For reasoning models that don&#x27;t accept custom temperature, LangChain quietly
+    # drops the parameter so this line stays portable across all models.
+    llm = ChatOpenAI(temperature=0, model=model_name)
 
-PREREQUISITES (.env)
---------------------
-    OPENAI_API_KEY=sk-...
-    OPENAI_MODEL=gpt-5.6-sol          # optional — this is the default
-    # Optional tracing (see the bottom of this docstring):
-    LANGSMITH_TRACING=true
-    LANGSMITH_API_KEY=lsv2_...
-    LANGSMITH_PROJECT=section-01-langchain-foundations
+    # The pipe operator (`|`) composes a RunnableSequence: prompt first, then LLM.
+    return profile_prompt_template | llm
+    # -&gt; RunnableSequence(first=PromptTemplate(...), last=ChatOpenAI(model_name=&#x27;gpt-5.6-sol&#x27;))
 
-HOW TO RUN
-----------
-    uv run python 02_summary_chain_openai.py
 
-EXPECTED OUTPUT (sample — the wording changes on every run)
------------------------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    Model: gpt-5.6-sol
+# ↑ Example:
+#   chain = build_profile_chain(&quot;gpt-5.6-sol&quot;)
+#   chain.invoke({&quot;information&quot;: &quot;Sachin Tendulkar is a former Indian cricketer ...&quot;})
+#   -&gt; AIMessage(content=..., response_metadata={&quot;model_name&quot;: &quot;gpt-5.6-sol&quot;, ...})
 
-    1. Headline: From newspaper boy in Rameswaram to India&#x27;s &quot;Missile Man&quot; and President.
 
-    2. Summary for a 12-year-old:
-    - He was a scientist who helped India build its own rockets and put a
-      satellite into space.
-    - People called him the &quot;Missile Man of India&quot;, and later he became the
-      country&#x27;s 11th President.
-    - He loved teaching students and was giving a lecture when he died in 2015.
+def main() -&gt; None:
+    print(&quot;Hello from Future with Shivank — AI Harness!&quot;)
+    print(f&quot;Model: {OPENAI_MODEL}\n&quot;)
 
-# ... (see full file: 02_summary_chain_openai.py)
-# Key pattern in the body:
-# - PromptTemplate.from_template(...) binds {information} at invoke() time.
-# - ChatOpenAI(temperature=0, model=...) keeps summaries repeatable.
-# - `chain = prompt | llm` uses LCEL pipe composition; `response.text` safely
-#   extracts plain text regardless of whether content is a str or block list.
+    chain = build_profile_chain(OPENAI_MODEL)
+
+    # invoke() runs the whole chain once. Dict keys must match the template&#x27;s {placeholders}.
+    # Step 1: PromptTemplate fills {information} -&gt; StringPromptValue(&quot;Here is a short biography: ...&quot;)
+    # Step 2: ChatOpenAI sends that prompt to OpenAI -&gt; returns AIMessage
+    response = chain.invoke(input={&quot;information&quot;: PERSON_INFORMATION})
+    # -&gt; AIMessage(
+    #      content=[{&#x27;type&#x27;: &#x27;text&#x27;, &#x27;text&#x27;: &#x27;1. Headline: From newspaper boy...&#x27;}],
+    #      usage_metadata={&#x27;input_tokens&#x27;: 412, &#x27;output_tokens&#x27;: 148, &#x27;total_tokens&#x27;: 560},
+    #      response_metadata={&#x27;model_name&#x27;: &#x27;gpt-5.6-sol&#x27;, &#x27;status&#x27;: &#x27;completed&#x27;, ...}
+    #    )
+
+    # `.text` normalizes the reply into a plain Python `str` regardless of whether
+    # `.content` is a raw string or a Responses-API list of content blocks.
+    print(response.text)
+    # -&gt; &quot;1. Headline: From newspaper boy in Rameswaram to India&#x27;s \&quot;Missile Man\&quot; and President.\n...&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
@@ -690,68 +712,81 @@ What kept you curious and humble even after reaching India&#x27;s highest office
                         <div class="part-body" id="body-4-cloud-vs-local-models-swapping-to-ollama-code">
                             <div class="code-ref-header"><span class="code-ref-title">03 Summary Chain Ollama</span><span class="code-ref-file">03_summary_chain_ollama.py</span></div>
 <pre><code data-lang="python">
+import os
+
+from dotenv import load_dotenv
+
+# Ollama needs no API key, but .env may still hold LANGSMITH_* tracing settings
+# and an optional OLLAMA_MODEL override (e.g., OLLAMA_MODEL=gemma4).
+load_dotenv()
+
+from langchain_core.prompts import PromptTemplate  # noqa: E402
+from langchain_ollama import ChatOllama  # noqa: E402
+
+from sample_data import PERSON_INFORMATION  # noqa: E402
+
+# (Script 02 imports ChatOpenAI here instead — swapping the provider is a 1-line change.)
+OLLAMA_MODEL = os.getenv(&quot;OLLAMA_MODEL&quot;, &quot;gemma3:270m&quot;)
+# -&gt; &quot;gemma3:270m&quot;
+
+# Identical prompt template to Script 02 — holding the prompt and input fixed lets us
+# compare cloud (OpenAI) vs. local (Ollama) model quality directly.
+PROFILE_TEMPLATE = &quot;&quot;&quot;Here is a short biography:
+{information}
+
+Using only this text, give me:
+1. A one-line headline about this person
+2. A three-bullet summary a 12-year-old would understand
+3. One question you would ask them in an interview
 &quot;&quot;&quot;
-===============================================================================
- Future with Shivank — AI Harness
- Section 1 · Script 03 · Same chain, LOCAL open-weights model (Ollama)
-===============================================================================
 
-WHAT THIS FILE TEACHES
-----------------------
-LangChain gives every chat model the same interface. To move from a paid cloud
-model (OpenAI) to a free model running on YOUR laptop, you change exactly ONE
-line — the model object. The prompt, the chain and invoke() stay identical:
 
-    Script 02:  llm = ChatOpenAI(temperature=0, model=&quot;gpt-5.6-sol&quot;)
-    Script 03:  llm = ChatOllama(temperature=0, model=&quot;gemma3:270m&quot;)   ← only change
+# -----------------------------------------------------------------------------
+# build_profile_chain()
+# -----------------------------------------------------------------------------
+#   Input : model_name (str) — any model pulled locally with `ollama pull`
+#   Output: a RunnableSequence chain  PromptTemplate | ChatOllama
+def build_profile_chain(model_name: str):
+    profile_prompt_template = PromptTemplate(
+        input_variables=[&quot;information&quot;], template=PROFILE_TEMPLATE
+    )
 
-Ollama is a free app that downloads open-weights models (Gemma, Qwen, Llama,
-...) and serves them on http://localhost:11434. No API key, no cost, and your
-data never leaves your machine.
+    # llm = ChatOpenAI(temperature=0, model=&quot;gpt-5.6-sol&quot;)   # &lt;- Script 02&#x27;s cloud line
+    # ChatOllama implements the exact same BaseChatModel Runnable interface, talking
+    # to the local Ollama server at http://localhost:11434 (zero API cost, private).
+    llm = ChatOllama(temperature=0, model=model_name)
 
-PREREQUISITES
--------------
-1. Install Ollama from https://ollama.com/download and start it.
-2. Download the model once (≈300 MB for the tiny 270-million-parameter Gemma):
-       ollama pull gemma3:270m
-3. Optional — use a bigger/better local model by adding to .env:
-       OLLAMA_MODEL=gemma4          # much better answers, ≈10 GB download
+    return profile_prompt_template | llm
+    # -&gt; RunnableSequence(first=PromptTemplate(...), last=ChatOllama(model=&#x27;gemma3:270m&#x27;))
 
-HOW TO RUN
-----------
-    uv run python 03_summary_chain_ollama.py
 
-EXPECTED OUTPUT (sample — small local models vary a lot)
---------------------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    Model: gemma3:270m (local, via Ollama)
+# ↑ Example:
+#   chain = build_profile_chain(&quot;gemma3:270m&quot;)
+#   chain.invoke({&quot;information&quot;: &quot;...&quot;}).text  -&gt; &quot;**Headline:** Abdul Kalam: The Missile Man of India...&quot;
 
-    **Headline:** Abdul Kalam: The Missile Man of India
 
-    **Summary:**
-    * Abdul Kalam was a scientist who worked at ISRO and DRDO.
-    * He became the 11th President of India.
-    * He wrote a book called &quot;Wings of Fire&quot;.
-    * He was born in Rameswaram ...
+def main() -&gt; None:
+    print(&quot;Hello from Future with Shivank — AI Harness!&quot;)
+    print(f&quot;Model: {OLLAMA_MODEL} (local, via Ollama)\n&quot;)
 
-WHAT TO NOTICE
---------------
-The local answer comes back FAST, but a 270M-parameter model is tiny compared
-with GPT-class models. It often ignores parts of the instructions — for
-example it may write four bullets instead of three, or forget the interview
-question. That is the
-classic trade-off: cost/privacy/speed versus quality. Try OLLAMA_MODEL=gemma4
-and compare.
+    chain = build_profile_chain(OLLAMA_MODEL)
+    response = chain.invoke(input={&quot;information&quot;: PERSON_INFORMATION})
+    # -&gt; AIMessage(
+    #      content=&quot;**Headline:** Abdul Kalam: The Missile Man of India\n...&quot;,
+    #      usage_metadata={&#x27;input_tokens&#x27;: 398, &#x27;output_tokens&#x27;: 94, &#x27;total_tokens&#x27;: 492},
+    #      response_metadata={&#x27;model&#x27;: &#x27;gemma3:270m&#x27;, &#x27;done_reason&#x27;: &#x27;stop&#x27;, &#x27;total_duration&#x27;: 412000000}
+    #    )
 
-TROUBLESHOOTING
----------------
-  ConnectionError / &quot;Failed to connect to Ollama&quot;  → the Ollama app is not running.
-  &quot;model &#x27;gemma3:270m&#x27; not found&quot;                  → run: ollama pull gemma3:270m
-===============================================================================
-# ... (see full file: 03_summary_chain_ollama.py)
-# Key pattern in the body:
-# - Swapping ChatOpenAI -&gt; ChatOllama works because both implement LangChain&#x27;s
-#   BaseChatModel Runnable interface, so `prompt | llm` needs zero downstream edits.
+    # Inspect the underlying local endpoint that ChatOllama called.
+    print(&quot;Ollama URL:&quot;, chain.last._client._client.base_url)
+    # -&gt; Ollama URL: http://127.0.0.1:11434
+
+    # For ChatOllama `.content` is already a str; `.text` works identically across every provider.
+    print(response.text)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>
@@ -838,67 +873,113 @@ Model: gemma3:270m (local, via Ollama)
                         <div class="part-body" id="body-5-anatomy-of-the-aimessage-response-object-code">
                             <div class="code-ref-header"><span class="code-ref-title">04 Inspect The Response Object</span><span class="code-ref-file">04_inspect_the_response_object.py</span></div>
 <pre><code data-lang="python">
-&quot;&quot;&quot;
-===============================================================================
- Future with Shivank — AI Harness
- Section 1 · Script 04 · What exactly comes back from an LLM call?
-===============================================================================
-
-WHAT THIS FILE TEACHES
-----------------------
-In Scripts 02/03 we only printed the answer text. But chain.invoke() returns a
-rich object called an AIMessage. Knowing its fields is essential for agents:
-in Section 2 onwards, the SAME object carries the model&#x27;s tool calls.
-
-This script prints every important field — the same things you would see if
-you put a breakpoint on `print(response.text)` and explored `response` in your
-IDE&#x27;s debugger.
-
-    AIMessage
-    ├── type               &quot;ai&quot;  (vs &quot;human&quot;, &quot;system&quot;, &quot;tool&quot;)
-    ├── content            the raw content (a string, or a list of blocks)
-    ├── text               the answer as one plain string  ← use this
-    ├── tool_calls         [] for now — filled when the model wants a tool
-    ├── usage_metadata     input / output / total tokens  → cost
-    ├── response_metadata  model name, finish reason, provider ...
-    └── id                 unique id of this response
-
-PREREQUISITES
--------------
-    OPENAI_API_KEY in .env                (default: cloud model)
-    or Ollama running + `ollama pull gemma3:270m`   (use --local)
-
-HOW TO RUN
-----------
-    uv run python 04_inspect_the_response_object.py            # OpenAI
-    uv run python 04_inspect_the_response_object.py --local    # Ollama
-
-EXPECTED OUTPUT (sample; numbers and ids differ on every run)
--------------------------------------------------------------
-    Calling gpt-5.6-sol ...
-
-    type(response)        : AIMessage
-    response.type         : ai
-    response.text[:80]    : 1. Headline: From newspaper boy in Rameswaram to India&#x27;s &quot;Missile Man&quot; and Presi...
-    response.tool_calls   : []
-    usage_metadata        : {&#x27;input_tokens&#x27;: 412, &#x27;output_tokens&#x27;: 386, &#x27;total_tokens&#x27;: 798, ...}
-    response_metadata keys: [&#x27;id&#x27;, &#x27;created_at&#x27;, &#x27;model&#x27;, &#x27;status&#x27;, &#x27;model_provider&#x27;, &#x27;model_name&#x27;, ...]
-    model_name            : gpt-5.6-sol
-    response.id           : resp_0a1b2c...
-    content is a          : list  (Responses-API content blocks) — that&#x27;s why we use .text
-
-With --local you will see content is a `str`, a model_name like &#x27;gemma3:270m&#x27;
-and Ollama-specific metadata such as &#x27;done_reason&#x27; and &#x27;total_duration&#x27;.
-===============================================================================
-&quot;&quot;&quot;
-
-# `os` reads model overrides from .env; `sys.argv` checks for the `--local` CLI flag.
 import os
 import sys
 
-# Loads OPENAI_API_KEY / OLLAMA_MODEL before instantiating the selected chat model.
 from dotenv import load_dotenv
-# ... (see full file: 04_inspect_the_response_object.py)
+
+# Loads OPENAI_API_KEY / OLLAMA_MODEL before instantiating the selected chat model.
+load_dotenv()
+
+from langchain_core.prompts import PromptTemplate  # noqa: E402
+
+from sample_data import PERSON_INFORMATION  # noqa: E402
+
+OPENAI_MODEL = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-5.6-sol&quot;)
+OLLAMA_MODEL = os.getenv(&quot;OLLAMA_MODEL&quot;, &quot;gemma3:270m&quot;)
+
+PROFILE_TEMPLATE = &quot;&quot;&quot;Here is a short biography:
+{information}
+
+Using only this text, give me:
+1. A one-line headline about this person
+2. A three-bullet summary a 12-year-old would understand
+3. One question you would ask them in an interview
+&quot;&quot;&quot;
+
+
+# -----------------------------------------------------------------------------
+# make_llm()
+# -----------------------------------------------------------------------------
+# Returns either a cloud (ChatOpenAI) or local (ChatOllama) chat model.
+# Both share the exact same Runnable interface, so downstream code is provider-agnostic.
+#
+#   Input : use_local (bool)
+#   Output: (llm, model_name)
+def make_llm(use_local: bool):
+    if use_local:
+        from langchain_ollama import ChatOllama
+
+        return ChatOllama(temperature=0, model=OLLAMA_MODEL), OLLAMA_MODEL
+
+    from langchain_openai import ChatOpenAI
+
+    return ChatOpenAI(temperature=0, model=OPENAI_MODEL), OPENAI_MODEL
+
+
+# ↑ Example:
+#   make_llm(use_local=False) -&gt; (ChatOpenAI(model=&quot;gpt-5.6-sol&quot;), &quot;gpt-5.6-sol&quot;)
+#   make_llm(use_local=True)  -&gt; (ChatOllama(model=&quot;gemma3:270m&quot;), &quot;gemma3:270m&quot;)
+
+
+# -----------------------------------------------------------------------------
+# inspect_ai_message()
+# -----------------------------------------------------------------------------
+# Prints every key field of an AIMessage — the same attributes you&#x27;d inspect in a
+# debugger, including `tool_calls` (which bridges chains to agents in Section 2).
+#
+#   Input : response (AIMessage)
+#   Output: None (prints structured inspection lines to the terminal)
+def inspect_ai_message(response) -&gt; None:
+    preview = response.text[:80].replace(&quot;\n&quot;, &quot;\\n&quot;)
+    # -&gt; &#x27;1. Headline: From newspaper boy in Rameswaram to India\&#x27;s &quot;Missile Man&quot; and Presi&#x27;
+    print(f&quot;type(response)        : {type(response).__name__}&quot;)
+    # -&gt; AIMessage
+    print(f&quot;response.type         : {response.type}&quot;)
+    # -&gt; &quot;ai&quot; (vs. &quot;human&quot;, &quot;system&quot;, &quot;tool&quot;)
+    print(f&quot;response.text[:80]    : {preview}...&quot;)
+    print(f&quot;response.tool_calls   : {response.tool_calls}&quot;)
+    # -&gt; [] for plain text replies; populated with tool requests in agent loops
+
+    # usage_metadata is LangChain&#x27;s standardized, provider-independent token count.
+    print(f&quot;usage_metadata        : {response.usage_metadata}&quot;)
+    # -&gt; {&#x27;input_tokens&#x27;: 412, &#x27;output_tokens&#x27;: 386, &#x27;total_tokens&#x27;: 798}
+
+    # response_metadata is provider-specific (OpenAI and Ollama expose different keys).
+    print(f&quot;response_metadata keys: {list(response.response_metadata.keys())}&quot;)
+    # -&gt; [&#x27;id&#x27;, &#x27;created_at&#x27;, &#x27;model&#x27;, &#x27;status&#x27;, &#x27;model_provider&#x27;, &#x27;model_name&#x27;]
+    print(
+        f&quot;model_name            : {response.response_metadata.get(&#x27;model_name&#x27;) or response.response_metadata.get(&#x27;model&#x27;)}&quot;
+    )
+    # -&gt; &quot;gpt-5.6-sol&quot; (OpenAI uses &#x27;model_name&#x27;; Ollama uses &#x27;model&#x27;)
+    print(f&quot;response.id           : {response.id}&quot;)
+    # -&gt; &quot;resp_0a1b2c3d4e5f&quot;
+
+    kind = type(response.content).__name__
+    # -&gt; &quot;list&quot; on OpenAI Responses API; &quot;str&quot; on Ollama
+    note = (
+        &quot;  (Responses-API content blocks) — that&#x27;s why we use .text&quot;
+        if kind == &quot;list&quot;
+        else &quot;&quot;
+    )
+    print(f&quot;content is a          : {kind}{note}&quot;)
+
+
+def main() -&gt; None:
+    # Pass `--local` on the CLI to inspect an Ollama AIMessage instead of OpenAI.
+    use_local = &quot;--local&quot; in sys.argv
+    llm, model_name = make_llm(use_local)
+    print(f&quot;Calling {model_name} ...\n&quot;)
+
+    # PromptTemplate.from_template() infers input_variables=[&#x27;information&#x27;] automatically.
+    chain = PromptTemplate.from_template(PROFILE_TEMPLATE) | llm
+    response = chain.invoke({&quot;information&quot;: PERSON_INFORMATION})
+
+    inspect_ai_message(response)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </code></pre>
 <div class="code-output">
     <div class="code-output-header"><span class="code-output-label">Sample Output</span></div>

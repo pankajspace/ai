@@ -174,69 +174,91 @@ flowchart LR
 **01 Agent With Placeholder Tool** (`01_agent_with_placeholder_tool.py`)
 
 ```python
-"""
-===============================================================================
- Future with Shivank — AI Harness
- Section 2 · Script 01 · Your first agent: an LLM + one (fake) tool
-===============================================================================
+import os
 
-WHAT THIS FILE TEACHES
-----------------------
-An LLM on its own can only produce text. It doesn't know today's weather, this
-week's news or the current price of anything. An AGENT fixes that:
+from dotenv import load_dotenv
 
-    agent = LLM (the "brain" that decides)  +  TOOLS (functions it may call)
+# Load OPENAI_API_KEY (and optional LANGSMITH_* settings) BEFORE creating the LLM client.
+load_dotenv()
 
-LangChain's `create_agent(model, tools)` builds the whole loop for you:
-  1. send the question + the list of tools to the LLM
-  2. if the LLM answers "please call tool X with args Y" → run X(Y)
-  3. send the tool result back to the LLM, repeat until it answers in plain text
+from langchain.agents import create_agent  # noqa: E402
+from langchain.tools import tool  # noqa: E402
+from langchain_core.messages import HumanMessage  # noqa: E402
+from langchain_openai import ChatOpenAI  # noqa: E402
 
-To focus purely on the MECHANICS, our `search` tool is a placeholder: whatever
-you ask, it returns the same fixed weather report for Bengaluru. In Script 02
-we swap in a real web search — and nothing else changes.
+from agent_trace_printer import print_agent_trace  # noqa: E402
 
-PREREQUISITES (.env)
---------------------
-    OPENAI_API_KEY=sk-...
-    OPENAI_MODEL=gpt-5.6-sol            # optional (default)
-    LANGSMITH_TRACING=true              # optional — see the trace in LangSmith
-    LANGSMITH_API_KEY=lsv2_...
-    LANGSMITH_PROJECT=section-02-first-agent
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
+QUESTION = "What's the weather like in Bengaluru right now?"
 
-HOW TO RUN
-----------
-    uv run python 01_agent_with_placeholder_tool.py
 
-EXPECTED OUTPUT (the query and final wording may vary slightly)
----------------------------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    🔎 search tool called with: Bengaluru weather now      ← printed INSIDE our tool
+# -----------------------------------------------------------------------------
+# search()  —  a LangChain TOOL (placeholder implementation)
+# -----------------------------------------------------------------------------
+# @tool converts an ordinary Python function into a schema the LLM can read:
+#   - function NAME  -> "search"
+#   - TYPE HINTS     -> query: str, returns str
+#   - DOCSTRING      -> tells the model WHEN to call the tool and what `query` means
+# The LLM never executes Python; it returns a structured tool-call request and
+# LangChain runs this function on its behalf.
+@tool
+def search(query: str) -> str:
+    """Look up live information on the internet.
 
-    The agent produced 4 messages:
-      [0] HumanMessage : What's the weather like in Bengaluru right now?
-      [1] AIMessage    : 🛠  tool call → search({'query': 'Bengaluru weather now'})
-      [2] ToolMessage  : (search) Bengaluru right now: 24°C, light drizzle, humidity 78%
-      [3] AIMessage    : It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
+    Use this for anything that changes over time and that you cannot know
+    from memory: today's weather, recent news, current prices, upcoming events.
 
-    FINAL ANSWER:
-    It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity — keep an umbrella handy!
+    Args:
+        query: What to look up, as a short search phrase.
 
-WHAT TO NOTICE
---------------
-• The LLM wrote the query "Bengaluru weather now" itself — it read our
-  docstring and decided the tool was worth calling.
-• The LLM never runs code. Message [1] is only a REQUEST; LangChain executed
-  the function and stored the result in message [2].
-• In LangSmith (optional) you'll see two "ChatOpenAI" calls with the tool
-  call in between — the agent loop made visible.
-===============================================================================
-"""
-# ... (see full file: 01_agent_with_placeholder_tool.py)
-# Key pattern in the body:
-# - `@tool` converts a Python function + its docstring + type hints into a JSON
-#   tool schema the LLM can read and invoke.
-# - `create_agent(model, tools=[search])` wires the ReAct think -> act -> observe loop.
+    Returns:
+        The most relevant result as plain text.
+    """
+    print(f"🔎 search tool called with: {query}")
+    # -> 🔎 search tool called with: Bengaluru weather now
+    return "Bengaluru right now: 24°C, light drizzle, humidity 78%"
+
+
+# ↑ You can also invoke a @tool directly when unit-testing without an LLM:
+#   search.invoke({"query": "Bengaluru weather now"})
+#   -> "Bengaluru right now: 24°C, light drizzle, humidity 78%"
+#   search.name        -> "search"
+#   search.description -> "Look up live information on the internet. ..."
+
+
+# -----------------------------------------------------------------------------
+# Build the agent: a reasoning engine (LLM) + a list of tools
+# -----------------------------------------------------------------------------
+llm = ChatOpenAI(model=OPENAI_MODEL)
+tools = [search]
+
+# create_agent() wires the full ReAct loop automatically:
+#   1. Send messages + tool schemas to the LLM
+#   2. If the LLM returns tool_calls, run each tool and append a ToolMessage
+#   3. Repeat until the LLM replies in plain text with no more tool_calls
+agent = create_agent(model=llm, tools=tools)
+
+
+def main() -> None:
+    print("Hello from Future with Shivank — AI Harness!")
+
+    # An agent takes a dict with a "messages" list — the same shape as a chat history.
+    result = agent.invoke({"messages": [HumanMessage(content=QUESTION)]})
+    # -> {
+    #      "messages": [
+    #        HumanMessage(content="What's the weather like in Bengaluru right now?"),
+    #        AIMessage(content="", tool_calls=[{'name': 'search', 'args': {'query': 'Bengaluru weather now'}, ...}]),
+    #        ToolMessage(name="search", content="Bengaluru right now: 24°C, light drizzle, humidity 78%"),
+    #        AIMessage(content="It's about 24°C in Bengaluru right now, with light drizzle and 78% humidity...")
+    #      ]
+    #    }
+
+    # Print each message turn in the loop followed by the final answer.
+    print_agent_trace(result)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 **Sample Output:**
@@ -298,69 +320,88 @@ flowchart LR
 **02 Agent With Tavily Sdk Tool** (`02_agent_with_tavily_sdk_tool.py`)
 
 ```python
-"""
-===============================================================================
- Future with Shivank — AI Harness
- Section 2 · Script 02 · Give the agent REAL web search (your own Tavily tool)
-===============================================================================
-
-WHAT THIS FILE TEACHES
-----------------------
-Same agent as Script 01. The ONLY change is the inside of the `search` tool:
-instead of a hard-coded string it now calls Tavily, a search API built for
-LLMs (free tier: 1,000 credits/month at https://app.tavily.com).
-
-    Script 01:  return "Bengaluru right now: 24°C, light drizzle, ..."
-    Script 02:  return tavily.search(query=query)      ← real internet results
-
-This is "writing your own tool around a vendor SDK". In Script 03 we replace
-our hand-written tool with the vendor's ready-made LangChain tool and compare.
-
-PREREQUISITES (.env)
---------------------
-    OPENAI_API_KEY=sk-...
-    TAVILY_API_KEY=tvly-...      ← must be EXACTLY this name; the SDK looks it up
-
-HOW TO RUN
-----------
-    # default question (meetups — the agent may search several times)
-    uv run python 02_agent_with_tavily_sdk_tool.py
-
-    # any question you like, e.g. the weather question from Script 01
-    uv run python 02_agent_with_tavily_sdk_tool.py "What's the weather like in Bengaluru right now?"
-
-EXPECTED OUTPUT (sample — live web results change every day)
-------------------------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    Question: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
-    🔎 search tool called with: upcoming AI meetups Bengaluru
-    🔎 search tool called with: developer meetups Bangalore this month
-    ...                                   ← the LLM may call the tool several
-                                            times IN PARALLEL with different queries
-
-    The agent produced 6 messages:
-      [0] HumanMessage : Find 3 upcoming AI or developer meetups in Bengaluru ...
-      [1] AIMessage    : 🛠  tool call → search({'query': 'upcoming AI meetups Bengaluru'})
-      [1] AIMessage    : 🛠  tool call → search({'query': 'developer meetups Bangalore this month'})
-      [2] ToolMessage  : (search) {"query": "upcoming AI meetups Bengaluru", "results": [{"url": "https://www.meetup.com/...
-      [3] ToolMessage  : (search) {"query": "developer meetups Bangalore this month", "results": [...
-      ...
-    FINAL ANSWER:
-    Here are 3 upcoming meetups in Bengaluru:
-    1) <meetup name> — <date> — <venue> — https://www.meetup.com/...
-    2) ...
-
-    For the weather question you get a live report instead, e.g.
-    "It's 23°C and partly cloudy in Bengaluru right now (source: ...)".
-===============================================================================
-"""
-
-# Reads OPENAI_MODEL and verifies TAVILY_API_KEY after load_dotenv() runs.
 import os
-# ... (see full file: 02_agent_with_tavily_sdk_tool.py)
-# Key pattern in the body:
-# - Replacing only the body of `@tool def search(query: str)` swaps fake data for
-#   live Tavily web search while keeping the agent loop and trace printer identical.
+import sys
+
+from dotenv import load_dotenv
+
+# Loads OPENAI_API_KEY and TAVILY_API_KEY into os.environ before SDK clients initialize.
+load_dotenv()
+
+from langchain.agents import create_agent  # noqa: E402
+from langchain.tools import tool  # noqa: E402
+from langchain_core.messages import HumanMessage  # noqa: E402
+from langchain_openai import ChatOpenAI  # noqa: E402
+from tavily import TavilyClient  # noqa: E402
+
+from agent_trace_printer import print_agent_trace  # noqa: E402
+
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
+
+DEFAULT_QUESTION = (
+    "Find 3 upcoming AI or developer meetups in Bengaluru and give the date, "
+    "venue and a link for each."
+)
+
+# The raw Tavily SDK client automatically reads TAVILY_API_KEY from os.environ.
+tavily = TavilyClient()
+
+
+# -----------------------------------------------------------------------------
+# search()  —  our own @tool wrapper, now backed by live Tavily web search
+# -----------------------------------------------------------------------------
+# Same name, docstring, and argument as Script 01, so the LLM sees the exact same
+# tool contract — only the function body changed from a fake string to a live API call.
+# Returning a `dict` works seamlessly: LangChain serializes it to JSON text inside ToolMessage.
+@tool
+def search(query: str) -> dict:
+    """Look up live information on the internet.
+
+    Use this for anything that changes over time and that you cannot know
+    from memory: today's weather, recent news, current prices, upcoming events.
+
+    Args:
+        query: What to look up, as a short search phrase.
+
+    Returns:
+        The most relevant results, each with a title, URL and short snippet.
+    """
+    print(f"🔎 search tool called with: {query}")
+    # -> 🔎 search tool called with: upcoming AI meetups Bengaluru
+    return tavily.search(query=query)  # tip: tavily.search(query=query, max_results=5)
+    # -> {
+    #      "query": "upcoming AI meetups Bengaluru",
+    #      "results": [
+    #        {"title": "Bengaluru AI Builders | Meetup", "url": "https://www.meetup.com/...",
+    #         "content": "<snippet>", "score": 0.93}, ...
+    #      ],
+    #      "response_time": 1.2
+    #    }
+
+
+# Notice the agent construction is 100% identical to Script 01.
+llm = ChatOpenAI(model=OPENAI_MODEL)
+tools = [search]
+agent = create_agent(model=llm, tools=tools)
+
+
+def main() -> None:
+    print("Hello from Future with Shivank — AI Harness!")
+
+    # Accept an optional custom question from CLI arguments, or fall back to DEFAULT_QUESTION.
+    question = " ".join(sys.argv[1:]) or DEFAULT_QUESTION
+    # -> "Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each."
+    print(f"Question: {question}")
+
+    # For open-ended research questions, the LLM may emit multiple parallel tool_calls
+    # in a single AIMessage and loop across several search rounds before answering.
+    result = agent.invoke({"messages": [HumanMessage(content=question)]})
+    # -> {"messages": [HumanMessage, AIMessage(2 tool_calls), ToolMessage, ToolMessage, ..., AIMessage(final)]}
+    print_agent_trace(result)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 **Sample Output:**
@@ -417,68 +458,61 @@ When integrating a third-party service (like Tavily), you have two options: wrap
 **03 Agent With Builtin Tavily Tool** (`03_agent_with_builtin_tavily_tool.py`)
 
 ```python
-"""
-===============================================================================
- Future with Shivank — AI Harness
- Section 2 · Script 03 · Use the vendor's ready-made LangChain tool (TavilySearch)
-===============================================================================
+import os
+import sys
 
-WHAT THIS FILE TEACHES
-----------------------
-In Script 02 we wrapped the Tavily SDK in our own @tool. Tavily also publishes
-an official LangChain integration, `langchain_tavily.TavilySearch`. Using it:
+from dotenv import load_dotenv
 
-  • deletes our custom function — less code for us to maintain;
-  • gives the LLM a much richer "menu card": besides `query`, the model may set
-    optional arguments such as `include_domains`, `search_depth`, `time_range`
-    or `topic`, all documented by the vendor;
-  • keeps the tool up to date when the vendor's API changes.
+load_dotenv()
 
-    Script 02:  tools = [search]            ← our hand-written tool
-    Script 03:  tools = [TavilySearch()]    ← vendor-maintained tool
+from langchain.agents import create_agent  # noqa: E402
+from langchain_core.messages import HumanMessage  # noqa: E402
+from langchain_openai import ChatOpenAI  # noqa: E402
+from langchain_tavily import TavilySearch  # noqa: E402
 
-Rule of thumb: if a well-maintained integration exists, prefer it over writing
-your own wrapper.
+from agent_trace_printer import print_agent_trace  # noqa: E402
 
-PREREQUISITES (.env)
---------------------
-    OPENAI_API_KEY=sk-...
-    TAVILY_API_KEY=tvly-...
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
 
-HOW TO RUN
-----------
-    uv run python 03_agent_with_builtin_tavily_tool.py
-    uv run python 03_agent_with_builtin_tavily_tool.py "Which team won the most recent IPL final?"
+DEFAULT_QUESTION = (
+    "Find 3 upcoming AI or developer meetups in Bengaluru and give the date, "
+    "venue and a link for each."
+)
 
-EXPECTED OUTPUT (sample — live results change)
-----------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    Tool name the LLM sees: tavily_search
-    Question: Find 3 upcoming AI or developer meetups in Bengaluru and give the date, venue and a link for each.
+llm = ChatOpenAI(model=OPENAI_MODEL)
 
-    The agent produced 4 messages:
-      [0] HumanMessage : Find 3 upcoming AI or developer meetups in Bengaluru ...
-      [1] AIMessage    : 🛠  tool call → tavily_search({'query': 'upcoming AI developer meetups Bengaluru',
-                                                         'time_range': 'month', 'topic': 'general'})
-      [2] ToolMessage  : (tavily_search) {"query": "upcoming AI developer meetups Bengaluru", "follow_up_questions": null, "answer": null, "images": [], "results": [{"title": "... Bengaluru | Meetup", ...
-      [3] AIMessage    : Here are 3 upcoming meetups in Bengaluru: ...
+# Official vendor-maintained LangChain tool — replaces our hand-written @tool wrapper
+# from Script 02 and reads TAVILY_API_KEY from os.environ automatically.
+# Exposes a richer Pydantic schema (`query`, `time_range`, `topic`, `include_domains`,
+# `search_depth`, etc.) so the LLM can narrow searches on its own.
+search_tool = TavilySearch()
+# -> search_tool.name == "tavily_search"
+# -> list(search_tool.args.keys()) == [
+#      'query', 'include_domains', 'exclude_domains', 'search_depth',
+#      'include_images', 'time_range', 'topic', 'start_date', 'end_date'
+#    ]
 
-    FINAL ANSWER:
-    Here are 3 upcoming meetups in Bengaluru:
-    1) <meetup name> — <date> — <venue> — https://www.meetup.com/...
-    2) ...
+tools = [search_tool]
+agent = create_agent(model=llm, tools=tools)
 
-WHAT TO NOTICE
---------------
-The tool is now called `tavily_search`, and the LLM chose EXTRA arguments
-(time_range='month', topic='general') on its own, because the vendor's tool
-description tells it those options exist. Our own tool in Script 02 only
-offered `query`.
-===============================================================================
-# ... (see full file: 03_agent_with_builtin_tavily_tool.py)
-# Key pattern in the body:
-# - Vendor-supplied tools expose richer Pydantic argument schemas (`time_range`,
-#   `topic`, `include_domains`) so the LLM can narrow searches without custom glue code.
+
+def main() -> None:
+    print("Hello from Future with Shivank — AI Harness!")
+    print(f"Tool name the LLM sees: {search_tool.name}")
+    # -> Tool name the LLM sees: tavily_search
+
+    question = " ".join(sys.argv[1:]) or DEFAULT_QUESTION
+    print(f"Question: {question}")
+
+    result = agent.invoke({"messages": [HumanMessage(content=question)]})
+    # -> AIMessage tool_call now uses optional vendor params automatically:
+    #    tavily_search({'query': 'upcoming AI developer meetups Bengaluru',
+    #                   'time_range': 'month', 'topic': 'general'})
+    print_agent_trace(result)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 **Sample Output:**
@@ -557,69 +591,103 @@ flowchart TD
 **04 Agent With Structured Output** (`04_agent_with_structured_output.py`)
 
 ```python
-"""
-===============================================================================
- Future with Shivank — AI Harness
- Section 2 · Script 04 · Structured output: make the agent return a Python object
-===============================================================================
+import os
 
-WHAT THIS FILE TEACHES
-----------------------
-Free-text answers are great for humans but painful for programs ("which part
-of this paragraph is the link?"). With `response_format=<Pydantic model>` the
-agent must ALSO return its answer as data that matches a schema we define:
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
 
-    class AgentAnswer(BaseModel):
-        answer: str
-        sources: list[Source]        # Source = {title: str, url: str}
+load_dotenv()
 
-    result["structured_response"]
-      →  AgentAnswer(answer="...", sources=[Source(title="...", url="https://...")])
+from langchain.agents import create_agent  # noqa: E402
+from langchain_core.messages import HumanMessage  # noqa: E402
+from langchain_openai import ChatOpenAI  # noqa: E402
+from langchain_tavily import TavilySearch  # noqa: E402
 
-Now your code can do `for s in result["structured_response"].sources: ...`
-— e.g. show each meetup link as a button in an app — with no parsing at all.
+from agent_trace_printer import print_agent_trace  # noqa: E402
 
-HOW LANGCHAIN ENFORCES THE SCHEMA (two strategies, chosen automatically)
-------------------------------------------------------------------------
-• ProviderStrategy — the model provider supports native structured output
-  (OpenAI, Anthropic, xAI ...). LangChain passes the schema to the API and the
-  provider guarantees the JSON matches it. Used here with OpenAI.
-• ToolStrategy — for models without native support. LangChain gives the LLM
-  one extra "tool" whose arguments ARE the schema and asks it to call that
-  tool to finish. Same result, different mechanism.
-You can force one: response_format=ToolStrategy(AgentAnswer) or
-ProviderStrategy(AgentAnswer) (import from langchain.agents.structured_output).
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
 
-PREREQUISITES (.env)
---------------------
-    OPENAI_API_KEY=sk-...
-    TAVILY_API_KEY=tvly-...
+QUESTION = (
+    "Find 3 upcoming AI or developer meetups in Bengaluru and give the date, "
+    "venue and a link for each."
+)
 
-HOW TO RUN
-----------
-    uv run python 04_agent_with_structured_output.py
 
-EXPECTED OUTPUT (sample — live results change)
-----------------------------------------------
-    Hello from Future with Shivank — AI Harness!
-    ... (message trail as in Script 03) ...
+# -----------------------------------------------------------------------------
+# The OUTPUT SCHEMA (Pydantic models)
+# -----------------------------------------------------------------------------
+# Pydantic classes define the exact data contract we require back. Both class
+# docstrings and Field(description=...) strings are sent to the LLM as schema
+# instructions — just like @tool docstrings.
+class Source(BaseModel):
+    """A web page the answer is based on."""
 
-    ============================================================
-    STRUCTURED RESPONSE
-    ============================================================
-    type: AgentAnswer
-    answer:
-      Here are 3 upcoming meetups in Bengaluru:
-      1) <meetup name> — <date> — <venue>
-      2) ...
-    sources (3):
-      - <meetup 1 title>
-        https://www.meetup.com/...
-# ... (see full file: 04_agent_with_structured_output.py)
-# Key pattern in the body:
-# - Passing `response_format=AgentAnswer` to `create_agent(...)` guarantees a
-#   validated Pydantic instance under `result["structured_response"]`, eliminating
-#   fragile regex or JSON string parsing in downstream application code.
+    title: str = Field(description="Short title of the page, e.g. the event name")
+    url: str = Field(description="Full link to the page, starting with https://")
+
+
+# ↑ Example: Source(title="Bengaluru AI Builders", url="https://www.meetup.com/...")
+
+
+class AgentAnswer(BaseModel):
+    """The agent's final reply: a readable answer plus the pages it used."""
+
+    answer: str = Field(description="The answer to the user's question, in plain text")
+    sources: list[Source] = Field(
+        default_factory=list,  # defaults to [] if the agent cites no pages
+        description="Every web page used to write the answer",
+    )
+
+
+# ↑ Example:
+#   AgentAnswer(answer="Here are 3 meetups ...", sources=[Source(title="...", url="https://...")])
+#   .model_dump() -> {"answer": "Here are 3 meetups ...", "sources": [{"title": "...", "url": "..."}]}
+
+
+llm = ChatOpenAI(model=OPENAI_MODEL)
+search_tool = TavilySearch()
+tools = [search_tool]
+
+# Passing `response_format=AgentAnswer` is the ONLY change compared with Script 03.
+# LangChain automatically selects ProviderStrategy (native JSON schema on OpenAI)
+# or ToolStrategy (synthetic finishing tool on providers without native support).
+agent = create_agent(model=llm, tools=tools, response_format=AgentAnswer)
+
+
+def main() -> None:
+    print("Hello from Future with Shivank — AI Harness!")
+    result = agent.invoke({"messages": [HumanMessage(content=QUESTION)]})
+    # -> {
+    #      "messages": [HumanMessage, AIMessage(tool_calls), ToolMessage, AIMessage(JSON)],
+    #      "structured_response": AgentAnswer(
+    #        answer="Here are 3 upcoming meetups in Bengaluru: ...",
+    #        sources=[Source(title="...", url="https://www.meetup.com/..."), ...]
+    #      )
+    #    }
+
+    # The usual message trail is still available for debugging/observability ...
+    print_agent_trace(result)
+
+    # ... plus a NEW key holding a validated Pydantic AgentAnswer instance — no regex
+    # or manual json.loads() required in downstream application code.
+    structured: AgentAnswer = result["structured_response"]
+    print("\n" + "=" * 60)
+    print("STRUCTURED RESPONSE")
+    print("=" * 60)
+    print(f"type: {type(structured).__name__}")
+    # -> type: AgentAnswer
+    print("answer:")
+    for line in structured.answer.splitlines():
+        print(f"  {line}")
+    print(f"sources ({len(structured.sources)}):")
+    # -> sources (3):
+    for source in structured.sources:
+        print(f"  - {source.title}")
+        print(f"    {source.url}")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 **Sample Output:**
