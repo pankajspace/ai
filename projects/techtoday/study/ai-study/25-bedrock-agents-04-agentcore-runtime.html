@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>25.4 AgentCore Fundamentals &amp; Single-Agent Runtime (Sections 9–10) | AI Study | TechToday</title>
+    <meta name="description" content="Strands Agents fundamentals, why Bedrock Agents Classic closed in favor of Amazon Bedrock AgentCore, 3-line BedrockAgentCoreApp cloud deployment via CodeBuild ARM64, dual IAM boundaries, session microVMs, immutable versions, and pricing." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="25-bedrock-agents.html" class="nav-back-link">&larr; Bedrock &amp; AgentCore</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9">1. Agent Fundamentals &amp; Why AgentCore Replaced Classic Agents (Section 9)</a></li><li><a href="#2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0">2. Laptop Setup, AWS SSO Auth &amp; Read-Only Account Audit (Part 0)</a></li><li><a href="#3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime">3. 3-Line Cloud Adaptation &amp; Container Deployment to AgentCore Runtime</a></li><li><a href="#4-session-microvms-lifecycle-versions-pricing-teardown">4. Session MicroVMs, Lifecycle Versions, Pricing &amp; Teardown</a></li><li><a href="#5-quick-self-check-questions">5. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="25-bedrock-agents-04-agentcore-runtime">25.4 AgentCore Fundamentals &amp; Single-Agent Runtime — Conceptual Revision Guide<a class="headerlink" href="#25-bedrock-agents-04-agentcore-runtime" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for <strong>Sections 9 &amp; 10</strong> of <code>09-bedrock-agents</code> (<code>sections9-12_agents_teaching_guide.html</code> Parts 0–B, <code>00_check_account.ipynb</code>, <code>s10_agentcore_runtime/</code>). Bridges the transition from fixed serverless pipelines to <strong>autonomous Strands Agents</strong> (<code>Model + System Prompt + @tool + Loop</code>), maps the <strong>6-service Amazon Bedrock AgentCore</strong> platform, and deploys a local Strands agent onto <strong>AgentCore Runtime</strong> hardware-isolated session <strong>microVMs</strong>.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>5 Sections</span> <span class="dot">&bull;</span> <span>3 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>9 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9" data-topic="1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9" class="topic-title">Agent Fundamentals &amp; Why AgentCore Replaced Classic Agents (Section 9)<a class="headerlink" href="#1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9">
+                    <div class="part-section is-collapsed" id="1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-notes/sections9-12_agents_teaching_guide.html</code> (Part 0 &amp; Part A), <code>bedrock-agents-code/00_check_account.ipynb</code></p>
+<div class="study-diagram" data-diagram-id="m25d-d1" aria-label="Figure 1: The Strands Agent Reasoning Loop vs. Fixed Pipelines">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: The Strands Agent Reasoning Loop vs. Fixed Pipelines</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>AGENTIC CONTROL LOOP</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: The Strands Agent Reasoning Loop vs. Fixed Pipelines">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: The Strands Agent Reasoning Loop vs. Fixed Pipelines">
+<defs>
+<linearGradient id="grad-m25d-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25d-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25d-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25d-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25d-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25d-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25d-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25d-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25d-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25d-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25d-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="193.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="133.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. User Goal</text>
+<rect x="37.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Natural-language</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  multi-step query</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• e.g. &#x27;Weather +</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  42 * 7?&#x27;</text>
+<text x="133.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Input Prompt</text>
+<rect x="265.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25d-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="274.5" y="47.0" width="193.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="371.2" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. BedrockModel</text>
+<rect x="274.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="280.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Claude Sonnet 4.6</text>
+<text x="280.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Reads system_prompt</text>
+<text x="280.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Sees @tool names,</text>
+<text x="280.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  types, docstrings</text>
+<text x="371.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Reasoning Brain</text>
+<rect x="503.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25d-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="512.0" y="47.0" width="193.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="608.8" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. toolUse Dispatch</text>
+<rect x="512.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="518.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Emits toolUse JSON</text>
+<text x="518.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Strands runs Python</text>
+<text x="518.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  calculator/weather</text>
+<text x="518.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Returns toolResult</text>
+<text x="608.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Tool Execution</text>
+<rect x="740.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25d-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="749.5" y="47.0" width="193.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="846.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Final Synthesis</text>
+<rect x="749.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="755.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Loops until zero</text>
+<text x="755.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  more tools needed</text>
+<text x="755.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Grounded final</text>
+<text x="755.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  text response</text>
+<text x="846.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Completed Turn</text>
+<path d="M 241.5 133.0 L 261.5 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d1-cyan)" />
+<rect x="212.5" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="251.5" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">prompt</text>
+<path d="M 479.0 133.0 L 499.0 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d1-violet)" />
+<rect x="450.0" y="14.0" width="78.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">toolUse</text>
+<path d="M 716.5 133.0 L 736.5 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d1-amber)" />
+<rect x="656.3" y="14.0" width="140.4" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="726.5" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">toolResult + loop</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Instead of hardcoding a fixed sequence of Python steps, Strands exposes typed @tool schemas to Claude Sonnet 4.6 and loops automatically between model reasoning and local/cloud tool execution until the goal is satisfied.</p>
+</div>
+<h3 id="1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-four-building-blocks-of-every-strands-agent">Four Building Blocks of Every Strands Agent<a class="headerlink" href="#1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-four-building-blocks-of-every-strands-agent" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Model (<code>BedrockModel(model_id=&quot;us.anthropic.claude-sonnet-4-6&quot;)</code>):</strong> Always pin the model ID explicitly (using the <code>us.</code> Cross-Region Inference Profile) so agent behavior never shifts silently if SDK defaults change.</li>
+<li><strong>System Prompt:</strong> Defines persona, scope boundaries, and grounding rules (<em>&quot;Never invent a listing that a tool did not return&quot;</em>).</li>
+<li><strong>Tools (<code>@tool</code> decorator):</strong> How does the LLM know a Python function exists? Strands inspects <strong>only three things</strong>:
+<ol>
+<li><strong>Function name</strong> (<code>calculator</code>).</li>
+<li><strong>Type hints</strong> (<code>a: float, operator: str, b: float -&gt; float</code>).</li>
+<li><strong>Docstring + <code>Args:</code> descriptions</strong> — the model <strong>never</strong> sees the Python <code>if/else</code> body! Clear docstrings directly govern tool-calling accuracy.</li>
+</ol></li>
+<li><strong>Agent Loop:</strong> <code>agent(prompt)</code> automatically alternates <code>LLM → tool execution → LLM</code> until the model emits a plain-text answer.</li>
+</ol>
+<h3 id="1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-why-bedrock-agents-classic-closed-tour-of-amazon-bedrock-agentcore">Why Bedrock Agents (Classic) Closed &amp; Tour of Amazon Bedrock AgentCore<a class="headerlink" href="#1-agent-fundamentals-why-agentcore-replaced-classic-agents-section-9-why-bedrock-agents-classic-closed-tour-of-amazon-bedrock-agentcore" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>30 July 2026 Classic cutoff:</strong> AWS closed console-based <em>Bedrock Agents (Classic)</em> to new customers on 30 July 2026 in favor of <strong>Amazon Bedrock AgentCore</strong>. Classic agents locked teams into console-defined action groups and OpenAPI wiring; <strong>AgentCore is framework-agnostic cloud infrastructure</strong> that runs Strands, LangGraph, CrewAI, or custom Python unchanged.</li>
+<li><strong>Six services inside Amazon Bedrock AgentCore:</strong>
+<ol>
+<li><strong>AgentCore Runtime:</strong> Serverless, per-session hardware-isolated <strong>microVM</strong> hosting (<code>GET /ping</code>, <code>POST /invocations</code> on port <code>8080</code>).</li>
+<li><strong>AgentCore Memory:</strong> Managed Short-Term event logs + asynchronous Long-Term fact, preference, and summary extraction.</li>
+<li><strong>AgentCore Gateway:</strong> Exposes REST APIs and Lambda functions as <strong>MCP tools</strong> with built-in auth and semantic tool discovery.</li>
+<li><strong>AgentCore Identity:</strong> Handles inbound caller auth (IAM / OAuth) and outbound third-party API secrets safely outside prompts.</li>
+<li><strong>AgentCore Observability:</strong> Automatic <strong>OpenTelemetry</strong> traces, spans, latency breakdowns, and token dashboards in CloudWatch.</li>
+<li><strong>AgentCore Harness:</strong> Zero-code console managed agent loop for instant experiments (whereas Runtime hosts custom versioned Python).</li>
+</ol></li>
+<li><strong>Five Multi-Agent Collaboration Patterns:</strong>
+<ol>
+<li><strong>Agents as Tools (Hierarchical):</strong> Supervisor calls domain specialists wrapped as tools (built in Guide 05).</li>
+<li><strong>Swarm:</strong> Peer-to-peer handoffs between specialists without a central supervisor.</li>
+<li><strong>Graph:</strong> Deterministic code-enforced edges and conditional branches for strict compliance workflows.</li>
+<li><strong>Sequential Pipeline:</strong> Fixed assembly line (<code>Agent A → Agent B → Agent C</code>).</li>
+<li><strong>Parallel Fan-Out / Synthesizer:</strong> Concurrent specialist execution merged by an aggregator.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0" data-topic="2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0" class="topic-title">Laptop Setup, AWS SSO Auth &amp; Read-Only Account Audit (Part 0)<a class="headerlink" href="#2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0">
+                    <div class="part-section is-collapsed" id="2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-theory">
+<h3 id="2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-key-mental-models">Key Mental Models<a class="headerlink" href="#2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Local <code>.venv</code> + <code>uv</code> workflow:</strong> Keep laptop packages (<code>strands-agents</code>, <code>bedrock-agentcore</code>, <code>bedrock-agentcore-starter-toolkit</code>, <code>boto3</code>, <code>ddgs</code>) isolated in <code>.venv</code> so notebook kernels and deployment packagers resolve identical versions.</li>
+<li><strong>AWS SSO Profile vs. IAM Access Keys:</strong> Configure a named profile (<code>bedrock-course</code> in <code>us-west-2</code>) and call <code>os.environ.setdefault(&quot;AWS_PROFILE&quot;, &quot;bedrock-course&quot;)</code> <strong>before</strong> importing/initializing <code>boto3</code> on your laptop. When an SSO session expires (<code>Token has expired</code>), run <code>aws sso login --profile bedrock-course</code>.</li>
+<li><strong>Jupyter shell brace trap (<code>!python ... &#x27;{&quot;prompt&quot;: ...}&#x27;</code>):</strong> Never pass JSON strings inside <code>!</code> Jupyter shell lines — IPython treats <code>{...}</code> as Python string-formatting variables and mangles the JSON! Always invoke local CLI scripts via <code>subprocess.run([sys.executable, &quot;strands_claude_local.py&quot;, payload])</code>.</li>
+<li><strong>Why <code>calculator</code> is custom-written:</strong> <code>strands-agents-tools</code> removed <code>calculator</code> in v0.9.0; writing a 15-line <code>@tool def calculator(...)</code> avoids fragile extra dependencies while demonstrating typed parameter schemas.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-laptop-setup-aws-sso-auth-read-only-account-audit-part-0-code">
+<div class="code-ref-header"><span class="code-ref-title">Read-Only AWS Resource Audit &amp; Local Strands Agent</span><span class="code-ref-file">bedrock-agents-code/00_check_account.ipynb · s10_agentcore_runtime/strands_claude_local.py</span></div>
+<pre><code data-lang="python">
+# --- 1. Read-only account audit (00_check_account.ipynb: run before &amp; after labs) ---
+import os, boto3
+
+os.environ.setdefault(&quot;AWS_PROFILE&quot;, &quot;bedrock-course&quot;)
+os.environ.setdefault(&quot;AWS_REGION&quot;, &quot;us-west-2&quot;)
+REGION = &quot;us-west-2&quot;
+
+ac = boto3.client(&quot;bedrock-agentcore-control&quot;, region_name=REGION)
+print(&quot;AgentCore runtimes :&quot;, [r[&quot;agentRuntimeName&quot;] for r in ac.list_agent_runtimes()[&quot;agentRuntimes&quot;]])
+print(&quot;AgentCore memories :&quot;, [m[&quot;id&quot;] for m in ac.list_memories()[&quot;memories&quot;]])
+
+
+# --- 2. Local verification first (strands_claude_local.py: runs on laptop, zero AgentCore code) ---
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+
+@tool
+def weather() -&gt; str:
+    &quot;&quot;&quot;Get the current weather.&quot;&quot;&quot;
+    return &quot;very hot and UV levels are around 11&quot;
+
+
+@tool
+def calculator(a: float, operator: str, b: float) -&gt; float:
+    &quot;&quot;&quot;Do exact maths on two numbers.
+
+    Args:
+        a: The first number.
+        operator: One of &quot;+&quot;, &quot;-&quot;, &quot;*&quot; or &quot;/&quot;.
+        b: The second number.
+    &quot;&quot;&quot;
+    ops = {&quot;+&quot;: a + b, &quot;-&quot;: a - b, &quot;*&quot;: a * b, &quot;/&quot;: a / b}
+    if operator not in ops:
+        raise ValueError(f&quot;Unknown operator: {operator}&quot;)
+    return ops[operator]
+
+
+agent = Agent(
+    model=BedrockModel(model_id=&quot;us.anthropic.claude-sonnet-4-6&quot;),
+    tools=[calculator, weather],
+    system_prompt=&quot;You are a helpful assistant. You can help with math calculations, and tell the weather&quot;,
+)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# Account check before starting:
+AgentCore runtimes : []
+AgentCore memories : []
+
+# Local test from notebook via subprocess.run([sys.executable, &quot;strands_claude_local.py&quot;, payload]):
+Tool #1: weather
+The weather right now is very hot with UV levels around 11 — skip the jacket and wear sunscreen!
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime" data-topic="3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime" class="topic-title">3-Line Cloud Adaptation &amp; Container Deployment to AgentCore Runtime<a class="headerlink" href="#3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime">
+                    <div class="part-section is-collapsed" id="3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-code/s10_agentcore_runtime/strands_claude.py</code>, <code>s10_agentcore_runtime.ipynb</code>, <code>requirements.txt</code></p>
+<div class="study-diagram" data-diagram-id="m25d-d2" aria-label="Figure 2: CodeBuild ARM64 Deployment, Dual IAM Boundaries &amp; Session MicroVMs">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: CodeBuild ARM64 Deployment, Dual IAM Boundaries &amp; Session MicroVMs</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 10 RUNTIME TOPOLOGY</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: CodeBuild ARM64 Deployment, Dual IAM Boundaries &amp; Session MicroVMs">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: CodeBuild ARM64 Deployment, Dual IAM Boundaries &amp; Session MicroVMs">
+<defs>
+<linearGradient id="grad-m25d-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25d-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25d-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25d-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25d-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25d-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25d-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25d-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25d-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25d-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25d-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. configure()</text>
+<rect x="37.0" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Zero AWS changes</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Writes local YAML</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  + Dockerfile</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Entry: strands_</text>
+<text x="43.0" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  claude.py</text>
+<text x="110.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Local Config</text>
+<rect x="217.6" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25d-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="226.6" y="47.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="300.4" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. launch()</text>
+<rect x="226.6" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="232.6" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Zips source -&gt; S3</text>
+<text x="232.6" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• CodeBuild ARM64</text>
+<text x="232.6" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  (no local Docker!)</text>
+<text x="232.6" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Pushes to ECR</text>
+<text x="300.4" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Cloud Build</text>
+<rect x="407.2" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25d-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="416.2" y="47.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Runtime Control</text>
+<rect x="416.2" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="422.2" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Endpoint: DEFAULT</text>
+<text x="422.2" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Inbound IAM vs</text>
+<text x="422.2" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  Execution Role</text>
+<text x="422.2" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Immutable Ver 1..N</text>
+<text x="490.0" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">AgentCore Runtime</text>
+<rect x="596.8" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25d-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="47.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Session A VM</text>
+<rect x="605.8" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="611.8" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• sessionId #1 (&gt;=33)</text>
+<text x="611.8" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Port 8080 /ping &amp;</text>
+<text x="611.8" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  /invocations</text>
+<text x="611.8" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Warm RAM history</text>
+<text x="679.6" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">MicroVM #1</text>
+<rect x="786.4" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25d-d2-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="47.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="64.0" fill="#fecaca" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">5. Session B VM</text>
+<rect x="795.4" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="801.4" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• sessionId #2 (&gt;=33)</text>
+<text x="801.4" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Hardware-isolated</text>
+<text x="801.4" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  blank RAM state</text>
+<text x="801.4" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• CPU $0 when idle</text>
+<text x="869.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">MicroVM #2</text>
+<path d="M 195.6 133.0 L 213.6 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d2-cyan)" />
+<rect x="165.6" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">YAML</text>
+<path d="M 385.2 133.0 L 403.2 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d2-amber)" />
+<rect x="352.8" y="14.0" width="82.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="394.2" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">ECR Image</text>
+<path d="M 574.8 133.0 L 592.8 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d2-violet)" />
+<rect x="538.8" y="14.0" width="90.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="583.8" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Session #1</text>
+<path d="M 764.4 133.0 L 782.4 133.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25d-d2-emerald)" />
+<rect x="734.4" y="14.0" width="78.0" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Isolated</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">configure() writes local YAML/Dockerfile metadata; launch() builds an ARM64 container in AWS CodeBuild, pushes to ECR, and serves each 33+ char runtimeSessionId inside its own hardware-isolated microVM.</p>
+</div>
+<h3 id="3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-key-mental-models">Key Mental Models<a class="headerlink" href="#3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Only 3 lines change from <code>strands_claude_local.py</code> to <code>strands_claude.py</code>:</strong>
+<ol>
+<li><code>from bedrock_agentcore.runtime import BedrockAgentCoreApp</code></li>
+<li><code>app = BedrockAgentCoreApp()</code></li>
+<li><code>@app.entrypoint</code> on the handler function + <code>app.run()</code> under <code>if __name__ == &quot;__main__&quot;:</code> (exposing <code>GET /ping</code> health checks and <code>POST /invocations</code> on port <code>8080</code>). Notice <code>AWS_PROFILE</code> is <strong>deleted</strong> because inside AWS the microVM authenticates via its <strong>IAM execution role</strong>.</li>
+</ol></li>
+<li><strong>Two Separate IAM Permission Questions (&quot;Who May Do What?&quot;):</strong>
+<ol>
+<li><strong>Inbound Caller Permission:</strong> Who may call <code>bedrock-agentcore:InvokeAgentRuntime</code>? (Your laptop SSO profile during notebook testing; a front-door Lambda role in Guide 05).</li>
+<li><strong>Outbound Execution Role Permission:</strong> What AWS services may the code <em>inside</em> the microVM call (<code>AmazonBedrockAgentCoreSDKRuntime-...</code>)? By default, <code>auto_create_execution_role=True</code> grants Bedrock model invocation + CloudWatch Logs + ECR pull — <strong>nothing else</strong>.</li>
+</ol></li>
+<li><strong>Toolkit <code>invoke()</code> vs. <code>boto3</code> <code>invoke_agent_runtime()</code>:</strong> The starter toolkit&#x27;s <code>agentcore_runtime.invoke()</code> streams chunks back as a <code>list[str]</code> (<code>&quot;&quot;.join(resp[&quot;response&quot;])</code>), whereas production apps use <code>boto3.client(&quot;bedrock-agentcore&quot;).invoke_agent_runtime()</code>, reading raw bytes from <code>resp[&quot;response&quot;].read()</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-3-line-cloud-adaptation-container-deployment-to-agentcore-runtime-code">
+<div class="code-ref-header"><span class="code-ref-title">Cloud-Ready AgentCore Entrypoint</span><span class="code-ref-file">bedrock-agents-code/s10_agentcore_runtime/strands_claude.py</span></div>
+<pre><code data-lang="python">
+from strands import Agent, tool
+from strands.models import BedrockModel
+from bedrock_agentcore.runtime import BedrockAgentCoreApp   # NEW (1): HTTP server wrapper
+
+app = BedrockAgentCoreApp()                                  # NEW (2): GET /ping + POST /invocations :8080
+
+
+@tool
+def weather() -&gt; str:
+    &quot;&quot;&quot;Get the current weather.&quot;&quot;&quot;
+    return &quot;very hot and UV levels are around 11&quot;
+
+
+@tool
+def calculator(a: float, operator: str, b: float) -&gt; float:
+    &quot;&quot;&quot;Do exact maths on two numbers (operator: +, -, *, /).&quot;&quot;&quot;
+    ops = {&quot;+&quot;: a + b, &quot;-&quot;: a - b, &quot;*&quot;: a * b, &quot;/&quot;: a / b}
+    if operator not in ops:
+        raise ValueError(f&quot;Unknown operator: {operator}&quot;)
+    return ops[operator]
+
+
+# No AWS_PROFILE here: inside AgentCore microVMs, credentials come from the IAM execution role
+agent = Agent(
+    model=BedrockModel(model_id=&quot;us.anthropic.claude-sonnet-4-6&quot;),
+    tools=[calculator, weather],
+    system_prompt=&quot;You are a helpful assistant. You can help with math calculations, and tell the weather&quot;,
+)
+
+
+@app.entrypoint                                              # NEW (3): invoked per POST /invocations
+def strands_agent_bedrock(payload: dict) -&gt; str:
+    user_input = payload.get(&quot;prompt&quot;)
+    response = agent(user_input)
+    return response.message[&quot;content&quot;][0][&quot;text&quot;]
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run()
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# Deployed via bedrock_agentcore_starter_toolkit.Runtime:
+# configure() -&gt; writes .bedrock_agentcore.yaml + Dockerfile locally
+# launch()    -&gt; CodeBuild builds ARM64 image -&gt; ECR -&gt; AgentCore Runtime READY
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-session-microvms-lifecycle-versions-pricing-teardown" data-topic="4-session-microvms-lifecycle-versions-pricing-teardown">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-session-microvms-lifecycle-versions-pricing-teardown">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-session-microvms-lifecycle-versions-pricing-teardown" class="topic-title">Session MicroVMs, Lifecycle Versions, Pricing &amp; Teardown<a class="headerlink" href="#4-session-microvms-lifecycle-versions-pricing-teardown" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-session-microvms-lifecycle-versions-pricing-teardown">
+                    <div class="part-section is-collapsed" id="4-session-microvms-lifecycle-versions-pricing-teardown-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-session-microvms-lifecycle-versions-pricing-teardown-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-session-microvms-lifecycle-versions-pricing-teardown-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-session-microvms-lifecycle-versions-pricing-teardown-theory">
+<h3 id="4-session-microvms-lifecycle-versions-pricing-teardown-session-isolation-lifecycle-mechanics">Session Isolation &amp; Lifecycle Mechanics<a class="headerlink" href="#4-session-microvms-lifecycle-versions-pricing-teardown-session-isolation-lifecycle-mechanics" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>runtimeSessionId</code> (minimum 33 characters, e.g. 35-char string or 36-char UUID):</strong> Maps 1:1 to a dedicated microVM keeping <code>agent.messages</code> in RAM.</li>
+<li><strong>Same <code>sessionId</code> (<code>SESSION_A</code>):</strong> Hits the same warm microVM — remembers <em>&quot;what calculation did you just do?&quot;</em> (<code>66 * 6 = 396</code>).</li>
+<li><strong>Different <code>sessionId</code> (<code>SESSION_B</code>):</strong> Boots a separate blank microVM — zero cross-user memory leakage.</li>
+<li><strong><code>stop_runtime_session()</code> or idle timeout:</strong> Terminates the microVM immediately and wipes RAM state permanently.</li>
+<li><strong>Immutable Versioning (<code>bedrock-agentcore-control</code>):</strong> Calling <code>control.update_agent_runtime(...)</code> (for example, tightening <code>idleRuntimeSessionTimeout</code> from <code>900</code> s to <code>180</code> s while keeping <code>maxLifetime: 28800</code> / 8 hours) mints <strong>immutable Version 2</strong> and shifts the <code>DEFAULT</code> endpoint once <code>READY</code>.</li>
+</ol>
+<h3 id="4-session-microvms-lifecycle-versions-pricing-teardown-consumption-pricing-us-west-2-clean-destruction">Consumption Pricing (<code>us-west-2</code>) &amp; Clean Destruction<a class="headerlink" href="#4-session-microvms-lifecycle-versions-pricing-teardown-consumption-pricing-us-west-2-clean-destruction" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>vCPU ($0.1276 / vCPU-hour):</strong> Charged <strong>only during active CPU execution</strong> — while waiting on Bedrock LLM generation I/O or sitting idle between user turns, vCPU cost is <strong>$0</strong>!</li>
+<li><strong>Memory ($0.0127 / GB-hour):</strong> Charged <strong>continuously while the microVM stays warm</strong> until <code>idleRuntimeSessionTimeout</code> or <code>stop_runtime_session()</code>. Lowering idle timeout in dev directly cuts idle RAM charges.</li>
+<li><strong>Safe preview + teardown:</strong> Run <code>agentcore_runtime.destroy(dry_run=True)</code> to inspect <code>resources_removed</code>, then <code>agentcore_runtime.destroy(delete_ecr_repo=True)</code> to remove the runtime, endpoint, ECR repo, CodeBuild project, S3 build artifacts, and execution role.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-session-microvms-lifecycle-versions-pricing-teardown-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-session-microvms-lifecycle-versions-pricing-teardown-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-session-microvms-lifecycle-versions-pricing-teardown-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-session-microvms-lifecycle-versions-pricing-teardown-code">
+<div class="code-ref-header"><span class="code-ref-title">Session Isolation, Lifecycle Versioning &amp; Teardown</span><span class="code-ref-file">bedrock-agents-code/s10_agentcore_runtime/s10_agentcore_runtime.ipynb</span></div>
+<pre><code data-lang="python">
+import json, boto3
+
+client = boto3.client(&quot;bedrock-agentcore&quot;, region_name=&quot;us-west-2&quot;)
+SESSION_A = &quot;learner-math-session-00000000000001&quot;  # &gt;= 33 chars -&gt; dedicated microVM A
+SESSION_B = &quot;learner-math-session-00000000000002&quot;  # &gt;= 33 chars -&gt; dedicated microVM B
+
+
+def ask(prompt: str, session_id: str) -&gt; str:
+    resp = client.invoke_agent_runtime(
+        agentRuntimeArn=AGENT_ARN,
+        runtimeSessionId=session_id,
+        payload=json.dumps({&quot;prompt&quot;: prompt}),
+        qualifier=&quot;DEFAULT&quot;,
+    )
+    return json.loads(resp[&quot;response&quot;].read())
+
+
+ask(&quot;what is 66*6&quot;, SESSION_A)                        # -&gt; &quot;66 * 6 = 396.&quot;
+ask(&quot;what calculation did you just do?&quot;, SESSION_A)   # -&gt; remembers 66 * 6 = 396!
+ask(&quot;what calculation did you just do?&quot;, SESSION_B)   # -&gt; blank microVM: &quot;We haven&#x27;t done any yet.&quot;
+
+# Terminate microVM A immediately (wipes RAM &amp; stops warm-memory billing)
+client.stop_runtime_session(agentRuntimeArn=AGENT_ARN, runtimeSessionId=SESSION_A, qualifier=&quot;DEFAULT&quot;)
+
+# Update idle timeout (creates immutable Version 2; DEFAULT endpoint auto-shifts)
+control = boto3.client(&quot;bedrock-agentcore-control&quot;, region_name=&quot;us-west-2&quot;)
+current = control.get_agent_runtime(agentRuntimeId=AGENT_ID)
+control.update_agent_runtime(
+    agentRuntimeId=AGENT_ID,
+    agentRuntimeArtifact=current[&quot;agentRuntimeArtifact&quot;],
+    roleArn=current[&quot;roleArn&quot;],
+    networkConfiguration=current[&quot;networkConfiguration&quot;],
+    lifecycleConfiguration={&quot;idleRuntimeSessionTimeout&quot;: 180, &quot;maxLifetime&quot;: 28800},
+)
+
+# Preview &amp; delete all Section 10 cloud resources
+agentcore_runtime.destroy(dry_run=True)
+agentcore_runtime.destroy(delete_ecr_repo=True)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+A: You just asked me to calculate 66 * 6, which equals 396.
+B: We haven&#x27;t done any calculations yet in this conversation!
+Stopped learner-math-session-00000000000001
+New version: 2 | status: UPDATING -&gt; READY
+Lifecycle: {&#x27;idleRuntimeSessionTimeout&#x27;: 180, &#x27;maxLifetime&#x27;: 28800}
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-quick-self-check-questions" data-topic="5-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#5-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="5-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#5-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">9</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-quick-self-check-questions-questions">
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 9</strong> &middot; Score: <strong>0 / 9</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What exact information about a Python <code>@tool</code> function does Strands send to the Bedrock foundation model?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The compiled Python bytecode and every imported module inside <code>.venv</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Only three elements: the function&#x27;s <strong>name</strong>, parameter/return <strong>type hints</strong>, and <strong>docstring</strong> (including <code>Args:</code> descriptions) — the model never sees the function body.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Only the function name; parameter types are guessed randomly at runtime.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The IAM execution role ARN and S3 bucket policy.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Because the LLM never reads the Python implementation body, clear function names, accurate type annotations, and explicit <code>Args:</code> docstrings are essential for reliable tool selection.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does this course build on <strong>Amazon Bedrock AgentCore</strong> rather than console-based <em>Bedrock Agents (Classic)</em>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Since 30 July 2026, <em>Bedrock Agents (Classic)</em> has been closed to new AWS customers; AgentCore is AWS&#x27;s modern, framework-agnostic agent platform supporting Strands, LangGraph, CrewAI, and custom Python inside isolated microVMs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Classic Agents only supported image generation and could not call Python functions.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">AgentCore requires zero IAM roles and runs exclusively inside browser tabs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Classic Agents could only run in <code>ap-south-1</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; AgentCore decouples managed cloud hosting, memory, identity, gateway, and observability from any single proprietary prompt/console lock-in.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why should a Jupyter notebook invoke <code>strands_claude_local.py &#x27;{&quot;prompt&quot;: &quot;...&quot;}&#x27;</code> via <code>subprocess.run([sys.executable, ...])</code> instead of <code>!python ...</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>!python</code> deletes <code>.bedrock_agentcore.yaml</code> after execution.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>subprocess.run</code> bypasses AWS SSO authentication.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">IPython&#x27;s <code>!</code> shell magic interpolates <code>{...}</code> braces as Python format variables, corrupting JSON command-line arguments and using whichever <code>python</code> binary happens to be first on <code>PATH</code> instead of <code>sys.executable</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>!python</code> cannot print stdout inside VS Code notebooks.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; <code>subprocess.run([sys.executable, ...])</code> guarantees both the exact <code>.venv</code> interpreter and untouched JSON arguments.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What are the only three code additions needed to turn <code>strands_claude_local.py</code> into <code>strands_claude.py</code> for AgentCore Runtime, and why is <code>AWS_PROFILE</code> removed?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Add Flask, gunicorn, and nginx, and pass <code>AWS_PROFILE</code> inside the prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Add <code>lambda_handler</code>, <code>s3.put_object</code>, and <code>base64.b64encode</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Add <code>@tool</code> to <code>main()</code>, hardcode AWS access keys, and open port <code>443</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Import <code>BedrockAgentCoreApp</code>, instantiate <code>app = BedrockAgentCoreApp()</code>, and decorate the handler with <code>@app.entrypoint</code> + <code>app.run()</code> (serving <code>/ping</code> and <code>/invocations</code> on port <code>8080</code>); <code>AWS_PROFILE</code> is removed because inside AWS the microVM gets credentials automatically from its IAM execution role.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; <code>BedrockAgentCoreApp</code> wraps your existing Strands <code>Agent</code> in the exact HTTP contract AgentCore Runtime expects on port <code>8080</code>.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>agentcore_runtime.launch()</code> build an ARM64 container image in Section 10 even if Docker Desktop is NOT installed on your laptop?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>configure()</code> writes local config files (zero AWS resources), and <code>launch()</code> uploads the project archive to S3 and triggers <strong>AWS CodeBuild</strong> in the cloud to build the ARM64 container image and push it to <strong>Amazon ECR</strong>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AgentCore compiles Python source files into WebAssembly inside API Gateway.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>launch()</code> SSHes into an EC2 Spot instance in <code>us-east-1</code> manually.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">ECR builds Dockerfiles automatically without CodeBuild whenever <code>boto3</code> connects.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Offloading the ARM64 image build to AWS CodeBuild eliminates local Docker Desktop setup and cross-architecture (<code>x86_64</code> vs <code>arm64</code>) build headaches.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the difference between the <strong>inbound caller IAM permission</strong> and the <strong>outbound execution role IAM permission</strong> on AgentCore Runtime?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Inbound controls S3 reads, while outbound controls API Gateway routes.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Inbound (<code>bedrock-agentcore:InvokeAgentRuntime</code> on the caller) governs <em>who may invoke the agent</em>, whereas the outbound execution role (<code>AmazonBedrockAgentCoreSDKRuntime-...</code>) governs <em>which AWS services the agent code inside the microVM may call</em> (by default Bedrock + Logs + ECR only).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Both refer to the exact same IAM policy attached to your SSO user.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Outbound permissions are only checked when <code>dry_run=True</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Separating <em>who can call the agent</em> from <em>what the agent itself can touch in AWS</em> enforces clean least-privilege security.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>runtimeSessionId</code> govern state isolation in AgentCore Runtime?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">All session IDs share one global Python process and <code>agent.messages</code> list.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Session IDs must be 8 characters or shorter and persist to S3 automatically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Each unique <code>runtimeSessionId</code> (at least 33 characters) maps to its own hardware-isolated microVM holding <code>agent.messages</code> in RAM; reusing the ID hits the warm microVM, a new ID boots a blank microVM, and <code>stop_runtime_session()</code> or idle timeout destroys the microVM and its RAM.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Changing <code>runtimeSessionId</code> creates a new immutable Runtime Version.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Per-session microVM isolation prevents cross-tenant memory leaks while keeping multi-turn state fast in RAM while active.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens when you call <code>control.update_agent_runtime(...)</code> to lower <code>idleRuntimeSessionTimeout</code> from 900 s to 180 s?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AgentCore creates a new <strong>immutable Runtime Version</strong> (e.g., <code>Version 2</code>) and automatically points the <code>DEFAULT</code> endpoint to it once <code>READY</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">AgentCore mutates <code>Version 1</code> in place and deletes the ECR repository.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Every existing S3 bucket in the account is re-encrypted.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">The runtime switches from <code>container</code> mode to Classic console mode.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Immutable runtime versions make configuration and code rollouts auditable and safe.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does AgentCore Runtime charge for vCPU vs. memory while a warm session microVM waits 2 minutes between user messages?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">vCPU and memory are both billed at 100% during the 2-minute idle wait.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Neither vCPU nor memory is billed until <code>stop_runtime_session()</code> is called.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">vCPU is billed continuously while memory is free.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">vCPU ($0.1276/vCPU-hr) is <strong>$0</strong> while idle or waiting on Bedrock network I/O, whereas memory ($0.0127/GB-hr) is billed continuously for the warm microVM&#x27;s lifetime until <code>idleRuntimeSessionTimeout</code> or <code>stop_runtime_session()</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Zero idle-CPU billing makes I/O-heavy LLM agents cost-effective, while tuning <code>idleRuntimeSessionTimeout</code> controls warm RAM spend.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="25-bedrock-agents-03-image-generator.html">&larr; 03. Style-Transfer Image Generator</a>
+                <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore Hub</a>
+                <a href="25-bedrock-agents-05-multi-agent-and-memory.html">05. Multi-Agent Travel Team &amp; Memory &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore</a> &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

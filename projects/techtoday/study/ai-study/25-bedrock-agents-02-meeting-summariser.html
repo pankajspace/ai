@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>25.2 Multipart Meeting Notes Summariser (Section 5) | AI Study | TechToday</title>
+    <meta name="description" content="Serverless meeting transcript summariser handling binary multipart/form-data uploads in AWS Lambda via Python&#x27;s built-in email MIME parser, Claude Haiku 4.5 Converse, S3 UTF-8 output, and automated teardown." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="25-bedrock-agents.html" class="nav-back-link">&larr; Bedrock &amp; AgentCore</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-architecture-real-file-uploads-to-s3-summaries">1. Big-Picture Architecture: Real File Uploads to S3 Summaries</a></li><li><a href="#2-anatomy-of-a-multipart-upload-inside-aws-lambda">2. Anatomy of a Multipart Upload Inside AWS Lambda</a></li><li><a href="#3-prompt-design-complete-summariser-implementation">3. Prompt Design &amp; Complete Summariser Implementation</a></li><li><a href="#4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh">4. Idempotent Resource Cleanup &amp; IAM Role Teardown (s5_cleanup.sh)</a></li><li><a href="#5-payload-limits-troubleshooting-production-upgrades">5. Payload Limits, Troubleshooting &amp; Production Upgrades</a></li><li><a href="#6-quick-self-check-questions">6. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="25-bedrock-agents-02-meeting-summariser">25.2 Multipart Meeting Notes Summariser — Conceptual Revision Guide<a class="headerlink" href="#25-bedrock-agents-02-meeting-summariser" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for <strong>Section 5</strong> of <code>09-bedrock-agents</code> (<code>section5_meeting_summary_guide.html</code>, <code>s05_meeting_summary/</code>). Extends the serverless Bedrock architecture to accept real file uploads (<code>curl -F &quot;document=@Tesla_meeting.txt&quot;</code> or Postman <code>form-data</code>), parse <strong>base64-encoded <code>multipart/form-data</code></strong> in AWS Lambda using <strong>zero external packages</strong> (<code>email.message_from_bytes</code>), generate structured executive summaries with <strong>Claude Haiku 4.5</strong>, and clean up all AWS resources idempotently via <code>s5_cleanup.sh</code>.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>6 Sections</span> <span class="dot">&bull;</span> <span>2 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-architecture-real-file-uploads-to-s3-summaries" data-topic="1-big-picture-architecture-real-file-uploads-to-s3-summaries">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-architecture-real-file-uploads-to-s3-summaries">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-architecture-real-file-uploads-to-s3-summaries" class="topic-title">Big-Picture Architecture: Real File Uploads to S3 Summaries<a class="headerlink" href="#1-big-picture-architecture-real-file-uploads-to-s3-summaries" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-architecture-real-file-uploads-to-s3-summaries">
+                    <div class="part-section is-collapsed" id="1-big-picture-architecture-real-file-uploads-to-s3-summaries-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-architecture-real-file-uploads-to-s3-summaries-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-architecture-real-file-uploads-to-s3-summaries-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-architecture-real-file-uploads-to-s3-summaries-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-notes/section5_meeting_summary_guide.html</code>, <code>bedrock-agents-code/s05_meeting_summary/s5_meeting_summarization.py</code>, <code>Tesla_meeting.txt</code>, <code>test_event.json</code>, <code>s5_cleanup.sh</code></p>
+<div class="study-diagram" data-diagram-id="m25b-d1" aria-label="Figure 1: Multipart File Upload &amp; Executive Summary Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Multipart File Upload &amp; Executive Summary Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 5 ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Multipart File Upload &amp; Executive Summary Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Multipart File Upload &amp; Executive Summary Pipeline">
+<defs>
+<linearGradient id="grad-m25b-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25b-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25b-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25b-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25b-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25b-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25b-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25b-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25b-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25b-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25b-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. File Upload</text>
+<rect x="37.0" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• curl -F document=@</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  Tesla_meeting.txt</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Postman form-data</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Raw newlines &amp;</text>
+<text x="43.0" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  quotes preserved</text>
+<text x="110.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Client Multipart</text>
+<rect x="217.6" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25b-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="226.6" y="47.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. API Gateway</text>
+<rect x="226.6" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="232.6" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• POST /meeting-</text>
+<text x="232.6" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  summary</text>
+<text x="232.6" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Base64-encodes</text>
+<text x="232.6" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  binary payload</text>
+<text x="232.6" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Lowercase headers</text>
+<text x="300.4" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">HTTP API v2</text>
+<rect x="407.2" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25b-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="416.2" y="47.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. MIME Extractor</text>
+<rect x="416.2" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="422.2" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• b64decode(body)</text>
+<text x="422.2" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Prepend Content-</text>
+<text x="422.2" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  Type + boundary</text>
+<text x="422.2" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• email.message_</text>
+<text x="422.2" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  from_bytes()</text>
+<text x="490.0" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Stdlib Lambda</text>
+<rect x="596.8" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25b-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="47.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Bedrock Converse</text>
+<rect x="605.8" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="611.8" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Claude Haiku 4.5</text>
+<text x="611.8" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• 3-section prompt:</text>
+<text x="611.8" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  Updates, Decisions,</text>
+<text x="611.8" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  Action items+owner</text>
+<text x="679.6" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Structured Summary</text>
+<rect x="786.4" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25b-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="47.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="64.0" fill="#fecaca" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">5. S3 UTF-8 Store</text>
+<rect x="795.4" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="801.4" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• summary-output/</text>
+<text x="801.4" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  HHMMSS.txt</text>
+<text x="801.4" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• ContentType: text/</text>
+<text x="801.4" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  plain; charset=utf8</text>
+<text x="869.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Readable Artifact</text>
+<path d="M 195.6 133.0 L 213.6 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d1-cyan)" />
+<rect x="163.2" y="14.0" width="82.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">form-data</text>
+<path d="M 385.2 133.0 L 403.2 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d1-violet)" />
+<rect x="355.2" y="14.0" width="78.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="394.2" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">base64</text>
+<path d="M 574.8 133.0 L 592.8 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d1-amber)" />
+<rect x="542.4" y="14.0" width="82.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="583.8" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">plain str</text>
+<path d="M 764.4 133.0 L 782.4 133.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d1-emerald)" />
+<rect x="734.4" y="14.0" width="78.0" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">summary</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Users upload raw .txt transcripts as multipart/form-data without JSON-escaping newlines or quotes; Lambda reconstructs the MIME envelope in memory, extracts text, summarises with Claude Haiku 4.5, and writes UTF-8 notes to S3.</p>
+</div>
+<h3 id="1-big-picture-architecture-real-file-uploads-to-s3-summaries-why-file-uploads-beat-json-strings-for-transcripts">Why File Uploads Beat JSON Strings for Transcripts<a class="headerlink" href="#1-big-picture-architecture-real-file-uploads-to-s3-summaries-why-file-uploads-beat-json-strings-for-transcripts" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Real transcripts contain quotes, tabs, and hundreds of newlines:</strong> Pasting a 20-page meeting transcript into <code>{&quot;notes&quot;: &quot;...&quot;}</code> breaks JSON syntax unless every <code>&quot;</code> and newline is escaped beforehand.</li>
+<li><strong>Native browser &amp; CLI ergonomics:</strong> <code>multipart/form-data</code> (<code>curl -F</code>, HTML <code>&lt;input type=&quot;file&quot;&gt;</code>, Postman <code>form-data</code>) streams the raw <code>.txt</code> file directly over HTTP with a unique MIME boundary separator.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-anatomy-of-a-multipart-upload-inside-aws-lambda" data-topic="2-anatomy-of-a-multipart-upload-inside-aws-lambda">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-anatomy-of-a-multipart-upload-inside-aws-lambda">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-anatomy-of-a-multipart-upload-inside-aws-lambda" class="topic-title">Anatomy of a Multipart Upload Inside AWS Lambda<a class="headerlink" href="#2-anatomy-of-a-multipart-upload-inside-aws-lambda" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-anatomy-of-a-multipart-upload-inside-aws-lambda">
+                    <div class="part-section is-collapsed" id="2-anatomy-of-a-multipart-upload-inside-aws-lambda-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-anatomy-of-a-multipart-upload-inside-aws-lambda-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-anatomy-of-a-multipart-upload-inside-aws-lambda-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-anatomy-of-a-multipart-upload-inside-aws-lambda-theory">
+<h3 id="2-anatomy-of-a-multipart-upload-inside-aws-lambda-concept">Concept<a class="headerlink" href="#2-anatomy-of-a-multipart-upload-inside-aws-lambda-concept" title="Permanent link">#</a></h3>
+<p>When <code>curl -F &quot;document=@Tesla_meeting.txt;type=text/plain&quot;</code> hits an API Gateway HTTP API, API Gateway splits the HTTP headers and body into separate keys of the Lambda <code>event</code> dict and base64-encodes the body.</p>
+<div class="study-diagram" data-diagram-id="m25b-d2" aria-label="Figure 2: Reconstructing the MIME Stream for email.message_from_bytes()">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Reconstructing the MIME Stream for email.message_from_bytes()</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>ZERO-DEPENDENCY PARSING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Reconstructing the MIME Stream for email.message_from_bytes()">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Reconstructing the MIME Stream for email.message_from_bytes()">
+<defs>
+<linearGradient id="grad-m25b-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25b-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25b-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25b-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25b-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25b-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25b-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25b-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25b-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25b-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25b-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="193.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="133.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. event[headers]</text>
+<rect x="37.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Lowercase keys!</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• &#x27;content-type&#x27;:</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  &#x27;multipart/form-</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  data; boundary=X&#x27;</text>
+<text x="133.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Boundary Token</text>
+<rect x="265.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25b-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="274.5" y="47.0" width="193.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="371.2" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. event[body]</text>
+<rect x="274.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="280.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• isBase64Encoded:</text>
+<text x="280.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  True</text>
+<text x="280.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• base64.b64decode</text>
+<text x="280.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  -&gt; raw MIME bytes</text>
+<text x="371.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Decoded Body</text>
+<rect x="503.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25b-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="512.0" y="47.0" width="193.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="608.8" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Reunited MIME</text>
+<rect x="512.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="518.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• b&#x27;Content-Type: &#x27;</text>
+<text x="518.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  + ct + b&#x27;\r\n\r\n&#x27;</text>
+<text x="518.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  + data</text>
+<text x="518.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Valid RFC 2046</text>
+<text x="608.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Header + Body</text>
+<rect x="740.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25b-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="749.5" y="47.0" width="193.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="846.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. msg.walk()</text>
+<rect x="749.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="755.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Filter parts with</text>
+<text x="755.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  text/plain type</text>
+<text x="755.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• get_payload(</text>
+<text x="755.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  decode=True)</text>
+<text x="846.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Clean Transcript</text>
+<path d="M 241.5 133.0 L 261.5 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d2-cyan)" />
+<rect x="212.5" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="251.5" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">header</text>
+<path d="M 479.0 133.0 L 499.0 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d2-amber)" />
+<rect x="450.0" y="14.0" width="78.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="489.0" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">bytes</text>
+<path d="M 716.5 133.0 L 736.5 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25b-d2-violet)" />
+<rect x="687.5" y="14.0" width="78.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="726.5" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">parse</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Because API Gateway separates headers from body, prepending &#x27;Content-Type: &lt;header&gt;\r\n\r\n&#x27; reunites the boundary token with the decoded bytes so Python&#x27;s built-in email parser walks every part.</p>
+</div>
+<h3 id="2-anatomy-of-a-multipart-upload-inside-aws-lambda-four-subtle-details-that-make-it-work">Four Subtle Details That Make It Work<a class="headerlink" href="#2-anatomy-of-a-multipart-upload-inside-aws-lambda-four-subtle-details-that-make-it-work" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Header normalization (<code>k.lower()</code>):</strong> API Gateway HTTP APIs (payload format 2.0) lowercase all incoming header names (<code>content-type</code>), whereas direct Lambda console test events often use Title-Case (<code>Content-Type</code>). Normalizing <code>{k.lower(): v ...}</code> handles both.</li>
+<li><strong>Conditional base64 decoding:</strong> Binary/multipart requests arrive with <code>event[&quot;isBase64Encoded&quot;] == True</code>, while plain console tests have <code>isBase64Encoded: False</code> (or omitted). Checking the flag supports both seamlessly.</li>
+<li><strong>Why <code>email.message_from_bytes()</code> works on HTTP <code>multipart/form-data</code>:</strong> Both email attachments and HTTP form uploads follow the <strong>MIME standard (RFC 2046 / RFC 7578)</strong>. Prepending <code>Content-Type: &lt;header&gt;\r\n\r\n</code> gives Python&#x27;s standard library everything it needs — eliminating external dependencies (<code>python-multipart</code>, <code>werkzeug</code>) and Lambda Layers!</li>
+<li><strong>Dual-mode fallback (<code>elif msg.get_content_type() == &quot;text/plain&quot;</code>):</strong> Supporting raw <code>text/plain</code> bodies alongside <code>multipart/form-data</code> lets you test with a 3-line <code>test_event.json</code> in the Lambda console or <code>curl --data-binary @file.txt</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-prompt-design-complete-summariser-implementation" data-topic="3-prompt-design-complete-summariser-implementation">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-prompt-design-complete-summariser-implementation">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-prompt-design-complete-summariser-implementation" class="topic-title">Prompt Design &amp; Complete Summariser Implementation<a class="headerlink" href="#3-prompt-design-complete-summariser-implementation" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-prompt-design-complete-summariser-implementation">
+                    <div class="part-section is-collapsed" id="3-prompt-design-complete-summariser-implementation-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-prompt-design-complete-summariser-implementation-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-prompt-design-complete-summariser-implementation-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-prompt-design-complete-summariser-implementation-theory">
+<h3 id="3-prompt-design-complete-summariser-implementation-turning-noisy-transcripts-into-executive-action-briefs">Turning Noisy Transcripts into Executive Action Briefs<a class="headerlink" href="#3-prompt-design-complete-summariser-implementation-turning-noisy-transcripts-into-executive-action-briefs" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Explicit three-heading output contract:</strong> Instead of a vague <em>&quot;Summarize this&quot;</em> prompt (which yields dense paragraphs), prompting for short bullets under <strong>Key updates</strong>, <strong>Decisions</strong>, and <strong>Action items (with owner)</strong> forces Claude Haiku 4.5 to separate status noise from committed decisions and named owners.</li>
+<li><strong>UTF-8 S3 metadata (<code>ContentType=&quot;text/plain; charset=utf-8&quot;</code>):</strong> Setting <code>charset=utf-8</code> on <code>s3.put_object()</code> ensures browsers render bullets, em-dashes (<code>—</code>), and accented names cleanly when opening the S3 object URL instead of displaying mojibake.</li>
+<li><strong>Input validation (<code>HTTP 400</code> vs <code>HTTP 500</code>):</strong> Missing or non-text uploads return <strong>400 Bad Request</strong> (caller error), whereas Bedrock or S3 failures return <strong>500 Internal Server Error</strong> (server/infrastructure error).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-prompt-design-complete-summariser-implementation-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-prompt-design-complete-summariser-implementation-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-prompt-design-complete-summariser-implementation-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-prompt-design-complete-summariser-implementation-code">
+<div class="code-ref-header"><span class="code-ref-title">Multipart Meeting Summariser Lambda</span><span class="code-ref-file">bedrock-agents-code/s05_meeting_summary/s5_meeting_summarization.py</span></div>
+<pre><code data-lang="python">
+import base64
+import json
+from datetime import datetime
+from email import message_from_bytes
+
+import boto3
+import botocore.config
+
+REGION = &quot;us-west-2&quot;
+MODEL_ID = &quot;us.anthropic.claude-haiku-4-5-20251001-v1:0&quot;
+S3_BUCKET = &quot;your-bucket-name-here&quot;
+
+bedrock = boto3.client(
+    &quot;bedrock-runtime&quot;,
+    region_name=REGION,
+    config=botocore.config.Config(read_timeout=300, retries={&quot;max_attempts&quot;: 3}),
+)
+s3 = boto3.client(&quot;s3&quot;)
+
+
+def extract_text_from_multipart(data: bytes, content_type: str) -&gt; str | None:
+    &quot;&quot;&quot;Extract plain text from multipart/form-data or raw text/plain using stdlib email.&quot;&quot;&quot;
+    # Re-attach Content-Type header (carries boundary=...) in front of raw body bytes
+    msg = message_from_bytes(b&quot;Content-Type: &quot; + content_type.encode() + b&quot;\r\n\r\n&quot; + data)
+
+    text_content = &quot;&quot;
+    if msg.is_multipart():
+        for part in msg.walk():
+            if part.get_content_type() == &quot;text/plain&quot;:
+                text_content += part.get_payload(decode=True).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;) + &quot;\n&quot;
+    elif msg.get_content_type() == &quot;text/plain&quot;:
+        text_content = msg.get_payload(decode=True).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+
+    return text_content.strip() or None
+
+
+def generate_summary_from_bedrock(content: str) -&gt; str:
+    prompt = (
+        &quot;Summarize the following meeting notes.\n&quot;
+        &quot;Use short bullet points under three headings: Key updates, Decisions, Action items (with owner).\n\n&quot;
+        f&quot;Meeting notes:\n{content}&quot;
+    )
+    try:
+        response = bedrock.converse(
+            modelId=MODEL_ID,
+            messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;text&quot;: prompt}]}],
+            inferenceConfig={&quot;maxTokens&quot;: 4096},
+        )
+        blocks = response[&quot;output&quot;][&quot;message&quot;][&quot;content&quot;]
+        return &quot;&quot;.join(block[&quot;text&quot;] for block in blocks if &quot;text&quot; in block).strip()
+    except Exception as e:
+        print(f&quot;Error generating the summary: {e}&quot;)
+        return &quot;&quot;
+
+
+def lambda_handler(event, context):
+    headers = {k.lower(): v for k, v in (event.get(&quot;headers&quot;) or {}).items()}
+    content_type = headers.get(&quot;content-type&quot;, &quot;text/plain&quot;)
+
+    body = event.get(&quot;body&quot;) or &quot;&quot;
+    data = base64.b64decode(body) if event.get(&quot;isBase64Encoded&quot;) else body.encode(&quot;utf-8&quot;)
+
+    text_content = extract_text_from_multipart(data, content_type)
+    if not text_content:
+        return {&quot;statusCode&quot;: 400, &quot;body&quot;: json.dumps(&quot;Failed to extract content - send a .txt file&quot;)}
+
+    summary = generate_summary_from_bedrock(text_content)
+    if not summary:
+        return {&quot;statusCode&quot;: 500, &quot;body&quot;: json.dumps(&quot;Summary generation failed - check CloudWatch logs&quot;)}
+
+    s3_key = f&quot;summary-output/{datetime.now().strftime(&#x27;%H%M%S&#x27;)}.txt&quot;
+    s3.put_object(Bucket=S3_BUCKET, Key=s3_key, Body=summary, ContentType=&quot;text/plain; charset=utf-8&quot;)
+    return {&quot;statusCode&quot;: 200, &quot;body&quot;: json.dumps(f&quot;Summary generation finished: s3://{S3_BUCKET}/{s3_key}&quot;)}
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# 1) Lambda Console Test Event (s05_meeting_summary/test_event.json):
+{
+  &quot;headers&quot;: {&quot;content-type&quot;: &quot;text/plain&quot;},
+  &quot;isBase64Encoded&quot;: false,
+  &quot;body&quot;: &quot;Sprint review: Auth shipped. Decision: delay billing v2 to Monday. Action: Priya to update API docs.&quot;
+}
+
+# 2) Multipart upload from CloudShell / terminal:
+$ curl -s -X POST &quot;https://&lt;api-id&gt;.execute-api.us-west-2.amazonaws.com/dev/meeting-summary&quot; \
+  -F &quot;document=@Tesla_meeting.txt;type=text/plain&quot;
+&quot;Summary generation finished: s3://bedrock-meeting-demo/summary-output/151044.txt&quot;
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh" data-topic="4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh" class="topic-title">Idempotent Resource Cleanup &amp; IAM Role Teardown (s5_cleanup.sh)<a class="headerlink" href="#4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh">
+                    <div class="part-section is-collapsed" id="4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-theory">
+<h3 id="4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-why-deleting-iam-roles-via-cli-requires-policy-detachment-first">Why Deleting IAM Roles via CLI Requires Policy Detachment First<a class="headerlink" href="#4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-why-deleting-iam-roles-via-cli-requires-policy-detachment-first" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pre-flight audit + explicit confirmation:</strong> <code>s5_cleanup.sh</code> first lists every live resource (<code>bedrock-meeting-api</code>, <code>bedrock-meeting-summary</code> Lambda, S3 bucket, <code>/aws/lambda/...</code> log group, and <code>bedrock-meeting-summary-role-*</code> IAM role) and prompts <code>Type yes to continue</code> before touching anything.</li>
+<li><strong>Emptying S3 buckets (<code>aws s3 rb ... --force</code>):</strong> Standard <code>s3api delete-bucket</code> fails on non-empty buckets; <code>s3 rb --force</code> deletes all summary objects first and then removes the bucket.</li>
+<li><strong>Three-step IAM role deletion rule:</strong> AWS IAM refuses <code>delete-role</code> if any policy is still attached. The cleanup script systematically:
+<ol>
+<li>Detaches every <strong>attached managed policy</strong> (<code>detach-role-policy</code>), deleting custom customer-managed policies (<code>arn:aws:iam::&lt;acct&gt;:policy/...</code>) while leaving AWS-managed policies (<code>arn:aws:iam::aws:policy/...</code>) intact.</li>
+<li>Deletes every <strong>inline role policy</strong> (<code>delete-role-policy</code>).</li>
+<li>Deletes the <strong>IAM role</strong> (<code>delete-role</code>) and re-runs <code>check()</code> to verify a clean slate.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-idempotent-resource-cleanup-iam-role-teardown-s5-cleanup-sh-code">
+<div class="code-ref-header"><span class="code-ref-title">Idempotent Section 5 Cleanup Script</span><span class="code-ref-file">bedrock-agents-code/s05_meeting_summary/s5_cleanup.sh</span></div>
+<pre><code data-lang="bash">
+#!/usr/bin/env bash
+export AWS_PAGER=&quot;&quot;
+R=us-west-2
+BUCKET=your-bucket-name-here
+FN=bedrock-meeting-summary
+API_IDS=$(aws apigatewayv2 get-apis --region &quot;$R&quot; --query &quot;Items[?Name==&#x27;bedrock-meeting-api&#x27;].ApiId&quot; --output text 2&gt;/dev/null)
+ROLES=$(aws iam list-roles --query &quot;Roles[?starts_with(RoleName,&#x27;bedrock-meeting-summary-role-&#x27;)].RoleName&quot; --output text 2&gt;/dev/null)
+
+# 1. Delete public HTTP API, Lambda compute, non-empty S3 bucket, and CloudWatch log group
+for a in $API_IDS; do aws apigatewayv2 delete-api --api-id &quot;$a&quot; --region &quot;$R&quot;; done
+aws lambda delete-function --function-name &quot;$FN&quot; --region &quot;$R&quot; &gt;/dev/null 2&gt;&amp;1
+aws s3 rb &quot;s3://$BUCKET&quot; --force &gt;/dev/null 2&gt;&amp;1
+aws logs delete-log-group --log-group-name &quot;/aws/lambda/$FN&quot; --region &quot;$R&quot; 2&gt;/dev/null
+
+# 2. Detach managed policies, delete custom policies &amp; inline policies, then delete IAM role
+for r in $ROLES; do
+  for p in $(aws iam list-attached-role-policies --role-name &quot;$r&quot; --query &#x27;AttachedPolicies[].PolicyArn&#x27; --output text); do
+    aws iam detach-role-policy --role-name &quot;$r&quot; --policy-arn &quot;$p&quot;
+    case $p in arn:aws:iam::aws:policy/*) ;; *) aws iam delete-policy --policy-arn &quot;$p&quot; ;; esac
+  done
+  for p in $(aws iam list-role-policies --role-name &quot;$r&quot; --query &#x27;PolicyNames[]&#x27; --output text); do
+    aws iam delete-role-policy --role-name &quot;$r&quot; --policy-name &quot;$p&quot;
+  done
+  aws iam delete-role --role-name &quot;$r&quot;
+done
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+$ bash s5_cleanup.sh
+This will PERMANENTLY delete:
+  API        a1b2c3d4e5 (bedrock-meeting-api)
+  Lambda     bedrock-meeting-summary
+  S3 bucket  bedrock-meeting-demo (and every file in it)
+  Log group  /aws/lambda/bedrock-meeting-summary
+  IAM role   bedrock-meeting-summary-role-9x8y7z (+ the log policy Lambda made for it)
+Type yes to continue: yes
+
+Checking again...
+All gone ✓
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-payload-limits-troubleshooting-production-upgrades" data-topic="5-payload-limits-troubleshooting-production-upgrades">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-payload-limits-troubleshooting-production-upgrades">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-payload-limits-troubleshooting-production-upgrades" class="topic-title">Payload Limits, Troubleshooting &amp; Production Upgrades<a class="headerlink" href="#5-payload-limits-troubleshooting-production-upgrades" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-payload-limits-troubleshooting-production-upgrades">
+                    <div class="part-section is-collapsed" id="5-payload-limits-troubleshooting-production-upgrades-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-payload-limits-troubleshooting-production-upgrades-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-payload-limits-troubleshooting-production-upgrades-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-payload-limits-troubleshooting-production-upgrades-theory">
+<h3 id="5-payload-limits-troubleshooting-production-upgrades-scaling-beyond-synchronous-uploads">Scaling Beyond Synchronous Uploads<a class="headerlink" href="#5-payload-limits-troubleshooting-production-upgrades-scaling-beyond-synchronous-uploads" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>API Gateway HTTP API 10 MB payload limit &amp; Lambda 6 MB sync payload limit:</strong> Synchronous uploads through API Gateway → Lambda work great for <code>.txt</code> meeting notes (typically 5–200 KB). For large audio recordings or 50 MB PDFs, issue an <strong>S3 Presigned PUT URL</strong> so clients upload directly to S3, then trigger summarization asynchronously via <strong>S3 Event Notifications</strong> (<code>s3:ObjectCreated:*</code> → Lambda).</li>
+<li><strong> Postman <code>Content-Type</code> header gotcha:</strong> In Postman, when selecting <strong>Body → form-data</strong> and choosing <code>File</code>, <strong>do not manually type a <code>Content-Type</code> header</strong> in the Headers tab — let Postman auto-generate <code>multipart/form-data; boundary=...</code>, otherwise <code>email.message_from_bytes()</code> will lack the boundary token and return HTTP <code>400</code>!</li>
+<li><strong><code>curl -F</code> syntax tip:</strong> Always include <code>;type=text/plain</code> (<code>curl -F &quot;document=@Tesla_meeting.txt;type=text/plain&quot;</code>) if a file has an unusual extension (like <code>.md</code> or <code>.log</code>) so its MIME part carries <code>Content-Type: text/plain</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-quick-self-check-questions" data-topic="6-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#6-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="6-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#6-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-quick-self-check-questions-questions">
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 8</strong> &middot; Score: <strong>0 / 8</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>extract_text_from_multipart()</code> prepend <code>b&quot;Content-Type: &quot; + content_type.encode() + b&quot;\r\n\r\n&quot;</code> in front of <code>data</code> before calling <code>email.message_from_bytes()</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>bedrock.converse()</code> requires RFC 822 email headers inside the user prompt.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>base64.b64decode()</code> strips the first line of every uploaded <code>.txt</code> file.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because API Gateway places HTTP headers in <code>event[&quot;headers&quot;]</code> and only the body in <code>event[&quot;body&quot;]</code>; reuniting the <code>Content-Type</code> header (which carries the <code>boundary=...</code> token) with the body creates a valid MIME message that Python&#x27;s standard library parses with zero external packages.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because S3 rejects files that do not start with <code>Content-Type:</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; The multipart boundary string lives in the <code>content-type</code> header, not the body; prepending it lets <code>email.message_from_bytes()</code> split and decode every MIME part natively.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does API Gateway HTTP API (payload v2.0) deliver a <code>multipart/form-data</code> upload inside the Lambda <code>event</code> dictionary?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Header names are lowercased (<code>event[&quot;headers&quot;][&quot;content-type&quot;]</code>), <code>event[&quot;body&quot;]</code> is base64-encoded, and <code>event[&quot;isBase64Encoded&quot;]</code> is set to <code>True</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Uploaded files are written automatically to <code>/tmp/uploads/</code> before <code>lambda_handler</code> starts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Each form field is parsed into <code>event[&quot;multipart&quot;][&quot;fields&quot;]</code> as UTF-8 strings.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Header names are uppercased (<code>CONTENT_TYPE</code>) and <code>event[&quot;body&quot;]</code> is a raw <code>bytes</code> object.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Normalizing header keys with <code>k.lower()</code> and checking <code>event.get(&quot;isBase64Encoded&quot;)</code> handles API Gateway HTTP API v2 binary/multipart delivery reliably.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What causes HTTP <code>400 Failed to extract content</code> if a developer manually sets <code>Content-Type: multipart/form-data</code> in Postman&#x27;s Headers tab while uploading a file?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">API Gateway blocks Postman&#x27;s <code>User-Agent</code> header by default.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Manually overriding <code>Content-Type</code> omits the auto-generated <code>; boundary=----WebKitFormBoundary...</code> parameter, so <code>msg.is_multipart()</code> cannot locate part boundaries and extracts zero <code>text/plain</code> parts.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Postman encrypts <code>.txt</code> files with AES-256 unless <code>Accept: image/png</code> is set.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Lambda requires the form field name to be strictly <code>file_01</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Without the exact <code>boundary=...</code> parameter matching the body delimiters, no MIME parser can split <code>multipart/form-data</code> parts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>extract_text_from_multipart()</code> also include <code>elif msg.get_content_type() == &quot;text/plain&quot;:</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To convert PNG images into ASCII art.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To compress summaries before uploading to S3.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because Claude Haiku 4.5 returns its output as <code>message/rfc822</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">So the exact same Lambda function works with simple raw-text console tests (<code>test_event.json</code> with <code>isBase64Encoded: false</code>) and <code>curl --data-binary</code> requests in addition to <code>multipart/form-data</code> file uploads.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Supporting plain <code>text/plain</code> alongside <code>multipart/form-data</code> makes unit testing and console smoke-testing effortless.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>s5_meeting_summarization.py</code> pass <code>ContentType=&quot;text/plain; charset=utf-8&quot;</code> to <code>s3.put_object()</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">So browsers opening the S3 object display UTF-8 characters (bullets, accents, em-dashes) inline cleanly instead of misinterpreting the encoding or forcing a binary download.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because S3 charges 50% less storage for <code>text/plain</code> objects than <code>binary/octet-stream</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because IAM <code>s3:PutObject</code> fails whenever <code>ContentType</code> is omitted.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>charset=utf-8</code> automatically translates summaries into English.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Explicit <code>ContentType</code> + <code>charset=utf-8</code> metadata ensures proper browser rendering of LLM-generated punctuation and international names.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>s5_cleanup.sh</code>, why must attached managed policies and inline policies be removed before calling <code>aws iam delete-role</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>delete-role</code> otherwise deletes every S3 bucket in the AWS account.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because AWS IAM charges $10 per attached policy if <code>delete-role</code> is called directly.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">AWS IAM enforces a safety invariant refusing to delete any role that still has attached managed policies or inline policies; they must be detached/deleted first, and <code>arn:aws:iam::aws:policy/*</code> AWS-managed policies must only be detached (never deleted).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because CloudWatch log groups lock IAM roles for 7 days unless policies are detached.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; IAM roles cannot be deleted while policies remain attached, and customer cleanup scripts must never attempt <code>delete-policy</code> on shared AWS-managed policies (<code>arn:aws:iam::aws:policy/*</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What architecture change is recommended when meeting uploads grow from 50 KB <code>.txt</code> transcripts to 50 MB multi-hour recordings or large PDFs?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Base64-encode the 50 MB file twice and increase API Gateway&#x27;s timeout to 2 hours.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Have Lambda issue an <strong>S3 Presigned PUT URL</strong> so the client uploads directly to S3 (bypassing API Gateway&#x27;s 10 MB / Lambda&#x27;s 6 MB synchronous payload limits), and trigger summarization asynchronously via S3 Event Notifications.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Store the 50 MB file inside a DynamoDB item attribute.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Pass the file inside URL query-string parameters.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Direct-to-S3 presigned uploads + event-driven processing is the canonical serverless pattern for payloads exceeding API Gateway/Lambda synchronous limits.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does the summarization prompt explicitly ask for three headings (<em>Key updates</em>, <em>Decisions</em>, <em>Action items with owner</em>)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Explicit structural instructions constrain free-form LLM prose into a predictable, scannable executive format that separates status chatter from concrete decisions and accountable owners.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>bedrock.converse()</code> raises a schema error if fewer than three headings are requested.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because S3 prefixes are parsed from the Markdown headings inside the summary.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because Claude Haiku 4.5 only reads the first three sentences of <code>Tesla_meeting.txt</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Specifying exact output sections and owner attribution turns a noisy multi-speaker transcript into immediately actionable engineering notes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="25-bedrock-agents-01-code-generator.html">&larr; 01. Serverless AI Code Generator</a>
+                <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore Hub</a>
+                <a href="25-bedrock-agents-03-image-generator.html">03. Style-Transfer Image Generator &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore</a> &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

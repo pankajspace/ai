@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechToday - 25. Amazon Bedrock &amp; AgentCore | AI Study</title>
+    <meta name="description"
+        content="5 focused revision guides covering serverless Amazon Bedrock backends (code, multipart meeting notes, style-transfer images), Strands Agents on AgentCore Runtime microVMs, multi-agent travel teams, and STM/LTM memory hooks." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../style.css" />
+</head>
+
+<body>
+    <header>
+        <nav class="nav container">
+            <a href="../../index.html" class="brand">
+                <span class="logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="ai-study-courses.html" class="nav-back-link">&larr; AI Study</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="project-shell" id="top">
+            <div class="container">
+                <div class="app-header">
+                    <div class="brand-wrapper">
+                        <div class="brand-icon" aria-hidden="true">
+                            <svg class="ai-study-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="bedrockHubGrad" x1="2" y1="2" x2="22" y2="22"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#34d399" />
+                                        <stop offset="50%" stop-color="#38bdf8" />
+                                        <stop offset="100%" stop-color="#818cf8" />
+                                    </linearGradient>
+                                    <linearGradient id="bedrockHubFill" x1="2" y1="2" x2="22" y2="22"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#34d399" stop-opacity="0.28" />
+                                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1" />
+                                    </linearGradient>
+                                    <filter id="bedrockHubGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#38bdf8"
+                                            flood-opacity="0.55" />
+                                    </filter>
+                                </defs>
+                                <path d="M12 2.5L20 7V17L12 21.5L4 17V7L12 2.5Z" fill="url(#bedrockHubFill)"
+                                    stroke="url(#bedrockHubGrad)" stroke-width="1.6" stroke-linejoin="round"
+                                    filter="url(#bedrockHubGlow)" />
+                                <path d="M12 2.5V12M12 12L20 7M12 12L4 7M12 12V21.5" stroke="url(#bedrockHubGrad)"
+                                    stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                                <circle cx="12" cy="12" r="2" fill="#34d399" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="brand-title">25. Amazon Bedrock &amp; AgentCore</h1>
+                            <p class="brand-tagline">5 Focused Revision Guides: Serverless Bedrock Backends (Sections 4–6) &amp; Autonomous Strands Agents on AgentCore (Sections 9–12)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="serverless-bedrock">
+            <div class="container">
+                <div class="catalog-group-head" style="margin: 12px 0 20px;">
+                    <h2 style="margin: 0 0 6px; font-size: 1.35rem; color: #f3f8fc;">Stage 1: Serverless Bedrock Applications (Sections 4–6)</h2>
+                    <p style="margin: 0; color: #9aa7b5; font-size: 0.95rem;">Single-shot HTTP-to-Lambda backends calling Amazon Bedrock via <code>Converse</code> and <code>InvokeModel</code>, handling JSON, multipart file uploads, and base64 style-transfer images in S3.</p>
+                </div>
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="br01Grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#38bdf8" />
+                                            <stop offset="100%" stop-color="#818cf8" />
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="3" y="4" width="18" height="16" rx="2.2" fill="#38bdf8" fill-opacity="0.14" stroke="url(#br01Grad)" stroke-width="1.6" />
+                                    <path d="M9.5 9.5L7 12L9.5 14.5M14.5 9.5L17 12L14.5 14.5M12.8 8.5L11.2 15.5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            <h3>01. Serverless AI Code Generator</h3>
+                        </div>
+                        <p>API Gateway + Lambda + Bedrock <code>Converse</code> (Claude Haiku 4.5) + S3, <code>us.</code> inference profiles, defensive block/fence stripping, warm clients, 1-min timeouts, and Lambda Layers.</p>
+                        <a href="25-bedrock-agents-01-code-generator.html">Start revising &rarr;</a>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="br02Grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#34d399" />
+                                            <stop offset="100%" stop-color="#38bdf8" />
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="4" y="3.5" width="16" height="17" rx="2.2" fill="#34d399" fill-opacity="0.14" stroke="url(#br02Grad)" stroke-width="1.6" />
+                                    <path d="M8 8.5H16M8 12H16M8 15.5H12.5" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <h3>02. Multipart Meeting Notes Summariser</h3>
+                        </div>
+                        <p>Binary <code>multipart/form-data</code> uploads in Lambda, zero-dependency MIME parsing with <code>email.message_from_bytes()</code>, structured executive summaries, and <code>s5_cleanup.sh</code> teardown.</p>
+                        <a href="25-bedrock-agents-02-meeting-summariser.html">Start revising &rarr;</a>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="br03Grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#f43f5e" />
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="3.5" y="4" width="17" height="16" rx="2.2" fill="#f59e0b" fill-opacity="0.14" stroke="url(#br03Grad)" stroke-width="1.6" />
+                                    <circle cx="9" cy="9.2" r="1.6" fill="#f59e0b" />
+                                    <path d="M4.5 17.5L9.5 13L13 16L16 13.5L19.5 17.5" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            <h3>03. Style-Transfer Image Generator</h3>
+                        </div>
+                        <p><code>Converse</code> vs. <code>InvokeModel</code>, Stability AI Legacy retirement vs. Stable Image Style Guide, S3 reference base64 encoding, <code>finish_reasons</code> safety checks, and PNG metadata.</p>
+                        <a href="25-bedrock-agents-03-image-generator.html">Start revising &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="agentcore-agents">
+            <div class="container">
+                <div class="catalog-group-head" style="margin: 12px 0 20px;">
+                    <h2 style="margin: 0 0 6px; font-size: 1.35rem; color: #f3f8fc;">Stage 2: Strands Agents, AgentCore Runtime &amp; Memory (Sections 9–12)</h2>
+                    <p style="margin: 0; color: #9aa7b5; font-size: 0.95rem;">Cloud-hosted autonomous Strands agents inside hardware-isolated AgentCore microVMs, <code>Agents as Tools</code> multi-agent routing, public API bridges, and STM/LTM lifecycle hooks.</p>
+                </div>
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="br04Grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#c084fc" />
+                                            <stop offset="100%" stop-color="#38bdf8" />
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="4" y="4" width="16" height="16" rx="3" fill="#c084fc" fill-opacity="0.14" stroke="url(#br04Grad)" stroke-width="1.6" />
+                                    <rect x="8.5" y="8.5" width="7" height="7" rx="1.2" stroke="#c084fc" stroke-width="1.5" />
+                                    <path d="M9 2.5V4M15 2.5V4M9 20V21.5M15 20V21.5M2.5 9H4M2.5 15H4M20 9H21.5M20 15H21.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <h3>04. AgentCore Fundamentals &amp; Single-Agent Runtime</h3>
+                        </div>
+                        <p>Strands <code>@tool</code> &amp; loop, Classic vs. AgentCore ecosystem, 3-line <code>BedrockAgentCoreApp</code>, CodeBuild ARM64 deploy, dual IAM boundaries, session microVMs, versions, and vCPU/RAM billing.</p>
+                        <a href="25-bedrock-agents-04-agentcore-runtime.html">Start revising &rarr;</a>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="br05Grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#2dd4bf" />
+                                            <stop offset="100%" stop-color="#818cf8" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="12" cy="6" r="2.6" fill="#2dd4bf" fill-opacity="0.22" stroke="url(#br05Grad)" stroke-width="1.6" />
+                                    <circle cx="6" cy="17.5" r="2.6" fill="#818cf8" fill-opacity="0.22" stroke="url(#br05Grad)" stroke-width="1.6" />
+                                    <circle cx="18" cy="17.5" r="2.6" fill="#38bdf8" fill-opacity="0.22" stroke="url(#br05Grad)" stroke-width="1.6" />
+                                    <path d="M10.6 8.3L7.2 15.1M13.4 8.3L16.8 15.1M8.6 17.5H15.4" stroke="url(#br05Grad)" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <h3>05. Multi-Agent Travel Team &amp; STM/LTM Memory</h3>
+                        </div>
+                        <p><code>Agents as Tools</code> supervisor + S3 CSV specialists, <code>direct_code_deploy</code> via <code>uv</code>, public API Gateway + Lambda SigV4 bridge (30s ceiling), Strands <code>HookProvider</code>, STM/LTM strategies, and teardown.</p>
+                        <a href="25-bedrock-agents-05-multi-agent-and-memory.html">Start revising &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechToday.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

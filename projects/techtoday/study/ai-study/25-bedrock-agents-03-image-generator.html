@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>25.3 Style-Transfer Image Generator (Section 6) | AI Study | TechToday</title>
+    <meta name="description" content="Serverless AI image synthesis on Amazon Bedrock using InvokeModel, Stability AI Stable Image Style Guide, S3 reference image base64 encoding, finish_reasons safety filtering, and PNG output storage." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="25-bedrock-agents.html" class="nav-back-link">&larr; Bedrock &amp; AgentCore</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-architecture-style-guided-image-synthesis">1. Big-Picture Architecture: Style-Guided Image Synthesis</a></li><li><a href="#2-converse-vs-invokemodel-bedrock-legacy-model-retirement">2. Converse vs. InvokeModel &amp; Bedrock Legacy Model Retirement</a></li><li><a href="#3-binary-to-base64-to-binary-data-flow-safety-filtering">3. Binary-to-Base64-to-Binary Data Flow &amp; Safety Filtering</a></li><li><a href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines">4. Presigned Preview URLs &amp; Comparing All 3 Stage-1 Pipelines</a></li><li><a href="#5-quick-self-check-questions">5. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="25-bedrock-agents-03-image-generator">25.3 Style-Transfer Image Generator on Bedrock — Conceptual Revision Guide<a class="headerlink" href="#25-bedrock-agents-03-image-generator" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for <strong>Section 6</strong> of <code>09-bedrock-agents</code> (<code>section6_image_generation_guide.html</code>, <code>s06_image_generation/</code>). Completes Stage 1 by moving beyond text chat (<code>Converse</code>) to <strong>multimodal binary image synthesis</strong> via <code>bedrock.invoke_model()</code> and Stability AI&#x27;s <strong>Stable Image Style Guide</strong> (<code>us.stability.stable-image-style-guide-v1:0</code>), painting new prompts in the visual style of a reference S3 image while handling model retirement (<code>Legacy</code> status), content-safety filters, and PNG MIME metadata.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>5 Sections</span> <span class="dot">&bull;</span> <span>2 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-architecture-style-guided-image-synthesis" data-topic="1-big-picture-architecture-style-guided-image-synthesis">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-architecture-style-guided-image-synthesis">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-architecture-style-guided-image-synthesis" class="topic-title">Big-Picture Architecture: Style-Guided Image Synthesis<a class="headerlink" href="#1-big-picture-architecture-style-guided-image-synthesis" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-architecture-style-guided-image-synthesis">
+                    <div class="part-section is-collapsed" id="1-big-picture-architecture-style-guided-image-synthesis-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-architecture-style-guided-image-synthesis-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-architecture-style-guided-image-synthesis-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-architecture-style-guided-image-synthesis-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-notes/section6_image_generation_guide.html</code>, <code>bedrock-agents-code/s06_image_generation/s6_image_generation.py</code>, <code>test_event.json</code>, <code>s6_cleanup.sh</code></p>
+<div class="study-diagram" data-diagram-id="m25c-d1" aria-label="Figure 1: S3 Reference Style + Prompt to Generated PNG Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: S3 Reference Style + Prompt to Generated PNG Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 6 ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: S3 Reference Style + Prompt to Generated PNG Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: S3 Reference Style + Prompt to Generated PNG Pipeline">
+<defs>
+<linearGradient id="grad-m25c-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25c-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25c-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25c-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25c-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25c-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25c-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25c-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25c-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25c-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25c-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. Prompt Request</text>
+<rect x="37.0" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• POST /image-gen</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• JSON payload:</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  {&quot;message&quot;: &quot;...&quot;}</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• e.g. &#x27;cat running</text>
+<text x="43.0" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  a marathon&#x27;</text>
+<text x="110.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Client JSON</text>
+<rect x="217.6" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25c-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="226.6" y="47.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="300.4" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. S3 Style Input</text>
+<rect x="226.6" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="232.6" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• s3.get_object()</text>
+<text x="232.6" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• style-reference/</text>
+<text x="232.6" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  style.jpg</text>
+<text x="232.6" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Raw JPEG/PNG</text>
+<text x="232.6" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  bytes -&gt; base64</text>
+<text x="300.4" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Reference Art</text>
+<rect x="407.2" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25c-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="416.2" y="47.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. InvokeModel API</text>
+<rect x="416.2" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="422.2" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• us.stability.stable</text>
+<text x="422.2" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  -image-style-guide</text>
+<text x="422.2" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• aspect_ratio 1:1</text>
+<text x="422.2" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• output_format png</text>
+<text x="490.0" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Bedrock Synthesis</text>
+<rect x="596.8" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25c-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="605.8" y="47.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="679.6" y="64.0" fill="#fecaca" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Safety Check</text>
+<rect x="605.8" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="611.8" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Inspect finish_</text>
+<text x="611.8" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  reasons[0]</text>
+<text x="611.8" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Blocked? -&gt; HTTP</text>
+<text x="611.8" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  400 (no crash!)</text>
+<text x="679.6" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Content Filter</text>
+<rect x="786.4" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25c-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="795.4" y="47.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="869.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">5. S3 PNG Output</text>
+<rect x="795.4" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="801.4" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• b64decode(images)</text>
+<text x="801.4" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• output-images/</text>
+<text x="801.4" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  HHMMSS.png</text>
+<text x="801.4" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• ContentType: png</text>
+<text x="869.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Rendered Image</text>
+<path d="M 195.6 133.0 L 213.6 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d1-cyan)" />
+<rect x="165.6" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">prompt</text>
+<path d="M 385.2 133.0 L 403.2 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d1-amber)" />
+<rect x="355.2" y="14.0" width="78.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="394.2" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">b64 img</text>
+<path d="M 574.8 133.0 L 592.8 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d1-violet)" />
+<rect x="544.8" y="14.0" width="78.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="583.8" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">JSON</text>
+<path d="M 764.4 133.0 L 782.4 133.0" stroke="#f87171" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d1-rose)" />
+<rect x="732.0" y="14.0" width="82.8" height="20.0" rx="10" fill="#2b1519" stroke="#f87171" stroke-width="1" /><text x="773.4" y="28.0" fill="#fecaca" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">PNG bytes</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Lambda reads a reference style image from S3, base64-encodes it alongside the user&#x27;s text prompt into Stability AI&#x27;s InvokeModel JSON contract, checks safety filters, and writes the decoded PNG back to S3.</p>
+</div>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-converse-vs-invokemodel-bedrock-legacy-model-retirement" data-topic="2-converse-vs-invokemodel-bedrock-legacy-model-retirement">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-converse-vs-invokemodel-bedrock-legacy-model-retirement">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-converse-vs-invokemodel-bedrock-legacy-model-retirement" class="topic-title">Converse vs. InvokeModel &amp; Bedrock Legacy Model Retirement<a class="headerlink" href="#2-converse-vs-invokemodel-bedrock-legacy-model-retirement" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-converse-vs-invokemodel-bedrock-legacy-model-retirement">
+                    <div class="part-section is-collapsed" id="2-converse-vs-invokemodel-bedrock-legacy-model-retirement-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-converse-vs-invokemodel-bedrock-legacy-model-retirement-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-converse-vs-invokemodel-bedrock-legacy-model-retirement-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-converse-vs-invokemodel-bedrock-legacy-model-retirement-theory">
+<h3 id="2-converse-vs-invokemodel-bedrock-legacy-model-retirement-when-to-use-converse-vs-invoke-model">When to Use <code>converse()</code> vs. <code>invoke_model()</code><a class="headerlink" href="#2-converse-vs-invokemodel-bedrock-legacy-model-retirement-when-to-use-converse-vs-invoke-model" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>bedrock.converse()</code> (Sections 4 &amp; 5):</strong> Built for <strong>text/multimodal chat and tool-calling</strong> models where the output is an assistant message (<code>messages</code> list in, <code>output.message.content</code> blocks out).</li>
+<li><strong><code>bedrock.invoke_model()</code> (Section 6):</strong> Required for <strong>non-conversational foundation models</strong> — image generators (Stability AI, Amazon Nova Canvas), embedding models (Titan Embeddings, Cohere Embed), and provider-specific raw endpoints. You serialize <code>body=json.dumps(payload)</code> according to that model&#x27;s exact schema and read raw bytes from <code>response[&quot;body&quot;].read()</code>.</li>
+</ol>
+<h3 id="2-converse-vs-invokemodel-bedrock-legacy-model-retirement-why-stable-image-style-guide-replaced-stable-diffusion-3-5-large">Why Stable Image Style Guide Replaced Stable Diffusion 3.5 Large<a class="headerlink" href="#2-converse-vs-invokemodel-bedrock-legacy-model-retirement-why-stable-image-style-guide-replaced-stable-diffusion-3-5-large" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Bedrock <code>Legacy</code> lifecycle status:</strong> Older Stability models such as <strong>Stable Diffusion 3.5 Large</strong> were marked <strong>Legacy</strong> on Amazon Bedrock. Any AWS account that has not invoked a Legacy model within the trailing <strong>30 days</strong> receives <code>AccessDeniedException: ... marked by provider as Legacy</code>.</li>
+<li><strong>Active model + richer capability:</strong> <strong>Stable Image Style Guide</strong> (<code>us.stability.stable-image-style-guide-v1:0</code>) is an active Stability model on Bedrock in <code>us-west-2</code> and adds <strong>visual style transfer</strong> — keeping brand illustrations, oil-painting brushwork, or watercolor aesthetics consistent across generated images by referencing <code>style-reference/style.jpg</code> in S3.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-binary-to-base64-to-binary-data-flow-safety-filtering" data-topic="3-binary-to-base64-to-binary-data-flow-safety-filtering">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-binary-to-base64-to-binary-data-flow-safety-filtering">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-binary-to-base64-to-binary-data-flow-safety-filtering" class="topic-title">Binary-to-Base64-to-Binary Data Flow &amp; Safety Filtering<a class="headerlink" href="#3-binary-to-base64-to-binary-data-flow-safety-filtering" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-binary-to-base64-to-binary-data-flow-safety-filtering">
+                    <div class="part-section is-collapsed" id="3-binary-to-base64-to-binary-data-flow-safety-filtering-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-binary-to-base64-to-binary-data-flow-safety-filtering-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-binary-to-base64-to-binary-data-flow-safety-filtering-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-binary-to-base64-to-binary-data-flow-safety-filtering-theory">
+<div class="study-diagram" data-diagram-id="m25c-d2" aria-label="Figure 2: Bytes ⇄ Base64 Wire Encoding &amp; Safety Gate">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Bytes ⇄ Base64 Wire Encoding &amp; Safety Gate</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>BINARY DATA LIFECYCLE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Bytes ⇄ Base64 Wire Encoding &amp; Safety Gate">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Bytes ⇄ Base64 Wire Encoding &amp; Safety Gate">
+<defs>
+<linearGradient id="grad-m25c-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25c-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25c-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25c-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25c-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25c-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25c-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25c-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25c-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25c-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25c-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="193.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="133.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. S3 get_object</text>
+<rect x="37.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Body.read() -&gt;</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  bytes (raw JPEG)</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Missing file -&gt;</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  HTTP 500 hint</text>
+<text x="133.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">bytes</text>
+<rect x="265.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25c-d2-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="274.5" y="47.0" width="193.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="371.2" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. Encode Request</text>
+<rect x="274.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="280.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• b64encode(bytes)</text>
+<text x="280.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  .decode(&#x27;utf-8&#x27;)</text>
+<text x="280.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Embeds ASCII str</text>
+<text x="280.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  in JSON payload</text>
+<text x="371.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">str (base64)</text>
+<rect x="503.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25c-d2-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="512.0" y="47.0" width="193.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="608.8" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Parse Response</text>
+<rect x="512.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="518.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• json.loads(</text>
+<text x="518.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  body.read())</text>
+<text x="518.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Check finish_</text>
+<text x="518.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  reasons != None</text>
+<text x="608.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">dict + Filter</text>
+<rect x="740.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25c-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="749.5" y="47.0" width="193.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="846.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Decode &amp; Save</text>
+<rect x="749.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="755.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• b64decode(</text>
+<text x="755.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  images[0])</text>
+<text x="755.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• PutObject bytes</text>
+<text x="755.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  ContentType=png</text>
+<text x="846.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">bytes (PNG)</text>
+<path d="M 241.5 133.0 L 261.5 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d2-cyan)" />
+<rect x="210.1" y="14.0" width="82.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="251.5" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">b64encode</text>
+<path d="M 479.0 133.0 L 499.0 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d2-violet)" />
+<rect x="436.8" y="14.0" width="104.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">invoke_model</text>
+<path d="M 716.5 133.0 L 736.5 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25c-d2-amber)" />
+<rect x="685.1" y="14.0" width="82.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="726.5" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">b64decode</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">JSON cannot carry raw binary bytes directly; base64 bridges S3 binary image bytes into UTF-8 JSON strings for Bedrock and back into raw PNG bytes for S3.</p>
+</div>
+<h3 id="3-binary-to-base64-to-binary-data-flow-safety-filtering-three-defensive-checks-every-image-pipeline-needs">Three Defensive Checks Every Image Pipeline Needs<a class="headerlink" href="#3-binary-to-base64-to-binary-data-flow-safety-filtering-three-defensive-checks-every-image-pipeline-needs" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Missing S3 style image guard:</strong> Wrap <code>s3.get_object(Bucket=S3_BUCKET, Key=STYLE_IMAGE_KEY)</code> in <code>try/except</code> and return a clear message (<code>&quot;Style image missing - upload it to S3 first&quot;</code>) rather than an opaque stack trace.</li>
+<li><strong>Safety filter check (<code>finish_reasons</code>):</strong> Stability AI&#x27;s content moderation inspects both the prompt and generated output. When a prompt is blocked, <code>response_body[&quot;finish_reasons&quot;][0]</code> contains the block reason (e.g., <code>CONTENT_FILTERED</code>) instead of <code>None</code>. Checking <code>if finish_reason:</code> and returning <strong>HTTP 400</strong> prevents crashing on missing/empty image data.</li>
+<li><strong><code>ContentType=&quot;image/png&quot;</code> + IAM <code>s3:GetObject</code> AND <code>s3:PutObject</code>:</strong> Unlike Sections 4–5 (which only <em>wrote</em> to S3), Section 6&#x27;s Lambda <strong>reads</strong> <code>style-reference/style.jpg</code> (<code>s3:GetObject</code>) and <strong>writes</strong> <code>output-images/HHMMSS.png</code> (<code>s3:PutObject</code> with <code>ContentType=&quot;image/png&quot;</code> so browsers display the PNG directly).</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-binary-to-base64-to-binary-data-flow-safety-filtering-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-binary-to-base64-to-binary-data-flow-safety-filtering-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-binary-to-base64-to-binary-data-flow-safety-filtering-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-binary-to-base64-to-binary-data-flow-safety-filtering-code">
+<div class="code-ref-header"><span class="code-ref-title">Style-Transfer Image Generator Lambda</span><span class="code-ref-file">bedrock-agents-code/s06_image_generation/s6_image_generation.py</span></div>
+<pre><code data-lang="python">
+import base64
+import json
+from datetime import datetime
+
+import boto3
+import botocore.config
+
+REGION = &quot;us-west-2&quot;
+MODEL_ID = &quot;us.stability.stable-image-style-guide-v1:0&quot;    # Active US inference profile
+S3_BUCKET = &quot;your-bucket-name-here&quot;
+STYLE_IMAGE_KEY = &quot;style-reference/style.jpg&quot;              # Uploaded once to S3
+
+bedrock = boto3.client(
+    &quot;bedrock-runtime&quot;,
+    region_name=REGION,
+    config=botocore.config.Config(read_timeout=300, retries={&quot;max_attempts&quot;: 3}),
+)
+s3 = boto3.client(&quot;s3&quot;)
+
+
+def lambda_handler(event, context):
+    raw_body = event[&quot;body&quot;]
+    if event.get(&quot;isBase64Encoded&quot;):
+        raw_body = base64.b64decode(raw_body).decode(&quot;utf-8&quot;)
+    request = json.loads(raw_body)
+    message = request[&quot;message&quot;]  # e.g. &quot;a cat running a marathon&quot;
+
+    # 1. Read raw bytes of the reference style picture from S3
+    try:
+        style_bytes = s3.get_object(Bucket=S3_BUCKET, Key=STYLE_IMAGE_KEY)[&quot;Body&quot;].read()
+    except Exception as e:
+        print(f&quot;Could not read s3://{S3_BUCKET}/{STYLE_IMAGE_KEY}: {e}&quot;)
+        return {&quot;statusCode&quot;: 500, &quot;body&quot;: json.dumps(&quot;Style image missing - upload it to S3 first&quot;)}
+
+    # 2. Build Stability Style Guide JSON payload (binary bytes -&gt; base64 UTF-8 string)
+    payload = {
+        &quot;prompt&quot;: message,
+        &quot;image&quot;: base64.b64encode(style_bytes).decode(&quot;utf-8&quot;),
+        &quot;aspect_ratio&quot;: &quot;1:1&quot;,
+        &quot;output_format&quot;: &quot;png&quot;,
+    }
+
+    response = bedrock.invoke_model(
+        modelId=MODEL_ID,
+        body=json.dumps(payload),
+        contentType=&quot;application/json&quot;,
+        accept=&quot;application/json&quot;,
+    )
+    response_body = json.loads(response[&quot;body&quot;].read())
+
+    # 3. Check content-safety filter before decoding images[0]
+    finish_reason = (response_body.get(&quot;finish_reasons&quot;) or [None])[0]
+    if finish_reason:
+        return {&quot;statusCode&quot;: 400, &quot;body&quot;: json.dumps(f&quot;Image not generated: {finish_reason}&quot;)}
+
+    # 4. Base64 string -&gt; raw PNG bytes -&gt; S3 with image/png MIME type
+    image_bytes = base64.b64decode(response_body[&quot;images&quot;][0])
+    s3_key = f&quot;output-images/{datetime.now().strftime(&#x27;%H%M%S&#x27;)}.png&quot;
+    s3.put_object(Bucket=S3_BUCKET, Key=s3_key, Body=image_bytes, ContentType=&quot;image/png&quot;)
+
+    return {&quot;statusCode&quot;: 200, &quot;body&quot;: json.dumps(f&quot;Image saved to s3://{S3_BUCKET}/{s3_key}&quot;)}
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# 1) Upload style reference image once:
+$ aws s3 cp style.jpg s3://bedrock-image-demo/style-reference/style.jpg
+
+# 2) Invoke POST /image-generation:
+$ curl -s -X POST &quot;https://&lt;api-id&gt;.execute-api.us-west-2.amazonaws.com/dev/image-generation&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;message&quot;: &quot;a cat running a marathon&quot;}&#x27;
+&quot;Image saved to s3://bedrock-image-demo/output-images/152409.png&quot;
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines" data-topic="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines" class="topic-title">Presigned Preview URLs &amp; Comparing All 3 Stage-1 Pipelines<a class="headerlink" href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines">
+                    <div class="part-section is-collapsed" id="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-theory">
+<h3 id="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-production-enhancement-returning-a-presigned-get-url">Production Enhancement: Returning a Presigned GET URL<a class="headerlink" href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-production-enhancement-returning-a-presigned-get-url" title="Permanent link">#</a></h3>
+<p>S3 buckets are private by default (<strong>Block Public Access = ON</strong>). Instead of making a bucket public so web users can view generated PNGs, generate a short-lived <strong>Presigned GET URL</strong> (<code>s3.generate_presigned_url(&quot;get_object&quot;, Params={&quot;Bucket&quot;: S3_BUCKET, &quot;Key&quot;: s3_key}, ExpiresIn=3600)</code>) and return it in the JSON response.</p>
+<h3 id="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-stage-1-side-by-side-synthesis-sections-4-5-6">Stage 1 Side-by-Side Synthesis (Sections 4, 5 &amp; 6)<a class="headerlink" href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-stage-1-side-by-side-synthesis-sections-4-5-6" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Section 4 (AI Code Generator):</strong> JSON input (<code>{key, message}</code>) → <code>bedrock.converse()</code> (Claude Haiku 4.5) → strip reasoning blocks &amp; <code>```</code> fences → S3 <code>code-output/HHMMSS.py</code> (<code>s3:PutObject</code>).</li>
+<li><strong>Section 5 (Meeting Summariser):</strong> Binary <code>multipart/form-data</code> upload → base64 decode + <code>email.message_from_bytes()</code> MIME walk → <code>bedrock.converse()</code> (Claude Haiku 4.5) → S3 <code>summary-output/HHMMSS.txt</code> (<code>text/plain; charset=utf-8</code>).</li>
+<li><strong>Section 6 (Style Image Generator):</strong> JSON input + S3 <code>style-reference/style.jpg</code> (<code>s3:GetObject</code> → base64) → <code>bedrock.invoke_model()</code> (Stability Style Guide) → <code>finish_reasons</code> check → base64 decode → S3 <code>output-images/HHMMSS.png</code> (<code>image/png</code>).</li>
+<li><strong>Why Stage 2 (Sections 9–12) is needed next:</strong> In all three Stage-1 apps, <strong>your Python code hardcodes the exact steps</strong> (<code>1 request → 1 Bedrock call → 1 S3 write</code>). When a user asks an open-ended, multi-step question (<em>&quot;Find fine dining in Austin and a pet-friendly Airbnb with a pool, remembering I&#x27;m vegetarian&quot;</em>), hardcoded pipelines give way to <strong>autonomous Strands Agents on Amazon Bedrock AgentCore</strong>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-presigned-preview-urls-comparing-all-3-stage-1-pipelines-code">
+<div class="code-ref-header"><span class="code-ref-title">Generating a 1-Hour Presigned Image Preview URL</span><span class="code-ref-file">Appendix B — Private S3 Browser Preview Pattern</span></div>
+<pre><code data-lang="python">
+# Keep Block Public Access ON; grant temporary 1-hour read access to just this PNG
+preview_url = s3.generate_presigned_url(
+    ClientMethod=&quot;get_object&quot;,
+    Params={&quot;Bucket&quot;: S3_BUCKET, &quot;Key&quot;: s3_key},
+    ExpiresIn=3600,  # valid for 60 minutes
+)
+# -&gt; &quot;https://bedrock-image-demo.s3.us-west-2.amazonaws.com/output-images/152409.png?X-Amz-Algorithm=...&quot;
+return {
+    &quot;statusCode&quot;: 200,
+    &quot;headers&quot;: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+    &quot;body&quot;: json.dumps({&quot;s3_uri&quot;: f&quot;s3://{S3_BUCKET}/{s3_key}&quot;, &quot;preview_url&quot;: preview_url}),
+}
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+{
+  &quot;s3_uri&quot;: &quot;s3://bedrock-image-demo/output-images/152409.png&quot;,
+  &quot;preview_url&quot;: &quot;https://bedrock-image-demo.s3.us-west-2.amazonaws.com/output-images/152409.png?X-Amz-Expires=3600&amp;...&quot;
+}
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-quick-self-check-questions" data-topic="5-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#5-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="5-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#5-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-quick-self-check-questions-questions">
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 8</strong> &middot; Score: <strong>0 / 8</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does Section 6 call <code>bedrock.invoke_model()</code> instead of <code>bedrock.converse()</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>converse()</code> is deprecated for all AWS accounts created after 2025.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>converse()</code> is designed for conversational text/multimodal chat and tool-calling models, whereas image-synthesis models like Stability AI Stable Image Style Guide are non-chat foundation models taking model-specific JSON payloads and returning base64-encoded PNGs via <code>invoke_model()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>invoke_model()</code> automatically uploads generated PNGs into S3 without <code>boto3</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>converse()</code> does not support Cross-Region Inference Profiles (<code>us.*</code>).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Use <code>converse()</code> for chat/reasoning models and <code>invoke_model()</code> for non-conversational image and embedding models.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why did Section 6 adopt <code>us.stability.stable-image-style-guide-v1:0</code> instead of Stable Diffusion 3.5 Large?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Stable Diffusion 3.5 Large moved to <code>Legacy</code> status on Bedrock (blocking accounts that had not called it in the last 30 days), whereas Stable Image Style Guide is an active model that also demonstrates reference-image style transfer.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Stable Diffusion 3.5 Large can only output SVG vector files.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Stable Image Style Guide runs locally inside Lambda CPU memory without calling Bedrock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Stable Diffusion 3.5 Large requires provisioning dedicated SageMaker GPU instances.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Monitoring Bedrock model lifecycle states (<code>Active</code> vs <code>Legacy</code> / <code>EOL</code>) prevents sudden <code>AccessDeniedException</code> failures in new accounts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must <code>style_bytes</code> be transformed with <code>base64.b64encode(style_bytes).decode(&quot;utf-8&quot;)</code> when constructing <code>payload</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">To resize the style reference picture to 512×512 pixels.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">To strip EXIF GPS coordinates from the JPEG header.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>json.dumps(payload)</code> cannot serialize raw Python <code>bytes</code> objects; <code>b64encode()</code> converts binary image bytes into ASCII-safe base64 bytes, and <code>.decode(&quot;utf-8&quot;)</code> turns them into a JSON-serializable Python <code>str</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because S3 <code>get_object()</code> returns base64 text that must be double-encoded.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; <code>b64encode(...).decode(&#x27;utf-8&#x27;)</code> is the standard Python idiom for embedding binary payloads inside JSON.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens if Stability AI&#x27;s safety filter blocks a prompt and your code skips checking <code>response_body.get(&quot;finish_reasons&quot;)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Bedrock automatically retries the prompt with Claude Haiku 4.5.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">S3 saves a blank 1×1 transparent PNG and returns HTTP <code>200</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">API Gateway retries the Lambda invocation 10 times.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Indexing or decoding <code>response_body[&quot;images&quot;][0]</code> fails (producing an unhandled <code>500</code> crash instead of a clean HTTP <code>400</code> client response explaining why generation was blocked).</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Inspecting <code>finish_reasons</code> turns content-moderation blocks into clean, diagnosable <code>400</code> responses.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Which S3 IAM permission is required by Section 6&#x27;s Lambda execution role that Sections 4 and 5 did NOT need?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>s3:DeleteBucket</code> so old style images are purged on every call.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>s3:GetObject</code> on <code>style-reference/style.jpg</code> in addition to <code>s3:PutObject</code> on <code>output-images/*</code>, because Lambda reads the reference style image from S3 before calling Bedrock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>s3:PutBucketAcl</code> to make the entire bucket public.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>s3:ListAllMyBuckets</code> to scan every region.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Sections 4–5 were write-only to S3 (<code>PutObject</code>), whereas Section 6 reads <code>style-reference/style.jpg</code> (<code>GetObject</code>) and writes <code>output-images/*.png</code> (<code>PutObject</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens in a browser if you upload <code>image_bytes</code> to S3 without <code>ContentType=&quot;image/png&quot;</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">S3 defaults the object&#x27;s MIME type to <code>binary/octet-stream</code>, causing browsers to force a raw file download instead of displaying the PNG image inline.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">S3 corrupts the PNG header bytes during storage.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Bedrock refuses to generate future images into that bucket.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">CloudWatch Logs prints the entire PNG binary stream.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Setting <code>ContentType=&quot;image/png&quot;</code> ensures S3 serves the proper <code>Content-Type</code> HTTP response header when viewing the image.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How should a production web app let an end user view a generated PNG stored in a private S3 bucket without disabling Block Public Access?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Embed AWS root access keys in the frontend React app so the browser calls <code>s3.getObject()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Base64-encode a 20 MB PNG directly into an HTTP response header.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Call <code>s3.generate_presigned_url(&quot;get_object&quot;, Params={&quot;Bucket&quot;: ..., &quot;Key&quot;: ...}, ExpiresIn=3600)</code> inside Lambda and return the time-limited HTTPS URL in the JSON response.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Copy the PNG into CloudWatch Logs and share the log stream ARN.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Presigned GET URLs keep the S3 bucket completely private while granting temporary, scoped read access to the single generated object.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What architectural boundary separates Stage 1 (Sections 4–6) from Stage 2 (Sections 9–12)?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Stage 1 runs in <code>us-west-2</code> whereas Stage 2 only runs on local laptops.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Stage 1 hardcodes a fixed single-shot pipeline in Python (<code>1 request → 1 model call → 1 S3 write</code>), whereas Stage 2 delegates control flow to an autonomous LLM agent loop (<code>Model + Prompt + @tool + Loop</code>) hosted on session-isolated AgentCore microVMs with multi-agent routing and persistent memory.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Stage 1 uses Python whereas Stage 2 requires C++.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Stage 1 uses IAM roles whereas Stage 2 disables all AWS authentication.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Fixed serverless pipelines excel at deterministic single-step transformations; autonomous agents excel when tool selection, multi-step reasoning, and cross-turn memory depend dynamically on user goals.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="25-bedrock-agents-02-meeting-summariser.html">&larr; 02. Multipart Meeting Summariser</a>
+                <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore Hub</a>
+                <a href="25-bedrock-agents-04-agentcore-runtime.html">04. AgentCore Fundamentals &amp; Runtime &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore</a> &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

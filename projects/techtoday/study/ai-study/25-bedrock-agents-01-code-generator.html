@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>25.1 Serverless AI Code Generator (Section 4) | AI Study | TechToday</title>
+    <meta name="description" content="End-to-end serverless AI code generator using API Gateway HTTP API, AWS Lambda, Amazon Bedrock Converse (Claude Haiku 4.5), US Cross-Region Inference Profiles, S3 output storage, and Lambda Layers." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="25-bedrock-agents.html" class="nav-back-link">&larr; Bedrock &amp; AgentCore</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-big-picture-serverless-architecture">1. Big-Picture Serverless Architecture</a></li><li><a href="#2-model-access-cross-region-inference-profiles">2. Model Access &amp; Cross-Region Inference Profiles</a></li><li><a href="#3-the-converse-api-defensive-output-sanitization">3. The Converse API &amp; Defensive Output Sanitization</a></li><li><a href="#4-lambda-configuration-timeouts-iam-permissions">4. Lambda Configuration, Timeouts &amp; IAM Permissions</a></li><li><a href="#5-testing-before-wiring-api-gateway-stage-mechanics">5. Testing Before Wiring API Gateway &amp; Stage Mechanics</a></li><li><a href="#6-custom-lambda-layers-troubleshooting-cleanup">6. Custom Lambda Layers, Troubleshooting &amp; Cleanup</a></li><li><a href="#7-quick-self-check-questions">7. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="25-bedrock-agents-01-code-generator">25.1 Serverless AI Code Generator on Bedrock — Conceptual Revision Guide<a class="headerlink" href="#25-bedrock-agents-01-code-generator" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for <strong>Section 4</strong> of <code>09-bedrock-agents</code> (<code>section4_code_generation_guide.html</code>, <code>s04_code_generation/</code>). Builds a zero-idle-cost serverless backend that accepts a JSON coding prompt over HTTPS (<code>POST /code-generation</code>), invokes <strong>Claude Haiku 4.5</strong> via Amazon Bedrock&#x27;s unified <strong><code>Converse</code> API</strong>, strips reasoning blocks and markdown fences defensively, and stores runnable <code>.py</code> artifacts in <strong>Amazon S3</strong>.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>2 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>8 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-big-picture-serverless-architecture" data-topic="1-big-picture-serverless-architecture">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-big-picture-serverless-architecture">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-big-picture-serverless-architecture" class="topic-title">Big-Picture Serverless Architecture<a class="headerlink" href="#1-big-picture-serverless-architecture" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-big-picture-serverless-architecture">
+                    <div class="part-section is-collapsed" id="1-big-picture-serverless-architecture-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-big-picture-serverless-architecture-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-big-picture-serverless-architecture-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-big-picture-serverless-architecture-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-notes/section4_code_generation_guide.html</code>, <code>bedrock-agents-code/s04_code_generation/s4_code_generation.py</code>, <code>s04_code_generation/test_event.json</code></p>
+<div class="study-diagram" data-diagram-id="m25a-d1" aria-label="Figure 1: Five-Service Serverless Code Generation Pipeline">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Five-Service Serverless Code Generation Pipeline</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 4 ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Five-Service Serverless Code Generation Pipeline">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Five-Service Serverless Code Generation Pipeline">
+<defs>
+<linearGradient id="grad-m25a-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25a-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25a-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25a-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25a-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25a-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25a-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25a-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25a-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25a-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="296" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25a-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. Client Caller</text>
+<rect x="37.0" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• CloudShell curl</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Postman HTTP POST</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• JSON payload:</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  {key, message}</text>
+<text x="43.0" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Zero AWS creds</text>
+<text x="110.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Public Caller</text>
+<rect x="217.6" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25a-d1-violet)" stroke="#a78bfa" stroke-width="1.5" />
+<rect x="226.6" y="47.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="300.4" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. API Gateway</text>
+<rect x="226.6" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="232.6" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• HTTP API v2</text>
+<text x="232.6" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• POST /code-gen</text>
+<text x="232.6" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Stage: dev</text>
+<text x="232.6" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Auto-deploy ON</text>
+<text x="232.6" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• 30s HTTP limit</text>
+<text x="300.4" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Public Entrypoint</text>
+<rect x="407.2" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25a-d1-amber)" stroke="#fbbf24" stroke-width="1.5" class="node-glow" />
+<rect x="416.2" y="47.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="490.0" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. AWS Lambda</text>
+<rect x="416.2" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="422.2" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Python runtime</text>
+<text x="422.2" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Timeout: 60s</text>
+<text x="422.2" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Warm boto3 client</text>
+<text x="422.2" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Strip ``` fences</text>
+<text x="422.2" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Filter text blk</text>
+<text x="490.0" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Glue Compute</text>
+<rect x="596.8" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25a-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="47.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Amazon Bedrock</text>
+<rect x="605.8" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="611.8" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• converse() API</text>
+<text x="611.8" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Claude Haiku 4.5</text>
+<text x="611.8" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• us.* inference</text>
+<text x="611.8" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  profile routing</text>
+<text x="611.8" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• maxTokens: 4096</text>
+<text x="679.6" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">LLM Generation</text>
+<rect x="786.4" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25a-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="47.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="64.0" fill="#fecaca" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">5. S3 + CloudWatch</text>
+<rect x="795.4" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="801.4" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• PutObject .py</text>
+<text x="801.4" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• code-output/</text>
+<text x="801.4" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  HHMMSS.py (UTC)</text>
+<text x="801.4" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Execution logs</text>
+<text x="801.4" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  &amp; tracebacks</text>
+<text x="869.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Storage &amp; Logs</text>
+<path d="M 195.6 133.0 L 213.6 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d1-cyan)" />
+<rect x="163.2" y="14.0" width="82.8" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">POST JSON</text>
+<path d="M 385.2 133.0 L 403.2 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d1-violet)" />
+<rect x="345.6" y="14.0" width="97.2" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="394.2" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">event[body]</text>
+<path d="M 574.8 133.0 L 592.8 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d1-amber)" />
+<rect x="538.8" y="14.0" width="90.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="583.8" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">converse()</text>
+<path d="M 764.4 133.0 L 782.4 133.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d1-emerald)" />
+<rect x="732.0" y="14.0" width="82.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Clean .py</text>
+<rect x="28" y="244.0" width="924" height="46" rx="7" fill="#090e17" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3" />
+<text x="44" y="271.0" fill="#7dd3fc" font-size="10.8" font-weight="700" font-family="monospace">ZERO-IDLE-COST GUARANTEES</text>
+<rect x="255.0" y="257.0" width="165.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="337.5" y="271.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Pay per request/token</text>
+<rect x="435.0" y="257.0" width="170.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="520.0" y="271.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">read_timeout = 300s</text>
+<rect x="620.0" y="257.0" width="160.0" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="700.0" y="271.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Oregon (us-west-2)</text>
+<rect x="792.0" y="257.0" width="148.0" height="20.0" rx="10" fill="#2b1519" stroke="#f87171" stroke-width="1" /><text x="866.0" y="271.0" fill="#fecaca" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Least-priv IAM</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">An HTTPS JSON request traverses API Gateway into a warm Python Lambda container, calls Claude Haiku 4.5 through a US Cross-Region Inference Profile, sanitizes the code, and writes a timestamped .py file to S3.</p>
+</div>
+<h3 id="1-big-picture-serverless-architecture-single-responsibility-of-each-aws-service">Single Responsibility of Each AWS Service<a class="headerlink" href="#1-big-picture-serverless-architecture-single-responsibility-of-each-aws-service" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Amazon API Gateway (HTTP API):</strong> Publishes a public HTTPS URL (<code>POST /code-generation</code>) on a <code>dev</code> stage with auto-deploy enabled, translating raw HTTP requests into structured Lambda <code>event</code> dictionaries.</li>
+<li><strong>AWS Lambda:</strong> Stateless Python glue function that parses <code>event[&quot;body&quot;]</code>, constructs the prompt, calls Bedrock, cleans the returned code, and writes to S3 — costing <strong>$0</strong> when no requests arrive.</li>
+<li><strong>Amazon Bedrock (<code>Converse</code> API):</strong> Runs <strong>Claude Haiku 4.5</strong> (<code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code>) without managing GPUs or model endpoints.</li>
+<li><strong>Amazon S3:</strong> Durable object store saving generated scripts under <code>code-output/HHMMSS.py</code> (UTC timestamp).</li>
+<li><strong>Amazon CloudWatch Logs:</strong> Captures every <code>print()</code> statement, request ID, duration metric, and Python exception traceback automatically under <code>/aws/lambda/&lt;function-name&gt;</code>.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-model-access-cross-region-inference-profiles" data-topic="2-model-access-cross-region-inference-profiles">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-model-access-cross-region-inference-profiles">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-model-access-cross-region-inference-profiles" class="topic-title">Model Access &amp; Cross-Region Inference Profiles<a class="headerlink" href="#2-model-access-cross-region-inference-profiles" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-model-access-cross-region-inference-profiles">
+                    <div class="part-section is-collapsed" id="2-model-access-cross-region-inference-profiles-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-model-access-cross-region-inference-profiles-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-model-access-cross-region-inference-profiles-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-model-access-cross-region-inference-profiles-theory">
+<h3 id="2-model-access-cross-region-inference-profiles-concept">Concept<a class="headerlink" href="#2-model-access-cross-region-inference-profiles-concept" title="Permanent link">#</a></h3>
+<p>In the December 2026 AWS console (<code>us-west-2</code>, Oregon), Bedrock model access no longer uses the legacy manual checkbox page for standard serverless models — instead, testing a prompt once in the <strong>Bedrock Chat/Text Playground</strong> verifies account entitlement and quota immediately. However, calling newer Claude 4.5/4.6 models from <code>boto3</code> requires an <strong>Inference Profile ID</strong> rather than a bare foundation-model ID.</p>
+<h3 id="2-model-access-cross-region-inference-profiles-key-mental-models">Key Mental Models<a class="headerlink" href="#2-model-access-cross-region-inference-profiles-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Why <code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code> starts with <code>us.</code>:</strong>
+<ol>
+<li>Calling the bare model ID (<code>anthropic.claude-haiku-4-5-20251001-v1:0</code>) raises <code>ValidationException: Invocation of model ID ... with on-demand throughput isn&#x27;t supported</code>.</li>
+<li>Prefixing with <strong><code>us.</code></strong> selects AWS&#x27;s <strong>US Cross-Region Inference Profile</strong>, allowing Bedrock to route each call seamlessly across <code>us-east-1</code>, <code>us-east-2</code>, and <code>us-west-2</code> wherever burst capacity is available while keeping data inside US regions.</li>
+</ol></li>
+<li><strong>Why Claude Haiku 4.5 for Section 4:</strong> Fast latency (typically 2–6 seconds for a 50-line function), strong code synthesis accuracy, and low token cost compared to frontier reasoning models.</li>
+<li><strong>Pinning region explicitly (<code>REGION = &quot;us-west-2&quot;</code>):</strong> Keeps S3 buckets, Lambda functions, API Gateway routes, and CloudWatch log groups co-located in Oregon so cross-region S3 transfer fees and console confusion never arise.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-the-converse-api-defensive-output-sanitization" data-topic="3-the-converse-api-defensive-output-sanitization">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-the-converse-api-defensive-output-sanitization">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-the-converse-api-defensive-output-sanitization" class="topic-title">The Converse API &amp; Defensive Output Sanitization<a class="headerlink" href="#3-the-converse-api-defensive-output-sanitization" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-the-converse-api-defensive-output-sanitization">
+                    <div class="part-section is-collapsed" id="3-the-converse-api-defensive-output-sanitization-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-the-converse-api-defensive-output-sanitization-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-the-converse-api-defensive-output-sanitization-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-the-converse-api-defensive-output-sanitization-theory">
+<h3 id="3-the-converse-api-defensive-output-sanitization-concept">Concept<a class="headerlink" href="#3-the-converse-api-defensive-output-sanitization-concept" title="Permanent link">#</a></h3>
+<p>Early Bedrock tutorials used <code>invoke_model()</code> with vendor-specific JSON schemas (<code>anthropic_version</code>, <code>prompt</code> vs <code>messages</code>, <code>max_tokens_to_sample</code>). Modern text/chat applications standardize on <strong><code>bedrock.converse()</code></strong>, which speaks one uniform request and response contract across Anthropic Claude, Amazon Nova, Meta Llama, and Mistral.</p>
+<div class="study-diagram" data-diagram-id="m25a-d2" aria-label="Figure 2: Converse API Response Unpacking &amp; Fence Stripping">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: Converse API Response Unpacking &amp; Fence Stripping</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>DEFENSIVE PARSING</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: Converse API Response Unpacking &amp; Fence Stripping">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: Converse API Response Unpacking &amp; Fence Stripping">
+<defs>
+<linearGradient id="grad-m25a-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25a-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25a-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25a-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25a-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25a-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25a-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25a-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25a-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25a-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25a-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="193.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="133.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. Converse Call</text>
+<rect x="37.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• modelId = us.*</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• messages=[user]</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• inferenceConfig:</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  maxTokens: 4096</text>
+<text x="133.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Unified Request</text>
+<rect x="265.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25a-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="274.5" y="47.0" width="193.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="371.2" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. Content Blocks</text>
+<rect x="274.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="280.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• output.message</text>
+<text x="280.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  .content list</text>
+<text x="280.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Skip thinking /</text>
+<text x="280.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  reasoning dicts</text>
+<text x="280.5" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Keep &#x27;text&#x27; key</text>
+<text x="371.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Block Filtering</text>
+<rect x="503.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25a-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="512.0" y="47.0" width="193.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="608.8" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Fence Stripper</text>
+<rect x="512.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="518.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Starts with ```?</text>
+<text x="518.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• split(&#x27;\n&#x27;, 1)[-1]</text>
+<text x="518.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• rsplit(&#x27;```&#x27;,1)[0]</text>
+<text x="518.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• .strip() edges</text>
+<text x="608.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Syntax Hygiene</text>
+<rect x="740.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25a-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="749.5" y="47.0" width="193.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="846.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. S3 PutObject</text>
+<rect x="749.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="755.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Valid .py source</text>
+<text x="755.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Key: code-output/</text>
+<text x="755.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  HHMMSS.py</text>
+<text x="755.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• HTTP 200 JSON</text>
+<text x="846.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Clean Artifact</text>
+<path d="M 241.5 133.0 L 261.5 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d2-cyan)" />
+<rect x="212.5" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="251.5" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">dict</text>
+<path d="M 479.0 133.0 L 499.0 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d2-violet)" />
+<rect x="450.0" y="14.0" width="78.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="489.0" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">raw str</text>
+<path d="M 716.5 133.0 L 736.5 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25a-d2-amber)" />
+<rect x="685.1" y="14.0" width="82.8" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="726.5" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">clean .py</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Even strict prompts can return multi-block responses (thinking + text) or markdown code fences; defensive Python post-processing guarantees syntactically valid .py files in S3.</p>
+</div>
+<h3 id="3-the-converse-api-defensive-output-sanitization-key-mental-models">Key Mental Models<a class="headerlink" href="#3-the-converse-api-defensive-output-sanitization-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>inferenceConfig={&quot;maxTokens&quot;: 4096}</code>:</strong> Sets an explicit ceiling on generated output length so long implementations are never truncated at a low default limit.</li>
+<li><strong>Filtering content blocks (<code>if &quot;text&quot; in block</code>):</strong> <code>response[&quot;output&quot;][&quot;message&quot;][&quot;content&quot;]</code> is a <code>list[dict]</code>. Reasoning-capable models can emit <code>{ &quot;reasoningContent&quot;: ... }</code> blocks before <code>{ &quot;text&quot;: ... }</code>; indexing <code>content[0][&quot;text&quot;]</code> blindly risks a <code>KeyError</code>.</li>
+<li>**Stripping Markdown fences (<code>if code.startswith(&quot;\</code>\<code>\</code>&quot;)<code>):** Even when the prompt explicitly states *&quot;No markdown fences&quot;*, LLMs occasionally wrap code in `` ```python ... ``` ``. Splitting off the first fence line and trailing `` ``` `` ensures the file saved to S3 runs directly with</code>python file.py`.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-the-converse-api-defensive-output-sanitization-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-the-converse-api-defensive-output-sanitization-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-the-converse-api-defensive-output-sanitization-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-the-converse-api-defensive-output-sanitization-code">
+<div class="code-ref-header"><span class="code-ref-title">Code Generation Lambda</span><span class="code-ref-file">bedrock-agents-code/s04_code_generation/s4_code_generation.py</span></div>
+<pre><code data-lang="python">
+import base64
+import json
+from datetime import datetime
+
+import boto3
+import botocore.config
+
+REGION = &quot;us-west-2&quot;                                       # Oregon
+MODEL_ID = &quot;us.anthropic.claude-haiku-4-5-20251001-v1:0&quot;     # US Cross-Region Inference Profile
+S3_BUCKET = &quot;your-bucket-name-here&quot;
+
+# Module-level clients: created once on cold start and reused across warm invocations
+bedrock = boto3.client(
+    &quot;bedrock-runtime&quot;,
+    region_name=REGION,
+    config=botocore.config.Config(read_timeout=300, retries={&quot;max_attempts&quot;: 3}),
+)
+s3 = boto3.client(&quot;s3&quot;)
+
+
+def generate_code_using_bedrock(message: str, language: str) -&gt; str:
+    &quot;&quot;&quot;Ask Claude on Bedrock to write code. Returns clean code, or &quot;&quot; if generation failed.&quot;&quot;&quot;
+    prompt = (
+        f&quot;Write {language} code for the following instructions: {message}.\n&quot;
+        &quot;Reply with only the code. Comments inside the code are fine. No markdown fences.&quot;
+    )
+    try:
+        response = bedrock.converse(
+            modelId=MODEL_ID,
+            messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [{&quot;text&quot;: prompt}]}],
+            inferenceConfig={&quot;maxTokens&quot;: 4096},
+        )
+        # Keep only text blocks (skipping any reasoning/thinking blocks)
+        blocks = response[&quot;output&quot;][&quot;message&quot;][&quot;content&quot;]
+        code = &quot;&quot;.join(block[&quot;text&quot;] for block in blocks if &quot;text&quot; in block).strip()
+        if code.startswith(&quot;```&quot;):
+            code = code.split(&quot;\n&quot;, 1)[-1].rsplit(&quot;```&quot;, 1)[0]
+        # -&gt; &quot;def binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    ...&quot;
+        return code.strip()
+    except Exception as e:
+        print(f&quot;Error generating the code: {e}&quot;)
+        return &quot;&quot;
+
+
+def save_code_to_s3_bucket(code: str, s3_bucket: str, s3_key: str) -&gt; bool:
+    try:
+        s3.put_object(Bucket=s3_bucket, Key=s3_key, Body=code)
+        return True
+    except Exception as e:
+        print(f&quot;Error when saving the code to S3: {e}&quot;)
+        return False
+
+
+def lambda_handler(event, context):
+    raw_body = event[&quot;body&quot;]
+    if event.get(&quot;isBase64Encoded&quot;):
+        raw_body = base64.b64decode(raw_body).decode(&quot;utf-8&quot;)
+    request = json.loads(raw_body)
+
+    message = request[&quot;message&quot;]   # e.g. &quot;implement binary search&quot;
+    language = request[&quot;key&quot;]      # e.g. &quot;python&quot;
+
+    generated_code = generate_code_using_bedrock(message, language)
+    if not generated_code:
+        return {&quot;statusCode&quot;: 500, &quot;body&quot;: json.dumps(&quot;Code generation failed - check CloudWatch logs&quot;)}
+
+    current_time = datetime.now().strftime(&quot;%H%M%S&quot;)  # UTC clock inside AWS Lambda
+    s3_key = f&quot;code-output/{current_time}.py&quot;
+    if not save_code_to_s3_bucket(generated_code, S3_BUCKET, s3_key):
+        return {&quot;statusCode&quot;: 500, &quot;body&quot;: json.dumps(&quot;Saving to S3 failed - check CloudWatch logs&quot;)}
+
+    return {
+        &quot;statusCode&quot;: 200,
+        &quot;body&quot;: json.dumps(f&quot;Code generation complete: s3://{S3_BUCKET}/{s3_key}&quot;),
+    }
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# 1) Lambda Console Test Event (s04_code_generation/test_event.json):
+{
+  &quot;body&quot;: &quot;{\&quot;key\&quot;: \&quot;python\&quot;, \&quot;message\&quot;: \&quot;implement binary search\&quot;}&quot;
+}
+
+# 2) Public HTTPS call via CloudShell / curl:
+$ curl -s -X POST &quot;https://&lt;api-id&gt;.execute-api.us-west-2.amazonaws.com/dev/code-generation&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;key&quot;: &quot;python&quot;, &quot;message&quot;: &quot;implement binary search&quot;}&#x27;
+&quot;Code generation complete: s3://bedrock-code-gen-demo/code-output/143210.py&quot;
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-lambda-configuration-timeouts-iam-permissions" data-topic="4-lambda-configuration-timeouts-iam-permissions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-lambda-configuration-timeouts-iam-permissions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-lambda-configuration-timeouts-iam-permissions" class="topic-title">Lambda Configuration, Timeouts &amp; IAM Permissions<a class="headerlink" href="#4-lambda-configuration-timeouts-iam-permissions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-lambda-configuration-timeouts-iam-permissions">
+                    <div class="part-section is-collapsed" id="4-lambda-configuration-timeouts-iam-permissions-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-lambda-configuration-timeouts-iam-permissions-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-lambda-configuration-timeouts-iam-permissions-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-lambda-configuration-timeouts-iam-permissions-theory">
+<h3 id="4-lambda-configuration-timeouts-iam-permissions-critical-operational-settings">Critical Operational Settings<a class="headerlink" href="#4-lambda-configuration-timeouts-iam-permissions-critical-operational-settings" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Warm container connection reuse:</strong> Initializing <code>bedrock</code> and <code>s3</code> at the top of the module (outside <code>lambda_handler</code>) caches TLS handshakes across warm Lambda invocations, shaving 100–300 ms off repeat requests.</li>
+<li><strong>Socket read timeout (<code>read_timeout=300</code>):</strong> <code>botocore</code>&#x27;s default socket read timeout is 60 seconds; raising <code>read_timeout=300</code> with <code>retries={&quot;max_attempts&quot;: 3}</code> prevents premature client disconnects during long code generations or transient <code>ThrottlingException</code> backoffs.</li>
+<li><strong>Lambda execution timeout (<code>3 s</code> → <code>1 min</code>):</strong> Every new AWS Lambda function defaults to a <strong>3-second timeout</strong>. Because LLM generation takes 3–10 seconds, forgetting to raise <strong>Configuration → General configuration → Timeout</strong> to <strong>1 minute</strong> causes <code>Task timed out after 3.00 seconds</code> even when your Python code is 100% bug-free.</li>
+<li><strong>IAM Execution Role permissions:</strong> Lambda authenticates via its attached IAM execution role, which needs:
+<ol>
+<li><strong>CloudWatch Logs:</strong> <code>logs:CreateLogGroup</code>, <code>logs:CreateLogStream</code>, <code>logs:PutLogEvents</code> (created automatically by Lambda&#x27;s default role).</li>
+<li><strong>Amazon Bedrock:</strong> <code>bedrock:InvokeModel</code> (for cross-region inference profiles, grant on both the <code>inference-profile/*</code> ARN and underlying <code>foundation-model/*</code> ARNs across US regions, or <code>AmazonBedrockFullAccess</code> in a sandbox lab).</li>
+<li><strong>Amazon S3:</strong> <code>s3:PutObject</code> scoped to <code>arn:aws:s3:::&lt;your-bucket&gt;/code-output/*</code> (or <code>AmazonS3FullAccess</code> during quick lab prototyping).</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-testing-before-wiring-api-gateway-stage-mechanics" data-topic="5-testing-before-wiring-api-gateway-stage-mechanics">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-testing-before-wiring-api-gateway-stage-mechanics">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-testing-before-wiring-api-gateway-stage-mechanics" class="topic-title">Testing Before Wiring API Gateway &amp; Stage Mechanics<a class="headerlink" href="#5-testing-before-wiring-api-gateway-stage-mechanics" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-testing-before-wiring-api-gateway-stage-mechanics">
+                    <div class="part-section is-collapsed" id="5-testing-before-wiring-api-gateway-stage-mechanics-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-testing-before-wiring-api-gateway-stage-mechanics-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-testing-before-wiring-api-gateway-stage-mechanics-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-testing-before-wiring-api-gateway-stage-mechanics-theory">
+<h3 id="5-testing-before-wiring-api-gateway-stage-mechanics-layered-verification-strategy">Layered Verification Strategy<a class="headerlink" href="#5-testing-before-wiring-api-gateway-stage-mechanics-layered-verification-strategy" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Test inside the Lambda console first (<code>test_event.json</code>):</strong> Notice <code>event[&quot;body&quot;]</code> in <code>test_event.json</code> is a <strong>JSON-encoded string inside JSON</strong> (<code>&quot;{\&quot;key\&quot;: \&quot;python\&quot;, ...}&quot;</code>), matching the exact envelope API Gateway HTTP API v2 sends. Isolating Lambda first proves IAM permissions, Bedrock model access, timeout, and S3 bucket names work before debugging HTTP routing.</li>
+<li><strong>API Gateway HTTP API vs. REST API:</strong> HTTP APIs are cheaper, lower-latency, and simpler to configure (<code>POST /code-generation</code> integrated with the Lambda function). Creating a <code>dev</code> stage with <strong>Auto-deploy</strong> enabled publishes route edits immediately at <code>https://&lt;api-id&gt;.execute-api.us-west-2.amazonaws.com/dev/code-generation</code>.</li>
+<li><strong>Base64 guard (<code>if event.get(&quot;isBase64Encoded&quot;)</code>):</strong> Depending on client headers or gateway settings, API Gateway may base64-encode <code>event[&quot;body&quot;]</code>; checking <code>isBase64Encoded</code> makes <code>lambda_handler</code> resilient to both plain-text and base64-encoded payloads.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-custom-lambda-layers-troubleshooting-cleanup" data-topic="6-custom-lambda-layers-troubleshooting-cleanup">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-custom-lambda-layers-troubleshooting-cleanup">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-custom-lambda-layers-troubleshooting-cleanup" class="topic-title">Custom Lambda Layers, Troubleshooting &amp; Cleanup<a class="headerlink" href="#6-custom-lambda-layers-troubleshooting-cleanup" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-custom-lambda-layers-troubleshooting-cleanup">
+                    <div class="part-section is-collapsed" id="6-custom-lambda-layers-troubleshooting-cleanup-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-custom-lambda-layers-troubleshooting-cleanup-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-custom-lambda-layers-troubleshooting-cleanup-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-custom-lambda-layers-troubleshooting-cleanup-theory">
+<h3 id="6-custom-lambda-layers-troubleshooting-cleanup-custom-boto3-lambda-layers-appendix-a">Custom <code>boto3</code> Lambda Layers (Appendix A)<a class="headerlink" href="#6-custom-lambda-layers-troubleshooting-cleanup-custom-boto3-lambda-layers-appendix-a" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>When you need a Lambda Layer:</strong> Current Python 3.12/3.13 Lambda runtimes already ship a modern <code>boto3</code> supporting <code>converse()</code>. However, when a brand-new Bedrock API launches before AWS updates the managed Lambda runtime image — or when you need pure-Python third-party libraries (<code>requests</code>, <code>pyyaml</code>) without building Docker images — package a <strong>Lambda Layer</strong>.</li>
+<li><strong>Exact directory layout rule:</strong> Lambda mounts layers at <code>/opt</code> and adds <code>/opt/python</code> to <code>sys.path</code>. Therefore, packages <strong>must</strong> sit inside a top-level <code>python/</code> folder inside the zip (<code>mkdir python &amp;&amp; pip install boto3 -t python &amp;&amp; zip -r boto3_layer.zip python</code>). Zipping package folders at the root without <code>python/</code> causes <code>ModuleNotFoundError</code>.</li>
+<li><strong>Architecture &amp; C-extension caveat:</strong> If a library contains compiled C/Rust extensions (<code>pydantic-core</code>, <code>numpy</code>), build the layer using <code>--platform manylinux2014_x86_64</code> (or <code>aarch64</code>) matching your Lambda function&#x27;s CPU architecture.</li>
+</ol>
+<h3 id="6-custom-lambda-layers-troubleshooting-cleanup-common-cloudwatch-failure-signatures">Common CloudWatch Failure Signatures<a class="headerlink" href="#6-custom-lambda-layers-troubleshooting-cleanup-common-cloudwatch-failure-signatures" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>Task timed out after 3.00 seconds</code>:</strong> Lambda timeout was left at the 3-second default — raise to 1 minute.</li>
+<li><strong><code>AccessDeniedException</code> on <code>Converse</code>:</strong> Lambda&#x27;s IAM execution role lacks Bedrock permissions, or SCP/region restrictions apply.</li>
+<li><strong><code>ValidationException</code> (<code>on-demand throughput isn&#x27;t supported</code>):</strong> Used bare <code>anthropic.claude-...</code> instead of the <code>us.anthropic.claude-...</code> inference profile ID.</li>
+<li><strong><code>NoSuchBucket</code> on <code>PutObject</code>:</strong> <code>S3_BUCKET</code> placeholder was not replaced, or you forgot to click <strong>Deploy</strong> in the Lambda code editor after editing.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="6-custom-lambda-layers-troubleshooting-cleanup-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-custom-lambda-layers-troubleshooting-cleanup-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#6-custom-lambda-layers-troubleshooting-cleanup-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-custom-lambda-layers-troubleshooting-cleanup-code">
+<div class="code-ref-header"><span class="code-ref-title">Building a Custom Python Lambda Layer</span><span class="code-ref-file">Appendix A — CloudShell / Linux Layer Packaging</span></div>
+<pre><code data-lang="bash">
+# Build inside AWS CloudShell (Amazon Linux, matches x86_64 Lambda architecture)
+mkdir -p layer-build/python
+pip install --upgrade boto3 botocore -t layer-build/python
+
+# Zip from INSIDE layer-build so top-level directory inside zip is python/
+cd layer-build
+zip -r9 ../boto3_layer.zip python
+
+# Publish directly to AWS Lambda and attach to your Python runtime
+aws lambda publish-layer-version \
+  --layer-name custom-boto3-bedrock \
+  --zip-file fileb://../boto3_layer.zip \
+  --compatible-runtimes python3.12 python3.13 \
+  --region us-west-2
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+{
+  &quot;LayerVersionArn&quot;: &quot;arn:aws:lambda:us-west-2:123456789012:layer:custom-boto3-bedrock:1&quot;,
+  &quot;Version&quot;: 1,
+  &quot;CompatibleRuntimes&quot;: [&quot;python3.12&quot;, &quot;python3.13&quot;]
+}
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-quick-self-check-questions" data-topic="7-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="7-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">8</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-quick-self-check-questions-questions">
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 8</strong> &middot; Score: <strong>0 / 8</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>s4_code_generation.py</code> call <code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code> instead of <code>anthropic.claude-haiku-4-5-20251001-v1:0</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">The <code>us.</code> prefix switches Bedrock into a free developer sandbox without IAM checks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Newer Bedrock models require a Cross-Region Inference Profile (<code>us.</code>) for on-demand throughput, enabling AWS to dynamically route requests across US regions (<code>us-east-1</code>, <code>us-east-2</code>, <code>us-west-2</code>) with available capacity.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The <code>us.</code> prefix instructs Bedrock to automatically write generated <code>.py</code> files into S3.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Bare model IDs only work with <code>converse()</code>, whereas <code>us.</code> IDs only work with <code>invoke_model()</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Calling bare foundation model IDs on newer Claude 4.5/4.6 models throws a <code>ValidationException</code> for on-demand calls; the <code>us.</code> inference profile provides resilient multi-region US routing.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>generate_code_using_bedrock()</code> iterate over <code>response[&quot;output&quot;][&quot;message&quot;][&quot;content&quot;]</code> checking <code>if &quot;text&quot; in block</code> instead of reading <code>content[0][&quot;text&quot;]</code> directly?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Reasoning-capable Bedrock models can include non-text blocks (such as thinking/reasoning blocks) alongside text blocks in the <code>content</code> list, so filtering <code>&quot;text&quot; in block</code> avoids <code>KeyError</code> crashes and extracts only final text.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>converse()</code> returns base64-encoded binary chunks that must be joined byte-by-byte.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because S3 bucket metadata is appended as the last element of <code>content</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>content</code> is a Python generator that yields one character per iteration.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>converse()</code> structures <code>output.message.content</code> as a polymorphic list of content blocks; explicitly filtering <code>&quot;text&quot; in block</code> makes the handler forward-compatible with extended thinking/reasoning blocks.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What happens if you deploy <code>s4_code_generation.py</code> to a brand-new AWS Lambda function without changing its default General Configuration?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Lambda automatically scales its timeout to 15 minutes whenever <code>boto3</code> imports <code>bedrock-runtime</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">The function refuses to save in the console until a VPC NAT Gateway is attached.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Requests fail with <code>Task timed out after 3.00 seconds</code> because Lambda&#x27;s default timeout is 3 seconds, whereas LLM code generation routinely takes 3–10+ seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">API Gateway rejects the route unless a custom domain name is registered in Route 53.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Lambda&#x27;s 3-second default timeout is the #1 operational pitfall when calling LLMs; raising the timeout to 1 minute gives Bedrock ample headroom.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why are <code>bedrock = boto3.client(...)</code> and <code>s3 = boto3.client(&quot;s3&quot;)</code> initialized at module level outside <code>lambda_handler(event, context)</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AWS IAM forbids calling <code>boto3.client()</code> inside a function body.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Module-level clients bypass API Gateway&#x27;s 30-second integration timeout.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Initializing inside <code>lambda_handler</code> disables CloudWatch Logs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Module-level objects persist across warm Lambda invocations in the same execution environment, reusing underlying TCP/TLS connections and reducing tail latency.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Lambda freezes and thaws global module state across warm invocations, avoiding repeated SDK initialization and TLS handshakes on every request.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>test_event.json</code> encode <code>body</code> as a string (<code>&quot;{\&quot;key\&quot;: \&quot;python\&quot;, ...}&quot;</code>) rather than a nested JSON object?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because Python&#x27;s <code>json.loads()</code> cannot parse dictionaries that have more than two keys.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because API Gateway HTTP API passes the raw HTTP request payload inside <code>event[&quot;body&quot;]</code> as a serialized string (optionally base64-encoded when <code>isBase64Encoded</code> is <code>True</code>).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because Amazon S3 requires double-encoded JSON strings for <code>.py</code> object keys.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>bedrock.converse()</code> expects <code>messages</code> as a raw JSON string.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Matching API Gateway&#x27;s exact <code>event[&quot;body&quot;]</code> string contract lets you validate <code>lambda_handler</code> inside the Lambda console before creating the HTTP API.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Even though the prompt instructs Claude <em>&quot;Reply with only the code... No markdown fences&quot;</em>, why does the handler still check <code>if code.startswith(&quot;\</code>\<code>\</code>&quot;)`?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Prompt instructions reduce fence frequency but are probabilistic, not a hard parser guarantee; defensively stripping leading/trailing fences in Python ensures saved <code>.py</code> files are always syntactically valid.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>bedrock.converse()</code> automatically wraps every model response in Markdown fences.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because <code>s3.put_object()</code> rejects UTF-8 strings containing backticks.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because CloudWatch Logs strips newlines unless fences are removed first.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Never rely solely on prompt wording for strict syntactic invariants when a 2-line deterministic Python sanitizer guarantees valid <code>.py</code> artifacts.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">When packaging a custom Python Lambda Layer zip (<code>boto3_layer.zip</code>), what top-level folder structure is required inside the archive?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Packages must sit directly at the root of the zip (<code>boto3/</code>, <code>botocore/</code>) with a <code>requirements.txt</code> file.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Packages must sit inside <code>opt/aws/lambda/site-packages/</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Packages must sit inside a top-level <code>python/</code> directory (mounted by Lambda at <code>/opt/python</code>, which is on <code>sys.path</code>), and any C extensions must match Linux and the function&#x27;s CPU architecture.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Packages must be wrapped inside an executable <code>.whl</code> archive renamed to <code>.zip</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Lambda unzips layers into <code>/opt</code> and searches <code>/opt/python</code> for Python imports; omitting the <code>python/</code> wrapper directory causes <code>ModuleNotFoundError</code> at runtime.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What advantage does <code>bedrock.converse()</code> offer over <code>bedrock.invoke_model()</code> when building chat or text-generation pipelines?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>converse()</code> generates PNG images natively without base64 encoding.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>converse()</code> provides one standardized <code>messages</code>, <code>system</code>, <code>inferenceConfig</code>, and tool-calling schema across model providers (Claude, Nova, Llama, Mistral), so switching <code>MODEL_ID</code> requires zero payload rewrites.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>converse()</code> runs locally inside Lambda without making network calls to Bedrock.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>converse()</code> bypasses token billing on generated output tokens.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Standardizing on <code>converse()</code> decouples your application code from provider-specific JSON wire formats.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="24-vendor-risk-assessor.html">&larr; 24. Capstone: AI Vendor Risk Assessor</a>
+                <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore Hub</a>
+                <a href="25-bedrock-agents-02-meeting-summariser.html">02. Multipart Meeting Summariser &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore</a> &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

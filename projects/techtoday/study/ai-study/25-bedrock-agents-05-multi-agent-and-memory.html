@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>25.5 Multi-Agent Travel Team &amp; STM/LTM Memory (Sections 11–12) | AI Study | TechToday</title>
+    <meta name="description" content="Production 3-agent Strands travel assistant using Agents as Tools, S3 CSV datasets, direct_code_deploy via uv, public API Gateway + Lambda SigV4 bridge, Strands HookProvider lifecycle events, and AgentCore STM/LTM memory strategies." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ai-study-study.css" />
+    <link rel="stylesheet" href="../diagram-style.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body>
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="25-bedrock-agents.html" class="nav-back-link">&larr; Bedrock &amp; AgentCore</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents">
+                    <li><a href="#1-end-to-end-multi-agent-public-front-door-architecture-section-11">1. End-to-End Multi-Agent &amp; Public Front-Door Architecture (Section 11)</a></li><li><a href="#2-grounded-csv-filtering-the-agents-as-tools-pattern">2. Grounded CSV Filtering &amp; the Agents-as-Tools Pattern</a></li><li><a href="#3-direct-code-deploy-s3-execution-role-fix-public-api-bridge">3. Direct Code Deploy, S3 Execution-Role Fix &amp; Public API Bridge</a></li><li><a href="#4-why-agents-forget-strands-lifecycle-hooks-section-12">4. Why Agents Forget &amp; Strands Lifecycle Hooks (Section 12)</a></li><li><a href="#5-short-term-vs-long-term-agentcore-memory-combined-hooks">5. Short-Term vs. Long-Term AgentCore Memory &amp; Combined Hooks</a></li><li><a href="#6-memory-pricing-full-reverse-dependency-teardown-part-e">6. Memory Pricing &amp; Full Reverse-Dependency Teardown (Part E)</a></li><li><a href="#7-quick-self-check-questions">7. Quick Self-Check Questions</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>
+            if (window.matchMedia("(min-width: 961px)").matches) {
+                document.currentScript.previousElementSibling.querySelector(".topic-menu-panel").open = true;
+            }
+        </script>
+        <article class="study">
+            <h1 id="25-bedrock-agents-05-multi-agent-and-memory">25.5 Multi-Agent Travel Team &amp; STM/LTM Memory — Conceptual Revision Guide<a class="headerlink" href="#25-bedrock-agents-05-multi-agent-and-memory" title="Permanent link">#</a></h1>
+            <p class="lede">A concept-first revision guide for <strong>Sections 11 &amp; 12</strong> of <code>09-bedrock-agents</code> (<code>sections9-12_agents_teaching_guide.html</code> Parts C–E, <code>concepts/</code>, <code>s11_travel_assistant/</code>, <code>s12_memory/</code>). Scales to a <strong>3-agent production Travel Team</strong> (<code>Agents as Tools</code>) reading S3 CSV datasets, ships via Docker-free <strong><code>direct_code_deploy</code></strong>, fronts AgentCore safely behind <strong>API Gateway + AWS Lambda</strong>, and adds durable cross-session personalization with <strong>AgentCore Short-Term &amp; Long-Term Memory</strong> hooks.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <span>7 Sections</span> <span class="dot">&bull;</span> <span>4 Code Snippets</span> <span class="dot">&bull;</span> <span>2 Diagrams</span> <span class="dot">&bull;</span> <span>10 Self-Check Q&amp;As</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ============================================================ 1 -->
+            <section class="topic-section is-collapsed" id="sec-1-end-to-end-multi-agent-public-front-door-architecture-section-11" data-topic="1-end-to-end-multi-agent-public-front-door-architecture-section-11">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-1-end-to-end-multi-agent-public-front-door-architecture-section-11">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">1</span>
+                        <h2 id="1-end-to-end-multi-agent-public-front-door-architecture-section-11" class="topic-title">End-to-End Multi-Agent &amp; Public Front-Door Architecture (Section 11)<a class="headerlink" href="#1-end-to-end-multi-agent-public-front-door-architecture-section-11" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-1-end-to-end-multi-agent-public-front-door-architecture-section-11">
+                    <div class="part-section is-collapsed" id="1-end-to-end-multi-agent-public-front-door-architecture-section-11-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-1-end-to-end-multi-agent-public-front-door-architecture-section-11-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#1-end-to-end-multi-agent-public-front-door-architecture-section-11-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-1-end-to-end-multi-agent-public-front-door-architecture-section-11-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-code/concepts/c1_find_rows_demo.py</code>, <code>s11_travel_assistant/travel_assistant.py</code>, <code>deploy_agentcore.py</code>, <code>lambda_function.py</code>, <code>test_api.ipynb</code>, <code>data/{restaurant,hotel,airbnb}.csv</code></p>
+<div class="study-diagram" data-diagram-id="m25e-d1" aria-label="Figure 1: Credential-Free Public API -&gt; 3-Agent Travel Supervisor -&gt; S3 CSVs">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 1: Credential-Free Public API -&gt; 3-Agent Travel Supervisor -&gt; S3 CSVs</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 11 ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 1: Credential-Free Public API -&gt; 3-Agent Travel Supervisor -&gt; S3 CSVs">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 1: Credential-Free Public API -&gt; 3-Agent Travel Supervisor -&gt; S3 CSVs">
+<defs>
+<linearGradient id="grad-m25e-d1-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25e-d1-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25e-d1-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25e-d1-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25e-d1-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25e-d1-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25e-d1-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25e-d1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25e-d1-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25e-d1-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25e-d1-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="147.6" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="110.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. Client App</text>
+<rect x="37.0" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Browser / Mobile</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  / test_api.ipynb</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Sends {prompt,</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  sessionId (UUID)}</text>
+<text x="43.0" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Zero AWS secrets</text>
+<text x="110.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Public Client</text>
+<rect x="217.6" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25e-d1-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="226.6" y="47.0" width="147.6" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="300.4" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. API GW + Lambda</text>
+<rect x="226.6" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="232.6" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• POST /invoke-agent</text>
+<text x="232.6" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• 30s HTTP ceiling!</text>
+<text x="232.6" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Lambda 2m timeout</text>
+<text x="232.6" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• IAM signs Runtime</text>
+<text x="232.6" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  call (SigV4)</text>
+<text x="300.4" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Security Bridge</text>
+<rect x="407.2" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25e-d1-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="416.2" y="47.0" width="147.6" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="490.0" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Supervisor</text>
+<rect x="416.2" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="422.2" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• travel_supervisor</text>
+<text x="422.2" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Agents as Tools:</text>
+<text x="422.2" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  sees specialist</text>
+<text x="422.2" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  name + description</text>
+<text x="422.2" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Direct Code zip</text>
+<text x="490.0" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">AgentCore Runtime</text>
+<rect x="596.8" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25e-d1-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="605.8" y="47.0" width="147.6" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="679.6" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. 2 Specialists</text>
+<rect x="605.8" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="611.8" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• restaurant_agent</text>
+<text x="611.8" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• accommodation_</text>
+<text x="611.8" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  agent</text>
+<text x="611.8" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Focused prompts &amp;</text>
+<text x="611.8" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  isolated @tools</text>
+<text x="679.6" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Domain Routing</text>
+<rect x="786.4" y="38.0" width="165.6" height="190.0" rx="8" fill="url(#grad-m25e-d1-rose)" stroke="#f87171" stroke-width="1.5" />
+<rect x="795.4" y="47.0" width="147.6" height="25" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#f87171" stroke-width="0.8" />
+<text x="869.2" y="64.0" fill="#fecaca" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">5. S3 CSV Data</text>
+<rect x="795.4" y="80.0" width="147.6" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="801.4" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• restaurant.csv</text>
+<text x="801.4" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• hotel.csv</text>
+<text x="801.4" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• airbnb.csv</text>
+<text x="801.4" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Execution role</text>
+<text x="801.4" y="166.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  needs S3 Read!</text>
+<text x="869.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Grounded Data</text>
+<path d="M 195.6 133.0 L 213.6 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d1-cyan)" />
+<rect x="165.6" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="204.6" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">HTTPS</text>
+<path d="M 385.2 133.0 L 403.2 133.0" stroke="#fbbf24" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d1-amber)" />
+<rect x="355.2" y="14.0" width="78.0" height="20.0" rx="10" fill="#2b200e" stroke="#fbbf24" stroke-width="1" /><text x="394.2" y="28.0" fill="#fde68a" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">SigV4</text>
+<path d="M 574.8 133.0 L 592.8 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d1-violet)" />
+<rect x="538.8" y="14.0" width="90.0" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="583.8" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">Agent Tool</text>
+<path d="M 764.4 133.0 L 782.4 133.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d1-emerald)" />
+<rect x="728.4" y="14.0" width="90.0" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="773.4" y="28.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">get_object</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">Web/mobile apps call a public HTTP API without AWS credentials; a thin Lambda signs invoke_agent_runtime() into a travel_supervisor that delegates across specialist restaurant and accommodation sub-agents.</p>
+</div>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 2 -->
+            <section class="topic-section is-collapsed" id="sec-2-grounded-csv-filtering-the-agents-as-tools-pattern" data-topic="2-grounded-csv-filtering-the-agents-as-tools-pattern">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-2-grounded-csv-filtering-the-agents-as-tools-pattern">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">2</span>
+                        <h2 id="2-grounded-csv-filtering-the-agents-as-tools-pattern" class="topic-title">Grounded CSV Filtering &amp; the Agents-as-Tools Pattern<a class="headerlink" href="#2-grounded-csv-filtering-the-agents-as-tools-pattern" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-2-grounded-csv-filtering-the-agents-as-tools-pattern">
+                    <div class="part-section is-collapsed" id="2-grounded-csv-filtering-the-agents-as-tools-pattern-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-grounded-csv-filtering-the-agents-as-tools-pattern-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#2-grounded-csv-filtering-the-agents-as-tools-pattern-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-grounded-csv-filtering-the-agents-as-tools-pattern-theory">
+<h3 id="2-grounded-csv-filtering-the-agents-as-tools-pattern-key-mental-models">Key Mental Models<a class="headerlink" href="#2-grounded-csv-filtering-the-agents-as-tools-pattern-key-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Deterministic CSV filtering (<code>find_rows</code> in <code>c1_find_rows_demo.py</code>):</strong> Downloads CSV bytes from S3, parses rows via <code>csv.DictReader(StringIO(csv_text))</code>, and keeps rows where <code>all(not value or row[col].strip().lower() == value.strip().lower() ...)</code> holds. Empty optional parameters (<code>fine_dining=&quot;&quot;</code>, <code>pool=&quot;&quot;</code>) act as wildcards, while non-empty parameters match case-insensitively.</li>
+<li><strong>Why <code>Agents as Tools</code> (<code>tools=[restaurant_agent, accommodation_agent]</code>) scales cleanly:</strong>
+<ol>
+<li>Dumping dozens of tools into a single agent bloats its prompt and causes tool-selection mistakes.</li>
+<li>Each specialist <code>Agent</code> has a sharp <strong><code>name</code></strong> (becomes the tool name <code>travel_supervisor</code> calls), <strong><code>description</code></strong> (tells the supervisor <em>when</em> to delegate), strict grounding <code>system_prompt</code>, and only its own <code>@tool</code> functions.</li>
+<li>For compound prompts (<em>&quot;Fancy restaurants in Austin and a pet-friendly Airbnb there?&quot;</em>), <code>travel_supervisor</code> calls <strong>both</strong> specialists and merges their grounded JSON results into one concise answer.</li>
+</ol></li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="2-grounded-csv-filtering-the-agents-as-tools-pattern-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-2-grounded-csv-filtering-the-agents-as-tools-pattern-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#2-grounded-csv-filtering-the-agents-as-tools-pattern-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-2-grounded-csv-filtering-the-agents-as-tools-pattern-code">
+<div class="code-ref-header"><span class="code-ref-title">Multi-Agent Travel Team (Agents as Tools)</span><span class="code-ref-file">bedrock-agents-code/s11_travel_assistant/travel_assistant.py</span></div>
+<pre><code data-lang="python">
+import csv, json, os
+from io import StringIO
+import boto3
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+app = BedrockAgentCoreApp()
+S3_BUCKET = os.environ[&quot;S3_BUCKET&quot;]  # Passed cleanly via launch(env_vars={&quot;S3_BUCKET&quot;: ...})
+s3_client = boto3.client(&quot;s3&quot;)
+model = BedrockModel(model_id=&quot;us.anthropic.claude-sonnet-4-6&quot;)
+
+
+def find_rows(s3_key: str, filters: dict[str, str]) -&gt; str:
+    csv_text = s3_client.get_object(Bucket=S3_BUCKET, Key=s3_key)[&quot;Body&quot;].read().decode(&quot;utf-8&quot;)
+    rows = list(csv.DictReader(StringIO(csv_text)))
+    matches = [
+        row for row in rows
+        if all(not val or row[col].strip().lower() == val.strip().lower() for col, val in filters.items())
+    ]
+    return json.dumps(matches, indent=2)
+
+
+@tool
+def search_restaurants(city: str, fine_dining: str = &quot;&quot;) -&gt; str:
+    &quot;&quot;&quot;Find restaurants by city name (e.g. &#x27;Austin&#x27;) and optional fine_dining (&#x27;Yes&#x27;/&#x27;No&#x27;).&quot;&quot;&quot;
+    return find_rows(&quot;restaurant.csv&quot;, {&quot;City&quot;: city, &quot;Fine Dining&quot;: fine_dining})
+
+
+@tool
+def search_hotels(location: str) -&gt; str:
+    &quot;&quot;&quot;Find hotels by city name (e.g. &#x27;Phoenix&#x27;).&quot;&quot;&quot;
+    return find_rows(&quot;hotel.csv&quot;, {&quot;Location&quot;: location})
+
+
+@tool
+def search_airbnbs(location: str, pets: str = &quot;&quot;, pool: str = &quot;&quot;, sauna: str = &quot;&quot;) -&gt; str:
+    &quot;&quot;&quot;Find Airbnbs by city name and optional &#x27;Yes&#x27;/&#x27;No&#x27; preferences (pets, pool, sauna).&quot;&quot;&quot;
+    return find_rows(&quot;airbnb.csv&quot;, {&quot;Location&quot;: location, &quot;Pets&quot;: pets, &quot;Pool&quot;: pool, &quot;Sauna&quot;: sauna})
+
+
+restaurant_agent = Agent(
+    name=&quot;restaurant_agent&quot;,
+    description=&quot;Finds restaurants by city and fine-dining preference.&quot;,
+    model=model,
+    system_prompt=&quot;Use search_restaurants. Only recommend restaurants returned by the tool.&quot;,
+    tools=[search_restaurants],
+)
+
+accommodation_agent = Agent(
+    name=&quot;accommodation_agent&quot;,
+    description=&quot;Finds hotels and Airbnbs by location and accommodation preferences.&quot;,
+    model=model,
+    system_prompt=&quot;Use search_hotels and search_airbnbs. Only recommend accommodations returned by tools.&quot;,
+    tools=[search_hotels, search_airbnbs],
+)
+
+supervisor_agent = Agent(
+    name=&quot;travel_supervisor&quot;,
+    model=model,
+    system_prompt=&quot;Coordinate restaurant_agent and accommodation_agent. Never invent listings.&quot;,
+    tools=[restaurant_agent, accommodation_agent],
+)
+
+
+@app.entrypoint
+def invoke(payload: dict) -&gt; dict:
+    user_request = payload.get(&quot;prompt&quot;, &quot;&quot;)
+    if not isinstance(user_request, str) or not user_request.strip():
+        return {&quot;response&quot;: &quot;Please provide a non-empty prompt.&quot;}
+    return {&quot;response&quot;: str(supervisor_agent(user_request.strip()))}
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# Compound query routed across both specialists:
+Prompt: &quot;Fancy restaurants in Austin and a pet-friendly Airbnb there?&quot;
+-&gt; travel_supervisor calls restaurant_agent(city=&quot;Austin&quot;, fine_dining=&quot;Yes&quot;)
+-&gt; travel_supervisor calls accommodation_agent(location=&quot;Austin&quot;, pets=&quot;Yes&quot;)
+-&gt; Synthesizes grounded dining + Airbnb recommendations from S3 CSV rows.
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 3 -->
+            <section class="topic-section is-collapsed" id="sec-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge" data-topic="3-direct-code-deploy-s3-execution-role-fix-public-api-bridge">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">3</span>
+                        <h2 id="3-direct-code-deploy-s3-execution-role-fix-public-api-bridge" class="topic-title">Direct Code Deploy, S3 Execution-Role Fix &amp; Public API Bridge<a class="headerlink" href="#3-direct-code-deploy-s3-execution-role-fix-public-api-bridge" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge">
+                    <div class="part-section is-collapsed" id="3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-theory">
+<h3 id="3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-key-operational-mental-models">Key Operational Mental Models<a class="headerlink" href="#3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-key-operational-mental-models" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>direct_code_deploy</code> vs. <code>container</code>:</strong> Setting <code>deployment_type=&quot;direct_code_deploy&quot;</code> and <code>runtime_type=&quot;PYTHON_3_12&quot;</code> in <code>configure()</code> tells the toolkit to bundle Python dependencies locally with <code>uv</code> into a zip uploaded directly to S3 — <strong>skipping Dockerfile generation, CodeBuild, and ECR</strong> for much faster iteration.</li>
+<li><strong>Injecting config via <code>env_vars</code>:</strong> <code>launch(auto_update_on_conflict=True, env_vars={&quot;S3_BUCKET&quot;: S3_BUCKET})</code> populates <code>os.environ[&quot;S3_BUCKET&quot;]</code> inside the microVM without hardcoding bucket names in source code.</li>
+<li><strong>The intentional S3 IAM failure &amp; fix:</strong> Because <code>auto_create_execution_role=True</code> only grants Bedrock + Logs, the first console test fails when <code>find_rows()</code> calls <code>s3_client.get_object()</code>. Attaching S3 read permission (<code>AmazonS3ReadOnlyAccess</code> / <code>AmazonS3FullAccess</code> or a bucket-scoped policy) to <code>AmazonBedrockAgentCoreSDKRuntime-...</code> — and starting a <strong>fresh <code>sessionId</code></strong> so the microVM picks up fresh credentials and clean chat context — resolves it immediately.</li>
+<li><strong>Why <code>API Gateway + Lambda</code> sits in front + the 30-second timeout ceiling:</strong> Client browsers/phones must never hold AWS SigV4 credentials. <code>lambda_function.py</code> validates <code>prompt</code> (returning HTTP <code>400</code> if missing, e.g., when a caller sends <code>{&quot;question&quot;: ...}</code> instead of <code>{&quot;prompt&quot;: ...}</code>), generates/forwards the 36-char <code>sessionId</code>, and signs <code>invoke_agent_runtime()</code> using a least-privilege IAM policy scoped to that single runtime ARN. Remember: even with Lambda&#x27;s timeout set to <strong>2 minutes</strong>, <strong>API Gateway HTTP APIs enforce a hard 30-second synchronous timeout</strong>!</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-3-direct-code-deploy-s3-execution-role-fix-public-api-bridge-code">
+<div class="code-ref-header"><span class="code-ref-title">Direct Code Deploy &amp; Public SigV4 Bridge Lambda</span><span class="code-ref-file">bedrock-agents-code/s11_travel_assistant/deploy_agentcore.py · lambda_function.py</span></div>
+<pre><code data-lang="python">
+# --- 1. deploy_agentcore.py (runs on laptop: zip upload via uv, no Docker/CodeBuild/ECR) ---
+from bedrock_agentcore_starter_toolkit import Runtime
+
+agentcore_runtime = Runtime()
+agentcore_runtime.configure(
+    entrypoint=&quot;travel_assistant.py&quot;,
+    auto_create_execution_role=True,
+    auto_create_s3=True,
+    requirements_file=&quot;requirements.txt&quot;,
+    region=&quot;us-west-2&quot;,
+    agent_name=&quot;travel_assistant_course&quot;,
+    deployment_type=&quot;direct_code_deploy&quot;,
+    runtime_type=&quot;PYTHON_3_12&quot;,
+)
+launch_result = agentcore_runtime.launch(
+    auto_update_on_conflict=True,
+    env_vars={&quot;S3_BUCKET&quot;: S3_BUCKET},
+)
+
+
+# --- 2. lambda_function.py (public HTTP API -&gt; IAM-signed AgentCore Runtime invocation) ---
+import json, uuid, boto3
+
+AGENT_RUNTIME_ARN = &quot;arn:aws:bedrock-agentcore:us-west-2:123456789012:runtime/travel_assistant_course-x9y8z7w6v5&quot;
+client = boto3.client(&quot;bedrock-agentcore&quot;, region_name=&quot;us-west-2&quot;)
+
+
+def lambda_handler(event, context):
+    body = json.loads(event.get(&quot;body&quot;) or &quot;{}&quot;)
+    prompt = body.get(&quot;prompt&quot;)
+    if not prompt:
+        return {&quot;statusCode&quot;: 400, &quot;body&quot;: json.dumps({&quot;error&quot;: &quot;prompt is required&quot;})}
+
+    session_id = body.get(&quot;sessionId&quot;) or str(uuid.uuid4())  # 36 chars &gt;= 33-char minimum
+    response = client.invoke_agent_runtime(
+        agentRuntimeArn=AGENT_RUNTIME_ARN,
+        runtimeSessionId=session_id,
+        payload=json.dumps({&quot;prompt&quot;: prompt}),
+        qualifier=&quot;DEFAULT&quot;,
+    )
+    result = json.loads(response[&quot;response&quot;].read())
+    return {
+        &quot;statusCode&quot;: 200,
+        &quot;headers&quot;: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+        &quot;body&quot;: json.dumps({&quot;response&quot;: result[&quot;response&quot;], &quot;sessionId&quot;: session_id}),
+    }
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+# test_api.ipynb multi-turn &amp; error-handling verification:
+Session: 8c2e91f0-4c1b-4e8a-9b12-71a0e3d4c5b6
+Turn 1 (&quot;find restaurants in Los Angeles&quot;) -&gt; Lists LA restaurants from restaurant.csv
+Turn 2 (&quot;what about hotels in Phoenix&quot;)    -&gt; Reuses SESSION_ID; lists Phoenix hotels
+Bad payload ({&quot;question&quot;: &quot;hotels&quot;})       -&gt; 400 {&quot;error&quot;: &quot;prompt is required&quot;}
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 4 -->
+            <section class="topic-section is-collapsed" id="sec-4-why-agents-forget-strands-lifecycle-hooks-section-12" data-topic="4-why-agents-forget-strands-lifecycle-hooks-section-12">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-4-why-agents-forget-strands-lifecycle-hooks-section-12">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">4</span>
+                        <h2 id="4-why-agents-forget-strands-lifecycle-hooks-section-12" class="topic-title">Why Agents Forget &amp; Strands Lifecycle Hooks (Section 12)<a class="headerlink" href="#4-why-agents-forget-strands-lifecycle-hooks-section-12" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-4-why-agents-forget-strands-lifecycle-hooks-section-12">
+                    <div class="part-section is-collapsed" id="4-why-agents-forget-strands-lifecycle-hooks-section-12-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-why-agents-forget-strands-lifecycle-hooks-section-12-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#4-why-agents-forget-strands-lifecycle-hooks-section-12-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-why-agents-forget-strands-lifecycle-hooks-section-12-theory">
+<p><strong>Reference files:</strong> <code>bedrock-agents-code/concepts/c2_agent_forgets.py</code>, <code>concepts/c3_hooks_demo.py</code>, <code>s12_memory/stm_example.ipynb</code>, <code>s12_memory/stm_ltm_example.ipynb</code></p>
+<h3 id="4-why-agents-forget-strands-lifecycle-hooks-section-12-concept">Concept<a class="headerlink" href="#4-why-agents-forget-strands-lifecycle-hooks-section-12-concept" title="Permanent link">#</a></h3>
+<p><code>c2_agent_forgets.py</code> proves that a plain Strands <code>Agent</code> stores conversation turns only in a Python list (<code>agent.messages</code>) in process RAM — creating a second <code>Agent()</code> instance (or letting a Runtime microVM hit <code>idleRuntimeSessionTimeout</code>) wipes history completely. <strong>Strands Hooks</strong> (<code>c3_hooks_demo.py</code>) let you attach clean lifecycle callbacks without cluttering every <code>agent(prompt)</code> call.</p>
+<h3 id="4-why-agents-forget-strands-lifecycle-hooks-section-12-four-strands-lifecycle-events-hookprovider">Four Strands Lifecycle Events (<code>HookProvider</code>)<a class="headerlink" href="#4-why-agents-forget-strands-lifecycle-hooks-section-12-four-strands-lifecycle-events-hookprovider" title="Permanent link">#</a></h3>
+<ol>
+<li><strong><code>AgentInitializedEvent</code>:</strong> Fires once when <code>Agent(...)</code> is constructed — ideal for hydrating <code>event.agent.system_prompt</code> with stored STM turns and LTM memories.</li>
+<li><strong><code>MessageAddedEvent</code>:</strong> Fires every time a user message, <code>toolUse</code>, <code>toolResult</code>, or assistant text reply is appended to <code>agent.messages</code> — filter <code>if msg[&quot;content&quot;][0].get(&quot;text&quot;):</code> to persist conversational text turns cleanly.</li>
+<li><strong><code>BeforeToolCallEvent</code> &amp; <code>AfterToolCallEvent</code>:</strong> Fire immediately before and after every <code>@tool</code> execution (<code>event.tool_use[&quot;name&quot;]</code>, <code>event.result</code>) for auditing, guardrails, or latency logging.</li>
+<li><strong>Passing identity cleanly via <code>agent.state</code>:</strong> Store <code>state={&quot;actor_id&quot;: ACTOR_ID, &quot;session_id&quot;: session_id}</code> on the <code>Agent</code> so hooks read tenant/session context without global variables.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="4-why-agents-forget-strands-lifecycle-hooks-section-12-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-4-why-agents-forget-strands-lifecycle-hooks-section-12-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#4-why-agents-forget-strands-lifecycle-hooks-section-12-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-4-why-agents-forget-strands-lifecycle-hooks-section-12-code">
+<div class="code-ref-header"><span class="code-ref-title">Observing Exact Strands Lifecycle Hook Order</span><span class="code-ref-file">bedrock-agents-code/concepts/c3_hooks_demo.py</span></div>
+<pre><code data-lang="python">
+from strands import Agent, tool
+from strands.hooks import (
+    AfterToolCallEvent, AgentInitializedEvent, BeforeToolCallEvent,
+    HookProvider, HookRegistry, MessageAddedEvent,
+)
+
+
+@tool
+def add(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Add two whole numbers.&quot;&quot;&quot;
+    return a + b
+
+
+class PrintEveryEvent(HookProvider):
+    def on_init(self, event: AgentInitializedEvent):
+        print(&quot;[hook] AgentInitializedEvent  -&gt; Agent created&quot;)
+
+    def on_message(self, event: MessageAddedEvent):
+        m = event.message
+        part = m[&quot;content&quot;][0]
+        what = part.get(&quot;text&quot;) or (&quot;toolUse &quot; + part[&quot;toolUse&quot;][&quot;name&quot;] if &quot;toolUse&quot; in part else &quot;toolResult&quot;)
+        print(f&quot;[hook] MessageAddedEvent      -&gt; role={m[&#x27;role&#x27;]}: {str(what)[:55]}&quot;)
+
+    def before_tool(self, event: BeforeToolCallEvent):
+        print(f&quot;[hook] BeforeToolCallEvent    -&gt; {event.tool_use[&#x27;name&#x27;]}({event.tool_use[&#x27;input&#x27;]})&quot;)
+
+    def after_tool(self, event: AfterToolCallEvent):
+        print(f&quot;[hook] AfterToolCallEvent     -&gt; {event.result[&#x27;content&#x27;][0]}&quot;)
+
+    def register_hooks(self, registry: HookRegistry):
+        registry.add_callback(AgentInitializedEvent, self.on_init)
+        registry.add_callback(MessageAddedEvent, self.on_message)
+        registry.add_callback(BeforeToolCallEvent, self.before_tool)
+        registry.add_callback(AfterToolCallEvent, self.after_tool)
+
+
+agent = Agent(model=&quot;us.anthropic.claude-sonnet-4-6&quot;, tools=[add], hooks=[PrintEveryEvent()], callback_handler=None)
+agent(&quot;What is 17 + 25? Use the add tool.&quot;)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+[hook] AgentInitializedEvent  -&gt; Agent created
+[hook] MessageAddedEvent      -&gt; role=user: What is 17 + 25? Use the add tool.
+[hook] MessageAddedEvent      -&gt; role=assistant: toolUse add
+[hook] BeforeToolCallEvent    -&gt; add({&#x27;a&#x27;: 17, &#x27;b&#x27;: 25})
+[hook] AfterToolCallEvent     -&gt; {&#x27;text&#x27;: &#x27;42&#x27;}
+[hook] MessageAddedEvent      -&gt; role=user: toolResult
+[hook] MessageAddedEvent      -&gt; role=assistant: 17 + 25 is 42.
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 5 -->
+            <section class="topic-section is-collapsed" id="sec-5-short-term-vs-long-term-agentcore-memory-combined-hooks" data-topic="5-short-term-vs-long-term-agentcore-memory-combined-hooks">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-5-short-term-vs-long-term-agentcore-memory-combined-hooks">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">5</span>
+                        <h2 id="5-short-term-vs-long-term-agentcore-memory-combined-hooks" class="topic-title">Short-Term vs. Long-Term AgentCore Memory &amp; Combined Hooks<a class="headerlink" href="#5-short-term-vs-long-term-agentcore-memory-combined-hooks" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-5-short-term-vs-long-term-agentcore-memory-combined-hooks">
+                    <div class="part-section is-collapsed" id="5-short-term-vs-long-term-agentcore-memory-combined-hooks-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-short-term-vs-long-term-agentcore-memory-combined-hooks-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#5-short-term-vs-long-term-agentcore-memory-combined-hooks-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-short-term-vs-long-term-agentcore-memory-combined-hooks-theory">
+<div class="study-diagram" data-diagram-id="m25e-d2" aria-label="Figure 2: AgentCore STM Raw Events + Async LTM Strategy Extraction">
+    <div class="study-diagram-header">
+        <span class="study-diagram-title">Figure 2: AgentCore STM Raw Events + Async LTM Strategy Extraction</span>
+        <div class="diagram-actions">
+            <span class="study-diagram-badge"><span class="badge-pulse"></span>SECTION 12 MEMORY ARCHITECTURE</span>
+            <button class="diagram-btn-expand" type="button" aria-label="Expand Figure 2: AgentCore STM Raw Events + Async LTM Strategy Extraction">&#x26F6; Expand</button>
+        </div>
+    </div>
+    <div class="study-diagram-svg-wrap">
+<svg viewBox="0 0 980 274" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Figure 2: AgentCore STM Raw Events + Async LTM Strategy Extraction">
+<defs>
+<linearGradient id="grad-m25e-d2-cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162436" /><stop offset="100%" stop-color="#0d1624" /></linearGradient>
+<marker id="arr-m25e-d2-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+<linearGradient id="grad-m25e-d2-emerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#112823" /><stop offset="100%" stop-color="#0a1916" /></linearGradient>
+<marker id="arr-m25e-d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" /></marker>
+<linearGradient id="grad-m25e-d2-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1f1938" /><stop offset="100%" stop-color="#120f24" /></linearGradient>
+<marker id="arr-m25e-d2-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" /></marker>
+<linearGradient id="grad-m25e-d2-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#291f11" /><stop offset="100%" stop-color="#17120a" /></linearGradient>
+<marker id="arr-m25e-d2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" /></marker>
+<linearGradient id="grad-m25e-d2-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1519" /><stop offset="100%" stop-color="#190c0f" /></linearGradient>
+<marker id="arr-m25e-d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" /></marker>
+</defs>
+<rect x="12" y="12" width="956" height="250" rx="10" fill="#0c1015" stroke="#1f2937" stroke-width="1.5" />
+<rect x="28.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25e-d2-cyan)" stroke="#38bdf8" stroke-width="1.5" />
+<rect x="37.0" y="47.0" width="193.5" height="25" rx="4" fill="#0284c7" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.8" />
+<text x="133.8" y="64.0" fill="#7dd3fc" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">1. Write Event</text>
+<rect x="37.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="43.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• MessageAddedEvent</text>
+<text x="43.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• create_event()</text>
+<text x="43.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Scoped to actor_id</text>
+<text x="43.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  + session_id</text>
+<text x="133.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Instant Write</text>
+<rect x="265.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25e-d2-emerald)" stroke="#34d399" stroke-width="1.5" />
+<rect x="274.5" y="47.0" width="193.5" height="25" rx="4" fill="#059669" fill-opacity="0.28" stroke="#34d399" stroke-width="0.8" />
+<text x="371.2" y="64.0" fill="#6ee7b7" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">2. STM Replay</text>
+<rect x="274.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="280.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• strategies = []</text>
+<text x="280.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Verbatim turns</text>
+<text x="280.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Expires in 7 days</text>
+<text x="280.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• get_last_k_turns(5)</text>
+<text x="371.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">Same Session</text>
+<rect x="503.0" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25e-d2-violet)" stroke="#a78bfa" stroke-width="1.5" class="node-glow" />
+<rect x="512.0" y="47.0" width="193.5" height="25" rx="4" fill="#7c3aed" fill-opacity="0.28" stroke="#a78bfa" stroke-width="0.8" />
+<text x="608.8" y="64.0" fill="#ddd6fe" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">3. Async LTM</text>
+<rect x="512.0" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="518.0" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• ~30–60s background</text>
+<text x="518.0" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• SEMANTIC (/facts)</text>
+<text x="518.0" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• USER_PREFERENCE</text>
+<text x="518.0" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• SUMMARY (/session)</text>
+<text x="608.8" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">3 Strategies</text>
+<rect x="740.5" y="38.0" width="211.5" height="190.0" rx="8" fill="url(#grad-m25e-d2-amber)" stroke="#fbbf24" stroke-width="1.5" />
+<rect x="749.5" y="47.0" width="193.5" height="25" rx="4" fill="#d97706" fill-opacity="0.28" stroke="#fbbf24" stroke-width="0.8" />
+<text x="846.2" y="64.0" fill="#fde68a" font-size="11.0" font-weight="700" font-family="monospace" text-anchor="middle">4. Semantic Recall</text>
+<rect x="749.5" y="80.0" width="193.5" height="120.0" rx="4" fill="#090d14" stroke="#1e293b" stroke-width="0.8" />
+<text x="755.5" y="98.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• AgentInitialized</text>
+<text x="755.5" y="115.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• retrieve_memories</text>
+<text x="755.5" y="132.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">  (query, top_k=5)</text>
+<text x="755.5" y="149.0" fill="#cbd5e1" font-size="10.0" font-family="monospace">• Cross-session!</text>
+<text x="846.2" y="218.0" fill="#94a3b8" font-size="10.2" font-family="sans-serif" text-anchor="middle">New Session</text>
+<path d="M 241.5 133.0 L 261.5 133.0" stroke="#38bdf8" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d2-cyan)" />
+<rect x="212.5" y="14.0" width="78.0" height="20.0" rx="10" fill="#0c2538" stroke="#38bdf8" stroke-width="1" /><text x="251.5" y="28.0" fill="#7dd3fc" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">sync</text>
+<path d="M 479.0 133.0 L 499.0 133.0" stroke="#34d399" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d2-emerald)" />
+<rect x="447.6" y="14.0" width="82.8" height="20.0" rx="10" fill="#0b2922" stroke="#34d399" stroke-width="1" /><text x="489.0" y="28.0" fill="#6ee7b7" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">async LLM</text>
+<path d="M 716.5 133.0 L 736.5 133.0" stroke="#a78bfa" stroke-width="2.4" class="dash-animated" marker-end="url(#arr-m25e-d2-violet)" />
+<rect x="674.3" y="14.0" width="104.4" height="20.0" rx="10" fill="#1d1638" stroke="#a78bfa" stroke-width="1" /><text x="726.5" y="28.0" fill="#ddd6fe" font-size="10.1" font-weight="600" font-family="monospace" text-anchor="middle">vector top-k</text>
+</svg>
+    </div>
+    <p class="study-diagram-caption">MessageAddedEvent writes raw turns synchronously to STM (for same-session restarts) while background LTM strategies extract semantic facts, preferences, and summaries (~30–60s) retrieved by meaning in future sessions.</p>
+</div>
+<h3 id="5-short-term-vs-long-term-agentcore-memory-combined-hooks-stm-vs-ltm-comparison">STM vs. LTM Comparison<a class="headerlink" href="#5-short-term-vs-long-term-agentcore-memory-combined-hooks-stm-vs-ltm-comparison" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Data hierarchy (<code>actor_id → session_id → event</code>):</strong> <code>actor_id</code> isolates one user from another (<code>student_user_01</code>); <code>session_id</code> identifies one conversation thread (<code>session_001</code> vs. <code>session_003</code>); <code>event</code> stores <code>(text, role)</code> pairs expiring after <code>event_expiry_days=7</code>.</li>
+<li><strong>Short-Term Memory (<code>strategies=[]</code> in <code>stm_example.ipynb</code>):</strong> Synchronous verbatim storage. A brand-new <code>Agent</code> instance attached to the <strong>same</strong> <code>session_001</code> calls <code>get_last_k_turns(k=5)</code> and remembers <em>&quot;My name is Alex&quot;</em> and <em>&quot;2015 AI trends&quot;</em>, whereas <code>session_003</code> starts empty.</li>
+<li><strong>Long-Term Memory (<code>stm_ltm_example.ipynb</code>):</strong> Attaches three asynchronous background extraction strategies:
+<ol>
+<li><strong><code>StrategyType.SEMANTIC</code> (<code>fact_extractor</code>):</strong> Distills durable user facts into <code>demo/{actorId}/facts</code>.</li>
+<li><strong><code>StrategyType.USER_PREFERENCE</code> (<code>preference_tracker</code>):</strong> Captures likes, dislikes, and style preferences into <code>demo/{actorId}/preferences</code>.</li>
+<li><strong><code>StrategyType.SUMMARY</code> (<code>session_summarizer</code>):</strong> Writes per-thread recaps into <code>demo/{actorId}/{sessionId}</code>.</li>
+</ol></li>
+<li><strong>Why semantic <code>retrieve_memories(query, top_k=5)</code> matters:</strong> Instead of stuffing years of raw chat logs into every prompt, LTM embeds extracted records so a brand-new <code>session_003</code> retrieves only the top-<code>k</code> relevant facts and preferences.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="5-short-term-vs-long-term-agentcore-memory-combined-hooks-code">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-5-short-term-vs-long-term-agentcore-memory-combined-hooks-code">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-code"></span>
+                                <h3 class="part-heading">Code Reference<a class="headerlink" href="#5-short-term-vs-long-term-agentcore-memory-combined-hooks-code" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">1</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-5-short-term-vs-long-term-agentcore-memory-combined-hooks-code">
+<div class="code-ref-header"><span class="code-ref-title">Combined STM + LTM HookProvider</span><span class="code-ref-file">bedrock-agents-code/s12_memory/stm_ltm_example.ipynb</span></div>
+<pre><code data-lang="python">
+from strands import Agent
+from strands.hooks import AgentInitializedEvent, HookProvider, HookRegistry, MessageAddedEvent
+from bedrock_agentcore.memory import MemoryClient
+from bedrock_agentcore.memory.constants import StrategyType
+
+client = MemoryClient(region_name=&quot;us-west-2&quot;)
+strategies = [
+    {StrategyType.SEMANTIC.value: {&quot;name&quot;: &quot;fact_extractor&quot;, &quot;namespaces&quot;: [&quot;demo/{actorId}/facts&quot;]}},
+    {StrategyType.USER_PREFERENCE.value: {&quot;name&quot;: &quot;preference_tracker&quot;, &quot;namespaces&quot;: [&quot;demo/{actorId}/preferences&quot;]}},
+    {StrategyType.SUMMARY.value: {&quot;name&quot;: &quot;session_summarizer&quot;, &quot;namespaces&quot;: [&quot;demo/{actorId}/{sessionId}&quot;]}},
+]
+memory = client.create_memory_and_wait(name=&quot;STM_LTM_DemoMemory&quot;, strategies=strategies, event_expiry_days=7)
+memory_id = memory[&quot;id&quot;]
+
+
+class CombinedMemoryHookProvider(HookProvider):
+    def __init__(self, memory_client: MemoryClient, memory_id: str):
+        self.memory_client = memory_client
+        self.memory_id = memory_id
+
+    def on_agent_initialized(self, event: AgentInitializedEvent) -&gt; None:
+        actor_id = event.agent.state.get(&quot;actor_id&quot;)
+        session_id = event.agent.state.get(&quot;session_id&quot;)
+        if not actor_id or not session_id:
+            return
+
+        # 1) STM: exact recent turns from THIS session
+        turns = self.memory_client.get_last_k_turns(
+            memory_id=self.memory_id, actor_id=actor_id, session_id=session_id, k=5
+        )
+        if turns:
+            stm = &quot;\n&quot;.join(f&quot;{m[&#x27;role&#x27;]}: {m[&#x27;content&#x27;][&#x27;text&#x27;]}&quot; for t in turns for m in t)
+            event.agent.system_prompt += f&quot;\n\nRecent conversation in this session:\n{stm}&quot;
+
+        # 2) LTM: semantic preferences + facts across ALL past sessions of this actor
+        ltm_items = []
+        for ns, q, tag in [
+            (f&quot;demo/{actor_id}/preferences&quot;, &quot;user preferences&quot;, &quot;PREFERENCE&quot;),
+            (f&quot;demo/{actor_id}/facts&quot;, &quot;user information&quot;, &quot;FACT&quot;),
+        ]:
+            for mem in self.memory_client.retrieve_memories(memory_id=self.memory_id, namespace=ns, query=q, top_k=5):
+                ltm_items.append(f&quot;[{tag}] {mem[&#x27;content&#x27;][&#x27;text&#x27;]}&quot;)
+        if ltm_items:
+            event.agent.system_prompt += &quot;\n\nWhat you know from past sessions:\n&quot; + &quot;\n&quot;.join(ltm_items)
+
+    def on_message_added(self, event: MessageAddedEvent) -&gt; None:
+        msg = event.agent.messages[-1]
+        if msg[&quot;content&quot;][0].get(&quot;text&quot;):
+            self.memory_client.create_event(
+                memory_id=self.memory_id,
+                actor_id=event.agent.state[&quot;actor_id&quot;],
+                session_id=event.agent.state[&quot;session_id&quot;],
+                messages=[(msg[&quot;content&quot;][0][&quot;text&quot;], msg[&quot;role&quot;])],
+            )
+
+    def register_hooks(self, registry: HookRegistry) -&gt; None:
+        registry.add_callback(MessageAddedEvent, self.on_message_added)
+        registry.add_callback(AgentInitializedEvent, self.on_agent_initialized)
+</code></pre>
+<div class="code-output">
+    <div class="code-output-header"><span class="code-output-label">Usage &amp; Sample Output</span></div>
+<pre class="code-output-pre"><code data-lang="text">
+=== Brand-New Session (session_003) after ~45s LTM extraction ===
+INFO:memory-demo:Loaded 0 short-term memory turns
+INFO:memory-demo:Loaded 4 long-term memory items
+User: Hi! Do you remember anything about me?
+Agent: Yes! You&#x27;re software engineer Alex from Seattle who enjoys vegetarian Italian food and hiking trips.
+</code></pre>
+</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 6 -->
+            <section class="topic-section is-collapsed" id="sec-6-memory-pricing-full-reverse-dependency-teardown-part-e" data-topic="6-memory-pricing-full-reverse-dependency-teardown-part-e">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-6-memory-pricing-full-reverse-dependency-teardown-part-e">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">6</span>
+                        <h2 id="6-memory-pricing-full-reverse-dependency-teardown-part-e" class="topic-title">Memory Pricing &amp; Full Reverse-Dependency Teardown (Part E)<a class="headerlink" href="#6-memory-pricing-full-reverse-dependency-teardown-part-e" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-6-memory-pricing-full-reverse-dependency-teardown-part-e">
+                    <div class="part-section is-collapsed" id="6-memory-pricing-full-reverse-dependency-teardown-part-e-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-6-memory-pricing-full-reverse-dependency-teardown-part-e-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Revision Notes<a class="headerlink" href="#6-memory-pricing-full-reverse-dependency-teardown-part-e-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-6-memory-pricing-full-reverse-dependency-teardown-part-e-theory">
+<h3 id="6-memory-pricing-full-reverse-dependency-teardown-part-e-agentcore-memory-billing-model">AgentCore Memory Billing Model<a class="headerlink" href="#6-memory-pricing-full-reverse-dependency-teardown-part-e-agentcore-memory-billing-model" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Pay per operation, zero idle hourly server fee:</strong> Billed per STM event written (<code>create_event</code>), per LTM memory record extracted and stored per month, and per <code>retrieve_memories</code> query. Persisting only final text messages (skipping intermediate <code>toolUse</code>/<code>toolResult</code> events) and bounding <code>top_k=5</code> keeps costs minimal.</li>
+</ol>
+<h3 id="6-memory-pricing-full-reverse-dependency-teardown-part-e-five-step-reverse-dependency-teardown-checklist">Five-Step Reverse-Dependency Teardown Checklist<a class="headerlink" href="#6-memory-pricing-full-reverse-dependency-teardown-part-e-five-step-reverse-dependency-teardown-checklist" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>1. Delete API Gateway HTTP APIs first</strong> (<code>agent-core-api</code>) so public internet traffic stops immediately.</li>
+<li><strong>2. Delete front-door Lambda functions</strong> (<code>agent-core-course</code>), their <code>/aws/lambda/...</code> CloudWatch log groups, and their IAM execution roles.</li>
+<li><strong>3. Detach manually added IAM policies, then destroy AgentCore Runtimes:</strong> Because you manually attached <code>AmazonS3FullAccess</code> (or a custom S3 read policy) to <code>AmazonBedrockAgentCoreSDKRuntime-...</code> in Section 11, <strong>detach that policy first</strong> — otherwise <code>agentcore_runtime.destroy()</code> cannot delete the IAM role!</li>
+<li><strong>4. Delete AgentCore Memories &amp; S3 buckets:</strong> Call <code>client.delete_memory_and_wait(memory_id)</code> for STM/LTM stores and <code>aws s3 rb s3://&lt;bucket&gt; --force</code> for CSV and toolkit buckets.</li>
+<li><strong>5. Verify zero leftovers:</strong> Re-run <code>00_check_account.ipynb</code> and confirm all six lists (<code>runtimes</code>, <code>memories</code>, <code>S3</code>, <code>Lambda</code>, <code>HTTP APIs</code>, <code>ECR</code>, <code>IAM</code>) are empty.</li>
+</ol>
+<hr>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- ============================================================ 7 -->
+            <section class="topic-section is-collapsed" id="sec-7-quick-self-check-questions" data-topic="7-quick-self-check-questions">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-7-quick-self-check-questions">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">7</span>
+                        <h2 id="7-quick-self-check-questions" class="topic-title">Quick Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-7-quick-self-check-questions">
+                    <div class="part-section is-collapsed" id="7-quick-self-check-questions-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-7-quick-self-check-questions-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Self-Check Questions<a class="headerlink" href="#7-quick-self-check-questions-questions" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">10</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-7-quick-self-check-questions-questions">
+                            <div class="mcq-quiz">
+                                <div class="mcq-toolbar">
+                                    <div class="mcq-score" aria-live="polite">Answered: <strong>0 / 10</strong> &middot; Score: <strong>0 / 10</strong></div>
+                                    <div class="mcq-actions">
+                                        <button type="button" class="mcq-btn" data-mcq-action="reveal">Show All Answers</button>
+                                        <button type="button" class="mcq-btn" data-mcq-action="reset">Reset Quiz</button>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>travel_assistant.py</code>, why are <code>restaurant_agent</code> and <code>accommodation_agent</code> passed inside <code>tools=[restaurant_agent, accommodation_agent]</code> on <code>supervisor_agent</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">So all three agents share a single merged system prompt and CSV file.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Using the <strong>Agents as Tools</strong> pattern, each specialist exposes only its <code>name</code> and <code>description</code> as a tool schema to <code>travel_supervisor</code>, keeping domain instructions and CSV <code>@tool</code> schemas cleanly isolated while allowing single- or multi-domain routing.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because Strands forbids passing more than two <code>@tool</code> functions to a single <code>Agent</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">So each specialist runs in a separate AWS region.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Hierarchical <code>Agents as Tools</code> keeps prompts modular and prevents tool-schema confusion as domain tools grow.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>direct_code_deploy</code> (Section 11) differ from <code>container</code> deployment (Section 10) on AgentCore Runtime?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>direct_code_deploy</code> uses <code>uv</code> to package Python code and <code>requirements.txt</code> into a zip uploaded directly to S3 for a managed runtime (<code>PYTHON_3_12</code>), skipping Dockerfile generation, AWS CodeBuild, and Amazon ECR.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>direct_code_deploy</code> runs inside API Gateway without session microVMs.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>direct_code_deploy</code> embeds AWS credentials into browser JavaScript.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>direct_code_deploy</code> only supports synchronous single-turn prompts with no <code>runtimeSessionId</code>.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; When you don&#x27;t need custom OS packages or custom Dockerfiles, <code>direct_code_deploy</code> ships pure-Python/wheel updates faster and with fewer AWS resources.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why did <code>travel_assistant</code> fail to read <code>restaurant.csv</code> on its first console test right after <code>deploy_agentcore.py</code> finished, and what two steps fixed it?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">S3 CSV files must be base64-encoded first, and CodeBuild had to be restarted.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>S3_BUCKET</code> must be hardcoded in <code>requirements.txt</code>, and API Gateway needed CORS enabled.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">The toolkit&#x27;s auto-created execution role (<code>AmazonBedrockAgentCoreSDKRuntime-...</code>) grants Bedrock + Logs but <strong>not S3</strong>; attaching S3 read access to that execution role and starting a <strong>fresh <code>sessionId</code></strong> (for fresh role credentials and clean chat history) fixed it.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Your laptop SSO profile lacked <code>InvokeAgentRuntime</code> permission.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; Invocation succeeded (inbound caller IAM was fine), proving the failure was strictly on the outbound Runtime execution role.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why do web and mobile clients call <code>API Gateway → Lambda → AgentCore Runtime</code> instead of calling AgentCore Runtime directly?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">AgentCore Runtime only accepts <code>multipart/form-data</code> requests.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Lambda automatically caches all CSV files in browser <code>localStorage</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">API Gateway eliminates the 33-character minimum on <code>runtimeSessionId</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>invoke_agent_runtime()</code> requires AWS SigV4 credentials (<code>bedrock-agentcore:InvokeAgentRuntime</code>), which must never live in client-side code; API Gateway exposes a public HTTPS endpoint while Lambda signs the call server-side with its IAM role.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Fronting AgentCore Runtime with API Gateway + Lambda keeps AWS credentials strictly on the server side.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Even after raising <code>lambda_function.py</code>&#x27;s timeout to <strong>2 minutes</strong>, what hard synchronous timeout still governs <code>POST /invoke-agent</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">S3&#x27;s 5-second CSV read timeout.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><strong>API Gateway HTTP API&#x27;s hard 30-second integration timeout</strong> — synchronous multi-agent runs exceeding 30 seconds will time out at API Gateway unless redesigned with streaming, WebSockets, or async polling.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">UUIDv4 session IDs expire after 15 seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Claude Sonnet 4.6 refuses requests taking longer than 3 seconds.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Never confuse Lambda&#x27;s configurable timeout (up to 15 min) with API Gateway HTTP API&#x27;s fixed 30-second ceiling.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">In <code>c3_hooks_demo.py</code>, in what order do Strands hook events fire when a user prompt triggers a single <code>@tool</code> call?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text"><code>AgentInitializedEvent</code> (at <code>Agent()</code> creation) → <code>MessageAddedEvent</code> (user) → <code>MessageAddedEvent</code> (assistant <code>toolUse</code>) → <code>BeforeToolCallEvent</code> → <code>AfterToolCallEvent</code> → <code>MessageAddedEvent</code> (<code>toolResult</code>) → <code>MessageAddedEvent</code> (assistant final text).</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text"><code>BeforeToolCallEvent</code> → <code>AgentInitializedEvent</code> → <code>AfterToolCallEvent</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text"><code>MessageAddedEvent</code> fires only once at process exit.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text"><code>AgentInitializedEvent</code> fires again before every <code>@tool</code> call.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; Understanding that <code>MessageAddedEvent</code> fires for <code>toolUse</code> and <code>toolResult</code> messages too explains why <code>on_message_added</code> checks <code>if msg[&quot;content&quot;][0].get(&quot;text&quot;):</code> before saving to memory!</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="C">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">What is the difference between Short-Term Memory (<code>strategies=[]</code>) and Long-Term Memory (<code>SEMANTIC</code>, <code>USER_PREFERENCE</code>, <code>SUMMARY</code>) in AgentCore Memory?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">STM stores PNG images in S3, while LTM stores Python code in ECR.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">STM works across all sessions forever, while LTM expires after 60 seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">STM synchronously stores verbatim <code>(text, role)</code> events scoped to <strong>one <code>(actor_id, session_id)</code></strong> (<code>get_last_k_turns</code>), whereas LTM runs asynchronous background LLM extraction (~30–60s) into actor-scoped namespaces (<code>demo/{actorId}/...</code>) queried semantically across <strong>all future sessions</strong> via <code>retrieve_memories()</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">STM requires <code>HookProvider</code>, while LTM automatically edits Python source files.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: C</strong> &mdash; STM solves mid-conversation restarts (<code>session_001</code> reloaded); LTM solves cross-session user memory (<code>session_003</code> days later).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="B">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why must you wait ~30–60 seconds after seeding conversations in <code>stm_ltm_example.ipynb</code> before testing Long-Term Memory in <code>session_003</code>?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>create_event()</code> buffers messages on local disk for 60 seconds before uploading.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because STM event writes are instantaneous, whereas LTM strategies (<code>fact_extractor</code>, <code>preference_tracker</code>, <code>session_summarizer</code>) run <strong>asynchronously in the background</strong> to extract and embed durable records without adding latency to live chat turns.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because IAM roles rotate keys every 60 seconds.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because <code>get_last_k_turns()</code> locks the memory store for 1 minute.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: B</strong> &mdash; Asynchronous background LTM extraction keeps user-facing turn latency fast while building rich semantic memories behind the scenes.</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="D">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">Why does <code>agentcore_runtime.destroy()</code> fail to delete the Section 11 IAM execution role if you run it immediately without preparation?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">Because <code>direct_code_deploy</code> runtimes can only be deleted by AWS Support.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">Because <code>test_api.ipynb</code> holds an open TCP socket to ECR.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">Because S3 CSV files lock IAM roles automatically.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">Because you manually attached <code>AmazonS3FullAccess</code> (outside the starter toolkit) to the execution role; AWS IAM refuses to delete a role while extra attached policies remain, so you must detach manually added policies first.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: D</strong> &mdash; Always detach manually added IAM policies before <code>destroy()</code>, and tear down resources in reverse dependency order (<code>API Gateway → Lambda → Runtime → Memory &amp; S3 → 00_check_account.ipynb</code>).</p>
+                                    </div>
+                                </div>
+                                <div class="mcq-card" data-answer="A">
+                                    <div class="mcq-card-head">
+                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-status" aria-live="polite"></span>
+                                    </div>
+                                    <p class="mcq-q">How does <code>CombinedMemoryHookProvider</code> avoid global variables when supporting multiple users and sessions?</p>
+                                    <div class="mcq-options" role="group" aria-label="Answer choices">
+                                        <button type="button" class="mcq-option" data-choice="A" aria-pressed="false"><span class="mcq-opt-key">A</span><span class="mcq-opt-text">It reads <code>event.agent.state.get(&quot;actor_id&quot;)</code> and <code>event.agent.state.get(&quot;session_id&quot;)</code> passed via <code>Agent(..., state={&quot;actor_id&quot;: ..., &quot;session_id&quot;: ...})</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="B" aria-pressed="false"><span class="mcq-opt-key">B</span><span class="mcq-opt-text">It parses the user&#x27;s name from <code>os.environ[&quot;AWS_PROFILE&quot;]</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="C" aria-pressed="false"><span class="mcq-opt-key">C</span><span class="mcq-opt-text">It hardcodes <code>session_001</code> inside <code>MemoryClient</code>.</span></button>
+                                        <button type="button" class="mcq-option" data-choice="D" aria-pressed="false"><span class="mcq-opt-key">D</span><span class="mcq-opt-text">It stores <code>actor_id</code> inside the S3 bucket name.</span></button>
+                                    </div>
+                                    <div class="mcq-explanation" hidden>
+                                        <p><strong>Answer: A</strong> &mdash; <code>agent.state</code> carries per-request <code>actor_id</code> and <code>session_id</code> cleanly into every lifecycle hook callback.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="study-page-nav" aria-label="Module navigation">
+                <a href="25-bedrock-agents-04-agentcore-runtime.html">&larr; 04. AgentCore Fundamentals &amp; Runtime</a>
+                <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore Hub</a>
+                <a href="ai-study-courses.html">All AI Study Modules &rarr;</a>
+            </nav>
+        </article>
+    </main>
+    <footer class="study-footer">
+        <p>TechToday &middot; AI Study Revision Notes &amp; Code Reference &middot; <a href="25-bedrock-agents.html">Bedrock &amp; AgentCore</a> &middot; <a href="ai-study-courses.html">All AI Study Modules</a> &middot; <a href="../../index.html">Home</a></p>
+    </footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="ai-study-study.js"></script>
+    <script src="../diagram-modal.js"></script>
+</body>
+
+</html>

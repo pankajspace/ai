@@ -1,12 +1,12 @@
 <!--
 Source: ai-study-courses.html
 Title: TechToday - AI Study
-Description: Conceptual revision notes, reference code snippets, architecture diagrams, and self-check Q&As across all 24 AI study modules.
+Description: Conceptual revision notes, reference code snippets, architecture diagrams, and self-check Q&As across all 25 AI study modules.
 -->
 
 # AI Study
 
-Conceptual revision notes, curated reference code snippets, architecture diagrams, and self-check Q&As distilled from all 24 study modules.
+Conceptual revision notes, curated reference code snippets, architecture diagrams, and self-check Q&As distilled from all 25 study modules.
 
 
 ## Foundations & Core AI Modules
@@ -35,9 +35,10 @@ Conceptual revision notes, curated reference code snippets, architecture diagram
 3. [19. AI Engineering Interview Workshop](19-ai-engineer-interview-notes.md) — System design cases, RAG and agent failure modes, evals, security, latency/cost trade-offs, and 50 practice drills.
 4. [20. Fullstack Backend Engineering with Codex](20-codex-fullstack-engineering.md) — Plan mode, concurrency defects, Socket.io + Redis real-time updates, RabbitMQ, Stripe Checkout, and Jaeger OTel.
 
-## Production RAG, Agentic RAG, Deep Search & Capstone
+## Production RAG, Agentic RAG, Deep Search, Capstone & Bedrock Agents
 
 1. [21. Production RAG from Scratch](21-production-rag.md) — Async ingestion, OCR, chunking, hybrid BM25+vector RRF search, reranking, ACLs, PII redaction, and blue/green upgrades.
 2. [22. Agentic RAG (CrewAI)](22-agentic-rag.md) — Moving from plain RAG to multi-agent retrieval with CrewAI agents, tasks, custom tools, and local DeepSeek runs.
 3. [23. Deep Search Agents](23-deep-search-agent.md) — Planner-executor-validator loops, parallel web/MCP search, evidence merging, memory, token budgets, and evals.
 4. [24. Capstone: AI Vendor Risk Assessor](24-vendor-risk-assessor.md) — LangGraph risk workflow combining policy RAG, vendor research, requirement matching, guardrails, and graded reports.
+5. [25. Amazon Bedrock & AgentCore](25-bedrock-agents.md) — 5 inner revision guides: Serverless Code Generator, Multipart Meeting Summariser, Style-Transfer Image Generator, AgentCore Runtime MicroVMs, and Multi-Agent Travel Team + STM/LTM Memory.
