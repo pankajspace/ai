@@ -47,6 +47,7 @@
 2. [06 Agentic RAG](./06-agentic-rag/)
 3. [07 Deep Search Agent](./07-deep-search-agent/)
 4. [08 Capstone: AI Vendor Risk Assessor](./08-vendor-risk-assessor/)
+5. [09 Bedrock & AgentCore Agents](./09-bedrock-agents/)
 
 ## Kaggle Project
 1. [Vendor Verdict Kaggle Competition](https://www.kaggle.com/competitions/vendor-verdict-can-we-trust-this-ai-tool)

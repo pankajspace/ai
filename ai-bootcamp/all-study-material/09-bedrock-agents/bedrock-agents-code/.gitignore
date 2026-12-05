@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+.bedrock_agentcore/
+.bedrock_agentcore.yaml
+s10_agentcore_runtime/Dockerfile
+s10_agentcore_runtime/.dockerignore
+*.zip
+.DS_Store
