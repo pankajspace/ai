@@ -9542,6 +9542,117 @@ window.DSA_VIZ_PLUGINS.push((api) => {
        TOPIC 24 — RECURSION (11 Questions)
        ====================================================================== */
 
+    /* ---- T24 Q00: Recursion vs Iteration (Stack & Queue) ---- */
+    VIZ["my-t24-q00"] = {
+        title: "Recursion vs Iteration: explicit Stack (LIFO) & Queue (FIFO) for sum(5)",
+        legend: [
+            ["lg-act", "active operation"],
+            ["lg-cmp", "waiting in stack / queue"],
+            ["lg-done", "accumulated result"],
+        ],
+        build() {
+            const N = 5;
+            const lines = [
+                "# Stack (LIFO) — simulates recursion",
+                "while n > 0: stack.append(n); n -= 1",
+                "while stack: total += stack.pop()",
+                "# Queue (FIFO) — worklist order",
+                "curr = queue.popleft(); total += curr",
+                "if curr > 1: queue.append(curr - 1)",
+            ];
+            const frames = [];
+            const stack = [];
+            const queue = [];
+            let stackTotal = 0;
+            let queueTotal = 0;
+
+            const snap = (lineMarks, note) => {
+                frames.push({
+                    stage: stackHTML(
+                        panesHTML([
+                            stackPane("Explicit Stack (LIFO)", stack),
+                            {
+                                title: "Queue (FIFO: front → back)",
+                                empty: "empty",
+                                items: queue.slice(),
+                            },
+                            {
+                                title: "Running Totals",
+                                empty: "none",
+                                items: [
+                                    { text: `stack_total = ${stackTotal}`, cls: stackTotal === 15 ? "is-done" : "is-cmp" },
+                                    { text: `queue_total = ${queueTotal}`, cls: queueTotal === 15 ? "is-done" : "is-cmp" },
+                                ],
+                            },
+                        ]),
+                        codeHTML(lines, lineMarks)
+                    ),
+                    note,
+                });
+            };
+
+            snap(
+                { 0: "is-act" },
+                `Goal: convert recursive <code>sum(5) = 15</code> into iterative code using an explicit <b>Stack (LIFO)</b> and a <b>Queue (FIFO)</b>.`
+            );
+
+            // Part 1: Stack winding (push 5..1)
+            for (let k = N; k >= 1; k -= 1) {
+                if (stack.length) {
+                    stack[stack.length - 1] = { text: stack[stack.length - 1].text, cls: "is-cmp" };
+                }
+                stack.push({ text: `n = ${k}`, cls: "is-act" });
+                snap(
+                    { 1: "is-act" },
+                    `<b>Stack Winding — push ${k}.</b> <code>stack.append(${k})</code> saves subproblem <code>${k}</code> explicitly, just like recursion pushes a call frame onto the call stack.`
+                );
+            }
+
+            // Part 1b: Stack unwinding (pop 1..5)
+            while (stack.length) {
+                const top = stack[stack.length - 1];
+                const val = Number(top.text.replace("n = ", ""));
+                const prev = stackTotal;
+                stackTotal += val;
+                stack[stack.length - 1] = { text: `pop ${val} → +${val}`, cls: "is-done" };
+                snap(
+                    { 2: "is-done" },
+                    `<b>Stack Unwinding — pop ${val} (LIFO).</b> Adds <code>${prev} + ${val} = ${stackTotal}</code>, mirroring recursive returns unwinding from base case up to <code>${N}</code>.`
+                );
+                stack.pop();
+            }
+
+            // Part 2: Queue (FIFO)
+            queue.push({ text: `curr = ${N}`, cls: "is-act" });
+            snap(
+                { 3: "is-act" },
+                `<b>Queue (FIFO) — seed with ${N}.</b> Initialize <code>queue = deque([${N}])</code> and process subproblems front-to-back without an unwinding phase.`
+            );
+
+            for (let k = N; k >= 1; k -= 1) {
+                const prev = queueTotal;
+                queueTotal += k;
+                queue.shift();
+                if (k > 1) {
+                    queue.push({ text: `curr = ${k - 1}`, cls: "is-act" });
+                }
+                snap(
+                    { 4: "is-done", 5: k > 1 ? "is-act" : "is-cmp" },
+                    k > 1
+                        ? `<b>Queue Dequeue ${k} (FIFO).</b> <code>popleft()</code> adds <code>${prev} + ${k} = ${queueTotal}</code> and enqueues next subproblem <code>${k - 1}</code>.`
+                        : `<b>Queue Dequeue 1 (last item).</b> <code>popleft()</code> adds <code>${prev} + 1 = ${queueTotal}</code>; next is <code>0</code> (base case), so the loop finishes.`
+                );
+            }
+
+            snap(
+                { 2: "is-done", 4: "is-done" },
+                `<b>Conclusion.</b> Both iterative versions match recursion with <code>15</code> in <code>O(N)</code> time and <code>O(N)</code> space — Stack mirrors LIFO call-stack unwinding, while Queue processes work FIFO.`
+            );
+
+            return frames;
+        },
+    };
+
     /* ---- T24 Q01: Sum of n natural numbers ---- */
     VIZ["my-t24-q01"] = {
         title: "Recursive sum of first N natural numbers: sum_n(5)",

@@ -7015,7 +7015,118 @@ If we want to convert a recursive solution to an iterative one, we often use dat
 
 ### Questions
 
-1. Sum of n natural numbers. **T(N), S(N)**
+1. Recursion vs Iteration — Convert a recursive solution to an iterative one using a Stack and a Queue. **T(N), S(N)**
+
+```
+Every recursive function relies on the language's implicit call stack (LIFO) to remember pending subproblems.
+To convert a recursive solution into an iterative one, we manage that pending work ourselves:
+
+1. Stack (LIFO — simulates the call stack):
+   - Push subproblems onto an explicit stack (mirrors the recursive winding phase).
+   - Pop from the top and combine results (mirrors the unwinding phase).
+   - Standard pattern for converting DFS / tree / backtracking recursion to iteration.
+
+2. Queue (FIFO — processes subproblems front-to-back):
+   - Enqueue the starting subproblem, dequeue from the front, process it, and enqueue the next subproblem.
+   - Standard pattern for BFS / level-order traversal or iterative worklists where unwinding isn't needed.
+
+Below we solve the same simple problem — Sum of first N natural numbers — 3 ways: Recursive, Iterative (Stack), and Iterative (Queue).
+```
+
+```python
+from collections import deque
+
+
+# 1. Recursive (uses the implicit function call stack)
+def sum_recursive(n):
+    if n == 0:
+        return 0
+    return n + sum_recursive(n - 1)
+
+
+# 2. Iterative using a Stack (LIFO — simulates call-stack winding & unwinding)
+def sum_iterative_stack(n):
+    stack = []
+    # Winding phase: push subproblems onto the stack
+    while n > 0:
+        stack.append(n)
+        n -= 1
+
+    # Unwinding phase: pop & combine in LIFO order
+    total = 0
+    while stack:
+        total += stack.pop()
+    return total
+
+
+# 3. Iterative using a Queue (FIFO — enqueues & dequeues subproblems)
+def sum_iterative_queue(n):
+    queue = deque([n])
+    total = 0
+    while queue:
+        curr = queue.popleft()
+        if curr == 0:
+            continue
+        total += curr
+        queue.append(curr - 1)
+    return total
+
+
+print(sum_recursive(5))        # 15
+print(sum_iterative_stack(5))  # 15
+print(sum_iterative_queue(5))  # 15
+
+# Time Complexity:  O(N) for all three
+# Space Complexity: O(N) — implicit call stack (recursive), explicit stack, or queue
+# (Note: for simple linear problems like sum, a plain loop achieves O(1) space.)
+```
+
+```javascript
+// 1. Recursive (uses the implicit function call stack)
+function sumRecursive(n) {
+  if (n === 0) return 0;
+  return n + sumRecursive(n - 1);
+}
+
+// 2. Iterative using a Stack (LIFO — simulates call-stack winding & unwinding)
+function sumIterativeStack(n) {
+  const stack = [];
+  // Winding phase: push subproblems onto the stack
+  while (n > 0) {
+    stack.push(n);
+    n--;
+  }
+
+  // Unwinding phase: pop & combine in LIFO order
+  let total = 0;
+  while (stack.length > 0) {
+    total += stack.pop();
+  }
+  return total;
+}
+
+// 3. Iterative using a Queue (FIFO — enqueues & dequeues subproblems)
+function sumIterativeQueue(n) {
+  const queue = [n];
+  let head = 0; // index pointer avoids O(N) Array.shift()
+  let total = 0;
+  while (head < queue.length) {
+    const curr = queue[head++];
+    if (curr === 0) continue;
+    total += curr;
+    queue.push(curr - 1);
+  }
+  return total;
+}
+
+console.log(sumRecursive(5));       // 15
+console.log(sumIterativeStack(5));  // 15
+console.log(sumIterativeQueue(5));  // 15
+```
+
+> **Interactive animation:** `my-t24-q00`
+
+2. Sum of n natural numbers. **T(N), S(N)**
 
 ```python
 def sum_n(n):
@@ -7043,7 +7154,7 @@ console.log(sum(5)); // 15
 
 > **Interactive animation:** `my-t24-q01`
 
-2. Factorial of a number. **T(N), S(N)**
+3. Factorial of a number. **T(N), S(N)**
 
 ```python
 def factorial(n):
@@ -7071,7 +7182,7 @@ console.log(factorial(5)); // 120
 
 > **Interactive animation:** `my-t24-q02`
 
-3. Increasing order / Print 1 to N. **T(N), S(N)**
+4. Increasing order / Print 1 to N. **T(N), S(N)**
 
 ```python
 def increasing(n):
@@ -7103,7 +7214,7 @@ increasing(5); // 1 2 3 4 5
 
 > **Interactive animation:** `my-t24-q03`
 
-4. Decreasing order / Whirpool's countdown timer / Print N to 1 function. **T(N), S(N)**
+5. Decreasing order / Whirpool's countdown timer / Print N to 1 function. **T(N), S(N)**
 
 ```text
 Whirlpool wants to design a timer for their washing machines. This feature is a simple countdown timer. When a user sets a time, for example, 10 minutes, the washing machine needs to show each minute passing, counting down until it reaches 0.
@@ -7141,7 +7252,7 @@ decreasing(5); // 5 4 3 2 1
 
 > **Interactive animation:** `my-t24-q04`
 
-5. Fibonacci series / Find Nth Fibonacci number using recursion. **T(2^N), S(N)**
+6. Fibonacci series / Find Nth Fibonacci number using recursion. **T(2^N), S(N)**
 
 ```python
 def fibonacci(n):
@@ -7176,7 +7287,7 @@ console.log(fibonacci(7)); // 13
 
 > **Interactive animation:** `my-t24-q05`
 
-6. Fibonacci series using Memoization / Find Nth Fibonacci number using memoization. **T(N), S(N)**
+7. Fibonacci series using Memoization / Find Nth Fibonacci number using memoization. **T(N), S(N)**
 
 ```python
 # TOP-DOWN MEMOIZATION (Recursive + Cache)
@@ -7303,7 +7414,7 @@ Total function calls: 9  (with memo)  vs  15 (without memo)
 
 > **Interactive animation:** `my-t24-q06`
 
-7. Fibonacci series using Tabulation / Find Nth Fibonacci number using tabulation. **T(N), S(N)**
+8. Fibonacci series using Tabulation / Find Nth Fibonacci number using tabulation. **T(N), S(N)**
 
 ```python
 # BOTTOM-UP TABULATION (Iterative + List)
@@ -7415,7 +7526,7 @@ Key observations:
 
 > **Interactive animation:** `my-t24-q07`
 
-8. Sum of Digits! Find the sum of digits of a given number using recursion. **T(log N), S(log N)**
+9. Sum of Digits! Find the sum of digits of a given number using recursion. **T(log N), S(log N)**
 
 ```python
 # sum_of_digits: Recursively computes the sum of all decimal digits of a non-negative integer n.
@@ -7454,7 +7565,7 @@ console.log(sumOfDigits(0)); // 0
 
 > **Interactive animation:** `my-t24-q08`
 
-9. Decreasing & Increasing in one function. / Print 1 to N and N to 1 in one function. **T(N), S(N)**
+10. Decreasing & Increasing in one function. / Print 1 to N and N to 1 in one function. **T(N), S(N)**
 
 ```python
 import sys
@@ -7501,7 +7612,7 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
 
 > **Interactive animation:** `my-t24-q09`
 
-10. Power function. **T(N), S(N)**
+11. Power function. **T(N), S(N)**
 
 ```python
 def power(base, exponent):
@@ -7532,7 +7643,7 @@ console.log(power(2, 0)); // 1
 
 > **Interactive animation:** `my-t24-q10`
 
-11. Fast Power function. **T(log N), S(log N)**
+12. Fast Power function. **T(log N), S(log N)**
 
 ```python
 # Incorrect / Sub-optimal implementation of fast power without caching the recursive subcall.

@@ -9341,7 +9341,7 @@ If we want to convert a recursive solution to an iterative one, we often use dat
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">11</span>
+                                <span class="part-counter">12</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -9353,6 +9353,119 @@ If we want to convert a recursive solution to an iterative one, we often use dat
                         <div class="part-body" id="body-24-recursion-questions">
                             <div class="worked">
                                 <b>Question 1</b>
+                                <p class="worked-q">Recursion vs Iteration — Convert a recursive solution to an iterative one using a Stack and a Queue. T(N), S(N)</p>
+                                <div class="ascii">Every recursive function relies on the language's implicit call stack (LIFO) to remember pending subproblems.
+To convert a recursive solution into an iterative one, we manage that pending work ourselves:
+
+1. Stack (LIFO — simulates the call stack):
+   - Push subproblems onto an explicit stack (mirrors the recursive winding phase).
+   - Pop from the top and combine results (mirrors the unwinding phase).
+   - Standard pattern for converting DFS / tree / backtracking recursion to iteration.
+
+2. Queue (FIFO — processes subproblems front-to-back):
+   - Enqueue the starting subproblem, dequeue from the front, process it, and enqueue the next subproblem.
+   - Standard pattern for BFS / level-order traversal or iterative worklists where unwinding isn't needed.
+
+Below we solve the same simple problem — Sum of first N natural numbers — 3 ways: Recursive, Iterative (Stack), and Iterative (Queue).</div>
+                                <div class="code-tabs">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">
+from collections import deque
+
+
+# 1. Recursive (uses the implicit function call stack)
+def sum_recursive(n):
+    if n == 0:
+        return 0
+    return n + sum_recursive(n - 1)
+
+
+# 2. Iterative using a Stack (LIFO — simulates call-stack winding &amp; unwinding)
+def sum_iterative_stack(n):
+    stack = []
+    # Winding phase: push subproblems onto the stack
+    while n &gt; 0:
+        stack.append(n)
+        n -= 1
+
+    # Unwinding phase: pop &amp; combine in LIFO order
+    total = 0
+    while stack:
+        total += stack.pop()
+    return total
+
+
+# 3. Iterative using a Queue (FIFO — enqueues &amp; dequeues subproblems)
+def sum_iterative_queue(n):
+    queue = deque([n])
+    total = 0
+    while queue:
+        curr = queue.popleft()
+        if curr == 0:
+            continue
+        total += curr
+        queue.append(curr - 1)
+    return total
+
+
+print(sum_recursive(5))        # 15
+print(sum_iterative_stack(5))  # 15
+print(sum_iterative_queue(5))  # 15
+
+# Time Complexity:  O(N) for all three
+# Space Complexity: O(N) — implicit call stack (recursive), explicit stack, or queue
+# (Note: for simple linear problems like sum, a plain loop achieves O(1) space.)
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane" data-lang="javascript">
+                                        <pre><code data-lang="javascript">
+// 1. Recursive (uses the implicit function call stack)
+function sumRecursive(n) {
+  if (n === 0) return 0;
+  return n + sumRecursive(n - 1);
+}
+
+// 2. Iterative using a Stack (LIFO — simulates call-stack winding &amp; unwinding)
+function sumIterativeStack(n) {
+  const stack = [];
+  // Winding phase: push subproblems onto the stack
+  while (n &gt; 0) {
+    stack.push(n);
+    n--;
+  }
+
+  // Unwinding phase: pop &amp; combine in LIFO order
+  let total = 0;
+  while (stack.length &gt; 0) {
+    total += stack.pop();
+  }
+  return total;
+}
+
+// 3. Iterative using a Queue (FIFO — enqueues &amp; dequeues subproblems)
+function sumIterativeQueue(n) {
+  const queue = [n];
+  let head = 0; // index pointer avoids O(N) Array.shift()
+  let total = 0;
+  while (head &lt; queue.length) {
+    const curr = queue[head++];
+    if (curr === 0) continue;
+    total += curr;
+    queue.push(curr - 1);
+  }
+  return total;
+}
+
+console.log(sumRecursive(5));       // 15
+console.log(sumIterativeStack(5));  // 15
+console.log(sumIterativeQueue(5));  // 15
+</code></pre>
+                                    </div>
+                                </div>
+                                <div class="viz" data-viz="my-t24-q00"></div>
+                            </div>
+                            <div class="worked">
+                                <b>Question 2</b>
                                 <p class="worked-q">Sum of n natural numbers. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9385,7 +9498,7 @@ console.log(sum(5)); // 15
                                 <div class="viz" data-viz="my-t24-q01"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 2</b>
+                                <b>Question 3</b>
                                 <p class="worked-q">Factorial of a number. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9418,7 +9531,7 @@ console.log(factorial(5)); // 120
                                 <div class="viz" data-viz="my-t24-q02"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 3</b>
+                                <b>Question 4</b>
                                 <p class="worked-q">Increasing order / Print 1 to N. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9455,7 +9568,7 @@ increasing(5); // 1 2 3 4 5
                                 <div class="viz" data-viz="my-t24-q03"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 4</b>
+                                <b>Question 5</b>
                                 <p class="worked-q">Decreasing order / Whirpool's countdown timer / Print N to 1 function. T(N), S(N)</p>
                                 <div class="ascii">Whirlpool wants to design a timer for their washing machines. This feature is a simple countdown timer. When a user sets a time, for example, 10 minutes, the washing machine needs to show each minute passing, counting down until it reaches 0.
 
@@ -9495,7 +9608,7 @@ decreasing(5); // 5 4 3 2 1
                                 <div class="viz" data-viz="my-t24-q04"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 5</b>
+                                <b>Question 6</b>
                                 <p class="worked-q">Fibonacci series / Find Nth Fibonacci number using recursion. T(2^N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9535,7 +9648,7 @@ console.log(fibonacci(7)); // 13
                                 <div class="viz" data-viz="my-t24-q05"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 6</b>
+                                <b>Question 7</b>
                                 <p class="worked-q">Fibonacci series using Memoization / Find Nth Fibonacci number using memoization. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9665,7 +9778,7 @@ Total function calls: 9  (with memo)  vs  15 (without memo)
                                 <div class="viz" data-viz="my-t24-q06"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 7</b>
+                                <b>Question 8</b>
                                 <p class="worked-q">Fibonacci series using Tabulation / Find Nth Fibonacci number using tabulation. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9780,7 +9893,7 @@ Key observations:
                                 <div class="viz" data-viz="my-t24-q07"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 8</b>
+                                <b>Question 9</b>
                                 <p class="worked-q">Sum of Digits! Find the sum of digits of a given number using recursion. T(log N), S(log N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9824,7 +9937,7 @@ console.log(sumOfDigits(0)); // 0
                                 <div class="viz" data-viz="my-t24-q08"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 9</b>
+                                <b>Question 10</b>
                                 <p class="worked-q">Decreasing &amp; Increasing in one function. / Print 1 to N and N to 1 in one function. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9876,7 +9989,7 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
                                 <div class="viz" data-viz="my-t24-q09"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 10</b>
+                                <b>Question 11</b>
                                 <p class="worked-q">Power function. T(N), S(N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
@@ -9912,7 +10025,7 @@ console.log(power(2, 0)); // 1
                                 <div class="viz" data-viz="my-t24-q10"></div>
                             </div>
                             <div class="worked">
-                                <b>Question 11</b>
+                                <b>Question 12</b>
                                 <p class="worked-q">Fast Power function. T(log N), S(log N)</p>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
