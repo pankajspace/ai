@@ -14,26 +14,26 @@ The primary architectural goal is **maximum operational efficiency and minimal c
 
 1. **No AWS Application Load Balancer (ALB):** An AWS ALB incurs a baseline cost of approximately $16 to $25 per month regardless of traffic. Nginx running directly on the EC2 host serves as the high-performance reverse proxy and SSL termination point, reducing infrastructure networking costs to $0.
 2. **No AWS ECS or Fargate:** Running containers directly via Docker and Docker Compose on an EC2 instance avoids ECS cluster management fees, private VPC endpoint charges, and per-vCPU/GB Fargate runtime premiums, saving approximately $20 to $40 per month.
-3. **Free Automated SSL Certificates:** Let's Encrypt with Certbot automates certificate issuance, renewal, and Nginx configuration for both the apex domain and application subdomains at zero cost. (AWS Certificate Manager certificates cannot be bound directly to EC2 instances without an ALB or CloudFront distribution).
-4. **Single Elastic IP with Route 53:** Three DNS A-records in Route 53 point directly to a single static Elastic IP associated with the EC2 host. While attached to a running instance, the Elastic IP is free. Route 53 hosted zone costs are approximately $0.50 per month.
+3. **Free Automated SSL Certificates:** AWS Certificate Manager (ACM) in `us-east-1` issues and auto-renews the TLS certificate for `techtoday.click` and `www.techtoday.click` on CloudFront at zero cost, while Let's Encrypt with Certbot automates TLS certificate issuance and renewal for `app.techtoday.click` directly on EC2 Nginx.
+4. **Split DNS Routing in Route 53:** Route 53 Alias `A` records route `techtoday.click` and `www.techtoday.click` to Amazon CloudFront (`dl39r0klykgz2.cloudfront.net`), while `app.techtoday.click` uses a standard `A` record pointing to the single static Elastic IP associated with the EC2 host. While attached to a running instance, the Elastic IP is free, and Route 53 Alias queries to CloudFront are free. Route 53 hosted zone costs are approximately \$0.50 per month.
 5. **Path-Based Reverse Proxy Routing:** Rather than provisioning separate DNS subdomains, SSL certificates, or cloud infrastructure for every new application, all containerized projects share the `app.techtoday.click` subdomain. Nginx routes traffic by URL path prefix (for example, `/01-ai-basics/`, `/02-langchain-agents/`, `/09-interviewiq/`, `/10-shipment-exception-desk/`) to unique loopback ports on the host.
 6. **Isolated Self-Provisioning Deployments:** Each container application is self-contained. On git push, CI/CD workflows automatically create the project's Amazon ECR repository, generate its secrets configuration, provision its isolated Nginx routing block, and launch its isolated Docker Compose stack.
 7. **Centralized Secrets with Zero-Commitment Security:** All application API keys are stored centrally in AWS Secrets Manager under `techtoday/secrets`. No credentials exist in Git repositories, Docker image layers, or GitHub Actions secrets. The EC2 instance retrieves and injects secrets into containers at deployment time.
 
 ### 1.2. The Dual-Tier Hosting Model
 
-The platform is split into two distinct hosting tiers on the same physical instance:
+The platform is decoupled into two independent hosting tiers so the public homepage and study courses remain available even if the EC2 application server is stopped or rebooted:
 
-1. **Static Apex Tier (`techtoday.click` and `www.techtoday.click`):**
+1. **Static Edge & Object Tier (`techtoday.click` and `www.techtoday.click`):**
    - Serves the main landing page, stylesheets, JavaScript, and comprehensive study guides.
-   - Files are stored on the host at `/var/www/techtoday/`.
-   - Served directly by Nginx from the filesystem without container overhead, Python runtimes, or database processes.
-   - Deployed via `rsync` over SSH from GitHub Actions.
+   - Stored in a private Amazon S3 general-purpose bucket (`techtoday-click`) with Block Public Access enabled and SSE-S3 encryption at rest.
+   - Delivered globally by Amazon CloudFront (`E3JHSAUJBF576` / `dl39r0klykgz2.cloudfront.net`) via Origin Access Control (OAC), ACM TLS termination, Brotli/Gzip compression, and `SecurityHeadersPolicy`.
+   - Deployed directly from GitHub Actions (`deploy-techtoday.yml`) via OIDC using `aws s3 sync` and `aws cloudfront create-invalidation` — no Docker build or EC2 SSH connection.
 2. **Containerized Application Tier (`app.techtoday.click`):**
-   - Serves dynamic AI applications, tool-calling agents, vector database pipelines, and interactive demos.
+   - Serves dynamic AI applications, tool-calling agents, vector database pipelines, and interactive demos (plus their `/theory/` and `/explanation/` pages) on the EC2 host.
    - Applications run inside Docker containers listening internally on port `5000`.
    - Each application binds to a distinct EC2 host port in the `500x` range (`127.0.0.1:500x`).
-   - Nginx terminates SSL and reverse-proxies requests based on the URL path prefix.
+   - Nginx on EC2 terminates Let's Encrypt SSL and reverse-proxies requests based on the URL path prefix.
 
 ### 1.3. High-Level Fundamental Architecture
 
@@ -48,19 +48,26 @@ flowchart TD
         Route53["AWS Route 53 (DNS Service)"]
         ElasticIP["AWS Elastic IP & Security Group Firewall"]
         Client -->|"HTTPS (Port 443)"| Route53
-        Route53 -->|"Resolves IP"| ElasticIP
+        Route53 -->|"app.techtoday.click (A Record)"| ElasticIP
     end
 
+    %% STATIC CDN & S3 TIER
+    subgraph StaticCDN["2a. Static Edge & Object Tier (techtoday.click)"]
+        direction TB
+        CloudFront["Amazon CloudFront (E3JHSAUJBF576 + ACM TLS)"]
+        S3Bucket["Private Amazon S3 Bucket (techtoday-click)"]
+        CloudFront -->|"SigV4 OAC Read"| S3Bucket
+    end
+    Route53 -->|"techtoday.click & www (Alias)"| CloudFront
+
     %% EC2 HOST INSTANCE
-    subgraph Host["2. AWS EC2 Host Instance (Amazon Linux 2023)"]
+    subgraph Host["2b. AWS EC2 Host Instance (Amazon Linux 2023)"]
         direction TB
         Nginx["Nginx Reverse Proxy & SSL (Let's Encrypt TLS)"]
-        StaticTier["Static Hosting Tier: techtoday.click (/var/www/techtoday)"]
         DockerTier["Container Application Tier: app.techtoday.click (Docker Compose AI Apps)"]
         LocalSecrets["Host Secrets Cache (~/secrets/*.env)"]
 
-        Nginx -->|"Apex / WWW Domain (sendfile)"| StaticTier
-        Nginx -->|"Path-Based /app/* Proxy"| DockerTier
+        Nginx -->|"Path-Based /<project>/* Proxy"| DockerTier
         LocalSecrets -.->|"Injected on Container Startup"| DockerTier
     end
 
@@ -71,6 +78,7 @@ flowchart TD
         ECR["Amazon ECR (Private Docker Repositories)"]
         SecretsMgr["AWS Secrets Manager (techtoday/secrets)"]
 
+        GitHubActions -->|"s3 sync & Invalidate (OIDC)"| StaticCDN
         GitHubActions -->|"1. Build & Push Images (OIDC)"| ECR
         GitHubActions -->|"2. Deploy via SSH (Port 22)"| Host
         ECR -->|"Pull Container Images"| DockerTier
@@ -89,13 +97,13 @@ flowchart TD
 ```
 
 #### Fundamental Architecture Components
-1. **Client & Ingress Layer:** End-user browsers connect securely over HTTPS via AWS Route 53 DNS records, pointing directly to a single static AWS Elastic IP shielded by an EC2 Security Group hypervisor firewall.
-2. **Edge Reverse Proxy & TLS (Nginx + Certbot):** Nginx runs natively on the EC2 host as the single entry point, managing automated Let's Encrypt SSL/TLS certificates and routing traffic by domain name and URL path prefix.
-3. **Static File Serving Tier (`/var/www/techtoday/`):** High-performance, zero-runtime filesystem delivery for the apex domain landing page, stylesheets, and study guides without Python or database overhead.
+1. **Client & Ingress Layer:** End-user browsers resolve `techtoday.click` and `www.techtoday.click` to Amazon CloudFront via Route 53 Alias records, and resolve `app.techtoday.click` to the EC2 static Elastic IP shielded by an EC2 Security Group hypervisor firewall.
+2. **Static Edge & Object Tier (CloudFront + Private S3):** Amazon CloudFront (`E3JHSAUJBF576`) terminates ACM TLS at global edge locations and fetches static HTML, CSS, JS, and study courses from private S3 bucket `techtoday-click` via Origin Access Control (OAC).
+3. **App Reverse Proxy & TLS (Nginx + Certbot on EC2):** Nginx runs natively on the EC2 host as the entry point for `app.techtoday.click`, managing automated Let's Encrypt SSL/TLS certificates and routing traffic by URL path prefix.
 4. **Containerized Application Tier (Docker Compose):** Dynamic AI applications, agents, and microservices running inside Docker containers listening on internal loopback ports (`127.0.0.1:500x`) under `app.techtoday.click`.
 5. **Secrets Management (AWS Secrets Manager):** Centralized, encrypted store for all production API keys and credentials under `techtoday/secrets`. Secrets are synchronized into isolated host `.env` files during deployment with zero exposure in Git or Docker images.
 6. **Container Image Registry (Amazon ECR):** Private ECR repositories storing versioned, production-ready container images for each microservice and AI application.
-7. **CI/CD Automation (GitHub Actions):** Workflows authenticating securely via AWS OIDC federation to build images, push to ECR, and execute automated SSH deployments to the host.
+7. **CI/CD Automation (GitHub Actions):** Workflows authenticating securely via AWS OIDC federation to sync static assets to S3 + invalidate CloudFront (`deploy-techtoday.yml`), or build images, push to ECR, and execute automated SSH deployments to EC2 (`deploy-01-*.yml` through `deploy-10-*.yml`).
 8. **External AI Foundation Models:** Containerized AI agents communicate outbound over HTTPS with external LLM APIs (OpenAI, Groq, and Amazon Bedrock).
 
 ---
@@ -114,11 +122,19 @@ flowchart TD
     %% TIER 2: DNS & GLOBAL ROUTING
     subgraph Tier2["2. AWS DNS & Domain Resolution (Route 53)"]
         direction TB
-        R53_Zone["Hosted Zone: techtoday.click (Authoritative DNS - TTL: 300s)"]
-        R53_Apex["techtoday.click (Apex A-Record -> Elastic IP)"]
-        R53_WWW["www.techtoday.click (WWW A-Record -> Elastic IP)"]
+        R53_Zone["Hosted Zone: techtoday.click (Authoritative DNS)"]
+        R53_Apex["techtoday.click (Apex Alias -> CloudFront)"]
+        R53_WWW["www.techtoday.click (WWW Alias -> CloudFront)"]
         R53_App["app.techtoday.click (App A-Record -> Elastic IP)"]
         R53_Zone --> R53_Apex & R53_WWW & R53_App
+    end
+
+    %% TIER 2B: STATIC EDGE & OBJECT STORAGE
+    subgraph TierCDN["2b. Static Edge & Object Storage Tier (S3 + CloudFront)"]
+        direction TB
+        CF_Dist["CloudFront Distribution: E3JHSAUJBF576 (ACM TLS + Brotli/Gzip)"]
+        S3_Static["Private S3 Bucket: techtoday-click (OAC Protected)"]
+        CF_Dist -- "SigV4 Origin Access Control" --> S3_Static
     end
 
     %% TIER 3: AWS CLOUD PERIMETER & NETWORK
@@ -141,17 +157,13 @@ flowchart TD
         direction TB
         Certbot["Certbot Daemon (Let's Encrypt TLS Auto-Renewal)"]
         Nginx["Nginx Web Server & Reverse Proxy Engine"]
-        Certbot -. "Manages /etc/letsencrypt/live/*.pem" .-> Nginx
+        Certbot -. "Manages /etc/letsencrypt/live/app.techtoday.click/*.pem" .-> Nginx
 
-        subgraph VirtualHosts["Nginx Virtual Host Server Blocks"]
+        subgraph VirtualHosts["Nginx Virtual Host Server Block"]
             direction TB
-            VHostStatic["techtoday.conf (techtoday.click & www.techtoday.click)"]
             VHostApp["app.conf (app.techtoday.click:443 SSL Router)"]
         end
-        Nginx --> VHostStatic & VHostApp
-
-        StaticFiles["Static Filesystem: /var/www/techtoday/ (Portfolio Landing Page & Study Guides)"]
-        VHostStatic -- "Filesystem Delivery (sendfile)" --> StaticFiles
+        Nginx --> VHostApp
 
         AppLocations["Modular Router: /etc/nginx/conf.d/app-locations/*.conf"]
         VHostApp -- "Wildcard Include (*.conf)" --> AppLocations
@@ -207,6 +219,7 @@ flowchart TD
 
         GitHubRepo --> GHA_Workflows
         GHA_Workflows -- "OIDC Token Exchange (sts:AssumeRoleWithWebIdentity)" --> GHA_OIDC
+        GHA_Workflows -- "aws s3 sync & CloudFront Invalidation" --> TierCDN
         GHA_Workflows -- "Buildx Layer Cache & Image Push" --> ECR
         GHA_Workflows -- "SSH Deploy Execution (Port 22)" --> Tier3
     end
@@ -221,7 +234,8 @@ flowchart TD
 
     %% INTER-TIER FLOWS (TRAFFIC FLOW)
     Browser --> R53_Zone
-    R53_Apex & R53_WWW & R53_App --> IGW
+    R53_Apex & R53_WWW --> CF_Dist
+    R53_App --> IGW
 
     Port80 -- "HTTP Requests" --> Nginx
     Port443 -- "HTTPS Requests" --> Nginx
@@ -244,23 +258,27 @@ The infrastructure runs inside the AWS global cloud backbone with resources conf
 
 ### 3.1. Route 53 DNS Configuration
 
-The authoritative public hosted zone `techtoday.click` (Hosted Zone ID: `Z0212905113FFTTMPB9AC`) manages all incoming domain queries. Three DNS A-records are configured with a Time-To-Live (TTL) of 300 seconds, verified live against AWS:
+The authoritative public hosted zone `techtoday.click` (Hosted Zone ID: `Z0212905113FFTTMPB9AC`) manages all incoming domain queries across two distinct targets, verified live against AWS:
 
 1. **`techtoday.click` (Apex Domain):**
-   - Type: `A`
-   - Target Value: `44.193.134.238` (Elastic IP)
-   - TTL: `300` seconds
-   - Purpose: Routes public users to the static portfolio homepage.
-2. **`www.techtoday.click` (Canonical WWW Subdomain):**
-   - Type: `A`
-   - Target Value: `44.193.134.238` (Elastic IP)
-   - TTL: `300` seconds
-   - Purpose: Directs legacy browser traffic to the apex domain via Nginx 301 redirection.
+   - Type: `A` (Route 53 Alias)
+   - Alias Target: `dl39r0klykgz2.cloudfront.net.` (CloudFront Hosted Zone ID: `Z2FDTNDATAQYW2`)
+   - Purpose: Routes public users to the CloudFront + S3 static portfolio homepage and study site.
+2. **`www.techtoday.click` (WWW Subdomain):**
+   - Type: `A` (Route 53 Alias)
+   - Alias Target: `dl39r0klykgz2.cloudfront.net.` (CloudFront Hosted Zone ID: `Z2FDTNDATAQYW2`)
+   - Purpose: Serves `www` traffic from the same CloudFront distribution and ACM certificate.
 3. **`app.techtoday.click` (Application Subdomain):**
    - Type: `A`
    - Target Value: `44.193.134.238` (Elastic IP)
    - TTL: `300` seconds
-   - Purpose: Routes all containerized interactive applications through path-based routing.
+   - Purpose: Routes all containerized interactive applications (and `/theory/` + `/explanation/` pages) to EC2 Nginx via path-based routing.
+
+### 3.1b. Static Edge & Object Storage (`techtoday-click` + CloudFront)
+
+1. **Amazon S3 Bucket:** `techtoday-click` (`arn:aws:s3:::techtoday-click`, Region `us-east-1`), General Purpose bucket in the global namespace with Block Public Access enabled, ACLs disabled (`BucketOwnerEnforced`), and default SSE-S3 (`AES256`) encryption.
+2. **Amazon CloudFront Distribution:** `E3JHSAUJBF576` (`dl39r0klykgz2.cloudfront.net`), configured with `DefaultRootObject: index.html`, `ViewerProtocolPolicy: redirect-to-https`, automatic Gzip/Brotli compression, `CachingOptimized`, and Origin Access Control (OAC) scoped via `AWS:SourceArn` in the bucket policy.
+3. **ACM TLS Certificate (`us-east-1`):** `arn:aws:acm:us-east-1:090232461741:certificate/71a6da46-0565-4f4e-89f1-7fa6aabb529f`, covering `techtoday.click` and `www.techtoday.click` with DNS validation in Route 53.
 
 ### 3.2. Virtual Private Cloud (VPC) and Subnets
 
@@ -322,54 +340,24 @@ Loopback Isolation:
 
 ## 4. Edge Ingress, Reverse Proxy, and SSL
 
-Nginx runs natively as a systemd service on the EC2 host (`systemctl status nginx`). It acts as the frontline web server, terminates TLS encryption, and directs traffic to static directories or internal container ports.
+Static traffic on `techtoday.click` and `www.techtoday.click` terminates TLS at Amazon CloudFront (`E3JHSAUJBF576`) and never reaches EC2. Dynamic traffic on `app.techtoday.click` hits Nginx running natively as a systemd service on the EC2 host (`systemctl status nginx`), which terminates Let's Encrypt TLS encryption and reverse-proxies requests to internal container ports.
 
 ### 4.1. Nginx Directory Structure on EC2
 
 1. `/etc/nginx/nginx.conf`: Base Nginx server configuration, worker process tuning, MIME type mappings, and default logging.
-2. `/etc/nginx/conf.d/techtoday.conf`: Virtual host configuration for `techtoday.click` and `www.techtoday.click`.
+2. `/etc/nginx/conf.d/00-rate-limit.conf`: HTTP-level POST request rate-limiting zone (`ai_inputs`) loaded before server blocks.
 3. `/etc/nginx/conf.d/app.conf`: Virtual host configuration for `app.techtoday.click`.
-4. `/etc/nginx/conf.d/app-locations/`: Directory containing modular, per-project reverse proxy location files (e.g., `10-shipment-exception-desk.conf`, `09-interviewiq.conf`, `01-ai-basics.conf`).
-5. `/var/www/techtoday/`: Filesystem root holding static HTML/CSS/JS assets and compiled study notes.
+4. `/etc/nginx/conf.d/app-locations/`: Directory containing modular, per-project reverse proxy location files (e.g., `10-shipment-exception-desk.conf`, `09-interviewiq.conf`, `01-ai-basics.conf`, `00-legacy-redirects.conf`).
 
-### 4.2. Virtual Host 1: Static Site (`techtoday.conf`)
+### 4.2. Static Edge Delivery (`techtoday.click` via CloudFront + S3)
 
-This configuration serves the apex domain and handles canonical domain redirection.
+`techtoday.click` and `www.techtoday.click` are served directly from CloudFront (`E3JHSAUJBF576`) backed by private S3 bucket `techtoday-click`:
 
-```nginx
-# HTTP Inbound — Redirect all traffic to HTTPS
-server {
-    listen 80;
-    server_name techtoday.click www.techtoday.click;
-    return 301 https://$host$request_uri;
-}
+1. **HTTP to HTTPS Redirect:** CloudFront enforces `ViewerProtocolPolicy: redirect-to-https` (`301 Moved Permanently`).
+2. **Differentiated Cache-Control:** `deploy-techtoday.yml` sets `Cache-Control: public, max-age=86400` on CSS, JS, SVG, and static assets, and `Cache-Control: public, max-age=300` on `.html` pages, paired with a `/*` CloudFront invalidation on each deploy.
+3. **Private Origin Access Control (OAC):** Direct S3 URLs remain blocked; only CloudFront distribution `E3JHSAUJBF576` is permitted `s3:GetObject` via SigV4 signing.
 
-# HTTPS Inbound — Serve Static Assets
-server {
-    listen 443 ssl;
-    server_name techtoday.click www.techtoday.click;
-
-    ssl_certificate /etc/letsencrypt/live/techtoday.click/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/techtoday.click/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
-
-    root  /var/www/techtoday;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    # Caching headers for static assets
-    location ~* \.(css|js|png|jpg|jpeg|gif|ico|svg|pdf)$ {
-        expires 7d;
-        add_header Cache-Control "public, no-transform";
-    }
-}
-```
-
-### 4.3. Virtual Host 2: Container Application Router (`app.conf`)
+### 4.3. EC2 Application Router (`app.conf`)
 
 This configuration acts as the dynamic router for all containerized applications. It incorporates an automated glob include that loads per-project location files dynamically.
 
@@ -430,11 +418,11 @@ Key Architectural Properties of this Pattern:
 3. **Edge Rate Limiting:** `limit_req zone=ai_inputs burst=29 nodelay;` throttles POST submissions before they ever reach a container (Section 4.6).
 4. **Optional Streaming Tuning:** Projects that stream LLM tokens (Server-Sent Events) can add `proxy_buffering off;` and a longer `proxy_read_timeout` to their location block so tokens reach the browser in real time. These directives are not part of the default generated block.
 
-### 4.5. SSL/TLS Certificate Lifecycle (Let's Encrypt & Certbot)
+### 4.5. SSL/TLS Certificate Lifecycle (ACM + Let's Encrypt)
 
-1. **Certificate Issuance:** Executed via `certbot --nginx -d techtoday.click -d www.techtoday.click` and `certbot --nginx -d app.techtoday.click`.
-2. **ACME Validation:** Certbot dynamically creates temporary challenge tokens under `/.well-known/acme-challenge/` over HTTP port 80.
-3. **Auto-Renewal Automation:** Amazon Linux 2023 runs a systemd timer (`certbot-renew.timer`) twice daily that invokes `certbot renew`. If a certificate is within 30 days of expiry, Certbot re-challenges, writes new keys, and signals Nginx to reload certificates seamlessly.
+1. **Apex & WWW (`techtoday.click`, `www.techtoday.click`):** Managed automatically by AWS Certificate Manager (`us-east-1`) attached to CloudFront distribution `E3JHSAUJBF576`, with automatic DNS-validated renewal via Route 53.
+2. **Application Subdomain (`app.techtoday.click`):** Issued on EC2 via `certbot --nginx -d app.techtoday.click` using ACME HTTP-01 challenges over port 80.
+3. **EC2 Auto-Renewal Automation:** Amazon Linux 2023 runs a systemd timer (`certbot-renew.timer`) twice daily that invokes `certbot renew` for `app.techtoday.click`, writing renewed keys and signaling Nginx seamlessly. (`techtoday.click` is intentionally removed from EC2 Certbot since port 80 for the apex domain resolves to CloudFront.)
 
 ### 4.6. AI Input Rate Limiting and Abuse Prevention (`00-rate-limit.conf`)
 
@@ -672,6 +660,7 @@ flowchart TD
         SM_Read["Secrets Manager: GetSecretValue (Read-Only)"]
         ECR_Manage["Amazon ECR: CreateRepo, PutImage, BatchGetImage"]
         ECR_Pull["Amazon ECR: BatchGetImage, GetDownloadUrlForLayer (Pull Only)"]
+        S3_CF["S3 (techtoday-click) & CloudFront (CreateInvalidation)"]
         EC2_Access["EC2 Host via SSH Port 22"]
     end
 
@@ -679,6 +668,7 @@ flowchart TD
     LocalAdmin -- "Infrastructure Setup" --> ECR_Manage
 
     GitHubOIDC -- "OIDC Web Identity (sts:AssumeRoleWithWebIdentity)" --> ECR_Manage
+    GitHubOIDC -- "OIDC Static Deploy" --> S3_CF
     GitHubOIDC -- "appleboy/ssh-action" --> EC2_Access
 
     EC2Role -- "Instance Profile (AssumeRole: ec2.amazonaws.com)" --> SM_Read
@@ -710,11 +700,16 @@ flowchart TD
   }
   ```
 - Branch Coverage: the `repo:pankajspace/*` subject wildcard covers every branch (`refs/heads/*`), which the deploy workflows need because they run on pushes to any branch. A trust policy pinned to `ref:refs/heads/main` would make every non-`main` deploy fail at the OIDC token exchange with `Not authorized to perform sts:AssumeRoleWithWebIdentity`.
-- Permissions Policy (`ECRPushAndSSH`):
-  - Grants `ecr:GetAuthorizationToken` on `*`.
-  - Grants `ecr:CreateRepository` and `ecr:DescribeRepositories` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
-  - Grants `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
-  - Grants `ecr:BatchCheckLayerAvailability`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
+- Permissions Policies:
+  - `ECRPushAndSSH` (container workflows):
+    - Grants `ecr:GetAuthorizationToken` on `*`.
+    - Grants `ecr:CreateRepository` and `ecr:DescribeRepositories` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
+    - Grants `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
+    - Grants `ecr:BatchCheckLayerAvailability`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` on `arn:aws:ecr:*:090232461741:repository/techtoday/*`.
+  - `TechTodayS3CloudFrontDeploy` (`deploy-techtoday.yml` static site workflow):
+    - Grants `s3:ListBucket` on `arn:aws:s3:::techtoday-click`.
+    - Grants `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::techtoday-click/*`.
+    - Grants `cloudfront:CreateInvalidation` on `arn:aws:cloudfront::090232461741:distribution/E3JHSAUJBF576`.
 - Critical Design Note: Docker Buildx / BuildKit performs a `HEAD` request against the target ECR repository manifest before pushing to verify which layers can be skipped. If read permissions (`BatchGetImage`, `GetDownloadUrlForLayer`) are missing, ECR responds with `403 Forbidden` and the push aborts.
 
 #### 6.1.3. EC2 Instance IAM Role (`ec2-techtoday-server-role`)
@@ -785,7 +780,7 @@ Deployments are entirely automated using GitHub Actions. Pipelines are idempoten
 
 All workflows reside under `.github/workflows/`. Every one of them triggers on pushes to any branch that touch its own project path, runs in a per-workflow `concurrency` group so deploys of the same project never overlap, and also exposes a manual `workflow_dispatch` trigger for deploying any branch without a code change:
 
-1. **`deploy-techtoday.yml`:** Static site pipeline. Syncs `projects/techtoday/` to `/var/www/techtoday/` via `rsync` over SSH.
+1. **`deploy-techtoday.yml`:** Static site pipeline. Syncs `projects/techtoday/` directly to `s3://techtoday-click/` via AWS OIDC and creates a `/*` invalidation on CloudFront distribution `E3JHSAUJBF576` (no Docker build or EC2 SSH connection).
 2. **`deploy-01-ai-basics.yml` through `deploy-08-ai-mcp-evals.yml`:** Eight self-provisioning container pipelines for AI domain applications (ports 5001–5004, 5007–5010). Each builds its dedicated image with Buildx cache, auto-provisions its ECR repository, configures per-project Nginx location routing with rate limiting, and restarts its Docker Compose stack.
 3. **`deploy-09-interviewiq.yml`:** Self-provisioning container pipeline for Mock Interview Coach (port 5005). Auto-provisions ECR, Nginx include/location with rate limiting, per-project Compose, and restarts `09-interviewiq`.
 4. **`deploy-10-shipment-exception-desk.yml`:** Self-provisioning container pipeline for Logistics Exception Desk (port 5006). Auto-provisions ECR, Nginx include/location with rate limiting, per-project Compose, and restarts `10-shipment-exception-desk`.
@@ -797,8 +792,10 @@ Only five shared secrets are required in GitHub (**Settings → Secrets and vari
 1. `AWS_REGION`: The AWS region (e.g. `us-east-1`).
 2. `AWS_ACCOUNT_ID`: The 12-digit AWS account identifier.
 3. `AWS_DEPLOY_ROLE_ARN`: The ARN of the `github-actions-deploy` IAM role.
-4. `EC2_HOST`: The Elastic IP address attached to the EC2 instance.
-5. `EC2_SSH_KEY`: The full RSA private key content (`techtoday.pem`).
+4. `EC2_HOST`: The Elastic IP address attached to the EC2 instance (used by `app.techtoday.click` container workflows).
+5. `EC2_SSH_KEY`: The full RSA private key content (`techtoday.pem`, used by `app.techtoday.click` container workflows).
+
+*(Optional repository variables `TECHTODAY_S3_BUCKET` and `TECHTODAY_CF_DISTRIBUTION_ID` can override the `techtoday-click` and `E3JHSAUJBF576` defaults in `deploy-techtoday.yml`.)*
 
 ### 7.3. The Self-Provisioning Deployment Architecture
 
@@ -930,11 +927,10 @@ sequenceDiagram
 
 For requests targeting `https://techtoday.click/` or `https://techtoday.click/study/ai-projects/ai-projects.html`:
 
-1. Client resolves `techtoday.click` to the Elastic IP.
-2. Nginx accepts TCP 443, decrypts TLS using `/etc/letsencrypt/live/techtoday.click/fullchain.pem`.
-3. Matches the `techtoday.click` server block in `techtoday.conf`.
-4. Checks `/var/www/techtoday/study/ai-projects/ai-projects.html` directly from disk via `try_files`.
-5. Nginx streams the static HTML or PDF directly to the client socket using the Linux kernel `sendfile` system call. Zero Docker containers or Python processes are invoked.
+1. Client resolves `techtoday.click` (or `www.techtoday.click`) via Route 53 Alias to the nearest Amazon CloudFront edge location (`dl39r0klykgz2.cloudfront.net`).
+2. CloudFront terminates TLS 1.2/1.3 using the ACM certificate (`us-east-1`) and upgrades any plain HTTP request via a `301` redirect to HTTPS.
+3. For `/` requests, CloudFront rewrites the target key to `DefaultRootObject` (`index.html`).
+4. On an edge cache hit, CloudFront serves the Brotli/Gzip-compressed HTML, CSS, or JS directly from edge memory. On a cache miss, CloudFront signs an HTTPS `GetObject` request via Origin Access Control (OAC) to private S3 bucket `techtoday-click`, caches the response according to its `Cache-Control` header (`300s` for HTML, `86400s` for static assets), and streams it to the browser — with zero traffic hitting EC2.
 
 ---
 

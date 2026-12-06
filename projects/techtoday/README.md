@@ -1,6 +1,6 @@
 # TechToday — Home Page
 
-Static home page for [techtoday.click](https://techtoday.click), served directly from the main domain. No build step, no framework, no dependencies — plain HTML, CSS, and a small JavaScript file.
+Static home page and study portal for [techtoday.click](https://techtoday.click), served globally via Amazon S3 (`techtoday-click`) and Amazon CloudFront (`E3JHSAUJBF576`). No build step, no framework, no dependencies — plain HTML, CSS, and vanilla JavaScript.
 
 ---
 
@@ -24,7 +24,7 @@ Deploy copies the project directly and excludes non-public files like
 
 ### Commit and Automatic Deployment
 
-This section was last verified on 2026-08-29.
+This section was last verified on 2026-12-06.
 
 Create a feature branch and commit only this project from the repository root:
 
@@ -40,9 +40,11 @@ The branch push deploys it live for testing (see
 [../DEPLOYMENT.md](../DEPLOYMENT.md)). Once verified, open a pull request and
 squash-merge it into `main`, which redeploys from `main`. Changes under
 `projects/techtoday/**` trigger `.github/workflows/deploy-techtoday.yml`. The
-workflow copies public files (home page, CSS, and study guides) and
-synchronizes them to `/var/www/techtoday/` on EC2; Nginx serves the files
-directly, so there is no container or service to restart.
+workflow stages public files (home page, CSS, JS, and study guides), syncs them
+to `s3://techtoday-click/` via AWS OIDC (24-hour `Cache-Control` on assets,
+5-minute `Cache-Control` on HTML), and creates a `/*` invalidation on
+CloudFront distribution `E3JHSAUJBF576` — with zero dependency on the EC2
+instance hosting `app.techtoday.click`.
 
 Verify production after the workflow succeeds:
 
@@ -62,57 +64,42 @@ git revert <bad-commit-sha>
 git push -u origin fix/techtoday-rollback
 ```
 
-### Manual Deployment
+### Manual Deployment (S3 and CloudFront)
 
-Use this only if GitHub Actions is unavailable. From the repository root:
+Use this only if GitHub Actions is unavailable. From the repository root (after authenticating with `aws login`):
 
 ```bash
+S3_BUCKET=techtoday-click
+DISTRIBUTION_ID=E3JHSAUJBF576
+
 mkdir -p /tmp/techtoday-site
 rsync -av --delete \
     --exclude '.env*' \
     --exclude '.gitignore' \
     --exclude 'README.md' \
+    --exclude '*.md' \
     projects/techtoday/ /tmp/techtoday-site/
-rsync -avz --delete /tmp/techtoday-site/ \
-    ec2-user@44.193.134.238:/var/www/techtoday/
-```
 
-No Nginx reload is required. If `rsync` reports `Permission denied (13)`, run
-this on EC2 and retry:
+aws s3 sync /tmp/techtoday-site/ "s3://$S3_BUCKET/" \
+    --delete \
+    --exclude "*.html" \
+    --cache-control "public, max-age=86400"
 
-```bash
-sudo chown -R ec2-user:ec2-user /var/www/techtoday
-```
+aws s3 sync /tmp/techtoday-site/ "s3://$S3_BUCKET/" \
+    --delete \
+    --exclude "*" \
+    --include "*.html" \
+    --cache-control "public, max-age=300"
 
-### S3 and CloudFront Deployment
-
-Use this only if the site has been moved from EC2 to S3 and CloudFront:
-
-```bash
-S3_BUCKET=<bucket-name>
-mkdir -p /tmp/techtoday-site
-rsync -av --delete \
-    --exclude '.env*' \
-    --exclude '.gitignore' \
-    --exclude 'README.md' \
-    projects/techtoday/ /tmp/techtoday-site/
-aws s3 sync /tmp/techtoday-site/ s3://$S3_BUCKET/ \
-    --delete --cache-control "public, max-age=86400"
-aws s3 cp /tmp/techtoday-site/index.html s3://$S3_BUCKET/index.html \
-    --cache-control "public, max-age=60"
-
-DISTRIBUTION_ID=<cloudfront-distribution-id>
 aws cloudfront create-invalidation \
-    --distribution-id $DISTRIBUTION_ID --paths "/*"
+    --distribution-id "$DISTRIBUTION_ID" --paths "/*"
 ```
-
-
 
 ---
 
 ## What This Is
 
-The `techtoday` project is the public-facing home page for the TechToday site. It introduces the domain and links to active projects running under `app.techtoday.click`. Because it is pure static HTML, it can be deployed to any web server, S3 bucket, CDN, or served directly from the same EC2 instance that hosts the app subdomain.
+The `techtoday` project is the public-facing home page and study site for [techtoday.click](https://techtoday.click) and `www.techtoday.click`. It introduces the domain, hosts interactive engineering courses, and links to runnable container projects under `app.techtoday.click`. Because it is pure static HTML/CSS/JS, it is hosted in a private Amazon S3 bucket (`techtoday-click`) fronted by Amazon CloudFront (`E3JHSAUJBF576` / `dl39r0klykgz2.cloudfront.net`) via Origin Access Control (OAC), completely decoupled from the EC2 instance running `app.techtoday.click`.
 
 ---
 

@@ -78,7 +78,7 @@ docker compose version
 
 ### 1.2. AWS CLI v2
 
-Runs every `aws ec2`, `aws route53`, `aws iam`, `aws secretsmanager`, and `aws ecr` command in this guide.
+Runs every `aws ec2`, `aws route53`, `aws iam`, `aws secretsmanager`, `aws s3`, `aws cloudfront`, `aws acm`, and `aws ecr` command in this guide.
 
 > **Prefer not to install anything?** You can run every `aws` command in this guide from your browser instead — see [§ 1.2.6. AWS CloudShell](#126-aws-cloudshell-zero-install-alternative).
 
@@ -145,7 +145,7 @@ If you would rather not install the AWS CLI locally at all, [AWS CloudShell](htt
 
 **What works and what doesn't:**
 
-1. Works for every pure-`aws` step in this guide — EC2, Route 53, IAM, ECR, Secrets Manager, and S3.
+1. Works for every pure-`aws` step in this guide — EC2, Route 53, IAM, ECR, Secrets Manager, ACM, CloudFront, and S3.
 2. Does **not** work for steps that touch your local machine — `docker build`, `docker push`, `rsync`, or SSH with a local `.pem` key — because CloudShell has no access to your local filesystem or Docker daemon.
 
 **Handy to know:**
@@ -230,7 +230,7 @@ git config --global --list
 
 ### 1.5. rsync
 
-Deploys the `techtoday` static site to EC2.
+Stages public files locally (excluding dotfiles and Markdown source files) before syncing the `techtoday` static site to Amazon S3.
 
 - **macOS / Linux** — preinstalled. Verify: `rsync --version`
 - **Windows** — use WSL, Git Bash, or `cwRsync`
@@ -474,7 +474,7 @@ INSTANCE_ID=$(aws ec2 run-instances \
 
 1. Sign in to the [AWS Console](https://console.aws.amazon.com/) and confirm the Region selector shows `us-east-1`.
 2. Click the **CloudShell** icon (`>_`) in the top navigation bar, or open [console.aws.amazon.com/cloudshell](https://console.aws.amazon.com/cloudshell/) directly.
-3. Paste the block from the [CLI](#241-cli) section above **as a single session** — the `AMI_ID`, `VPC_ID`, `SG_ID`, and `INSTANCE_ID` shell variables are set along the way and reused by later commands here and in [§ 2.5](#25-allocate-elastic-ip) and [§ 2.7](#27-create-route-53-a-records), so keep the same CloudShell tab open.
+3. Paste the block from the [CLI](#241-cli) section above **as a single session** — the `AMI_ID`, `VPC_ID`, `SG_ID`, and `INSTANCE_ID` shell variables are set along the way and reused by later commands here and in [§ 2.5](#25-allocate-elastic-ip) and [§ 2.7](#27-set-up-s3--cloudfront-static-site-and-route-53-dns), so keep the same CloudShell tab open.
 
 > The `--key-name` value must reference a key pair that already exists in this Region. CloudShell cannot download the resulting `.pem` file to your machine, so create/download the key pair in the [AWS Console](#242-aws-console) first, then reference its name here. The SSH steps in [§ 2.4.4](#244-set-up-ssh-key-pair) still run from your local terminal.
 
@@ -526,7 +526,7 @@ echo "Elastic IP: $ELASTIC_IP"
 
 1. Sign in to the [AWS Console](https://console.aws.amazon.com/) and confirm the Region selector shows `us-east-1`.
 2. Click the **CloudShell** icon (`>_`) in the top navigation bar, or open [console.aws.amazon.com/cloudshell](https://console.aws.amazon.com/cloudshell/) directly.
-3. Paste the commands from the [CLI](#251-cli) section above. Run them in the **same CloudShell session** you used for [§ 2.4](#24-launch-ec2-instance) so that `$INSTANCE_ID` is still set; the block also exports `$ELASTIC_IP` for use in [§ 2.7](#27-create-route-53-a-records).
+3. Paste the commands from the [CLI](#251-cli) section above. Run them in the **same CloudShell session** you used for [§ 2.4](#24-launch-ec2-instance) so that `$INSTANCE_ID` is still set; the block also exports `$ELASTIC_IP` for use in [§ 2.7](#27-set-up-s3--cloudfront-static-site-and-route-53-dns).
 
 > The SSH connection test in [§ 2.5.4](#254-test-ssh-connection) needs your local `.pem` key, so run that part from your local terminal rather than CloudShell.
 
@@ -601,68 +601,64 @@ exit  # log out and back in for docker group to take effect
 
 ---
 
-### 2.7. Create Route 53 A Records
+### 2.7. Set Up S3 + CloudFront (Static Site) and Route 53 DNS
 
-#### 2.7.1. CLI
+The main domain (`techtoday.click` and `www.techtoday.click`) is served statically from a private Amazon S3 bucket (`techtoday-click`) fronted by Amazon CloudFront (`E3JHSAUJBF576` / `dl39r0klykgz2.cloudfront.net`) using Origin Access Control (OAC) and a free AWS Certificate Manager (ACM) TLS certificate in `us-east-1`. Meanwhile, `app.techtoday.click` points directly to the EC2 Elastic IP for containerized applications.
+
+#### 2.7.1. Provision S3, ACM (`us-east-1`), and CloudFront for `techtoday.click`
+
+1. **Private S3 Bucket (`us-east-1`)**:
+   - Create a General Purpose bucket with hyphens only (no dots, so CloudFront OAC wildcard TLS succeeds): `techtoday-click`.
+   - Keep **ACLs disabled**, **Block all public access** enabled, and **SSE-S3** default encryption enabled.
+2. **ACM Certificate (`us-east-1`)**:
+   - In **Certificate Manager (`us-east-1`)**, request a public DNS-validated certificate for `techtoday.click` and `www.techtoday.click`, and click **Create records in Route 53** until status becomes **Issued**.
+3. **CloudFront Distribution**:
+   - Origin: `techtoday-click.s3.us-east-1.amazonaws.com` with **Origin Access Control (OAC)** enabled (apply the generated OAC read policy to `techtoday-click`).
+   - Behavior: **Redirect HTTP to HTTPS**, **Compress objects automatically: Yes**, Cache policy `CachingOptimized`, Response headers policy `SecurityHeadersPolicy`.
+   - Settings: Alternate domain names `techtoday.click` and `www.techtoday.click`, select your ACM certificate, and set **Default root object** to `index.html`.
+   - Record the resulting CloudFront domain (for example `dl39r0klykgz2.cloudfront.net`) as `$CF_DOMAIN` and Distribution ID (`E3JHSAUJBF576`) as `$DISTRIBUTION_ID`.
+
+#### 2.7.2. CLI — Configure Route 53 Records
+
+Point `techtoday.click` and `www.techtoday.click` to CloudFront (Alias Hosted Zone ID `Z2FDTNDATAQYW2`), and point `app.techtoday.click` to EC2 (`$ELASTIC_IP`):
 
 ```bash
 HOSTED_ZONE_ID=$(aws route53 list-hosted-zones \
   --query "HostedZones[?Name=='techtoday.click.'].Id" --output text | sed 's|/hostedzone/||')
+CF_DOMAIN="dl39r0klykgz2.cloudfront.net"
 
 aws route53 change-resource-record-sets \
   --hosted-zone-id $HOSTED_ZONE_ID \
   --change-batch '{
     "Changes": [
-      {"Action":"UPSERT","ResourceRecordSet":{"Name":"techtoday.click","Type":"A","TTL":300,"ResourceRecords":[{"Value":"'"$ELASTIC_IP"'"}]}},
-      {"Action":"UPSERT","ResourceRecordSet":{"Name":"www.techtoday.click","Type":"A","TTL":300,"ResourceRecords":[{"Value":"'"$ELASTIC_IP"'"}]}},
+      {"Action":"UPSERT","ResourceRecordSet":{"Name":"techtoday.click","Type":"A","AliasTarget":{"HostedZoneId":"Z2FDTNDATAQYW2","DNSName":"'"$CF_DOMAIN"'.","EvaluateTargetHealth":false}}},
+      {"Action":"UPSERT","ResourceRecordSet":{"Name":"www.techtoday.click","Type":"A","AliasTarget":{"HostedZoneId":"Z2FDTNDATAQYW2","DNSName":"'"$CF_DOMAIN"'.","EvaluateTargetHealth":false}}},
       {"Action":"UPSERT","ResourceRecordSet":{"Name":"app.techtoday.click","Type":"A","TTL":300,"ResourceRecords":[{"Value":"'"$ELASTIC_IP"'"}]}}
     ]
   }'
 ```
 
-#### 2.7.2. AWS Console
+#### 2.7.3. AWS Console — Configure Route 53 Records
+
 1. Open **Route 53** → **Hosted zones** → click the `techtoday.click` zone
-2. Click **Create record** for each of the three records below:
-   - **Record name:** leave blank (for `techtoday.click`), **Type:** `A`, **Value:** paste the Elastic IP, **TTL:** `300`
-   - **Record name:** `www`, **Type:** `A`, **Value:** paste the Elastic IP, **TTL:** `300`
-   - **Record name:** `app`, **Type:** `A`, **Value:** paste the Elastic IP, **TTL:** `300`
-3. Click **Create records** after each
+2. Create or edit each of the three records below:
+   - **Record name:** leave blank (for `techtoday.click`), **Type:** `A`, toggle **Alias** ON → **Alias to CloudFront distribution** → select your CloudFront distribution (`dl39r0klykgz2.cloudfront.net`)
+   - **Record name:** `www`, **Type:** `A`, toggle **Alias** ON → **Alias to CloudFront distribution** → select the same CloudFront distribution
+   - **Record name:** `app`, **Type:** `A` (Alias OFF), **Value:** paste the EC2 Elastic IP, **TTL:** `300`
+3. Click **Save** / **Create records** after each
 
-#### 2.7.3. AWS CloudShell
+#### 2.7.4. AWS CloudShell
 
-[AWS CloudShell](https://console.aws.amazon.com/cloudshell/) runs the `aws route53` commands for this step in the browser with no local install.
-
-1. Sign in to the [AWS Console](https://console.aws.amazon.com/) and open the **CloudShell** icon (`>_`) in the top navigation bar, or go to [console.aws.amazon.com/cloudshell](https://console.aws.amazon.com/cloudshell/) directly.
-2. Route 53 is a global service, so the Region selector does not matter here.
-3. Paste the commands from the [CLI](#271-cli) section above. Run them in the **same CloudShell session** used for [§ 2.5](#25-allocate-elastic-ip) so `$ELASTIC_IP` is still set; otherwise set it first with `ELASTIC_IP=<your-elastic-ip>`.
-
-> All commands here are pure `aws route53` calls, so CloudShell runs them identically to a local terminal.
+[AWS CloudShell](https://console.aws.amazon.com/cloudshell/) runs the `aws route53` commands in [§ 2.7.2](#272-cli--configure-route-53-records) in the browser with no local install. Route 53 is a global service, so the Region selector does not matter here; make sure `$ELASTIC_IP` and `$CF_DOMAIN` are set in your session before running `change-resource-record-sets`.
 
 ---
 
-### 2.8. Configure Nginx
+### 2.8. Configure Nginx on EC2 (`app.techtoday.click`)
 
-> **Must be done before requesting SSL certificates.** Certbot's `--nginx` plugin needs an existing server block with a matching `server_name` directive to install certs into.
+> **Must be done before requesting the EC2 SSL certificate.** Certbot's `--nginx` plugin needs an existing server block with `server_name app.techtoday.click;` to install the certificate into. (`techtoday.click` and `www.techtoday.click` are served by CloudFront + S3 and need no Nginx server block on EC2.)
 
 ```bash
 ssh -i techtoday.pem ec2-user@$ELASTIC_IP
-
-sudo mkdir -p /var/www/techtoday
-
-# Main domain — static home page
-sudo tee /etc/nginx/conf.d/techtoday.conf > /dev/null << 'EOF'
-server {
-    listen 80;
-    server_name techtoday.click www.techtoday.click;
-
-    root  /var/www/techtoday;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-EOF
 
 # App subdomain — Docker container projects. The base config starts empty;
 # project location blocks are added automatically by each project's deploy
@@ -725,29 +721,28 @@ sudo nginx -t && sudo systemctl reload nginx
 > Any location blocks previously added by hand keep working; new projects then
 > manage their own file under `app-locations/` and need no manual editing.
 
-> **What happens next:** These are HTTP-only configs. In the next step ([§ 2.9](#29-request-ssl-certificates)), Certbot will automatically modify these files to add `listen 443 ssl`, SSL certificate paths, and HTTP→HTTPS redirects.
+> **What happens next:** This is an HTTP-only config. In the next step ([§ 2.9](#29-request-ssl-certificate-on-ec2-apptechtodayclick)), Certbot will automatically modify `app.conf` to add `listen 443 ssl`, SSL certificate paths, and HTTP→HTTPS redirects.
 
 ---
 
-### 2.9. Request SSL Certificates
+### 2.9. Request SSL Certificate on EC2 (`app.techtoday.click`)
 
-> **Skip if already done.** If Let's Encrypt certs are already installed on this EC2 instance (check with `sudo certbot certificates`), skip this step.
+> **Skip if already done.** If the Let's Encrypt cert for `app.techtoday.click` is already installed on this EC2 instance (check with `sudo certbot certificates`), skip this step.
 >
-> **Prerequisites:** Nginx must be configured with matching `server_name` blocks ([§ 2.8](#28-configure-nginx)) and DNS records must point to this instance ([§ 2.7](#27-create-route-53-a-records)).
+> **Prerequisites:** Nginx must be configured with `server_name app.techtoday.click;` ([§ 2.8](#28-configure-nginx-on-ec2-apptechtodayclick)) and the `app.techtoday.click` DNS `A` record must point to this instance ([§ 2.7](#27-set-up-s3--cloudfront-static-site-and-route-53-dns)).
 >
-> **Note:** ACM certificates (visible in AWS Certificate Manager console) are for CloudFront/ALB only and cannot be used directly with Nginx on EC2. This step installs separate Let's Encrypt certs via Certbot.
+> **Note:** `techtoday.click` and `www.techtoday.click` use an ACM certificate in `us-east-1` attached to CloudFront ([§ 2.7.1](#271-provision-s3-acm-us-east-1-and-cloudfront-for-techtodayclick)). Do **not** register `techtoday.click` with Certbot on EC2, because port 80 for the apex domain resolves to CloudFront and HTTP-01 renewal challenges on EC2 would fail.
 
 ```bash
 ssh -i techtoday.pem ec2-user@$ELASTIC_IP
 
 # Wait ~2 minutes for DNS propagation, then:
-sudo certbot --nginx -d techtoday.click -d www.techtoday.click
 sudo certbot --nginx -d app.techtoday.click
 
 sudo certbot renew --dry-run  # verify auto-renewal
 ```
 
-> Certbot automatically modifies the Nginx config files from [§ 2.8](#28-configure-nginx) to add SSL listeners, certificate paths, and HTTP→HTTPS redirects. No manual Nginx editing needed after this step.
+> Certbot automatically modifies `/etc/nginx/conf.d/app.conf` from [§ 2.8](#28-configure-nginx-on-ec2-apptechtodayclick) to add SSL listeners, certificate paths, and HTTP→HTTPS redirects. No manual Nginx editing needed after this step.
 
 > **If the browser shows "Not Secure" after setup:** the HTTP→HTTPS redirect for `app.techtoday.click` may be missing — this happens when the Nginx config is recreated after Certbot ran. Verify and fix:
 > ```bash
@@ -888,6 +883,20 @@ aws iam put-role-policy \
       {"Effect":"Allow","Action":["ecr:CreateRepository","ecr:DescribeRepositories"],
         "Resource":"arn:aws:ecr:*:ACCOUNT_ID:repository/techtoday/*"}
     ]}'
+
+aws iam put-role-policy \
+  --role-name github-actions-deploy \
+  --policy-name TechTodayS3CloudFrontDeploy \
+  --policy-document '{
+    "Version":"2012-10-17",
+    "Statement":[
+      {"Effect":"Allow","Action":["s3:ListBucket"],
+        "Resource":"arn:aws:s3:::techtoday-click"},
+      {"Effect":"Allow","Action":["s3:PutObject","s3:DeleteObject"],
+        "Resource":"arn:aws:s3:::techtoday-click/*"},
+      {"Effect":"Allow","Action":["cloudfront:CreateInvalidation"],
+        "Resource":"arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID"}
+    ]}'
 ```
 
 > **Why the read actions (`ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`)?**
@@ -949,6 +958,7 @@ aws iam put-role-policy \
    }
    ```
 5. **Policy name:** `ECRPushAndSSH` → **Create policy**
+6. **Add S3 + CloudFront inline policy (for `deploy-techtoday.yml`):** Repeat **Add permissions → Create inline policy → JSON**, paste the `TechTodayS3CloudFrontDeploy` policy document from [§ 2.11.1](#2111-cli) (replacing `ACCOUNT_ID` and `DISTRIBUTION_ID`, e.g. `E3JHSAUJBF576`), name it `TechTodayS3CloudFrontDeploy`, and click **Create policy**.
 
 #### 2.11.3. AWS CloudShell
 
@@ -964,11 +974,13 @@ aws iam put-role-policy \
 
 Set at: repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**
 
-1. `EC2_SSH_KEY` — full content of the `.pem` file
-2. `EC2_HOST` — the Elastic IP
+1. `EC2_SSH_KEY` — full content of the `.pem` file (used by `app.techtoday.click` container workflows)
+2. `EC2_HOST` — the Elastic IP (used by `app.techtoday.click` container workflows)
 3. `AWS_DEPLOY_ROLE_ARN` — ARN of the `github-actions-deploy` role
 4. `AWS_REGION` — e.g., `us-east-1`
 5. `AWS_ACCOUNT_ID` — your 12-digit account ID
+
+*(Optional repository variables for `deploy-techtoday.yml`: `TECHTODAY_S3_BUCKET` defaults to `techtoday-click`, and `TECHTODAY_CF_DISTRIBUTION_ID` defaults to `E3JHSAUJBF576`.)*
 
 ---
 

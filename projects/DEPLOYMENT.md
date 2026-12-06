@@ -1,6 +1,6 @@
 # Git Branch Deployment Runbook (Deploy Any Branch)
 
-This document defines the deployment lifecycle, branch rules, testing procedures, and rollback commands for projects deployed to `app.techtoday.click` (and the `techtoday.click` static site). **Every branch deploys on push**, so any branch can be tested live without a dedicated staging branch.
+This document defines the deployment lifecycle, branch rules, testing procedures, and rollback commands for container projects deployed to `app.techtoday.click` on EC2 (and the `techtoday.click` static site deployed to Amazon S3 + CloudFront). **Every branch deploys on push**, so any branch can be tested live without a dedicated staging branch.
 
 See [SETUP.md](SETUP.md) for the one-time infrastructure setup, [ADD_PROJECT.md](ADD_PROJECT.md) for adding a new container project, and [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline internals.
 
@@ -10,12 +10,12 @@ See [SETUP.md](SETUP.md) for the one-time infrastructure setup, [ADD_PROJECT.md]
 
 1. **Any branch deploys on push**:
    - Every `deploy-<project>.yml` workflow triggers on pushes to **any** branch (`branches: ['**']`) that touch `projects/<project-name>/**` or the workflow file itself.
-   - The workflow builds the Docker image, configures Nginx routing and secrets on EC2, and restarts only that project's service — exactly as for `main`.
+   - Container workflows (`deploy-01-*.yml` through `deploy-10-*.yml`) build the Docker image, configure Nginx routing and secrets on EC2, and restart only that project's service under `app.techtoday.click`. The static-site workflow (`deploy-techtoday.yml`) syncs `projects/techtoday/` directly to Amazon S3 (`s3://techtoday-click/`) and invalidates CloudFront (`E3JHSAUJBF576`) for `techtoday.click` and `www.techtoday.click` — with no Docker build or EC2 SSH step.
    - Use a short-lived feature branch per change (for example `feat/<project>-short-description`) and push it to test it live.
-2. **One shared live environment**:
-   - All branches deploy to the **same** EC2 host, URL, and container. Whichever branch deployed a project **last** is what is live for that project.
+2. **One shared live environment per project**:
+   - All branches deploy to the **same** live target (the shared EC2 host for `app.techtoday.click` container apps, or the `techtoday-click` S3 bucket + CloudFront distribution for `techtoday.click`). Whichever branch deployed a project **last** is what is live for that project.
    - Each workflow has a `concurrency` group, so deploys of the same project run one at a time (queued, never cancelled mid-deploy). If several pushes queue up, GitHub keeps only the newest pending run.
-   - Each run's job summary records the **branch** and image tags, so the Actions tab always shows which branch is live.
+   - Each run's job summary records the **branch** and deployment details (image tags or CloudFront invalidation ID), so the Actions tab always shows which branch is live.
 3. **`main` is the stable release**:
    - `main` holds verified, stable code. Merging into `main` redeploys the project from `main`.
    - After testing a branch, always leave the project running `main` again — either by merging the branch into `main`, or by redeploying `main` if the branch is abandoned (§ 2, Step 5).
@@ -41,11 +41,15 @@ git checkout -b feat/<project-name>-short-description
    git commit -m "feat(<project-name>): describe your changes here"
    git push -u origin feat/<project-name>-short-description
    ```
-3. GitHub Actions detects the push and runs `deploy-<project-name>.yml`. Each workflow is path-scoped, so only the projects you changed are redeployed. The workflow:
-   - Builds the Docker image and tags it with the Git commit SHA, build tag, and `:latest`.
-   - Pushes the image to Amazon ECR.
-   - Auto-provisions Nginx location blocks and secrets on EC2.
-   - Pulls the new image and restarts only this container (`docker compose up -d`).
+3. GitHub Actions detects the push and runs `deploy-<project-name>.yml`. Each workflow is path-scoped, so only the projects you changed are redeployed:
+   - **For container projects (`01-ai-basics` through `10-shipment-exception-desk`)**:
+     - Builds the Docker image and tags it with the Git commit SHA, build tag, and `:latest`.
+     - Pushes the image to Amazon ECR.
+     - Auto-provisions Nginx location blocks and secrets on EC2.
+     - Pulls the new image and restarts only this container (`docker compose up -d`).
+   - **For `techtoday` (`projects/techtoday/`)**:
+     - Stages public HTML, CSS, JS, and study assets (excluding `.env*`, `.gitignore`, and `.md` files).
+     - Syncs files to `s3://techtoday-click/` and invalidates CloudFront distribution `E3JHSAUJBF576`.
 4. Every further push to the branch redeploys it.
 
 ### Step 3: Verify on the Live Environment
