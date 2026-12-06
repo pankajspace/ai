@@ -29,11 +29,11 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 [Start learning →](dsa-my-course.html)
 
-### DSA Advanced Course
+### DSA My Advanced Course
 
 The patterns that replace brute force: contribution counting, prefix sums and sliding windows, Kadane, two pointers, backtracking, hashing, binary search on answers, linked-list tricks, Morris traversal, heaps, DP and graphs.
 
-[Start learning →](dsa-advanced-course.html)
+[Start learning →](dsa-my-advanced-course.html)
 
 ---
 
