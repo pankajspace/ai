@@ -1,38 +1,39 @@
-# Builds and deploys the "techtoday" static home page to production.
+# Builds and deploys the "techtoday" static home page and study site to S3 + CloudFront.
 #
-# Trigger: any push to `main` that changes a file under `projects/techtoday/`.
+# Trigger: any push to any branch that changes a file under `projects/techtoday/`
+#          or this workflow file, plus manual `workflow_dispatch`.
 #
 # What happens, step by step:
 #   1. Check out the repo so the site files are available.
 #   2. Assume a scoped AWS IAM role via OIDC — no long-lived AWS access keys
 #      are stored in GitHub Secrets.
-#   3. Copy public files (index.html, CSS, study/) into one tree, then rsync
-#      it to /var/www/techtoday/ on the production EC2 instance via SSH. Nginx
-#      serves these files directly — no Docker container, no image build,
-#      no registry.
-#   4. Write a deploy summary to the Actions job summary.
+#   3. Copy public files (index.html, CSS, JS, study/) into one clean tree
+#      (excluding .env*, .gitignore, and Markdown source files).
+#   4. Sync static assets (24h cache) and HTML pages (5m cache) to S3, then
+#      invalidate the CloudFront distribution so updates go live immediately.
+#   5. Write a deploy summary to the Actions job summary.
 #
-# See projects/SETUP.md for the one-time Nginx and DNS setup, and
-# projects/techtoday/README.md for the everyday commit and deploy workflow.
+# Note: Container projects under `app.techtoday.click` remain on EC2 and are
+#       managed by their own `deploy-<project>.yml` workflows.
 name: Deploy techtoday
-
-env:
-  # Set to 'true' to block all direct access to app.techtoday.click/<project>/
-  # with a styled 503 maintenance page. Set to 'false' and push to re-enable.
-  DISABLE_PROJECTS: 'true'
 
 on:
   push:
     # Every branch deploys on push, so any branch can be tested live. All
-    # branches target the same EC2 host: the most recent deploy is what's live.
+    # branches target the same S3 bucket / CloudFront distribution: the most
+    # recent deploy is what's live.
     branches: ['**']
     paths:
       - 'projects/techtoday/**'
       - '.github/workflows/deploy-techtoday.yml'
   workflow_dispatch:
 
+env:
+  S3_BUCKET: ${{ vars.TECHTODAY_S3_BUCKET || 'techtoday-click' }}
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.TECHTODAY_CF_DISTRIBUTION_ID || 'E3JHSAUJBF576' }}
+
 # Run one deploy of this project at a time, so pushes from different branches
-# queue up instead of racing on the shared EC2 host.
+# queue up instead of racing on the shared S3 bucket.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -53,24 +54,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
-          aws-region: ${{ secrets.AWS_REGION }}
-
-      - name: Set up SSH key
-        run: |
-          mkdir -p ~/.ssh
-
-          # Handle both true multiline secrets and single-line secrets with
-          # escaped \n, and normalize CRLF line endings.
-          KEY_CONTENT='${{ secrets.EC2_SSH_KEY }}'
-          if printf '%s' "$KEY_CONTENT" | grep -q '\\n'; then
-            printf '%b' "$KEY_CONTENT" | tr -d '\r' > ~/.ssh/deploy_key
-          else
-            printf '%s' "$KEY_CONTENT" | tr -d '\r' > ~/.ssh/deploy_key
-          fi
-
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
 
       - name: Assemble home page and study guides
         run: |
@@ -82,190 +66,38 @@ jobs:
             --exclude '*.md' \
             projects/techtoday/ "$PWD/site/"
 
-          # Pre-compress text assets (>1 KB) for Nginx gzip_static
-          find "$PWD/site" -type f -size +1024c \
-            \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.json' \) \
-            -exec gzip -9 -k {} +
-
-      - name: Deploy static files via rsync
+      - name: Sync static files to S3
         run: |
-          rsync -avz --delete \
-            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
-            site/ \
-            ec2-user@${{ secrets.EC2_HOST }}:/var/www/techtoday/
+          # Static assets (CSS, JS, SVG, images, fonts): cache for 24 hours
+          aws s3 sync "$PWD/site/" "s3://${S3_BUCKET}/" \
+            --delete \
+            --exclude "*.html" \
+            --cache-control "public, max-age=86400"
 
-      - name: Configure Nginx performance (HTTP/2, compression, caching)
+          # HTML pages: cache for 5 minutes
+          aws s3 sync "$PWD/site/" "s3://${S3_BUCKET}/" \
+            --delete \
+            --exclude "*" \
+            --include "*.html" \
+            --cache-control "public, max-age=300"
+
+      - name: Invalidate CloudFront cache
+        id: invalidate
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ec2-user@${{ secrets.EC2_HOST }} 'bash -s' <<'REMOTE_EOF'
-          set -euo pipefail
-
-          # 1. Global HTTP/2 + gzip compression (backed up & rolled back if nginx -t fails)
-          PERF_CONF=/etc/nginx/conf.d/00-performance.conf
-          PERF_BAK=""
-          if [ -f "$PERF_CONF" ]; then
-            PERF_BAK=$(mktemp)
-            sudo cp "$PERF_CONF" "$PERF_BAK"
-          fi
-
-          GZIP_STATIC_LINE=""
-          if nginx -V 2>&1 | grep -q "http_gzip_static_module"; then
-            GZIP_STATIC_LINE="gzip_static on;"
-          fi
-
-          sudo tee "$PERF_CONF" > /dev/null <<EOF
-          # Managed by .github/workflows/deploy-techtoday.yml
-          http2 on;
-
-          gzip on;
-          gzip_vary on;
-          gzip_proxied any;
-          gzip_comp_level 6;
-          gzip_min_length 1024;
-          ${GZIP_STATIC_LINE}
-          gzip_types
-              text/plain
-              text/css
-              text/xml
-              application/javascript
-              application/json
-              application/xml
-              application/rss+xml
-              image/svg+xml
-              font/ttf
-              font/otf
-              application/vnd.ms-fontobject;
-          EOF
-
-          if ! sudo nginx -t; then
-            echo "nginx -t failed after updating $PERF_CONF; rolling back" >&2
-            if [ -n "$PERF_BAK" ]; then
-              sudo mv "$PERF_BAK" "$PERF_CONF"
-            else
-              sudo rm -f "$PERF_CONF"
-            fi
-            exit 1
-          fi
-          if [ -n "$PERF_BAK" ]; then sudo rm -f "$PERF_BAK"; fi
-
-          # 2. Per-site Cache-Control headers for techtoday.click
-          sudo mkdir -p /etc/nginx/conf.d/techtoday-locations
-          CACHE_CONF=/etc/nginx/conf.d/techtoday-locations/00-caching.conf
-          CACHE_BAK=""
-          if [ -f "$CACHE_CONF" ]; then
-            CACHE_BAK=$(mktemp)
-            sudo cp "$CACHE_CONF" "$CACHE_BAK"
-          fi
-
-          sudo tee "$CACHE_CONF" > /dev/null <<'EOF'
-          # Managed by .github/workflows/deploy-techtoday.yml
-          location ~* \.(?:css|js|svg|png|jpg|jpeg|webp|ico|woff2?)$ {
-              add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800";
-              try_files $uri =404;
-          }
-
-          location ~* \.html$ {
-              add_header Cache-Control "public, max-age=300, stale-while-revalidate=86400";
-              try_files $uri =404;
-          }
-          EOF
-
-          # Auto-insert include into techtoday.conf 443 server block once (same pattern as app.conf)
-          SITE_CONF=/etc/nginx/conf.d/techtoday.conf
-          SITE_BAK=""
-          if [ -f "$SITE_CONF" ] && ! grep -q "techtoday-locations/\*.conf" "$SITE_CONF"; then
-            SITE_BAK=$(mktemp)
-            sudo cp "$SITE_CONF" "$SITE_BAK"
-            sudo awk '
-              !ins && /listen[[:space:]]+443/ { print "    include /etc/nginx/conf.d/techtoday-locations/*.conf;"; ins=1 }
-              { print }
-            ' "$SITE_BAK" | sudo tee "$SITE_CONF" > /dev/null
-          fi
-
-          if sudo nginx -t; then
-            sudo systemctl reload nginx
-            if [ -n "$CACHE_BAK" ]; then sudo rm -f "$CACHE_BAK"; fi
-            if [ -n "$SITE_BAK" ]; then sudo rm -f "$SITE_BAK"; fi
-          else
-            echo "nginx -t failed after caching setup; rolling back" >&2
-            if [ -n "$SITE_BAK" ]; then sudo mv "$SITE_BAK" "$SITE_CONF"; fi
-            if [ -n "$CACHE_BAK" ]; then
-              sudo mv "$CACHE_BAK" "$CACHE_CONF"
-            else
-              sudo rm -f "$CACHE_CONF"
-            fi
-            exit 1
-          fi
-          REMOTE_EOF
-
-      - name: Configure Nginx backward compatibility redirects
-        run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ec2-user@${{ secrets.EC2_HOST }} \
-            'sudo mkdir -p /etc/nginx/conf.d/app-locations && sudo tee /etc/nginx/conf.d/app-locations/00-legacy-redirects.conf > /dev/null' <<'NGINX_EOF'
-          # Backward compatibility redirects for ai-pocs and ai-demos
-          location ^~ /ai-pocs {
-              return 301 https://app.techtoday.click/ai-projects/ai-projects.html;
-          }
-
-          location ^~ /ai-demos {
-              return 301 https://app.techtoday.click/ai-projects/ai-projects.html;
-          }
-
-          location = /ai-projects/ai-projects.html {
-              return 301 https://techtoday.click/study/ai-projects/ai-projects.html;
-          }
-
-          location ^~ /ai-projects {
-              return 301 https://techtoday.click/study/ai-projects/ai-projects.html;
-          }
-
-          location ^~ /interviewiq {
-              return 301 https://app.techtoday.click/09-interviewiq/;
-          }
-
-          location ^~ /shipment-exception-desk {
-              return 301 https://app.techtoday.click/10-shipment-exception-desk/;
-          }
-          NGINX_EOF
-
-      - name: Configure Nginx project access (maintenance toggle)
-        run: |
-          if [ "${{ env.DISABLE_PROJECTS }}" = "true" ]; then
-            ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ec2-user@${{ secrets.EC2_HOST }} \
-              'sudo mkdir -p /etc/nginx/conf.d/app-locations && sudo tee /etc/nginx/conf.d/app-locations/00-projects-maintenance.conf > /dev/null && sudo nginx -t && sudo systemctl reload nginx' <<'NGINX_EOF'
-          # Temporarily disable direct access to all container projects under app.techtoday.click.
-          # Managed by .github/workflows/deploy-techtoday.yml (DISABLE_PROJECTS).
-          location = /projects-unavailable.html {
-              root /var/www/techtoday;
-              internal;
-              error_page 405 =503 @projects_unavailable_json;
-          }
-
-          location @projects_unavailable_json {
-              default_type application/json;
-              add_header Retry-After 3600 always;
-              return 503 '{"error": "AI Demo projects are temporarily unavailable."}\n';
-          }
-
-          # Regex location takes precedence over per-project prefix locations (e.g. /01-ai-basics/),
-          # while preserving ^~ legacy redirects (/ai-projects, /ai-pocs, /ai-demos) and allowing
-          # static info pages (/theory/, /explanation/) plus their /css/ and /js/ assets through.
-          location ~ "^/[0-9][0-9]-[^/]+(?:/(?!(?:theory|explanation|css|js)(?:/|$)).*)?$" {
-              add_header Retry-After 3600 always;
-              error_page 503 /projects-unavailable.html;
-              return 503;
-          }
-          NGINX_EOF
-          else
-            ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ec2-user@${{ secrets.EC2_HOST }} \
-              'sudo rm -f /etc/nginx/conf.d/app-locations/00-projects-maintenance.conf && sudo nginx -t && sudo systemctl reload nginx'
-          fi
+          INV_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+            --paths "/*" \
+            --query "Invalidation.Id" \
+            --output text)
+          echo "invalidation_id=${INV_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Record deploy in job summary
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          echo "### Deployed techtoday home page" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Deployed techtoday static site" >> "$GITHUB_STEP_SUMMARY"
           echo "- Branch: \`$GITHUB_REF_NAME\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit: \`$SHORT_SHA\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Target: \`/var/www/techtoday/\` on \`${{ secrets.EC2_HOST }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- S3 Bucket: \`s3://${S3_BUCKET}/\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CloudFront Distribution: \`${CLOUDFRONT_DISTRIBUTION_ID}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CloudFront Invalidation: \`${{ steps.invalidate.outputs.invalidation_id }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Live at: https://techtoday.click/" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Projects disabled (\`DISABLE_PROJECTS\`): \`${{ env.DISABLE_PROJECTS }}\`" >> "$GITHUB_STEP_SUMMARY"
