@@ -7666,6 +7666,9 @@ def fast_power_suboptimal(base, exponent):
     # Example: 2^7 = 2 * (2^3) * (2^3) = 2 * 8 * 8 = 128
     return base * fast_power_suboptimal(base, exponent // 2) * fast_power_suboptimal(base, exponent // 2)
 
+print(fast_power_suboptimal(2, 6))  # Output: 64
+print(fast_power_suboptimal(2, 7))  # Output: 128
+
 # Time Complexity: O(N) — two recursive calls of size N // 2 at each step form a binary
 #                  recursion tree with ~2^(log2 N) = N leaves.
 # Space Complexity: O(log N) — maximum depth of the recursive call stack is floor(log2 N) + 1.
@@ -7690,6 +7693,9 @@ function fastPowerIncorrect(base, exponent) {
     return base * fastPowerIncorrect(base, Math.floor(exponent / 2)) * fastPowerIncorrect(base, Math.floor(exponent / 2));
   }
 }
+
+console.log(fastPowerIncorrect(2, 6)); // 64
+console.log(fastPowerIncorrect(2, 7)); // 128
 
 // Time Complexity: O(n) - Because two recursive calls of size n/2 are made at each step, forming a full binary recursion tree with 2^(log₂ n) = n leaves.
 // Space Complexity: O(log n) - Maximum depth of the recursive call stack is ⌊log₂ n⌋ + 1.
@@ -11351,6 +11357,11 @@ def get_kth_element(head, k):
     return current
 
 
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))))
+node = get_kth_element(head, 2)
+print(node.val if node else None)  # Output: 3
+
+
 # Time Complexity: O(k)
 # Space Complexity: O(1)
 ```
@@ -11386,6 +11397,10 @@ def print_linked_list(head):
         print(current.data, end=" -> ")
         current = current.next
     print("None")
+
+
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
+print_linked_list(head)  # Output: 1 -> 2 -> 3 -> 4 -> None
 
 
 # Time Complexity: O(N)
@@ -11463,6 +11478,10 @@ def get_kth_node(head, k):
         current = current.next   # Advance to the next node
         idx += 1                 # Increment position counter
     return -1  # Return -1 if k is out of bounds (list has fewer than k + 1 nodes)
+
+
+head = ListNode(1, ListNode(3, ListNode(5, ListNode(7, ListNode(9)))))
+print(get_kth_node(head, 2))  # Output: 5
 
 
 # Time Complexity: O(k) - traverses at most k + 1 nodes (O(N) in the worst case)
@@ -11552,6 +11571,18 @@ class LinkedList:
         curr.next = new_node   # Link the last node to the newly created node
 
 
+ll = LinkedList()
+ll.append(1)
+ll.append(2)
+ll.append(3)
+curr = ll.head
+vals = []
+while curr:
+    vals.append(str(curr.data))
+    curr = curr.next
+print(" -> ".join(vals))  # Output: 1 -> 2 -> 3
+
+
 # Time Complexity: O(N) - must traverse all N nodes to find the tail
 # Space Complexity: O(1) - constant extra space for the traversal pointer
 ```
@@ -11610,6 +11641,12 @@ console.log(JSON.stringify(list.head));
 2. Check if value K is present in the linked list or not. **T(N), S(1)**
 
 ```python
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 # Linear search to check whether a target value k exists in a singly linked list
 def is_value_present(head, k):
     current = head  # Start traversal from the head node
@@ -11618,6 +11655,12 @@ def is_value_present(head, k):
             return True          # Target value found
         current = current.next   # Move to the next node
     return False                 # Reached the end of the list; value not found
+
+
+head = Node(1, Node(5, Node(3)))
+print(is_value_present(head, 3))  # Output: True
+print(is_value_present(head, 4))  # Output: False
+print(is_value_present(head, 5))  # Output: True
 
 
 # Time Complexity: O(N) - may inspect every node in the worst case
@@ -11647,6 +11690,12 @@ console.log(isValuePresent(head, 5)); // true
 3. Insert a new node with data V at position P in the linked list. / Insert in Linked List. **T(N), S(1)**
 
 ```python
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 # Insert a new node with value v at 0-based position p in a singly linked list
 def insert_at_position(head, p, v):
     new_node = Node(v)  # Create the new node to insert
@@ -11669,6 +11718,16 @@ def insert_at_position(head, p, v):
         current.next = new_node       # Link predecessor node to the new node
 
     return head  # Head remains unchanged for p > 0
+
+
+head = Node(1, Node(2, Node(3, Node(5))))
+head = insert_at_position(head, 1, 4)
+curr = head
+vals = []
+while curr:
+    vals.append(str(curr.data))
+    curr = curr.next
+print(" -> ".join(vals))  # Output: 1 -> 4 -> 2 -> 3 -> 5
 
 
 # Time Complexity: O(P) - traverses up to p - 1 nodes (O(N) worst case)
@@ -11713,6 +11772,12 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 4. Size of the linked list. **T(N), S(1)**
 
 ```python
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 # Count and return the total number of nodes in a singly linked list
 def get_size(head):
     size = 0        # Counter to track the number of nodes
@@ -11721,6 +11786,10 @@ def get_size(head):
         size += 1                # Increment size for each visited node
         current = current.next   # Advance to the next node
     return size                  # Return the total node count
+
+
+head = Node(1, Node(2, Node(3)))
+print(get_size(head))  # Output: 3
 
 
 # Time Complexity: O(N) - visits every node in the list once
@@ -11751,6 +11820,12 @@ Delete the first occurrence of value X in the linked list. If the value is not f
 ```
 
 ```python
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 # Delete the node at 0-based index x in a singly linked list and return the (possibly updated) head
 def delete_node(head, x):
     # Edge case: if the list is empty, nothing can be deleted
@@ -11774,6 +11849,16 @@ def delete_node(head, x):
         current.next = current.next.next
 
     return head  # Return the original head of the list
+
+
+head = Node(1, Node(2, Node(3)))
+head = delete_node(head, 1)
+curr = head
+vals = []
+while curr:
+    vals.append(str(curr.data))
+    curr = curr.next
+print(" -> ".join(vals))  # Output: 1 -> 3
 
 
 # Time Complexity: O(X) - traverses up to x - 1 nodes (O(N) worst case)
@@ -11813,6 +11898,12 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 6. Reverse the linked list given the head of the linked list. **T(N), S(1)**
 
 ```python
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 # Reverse a singly linked list iteratively in-place using three pointers
 def reverse_linked_list(head):
     prev = None  # Tracks the previous node (becomes the new next pointer)
@@ -11827,6 +11918,16 @@ def reverse_linked_list(head):
 
     # When curr becomes None, prev points to the new head of the reversed list
     return prev
+
+
+head = Node(1, Node(2, Node(3)))
+head = reverse_linked_list(head)
+curr = head
+vals = []
+while curr:
+    vals.append(str(curr.data))
+    curr = curr.next
+print(" -> ".join(vals))  # Output: 3 -> 2 -> 1
 
 
 # Time Complexity: O(N), where N is the number of nodes in the linked list (each node is visited once)
@@ -11925,6 +12026,15 @@ class StaticArrayStack:
     # Check whether the stack contains no elements
     def is_empty(self):
         return self.top_idx == -1         # Stack is empty when top_idx is -1
+
+
+stack = StaticArrayStack()
+for val in [10, 20, 30, 40, 50, 60]:
+    stack.push(val)
+print(stack.pop())       # Output: 60
+print(stack.pop())       # Output: 50
+print(stack.peek())      # Output: 40
+print(stack.is_empty())  # Output: False
 
 
 # Time Complexity: O(1) for push, pop, peek, and is_empty
@@ -12040,6 +12150,16 @@ class DynamicStack:
     # Return the current number of elements in the stack
     def size(self):
         return len(self.stack)            # Length of the underlying list
+
+
+stack = DynamicStack()
+for val in [10, 20, 30, 40, 50, 60]:
+    stack.push(val)
+print(stack.size())  # Output: 6
+print(stack.pop())   # Output: 60
+print(stack.pop())   # Output: 50
+print(stack.size())  # Output: 4
+print(stack.peek())  # Output: 40
 
 
 # Time Complexity: O(1) amortized for push and pop; O(1) for peek, is_empty, and size
@@ -12675,6 +12795,18 @@ class Queue:
         return len(self.queue)
 
 
+queue = Queue()
+queue.enqueue(1)
+queue.enqueue(2)
+print(queue.size())      # Output: 2
+print(queue.peek())      # Output: 1
+print(queue.dequeue())   # Output: 1
+print(queue.peek())      # Output: 2
+print(queue.dequeue())   # Output: 2
+print(queue.is_empty())  # Output: True
+print(queue.size())      # Output: 0
+
+
 # Time Complexity: O(1) for enqueue, dequeue, peek, is_empty, and size
 # Space Complexity: O(N), where N is the number of elements stored in the queue
 ```
@@ -12791,6 +12923,18 @@ class LinkedListQueue:
     # Check whether the queue is empty - O(1)
     def is_empty(self):
         return self._size == 0
+
+
+q = LinkedListQueue()
+for val in [10, 20, 30, 40]:
+    q.enqueue(val)
+print(q.dequeue())   # Output: 10
+print(q.dequeue())   # Output: 20
+print(q.is_empty())  # Output: False
+q.enqueue(50)
+while not q.is_empty():
+    print(q.dequeue())  # Output: 30, 40, 50
+print(q.is_empty())  # Output: True
 
 
 # Time Complexity: O(1) for enqueue, dequeue, and is_empty
@@ -13005,6 +13149,15 @@ class QueueTwoStacksPushEfficient:
 # q.dequeue()   -> s2 is non-empty, pops 10 -> s1: [], s2: [20] -> returns 10
 # q.is_empty()  -> s2 still has [20] -> returns False
 
+q = QueueTwoStacksPushEfficient()
+q.enqueue(10)
+q.enqueue(20)
+q.enqueue(30)
+print(q.peek())      # Output: 10
+print(q.dequeue())   # Output: 10
+print(q.peek())      # Output: 20
+print(q.is_empty())  # Output: False
+
 # Time Complexity: O(1) enqueue, O(1) amortized dequeue/peek (O(N) worst case)
 # Space Complexity: O(N), where N is the number of elements stored across s1 and s2
 ```
@@ -13201,6 +13354,15 @@ class QueueTwoStacksPopEfficient:
 # q.peek()     -> returns 1 without modifying s1
 # q.dequeue()  -> pops 1 -> s1 becomes [3, 2], returns 1
 # q.is_empty() -> returns False
+
+q = QueueTwoStacksPopEfficient()
+q.enqueue(1)
+q.enqueue(2)
+q.enqueue(3)
+print(q.peek())      # Output: 1
+print(q.dequeue())   # Output: 1
+print(q.peek())      # Output: 2
+print(q.is_empty())  # Output: False
 
 # Time Complexity: O(N) enqueue, O(1) dequeue/peek/is_empty
 # Space Complexity: O(N), where N is the number of elements in the queue
@@ -14176,6 +14338,13 @@ Pre-order traversal is a depth-first traversal method where the nodes are visite
 Node -> Left Subtree -> Right Subtree
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Pre-order Traversal (Root -> Left -> Right)
 # Visits the current node first, then recursively traverses the left subtree,
 # and finally recursively traverses the right subtree.
@@ -14197,6 +14366,10 @@ def pre_order_traversal(root):
 #
 # Pre-order output: 1 2 4 5 3 6 7
 
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+pre_order_traversal(root)  # Output: 1 2 4 5 3 6 7
+print()
+
 # Time Complexity: O(N), where N is the number of nodes (every node is visited once)
 # Space Complexity: O(H), where H is the height of the tree (recursion call stack;
 # O(log N) for a balanced tree, O(N) in the worst case for a skewed tree)
@@ -14210,6 +14383,20 @@ function preOrderTraversal(node) {
     preOrderTraversal(node.right); // Traverse right subtree
 }
 
+const root = {
+    data: 1,
+    left: {
+        data: 2,
+        left: { data: 4, left: null, right: null },
+        right: { data: 5, left: null, right: null }
+    },
+    right: {
+        data: 3,
+        left: { data: 6, left: null, right: null },
+        right: { data: 7, left: null, right: null }
+    }
+};
+
 //     1
 //    / \
 //   2   3
@@ -14217,6 +14404,8 @@ function preOrderTraversal(node) {
 // 4  5 6   7
 
 // 1 2 4 5 3 6 7
+
+preOrderTraversal(root); // 1 2 4 5 3 6 7
 ```
 
 > **Interactive animation:** `my-t37-q01`
@@ -14227,6 +14416,13 @@ In-order traversal is a depth-first traversal method where the nodes are visited
 Left Subtree -> Node -> Right Subtree
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # In-order Traversal (Left -> Root -> Right)
 # Recursively traverses the left subtree first, then visits the current node,
 # and finally recursively traverses the right subtree.
@@ -14248,6 +14444,10 @@ def in_order_traversal(root):
 #  4  5 6  7
 #
 # In-order output: 4 2 5 1 6 3 7
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+in_order_traversal(root)  # Output: 4 2 5 1 6 3 7
+print()
 
 # Time Complexity: O(N), where N is the number of nodes (every node is visited once)
 # Space Complexity: O(H), where H is the height of the tree (recursion call stack;
@@ -14293,6 +14493,13 @@ Post-order traversal is a depth-first traversal method where the nodes are visit
 Left Subtree -> Right Subtree -> Node
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Post-order Traversal (Left -> Right -> Root)
 # Recursively traverses the left subtree first, then the right subtree,
 # and finally visits the current node (useful for deleting/freeing a tree bottom-up).
@@ -14313,6 +14520,10 @@ def post_order_traversal(root):
 #  4  5 6  7
 #
 # Post-order output: 4 5 2 6 7 3 1
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+post_order_traversal(root)  # Output: 4 5 2 6 7 3 1
+print()
 
 # Time Complexity: O(N), where N is the number of nodes (every node is visited once)
 # Space Complexity: O(H), where H is the height of the tree (recursion call stack;
@@ -14365,6 +14576,13 @@ State 2: Post Area: Simply pop the node from the stack.
 ```
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Iterative in-order traversal (Left -> Root -> Right) of a binary tree using an explicit stack
 def iterative_in_order(root):
     stack = []    # Stack to keep track of ancestor nodes while descending left subtrees
@@ -14394,6 +14612,10 @@ def iterative_in_order(root):
     # 4  5 6   7
     # iterative_in_order(root) -> [4, 2, 5, 1, 6, 3, 7]
     return result
+
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+print(iterative_in_order(root))  # Output: [4, 2, 5, 1, 6, 3, 7]
 
 
 # Time Complexity: O(N), where N is the number of nodes (each node is pushed and popped once)
@@ -14491,6 +14713,13 @@ Then repeat the following steps until the queue is empty:
 ```
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Level-order traversal (Breadth-First Search) of a binary tree using a queue
 from collections import deque
 
@@ -14532,6 +14761,10 @@ def level_order_traversal(root):
     # 4  5 6   7
     # level_order_traversal(root) -> [[1], [2, 3], [4, 5, 6, 7]]
     return result
+
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+print(level_order_traversal(root))  # Output: [[1], [2, 3], [4, 5, 6, 7]]
 
 
 # Time Complexity: O(N), where N is the number of nodes (each node is enqueued and dequeued once)
@@ -14608,6 +14841,13 @@ Right view can be obtained by printing the last node of each level.
 ```
 
 ```python
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Compute both the Left View and Right View of a binary tree using level-order traversal (BFS)
 from collections import deque
 
@@ -14649,6 +14889,10 @@ def left_and_right_view(root):
     # 4  5 6   7
     # left_and_right_view(root) -> {"left": [1, 2, 4], "right": [1, 3, 7]}
     return {"left": left_view, "right": right_view}
+
+
+root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
+print(left_and_right_view(root))  # Output: {'left': [1, 2, 4], 'right': [1, 3, 7]}
 
 
 # Time Complexity: O(N), where N is the number of nodes in the tree
@@ -14757,6 +15001,13 @@ Given Root of a BST and a value K, return true if the value is present in the BS
 ```
 
 ```python
+class TreeNode:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Iterative approach to search for a target value in a Binary Search Tree (BST)
 def search_bst_iterative(root, val):
     curr = root  # Start searching from the root node
@@ -14780,6 +15031,11 @@ def search_bst_iterative(root, val):
     # search_bst_iterative(root, 2) -> True
     # search_bst_iterative(root, 5) -> False
     return False
+
+
+root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
+print(search_bst_iterative(root, 2))  # Output: True
+print(search_bst_iterative(root, 5))  # Output: False
 
 
 # Time Complexity: O(H) where H is tree height (O(log N) balanced, O(N) skewed)
@@ -14826,6 +15082,13 @@ console.log(searchInBST(root, 5)); // false
 ```
 
 ```python
+class TreeNode:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Recursive approach to search for a target value in a Binary Search Tree (BST)
 def search_bst_recursive(root, val):
     # Base case: reached an empty subtree, so val is not in the BST
@@ -14850,6 +15113,10 @@ def search_bst_recursive(root, val):
 #  1   3
 # search_bst_recursive(root, 2) -> True
 # search_bst_recursive(root, 5) -> False
+root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
+print(search_bst_recursive(root, 2))  # Output: True
+print(search_bst_recursive(root, 5))  # Output: False
+
 # Time Complexity: O(H), where H is the height of the tree
 # Space Complexity: O(H) recursion stack (O(log N) balanced, O(N) worst case)
 ```
@@ -14921,6 +15188,15 @@ def insert_bst_recursive(root, val):
     return root
 
 
+root = TreeNode(4)
+root.left = TreeNode(2)
+root.right = TreeNode(7)
+root.left.left = TreeNode(1)
+root.left.right = TreeNode(3)
+root = insert_bst_recursive(root, 5)
+print(root.right.left.data)  # Output: 5
+
+
 # Time Complexity: O(H), where H is the height of the tree
 # Space Complexity: O(H) for the recursive call stack
 ```
@@ -14969,6 +15245,13 @@ console.log(JSON.stringify(insertIntoBST(rootInsert, 5))); // BST with 5 inserte
 ```
 
 ```python
+class TreeNode:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Iterative approach to insert a value into a Binary Search Tree (BST)
 def insert_bst_iterative(root, val):
     new_node = TreeNode(val)  # Allocate the node to be inserted
@@ -15003,6 +15286,11 @@ def insert_bst_iterative(root, val):
     #   / \                / \ /
     #  1   3              1  3 5
     return root
+
+
+root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
+root = insert_bst_iterative(root, 5)
+print(root.right.left.data)  # Output: 5
 
 
 # Time Complexity: O(H), where H is the height of the tree
@@ -15082,6 +15370,13 @@ Smallest value is the leftmost node in the BST.
 
 ```python
 # Iterative approach to find the smallest (minimum) value in a Binary Search Tree (BST)
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def find_smallest_iterative(root):
     # Edge case: if the tree is empty, there is no minimum value
     if not root:
@@ -15103,6 +15398,13 @@ def find_smallest_iterative(root):
     # find_smallest_iterative(root2) -> 4
     return curr.data
 
+
+# Example usage
+root1 = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print(find_smallest_iterative(root1))  # Output: 1
+
+root2 = Node(4, None, Node(7))
+print(find_smallest_iterative(root2))  # Output: 4
 
 # Time Complexity: O(H), where H is the height of the tree
 # Space Complexity: O(1) for the iterative approach
@@ -15158,6 +15460,13 @@ console.log(findSmallestInBST(rootSmallest2)); // 4
 #   (the first node encountered that has no left child).
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def find_smallest_recursive(root):
     # Base Case 1: Empty tree (or empty subtree), so there is no smallest value
     if not root:
@@ -15184,6 +15493,12 @@ def find_smallest_recursive(root):
 #        \
 #         7
 # Trace: find_smallest_recursive(4) -> 4.left is None -> returns 4
+
+root1 = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print(find_smallest_recursive(root1))  # Output: 1
+
+root2 = Node(4, None, Node(7))
+print(find_smallest_recursive(root2))  # Output: 4
 
 # Time Complexity: O(H), where H is the height of the BST.
 # - Balanced BST: H = O(log N)
@@ -15256,6 +15571,13 @@ Largest value is the rightmost node in the BST.
 # - Using an iterative pointer `curr` avoids recursion stack overhead (O(1) space).
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def find_largest_iterative(root):
     # Edge Case: Empty tree has no nodes, so return None
     if not root:
@@ -15279,6 +15601,9 @@ def find_largest_iterative(root):
 #    / \
 #   1   3
 # Trace: curr starts at 4 -> curr.right exists (7) -> curr moves to 7 -> 7.right is None -> returns 7
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print(find_largest_iterative(root))  # Output: 7
 
 # Time Complexity: O(H), where H is the height of the BST.
 # - Balanced BST: O(log N)
@@ -15330,6 +15655,13 @@ console.log(findLargestInBST(rootLargest)); // 7
 #   pointers until a node with no right child is reached.
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def find_largest_recursive(root):
     # Base Case 1: Empty tree (no nodes), so return None
     if not root:
@@ -15350,6 +15682,9 @@ def find_largest_recursive(root):
 #    / \
 #   1   3
 # Trace: find_largest_recursive(4) -> right(7) -> 7.right is None -> returns 7
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print(find_largest_recursive(root))  # Output: 7
 
 # Time Complexity: O(H), where H is the height of the BST.
 # - Balanced BST: O(log N)
@@ -15433,6 +15768,13 @@ Approach 2: (with min value in right subtree)
 #      from `root.right`.
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Helper function to find the node with the minimum value in a given BST subtree
 def get_min_node(node):
     curr = node
@@ -15499,6 +15841,14 @@ def delete_bst_recursive(root, key):
 #     3   7
 #    /
 #   1
+
+def inorder(node):
+    return inorder(node.left) + [node.data] + inorder(node.right) if node else []
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print("Original BST (inorder):", inorder(root))      # Output: Original BST (inorder): [1, 2, 3, 4, 7]
+root = delete_bst_recursive(root, 2)
+print("After deleting 2 (inorder):", inorder(root))  # Output: After deleting 2 (inorder): [1, 3, 4, 7]
 
 # Time Complexity: O(H), where H is the height of the tree.
 # - Balanced BST: H = O(log N)
@@ -15648,6 +15998,13 @@ console.log(JSON.stringify(deleteNode(rootDelete, 2))); // BST with node 2 delet
 #      if it exists), and overwrite `curr.data` with `temp.data`.
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def delete_bst_iterative(root, key):
     curr = root   # Pointer to locate the target node
     prev = None   # Pointer to track the parent of `curr`
@@ -15725,6 +16082,15 @@ def delete_bst_iterative(root, key):
 #     2
 #    / \
 #   1   3
+
+def inorder(node):
+    return inorder(node.left) + [node.data] + inorder(node.right) if node else []
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print("Original BST (inorder):", inorder(root))      # Output: Original BST (inorder): [1, 2, 3, 4, 7]
+root = delete_bst_iterative(root, 4)
+print("After deleting 4 (inorder):", inorder(root))  # Output: After deleting 4 (inorder): [1, 2, 3, 7]
+print("New root:", root.data)                        # Output: New root: 7
 
 # Time Complexity: O(H), where H is the height of the BST.
 # - Balanced BST: O(log N)
@@ -15885,6 +16251,13 @@ Given a sorted array, construct a balanced binary search tree (BST) from it and 
 #    - When `left > right`, the current subarray slice is empty, so return `None`.
 
 
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
 def sorted_array_to_bst(nums):
     # Recursive helper that builds a balanced BST from the subarray `nums[left..right]`
     def build_bst(left, right):
@@ -15924,6 +16297,14 @@ def sorted_array_to_bst(nums):
 #    2     6
 #   / \   / \
 #  1   3 5   7
+
+def inorder(node):
+    return inorder(node.left) + [node.val] + inorder(node.right) if node else []
+
+nums = [1, 2, 3, 4, 5, 6, 7]
+balanced_bst = sorted_array_to_bst(nums)
+print("Root:", balanced_bst.val)          # Output: Root: 4
+print("Inorder:", inorder(balanced_bst))  # Output: Inorder: [1, 2, 3, 4, 5, 6, 7]
 
 # Time Complexity: O(N), where N is `len(nums)`.
 # - Each element in `nums` is visited once to construct one `TreeNode`.
@@ -16048,6 +16429,13 @@ Property of a balanced BST: In-order traversal of the BST is always sorted.
 # 5. Recursively validate the right subtree with updated lower bound min_val = root.data.
 # 6. Return True only if both left and right subtrees are valid BSTs.
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 def is_valid_bst(root, min_val=-float('inf'), max_val=float('inf')):
     # Base case: an empty node/subtree satisfies the BST property
     if not root:
@@ -16070,6 +16458,9 @@ def is_valid_bst(root, min_val=-float('inf'), max_val=float('inf')):
 #   / \
 #  1   3
 # is_valid_bst(root) -> True
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(7))
+print(is_valid_bst(root))  # Output: True
 
 # COMPLEXITY ANALYSIS:
 #
@@ -16212,6 +16603,15 @@ def sorted_array_to_balanced_bst(arr):
 #       1   5
 #        \   \
 #         2  10
+
+def inorder(node):
+    return inorder(node.left) + [node.val] + inorder(node.right) if node else []
+
+bst1 = sorted_array_to_balanced_bst([1, 2, 3])
+print("BST 1 root:", bst1.val, "inorder:", inorder(bst1))  # Output: BST 1 root: 2 inorder: [1, 2, 3]
+
+bst2 = sorted_array_to_balanced_bst([1, 2, 3, 5, 10])
+print("BST 2 root:", bst2.val, "inorder:", inorder(bst2))  # Output: BST 2 root: 3 inorder: [1, 2, 3, 5, 10]
 
 # Time Complexity: O(N), where N is the number of elements in arr (each element is visited once)
 # Space Complexity: O(log N) auxiliary space for the recursion stack (height of a balanced BST);
@@ -19120,6 +19520,12 @@ If there are two middle elements, return the first middle element.
 #      - fast advances 2 nodes per iteration.
 #   2. When fast reaches the end (None) or has no next node, slow is at the middle.
 #   3. Return slow.
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data
+        self.next = next
+
+
 def find_middle(head):
     # 1) Handle the empty-list edge case immediately
     if not head:
@@ -19139,6 +19545,13 @@ def find_middle(head):
     # 4) slow now points to the middle node
     return slow
 
+
+# Example usage
+head1 = Node(10, Node(12, Node(8, Node(5, Node(9)))))
+print(find_middle(head1).data)  # Output: 8
+
+head2 = Node(8, Node(4, Node(6, Node(10, Node(3, Node(2, Node(5)))))))
+print(find_middle(head2).data)  # Output: 10
 
 # Time Complexity: O(N), where N is the number of nodes in the linked list.
 # Space Complexity: O(1), using only two pointer variables.
@@ -19257,6 +19670,19 @@ def merge_two_lists(l1, l2):
     return dummy.next
 
 
+# Example usage
+def to_list(head):
+    res = []
+    while head:
+        res.append(head.val)
+        head = head.next
+    return res
+
+l1 = ListNode(1, ListNode(3, ListNode(4)))
+l2 = ListNode(2, ListNode(5, ListNode(6)))
+merged = merge_two_lists(l1, l2)
+print(to_list(merged))  # Output: [1, 2, 3, 4, 5, 6]
+
 # Time Complexity: O(N + M), where N and M are the lengths of l1 and l2.
 # Space Complexity: O(1) extra space, since existing nodes are relinked in-place.
 ```
@@ -19350,6 +19776,27 @@ Given a linked list, sort it using merge sort.
 #   head (ListNode | None): The head node of the linked list.
 # Returns:
 #   ListNode | None: The head node of the sorted linked list.
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+def merge_two_lists(l1, l2):
+    dummy = ListNode(0)
+    curr = dummy
+    while l1 and l2:
+        if l1.val <= l2.val:
+            curr.next = l1
+            l1 = l1.next
+        else:
+            curr.next = l2
+            l2 = l2.next
+        curr = curr.next
+    curr.next = l1 if l1 else l2
+    return dummy.next
+
+
 def sort_list(head):
     # Base case: an empty list or a single-node list is already sorted
     if not head or not head.next:
@@ -19378,6 +19825,18 @@ def sort_list(head):
     # 3) Merge the two sorted halves into one sorted list
     return merge_two_lists(left, right)
 
+
+# Example usage
+def to_list(head):
+    res = []
+    while head:
+        res.append(head.val)
+        head = head.next
+    return res
+
+head = ListNode(4, ListNode(2, ListNode(3, ListNode(1))))
+sorted_head = sort_list(head)
+print(to_list(sorted_head))  # Output: [1, 2, 3, 4]
 
 # Time Complexity: O(N log N), where N is the number of nodes in the list.
 # Space Complexity: O(log N) due to the recursion call stack.
@@ -19521,6 +19980,12 @@ Given a linked list, check if it is a palindrome.
 #   head (ListNode | None): Head node of the singly linked list.
 # Returns:
 #   bool: True if the list values form a palindrome, False otherwise.
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
 def is_palindrome_list(head):
     # Edge cases: an empty list or single-node list is always a palindrome
     if not head or not head.next:
@@ -19558,6 +20023,16 @@ def is_palindrome_list(head):
     # All compared node values matched
     return True
 
+
+# Example usage
+head1 = ListNode(1, ListNode(2, ListNode(2, ListNode(1))))
+print(is_palindrome_list(head1))  # Output: True
+
+head2 = ListNode(1, ListNode(2, ListNode(3, ListNode(2, ListNode(1)))))
+print(is_palindrome_list(head2))  # Output: True
+
+head3 = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
+print(is_palindrome_list(head3))  # Output: False
 
 # Time Complexity: O(N), where N is the number of nodes in the list.
 # Space Complexity: O(1) extra space, using only a constant number of pointers.
@@ -19694,6 +20169,17 @@ class DoublyLinkedList:
             self.tail = new_node
 
 
+# Example usage
+dll = DoublyLinkedList()
+for val in [1, 2, 3]:
+    dll.append(val)
+
+curr, vals = dll.head, []
+while curr:
+    vals.append(curr.data)
+    curr = curr.next
+print(vals)  # Output: [1, 2, 3]
+
 # Time Complexity: O(1) per append operation.
 # Space Complexity: O(N) to store N nodes in the doubly linked list.
 ```
@@ -19747,6 +20233,13 @@ Note: The node whose reference is given is not already present in DLL.
 #   val: Value for the new node to insert before `tail`.
 # Returns:
 #   DLLNode | None: The head of the updated doubly linked list.
+class DLLNode:
+    def __init__(self, data=0, next=None, prev=None):
+        self.data = data
+        self.next = next
+        self.prev = prev
+
+
 def insert_before_tail(head, tail, val):
     new_node = DLLNode(val)
 
@@ -19773,6 +20266,18 @@ def insert_before_tail(head, tail, val):
 #   Before: [1] <==> [3]        (head = [1], tail = [3])
 #   Call:   insert_before_tail(head, tail, 2)
 #   After:  [1] <==> [2] <==> [3]
+
+head = DLLNode(1)
+tail = DLLNode(3)
+head.next = tail
+tail.prev = head
+
+head = insert_before_tail(head, tail, 2)
+curr, vals = head, []
+while curr:
+    vals.append(curr.data)
+    curr = curr.next
+print(vals)  # Output: [1, 2, 3]
 
 # Time Complexity: O(1) — only a fixed number of pointer reassignments.
 # Space Complexity: O(1) — only one new node and a single reference variable `prev_node`.
@@ -19869,6 +20374,13 @@ Note :
 # Unlike implementations that assume `node` is strictly an interior node, the `if node.prev`
 # and `if node.next` checks safely handle head, tail, and single-node edge cases.
 
+class DLLNode:
+    def __init__(self, data=0, next=None, prev=None):
+        self.data = data
+        self.next = next
+        self.prev = prev
+
+
 # Delete a given node from a doubly linked list by relinking its neighbors
 def delete_dll_node(node):
     # Edge case: nothing to delete if the node reference is None
@@ -19889,6 +20401,20 @@ def delete_dll_node(node):
     node.prev = None
     node.next = None
 
+
+# Example usage: [1] <==> [2] <==> [3] -> delete [2] -> [1] <==> [3]
+head = DLLNode(1)
+second = DLLNode(2)
+tail = DLLNode(3)
+head.next, second.prev = second, head
+second.next, tail.prev = tail, second
+
+delete_dll_node(second)
+curr, vals = head, []
+while curr:
+    vals.append(curr.data)
+    curr = curr.next
+print(vals)  # Output: [1, 3]
 
 # Time Complexity: O(1) - Performs a fixed number of pointer reassignments regardless of list size.
 # Space Complexity: O(1) - Modifies pointers in-place without allocating extra memory.
@@ -20348,6 +20874,24 @@ class LRUCacheManual:
             del self.cache[lru.key]  # Remove from the dictionary to keep O(capacity) space
 
 
+# Example usage
+cache = LRUCacheManual(4)
+cache.set(1, 10)
+cache.set(2, 20)
+cache.set(3, 30)
+cache.set(4, 40)
+print(cache.get(1))  # Output: 10
+print(cache.get(2))  # Output: 20
+cache.set(5, 50)     # Evicts key 3
+print(cache.get(3))  # Output: -1
+print(cache.get(4))  # Output: 40
+cache.set(2, 200)    # Updates key 2 and moves to MRU
+print(cache.get(2))  # Output: 200
+cache.set(6, 60)     # Evicts key 1
+print(cache.get(1))  # Output: -1
+print(cache.get(5))  # Output: 50
+print(cache.get(6))  # Output: 60
+
 # Time Complexity: O(1) for get and set - dict operations and pointer updates are all constant time.
 # Space Complexity: O(capacity) - stores at most `capacity` entries in `self.cache` and `capacity` nodes (+ 2 dummy sentinels).
 ```
@@ -20500,7 +21044,7 @@ function assertEqual(actual, expected, desc) {
 }
 
 // Wrap tests in an IIFE to avoid global leaks
-(function runTests() {
+function runTests() {
     const cache = LRUCache(4);
 
     // 1) Fill to capacity
@@ -20543,7 +21087,9 @@ function assertEqual(actual, expected, desc) {
     assertEqual(cache.get(4), 40, '4 remains present');
 
     console.log('✅ All tests complete');
-})();
+}
+
+runTests();
 
 // Time Complexity: O(1)
 // Both 'get' and 'put' operations execute in constant time because:
@@ -20585,6 +21131,12 @@ If there is a cycle, return true; otherwise, return false.
 # - Empty list (`head is None`) or single-node acyclic list (`head.next is None`):
 #   `while fast and fast.next:` immediately evaluates to False and returns `False`.
 
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
 # Detect whether a linked list contains a cycle using slow and fast pointers
 def has_cycle(head):
     slow = head  # Tortoise: advances 1 step at a time
@@ -20601,6 +21153,14 @@ def has_cycle(head):
     # `fast` reached the end of the list, so no cycle is present
     return False
 
+
+# Example usage
+head = ListNode(1, ListNode(2))
+head.next.next = head  # Creating a cycle
+print(has_cycle(head))  # Output: True
+
+acyclic = ListNode(1, ListNode(2))
+print(has_cycle(acyclic))  # Output: False
 
 # Time Complexity: O(N) - In an acyclic list `fast` reaches the end in N/2 steps; with a cycle,
 #                         `slow` and `fast` meet within at most N steps.
@@ -20664,6 +21224,12 @@ Given the head of a linked list, if it has a cycle, find the node where the cycl
 # ==============================================================================
 
 
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
 # Returns the node where the cycle begins in a linked list, or None if acyclic.
 def detect_cycle_start(head):
     # Initialize slow (tortoise) and fast (hare) pointers at the head of the list
@@ -20705,6 +21271,13 @@ def detect_cycle_start(head):
 # - Empty list (`head is None`) or single node without self-loop: `while` exits
 #   immediately and the `else` branch returns `None`.
 # - Cycle starting at `head`: `p1` and `p2` meet right away (or at `head`).
+
+head = ListNode(1, ListNode(2, ListNode(3)))
+tail = head.next.next
+tail.next = head.next  # Creating a cycle at node with value 2
+
+cycle_start = detect_cycle_start(head)
+print(cycle_start.val if cycle_start else None)  # Output: 2
 
 # Complexity Analysis:
 # Time Complexity: O(N)
@@ -20825,6 +21398,12 @@ Given the head of a linked list with a cycle, remove the cycle and return the mo
 # ==============================================================================
 
 
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
 # Detects and removes a cycle in a linked list in-place, returning the head.
 def remove_cycle(head):
     # Initialize tortoise (`slow`) and hare (`fast`) pointers at the list head
@@ -20876,6 +21455,17 @@ def remove_cycle(head):
 # Edge cases:
 # - Empty list (`head is None`) or acyclic list: returns `head` unchanged.
 # - Cycle back to `head` (e.g., 1 -> 2 -> 3 -> 1): handled by `if p1 == p2` branch.
+
+head = ListNode(1, ListNode(2, ListNode(3)))
+tail = head.next.next
+tail.next = head.next  # Creating a cycle at node with value 2
+
+head = remove_cycle(head)
+curr, vals = head, []
+while curr:
+    vals.append(curr.val)
+    curr = curr.next
+print(vals)  # Output: [1, 2, 3]
 
 # Complexity Analysis:
 # Time Complexity: O(N)
@@ -21025,6 +21615,13 @@ Given a binary search tree, and a positive integer k, find the kth smallest elem
 # ==============================================================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Finds the k-th smallest value (1-indexed) in a BST using iterative in-order traversal.
 def kth_smallest(root, k):
     stack = []    # Explicit stack to simulate recursion during in-order traversal
@@ -21066,6 +21663,13 @@ def kth_smallest(root, k):
 # - Pops 10 (count=1), 30 (2), 40 (3), 45 (4), 50 (5), 60 (6), 65 (7), 80 (8) -> returns 80.
 # Edge cases:
 # - Empty tree (`root is None`) or `k` larger than total nodes: loop ends, returns -1.
+
+root = Node(
+    50,
+    Node(30, Node(10), Node(45, Node(40), None)),
+    Node(80, Node(60, None, Node(65)), Node(90)),
+)
+print(kth_smallest(root, 8))  # Output: 80
 
 # Complexity Analysis:
 # Time Complexity: O(H + k)
@@ -21328,6 +21932,13 @@ Result: [40, 20, 70, 50, 80, 10, 30, 90, 60]
 # ==============================================================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Performs Morris in-order traversal on a binary tree in O(1) auxiliary space.
 def morris_inorder_traversal(root):
     curr = root    # Pointer to the current node being processed
@@ -21375,6 +21986,13 @@ def morris_inorder_traversal(root):
 # - Empty tree (`root is None`): `while curr` never runs and returns `[]`.
 # - Left-skewed or right-skewed trees: handled cleanly; all temporary threads
 #   are removed (`pre.right = None`) so the input tree is left unmodified.
+
+root = Node(
+    50,
+    Node(30, Node(10), Node(45, Node(40), None)),
+    Node(80, Node(60, None, Node(65)), Node(90)),
+)
+print(morris_inorder_traversal(root))  # Output: [10, 30, 40, 45, 50, 60, 65, 80, 90]
 
 # Complexity Analysis:
 # Time Complexity: O(N)
@@ -21579,6 +22197,13 @@ Given a binary tree and a node B, find the path from the node B to the root of t
 # ==============================================================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Return the list of node values from `target` up to `root`, or [] if not found.
 def node_to_root_path(root, target):
     # Accumulates node values along the active DFS path from root downward
@@ -21624,6 +22249,14 @@ def node_to_root_path(root, target):
 #
 # node_to_root_path(root, 40) -> [40, 45, 30, 50]
 # node_to_root_path(root, 99) -> []  (target not in tree)
+
+root = Node(
+    50,
+    Node(30, Node(10), Node(45, Node(40), None)),
+    Node(80, Node(60, None, Node(65)), Node(90)),
+)
+print(node_to_root_path(root, 40))  # Output: [40, 45, 30, 50]
+print(node_to_root_path(root, 99))  # Output: []
 
 # ==============================================================================
 # COMPLEXITY ANALYSIS:
@@ -21789,6 +22422,13 @@ Approach:
 # ==============================================================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Find and return the LCA node of target values `p` and `q` in the binary tree
 # rooted at `root`, or `None` if either `p` or `q` is not present.
 def lca_path_tracing(root, p, q):
@@ -21849,6 +22489,22 @@ def lca_path_tracing(root, p, q):
 # lca_path_tracing(bst, 0, 5)   -> Node(2)  # paths diverge at 2
 # lca_path_tracing(bst, 2, 10)  -> None     # 10 is not in the tree
 # lca_path_tracing(bst, 10, 11) -> None     # neither node is in the tree
+
+bst = Node(
+    6,
+    Node(2, Node(0), Node(4, Node(3), Node(5))),
+    Node(8, Node(7), Node(9)),
+)
+for p, q in [(2, 8), (2, 4), (3, 5), (0, 5), (2, 10), (10, 11)]:
+    res = lca_path_tracing(bst, p, q)
+    print(f"LCA({p}, {q}) =", res.data if res else None)
+# Output:
+# LCA(2, 8) = 6
+# LCA(2, 4) = 2
+# LCA(3, 5) = 4
+# LCA(0, 5) = 2
+# LCA(2, 10) = None
+# LCA(10, 11) = None
 
 # ==============================================================================
 # COMPLEXITY ANALYSIS:
@@ -22088,6 +22744,13 @@ test(bst, 10, 11, null); // both missing
 # ==============================================================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Finds the Lowest Common Ancestor (LCA) node of values `p` and `q` in a BST.
 # Parameters:
 #   root: Root node of the BST (each node has `.data`, `.left`, `.right`) or None.
@@ -22115,6 +22778,24 @@ def lca_bst(root, p, q):
     # Reached only if `root` is None (empty tree)
     return None
 
+
+# Example BST:
+#        6
+#       / \
+#      2   8
+#     / \ / \
+#    0  4 7  9
+#      / \
+#     3   5
+bst = Node(
+    6,
+    Node(2, Node(0), Node(4, Node(3), Node(5))),
+    Node(8, Node(7), Node(9)),
+)
+print(lca_bst(bst, 2, 8).data)  # Output: 6
+print(lca_bst(bst, 2, 4).data)  # Output: 2
+print(lca_bst(bst, 3, 5).data)  # Output: 4
+print(lca_bst(bst, 0, 5).data)  # Output: 2
 
 # ==============================================================================
 # COMPLEXITY ANALYSIS
@@ -22311,6 +22992,13 @@ Given the Binary tree A representing the family tree, discover the earliest comm
 # ==========================================
 
 
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
 # Finds the lowest common ancestor of nodes `p` and `q` in the binary tree rooted at `root`.
 # Parameters:
 #   root: Current TreeNode (or None if we walked past a leaf / tree is empty).
@@ -22355,6 +23043,21 @@ def lowest_common_ancestor(root, p, q):
 # - LCA(node 60, node 65): at node 60, `root == p` triggers base case immediately -> returns 60.
 # - Edge case (empty tree): `root` is None -> returns None immediately.
 #
+n10 = TreeNode(10)
+n40 = TreeNode(40)
+n45 = TreeNode(45, n40, None)
+n30 = TreeNode(30, n10, n45)
+n65 = TreeNode(65)
+n60 = TreeNode(60, None, n65)
+n90 = TreeNode(90)
+n80 = TreeNode(80, n60, n90)
+root = TreeNode(50, n30, n80)
+
+print(lowest_common_ancestor(root, n10, n40).val)  # Output: 30
+print(lowest_common_ancestor(root, n40, n65).val)  # Output: 50
+print(lowest_common_ancestor(root, n60, n65).val)  # Output: 60
+print(lowest_common_ancestor(root, n10, n90).val)  # Output: 50
+
 # ==========================================
 # COMPLEXITY ANALYSIS
 # ==========================================
@@ -22580,6 +23283,13 @@ Given a binary search tree (BST) where exactly two nodes are swapped, you are re
 # ==========================================
 
 
+class Node:
+    def __init__(self, data=0, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
 # Recovers a BST in place when exactly two nodes have their `data` values swapped.
 # Parameters:
 #   root: Root TreeNode of the BST (or None if the tree is empty).
@@ -22641,6 +23351,14 @@ def recover_bst(root):
 # - At node 2, `prev` is 3 and `3 > 2`: `first` becomes node(3), `second` becomes node(2).
 # - After traversal, swapping `first.data` and `second.data` yields inorder [1, 2, 3, 4].
 #
+def inorder_list(node):
+    return inorder_list(node.left) + [node.data] + inorder_list(node.right) if node else []
+
+root = Node(3, Node(1), Node(4, Node(2), None))
+print("Before:", inorder_list(root))  # Output: Before: [1, 3, 2, 4]
+recover_bst(root)
+print("After :", inorder_list(root))  # Output: After : [1, 2, 3, 4]
+
 # ==========================================
 # COMPLEXITY ANALYSIS
 # ==========================================
@@ -22905,6 +23623,54 @@ def has_path_sum(root, target_sum):
     return has_path_sum(root.left, remaining) or has_path_sum(root.right, remaining)
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+# Example 1:
+#       5
+#      / \
+#     4   8
+#    /   / \
+#   11  13  4
+#  /  \      \
+# 7    2      1
+tree1 = TreeNode(
+    5,
+    TreeNode(4, TreeNode(11, TreeNode(7), TreeNode(2))),
+    TreeNode(8, TreeNode(13), TreeNode(4, None, TreeNode(1))),
+)
+print(has_path_sum(tree1, 22))  # Output: True
+
+# Example 2: negative values
+tree2 = TreeNode(
+    5,
+    TreeNode(4, TreeNode(-11)),
+    TreeNode(8, TreeNode(-13), TreeNode(4)),
+)
+print(has_path_sum(tree2, -1))  # Output: False
+
+# Edge cases: empty tree, single node, negative-only tree, simple balanced tree
+print(has_path_sum(None, 0))  # Output: False
+single = TreeNode(10)
+print(has_path_sum(single, 10))  # Output: True
+print(has_path_sum(single, 5))   # Output: False
+
+tree3 = TreeNode(-2, None, TreeNode(-3))
+print(has_path_sum(tree3, -5))  # Output: True
+print(has_path_sum(tree3, -2))  # Output: False
+
+tree4 = TreeNode(1, TreeNode(2), TreeNode(3))
+print(has_path_sum(tree4, 3))  # Output: True
+print(has_path_sum(tree4, 4))  # Output: True
+print(has_path_sum(tree4, 5))  # Output: False
+
+
 # Example walkthroughs & edge cases:
 # 1. Standard tree: 5 -> 4 -> 11 -> 2 with target_sum=22 -> True (5 + 4 + 11 + 2 == 22).
 # 2. Empty tree: `root=None, target_sum=0` -> False (no leaf exists).
@@ -23137,6 +23903,40 @@ def kth_smallest_bst(root, k):
     return ans
 
 
+# Minimal BST node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+# Test 1:
+#     2
+#    / \
+#   1   3
+bst1 = TreeNode(2, TreeNode(1), TreeNode(3))
+print(kth_smallest_bst(bst1, 2))  # Output: 2
+
+# Test 2:
+#      3
+#     /
+#    2
+#   /
+#  1
+bst2 = TreeNode(3, TreeNode(2, TreeNode(1)), None)
+print(kth_smallest_bst(bst2, 1))  # Output: 1
+
+# Test 3: k out of range
+print(kth_smallest_bst(bst2, 4))  # Output: None
+
+# Test 4: single-node tree
+bst3 = TreeNode(7)
+print(kth_smallest_bst(bst3, 1))  # Output: 7
+print(kth_smallest_bst(bst3, 2))  # Output: None
+
+
 # Example walkthrough:
 #       2
 #      / \
@@ -23268,6 +24068,30 @@ def height_in_edges(root):
     return 1 + max(height_in_edges(root.left), height_in_edges(root.right))
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+#        1
+#       / \
+#      2   3
+#     / \ / \
+#    4  5 6  7
+root = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5)),
+    TreeNode(3, TreeNode(6), TreeNode(7)),
+)
+print(height_in_edges(root))           # Output: 2
+print(height_in_edges(TreeNode(1)))    # Output: 0
+print(height_in_edges(None))           # Output: 0
+
+
 # Example walkthrough:
 #        1
 #       / \
@@ -23354,6 +24178,30 @@ def height_in_nodes(root):
     # Recursively compute the node-height of the left and right subtrees,
     # take the larger subtree height, and add 1 to count the current `root` node.
     return 1 + max(height_in_nodes(root.left), height_in_nodes(root.right))
+
+
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+#        1
+#       / \
+#      2   3
+#     / \ / \
+#    4  5 6  7
+root = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5)),
+    TreeNode(3, TreeNode(6), TreeNode(7)),
+)
+print(height_in_nodes(root))           # Output: 3
+print(height_in_nodes(TreeNode(1)))    # Output: 1
+print(height_in_nodes(None))           # Output: 0
 
 
 # Example walkthrough:
@@ -23479,6 +24327,39 @@ def diameter_of_binary_tree(root):
     height(root)
     # Return the global maximum diameter found across all candidate turning-point nodes.
     return max_diameter
+
+
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+# Test Case 1: Standard tree -> length = 3
+tree1 = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))
+print(diameter_of_binary_tree(tree1))  # Output: 3
+
+# Test Case 2: Skewed tree -> length = 2
+tree2 = TreeNode(1, None, TreeNode(2, None, TreeNode(3)))
+print(diameter_of_binary_tree(tree2))  # Output: 2
+
+# Test Case 3: Single node -> length = 0
+tree3 = TreeNode(1)
+print(diameter_of_binary_tree(tree3))  # Output: 0
+
+# Test Case 4: Diameter not passing through root -> length = 4
+tree4 = TreeNode(
+    1,
+    TreeNode(
+        2,
+        TreeNode(3, TreeNode(5), None),
+        TreeNode(4, None, TreeNode(6)),
+    ),
+)
+print(diameter_of_binary_tree(tree4))  # Output: 4
 
 
 # Example walkthroughs & edge cases:
@@ -23744,6 +24625,34 @@ def level_order(root):
     return result
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+print(level_order(None))  # Output: []
+
+single = TreeNode(1)
+print(level_order(single))  # Output: [[1]]
+
+balanced = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5)),
+    TreeNode(3, TreeNode(6), TreeNode(7)),
+)
+print(level_order(balanced))  # Output: [[1], [2, 3], [4, 5, 6, 7]]
+
+skewed = TreeNode(1, TreeNode(2, TreeNode(3)))
+print(level_order(skewed))  # Output: [[1], [2], [3]]
+
+mixed = TreeNode(1, None, TreeNode(2, TreeNode(3)))
+print(level_order(mixed))  # Output: [[1], [2], [3]]
+
+
 # Example walkthroughs & edge cases:
 # 1) Empty tree (`root is None`) -> returns [].
 # 2) Single node (1) -> returns [[1]].
@@ -23944,6 +24853,60 @@ def connect_next_pointers_bfs(root):
                 queue.append(node.right)
 
     return root
+
+
+# Minimal binary tree node definition with `next` pointer
+class Node:
+    def __init__(self, data, left=None, right=None, next=None):
+        self.data = data
+        self.left = left
+        self.right = right
+        self.next = next
+
+
+def _format_next_levels(root):
+    levels = []
+    level_start = root
+    while level_start:
+        curr = level_start
+        chain = []
+        next_level_start = None
+        while curr:
+            chain.append(f"{curr.data}->{curr.next.data if curr.next else 'None'}")
+            if not next_level_start:
+                next_level_start = curr.left or curr.right
+            curr = curr.next
+        levels.append(" ".join(chain))
+        level_start = next_level_start
+    return levels
+
+
+# Driver code / Example usage
+print(connect_next_pointers_bfs(None))  # Output: None
+
+single = Node(1)
+connect_next_pointers_bfs(single)
+print(_format_next_levels(single))  # Output: ['1->None']
+
+perfect = Node(
+    1,
+    Node(2, Node(4), Node(5)),
+    Node(3, Node(6), Node(7)),
+)
+connect_next_pointers_bfs(perfect)
+print(_format_next_levels(perfect))  # Output: ['1->None', '2->3 3->None', '4->5 5->6 6->7 7->None']
+
+skewed = Node(1, Node(2, Node(3)))
+connect_next_pointers_bfs(skewed)
+print(_format_next_levels(skewed))  # Output: ['1->None', '2->None', '3->None']
+
+imperfect = Node(
+    10,
+    Node(5, None, Node(8)),
+    Node(20, None, Node(25)),
+)
+connect_next_pointers_bfs(imperfect)
+print(_format_next_levels(imperfect))  # Output: ['10->None', '5->20 20->None', '8->25 25->None']
 
 
 # ==============================================================================
@@ -24217,6 +25180,39 @@ def connect_next_pointers_constant_space(root):
 
     # Return the root of the modified tree.
     return root
+
+
+# Minimal perfect binary tree node definition with `next` pointer
+class Node:
+    def __init__(self, data, left=None, right=None, next=None):
+        self.data = data
+        self.left = left
+        self.right = right
+        self.next = next
+
+
+def _format_next_levels(root):
+    levels = []
+    level_start = root
+    while level_start:
+        curr = level_start
+        chain = []
+        while curr:
+            chain.append(f"{curr.data}->{curr.next.data if curr.next else 'None'}")
+            curr = curr.next
+        levels.append(" ".join(chain))
+        level_start = level_start.left
+    return levels
+
+
+# Driver code / Example usage
+perfect = Node(
+    1,
+    Node(2, Node(4), Node(5)),
+    Node(3, Node(6), Node(7)),
+)
+connect_next_pointers_constant_space(perfect)
+print(_format_next_levels(perfect))  # Output: ['1->None', '2->3 3->None', '4->5 5->6 6->7 7->None']
 
 
 # ==============================================================================
@@ -24509,6 +25505,42 @@ def vertical_order_traversal(root):
     return [col_map[c] for c in range(min_col, max_col + 1)]
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+print(vertical_order_traversal(None))  # Output: []
+
+single = TreeNode(1)
+print(vertical_order_traversal(single))  # Output: [[1]]
+
+perfect = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5)),
+    TreeNode(3, TreeNode(6), TreeNode(7)),
+)
+print(vertical_order_traversal(perfect))  # Output: [[4], [2], [1, 5, 6], [3], [7]]
+
+unbalanced = TreeNode(
+    1,
+    TreeNode(2, None, TreeNode(4)),
+    TreeNode(3, None, TreeNode(5)),
+)
+print(vertical_order_traversal(unbalanced))  # Output: [[2], [1, 4], [3], [5]]
+
+complex_tree = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4, None, TreeNode(6)), None),
+    TreeNode(3, None, TreeNode(5, TreeNode(7), None)),
+)
+print(vertical_order_traversal(complex_tree))  # Output: [[4], [2, 6], [1], [3, 7], [5]]
+
+
 # ==============================================================================
 # Example Test Cases (Conceptual Trace)
 # ==============================================================================
@@ -24763,6 +25795,36 @@ def top_view(root):
     return [col_map[c] for c in range(min_col, max_col + 1)]
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+print(top_view(None))               # Output: []
+print(top_view(TreeNode(1)))        # Output: [1]
+
+skewed_right = TreeNode(1, None, TreeNode(2, None, TreeNode(3)))
+print(top_view(skewed_right))       # Output: [1, 2, 3]
+
+mixed = TreeNode(
+    1,
+    TreeNode(2, None, TreeNode(4)),
+    TreeNode(3, TreeNode(5), None),
+)
+print(top_view(mixed))              # Output: [2, 1, 3]
+
+complex_tree = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5, None, TreeNode(7))),
+    TreeNode(3, None, TreeNode(6, TreeNode(8), None)),
+)
+print(top_view(complex_tree))       # Output: [4, 2, 1, 3, 6]
+
+
 # ==============================================================================
 # COMPLEXITY ANALYSIS
 # ==============================================================================
@@ -24997,6 +26059,33 @@ def bottom_view(root):
     return [col_map[c] for c in range(min_col, max_col + 1)]
 
 
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+# Driver code / Example usage
+print(bottom_view(None))            # Output: []
+print(bottom_view(TreeNode(1)))     # Output: [1]
+
+unbalanced = TreeNode(
+    1,
+    TreeNode(2, None, TreeNode(4)),
+    TreeNode(3, None, TreeNode(5)),
+)
+print(bottom_view(unbalanced))      # Output: [2, 4, 3, 5]
+
+complex_tree = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5, None, TreeNode(7))),
+    TreeNode(3, None, TreeNode(6, TreeNode(8), None)),
+)
+print(bottom_view(complex_tree))    # Output: [4, 2, 5, 8, 6]
+
+
 # Complexity Analysis:
 # - Time Complexity: O(N) — each of the N nodes is enqueued and dequeued once,
 #   and building the result iterates across at most N contiguous columns.
@@ -25208,6 +26297,46 @@ def invert_tree(root):
 
     # Return the root of the now-inverted tree
     return root
+
+
+# Minimal binary tree node definition
+class TreeNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right
+
+
+def _level_order(root):
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.data)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        res.append(level)
+    return res
+
+
+# Driver code / Example usage
+perfect = TreeNode(
+    1,
+    TreeNode(2, TreeNode(4), TreeNode(5)),
+    TreeNode(3, TreeNode(6), TreeNode(7)),
+)
+print(_level_order(perfect))               # Output: [[1], [2, 3], [4, 5, 6, 7]]
+invert_tree(perfect)
+print(_level_order(perfect))               # Output: [[1], [3, 2], [7, 6, 5, 4]]
+
+mixed = TreeNode(1, TreeNode(2, None, TreeNode(4)), TreeNode(3))
+invert_tree(mixed)
+print(_level_order(mixed))                 # Output: [[1], [3, 2], [4]]
 
 
 # Complexity Analysis:
@@ -25742,6 +26871,27 @@ class MyHashMapSeparateChaining:
             # Advance both pointers down the linked list.
             prev = curr
             curr = curr.next
+
+
+# Driver code / Example usage
+hmap = MyHashMapSeparateChaining()
+hmap.put("India", 300)
+hmap.put("Japan", 175)
+hmap.put("SriLanka", 73)
+hmap.put("Pakistan", 200)
+hmap.put("Australia", 156)
+
+print(hmap.get("India"))     # Output: 300
+print(hmap.get("China"))     # Output: -1
+
+hmap.put("China", 290)
+print(hmap.get("China"))     # Output: 290
+
+hmap.put("India", 310)       # Update existing key
+print(hmap.get("India"))     # Output: 310
+
+hmap.remove("Japan")
+print(hmap.get("Japan"))     # Output: -1
 
 
 # ======================================================================================
@@ -26606,6 +27756,15 @@ def most_varied_meal_combo(restaurants):
     return {"restaurant": best_restaurant, "cuisines_count": max_combo}
 
 
+# Driver code / Example usage
+restaurants = [
+    {"name": "Spice Hub", "cuisines": ["Indian", "Thai"]},
+    {"name": "Global Bites", "cuisines": ["Italian", "Mexican", "Japanese", "French"]},
+    {"name": "Corner Cafe", "cuisines": ["American"]},
+]
+print(most_varied_meal_combo(restaurants))  # Output: {'restaurant': 'Global Bites', 'cuisines_count': 4}
+
+
 # Time Complexity: O(N) - Single pass over all N restaurants (`len()` on a list is O(1))
 # Space Complexity: O(1) - Only a fixed number of scalar variables are used
 ```
@@ -27318,6 +28477,13 @@ def pair_sum_brute(arr, target):
     # No pair summed to target after checking all unique pairs
     return False
 
+
+# Driver code / Example usage
+print(pair_sum_brute([1, 2, 3, 4, 5], 6))   # Output: True
+print(pair_sum_brute([1, 2, 3, 4, 5], 10))  # Output: False
+print(pair_sum_brute([3], 6))               # Output: False
+
+
 # Complexity Analysis:
 # Time Complexity: O(N^2)
 # - Checks up to N * (N - 1) / 2 pairs in the worst case.
@@ -27372,6 +28538,13 @@ def pair_sum_bs(arr, target):
     # Exhausted all indices without finding a matching complement
     return False
 
+
+# Driver code / Example usage
+print(pair_sum_bs([1, 2, 3, 4, 5], 6))   # Output: True
+print(pair_sum_bs([1, 2, 3, 4, 5], 10))  # Output: False
+print(pair_sum_bs([3], 6))               # Output: False
+
+
 # Examples:
 # pair_sum_bs([1, 2, 3, 4, 5], 6)  -> True  (1 + 5 = 6, or 2 + 4 = 6)
 # pair_sum_bs([1, 2, 3, 4, 5], 10) -> False (largest pair is 4 + 5 = 9)
@@ -27421,6 +28594,13 @@ def pair_sum_set(arr, target):
 
     # No pair in `arr` sums to `target`
     return False
+
+
+# Driver code / Example usage
+print(pair_sum_set([4, 1, 5, 2, 3], 6))   # Output: True
+print(pair_sum_set([1, 2, 3, 4, 5], 10))  # Output: False
+print(pair_sum_set([3], 6))               # Output: False
+
 
 # Examples:
 # pair_sum_set([4, 1, 5, 2, 3], 6)  -> True  (4 + 2 = 6, works even when unsorted)
@@ -27488,6 +28668,12 @@ def pair_sum_two_pointers(arr, target):
 
     # Pointers met without finding a valid pair
     return False
+
+
+# Driver code / Example usage
+print(pair_sum_two_pointers([1, 2, 3, 4, 5], 6))   # Output: True
+print(pair_sum_two_pointers([1, 2, 3, 4, 5], 10))  # Output: False
+
 
 # Examples:
 # pair_sum_two_pointers([1, 2, 3, 4, 5], 6)  -> True
@@ -27652,6 +28838,13 @@ def gen_parens_proactive(n):
     dfs("", 0, 0)
     return res
 
+
+# Driver code / Example usage
+print(gen_parens_proactive(2))  # Output: ['(())', '()()']
+print(gen_parens_proactive(3))  # Output: ['((()))', '(()())', '(())()', '()(())', '()()()']
+print(gen_parens_proactive(0))  # Output: ['']
+
+
 # Examples:
 # gen_parens_proactive(2) -> ['(())', '()()']
 # gen_parens_proactive(3) -> ['((()))', '(()())', '(())()', '()(())', '()()()']
@@ -27790,6 +28983,13 @@ def gen_parens_reactive(n):
     # Start recursion from the empty string
     dfs("")
     return res
+
+
+# Driver code / Example usage
+print(gen_parens_reactive(2))  # Output: ['(())', '()()']
+print(gen_parens_reactive(3))  # Output: ['((()))', '(()())', '(())()', '()(())', '()()()']
+print(gen_parens_reactive(0))  # Output: ['']
+
 
 # Examples:
 # gen_parens_reactive(2) -> ['(())', '()()']
@@ -27956,6 +29156,12 @@ def gen_parens_stack(n):
 
     return res
 
+
+# Driver code / Example usage
+print(gen_parens_stack(2))  # Output: ['(())', '()()']
+print(gen_parens_stack(3))  # Output: ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+
 # Examples:
 # gen_parens_stack(2) -> ['(())', '()()']
 # gen_parens_stack(3) -> ['((()))', '(()())', '(())()', '()(())', '()()()']
@@ -28098,6 +29304,12 @@ def gen_parens_dp(n):
     # `dp[n]` contains all valid sequences for `n` pairs
     return dp[n]
 
+
+# Driver code / Example usage
+print(gen_parens_dp(2))  # Output: ['()()', '(())']
+print(gen_parens_dp(3))  # Output: ['()()()', '()(())', '(())()', '(()())', '((()))']
+
+
 # Examples:
 # gen_parens_dp(2) -> ['()()', '(())']
 # gen_parens_dp(3) -> ['()()()', '()(())', '(())()', '(()())', '((()))']
@@ -28238,6 +29450,11 @@ def pascal_triangle_2d(n):
 
     return triangle
 
+
+# Driver code / Example usage
+print(pascal_triangle_2d(5))  # Output: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]
+
+
 # Example:
 # pascal_triangle_2d(5) ->
 # [
@@ -28362,6 +29579,13 @@ def pascal_row_ncr_single(n):
     # Return the complete list of Binomial Coefficients for row `n`
     return row
 
+
+# Driver code / Example usage
+print(pascal_row_ncr_single(4))  # Output: [1, 4, 6, 4, 1]
+print(pascal_row_ncr_single(0))  # Output: [1]
+print(pascal_row_ncr_single(5))  # Output: [1, 5, 10, 10, 5, 1]
+
+
 # Example (0-indexed row 4):
 # pascal_row_ncr_single(4) -> [1, 4, 6, 4, 1]
 #   k = 1: val = 1 * (4 - 1 + 1) // 1 = 4
@@ -28455,6 +29679,21 @@ def pascal_triangle_ncr(n):
     # Use a list comprehension to generate each 0-indexed row `i` from 0 to n - 1
     # Row `i` contains `i + 1` Binomial Coefficients: [C(i, 0), C(i, 1), ..., C(i, i)]
     return [pascal_row_ncr_single(i) for i in range(n)]
+
+
+# Helper for single row using iterative nCr (makes snippet self-contained)
+def pascal_row_ncr_single(n):
+    row = [1] * (n + 1)
+    val = 1
+    for k in range(1, n + 1):
+        val = val * (n - k + 1) // k
+        row[k] = val
+    return row
+
+
+# Driver code / Example usage
+print(pascal_triangle_ncr(5))  # Output: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]
+
 
 # Example: Generate 5 rows of Pascal's Triangle (rows 0 to 4)
 # pascal_triangle_ncr(5) returns:
@@ -29455,6 +30694,23 @@ class MinHeap:
                 break
 
 
+# Driver code / Example usage
+min_heap = MinHeap()
+for val in [10, 5, 20, 1, 15]:
+    min_heap.push(val)
+print(min_heap.peek())  # Output: 1
+print(min_heap.pop())   # Output: 1
+print(min_heap.pop())   # Output: 5
+print(min_heap.heap)    # Output: [10, 15, 20]
+
+builtin_heap = MinHeapBuiltin()
+for val in [10, 5, 20, 1, 15]:
+    builtin_heap.push(val)
+print(builtin_heap.peek())  # Output: 1
+print(builtin_heap.pop())   # Output: 1
+print(builtin_heap.size())  # Output: 4
+
+
 # COMPLEXITY ANALYSIS:
 # Time Complexity:
 # - push(): O(log N) -> In the worst case, _bubble_up traverses from leaf to root (tree height).
@@ -29894,6 +31150,17 @@ class PriorityQueue:
     # Helper to check whether the priority queue has no elements
     def is_empty(self):
         return len(self.heap) == 0
+
+
+# Driver code / Example usage
+pq = PriorityQueue()
+pq.add(10)
+pq.add(3)
+pq.add(7)
+print(pq.peek())  # Output: 3
+print(pq.poll())  # Output: 3
+print(pq.poll())  # Output: 7
+print(pq.size())  # Output: 1
 
 
 # COMPLEXITY ANALYSIS:
@@ -30722,6 +31989,11 @@ def process_heap_queries(queries):
 
     # Return all collected query outputs.
     return results
+
+
+# Driver code / Example usage
+print(process_heap_queries([[2], [1, 5], [1, 2], [3], [2], [3]]))  # Output: [-1, 2, 2, 5]
+print(process_heap_queries([[1, 5], [1, 3], [1, 1], [2], [2]]))    # Output: [1, 3]
 
 
 # Example walkthrough:
@@ -32148,6 +33420,10 @@ function factorial(n) {
   // We simply go deeper. We never "branch out" to calculate (n-2) separately.
   return n * factorial(n - 1);
 }
+
+// Example usage
+console.log(factorial(5)); // Output: 120
+console.log(factorial(0)); // Output: 1
 ```
 
 ```python
@@ -34300,12 +35576,25 @@ Two BSTs: root=1 with right child=2, and root=2 with left child=1.
 # delegates directly to num_trees(n), which computes dp[0..n] using the
 # Catalan recurrence.
 
+def num_trees(n):
+    dp = [0] * (n + 1)
+    dp[0] = 1
+    for i in range(1, n + 1):
+        for j in range(i):
+            dp[i] += dp[j] * dp[i - 1 - j]
+    return dp[n]
+
 # Wrapper that returns the number of structurally unique BSTs for keys 1..n.
 # Parameter n: number of distinct keys (values 1..n); expects n >= 1 per num_trees.
 # Returns: the n-th Catalan number representing the count of unique BSTs.
 def count_unique_bsts(n):
     # Delegate to the bottom-up DP implementation in num_trees(n)
     return num_trees(n)
+
+# Example usage
+print(count_unique_bsts(1))  # Output: 1
+print(count_unique_bsts(2))  # Output: 2
+print(count_unique_bsts(3))  # Output: 5
 
 # COMPLEXITY ANALYSIS (via num_trees):
 # Time Complexity: O(N^2) — nested loops over all left/right subtree partitions up to n
@@ -34655,9 +35944,33 @@ Only valid number is 3.
 #
 # Time Complexity:  O(A * B) with prefix-sum transition optimization (or O(A * B * 10) with direct digit loop).
 # Space Complexity: O(B) with rolling DP arrays (or O(A * B) with a full 2D DP table).
+def count_digit_sum_iterative(A, B):
+    MOD = 10**9 + 7
+    if A <= 0 or B < 1 or B > 9 * A:
+        return 0
+    dp = [0] * (B + 1)
+    for s in range(1, min(9, B) + 1):
+        dp[s] = 1
+    for _ in range(2, A + 1):
+        prefix = [0] * (B + 1)
+        prefix[0] = dp[0]
+        for s in range(1, B + 1):
+            prefix[s] = (prefix[s - 1] + dp[s]) % MOD
+        next_dp = [0] * (B + 1)
+        for s in range(B + 1):
+            left = max(0, s - 9)
+            next_dp[s] = (prefix[s] - (prefix[left - 1] if left > 0 else 0)) % MOD
+        dp = next_dp
+    return dp[B]
+
+
 def count_numbers_with_sum(A, B):
     # Delegate the computation to the iterative Digit DP implementation
     return count_digit_sum_iterative(A, B)
+
+# Example usage
+print(count_numbers_with_sum(2, 4))  # Output: 4
+print(count_numbers_with_sum(1, 3))  # Output: 1
 ```
 
 ```javascript
@@ -36077,6 +37390,20 @@ def create_adj_matrix(n, edges, directed=False):
     return matrix
 
 
+# Example usage
+edges = [(1, 3), (1, 2), (3, 4), (3, 5), (2, 5), (4, 5), (4, 6)]
+n = 6
+adj_matrix = create_adj_matrix(n, edges)
+for row in adj_matrix[1:]:
+    print(row[1:])
+# Output:
+# [0, 1, 1, 0, 0, 0]
+# [1, 0, 0, 0, 1, 0]
+# [1, 0, 0, 1, 1, 0]
+# [0, 0, 1, 0, 1, 1]
+# [0, 1, 1, 1, 0, 0]
+# [0, 0, 0, 1, 0, 0]
+
 # Time Complexity: O(N^2)
 # Space Complexity: O(N^2)
 ```
@@ -36209,6 +37536,11 @@ def create_adj_list(edges, directed=False):
     return adj
 
 
+# Example usage
+weighted_edges = [(1, 2, 5), (1, 3, 7), (3, 4, 9)]
+print(dict(create_adj_list(weighted_edges)))
+# Output: {1: [(2, 5), (3, 7)], 2: [(1, 5)], 3: [(1, 7), (4, 9)], 4: [(3, 9)]}
+
 # Time Complexity: O(V + E)
 # Space Complexity: O(V + E)
 ```
@@ -36338,6 +37670,18 @@ def dfs_traversal(adj, start_node, num_nodes):
     return traversal
 
 
+# Example usage
+adj = {
+    1: [2, 4],
+    2: [1, 3, 5],
+    3: [2, 5],
+    4: [1, 5],
+    5: [2, 3, 4, 6, 7],
+    6: [5],
+    7: [5],
+}
+print(dfs_traversal(adj, 1, 7))  # Output: [1, 2, 3, 5, 4, 6, 7]
+
 # Time Complexity: O(V + E) - Every reachable vertex is visited once and every incident edge is inspected once (or twice in an undirected graph).
 # Space Complexity: O(V) - For the visited array, traversal result list, and recursion call stack depth in the worst case (skewed graph).
 ```
@@ -36458,6 +37802,13 @@ def has_cycle_undirected(adj, num_nodes):
     return False
 
 
+# Example usage
+adj_cyclic = {1: [2, 3], 2: [1, 3], 3: [1, 2]}
+print(has_cycle_undirected(adj_cyclic, 3))  # Output: True
+
+adj_acyclic = {1: [2], 2: [1, 3], 3: [2]}
+print(has_cycle_undirected(adj_acyclic, 3))  # Output: False
+
 # Time Complexity: O(V + E) - Each vertex is visited once and each undirected edge is examined at most twice.
 # Space Complexity: O(V) - For the visited array and the recursion call stack in the worst case.
 ```
@@ -36520,6 +37871,26 @@ function hasCycleInefficient(numVertices, graph) {
 
   return false; // No cycles found from any starting point.
 }
+
+// Example usage
+const graph1 = [
+  [{ neighbor: 1 }, { neighbor: 2 }],
+  [{ neighbor: 2 }],
+  [{ neighbor: 3 }],
+  [{ neighbor: 1 }],
+  []
+];
+console.log("Graph 1 has cycle:", hasCycleInefficient(5, graph1)); // Output: true
+
+const graph2 = [
+  [{ neighbor: 1 }, { neighbor: 2 }],
+  [{ neighbor: 3 }, { neighbor: 4 }],
+  [{ neighbor: 3 }],
+  [],
+  []
+];
+console.log("Graph 2 has cycle:", hasCycleInefficient(5, graph2)); // Output: false
+
 // Time Complexity: O(V * (V+E)) - Very high due to repeated computations.
 // Space Complexity: O(V) for the visited array and recursion stack.
 ```
@@ -36566,6 +37937,13 @@ def has_cycle_directed_colors(adj, num_nodes):
     # No cycles found in any component
     return False
 
+
+# Example usage
+adj_cyclic = {1: [2, 3], 2: [3], 3: [4], 4: [2], 5: []}
+print(has_cycle_directed_colors(adj_cyclic, 5))  # Output: True
+
+adj_acyclic = {1: [2, 3], 2: [4, 5], 3: [4], 4: [], 5: []}
+print(has_cycle_directed_colors(adj_acyclic, 5))  # Output: False
 
 # Time Complexity: O(V + E) - Each vertex and directed edge is processed at most once.
 # Space Complexity: O(V) - For the state array and the recursion call stack depth in the worst case.
@@ -36724,6 +38102,13 @@ def detect_cycle_dfs(adj, num_nodes):
     return False
 
 
+# Example usage
+adj1 = {1: [2, 3], 2: [4], 3: [4], 4: [1], 5: [2]}
+print(detect_cycle_dfs(adj1, 5))  # Output: True
+
+adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
+print(detect_cycle_dfs(adj2, 5))  # Output: False
+
 # Time Complexity: O(V + E) - Each vertex and directed edge is visited once.
 # Space Complexity: O(V) - For the visited array, rec_stack array, and recursion call stack depth.
 ```
@@ -36879,6 +38264,13 @@ def detect_cycle_kahns(adj, num_nodes):
     return count != num_nodes
 
 
+# Example usage
+adj1 = {1: [2, 3], 2: [4], 3: [4], 4: [1], 5: [2]}
+print(detect_cycle_kahns(adj1, 5))  # Output: True
+
+adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
+print(detect_cycle_kahns(adj2, 5))  # Output: False
+
 # Time Complexity: O(V + E), where V = num_nodes and E is the number of edges.
 # Computing in-degrees and processing each vertex and edge in the BFS loop each take O(V + E).
 # Space Complexity: O(V) auxiliary space for the in_degree list and the BFS deque
@@ -37024,6 +38416,13 @@ def has_path_bfs(adj, source, dest, num_nodes):
     return False
 
 
+# Example usage
+adj1 = {1: [2, 3], 2: [4], 3: [4], 4: [1], 5: [2]}
+print(has_path_bfs(adj1, 1, 5, 5))  # Output: False
+
+adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
+print(has_path_bfs(adj2, 1, 5, 5))  # Output: True
+
 # Time Complexity: O(V + E), where V = num_nodes and E is the number of edges.
 # In the worst case, BFS visits every vertex and explores every outgoing edge reachable from source.
 # Space Complexity: O(V) auxiliary space for the visited list and the BFS deque
@@ -37145,6 +38544,13 @@ def has_path_dfs(adj, source, dest, num_nodes):
     # Start the DFS traversal from `source` (also handles the edge case where `source == dest`).
     return dfs(source)
 
+
+# Example usage
+adj1 = {1: [2, 3], 2: [4], 3: [4], 4: [1], 5: [2]}
+print(has_path_dfs(adj1, 1, 5, 5))  # Output: False
+
+adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
+print(has_path_dfs(adj2, 1, 5, 5))  # Output: True
 
 # Time Complexity: O(V + E), where V = num_nodes and E = total number of edges in `adj`.
 # Each node and outgoing edge is explored at most once.
@@ -37315,6 +38721,20 @@ def bfs_traversal(adj, start, num_nodes):
     return traversal
 
 
+# Example usage
+adj_list = [
+    [1, 4],        # 0
+    [0, 2, 3],     # 1
+    [1, 3],        # 2
+    [1, 2, 4, 5],  # 3
+    [0, 3],        # 4
+    [3, 6, 7],     # 5
+    [5],           # 6
+    [5],           # 7
+]
+print(bfs_traversal(adj_list, 3, 7))
+# Output: [(3, 0), (1, 1), (2, 1), (4, 1), (5, 1), (0, 2), (6, 2), (7, 2)]
+
 # Time Complexity: O(V + E), where V is the number of vertices and E is the number of edges.
 # Space Complexity: O(V) for the `visited` list, `queue`, and `traversal` output list.
 ```
@@ -37472,6 +38892,16 @@ def multisource_bfs(grid, sources):
     # Return the distance grid (cells remain -1 if `sources` was empty).
     return dist
 
+
+# Example usage
+grid = [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+]
+sources = [(0, 0), (2, 2)]
+print(multisource_bfs(grid, sources))
+# Output: [[0, 1, 2], [1, 2, 1], [2, 1, 0]]
 
 # Time Complexity: O(R * C), where R = rows and C = cols, as each cell is visited at most once.
 # Space Complexity: O(R * C) for the `dist` matrix and the BFS `queue` in the worst case.
@@ -37828,6 +39258,13 @@ def prim_mst(num_nodes, edges):
     return mst_cost
 
 
+# Example usage
+edges = [
+    (1, 2, 7), (1, 4, 8), (2, 4, 3), (2, 3, 6),
+    (3, 4, 4), (3, 5, 2), (3, 6, 5), (4, 5, 3), (5, 6, 5),
+]
+print(prim_mst(6, edges))  # Output: 20
+
 # Time Complexity: O(E log V), where V = num_nodes and E = len(edges).
 # Each edge is pushed/popped at most once per direction in the binary heap (`O(E log E) = O(E log V)`).
 # Space Complexity: O(V + E) for the adjacency list `adj`, `visited` array, and `min_heap`.
@@ -38046,6 +39483,13 @@ def kruskal_mst(num_nodes, edges):
     return mst_cost
 
 
+# Example usage
+edges1 = [[1, 2, 1], [2, 3, 4], [1, 4, 3], [4, 3, 2], [1, 3, 10]]
+print(kruskal_mst(4, edges1))  # Output: 6
+
+edges2 = [[1, 2, 1], [2, 3, 2], [3, 4, 4], [1, 4, 3]]
+print(kruskal_mst(4, edges2))  # Output: 6
+
 # Example Walkthrough (for 1-based nodes):
 # num_nodes = 4, edges = [[1, 2, 1], [2, 3, 4], [1, 4, 3], [4, 3, 2], [1, 3, 10]]
 # Sorted by weight: [1, 2, 1], [4, 3, 2], [1, 4, 3], [2, 3, 4], [1, 3, 10]
@@ -38241,9 +39685,39 @@ This implementation uses a Min-Heap for the priority queue to achieve an efficie
 # Space Complexity: O(A + M) / O(V + E)
 # - The adjacency list stores 2*M entries across A + 1 lists, plus O(A) for visited tracking
 #   and up to O(M) for entries in the min-heap.
+import heapq
+from collections import defaultdict
+
+
+def prim_mst(num_nodes, edges):
+    adj = defaultdict(list)
+    for u, v, wt in edges:
+        adj[u].append((wt, v))
+        adj[v].append((wt, u))
+    visited = [False] * (num_nodes + 1)
+    min_heap = [(0, 1)]
+    mst_cost = 0
+    edges_count = 0
+    while min_heap and edges_count < num_nodes:
+        wt, u = heapq.heappop(min_heap)
+        if visited[u]:
+            continue
+        visited[u] = True
+        mst_cost += wt
+        edges_count += 1
+        for weight, neighbor in adj[u]:
+            if not visited[neighbor]:
+                heapq.heappush(min_heap, (weight, neighbor))
+    return mst_cost
+
+
 def commutable_islands(A, B):
     # A = num islands, B = edges [[u, v, wt]]
     return prim_mst(A, B)
+
+# Example usage
+print(commutable_islands(4, [[1, 2, 1], [2, 3, 4], [1, 4, 3], [4, 3, 2], [1, 3, 10]]))  # Output: 6
+print(commutable_islands(4, [[1, 2, 1], [2, 3, 2], [3, 4, 4], [1, 4, 3]]))  # Output: 6
 ```
 
 ```javascript
@@ -38566,6 +40040,17 @@ def shortest_path_unweighted(adj, source, dest, num_nodes):
     return -1
 
 
+# Example usage
+adj = {
+    1: [2, 6],
+    2: [1, 3, 4],
+    3: [2, 5],
+    4: [2, 5, 6],
+    5: [3, 4],
+    6: [1, 4],
+}
+print(shortest_path_unweighted(adj, 1, 5, 6))  # Output: 3
+
 # Example Walkthrough:
 # Suppose edges are (1-2), (2-4), (4-5), (2-3), (3-5), and a weight-2 edge (1-4) split via dummy node 6:
 # 1 -> 2 -> 4 -> 5 gives shortest_path_unweighted(adj, 1, 5, 6) == 3 (or 2 without dummy split on 1->2->4 if dest=4).
@@ -38811,6 +40296,15 @@ def dijkstra(num_nodes, edges, source):
 
     return dist
 
+
+# Example usage
+num_cities = 7
+city_connections = [
+    [0, 1, 10], [0, 3, 40], [1, 2, 10], [2, 3, 10],
+    [3, 4, 2], [4, 5, 3], [4, 6, 8], [5, 6, 3],
+]
+print(dijkstra(num_cities, city_connections, 0)[:num_cities])
+# Output: [0, 10, 20, 30, 32, 35, 38]
 
 # Example Walkthrough (0-based cities):
 # num_nodes = 7, source = 0
@@ -39078,6 +40572,10 @@ def topological_sort_kahns(num_nodes, edges):
     return topo_order
 
 
+# Example usage
+print(topological_sort_kahns(5, [(2, 1), (3, 1), (4, 2), (4, 3)]))  # Output: [4, 5, 2, 3, 1]
+print(topological_sort_kahns(4, [(2, 1), (1, 3), (3, 2), (3, 4)]))  # Output: []
+
 # Time Complexity: O(V + E), where V = num_nodes and E = len(edges).
 #   Building the graph takes O(V + E), and each vertex and edge is processed once in BFS.
 # Space Complexity: O(V + E) for the adjacency list, in_degree array, queue, and output list.
@@ -39234,6 +40732,10 @@ def topological_sort_dfs(num_nodes, edges):
     # Step 3: Reverse the post-order stack so dependencies appear before dependents.
     return stack[::-1]
 
+
+# Example usage
+print(topological_sort_dfs(5, [(2, 1), (3, 1), (4, 2), (4, 3)]))  # Output: [5, 4, 3, 2, 1]
+print(topological_sort_dfs(4, [(2, 1), (1, 3), (3, 2), (3, 4)]))  # Output: []
 
 # Time Complexity: O(V + E), where V = num_nodes and E = len(edges).
 #   Each vertex and directed edge is visited once across all DFS calls.
@@ -39734,6 +41236,11 @@ def topological_sort_lexicographical(num_nodes, edges):
     return result
 
 
+# Example usage
+print(topological_sort_lexicographical(6, [(6, 3), (6, 1), (5, 1), (5, 2), (3, 4), (4, 2)]))
+# Output: [5, 6, 1, 3, 4, 2]
+print(topological_sort_lexicographical(3, [(1, 2), (2, 3), (3, 1)]))  # Output: []
+
 # Time Complexity: O(V log V + E log V) (equivalently O((V + E) log V)),
 #   where V = num_nodes and E = len(edges). Building the graph and heapify take O(V + E),
 #   while each node is popped once (O(V log V)) and up to E edges trigger heap pushes (O(E log V)).
@@ -39962,6 +41469,11 @@ def min_cost_ropes_insertion(ropes):
     # Return the minimum total cost to connect all ropes
     return cost
 
+
+# Example usage
+print(min_cost_ropes_insertion([4, 3, 2, 6]))     # Output: 29
+print(min_cost_ropes_insertion([1, 2, 3, 4, 5]))  # Output: 33
+
 # Example traces:
 # min_cost_ropes_insertion([4, 3, 2, 6]) -> 29
 #   Sorted: [2, 3, 4, 6]
@@ -40102,6 +41614,15 @@ def min_cost_ropes_pq(lengths):
 
     # Return the minimum total cost of all connections
     return total
+
+
+# Example usage
+print(min_cost_ropes_pq([]))                     # Output: 0
+print(min_cost_ropes_pq([8]))                    # Output: 0
+print(min_cost_ropes_pq([1, 2, 3]))              # Output: 9
+print(min_cost_ropes_pq([4, 3, 2, 6]))           # Output: 29
+print(min_cost_ropes_pq([1, 2, 5, 10, 35, 89]))  # Output: 224
+print(min_cost_ropes_pq([2, 2, 3, 3]))           # Output: 20
 
 # Example traces:
 # min_cost_ropes_pq([]) -> 0
@@ -40349,6 +41870,13 @@ def target_sum_rec(arr, target):
     # Start recursion at index 0 with initial subset sum 0
     return dfs(0, 0)
 
+
+# Example usage
+arr = [3, 34, 12, 4, 5, 2]
+print(target_sum_rec(arr, 41))  # Output: True
+print(target_sum_rec(arr, 9))   # Output: True
+print(target_sum_rec(arr, 30))  # Output: False
+
 # Example traces (arr = [3, 34, 12, 4, 5, 2]):
 # target_sum_rec(arr, 41) -> True  (subset: 34 + 5 + 2)
 # target_sum_rec(arr, 9)  -> True  (subset: 4 + 5 or 3 + 4 + 2)
@@ -40478,6 +42006,12 @@ def target_sum_tab(arr, target):
     # Bottom-right cell holds whether `target` can be formed using all `n` elements
     return dp[n][target]
 
+
+# Example usage
+arr = [3, 34, 12, 4, 5, 2]
+print(target_sum_tab(arr, 41))  # Output: True
+print(target_sum_tab(arr, 30))  # Output: False
+
 # Example traces (arr = [3, 34, 12, 4, 5, 2]):
 # target_sum_tab(arr, 41) -> True  (34 + 5 + 2)
 # target_sum_tab(arr, 30) -> False (no subset sums to 30)
@@ -40556,6 +42090,12 @@ def target_sum_space_opt(arr, target):
 
     # Final answer: whether `target` is achievable after considering all elements
     return dp[target]
+
+
+# Example usage
+arr = [3, 34, 12, 4, 5, 2]
+print(target_sum_space_opt(arr, 41))  # Output: True
+print(target_sum_space_opt(arr, 30))  # Output: False
 
 # Example traces (arr = [3, 34, 12, 4, 5, 2]):
 # target_sum_space_opt(arr, 41) -> True  (34 + 5 + 2)
