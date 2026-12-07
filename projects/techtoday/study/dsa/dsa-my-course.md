@@ -14979,13 +14979,83 @@ leftRightView(root);
 
 ### Theory
 
-#### Binary Search Tree (BST)
-- A BST is a binary tree where every key in a node's left subtree is smaller than the node's key, and every key in its right subtree is larger. The rule applies to all descendants, not only the node's immediate children.
-- An in-order traversal (left, node, right) visits the keys in ascending order. This also gives a way to validate a BST: check the whole-tree ordering, using valid value bounds for each subtree or checking that the in-order sequence is strictly increasing.
-- Search and insertion compare against each node and follow only one path. The minimum is the leftmost node; the maximum is the rightmost node. These operations take **O(H)** time, where `H` is the tree height.
-- Deletion handles three cases: remove a leaf; replace a node with its only child; or, when it has two children, replace its key with its in-order successor (the minimum in the right subtree) or predecessor (the maximum in the left subtree), then remove that replacement node.
-- A balanced BST has height **O(log N)**, so path-based operations take **O(log N)**. A skewed BST can have height **O(N)**, making them **O(N)**. Recursive implementations use **O(H)** call-stack space; iterative search and path operations use **O(1)** extra space.
-- A height-balanced BST can be built from a sorted array by repeatedly choosing the middle value as the subtree root and recursively building from the left and right halves. This uses every array value once, for **O(N)** construction time.
+A **Binary Search Tree (BST)** is a binary tree organized so that keys remain ordered at every node, enabling fast lookup, insertion, deletion, and sorted traversal without shifting elements like an array.
+
+#### 1. BST Ordering Property (Valid vs Invalid BST)
+
+For every node in a BST, three rules must hold:
+
+1. Every key in the **left subtree** is strictly smaller than the node's key (`left < node`).
+2. Every key in the **right subtree** is strictly greater than the node's key (`right > node`).
+3. Both the left and right subtrees must themselves be valid BSTs — the rule applies to **all descendants**, not just immediate children.
+
+```text
+Valid BST:                      Invalid BST (Trap!):
+         8                               10
+       /   \                            /  \
+      3     10                         5    15
+     / \      \                       / \
+    1   6      14                    2  12   <-- 12 > 10, violates ancestor bound!
+       / \     /
+      4   7   13
+
+* Valid BST: Every node in left subtree of 8 is < 8; every node in right subtree is > 8.
+* In-order (Left -> Node -> Right): [1, 3, 4, 6, 7, 8, 10, 13, 14] (strictly sorted).
+* Invalid BST: 12 > 5 looks valid locally, but 12 is in the left subtree of 10!
+```
+
+#### 2. Key Properties of a BST
+
+1. **In-order Traversal is Sorted:** Visiting `Left → Node → Right` always produces all keys in strictly ascending order.
+2. **Minimum & Maximum:** The smallest element is always the **leftmost** node; the largest element is always the **rightmost** node.
+3. **Validating a BST:** Checking only `node.left < node < node.right` is not enough. Validate by passing valid `(min, max)` range bounds down each subtree, or by verifying that the in-order sequence is strictly increasing.
+4. **Sorted Array to Balanced BST:** Repeatedly pick the middle element as the root and recursively build the left and right subtrees from the left and right halves. Every element is visited once for **T(N), S(log N)**.
+
+#### 3. BST Operations & Complexities
+
+Where `H` is the height of the BST and `N` is the number of nodes:
+
+1. **Search:** Compare target `K` with the current node and follow only one branch (left if `K < node`, right if `K > node`). **T(H), S(1) iterative / S(H) recursive**
+2. **Insert:** Follow the search path until reaching a `null` child pointer and attach the new node there (new keys are always inserted as leaves). **T(H), S(1) iterative / S(H) recursive**
+3. **Find Minimum / Maximum:** Walk continuously left for the minimum or continuously right for the maximum. **T(H), S(1) iterative / S(H) recursive**
+4. **Delete:** Locate the target node and restructure links using one of the 3 deletion cases while preserving BST order. **T(H), S(1) iterative / S(H) recursive**
+5. **Validate BST / In-order Traversal:** Visit every node once. **T(N), S(H)**
+
+#### 4. Deletion Cases in a BST
+
+1. **Case 1 — Leaf Node (0 children):** Remove the node directly by returning `null` to its parent.
+2. **Case 2 — One Child:** Bypass the deleted node by connecting its parent directly to its single non-null child.
+3. **Case 3 — Two Children:** Replace the node's key with its **In-order Successor** (minimum node in the right subtree) or **In-order Predecessor** (maximum node in the left subtree), then delete that replacement node from its subtree (it is guaranteed to have at most one child).
+
+```text
+Case 1: Delete leaf (1)       Case 2: Delete 1-child (6)    Case 3: Delete 2-child (5)
+      5             5               5              5              5              6
+     / \    -->    / \             / \     -->    / \            / \     -->    / \
+    3   7         3   7           3   6          3   7          3   7          3   7
+   /                                   \                           /
+  1                                     7                         6  <-- in-order successor
+```
+
+#### 5. Balanced vs Skewed BST (Height `H`)
+
+The performance of path-based BST operations depends directly on the tree height `H`, which is determined by the insertion order:
+
+```text
+Balanced BST (insert: 4, 2, 6, 1, 3, 5, 7)      Skewed BST (insert: 1, 2, 3, 4)
+             4                                         1
+           /   \                                        \
+          2     6                                        2
+         / \   / \                                        \
+        1   3 5   7                                        3
+                                                            \
+Height H = O(log N)                                          4
+Search/Insert/Delete: O(log N)                  Height H = O(N) (like a Linked List)
+                                                Search/Insert/Delete: O(N)
+```
+
+- **Balanced BST:** Height is **O(log N)**, so search, insert, and delete run in **O(log N)** time.
+- **Skewed BST (Worst Case):** Inserting already sorted (or reverse sorted) data creates a chain of height **O(N)**, degrading operations to **O(N)**.
+- **Space Trade-off:** Iterative path operations use **O(1)** extra space, whereas recursive implementations use **O(H)** call-stack space.
 
 ### Questions
 

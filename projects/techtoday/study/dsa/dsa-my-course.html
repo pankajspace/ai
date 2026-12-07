@@ -18333,33 +18333,118 @@ leftRightView(root);
                             </div>
                         </div>
                         <div class="part-body" id="body-38-trees-2-bst-theory">
-                            <h4 id="38-trees-2-bst-binary-search-tree" class="theory-subheading">Binary Search Tree (BST)<a
-                                    class="headerlink" href="#38-trees-2-bst-binary-search-tree"
+                            <p>A <strong>Binary Search Tree (BST)</strong> is a binary tree organized so that keys remain
+                                ordered at every node, enabling fast lookup, insertion, deletion, and sorted traversal
+                                without shifting elements like an array.</p>
+
+                            <h4 id="38-trees-2-bst-ordering-property" class="theory-subheading">1. BST Ordering Property
+                                (Valid vs Invalid BST)<a class="headerlink" href="#38-trees-2-bst-ordering-property"
                                     title="Permanent link">#</a></h4>
+                            <p>For every node in a BST, three rules must hold:</p>
+                            <ol class="theory-ordered-list">
+                                <li>Every key in the <strong>left subtree</strong> is strictly smaller than the node&#x27;s
+                                    key (<code>left &lt; node</code>).</li>
+                                <li>Every key in the <strong>right subtree</strong> is strictly greater than the
+                                    node&#x27;s key (<code>right &gt; node</code>).</li>
+                                <li>Both the left and right subtrees must themselves be valid BSTs — the rule applies to
+                                    <strong>all descendants</strong>, not just immediate children.</li>
+                            </ol>
+                            <div class="ascii">Valid BST:                      Invalid BST (Trap!):
+         8                               10
+       /   \                            /  \
+      3     10                         5    15
+     / \      \                       / \
+    1   6      14                    2  12   &lt;-- 12 &gt; 10, violates ancestor bound!
+       / \     /
+      4   7   13
+
+* Valid BST: Every node in left subtree of 8 is &lt; 8; every node in right subtree is &gt; 8.
+* In-order (Left -&gt; Node -&gt; Right): [1, 3, 4, 6, 7, 8, 10, 13, 14] (strictly sorted).
+* Invalid BST: 12 &gt; 5 looks valid locally, but 12 is in the left subtree of 10!</div>
+
+                            <h4 id="38-trees-2-bst-key-properties" class="theory-subheading">2. Key Properties of a BST<a
+                                    class="headerlink" href="#38-trees-2-bst-key-properties"
+                                    title="Permanent link">#</a></h4>
+                            <ol class="theory-ordered-list">
+                                <li><strong>In-order Traversal is Sorted:</strong> Visiting <code>Left → Node → Right</code>
+                                    always produces all keys in strictly ascending order.</li>
+                                <li><strong>Minimum &amp; Maximum:</strong> The smallest element is always the
+                                    <strong>leftmost</strong> node; the largest element is always the
+                                    <strong>rightmost</strong> node.</li>
+                                <li><strong>Validating a BST:</strong> Checking only <code>node.left &lt; node &lt; node.right</code>
+                                    is not enough. Validate by passing valid <code>(min, max)</code> range bounds down
+                                    each subtree, or by verifying that the in-order sequence is strictly increasing.</li>
+                                <li><strong>Sorted Array to Balanced BST:</strong> Repeatedly pick the middle element as
+                                    the root and recursively build the left and right subtrees from the left and right
+                                    halves. Every element is visited once for <strong>T(N), S(log N)</strong>.</li>
+                            </ol>
+
+                            <h4 id="38-trees-2-bst-operations" class="theory-subheading">3. BST Operations &amp;
+                                Complexities<a class="headerlink" href="#38-trees-2-bst-operations"
+                                    title="Permanent link">#</a></h4>
+                            <p>Where <code>H</code> is the height of the BST and <code>N</code> is the number of nodes:</p>
+                            <ol class="theory-ordered-list">
+                                <li><strong>Search:</strong> Compare target <code>K</code> with the current node and
+                                    follow only one branch (left if <code>K &lt; node</code>, right if
+                                    <code>K &gt; node</code>). <strong>T(H), S(1) iterative / S(H) recursive</strong></li>
+                                <li><strong>Insert:</strong> Follow the search path until reaching a <code>null</code>
+                                    child pointer and attach the new node there (new keys are always inserted as leaves).
+                                    <strong>T(H), S(1) iterative / S(H) recursive</strong></li>
+                                <li><strong>Find Minimum / Maximum:</strong> Walk continuously left for the minimum or
+                                    continuously right for the maximum. <strong>T(H), S(1) iterative / S(H) recursive</strong>
+                                </li>
+                                <li><strong>Delete:</strong> Locate the target node and restructure links using one of
+                                    the 3 deletion cases while preserving BST order. <strong>T(H), S(1) iterative / S(H)
+                                        recursive</strong></li>
+                                <li><strong>Validate BST / In-order Traversal:</strong> Visit every node once.
+                                    <strong>T(N), S(H)</strong></li>
+                            </ol>
+
+                            <h4 id="38-trees-2-bst-deletion-cases" class="theory-subheading">4. Deletion Cases in a BST<a
+                                    class="headerlink" href="#38-trees-2-bst-deletion-cases"
+                                    title="Permanent link">#</a></h4>
+                            <ol class="theory-ordered-list">
+                                <li><strong>Case 1 — Leaf Node (0 children):</strong> Remove the node directly by
+                                    returning <code>null</code> to its parent.</li>
+                                <li><strong>Case 2 — One Child:</strong> Bypass the deleted node by connecting its
+                                    parent directly to its single non-null child.</li>
+                                <li><strong>Case 3 — Two Children:</strong> Replace the node&#x27;s key with its
+                                    <strong>In-order Successor</strong> (minimum node in the right subtree) or
+                                    <strong>In-order Predecessor</strong> (maximum node in the left subtree), then
+                                    delete that replacement node from its subtree (it is guaranteed to have at most one
+                                    child).</li>
+                            </ol>
+                            <div class="ascii">Case 1: Delete leaf (1)       Case 2: Delete 1-child (6)    Case 3: Delete 2-child (5)
+      5             5               5              5              5              6
+     / \    --&gt;    / \             / \     --&gt;    / \            / \     --&gt;    / \
+    3   7         3   7           3   6          3   7          3   7          3   7
+   /                                   \                           /
+  1                                     7                         6  &lt;-- in-order successor</div>
+
+                            <h4 id="38-trees-2-bst-balanced-vs-skewed" class="theory-subheading">5. Balanced vs Skewed
+                                BST (Height <code>H</code>)<a class="headerlink"
+                                    href="#38-trees-2-bst-balanced-vs-skewed" title="Permanent link">#</a></h4>
+                            <p>The performance of path-based BST operations depends directly on the tree height
+                                <code>H</code>, which is determined by the insertion order:</p>
+                            <div class="ascii">Balanced BST (insert: 4, 2, 6, 1, 3, 5, 7)      Skewed BST (insert: 1, 2, 3, 4)
+             4                                         1
+           /   \                                        \
+          2     6                                        2
+         / \   / \                                        \
+        1   3 5   7                                        3
+                                                            \
+Height H = O(log N)                                          4
+Search/Insert/Delete: O(log N)                  Height H = O(N) (like a Linked List)
+                                                Search/Insert/Delete: O(N)</div>
                             <ul class="theory-list">
-                                <li>A BST is a binary tree where every key in a node's left subtree is smaller than the
-                                    node's key, and every key in its right subtree is larger. The rule applies to all
-                                    descendants, not only the node's immediate children.</li>
-                                <li>An in-order traversal (left, node, right) visits the keys in ascending order. This
-                                    also gives a way to validate a BST: check the whole-tree ordering, using valid value
-                                    bounds for each subtree or checking that the in-order sequence is strictly
-                                    increasing.</li>
-                                <li>Search and insertion compare against each node and follow only one path. The minimum
-                                    is the leftmost node; the maximum is the rightmost node. These operations take
-                                    <strong>O(H)</strong> time, where <code>H</code> is the tree height.</li>
-                                <li>Deletion handles three cases: remove a leaf; replace a node with its only child; or,
-                                    when it has two children, replace its key with its in-order successor (the minimum
-                                    in the right subtree) or predecessor (the maximum in the left subtree), then remove
-                                    that replacement node.</li>
-                                <li>A balanced BST has height <strong>O(log N)</strong>, so path-based operations take
-                                    <strong>O(log N)</strong>. A skewed BST can have height <strong>O(N)</strong>,
-                                    making them <strong>O(N)</strong>. Recursive implementations use
-                                    <strong>O(H)</strong> call-stack space; iterative search and path operations use
-                                    <strong>O(1)</strong> extra space.</li>
-                                <li>A height-balanced BST can be built from a sorted array by repeatedly choosing the
-                                    middle value as the subtree root and recursively building from the left and right
-                                    halves. This uses every array value once, for <strong>O(N)</strong> construction
-                                    time.</li>
+                                <li><strong>Balanced BST:</strong> Height is <strong>O(log N)</strong>, so search,
+                                    insert, and delete run in <strong>O(log N)</strong> time.</li>
+                                <li><strong>Skewed BST (Worst Case):</strong> Inserting already sorted (or reverse
+                                    sorted) data creates a chain of height <strong>O(N)</strong>, degrading operations
+                                    to <strong>O(N)</strong>.</li>
+                                <li><strong>Space Trade-off:</strong> Iterative path operations use <strong>O(1)</strong>
+                                    extra space, whereas recursive implementations use <strong>O(H)</strong> call-stack
+                                    space.</li>
                             </ul>
                         </div>
                     </div>
