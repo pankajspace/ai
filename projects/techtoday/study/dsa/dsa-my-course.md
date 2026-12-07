@@ -15249,12 +15249,14 @@ def insert_bst_recursive(root, val):
         root.right = insert_bst_recursive(root.right, val)  # Insert into right subtree and relink
 
     # Return the (possibly updated) root pointer back up the recursion chain
-    # Example: inserting 5 into
-    #      4                  4
-    #     / \                / \
-    #    2   7      ->      2   7
-    #   / \                / \ /
-    #  1   3              1  3 5
+    # Example: inserting 5, then 6 into
+    #      4                  4                  4
+    #     / \                / \                / \
+    #    2   7      ->      2   7      ->      2   7
+    #   / \                / \ /              / \ /
+    #  1   3              1  3 5             1  3 5
+    #                                              \
+    #                                               6
     return root
 
 
@@ -15264,7 +15266,9 @@ root.right = TreeNode(7)
 root.left.left = TreeNode(1)
 root.left.right = TreeNode(3)
 root = insert_bst_recursive(root, 5)
-print(root.right.left.data)  # Output: 5
+print(root.right.left.data)        # Output: 5
+root = insert_bst_recursive(root, 6)
+print(root.right.left.right.data)  # Output: 6
 
 
 # Time Complexity: O(H), where H is the height of the tree
@@ -15310,6 +15314,15 @@ console.log(JSON.stringify(insertIntoBST(rootInsert, 5))); // BST with 5 inserte
 //   / \  /
 //  1   3 5
 
+console.log(JSON.stringify(insertIntoBST(rootInsert, 6))); // BST with 6 inserted as right child of 5
+//      4
+//     / \
+//    2   7
+//   / \  /
+//  1   3 5
+//         \
+//          6
+
 // Time Complexity: O(h) where h is the height of the tree
 // Space Complexity: O(h) for recursive stack space
 ```
@@ -15349,18 +15362,22 @@ def insert_bst_iterative(root, val):
     else:
         parent.right = new_node
 
-    # Example: inserting 5 into
-    #      4                  4
-    #     / \                / \
-    #    2   7      ->      2   7
-    #   / \                / \ /
-    #  1   3              1  3 5
+    # Example: inserting 5, then 6 into
+    #      4                  4                  4
+    #     / \                / \                / \
+    #    2   7      ->      2   7      ->      2   7
+    #   / \                / \ /              / \ /
+    #  1   3              1  3 5             1  3 5
+    #                                              \
+    #                                               6
     return root
 
 
 root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
 root = insert_bst_iterative(root, 5)
-print(root.right.left.data)  # Output: 5
+print(root.right.left.data)        # Output: 5
+root = insert_bst_iterative(root, 6)
+print(root.right.left.right.data)  # Output: 6
 
 
 # Time Complexity: O(H), where H is the height of the tree
@@ -15422,6 +15439,16 @@ console.log(JSON.stringify(rootInsert));
 //    2   7
 //   / \ /
 //  1  3 5
+
+insertIntoBSTIterative(rootInsert, 6);
+console.log(JSON.stringify(rootInsert));
+//      4
+//     / \
+//    2   7
+//   / \ /
+//  1  3 5
+//        \
+//         6
 
 // Time Complexity: O(h) where h is the height of the tree
 // Space Complexity: O(1) for iterative approach
