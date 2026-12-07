@@ -18071,6 +18071,54 @@ leftRightView(root);
                     </div>
                 </div>
                 <div class="topic-content" id="content-38-trees-2-bst">
+                    <div class="part-section is-collapsed" id="38-trees-2-bst-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-38-trees-2-bst-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Theory<a class="headerlink"
+                                        href="#38-trees-2-bst-theory" title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-38-trees-2-bst-theory">
+                            <h4 id="38-trees-2-bst-binary-search-tree" class="theory-subheading">Binary Search Tree (BST)<a
+                                    class="headerlink" href="#38-trees-2-bst-binary-search-tree"
+                                    title="Permanent link">#</a></h4>
+                            <ul class="theory-list">
+                                <li>A BST is a binary tree where every key in a node's left subtree is smaller than the
+                                    node's key, and every key in its right subtree is larger. The rule applies to all
+                                    descendants, not only the node's immediate children.</li>
+                                <li>An in-order traversal (left, node, right) visits the keys in ascending order. This
+                                    also gives a way to validate a BST: check the whole-tree ordering, using valid value
+                                    bounds for each subtree or checking that the in-order sequence is strictly
+                                    increasing.</li>
+                                <li>Search and insertion compare against each node and follow only one path. The minimum
+                                    is the leftmost node; the maximum is the rightmost node. These operations take
+                                    <strong>O(H)</strong> time, where <code>H</code> is the tree height.</li>
+                                <li>Deletion handles three cases: remove a leaf; replace a node with its only child; or,
+                                    when it has two children, replace its key with its in-order successor (the minimum
+                                    in the right subtree) or predecessor (the maximum in the left subtree), then remove
+                                    that replacement node.</li>
+                                <li>A balanced BST has height <strong>O(log N)</strong>, so path-based operations take
+                                    <strong>O(log N)</strong>. A skewed BST can have height <strong>O(N)</strong>,
+                                    making them <strong>O(N)</strong>. Recursive implementations use
+                                    <strong>O(H)</strong> call-stack space; iterative search and path operations use
+                                    <strong>O(1)</strong> extra space.</li>
+                                <li>A height-balanced BST can be built from a sorted array by repeatedly choosing the
+                                    middle value as the subtree root and recursively building from the left and right
+                                    halves. This uses every array value once, for <strong>O(N)</strong> construction
+                                    time.</li>
+                            </ul>
+                        </div>
+                    </div>
                     <div class="part-section is-collapsed" id="38-trees-2-bst-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
                             aria-controls="body-38-trees-2-bst-questions">

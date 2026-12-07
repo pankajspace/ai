@@ -14733,6 +14733,16 @@ leftRightView(root);
 
 ## 38. Trees 2: BST
 
+### Theory
+
+#### Binary Search Tree (BST)
+- A BST is a binary tree where every key in a node's left subtree is smaller than the node's key, and every key in its right subtree is larger. The rule applies to all descendants, not only the node's immediate children.
+- An in-order traversal (left, node, right) visits the keys in ascending order. This also gives a way to validate a BST: check the whole-tree ordering, using valid value bounds for each subtree or checking that the in-order sequence is strictly increasing.
+- Search and insertion compare against each node and follow only one path. The minimum is the leftmost node; the maximum is the rightmost node. These operations take **O(H)** time, where `H` is the tree height.
+- Deletion handles three cases: remove a leaf; replace a node with its only child; or, when it has two children, replace its key with its in-order successor (the minimum in the right subtree) or predecessor (the maximum in the left subtree), then remove that replacement node.
+- A balanced BST has height **O(log N)**, so path-based operations take **O(log N)**. A skewed BST can have height **O(N)**, making them **O(N)**. Recursive implementations use **O(H)** call-stack space; iterative search and path operations use **O(1)** extra space.
+- A height-balanced BST can be built from a sorted array by repeatedly choosing the middle value as the subtree root and recursively building from the left and right halves. This uses every array value once, for **O(N)** construction time.
+
 ### Questions
 
 1. Searching in Binary Search Tree **T(H), S(1) iterative / S(H) recursive**
