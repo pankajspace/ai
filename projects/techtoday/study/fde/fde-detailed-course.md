@@ -68,7 +68,7 @@ What a Forward Deployed Engineer is, where the role came from, and why the econo
 
 > **Key idea**
 >
-> New to the role? Read the [FDE crash course](fde-crash-course.html) first. It covers the engagement loop, discovery, ontologies, grounding, evals, the integration wall and the decomposition interview in a single sitting, with the same animations. This course assumes you want the reasoning underneath each of those.
+> New to the role? Read **Level 1 — Basic** of the [FDE course](fde-course.html) first. It covers the engagement loop, discovery, ontologies, grounding, evals, the integration wall and the decomposition interview in a single sitting, with the same animations. This course assumes you want the reasoning underneath each of those.
 
 *Forward deployed* is borrowed from military logistics: a unit stationed at the forward operating position rather than at headquarters, close enough to the problem to act on it without a request going up and back down a chain. The engineering translation is literal. You work inside the customer's environment — their site, their Slack, their cloud account, their data — and you write production code there.
 

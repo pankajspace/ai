@@ -125,7 +125,7 @@ projects/techtoday/
     ├── devops/                  ← devops-courses.html catalog + course (Basic + Advanced)
     ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + course (Basic + Advanced)
     ├── dsa/                     ← dsa-courses.html catalog + course (Basic + Advanced), my and advanced courses
-    ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
+    ├── fde/                     ← fde-courses.html catalog + course (Basic + Advanced) + detailed course
     ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)
     ├── networking/              ← networking-courses.html catalog + course (Basic + Advanced)
     ├── os/                      ← os-courses.html catalog + course (Basic + Advanced)

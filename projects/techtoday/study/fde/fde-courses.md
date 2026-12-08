@@ -1,7 +1,7 @@
 <!--
 Source: fde-courses.html
 Title: TechToday - Forward Deployed Engineer Courses
-Description: Courses on forward deployed engineering — the engagement loop, customer discovery, ontologies, grounding, evaluation harnesses, deployment topologies, handover, the decomposition interview, and the advanced technical stack from retrieval to agents, guardrails and cost.
+Description: Courses on forward deployed engineering — the engagement loop, customer discovery, ontologies, grounding, evaluation harnesses, deployment topologies, handover, the decomposition interview, and the advanced technical stack from context engineering and retrieval to agents, guardrails and cost.
 Stylesheets: ../../style.css
 -->
 
@@ -11,23 +11,17 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Embedded delivery, customer discovery, production AI inside someone else's constraints & the interview loop
 
-### FDE Crash Course
+### FDE Course
 
-The engagement loop, discovery, day-one shipping, ontologies, grounding, agent guardrails, eval harnesses, the integration wall, handover and the decomposition interview — animated.
+Basic (14 topics): engagement loop, discovery, day-one shipping, ontologies, grounding, agent guardrails, evals, the integration wall, handover and the decomposition interview. Advanced (42 topics): KV cache, context engineering and prompt caching, hybrid and graph retrieval, reranking, multimodal RAG, LangGraph, multi-agent systems, MCP, LoRA, quantisation, legacy integration, text-to-SQL, entitlements, guardrails, gateways, LLMOps and cost modelling.
 
-[Start learning →](fde-crash-course.html)
+[Start learning →](fde-course.html)
 
 ### FDE Detailed Course
 
 Thirty-six sections: origins and economics, qualification, discovery, data integration, retrieval, prompt architecture, evals, identity, deployment topologies, compliance, observability, on-call, adoption, handover, failure modes and hiring.
 
 [Start learning →](fde-detailed-course.html)
-
-### FDE Advanced Course
-
-Forty-one sections on the technical stack: KV cache and context economics, chunking, vector and graph retrieval, reranking, multimodal RAG, LangGraph, multi-agent systems, MCP, LoRA, quantisation, legacy integration, text-to-SQL, entitlements, guardrails, gateways, LLMOps, cloud and Linux, model foundations, agentic IDEs and cost modelling.
-
-[Start learning →](fde-advanced-course.html)
 
 ---
 

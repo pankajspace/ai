@@ -74,35 +74,40 @@
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <defs>
-                                        <linearGradient id="fdeCrashGrad" x1="3" y1="4" x2="21" y2="20"
+                                        <linearGradient id="fdeCourseGrad" x1="3" y1="4" x2="21" y2="20"
                                             gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#38bdf8" />
-                                            <stop offset="100%" stop-color="#34d399" />
+                                            <stop offset="0%" stop-color="#2dd4bf" />
+                                            <stop offset="50%" stop-color="#38bdf8" />
+                                            <stop offset="100%" stop-color="#c084fc" />
                                         </linearGradient>
-                                        <filter id="fdeCrashGlow" x="-25%" y="-25%" width="150%" height="150%">
+                                        <filter id="fdeCourseGlow" x="-25%" y="-25%" width="150%" height="150%">
                                             <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#38bdf8"
                                                 flood-opacity="0.5" />
                                         </filter>
                                     </defs>
-                                    <rect x="2.5" y="5" width="7.5" height="14" rx="1.8" fill="rgba(56, 189, 248, 0.14)"
-                                        stroke="url(#fdeCrashGrad)" stroke-width="1.4" filter="url(#fdeCrashGlow)" />
-                                    <path d="M11.5 12H19" stroke="url(#fdeCrashGrad)" stroke-width="1.6"
+                                    <rect x="2.5" y="5" width="7.5" height="14" rx="1.8" fill="rgba(45, 212, 191, 0.14)"
+                                        stroke="url(#fdeCourseGrad)" stroke-width="1.4" filter="url(#fdeCourseGlow)" />
+                                    <path d="M11.5 12H19" stroke="url(#fdeCourseGrad)" stroke-width="1.6"
                                         stroke-linecap="round" />
-                                    <path d="M16.6 9.2L19.4 12L16.6 14.8" stroke="#34d399" stroke-width="1.6"
+                                    <path d="M16.6 9.2L19.4 12L16.6 14.8" stroke="#c084fc" stroke-width="1.6"
                                         stroke-linecap="round" stroke-linejoin="round" />
-                                    <circle cx="6.25" cy="9.2" r="1.5" fill="#38bdf8" />
-                                    <path d="M3.9 14.4C3.9 12.9 8.6 12.9 8.6 14.4V16.2H3.9V14.4Z" fill="#38bdf8"
+                                    <circle cx="6.25" cy="9.2" r="1.5" fill="#2dd4bf" />
+                                    <path d="M3.9 14.4C3.9 12.9 8.6 12.9 8.6 14.4V16.2H3.9V14.4Z" fill="#2dd4bf"
                                         opacity="0.75" />
-                                    <circle cx="21" cy="5" r="1.4" fill="#34d399" />
+                                    <circle cx="21" cy="5" r="1.4" fill="#c084fc" />
                                 </svg>
                             </span>
-                            <h3>FDE Crash Course</h3>
+                            <h3>FDE Course</h3>
                         </div>
                         <p>
-                            The engagement loop, discovery, day-one shipping, ontologies, grounding, agent guardrails,
-                            eval harnesses, the integration wall, handover and the decomposition interview — animated.
+                            Basic (14 topics): engagement loop, discovery, day-one shipping, ontologies, grounding,
+                            agent guardrails, evals, the integration wall, handover and the decomposition interview.
+                            Advanced (42 topics): KV cache, context engineering and prompt caching, hybrid and graph
+                            retrieval, reranking, multimodal RAG, LangGraph, multi-agent systems, MCP, LoRA,
+                            quantisation, legacy integration, text-to-SQL, entitlements, guardrails, gateways, LLMOps
+                            and cost modelling.
                         </p>
-                        <a href="fde-crash-course.html">Start learning &rarr;</a>
+                        <a href="fde-course.html">Start learning &rarr;</a>
                     </div>
                     <div class="card">
                         <div class="card-header">
@@ -146,43 +151,6 @@
                             observability, on-call, adoption, handover, failure modes and hiring.
                         </p>
                         <a href="fde-detailed-course.html">Start learning &rarr;</a>
-                    </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <span class="icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <linearGradient id="fdeAdvGrad" x1="3" y1="4" x2="21" y2="20"
-                                            gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#38bdf8" />
-                                            <stop offset="50%" stop-color="#818cf8" />
-                                            <stop offset="100%" stop-color="#f472b6" />
-                                        </linearGradient>
-                                        <filter id="fdeAdvGlow" x="-30%" y="-30%" width="160%" height="160%">
-                                            <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#818cf8"
-                                                flood-opacity="0.55" />
-                                        </filter>
-                                    </defs>
-                                    <path d="M12 2.9L21 7.2L12 11.5L3 7.2L12 2.9Z" fill="rgba(56, 189, 248, 0.18)"
-                                        stroke="url(#fdeAdvGrad)" stroke-width="1.4" stroke-linejoin="round"
-                                        filter="url(#fdeAdvGlow)" />
-                                    <path d="M3 12L12 16.3L21 12" stroke="#818cf8" stroke-width="1.4"
-                                        stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
-                                    <path d="M3 16.8L12 21.1L21 16.8" stroke="#f472b6" stroke-width="1.4"
-                                        stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
-                                    <circle cx="12" cy="7.2" r="1.5" fill="#38bdf8" />
-                                </svg>
-                            </span>
-                            <h3>FDE Advanced Course</h3>
-                        </div>
-                        <p>
-                            Forty-one sections on the technical stack: KV cache and context economics, chunking,
-                            vector and graph retrieval, reranking, multimodal RAG, LangGraph, multi-agent systems,
-                            MCP, LoRA, quantisation, legacy integration, text-to-SQL, entitlements, guardrails,
-                            gateways, LLMOps, cloud and Linux, model foundations, agentic IDEs and cost modelling.
-                        </p>
-                        <a href="fde-advanced-course.html">Start learning &rarr;</a>
                     </div>
                 </div>
             </div>

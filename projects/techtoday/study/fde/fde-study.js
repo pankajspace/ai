@@ -1908,6 +1908,62 @@ VIZ["entitlement-filter"] = {
     },
 };
 
+/* ---- A18. Context engineering & prompt caching ---- */
+
+VIZ["prompt-cache-prefix"] = {
+    title: "Prefix order decides whether prompt caching pays or misses",
+    legend: [["lg-done", "cache hit (~10% cost)"], ["lg-out", "cache miss (100% cost)"], ["lg-act", "evaluating prefix"], ["lg-idle", "not yet sent"]],
+    options: [
+        { value: "stable", label: "Static-first prefix" },
+        { value: "busted", label: "Dynamic timestamp first" },
+    ],
+    build(option) {
+        const frames = [];
+        const isStable = option !== "busted";
+        const blocks = isStable
+            ? ["System (2k)", "Tools (3k)", "Policies (6k)", "User Q (0.3k)", "Turn 2 Q (0.4k)"]
+            : ["Now: 10:01", "System (2k)", "Tools (3k)", "Policies (6k)", "User Q (0.3k)"];
+        const snap = (marks, tags, cap, note) =>
+            frames.push({ stage: cellsHTML(blocks, marks, tags) + captionHTML(cap), note });
+
+        if (isStable) {
+            snap({}, {}, "request 1: static blocks placed first, volatile input last",
+                "Prompt caching hashes the exact token prefix of the prompt. Put everything that stays identical across requests — system instructions, tool schemas, reference policies — at the very top.");
+            snap({ 0: "is-active", 1: "is-active", 2: "is-active", 3: "is-active", 4: "is-ghost" }, { 0: "write", 1: "write", 2: "write", 3: "full" },
+                "turn 1: cold prefill — 11.3k tokens computed, 11k cached",
+                "On the first request (cold cache), the provider computes the KV tensors for the full 11.3k tokens and stores the 11k static prefix in fast cache memory.");
+            snap({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-ghost" }, { 0: "cached", 1: "cached", 2: "cached" },
+                "prefix KV tensors now warm (TTL 5–60 min)",
+                "The static 11k prefix is now warm. Every subsequent turn or user sharing the same system prompt and tool schemas can reuse it.");
+            snap({ 0: "is-active", 1: "is-active", 2: "is-active", 3: "is-dim", 4: "is-active" }, { 0: "match?", 1: "match?", 2: "match?", 4: "new" },
+                "turn 2 arrives: checking token-for-token prefix match",
+                "Turn 2 arrives with a new user question at the tail. The serving engine checks the prefix hash from token 0 forward.");
+            snap({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-dim", 4: "is-out" }, { 0: "hit", 1: "hit", 2: "hit", 4: "miss (0.4k)" },
+                "11k tokens served from cache (~90% cheaper), only 0.4k prefilled",
+                "Bytes 0..11,000 match identically. The engine skips O(n²) prefill on 96% of the prompt, cutting TTFT by ~3–5× and input cost by ~80–90%.");
+            snap({ 0: "is-done", 1: "is-done", 2: "is-done", 4: "is-done" }, { 0: "hit", 1: "hit", 2: "hit", 4: "hit next" },
+                "stable prefix = predictable cost and low TTFT",
+                "<b>Conclusion.</b> Never inject volatile fields (timestamps, request IDs, shuffled tool order) above static context. Put them in the final user turn so the cache prefix stays intact.");
+        } else {
+            snap({}, {}, "anti-pattern: injecting current timestamp at token 0",
+                "Many teams template <code>Current time: 2026-12-08T10:01:04Z</code> into the first line of the system prompt. Watch what that single line does to the cache.");
+            snap({ 0: "is-active", 1: "is-active", 2: "is-active", 3: "is-active", 4: "is-active" }, { 0: "10:01", 1: "full", 2: "full", 3: "full", 4: "full" },
+                "turn 1: full 11.3k prefill billed at 100%",
+                "Turn 1 computes all 11.3k tokens and caches the prefix starting with <code>Now: 10:01</code>.");
+            snap({ 0: "is-out", 1: "is-active", 2: "is-active", 3: "is-active", 4: "is-active" }, { 0: "10:02 != 10:01" },
+                "turn 2 arrives 1 minute later: token 0 diverges",
+                "Because attention is causal, every token after a changed token has a different KV state. One changed token at position 0 invalidates every single token that follows.");
+            snap({ 0: "is-out", 1: "is-out", 2: "is-out", 3: "is-out", 4: "is-out" }, { 0: "miss", 1: "miss", 2: "miss", 3: "miss", 4: "miss" },
+                "0% cache hit — all 11.3k tokens recomputed at 100% price",
+                "Even though 11,000 tokens of system prompt, tools, and policies did not change by a single byte, you pay full prefill latency and full token cost on every call.");
+            snap({ 0: "is-out", 1: "is-out", 2: "is-out", 3: "is-out", 4: "is-out" }, { 0: "move to end" },
+                "the fix: move timestamps & user metadata to the final message",
+                "<b>Conclusion.</b> A single volatile token at the top of a prompt destroys 100% of prefix cache reuse. Keep the prefix strictly deterministic and append dynamic state last.");
+        }
+        return frames;
+    },
+};
+
 /* ------------------------------------------------------------ viz player */
 
 const mountViz = (root) => {

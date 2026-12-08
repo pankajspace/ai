@@ -1,89 +1,1051 @@
 <!--
-Source: fde-advanced-course.html
-Title: FDE Advanced Course | TechToday
-Description: The advanced technical stack of a forward deployed AI engineer: transformer internals, context economics, structured output, vector and graph retrieval, multimodal RAG, LangGraph, multi-agent systems, MCP, fine-tuning, quantisation, legacy integration, text-to-SQL, entitlements, guardrails, gateways, LLMOps and cost.
-Theme-color: #0b0d10
-Stylesheets: fde-study.css, ../../site-header.css
-Scripts: fde-study.js
+Source: fde-course.html
+Title: Forward Deployed Engineer Course | TechToday
+Description: One complete course in forward deployed engineering — Basic covers the engagement loop, discovery, ontologies, grounding, evals, handover and the decomposition interview; Advanced covers transformer internals, context engineering, prompt caching, hybrid and graph retrieval, durable agents, MCP, fine-tuning, legacy integration, entitlements, guardrails and LLMOps.
 -->
 
 Navigation: [TechToday](../../index.html) · [← FDE Courses](fde-courses.html)
 
-<a id="fde-advanced-course"></a>
+<a id="fde-course"></a>
 
-# FDE Advanced
+# Forward Deployed Engineer
 
-The other FDE courses teach the job: the engagement, the discovery, the politics, the handover. This one teaches the machinery you have to be fluent in to do that job inside a real customer estate — how the model actually decodes, where a context window goes, how retrieval is built and graded, how agents are orchestrated durably, what fine-tuning buys and what it costs, and how any of it survives an enterprise security review. Forty-one sections, each one assuming only the ones before it. Press **Play** on any animation.
+A forward deployed engineer is a software engineer who sits with the customer until the system actually works in production. Start with **Level 1 — Basic** to master the engagement loop, discovery, day-one shipping, grounding, evals, handover and the decomposition interview, then move to **Level 2 — Advanced** for the full production technical stack underneath. Press **Play** on any animation to watch the mechanism move.
+
+> **Key idea**
+>
+> One sentence holds the whole role together: **the model is the easy part.** Frontier models are commodities available to every competitor at the same price. What is scarce is the engineer who can wire one into a forty-year-old claims system, enforce enterprise permissions, prove it is right with evals, pass a security review, and leave behind something the customer's own team can change.
 
 <a id="table-of-contents"></a>
 
 ## Table of Contents
 
-1. [What This Course Assumes](#1-what-this-course-assumes)
-2. [Transformer Internals You Actually Use](#2-transformer-internals)
-3. [Reasoning Models and When They Pay](#3-reasoning-models)
-4. [Tokens, Context and the Economics of a Prompt](#4-context-economics)
-5. [Prompting Patterns That Survive Production](#5-prompt-architecture)
-6. [Structured Output and Validation](#6-structured-output)
-7. [Tool Calling at Production Scale](#7-tool-calling)
-8. [Systematic Prompt Optimisation](#8-prompt-optimisation)
-9. [Async Python and Throughput](#9-async-and-throughput)
-10. [Chunking](#10-chunking)
-11. [Embeddings, Metrics and Dimensionality](#11-embeddings)
-12. [Vector Indexes and Vector Databases](#12-vector-indexes)
-13. [Hybrid Search and Rank Fusion](#13-hybrid-search)
-14. [Reranking](#14-reranking)
-15. [Query Transformation and Self-Correcting RAG](#15-advanced-rag)
-16. [RAG Evaluation and Synthetic Sets](#16-rag-evaluation)
-17. [Knowledge Graphs and GraphRAG](#17-knowledge-graphs)
-18. [Multimodal RAG and Document AI](#18-multimodal-rag)
-19. [Agent Architectures](#19-agent-architectures)
-20. [LangGraph in Depth](#20-langgraph)
-21. [Multi-Agent Orchestration](#21-multi-agent)
-22. [Agent Memory](#22-agent-memory)
-23. [Model Context Protocol](#23-mcp)
-24. [Fine-Tuning: LoRA, QLoRA and Preference Optimisation](#24-fine-tuning)
-25. [Quantisation, Local Inference and Model Placement](#25-quantisation-and-placement)
-26. [Legacy Integration: SOAP, ODBC and Systems of Record](#26-legacy-integration)
-27. [Text-to-SQL Inside an Enterprise Schema](#27-text-to-sql)
-28. [Identity, Entitlements and Permission-Aware Retrieval](#28-identity-and-entitlements)
-29. [Production AI Security and Guardrails](#29-ai-security)
-30. [The LLM Gateway](#30-llm-gateway)
-31. [Observability, Tracing and LLMOps](#31-observability-and-llmops)
-32. [Serving: FastAPI, Containers, CI/CD and Cloud](#32-serving-and-infrastructure)
-33. [Cost Modelling and Capacity Planning](#33-cost-and-capacity)
-34. [Two Reference Architectures](#34-reference-architectures)
-35. [The Framework Landscape](#35-framework-landscape)
-36. [The Ground You Deploy Onto: Cloud, Network, Linux](#36-cloud-network-linux)
-37. [Model Foundations You Must Be Able to Explain](#37-model-foundations)
-38. [AI-Assisted Development with Agentic IDEs](#38-agentic-ides)
-39. [Cheat Sheet](#39-cheat-sheet)
-40. [Pattern Recognition Playbook](#40-pattern-recognition)
-41. [Practice Roadmap](#41-practice-roadmap)
+**Basic**
+
+1. [Why This Role Exists](#1-why-this-role-exists)
+2. [What an FDE Actually Is](#2-what-an-fde-actually-is)
+3. [The Engagement Loop](#3-the-engagement-loop)
+4. [Discovery — Finding the Real Problem](#4-discovery)
+5. [Ship on Day One](#5-ship-on-day-one)
+6. [The Ontology](#6-the-ontology)
+7. [Grounding in the Customer's Data](#7-grounding)
+8. [Agents & Tool Calls](#8-agents-and-tools)
+9. [Evals — Proving It Works](#9-evals)
+10. [The Integration Wall](#10-the-integration-wall)
+11. [Observability & Cost](#11-observability)
+12. [Handover Without Rot](#12-handover)
+13. [The Decomposition Interview](#13-the-decomposition-interview)
+14. [Basic Recap — The Whole Role on One Page](#14-basic-recap)
+
+**Advanced**
+
+15. [The Technical Stack & Prerequisites](#15-the-technical-stack)
+16. [Transformer Internals You Actually Use](#16-transformer-internals)
+17. [Reasoning Models and When They Pay](#17-reasoning-models)
+18. [Tokens, Context and the Economics of a Prompt](#18-context-economics)
+19. [Context Engineering & Prompt Caching](#19-context-engineering-and-prompt-caching)
+20. [Prompting Patterns That Survive Production](#20-prompt-architecture)
+21. [Structured Output and Validation](#21-structured-output)
+22. [Tool Calling at Production Scale](#22-tool-calling)
+23. [Systematic Prompt Optimisation](#23-prompt-optimisation)
+24. [Async Python and Throughput](#24-async-and-throughput)
+25. [Chunking](#25-chunking)
+26. [Embeddings, Metrics and Dimensionality](#26-embeddings)
+27. [Vector Indexes and Vector Databases](#27-vector-indexes)
+28. [Hybrid Search and Rank Fusion](#28-hybrid-search)
+29. [Reranking](#29-reranking)
+30. [Query Transformation and Self-Correcting RAG](#30-advanced-rag)
+31. [RAG Evaluation and Synthetic Sets](#31-rag-evaluation)
+32. [Knowledge Graphs and GraphRAG](#32-knowledge-graphs)
+33. [Multimodal RAG and Document AI](#33-multimodal-rag)
+34. [Agent Architectures](#34-agent-architectures)
+35. [LangGraph in Depth](#35-langgraph)
+36. [Multi-Agent Orchestration](#36-multi-agent)
+37. [Agent Memory](#37-agent-memory)
+38. [Model Context Protocol](#38-mcp)
+39. [Fine-Tuning: LoRA, QLoRA and Preference Optimisation](#39-fine-tuning)
+40. [Quantisation, Local Inference and Model Placement](#40-quantisation-and-placement)
+41. [Legacy Integration: SOAP, ODBC and Systems of Record](#41-legacy-integration)
+42. [Text-to-SQL Inside an Enterprise Schema](#42-text-to-sql)
+43. [Identity, Entitlements and Permission-Aware Retrieval](#43-identity-and-entitlements)
+44. [Production AI Security and Guardrails](#44-ai-security)
+45. [The LLM Gateway](#45-llm-gateway)
+46. [Observability, Tracing and LLMOps](#46-observability-and-llmops)
+47. [Serving: FastAPI, Containers, CI/CD and Cloud](#47-serving-and-infrastructure)
+48. [Cost Modelling and Capacity Planning](#48-cost-and-capacity)
+49. [Two Reference Architectures](#49-reference-architectures)
+50. [The Framework Landscape](#50-framework-landscape)
+51. [The Ground You Deploy Onto: Cloud, Network, Linux](#51-cloud-network-linux)
+52. [Model Foundations You Must Be Able to Explain](#52-model-foundations)
+53. [AI-Assisted Development with Agentic IDEs](#53-agentic-ides)
+54. [Cheat Sheet](#54-cheat-sheet)
+55. [Pattern Recognition Playbook](#55-pattern-recognition)
+56. [Practice Roadmap & Where to Go Next](#56-practice-roadmap)
+
+---
+
+<a id="basic"></a>
+
+## Basic
+
+The fundamentals of the FDE role and engagement lifecycle — everything you need to scope, ship, evaluate, hand over and interview for forward deployed work.
 
 <a id="unit-1"></a>
 
-## Unit 1 — Model & Prompt Engineering
+## Unit 1 — The Role & the Engagement
 
-Getting reliable, efficient behaviour out of a single model call at production scale.
+What the job is and how an engagement runs, from why the role exists to finding the real problem and shipping on day one.
 
-<a id="1-what-this-course-assumes"></a>
+<a id="1-why-this-role-exists"></a>
 
-## 1. What This Course Assumes
+## 1. Why This Role Exists
+
+- **Enterprise AI pilots with no measurable impact** `~95%`
+- **Of the work that is not the model** `~80%`
+- **Growth in FDE job postings, 2025** `~800%`
+
+Before any of the craft makes sense you need one idea, and it is the same idea Big-O is to algorithms: **deployment is the product.** A model that answers correctly in a notebook has produced nothing. Value appears only when the answer arrives inside a workflow a real person already uses, from data they already trust, fast enough that they do not open the old system instead.
+
+MIT's 2025 study of enterprise generative-AI programmes found roughly **95% produced no measurable impact on profit and loss**. That number is easy to misread as "the models are not good enough". Watch what actually kills them.
+
+> **Interactive animation:** `pilot-gap` — rendered by the page script in the HTML version.
+
+> **Analogy** 🍽️
+>
+> **Picture it — a restaurant with a brilliant kitchen and no waiters**
+>
+> The chef is world class. The food is extraordinary. But nobody takes orders, nobody knows about the nut allergy on table six, and nothing leaves the pass. Diners leave hungry and conclude the restaurant is bad. The kitchen was never the constraint. Palantir's founders described the forward deployed role in exactly these terms — front-of-house staff so integrated with the kitchen that they are empowered to tell a customer they are ordering the wrong thing.
+
+There is a structural reason the gap does not close on its own. The knowledge needed to ship enterprise AI is split across a contract, and neither side has the other half.
+
+- **The vendor knows** how the model behaves at scale, which prompting patterns hold up, how retrieval fails, what an eval suite has to catch, and which failure modes only appear at volume.
+- **The customer knows** the domain, the data schemas, which table is actually trusted, the compliance boundary, and the twelve edge cases that generate most of the exceptions.
+- **Nobody bridges it** — a customer success manager cannot write the integration, a consultant does not ship production code, and documentation has never once closed a knowledge gap this wide.
 
 > **Key idea**
 >
-> This is the third FDE course on the site and the most technical. If you have not met the role before, read the [crash course](fde-crash-course.html) first for the engagement loop, and the [detailed course](fde-detailed-course.html) for discovery, scoping, compliance, on-call and hiring. This course deliberately does *not* repeat them. It covers the stack underneath.
+> The FDE is the person who holds both halves at once. That is the whole design of the role, and every practice in this course follows from it.
+
+
+<a id="2-what-an-fde-actually-is"></a>
+
+## 2. What an FDE Actually Is
+
+- **Invented** `Palantir, ~2005`
+- **Internal name** `"Delta"`
+- **Typical travel** `25–50%`
+
+*Forward deployed* is a military term: stationed at the front, not at headquarters. The engineering version means you work inside the customer's environment — on their site, on their Slack, in their cloud account, against their real data — and you write **production code** there, not recommendations about it.
+
+The role was created at Palantir around 2005, selling Gotham into US intelligence agencies. The customers could not describe what they needed, could not share their data, and changed their workflows constantly. Two existing roles both failed: a consultant could not write production code, and a solutions engineer could not reshape the product. So Palantir invented a third — internally the "Delta" track — and by 2016 had **more forward deployed engineers than product engineers**, which for a software company is an extraordinary ratio.
+
+> **Analogy** 🚒
+>
+> **Picture it — the fire engine, not the fire safety report**
+>
+> A consultant inspects the building and hands you a report recommending sprinklers. A solutions engineer demonstrates their sprinkler product and configures the standard package. The forward deployed engineer installs sprinklers in *your* building, discovers the pipework is non-standard, re-plumbs it, stays for the first fire, and then teaches your maintenance team to run the system.
+
+Three properties separate the role from everything adjacent to it:
+
+1. **They write production code.** Not slides, not architecture diagrams — pipelines, services, integrations that people depend on the next morning.
+2. **They own the outcome, not the demo.** A sales engineer wins the deal. An FDE makes sure the deal still works in month nine, and gets paged when it does not.
+3. **They translate between worlds.** The same person writes a Terraform module for an SRE on Tuesday and a one-page memo for a CFO on Wednesday, and both have to be good.
+
+<a id="2-1-the-neighbouring-roles"></a>
+
+### Against the neighbouring roles
+
+| Role | Deliverable | Writes new production code? | Still there in month nine? |
+| --- | --- | --- | --- |
+| **Forward deployed engineer** | A running system in the customer's environment | Yes, that is the job | Yes — same person scopes it and maintains it |
+| Management consultant | Report, recommendation, roadmap | No | No — engagement ends at delivery |
+| Solutions / sales engineer | Demo, PoC, technical win | Rarely — configures what exists | No — hands off before production |
+| Product engineer | Platform features for every customer | Yes | Yes, but one-to-many and never embedded |
+| ML engineer | Models, training and serving pipelines | Yes | Platform-side, not customer-embedded |
+
+> **Warning**
+>
+> **The distinction people get wrong.** "Customer-facing engineer" is not the definition — plenty of roles talk to customers. The definition is **end-to-end accountability for a system running in someone else's environment**. If you hand off before production, you are doing pre-sales. If you never write the code, you are consulting. The FDE does both halves and stays.
+
+**Screening question**
+
+*"Why do you want to be an FDE rather than a product engineer?"*
+
+The answer that fails is "I like talking to people". The answer that works names the trade honestly: you are giving up depth in one codebase and an uninterrupted calendar, and buying a shorter feedback loop between a decision and its consequence. Say what you are giving up — interviewers are screening for someone who has understood the cost, because the people who have not are the ones who leave after eight months.
+
+**The shape of the trade**
+
+```text
+PRODUCT ENGINEER                     FORWARD DEPLOYED ENGINEER
+------------------------------       ------------------------------
+one codebase, years                  five codebases, months each
+requirements arrive filtered         you are the filter
+success = feature shipped            success = workflow changed
+failure found in a bug tracker       failure found by a person in the room
+deep expertise, narrow               broad execution, deliberately shallow
+calendar mostly yours                calendar mostly theirs
+```
+
+<a id="3-the-engagement-loop"></a>
+
+## 3. The Engagement Loop
+
+- **Discover** `weeks 1–3`
+- **Prototype** `weeks 2–8`
+- **Harden** `months 3–6`
+- **Hand off** `month 6+`
+
+Every engagement, in every company running this model, is the same four stages with a fifth arrow that loops back to the platform team. The durations shift — a ten-day proof of concept at one end, a multi-year defence programme at the other — but the sequence does not.
+
+> **Interactive animation:** `engagement-loop` — rendered by the page script in the HTML version.
+
+- **Strength — compressed feedback** — The distance between "we built the wrong thing" and "we know we built the wrong thing" is a day, because the person who would tell you is sitting across the table.
+- **Weakness — it does not parallelise** — One engineer, one account, one quarter. Scaling means more people, not more leverage — unless the fifth arrow works.
+
+> **Tip**
+>
+> Match the cadence to the customer's reality, not to your roadmap. A hospital's clinical governance committee meets monthly; a trading desk wants it before the quarter closes. The stages are fixed, the clock is theirs.
+
+<a id="4-discovery"></a>
+
+## 4. Discovery — Finding the Real Problem
+
+- **Customer conversations per week** `5–15`
+- **Share of an AI FDE's week** `30–40%`
+- **Deliverable** `a testable hypothesis`
+
+Discovery is the highest-leverage engineering work in the entire engagement, and it involves no code. You cannot eval, orchestrate, deploy or observe your way out of having built the wrong thing. Everything downstream is a multiplier on a decision made in week one.
+
+The work is specific: sit with the people who do the job, watch them do it, and map the distance between the process on the wiki and the process in the room.
+
+> **Interactive animation:** `discovery-gap` — rendered by the page script in the HTML version.
+
+> **Key idea**
+>
+> "The model is usually the cleanest part. The hard part is finding the workflow nobody documented, the data source people actually trust, and the person who knows why the process works that way."
+
+<a id="4-1-questions-that-work"></a>
+
+### Questions that work
+
+Bad discovery asks people to design software. Good discovery asks them to narrate history, because memory of last Tuesday is reliable and speculation about a hypothetical tool is not.
+
+1. **"Walk me through the last one you did."** Not the typical one — the last one. Typical cases are reconstructions; the last one has the mess still attached.
+2. **"What did you do just before that step, and just after?"** This is where the spreadsheet, the phone call and the second login appear.
+3. **"When was the last time this went wrong, and what happened?"** Exceptions are where the cost is, and they are never in the process diagram.
+4. **"Which number here do you actually trust?"** There are always two systems that disagree, and everybody knows which one is right without it being written down.
+5. **"What would you stop doing if you could?"** The answer is rarely what the sponsor named in the kickoff.
+
+> **Warning**
+>
+> **The sponsor is not the user.** The executive who signed the contract describes the problem they can see from their seat, which is usually a reporting problem. The operator four levels down has a workflow problem. Build for the sponsor and you get a dashboard nobody opens; build for the operator and let the sponsor watch the metric move.
+
+**Field practice**
+
+*How do you turn three days of conversations into something you can build against?*
+
+Write the hypothesis down in a form that can be proved wrong by Friday. If it cannot be falsified with a week of code, it is not a hypothesis — it is a wish. Keep it to one page and get the operator, not the sponsor, to disagree with it.
+
+**The one-page scoping doc**
+
+```text
+WHO          Claims handlers, Tier 2, Leeds office. 40 people.
+TODAY        90 min median per exception claim. 1 in 3 reworked.
+             38 min of the 90 is waiting on a phone call to Ops.
+BELIEF       If the staffing check were automatic and surfaced at
+             intake, median drops below 60 min and rework halves.
+TEST         Week 1: read-only view joining claims + the Ops roster,
+             shown to 4 handlers on live data. If they say "I still
+             have to phone", the belief is wrong and we stop.
+MEASURE      Median minutes to resolution; reopen rate within 14 days.
+             Baseline pulled from 6 months of history BEFORE we build.
+NOT DOING    Auto-approval. Anything touching payment. The mobile app.
+```
+
+> **Tip**
+>
+> **Pull the baseline before you build anything.** If you cannot state today's number, you will never be able to prove you improved it — and in month six, "it feels better" loses to a budget review every time.
+
+<a id="5-ship-on-day-one"></a>
+
+## 5. Ship on Day One
+
+- **First working artefact** `day 1`
+- **First grounded answer** `day 3`
+- **First eval set** `day 4`
+
+"Ship on day one" is the phrase the discipline is built on, and it is not bravado. It is a claim about where risk lives: the expensive unknowns in an enterprise deployment are *access* and *fit*, and both are only discoverable by trying. A week spent writing a requirements document discovers neither.
+
+> **Interactive animation:** `ship-day-one` — rendered by the page script in the HTML version.
+
+> **Analogy** 🧗
+>
+> **Picture it — clipping the first bolt**
+>
+> A climber does not plan the whole route from the ground. They get the first piece of protection in early, because until they have, a fall costs everything. Day-one shipping is the first bolt: it proves you can reach their data, it gives the sponsor something to show, and it turns the relationship from a promise into a track record.
+
+- **Strength — it finds the blockers while they are cheap** — You learn in week one that the table you need is owned by a team in another country, instead of in week nine.
+- **Weakness — it invites shoddiness** — Shipping fast is not the same as shipping flimsy. Narrow and solid beats broad and broken; a demo that falls over in front of an operator costs more trust than a week of silence.
+
+**The day-one artefact**
+
+*What does "something working" actually look like on the first afternoon?*
+
+A read-only connector and a list. No model, no inference, no cleverness. It is worth more than a diagram because it answers the only question that matters at that point — can we reach your data at all, with credentials that exist, through a network path that is open?
+
+**Day one — prove you can reach the data**
+
+```python
+import os, sqlalchemy as sa
+from fastapi import FastAPI, Query
+
+# Read-only credentials, in their VPC, against a replica.
+# Never ask for write access on day one - it triples the approval chain.
+engine = sa.create_engine(os.environ["CLAIMS_RO_DSN"], pool_pre_ping=True)
+app = FastAPI()
+
+@app.get("/exceptions")
+def exceptions(site: str | None = Query(None), limit: int = 50):
+    sql = sa.text("""
+        SELECT claim_id, opened_at, site_code, status, amount
+        FROM   claims_exceptions
+        WHERE  (:site IS NULL OR site_code = :site)
+        ORDER  BY opened_at DESC
+        LIMIT  :limit
+    """)
+    with engine.connect() as cx:
+        rows = cx.execute(sql, {"site": site, "limit": limit}).mappings().all()
+    return {"count": len(rows), "rows": [dict(r) for r in rows]}
+
+# Day one is done when a handler opens this, filters to their site,
+# and says "that one's wrong". That sentence is worth a month of specs.
+```
+
+```javascript
+import express from "express";
+import pg from "pg";
+
+// Read-only pool, inside their network, pointed at a replica.
+const pool = new pg.Pool({ connectionString: process.env.CLAIMS_RO_DSN });
+const app = express();
+
+app.get("/exceptions", async (req, res) => {
+  const { site = null, limit = 50 } = req.query;
+  const { rows } = await pool.query(
+    `SELECT claim_id, opened_at, site_code, status, amount
+       FROM claims_exceptions
+      WHERE ($1::text IS NULL OR site_code = $1)
+      ORDER BY opened_at DESC
+      LIMIT $2`,
+    [site, Number(limit)]
+  );
+  res.json({ count: rows.length, rows });
+});
+
+// The goal is not the endpoint. The goal is the conversation it starts.
+app.listen(8080);
+```
+
+> **Warning**
+>
+> **Ask for read-only first, always.** Write access multiplies the number of people who must approve you, and you do not need it to prove anything in week one. Earn it in week four with a track record behind you.
+
+
+<a id="unit-2"></a>
+
+## Unit 2 — Building on the Customer's Data
+
+The technical core: model the domain, ground in the customer's data, act through tools and prove it works.
+
+<a id="6-the-ontology"></a>
+
+## 6. The Ontology
+
+- **Built by** `day 2`
+- **Entities to start** `3–6`
+- **Owner after handover** `the customer`
+
+An ontology is a plain name for something unglamorous: **a typed model of the customer's nouns and the verbs between them**, sitting on top of source systems that were named by people who have since left. `Order`, `Customer`, `Shipment`, and the fact that an order is `placed_by` a customer.
+
+Palantir productised this in Foundry and every serious AI deployment has rediscovered it since, because a generic model has no idea what your company means by "active account". The domain knowledge has to live somewhere, and a prompt is the worst available place for it.
+
+> **Interactive animation:** `ontology-build` — rendered by the page script in the HTML version.
+
+> **Analogy** 🗺️
+>
+> **Picture it — a street map versus satellite photos**
+>
+> Satellite photos contain every fact but no structure; to find a route you must interpret pixels every time. A street map has already decided what counts as a road, a junction and a one-way system. Raw tables are the photographs. The ontology is the map — and a map is what you can hand to somebody else.
+
+- **Strength — it is the thing that survives you** — Models change quarterly, prompts change weekly. A good domain model outlives both and is the artefact the customer's team can extend.
+- **Strength — it is your permissions and audit boundary** — Access control and logging attach to entities and actions, not to strings in a prompt.
+- **Weakness — it tempts you into a data-modelling project** — Six weeks of ontology and no working workflow is a failure. Three entities that support one real decision beats forty that support none.
+
+**Field practice**
+
+*How do you express an ontology in ordinary code, without a platform?*
+
+Typed entities, explicit links, and functions over them. The point is not the framework — it is that there is exactly one definition of "overdue shipment" in the codebase, and both the UI and the model call the same one. The moment that definition exists twice, they diverge and an operator loses trust.
+
+**Ontology — entities, links and actions**
+
+```python
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+@dataclass(frozen=True)
+class Shipment:
+    id: str
+    order_id: str          # link: fulfils -> Order
+    carrier: str
+    promised_at: datetime
+    last_scan_at: datetime | None
+    site_code: str
+
+    # ONE definition of "late", used by the UI, the alerts and the model.
+    @property
+    def is_overdue(self) -> bool:
+        return datetime.utcnow() > self.promised_at
+
+    @property
+    def is_dark(self) -> bool:
+        """No carrier scan for 8h - the field name operators actually use."""
+        if self.last_scan_at is None:
+            return True
+        return datetime.utcnow() - self.last_scan_at > timedelta(hours=8)
+
+def find_shipments(site: str, overdue_only: bool = True) -> list[Shipment]:
+    """An ACTION. This - not the table - is what the model may call."""
+    rows = repo.query_shipments(site_code=site)
+    return [s for s in rows if s.is_overdue] if overdue_only else rows
+```
+
+```javascript
+const EIGHT_HOURS = 8 * 60 * 60 * 1000;
+
+export class Shipment {
+  constructor(row) { Object.assign(this, row); }
+
+  // ONE definition of "late", shared by the UI, the alerts and the model.
+  get isOverdue() { return Date.now() > this.promisedAt.getTime(); }
+
+  // "Dark" is the word the operators use. Use their word, not yours.
+  get isDark() {
+    if (!this.lastScanAt) return true;
+    return Date.now() - this.lastScanAt.getTime() > EIGHT_HOURS;
+  }
+}
+
+// An ACTION. The model never sees SHIP_EVT; it sees this.
+export async function findShipments(site, { overdueOnly = true } = {}) {
+  const rows = await repo.queryShipments({ siteCode: site });
+  const all = rows.map((r) => new Shipment(r));
+  return overdueOnly ? all.filter((s) => s.isOverdue) : all;
+}
+```
+
+> **Tip**
+>
+> **Use their words.** If dispatchers say "dark" for a vehicle with no recent ping, the field is called `is_dark`. Naming entities after the business's own vocabulary is the cheapest adoption win available, and renaming them later is surprisingly expensive.
+
+<a id="7-grounding"></a>
+
+## 7. Grounding in the Customer's Data
+
+- **Two pipelines** `ingest + serve`
+- **Retrieve then pass** `20 → 5`
+- **Permission check** `at retrieval`
+
+Grounding is how a general model answers a question about a company it was never trained on: find the relevant passages from the customer's own corpus, put them in the prompt, and require the answer to come from them. Everyone calls this RAG. Almost everyone builds the happy path and stops.
+
+> **Interactive animation:** `grounding-pipeline` — rendered by the page script in the HTML version.
+
+> **Analogy** ⚖️
+>
+> **Picture it — a barrister and a junior**
+>
+> The barrister knows the law in general but nothing about this client. The junior pulls the relevant files and marks the paragraphs that matter. The barrister argues only from those pages, and cites them. If the junior pulls the wrong file, the barrister will argue the wrong case fluently and confidently — which is exactly what a badly retrieved passage does to a model.
+
+- **Strength — no training required** — New documents are searchable the moment they are indexed, and you can cite sources, which is what makes the answer auditable.
+- **Weakness — retrieval failures are invisible** — The model does not say "I found nothing useful". It answers anyway, from whatever it was given, in the same confident tone.
+
+> **Warning**
+>
+> **The leak that ends deployments.** If the index does not carry permissions, retrieval will happily surface a passage from a document the asking user cannot open. You have then built a system that launders access control. Filter by the *user's* entitlements at query time, inside the search, not by asking the model to be discreet.
+
+**Field practice**
+
+*What does a defensible retrieval step look like?*
+
+Permission filter inside the query, hybrid search so exact identifiers still work, rerank before you spend context on it, and citations on the way out. Four things, none of them clever, all of them missing from most first drafts.
+
+**Retrieval with entitlements and reranking**
+
+```python
+def retrieve(question: str, user: User, k: int = 5) -> list[Chunk]:
+    qv = embed(question)                       # SAME model used at ingest
+
+    # 1. Permission filter is part of the query, not a post-filter.
+    #    A post-filter can return zero rows and look like "no answer".
+    candidates = index.search(
+        vector=qv,
+        text=question,                         # 2. hybrid: part numbers matter
+        top_k=20,
+        filter={"acl_groups": {"$in": user.groups}},
+    )
+
+    # 3. Rerank 20 -> 5. Usually worth more than upgrading the base model.
+    ranked = reranker.rank(question, candidates)[:k]
+
+    # 4. Keep provenance so the answer can be checked by a human.
+    return [c.with_citation(c.doc_id, c.heading_path, c.page) for c in ranked]
+
+SYSTEM = (
+    "Answer ONLY from the passages provided. Cite the passage id after each "
+    "claim. If the passages do not contain the answer, reply exactly: "
+    "'Not covered by the documents I can see.'"
+)
+```
+
+```javascript
+export async function retrieve(question, user, k = 5) {
+  const qv = await embed(question);            // SAME model used at ingest
+
+  // 1. Entitlements go INSIDE the query. Post-filtering silently
+  //    turns "you may not see this" into "there is no answer".
+  const candidates = await index.search({
+    vector: qv,
+    text: question,                            // 2. hybrid: IDs and codes
+    topK: 20,
+    filter: { acl_groups: { $in: user.groups } },
+  });
+
+  // 3. Rerank 20 -> 5 before spending context on them.
+  const ranked = (await reranker.rank(question, candidates)).slice(0, k);
+
+  // 4. Provenance travels with the chunk, all the way to the UI.
+  return ranked.map((c) => c.withCitation(c.docId, c.headingPath, c.page));
+}
+
+export const SYSTEM =
+  "Answer ONLY from the passages provided. Cite the passage id after each " +
+  "claim. If the passages do not contain the answer, reply exactly: " +
+  "'Not covered by the documents I can see.'";
+```
+
+> **Tip**
+>
+> Before tuning anything, measure **retrieval** separately from **generation**. Ask: was the right passage in the top five? If it was not, no prompt change will save you, and you have just spent a week on the wrong half of the system.
+
+<a id="8-agents-and-tools"></a>
+
+## 8. Agents & Tool Calls
+
+- **Turn cap** `6–10`
+- **Policy lives in** `code, not the prompt`
+- **Autonomy** `a dial the customer sets`
+
+An agent is a loop: the model proposes a tool call, you execute it, you feed the result back, repeat until it produces an answer or you stop it. The loop is trivial. Everything that matters is in the boundary around it — which tools exist, what they are allowed to do, and who approves the ones that cost money.
+
+> **Interactive animation:** `agent-loop` — rendered by the page script in the HTML version.
+
+> **Analogy** 🎓
+>
+> **Picture it — a capable intern on their first week**
+>
+> Bright, fast, and genuinely useful. You would not give them the company card and root access on day one. You give them four specific things they may do, a spending limit enforced by the card itself rather than by a memo, and a rule that anything above a threshold gets a signature. The constraints are not distrust — they are what makes the delegation safe enough to be worth doing.
+
+- **Strength — it handles the branching real work has** — Fixed pipelines break on the exception cases; a loop can look something up and change its plan.
+- **Weakness — every turn is a chance to diverge** — Cost, latency and failure modes all compound with turn count, and an unbounded loop is a way to spend a lot of money slowly.
+
+> **Warning**
+>
+> **A prompt is not a control.** "Never spend more than £2,000" in a system prompt is a strong suggestion that fails under an unusual input or a prompt injection in a retrieved document. The cap belongs in the tool, where it is deterministic, testable and visible to an auditor.
+
+**Field practice**
+
+*Write the loop the way it survives a security review.*
+
+Bounded turns, a whitelist of tools, validation before execution, and structured refusals fed back as observations so the model can replan rather than retry blindly. Note how little of this is about the model.
+
+**Agent loop with enforced guardrails**
+
+```python
+MAX_TURNS = 8
+COST_CAP_GBP = 2000
+
+def run_agent(goal: str, ctx: Context) -> Result:
+    messages = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": goal}]
+
+    for turn in range(MAX_TURNS):
+        reply = model.chat(messages, tools=TOOL_SCHEMAS)   # only these tools
+        if not reply.tool_calls:
+            return Result(answer=reply.content, turns=turn)
+
+        for call in reply.tool_calls:
+            verdict = guardrails.check(call, ctx, cap=COST_CAP_GBP)
+            if not verdict.allowed:
+                # Feed the REASON back. Told why, a model replans;
+                # told only "denied", it retries the same thing.
+                messages.append(tool_result(call, {
+                    "error": "blocked_by_policy",
+                    "reason": verdict.reason,
+                }))
+                continue
+
+            if verdict.needs_human:
+                return Result(pending=approval.request(call, ctx))
+
+            messages.append(tool_result(call, TOOLS[call.name](**call.args)))
+
+    raise TurnLimitExceeded(goal)   # bounded loops fail loudly, not silently
+```
+
+```javascript
+const MAX_TURNS = 8;
+const COST_CAP_GBP = 2000;
+
+export async function runAgent(goal, ctx) {
+  const messages = [
+    { role: "system", content: SYSTEM },
+    { role: "user", content: goal },
+  ];
+
+  for (let turn = 0; turn < MAX_TURNS; turn++) {
+    const reply = await model.chat(messages, { tools: TOOL_SCHEMAS });
+    if (!reply.toolCalls?.length) return { answer: reply.content, turns: turn };
+
+    for (const call of reply.toolCalls) {
+      const verdict = guardrails.check(call, ctx, { cap: COST_CAP_GBP });
+
+      if (!verdict.allowed) {
+        // The reason is the useful part - it lets the model replan.
+        messages.push(toolResult(call, {
+          error: "blocked_by_policy",
+          reason: verdict.reason,
+        }));
+        continue;
+      }
+      if (verdict.needsHuman) return { pending: await approval.request(call, ctx) };
+
+      messages.push(toolResult(call, await TOOLS[call.name](call.args)));
+    }
+  }
+  throw new TurnLimitExceeded(goal);   // never loop forever on someone's bill
+}
+```
+
+> **Tip**
+>
+> Start every agent at **propose-only**. It drafts the action, a human clicks approve, and you log both. After a few hundred approvals you have real evidence for where the threshold should sit — and the customer is the one who moves the dial, not you.
+
+<a id="9-evals"></a>
+
+## 9. Evals — Proving It Works
+
+- **Where cases come from** `real field failures`
+- **Compare** `per case, not aggregate`
+- **Gate** `CI, before merge`
+
+Evaluation engineering is the single most-cited differentiator in forward deployed hiring, for one blunt reason: without it, nobody can tell whether this week's change made the system better or worse, so eventually nobody changes anything and the deployment freezes. An eval suite is what converts an argument about vibes into a number.
+
+> **Interactive animation:** `eval-harness` — rendered by the page script in the HTML version.
+
+> **Analogy** 🧪
+>
+> **Picture it — a blood test, not a vibe**
+>
+> "The patient seems better" is not a clinical finding. A panel of specific measurements, taken the same way each time, is. Evals are the blood panel for a probabilistic system: the same inputs, the same graders, every release, so that "better" is a claim you can defend rather than a feeling you have.
+
+The set is not invented at a desk. Every case comes from a real one an operator walked you through, with the answer *they* said was right. When something fails in the field it becomes a case permanently — that is how the suite earns its keep.
+
+- **Strength — it makes change safe** — With a suite you can swap models, rewrite prompts and refactor retrieval, because you will know within minutes what you broke.
+- **Weakness — aggregate scores lie** — 5/6 to 5/6 can hide a fix and a new break. Always diff per case; a red-to-green-to-red cell is a release blocker.
+
+**Field practice**
+
+*What is the smallest eval harness worth having?*
+
+A file of cases, a grader chosen per case type, and a CI job that fails the build on any regression. That is it. A spreadsheet is genuinely fine for the first ten cases; by fifty you want this.
+
+**A minimal eval harness with CI gating**
+
+```python
+import json, sys
+
+GRADERS = {
+    "exact":  lambda got, want: got.strip() == want.strip(),
+    "field":  lambda got, want: json.loads(got)["decision"] == want,
+    "rubric": lambda got, want: judge(got, rubric=want).score >= 4,  # last resort
+}
+
+def run(cases_path: str, baseline_path: str) -> int:
+    cases = [json.loads(l) for l in open(cases_path)]
+    baseline = json.load(open(baseline_path))
+    results, regressions = {}, []
+
+    for c in cases:
+        got = system.answer(c["input"], user=c["as_user"])
+        ok = GRADERS[c["grader"]](got, c["expected"])
+        results[c["id"]] = ok
+        # A pass that becomes a fail blocks the merge. New failures do not
+        # block - they are cases you had not solved yet and are honest about.
+        if baseline.get(c["id"]) and not ok:
+            regressions.append(c["id"])
+
+    print(f"{sum(results.values())}/{len(cases)} pass")
+    if regressions:
+        print("REGRESSIONS:", ", ".join(regressions))
+        return 1        # non-zero exit fails the pipeline
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(run("evals/cases.jsonl", "evals/baseline.json"))
+```
+
+```javascript
+const GRADERS = {
+  exact: (got, want) => got.trim() === want.trim(),
+  field: (got, want) => JSON.parse(got).decision === want,
+  rubric: async (got, want) => (await judge(got, want)).score >= 4, // last resort
+};
+
+export async function run(cases, baseline) {
+  const results = {};
+  const regressions = [];
+
+  for (const c of cases) {
+    const got = await system.answer(c.input, { user: c.asUser });
+    const ok = await GRADERS[c.grader](got, c.expected);
+    results[c.id] = ok;
+    // Pass -> fail blocks the merge. Still-failing cases do not:
+    // they are known gaps, tracked honestly rather than hidden.
+    if (baseline[c.id] && !ok) regressions.push(c.id);
+  }
+
+  const passed = Object.values(results).filter(Boolean).length;
+  console.log(`${passed}/${cases.length} pass`);
+  if (regressions.length) {
+    console.error("REGRESSIONS:", regressions.join(", "));
+    process.exitCode = 1;    // fail the pipeline, not the customer
+  }
+}
+```
+
+> **Key idea**
+>
+> Hand the eval suite over with the system. A customer who inherits the code but not the tests can keep it running and can never safely change it — which means it freezes on the day you leave and rots from there.
+
+
+<a id="unit-3"></a>
+
+## Unit 3 — Production, Handover & Basic Recap
+
+Getting through the enterprise, running the system in production and handing it over, then proving it in the interview.
+
+<a id="10-the-integration-wall"></a>
+
+## 10. The Integration Wall
+
+- **Gates between demo and prod** `5`
+- **Run them** `in parallel, from week 2`
+- **Cleared by** `people and documents, not code`
+
+This is where forward deployed engineers earn their compensation, and it is the part no tutorial covers. Between a working prototype and a system real people use sits a series of organisational gates — each one a queue, each one owned by somebody who does not report to your sponsor.
+
+> **Interactive animation:** `integration-wall` — rendered by the page script in the HTML version.
+
+> **Analogy** 🛂
+>
+> **Picture it — customs, not the flight**
+>
+> The flight is the easy part and it is the part you planned for. Then comes passport control, baggage, the declaration form and the queue for the taxi. None of it is technically difficult; all of it is sequential, owned by different people, and impossible to hurry from inside the queue. The only winning move is to start every queue at once.
+
+The topology you deploy into is the decision the gates force, so make it early and deliberately rather than discovering it during a security review. Switch between the three shapes below:
+
+> **Interactive animation:** `deploy-topology` — rendered by the page script in the HTML version.
+
+- **Do — get the constraints in writing in week one** — Where may data be processed? How long are prompts retained? Is the model provider an approved sub-processor? Three questions that each can invalidate an architecture.
+- **Do not — treat the security team as an obstacle** — They are the only people who can actually approve you. Bring them a threat model in week two and they become your fastest route, rather than your last one.
+
+> **Warning**
+>
+> **Every dependency is a question you will answer on a Thursday.** This is why experienced FDEs are conservative about frameworks — a first-party SDK and some code you wrote is easier to defend, debug in someone else's estate, and hand over than a stack of abstractions. Prototype with the framework, unwind it before production.
+
+<a id="11-observability"></a>
+
+## 11. Observability & Cost
+
+- **Per request** `trace + cost + outcome`
+- **Traces live** `wherever the data lives`
+- **Report** `cost per resolved case`
+
+In a deterministic system, failure is loud: a stack trace, a 500, a page. A probabilistic system fails *quietly* — it keeps answering, in the same confident tone, slightly worse each week, until users stop trusting it and drift back to the old process. You cannot see that from an uptime dashboard.
+
+So you instrument differently. Every request emits the full prompt, the retrieved chunks, every tool call, latency per span, tokens, cost, and — the part teams skip — **what happened to the answer**. Accepted? Edited? Ignored? That last field is the only real quality signal you have.
+
+> **Interactive animation:** `trace-waterfall` — rendered by the page script in the HTML version.
+
+> **Warning**
+>
+> **A trace contains the full prompt, and the full prompt contains the record.** Traces are personal data. If the customer's data may not leave their region, neither may your observability backend — this catches more teams than any other single rule.
+
+**Field practice**
+
+*What do you actually log per request?*
+
+One structured event per request, with a correlation id that reaches the UI so a user can report "this answer was wrong" and you can find the exact run. Cost goes on the same record, tagged by team, so the month-end conversation is about unit economics rather than a single large bill.
+
+**One trace record per request**
+
+```python
+import time, uuid
+
+def answer_with_trace(question: str, user: User) -> Answer:
+    span = {"run_id": str(uuid.uuid4()), "user_team": user.team, "t0": time.time()}
+
+    chunks = retrieve(question, user)
+    span["retrieved"] = [c.doc_id for c in chunks]     # WHAT was grounded on
+    span["retrieval_ms"] = int((time.time() - span["t0"]) * 1000)
+
+    out = model.generate(prompt(question, chunks))
+    span |= {
+        "model": out.model,
+        "prompt_tokens": out.usage.prompt,
+        "completion_tokens": out.usage.completion,
+        "cost_gbp": price(out.model, out.usage),        # unit economics
+        "total_ms": int((time.time() - span["t0"]) * 1000),
+    }
+    traces.emit(span)                                   # stays in-region
+
+    # run_id goes to the UI so "this was wrong" maps to one exact run,
+    # and the feedback later becomes an eval case.
+    return Answer(text=out.text, citations=chunks, run_id=span["run_id"])
+```
+
+```javascript
+import { randomUUID } from "node:crypto";
+
+export async function answerWithTrace(question, user) {
+  const t0 = Date.now();
+  const span = { runId: randomUUID(), userTeam: user.team };
+
+  const chunks = await retrieve(question, user);
+  span.retrieved = chunks.map((c) => c.docId);        // WHAT was grounded on
+  span.retrievalMs = Date.now() - t0;
+
+  const out = await model.generate(prompt(question, chunks));
+  Object.assign(span, {
+    model: out.model,
+    promptTokens: out.usage.prompt,
+    completionTokens: out.usage.completion,
+    costGbp: price(out.model, out.usage),             // unit economics
+    totalMs: Date.now() - t0,
+  });
+  traces.emit(span);                                   // stays in-region
+
+  // The runId reaches the UI, so a thumbs-down maps to one exact run.
+  return { text: out.text, citations: chunks, runId: span.runId };
+}
+```
+
+> **Tip**
+>
+> Report **cost per resolved case**, not cost per token. A finance director cannot evaluate "£0.004 per thousand tokens" but understands "£0.31 per claim, against £6.10 of handler time" immediately — and that sentence is what renews the contract.
+
+<a id="12-handover"></a>
+
+## 12. Handover Without Rot
+
+- **Target bus factor** `≥ 3`
+- **Real test** `their first solo page`
+- **Success measured** `90 days after you leave`
+
+Eventually you leave. What happens next is the only honest measure of the engagement — and the failure mode is seductive, because it looks exactly like success while it is happening.
+
+> **Interactive animation:** `handover` — rendered by the page script in the HTML version.
+
+> **Warning**
+>
+> **The hero trap.** When the customer is delighted *with you* rather than with the system, when they refuse to talk to anyone else, when you are the only person who can deploy — that is not seniority. It is a single point of failure that converts into churn the moment you are reassigned. Good programmes force rotation for exactly this reason.
+
+- **Do — give away the pager** — Let their engineer take primary on-call with you as secondary. The first page they handle alone is the real handover; everything before it is theatre.
+- **Do — hand over the eval suite** — Without it they can keep it running but cannot safely change it, so it freezes and slowly diverges from the business.
+- **Do not — write documentation at the end** — A runbook written in week twenty-four is fiction. Write it from your own incidents, as they happen.
+
+**Field practice**
+
+*What does a runbook that actually gets used look like?*
+
+Symptom first, because that is what the person at 2am has. Not architecture, not rationale — the thing they can see, the thing to check, and the exact command. Five entries drawn from real incidents beat fifty speculative ones.
+
+**Runbook — symptom first**
+
+```text
+SYMPTOM   "Answers say 'Not covered by the documents I can see'" (spike)
+CHECK     grafana / retrieval_hits_p50   -- is it 0?
+CAUSE     Nightly ingest failed; index is stale or empty.
+FIX       kubectl -n claims logs job/ingest-nightly --tail=200
+          make reindex CORPUS=policies      # ~25 min, safe to re-run
+ESCALATE  #claims-ai-oncall, then data-platform if the SOURCE export is missing.
+
+SYMPTOM   "It's slow" / p95 over 4s
+CHECK     traces: which span dominates? (usually llm, sometimes ops-api)
+FIX       If ops-api > 2s: it is their mainframe window, 06:00-06:30 daily.
+          Nothing to fix. Banner already switches on automatically.
+
+SYMPTOM   Decision looks wrong on ONE claim
+DO NOT    change the prompt.
+DO        take the run_id from the UI footer, add it to evals/cases.jsonl
+          with the expected answer, then fix and prove it with `make eval`.
+```
+
+---
+
+<a id="13-the-decomposition-interview"></a>
+
+## 13. The Decomposition Interview
+
+- **Format** `60 min, ambiguous brief`
+- **Scored on** `how you scope`
+- **Most common failure** `solving too early`
+
+The loop is usually four parts: a behavioural round on ownership, a practical coding round (parse this messy file, expose an API — not LeetCode), a data- or AI-heavy system design round, and the **decomposition case study**. Palantir invented the last one and everybody hiring FDEs now runs a version of it.
+
+You get a vague, real-world brief and an hour. The single most common failure is a strong engineer reaching for a solution in the first ninety seconds.
+
+> **Interactive animation:** `decomposition` — rendered by the page script in the HTML version.
+
+> **Key idea**
+>
+> You are not scored on the answer. You are scored on: did you scope before solving, did you sequence by dependency, did you propose something genuinely shippable, and did you change your mind when handed new information. Naming a technology earns nothing.
+
+**Interview question**
+
+*"A logistics firm wants an AI agent that reroutes delayed shipments. They have SAP data, a weather API and 500 warehouse managers. How do you build the eval suite so the agent does not overspend while holding a 99% delivery rate?"*
+
+The question has a trap in it: it sounds like it is about evals, but the two numbers — cost and delivery rate — are in tension, and nobody has told you the exchange rate between them. Find that first, then the eval design writes itself. Answer out loud in this order.
+
+**The structure of a passing answer**
+
+```text
+1. SCOPE       "What is a delay worth? If a late pallet costs GBP 400 in
+               penalties, spending GBP 300 to save it is correct and my
+               eval must reward it. Without that number I cannot grade
+               a single case." -- the whole design hangs on this.
+
+2. USER        Who acts? A warehouse manager on a phone, or a central
+               control tower? Propose-and-approve vs fully autonomous
+               are different products with different eval sets.
+
+3. DATA        SAP is batch, weather is real-time. What is the staleness
+               of the shipment record at decision time? An agent acting
+               on a 4-hour-old position is the actual failure mode.
+
+4. DECOMPOSE   (a) detect delay  (b) decide reroute is warranted
+               (c) choose option (d) execute booking. Four evals, not one.
+               (a) is a plain accuracy metric; (d) needs an integration
+               test, not a model eval. Do not grade them together.
+
+5. EVAL SET    300 historical delays with what the human actually chose
+               AND the realised outcome. Grade the agent against the
+               OUTCOME, not against the human -- humans were guessing too.
+
+6. GUARDRAIL   Cost cap and carrier allowlist in code. Then the eval
+               question narrows to: within policy, did it pick well?
+
+7. MVP         Ship propose-only for 6 weeks. 500 managers accepting or
+               rejecting is a labelled dataset arriving for free, and it
+               is how you earn the right to turn autonomy up.
+
+8. TRADE-OFF   "99% delivery at any cost" is not a real objective. I would
+               push back and ask for the tolerance, because the honest
+               answer changes the system.
+```
+
+> **Tip**
+>
+> Three portfolio pieces move an application more than any amount of interview practice: something you deployed **in someone else's environment**, an **enterprise integration** with real OAuth and retries, and an **eval harness** you built for a system you shipped. Each maps directly onto a round of the loop.
+
+<a id="14-basic-recap"></a>
+
+## 14. Basic Recap — The Whole Role on One Page
+
+Everything above, compressed.
+
+| Stage | You are doing | Output | Fails when |
+| --- | --- | --- | --- |
+| Discover | Watching people work; mapping documented vs lived process | A falsifiable hypothesis and a measured baseline | You build for the sponsor instead of the operator |
+| Model the domain | Naming entities, links and actions in the business's words | An ontology the customer can extend | It becomes a six-week data-modelling project |
+| Prototype | Shipping something narrow on real data in week one | A working artefact and a re-scoped week two | It is broad and flimsy instead of narrow and solid |
+| Ground & orchestrate | Retrieval with entitlements; tools with guardrails | Answers that cite, actions that are bounded | Policy lives in a prompt instead of in code |
+| Evaluate | Turning field failures into graded cases, gating CI | A suite that makes change safe | You compare aggregates instead of per-case diffs |
+| Clear the wall | SSO, egress, residency, security review, change board | A production path, opened in parallel | You start the queues in series, in month four |
+| Observe | Traces with cost and outcome, in-region | Cost per resolved case; a quality signal | Quality degrades silently and nobody notices |
+| Hand off | Runbook, pairing, the pager, the eval suite | Bus factor ≥ 3 and a system that still changes | You became the hero and then got reassigned |
+| Feed the platform | Extracting the pattern you have now built three times | A feature the next engagement starts with | Cost per customer stays flat — you are a consultancy |
+
+> **Interactive animation:** `platform-feedback` — rendered by the page script in the HTML version.
+
+<a id="14-1-the-four-ways-it-goes-wrong"></a>
+
+### The four ways the model goes wrong
+
+1. **Consultancy creep.** More custom code per account than patterns pushed back to the platform. Cost per customer never falls, and the business gets valued like a services firm.
+2. **Hero culture.** One irreplaceable engineer per account. Delightful, then catastrophic.
+3. **Platform–product mismatch.** If the platform cannot cover ~80% out of the box, the FDE builds bespoke software forever. FDEs cannot fix a weak product; they can only delay the reckoning.
+4. **Burnout.** Travel, customer pressure, and a full context switch every quarter. The healthiest programmes plan rotation and rest deliberately rather than hoping.
+
+> **Key idea**
+>
+> If you remember one thing: **the scarce skill is not building the system, it is building the system inside someone else's constraints and then leaving it working.** Everything in this course is a consequence of that sentence.
+
+<a id="14-2-what-you-can-now-do"></a>
+
+### What you can now do
+
+After completing **Level 1 — Basic**, you can:
+
+1. **Scope and run a discovery week** — separate documented process from lived process, write a falsifiable hypothesis, and pick a narrow week-one vertical slice.
+2. **Ship a day-one prototype on real data** — wire a read-only slice inside the customer's VPC to surface schema and workflow truth early.
+3. **Model a domain ontology and ground answers** — connect retrieval with citations, enforce agent guardrails in code, and gate changes with a golden eval set.
+4. **Navigate production and handover** — open security/SSO/residency queues in parallel, instrument cost-per-case traces, and hand over without hero culture.
+5. **Pass the decomposition interview** — break an ambiguous customer problem into workflow, ontology, guardrails, evals, and phased autonomy.
+
+Ready for the technical machinery underneath? Continue to **[Level 2 — Advanced](#advanced)** below to master transformer decoding, context engineering and prompt caching, hybrid & graph retrieval, durable multi-agent systems, fine-tuning, legacy integration, entitlements, guardrails, and production LLMOps.
+
+---
+
+<a id="advanced"></a>
+
+## Advanced
+
+The complete production AI technical stack underneath the role — transformer internals, context engineering and prompt caching, retrieval, durable agents, fine-tuning, legacy integration, entitlements, guardrails, LLMOps and cost modelling.
+
+<a id="unit-4"></a>
+
+## Unit 4 — Model & Prompt Engineering
+
+Getting reliable, efficient behaviour out of a single model call at production scale.
+
+<a id="15-the-technical-stack"></a>
+
+## 15. The Technical Stack & Prerequisites
+
+> **Key idea**
+>
+> **Level 1 — Basic (§1–§14)** taught the job: the engagement loop, discovery, day-one shipping, ontologies, grounding, evals, handover and the decomposition interview. **Level 2 — Advanced (§15–§56)** goes underneath it: the exact technical machinery you need to design, defend and ship production AI inside an enterprise estate.
 
 A forward deployed engineer is judged on a system working in an environment they do not control. That means two kinds of competence, and most engineers have only one. The first is the consulting half — find the real workflow, scope it, survive the politics, hand it over. The second is the technical half: when the customer's architect asks why you chose a 384-dimension embedding model, why the agent loop terminates, what happens to the KV cache under their concurrency, or how row-level security reaches the retriever, you answer from mechanism rather than from a framework's README.
 
 That second half is what this course is. It is organised bottom-up: the model, then what you put in its context, then retrieval, then agents, then the parts that make any of it deployable inside a bank.
 
-<a id="1-1-the-shape-of-the-stack"></a>
+<a id="15-1-the-shape-of-the-stack"></a>
 
-### 1.1 The shape of the stack
+### 15.1 The shape of the stack
 
-```
+```text
                          what the customer sees
   ┌───────────────────────────────────────────────────────────────┐
   │  a claims handler asks a question and gets a cited answer     │
@@ -91,33 +1053,33 @@ That second half is what this course is. It is organised bottom-up: the model, t
         │
   ┌─────┴──────────────┐  ┌──────────────────┐  ┌────────────────┐
   │ orchestration      │  │ retrieval        │  │ the model      │
-  │ §19–23 agents,     │  │ §10–18 chunking, │  │ §2–9 decoding, │
+  │ §174–38 agents,     │  │ §165–33 chunking, │  │ §156–24 decoding, │
   │ graphs, MCP        │  │ vectors, graphs  │  │ context, tools │
   └─────┬──────────────┘  └────────┬─────────┘  └───────┬────────┘
         └──────────────┬───────────┴────────────────────┘
                        │
   ┌────────────────────┴──────────────────────────────────────────┐
   │ the part that decides whether it ships                        │
-  │ §26–33 legacy systems, entitlements, guardrails, gateway,     │
+  │ §181–48 legacy systems, entitlements, guardrails, gateway,     │
   │         observability, serving, cost                          │
-  │ §35–38 stack choice, cloud and Linux, model theory, agent IDEs│
+  │ §200–53 stack choice, cloud and Linux, model theory, agent IDEs│
   └───────────────────────────────────────────────────────────────┘
 ```
 
 Read the bottom band again. In most failed enterprise AI projects, nothing in the top three boxes was wrong. The pilot answered questions correctly in a notebook and then could not be connected to the system of record, could not honour the permission model, could not be traced, or could not be priced. That is why a third of this course is about the bottom band.
 
-<a id="1-2-prerequisites"></a>
+<a id="15-2-prerequisites"></a>
 
-### 1.2 What you are assumed to know
+### 15.2 What you are assumed to know
 
-- **Assumed — Python** functions, classes, exceptions, context managers, virtual environments, and enough `asyncio` to know that `await` yields control rather than starting a thread. Section 9 covers only the parts that bite.
-- **Assumed — HTTP and SQL** status codes, pagination, retries, joins, indexes and what a query plan is. Section 27 assumes you can read `EXPLAIN` output.
+- **Assumed — Python** functions, classes, exceptions, context managers, virtual environments, and enough `asyncio` to know that `await` yields control rather than starting a thread. Section 24 covers only the parts that bite.
+- **Assumed — HTTP and SQL** status codes, pagination, retries, joins, indexes and what a query plan is. Section 42 assumes you can read `EXPLAIN` output.
 - **Assumed — containers** a Dockerfile, an image layer, an environment variable, and why a secret does not belong in either.
 - **Not assumed — ML theory** you will not need to derive backpropagation. Everything about the model here is operational: what it costs, where it breaks, what you can change.
 
-<a id="1-3-how-to-read-it"></a>
+<a id="15-3-how-to-read-it"></a>
 
-### 1.3 How to read it
+### 15.3 How to read it
 
 Every section answers the same three questions in the same order: *what is the mechanism*, *what does it cost*, and *what does it look like when it fails in a customer's estate*. The third is the one that earns your keep. Anybody can wire a retriever; the value is knowing that a permission change upstream silently stales your index and writing the alert before it happens.
 
@@ -125,9 +1087,9 @@ Every section answers the same three questions in the same order: *what is the m
 >
 > Almost every question in an FDE technical loop is a variant of “why did you choose that, and what breaks?” Answers that name a tool score nothing. Answers that name a trade-off, a number and a failure mode score everything. Read each section with that in mind — the numbers in the `meta-strip` at the top of a section are the ones worth memorising.
 
-<a id="2-transformer-internals"></a>
+<a id="16-transformer-internals"></a>
 
-## 2. Transformer Internals You Actually Use
+## 16. Transformer Internals You Actually Use
 
 - **Prefill** `O(n²)` in prompt length
 - **Decode, cached** `O(n)` per token
@@ -136,9 +1098,9 @@ Every section answers the same three questions in the same order: *what is the m
 
 You do not need the architecture to build a product. You need it the moment a customer asks why the first token takes two seconds, why their 100-page document costs more than ten 10-page documents, or why throughput collapses when they raise concurrency. All three answers live in the same place.
 
-<a id="2-1-attention-in-one-paragraph"></a>
+<a id="16-1-attention-in-one-paragraph"></a>
 
-### 2.1 Attention, in one paragraph
+### 16.1 Attention, in one paragraph
 
 Each token is projected into three vectors: a **query** (what am I looking for), a **key** (what do I offer) and a **value** (what I will contribute if chosen). Every token's query is compared against every earlier token's key; the resulting weights are used to take a weighted average of the values. That is the whole mechanism, repeated across dozens of heads and dozens of layers. The consequence that matters to you is the comparison count: `n` tokens means `n²` comparisons, so cost scales with the *square* of prompt length in the prefill phase.
 
@@ -148,9 +1110,9 @@ Each token is projected into three vectors: a **query** (what am I looking for),
 >
 > Every word in the prompt writes an index card describing itself (the key) and a note of what it contributes (the value). To produce the next word, you hold up a request (the query) and every card in the room raises its hand with a relevance score. You blend the notes in proportion to the scores. Add a word, and every existing card must be consulted again — which is exactly why long prompts cost more than proportionally.
 
-<a id="2-2-prefill-and-decode"></a>
+<a id="16-2-prefill-and-decode"></a>
 
-### 2.2 Prefill and decode are different machines
+### 16.2 Prefill and decode are different machines
 
 A request has two phases with completely different performance characteristics, and conflating them is the most common source of wrong capacity planning.
 
@@ -161,15 +1123,15 @@ A request has two phases with completely different performance characteristics, 
 
 So a long prompt with a short answer is a compute problem, and a short prompt with a long answer is a bandwidth problem. Batching helps the second enormously and the first barely. When a customer says “it is slow”, the first question is always *which number* — time to first token, or tokens per second — because the fixes have nothing in common.
 
-<a id="2-3-the-kv-cache"></a>
+<a id="16-3-the-kv-cache"></a>
 
-### 2.3 The KV cache
+### 16.3 The KV cache
 
 > **Interactive animation:** `kv-cache` — rendered by the page script in the HTML version.
 
 Switch the widget to *No cache* and watch the work counter. The cache turns quadratic decoding into linear decoding, and it pays for that with memory: roughly
 
-```
+```text
 bytes ≈ 2 (K and V) × layers × kv_heads × head_dim × seq_len × dtype_bytes
 
 Llama-3-8B, 8k context, fp16, one request:
@@ -182,9 +1144,9 @@ One gigabyte, for one conversation. On a 24 GB card holding a 16 GB model you ha
 >
 > Provider **prompt caching** is this idea exposed commercially: keep the long, stable prefix of your prompt byte-identical across calls and the provider reuses its own cached K/V, charging a fraction of the input price. It changes how you lay out a prompt — system instructions, tool schemas and few-shot examples first and frozen; retrieved chunks and the user's question last. Reorder those and you silently lose the discount.
 
-<a id="2-4-mixture-of-experts"></a>
+<a id="16-4-mixture-of-experts"></a>
 
-### 2.4 Mixture of experts
+### 16.4 Mixture of experts
 
 In a dense model every parameter participates in every token. A mixture-of-experts model replaces the feed-forward block with `N` parallel experts and a router that activates two of them per token. A model with 47 B total parameters may activate only 13 B per token: it is priced and runs like a 13 B model, and it is smart like something much larger.
 
@@ -194,9 +1156,9 @@ The catch is entirely operational, and it is the sort of detail that decides an 
 >
 > MoE routing also makes latency less predictable: different tokens take different paths and expert load is uneven. If you are quoting a p99 latency into an SLA for a self-hosted MoE model, measure it under the customer's real concurrency rather than trusting a benchmark taken at batch size one.
 
-<a id="2-5-what-this-buys-you"></a>
+<a id="16-5-what-this-buys-you"></a>
 
-### 2.5 What this buys you in the room
+### 16.5 What this buys you in the room
 
 **Architecture review question**
 
@@ -241,9 +1203,9 @@ print(vram_budget(8, bits=4))    # Q4:   comfortable
  'headroom_gb': 28.3, 'max_concurrency': 39}
 ```
 
-<a id="3-reasoning-models"></a>
+<a id="17-reasoning-models"></a>
 
-## 3. Reasoning Models and When They Pay
+## 17. Reasoning Models and When They Pay
 
 - **Cost multiple** `3–20×`
 - **Latency** `seconds to minutes`
@@ -252,9 +1214,9 @@ print(vram_budget(8, bits=4))    # Q4:   comfortable
 
 A reasoning model generates a long internal chain of thought before its visible answer, and is trained with reinforcement learning to make that chain actually useful rather than decorative. You are billed for the hidden tokens. The practical consequence: reasoning models are a *budget decision* disguised as a model choice.
 
-<a id="3-1-where-they-earn-it"></a>
+<a id="17-1-where-they-earn-it"></a>
 
-### 3.1 Where they earn their price
+### 17.1 Where they earn their price
 
 - **Strength — constraint satisfaction** “Given these six policy clauses and this claim history, is it payable and under which clause?” Work that requires holding several conditions simultaneously and checking them against each other.
 - **Strength — self-correction** Multi-step arithmetic, date and SLA calculations, plan generation where an early mistake invalidates the rest.
@@ -263,9 +1225,9 @@ A reasoning model generates a long internal chain of thought before its visible 
 - **Weakness — latency budgets** Anything in a live conversation. A handler on a phone call will not wait forty seconds.
 - **Weakness — steerability** Heavy few-shot prompting and rigid formatting instructions help these models less, and sometimes hurt. They want the goal and the constraints, not a worked template.
 
-<a id="3-2-the-routing-pattern"></a>
+<a id="17-2-the-routing-pattern"></a>
 
-### 3.2 The pattern that actually ships: route
+### 17.2 The pattern that actually ships: route
 
 Almost no production system should send every request to a reasoning model, and almost none should send none. Classify cheaply, escalate deliberately, and log the escalation rate — it is one of the most useful cost signals you will have.
 
@@ -318,9 +1280,9 @@ export async function answer(task) {
 >
 > Two operational traps. First, hidden reasoning tokens are billed but not returned, so your token accounting must read the provider's usage fields rather than counting the response — teams routinely under-forecast by 5× this way. Second, you usually cannot see the chain of thought, so “show your working” as an audit control does not work here; if the customer needs a reviewable rationale, ask for a structured justification in the *answer*, and evaluate that.
 
-<a id="4-context-economics"></a>
+<a id="18-context-economics"></a>
 
-## 4. Tokens, Context and the Economics of a Prompt
+## 18. Tokens, Context and the Economics of a Prompt
 
 - **English** `~4 chars / token`
 - **Code, ids, JSON** `~2–3 chars / token`
@@ -329,9 +1291,9 @@ export async function answer(task) {
 
 Tokenisation is the arithmetic under every invoice you will ever defend. Byte-pair encoding merges frequent character sequences into single tokens, so common English is cheap and everything enterprise is not: `CLM-2026-004417` may be seven tokens, a UUID twenty, and a table of numbers is almost pathological. Non-English text costs more still — a fact worth raising early with a customer operating in Hindi or Arabic, because it can double a forecast.
 
-<a id="4-1-count-before-you-quote"></a>
+<a id="18-1-count-before-you-quote"></a>
 
-### 4.1 Count before you quote
+### 18.1 Count before you quote
 
 **A token budget you can put in a scoping document**
 
@@ -368,17 +1330,17 @@ The last line is the point: retrieval discipline is a cost control,
 not just a quality control.
 ```
 
-<a id="4-2-packing-the-window"></a>
+<a id="18-2-packing-the-window"></a>
 
-### 4.2 Packing the window
+### 18.2 Packing the window
 
 > **Interactive animation:** `context-budget` — rendered by the page script in the HTML version.
 
 Two effects fight each other. A bigger window lets you stuff more evidence in; attention quality in the middle of a long window is measurably worse than at its ends — the *lost in the middle* result. So beyond a certain point, adding context reduces accuracy while increasing cost and latency. The competent move is always the same: retrieve wide, rerank hard, send little, and put the most important evidence first and last.
 
-<a id="4-3-compression-techniques"></a>
+<a id="18-3-compression-techniques"></a>
 
-### 4.3 Compressing what must stay
+### 18.3 Compressing what must stay
 
 | Technique | How | Typical saving | Risk |
 | --- | --- | --- | --- |
@@ -391,9 +1353,9 @@ Two effects fight each other. A bigger window lets you stuff more evidence in; a
 >
 > Write the token budget into the design document as a table — component, tokens, whether it is cacheable — before anyone writes a prompt. It converts the endless “is this too expensive?” conversation into a line-by-line one, and it is the single artefact that most impresses a customer CTO in an early review.
 
-<a id="4-4-when-it-does-not-fit"></a>
+<a id="18-4-when-it-does-not-fit"></a>
 
-### 4.4 When the evidence genuinely does not fit
+### 18.4 When the evidence genuinely does not fit
 
 Summarising a 300-page report, or answering across forty documents at once, is the case where no amount of reranking helps — the task really does need all of it. There are four strategies, and naming them correctly is half of choosing.
 
@@ -408,9 +1370,175 @@ Summarising a 300-page report, or answering across forty documents at once, is t
 >
 > Map-reduce is parallel and therefore fast; refine is serial and therefore slow but coherent. If you need both, map-reduce into section summaries and then *refine* over those — a dozen inputs instead of three hundred, at a fraction of the wall-clock time.
 
-<a id="5-prompt-architecture"></a>
+<a id="19-context-engineering-and-prompt-caching"></a>
 
-## 5. Prompting Patterns That Survive Production
+## 19. Context Engineering & Prompt Caching
+
+- **Cache read discount** `~90%` <!-- great -->
+- **Min cacheable prefix** `1,024–4,096 tok` <!-- good -->
+- **Cache TTL** `5–60 min` <!-- ok -->
+- **Context rot onset** `~50–70% window` <!-- bad -->
+
+Prompt engineering asks "how do I phrase this instruction?" **Context engineering** asks the production question: "given a finite attention budget, what exact bytes belong in the prompt on turn $t$, in what order, and what gets evicted before quality and cost collapse?" In §7 (Basic) you saw that stuffing retrieved chunks into a prompt grounds the model. At enterprise scale — multi-turn agents, 40-tool schemas, 20-page policy manuals — naive context assembly quietly quadruples latency and destroys accuracy even when you stay well inside the nominal context window.
+
+> **Interactive animation:** `prompt-cache-prefix` — rendered by the page script in the HTML version.
+
+> **Analogy** 📦
+>
+> **Picture it — a compiled binary header vs. runtime arguments**
+>
+> In §18 you pictured context as a finite desk. Refine that model: the left side of the desk is **laminated reference sheets** (system prompt, tool definitions, static policies) that never move between calls, so the serving engine caches their KV tensors once and reuses them across hundreds of requests. The right side is **scratch paper** (conversation turns, tool outputs, current question). The moment you scribble a timestamp on the very first laminated sheet, the engine has to throw away the entire cached stack and recompute every sheet from scratch.
+
+<a id="19-1-prefix-stability"></a>
+
+### 19.1 Prefix stability and cache breakpoints
+
+Because decoder-only transformers use **causal attention** (§16), token $k$'s KV tensors depend on every token $0 \dots k-1$. Provider prompt caches (Anthropic explicit breakpoints, OpenAI/Gemini automatic prefix caching, and vLLM Automatic Prefix Caching) therefore hash the prompt **strictly from token 0 forward**. Any single-byte mutation at position $p$ invalidates the cache for every token from $p$ to the end of the prompt.
+
+Order every production prompt from **most static to most volatile**:
+
+1. **System instructions & role contract** — versioned, identical across all users of a deployment.
+2. **Tool schemas (sorted deterministically by name)** — never let a dict iteration or dynamic registry shuffle tool order between turns.
+3. **Static reference corpus / few-shot examples** — shared policy clauses or domain ontology definitions; place a cache breakpoint right after this block.
+4. **Conversation history** — append-only; do not mutate earlier turns in place.
+5. **Volatile per-request metadata & current user query** — current timestamp, `request_id`, user's role, and the latest question go *last*.
+
+```python
+import hashlib, json
+
+def prefix_hash(blocks: list[dict]) -> str:
+    raw = json.dumps(blocks, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()[:12]
+
+static_prefix = [
+    {"role": "system", "content": "You are a claims triage assistant."},
+    {"role": "tools",  "content": ["get_claim", "get_policy"]},
+]
+
+# Stable: volatile fields live ONLY in the final user turn
+req1_prefix = prefix_hash(static_prefix)
+req2_prefix = prefix_hash(static_prefix)
+print("stable match:", req1_prefix == req2_prefix, req1_prefix)   # stable match: True 91c1200f3a07
+
+# Busted: injecting timestamp into system prompt breaks every cache key
+busted1 = prefix_hash([{"role": "system", "content": "Now: 10:01 | You are a claims triage assistant."}])
+busted2 = prefix_hash([{"role": "system", "content": "Now: 10:02 | You are a claims triage assistant."}])
+print("busted match:", busted1 == busted2, busted1, busted2)      # busted match: False 4580066dc2ea 3d4e07bda1cd
+```
+
+<a id="19-2-context-rot-and-pruning"></a>
+
+### 19.2 Context rot, compaction and tool-output pruning
+
+Even when a model advertises a 200k–1M token window, retrieval and instruction-following accuracy degrade well before the limit — **context rot**. The worst offender in agentic workflows is raw tool output: a single SQL dump, JSON payload, or scraped web page from turn 2 sits in the history for turns 3 through 12, burning tokens on every step and distracting attention from the active sub-task.
+
+Three mechanisms keep long sessions crisp without losing auditability:
+
+1. **Tool-output pruning (oldest-first):** Replace bulky tool results older than the last $k$ turns with a compact stub (`[pruned 2400 chars; ref=t1]`) while keeping the full payload in external state so the agent can re-fetch by ID if needed.
+2. **Structured compaction:** When token count crosses a threshold (typically 60–70% of the working budget), summarise the closed turns into a typed checkpoint (decisions made, open questions, verified entity IDs) rather than free-form prose that drops exact numbers.
+3. **Sub-agent context isolation (§36):** Offload noisy search or log-reading tasks to a short-lived worker that returns only a 200-token structured finding to the main thread, never its 15k-token scratchpad.
+
+```python
+def prune_tool_outputs(messages: list[dict], keep_last: int = 2, max_chars: int = 40) -> list[dict]:
+    tool_idxs = [i for i, m in enumerate(messages) if m["role"] == "tool"]
+    stale = set(tool_idxs[:-keep_last]) if keep_last else set(tool_idxs)
+    out = []
+    for i, m in enumerate(messages):
+        if i in stale and len(m["content"]) > max_chars:
+            ref, n = m["id"], len(m["content"])
+            out.append({**m, "content": f"[pruned {n} chars; ref={ref}]"})
+        else:
+            out.append(m)
+    return out
+
+history = [
+    {"role": "tool", "id": "t1", "content": "x" * 2400},
+    {"role": "tool", "id": "t2", "content": "y" * 1800},
+    {"role": "tool", "id": "t3", "content": "claim CLM-99 approved"},
+]
+for m in prune_tool_outputs(history, keep_last=1):
+    print(m["id"], "->", m["content"])
+# t1 -> [pruned 2400 chars; ref=t1]
+# t2 -> [pruned 1800 chars; ref=t2]
+# t3 -> claim CLM-99 approved
+```
+
+> **Warning**
+>
+> **Pruning mid-history invalidates prefix caches downstream of the edit.** If you rewrite turn 2 on every single turn, you bust the conversation-history cache every time. Instead, keep the prefix append-only during a burst of turns and compact/prune *only* when you cross a high-water mark (e.g. 60% budget), accepting one cache rewrite to save the next ten turns.
+
+<a id="19-3-strategy-tradeoffs"></a>
+
+### 19.3 Choosing the right context strategy
+
+| Strategy | What it saves | Cache impact | Failure mode |
+| --- | --- | --- | --- |
+| **Prefix caching** | 75–90% input cost & 3–5× TTFT on static prefix | Primary mechanism | Volatile field at token 0 silently gives 0% hit rate |
+| **Tool-output offloading** | 50–80% of agent history tokens | Safe when done at compaction boundaries | Agent loses a detail if the stub omits key IDs |
+| **Rolling compaction** | Bounds multi-turn memory to a fixed ceiling | Rewrites prefix once per compaction | Free-form summaries drop exact figures and constraints |
+| **Sub-agent isolation** | Keeps noisy exploration out of main context | Main prefix stays clean and warm | Extra latency and coordination overhead per handoff |
+
+- **Strength — Deterministic prefix + cache hit telemetry** Log `cache_read_input_tokens / total_input_tokens` on every trace (§46). A healthy multi-turn or RAG service sustains 70–90% cache hit rates; a sudden drop to 0% is an immediate alert that someone templated a dynamic value into the system prompt.
+- **Weakness — Cache TTL cliffs on bursty traffic** Most provider caches expire after 5 minutes of inactivity (or 1 hour on extended TTL tiers). Low-volume customer pilots that send one request every 10 minutes pay the 1.25× cache-write surcharge without ever getting a cache read — measure hit rate before enabling explicit write breakpoints.
+
+> **Interview**
+>
+> Interviewers love asking: "Your agent's cost doubled and p95 TTFT jumped from 900 ms to 3.4 s after a minor release that didn't change the model. Where do you look first?" The strong answer goes straight to **prompt cache hit rate**: check whether a timestamp, feature flag, shuffled tool list, or per-user metadata crept ahead of the cache breakpoint, invalidating KV reuse across the static prefix.
+
+**Interview question**
+
+*A claims triage assistant sends a 12,000-token static prefix (system prompt + 18 tool schemas + policy summary), plus 800 dynamic tokens and 300 output tokens per turn over a 10-turn session. Input tokens cost $3.00/M, output tokens cost $15.00/M, cache writes cost 1.25× input, and cache reads cost 0.10× input. Compute the session cost with and without prefix caching, and the percentage saved.*
+
+Write out the arithmetic explicitly: without caching, you pay full input price on all 12,800 input tokens on every one of the 10 turns (128,000 input tokens). With a stable static-first prefix, turn 1 pays 1.25× on the 12,000 prefix tokens (a cold write), turns 2–10 pay only 0.10× on those 12,000 prefix tokens (9 cache hits), and all 10 turns pay full price on the 800 dynamic input tokens and 300 output tokens. Notice that output tokens are unaffected by input caching, so as output length grows, total savings shrink — which is why conciseness in the prompt still matters.
+
+**Answer — estimating cached vs. uncached session cost**
+
+```python
+def estimate_cached_cost(prefix_tokens, dynamic_tokens, output_tokens, turns, in_rate=3.0, out_rate=15.0):
+    write_mult, read_mult = 1.25, 0.10
+    cached_in = prefix_tokens * write_mult + prefix_tokens * read_mult * (turns - 1) + dynamic_tokens * turns
+    uncached_in = (prefix_tokens + dynamic_tokens) * turns
+    to_usd = lambda i, o: (i * in_rate + o * out_rate) / 1e6
+    with_cache = to_usd(cached_in, output_tokens * turns)
+    no_cache = to_usd(uncached_in, output_tokens * turns)
+    return {
+        "no_cache": round(no_cache, 4),
+        "with_cache": round(with_cache, 4),
+        "savings_pct": round((1 - with_cache / no_cache) * 100),
+    }
+
+print(estimate_cached_cost(12_000, 800, 300, turns=10))
+# {'no_cache': 0.429, 'with_cache': 0.1464, 'savings_pct': 66}
+```
+
+```javascript
+function estimateCachedCost({ prefixTokens, dynamicTokens, outputTokens, turns, inRate = 3.0, outRate = 15.0 }) {
+  const writeMult = 1.25, readMult = 0.10;
+  const cachedIn = prefixTokens * writeMult + prefixTokens * readMult * (turns - 1) + dynamicTokens * turns;
+  const uncachedIn = (prefixTokens + dynamicTokens) * turns;
+  const toUsd = (inTok, outTok) => (inTok * inRate + outTok * outRate) / 1e6;
+  const withCache = toUsd(cachedIn, outputTokens * turns);
+  const noCache = toUsd(uncachedIn, outputTokens * turns);
+  return {
+    noCache: +noCache.toFixed(4),
+    withCache: +withCache.toFixed(4),
+    savingsPct: Math.round((1 - withCache / noCache) * 100),
+  };
+}
+
+console.log(estimateCachedCost({ prefixTokens: 12000, dynamicTokens: 800, outputTokens: 300, turns: 10 }));
+// { noCache: 0.429, withCache: 0.1464, savingsPct: 66 }
+```
+
+**Interview question**
+
+*Your customer's 15-turn enterprise agent keeps forgetting constraints stated in turn 1 and its tool calls slow down sharply after turn 6. They suggest "just switch to a 1M-token model." How do you diagnose and fix this?*
+
+Switching to a larger context window rarely fixes attention dilution — it just raises the bill while the model still drowns in 40k tokens of stale JSON tool dumps from turns 2–5. First, inspect a full trace (§46) and break down tokens by role (`system`, `tools`, `tool_results`, `user`, `assistant`). In almost every enterprise agent, `tool_results` accounts for 70–85% of the window. Second, keep system instructions and tool schemas immutable at the top for prefix caching, offload raw tool payloads over ~2 KB to an external store keyed by reference ID, and introduce a structured compaction pass whenever history crosses 60% of the working budget (preserving verified entity IDs and hard constraints in a dedicated schema). Only after context hygiene is in place should you evaluate whether a larger window is actually needed.
+
+<a id="20-prompt-architecture"></a>
+
+## 20. Prompting Patterns That Survive Production
 
 - **Versioned** `like code`
 - **Tested** `against a golden set`
@@ -419,11 +1547,11 @@ Summarising a 300-page report, or answering across forty documents at once, is t
 
 You already know zero-shot and few-shot. What separates a production prompt from a demo prompt is structure, versioning and the assumption that everything inside it is untrusted. This section covers the patterns worth the complexity and the ones that are usually cargo cult.
 
-<a id="5-1-the-layout"></a>
+<a id="20-1-the-layout"></a>
 
-### 5.1 The layout that survives caching and injection
+### 20.1 The layout that survives caching and injection
 
-```
+```text
 ┌ system ──────────────────────────────────────────────┐  stable · cacheable
 │ role, scope, refusal rules, output contract          │
 ├ tool schemas ────────────────────────────────────────┤  stable · cacheable
@@ -436,9 +1564,9 @@ You already know zero-shot and few-shot. What separates a production prompt from
 
 Three rules are doing the work here. Stable content goes first so the cacheable prefix is as long as possible. Retrieved evidence is wrapped in explicit delimiters with ids, so the model can cite and so that instructions embedded in a document are visibly *inside* a data block. And the instruction that matters most — the refusal rule, the output contract — is repeated at the very end, because that is the other position attention reliably reaches.
 
-<a id="5-2-which-patterns-earn-their-tokens"></a>
+<a id="20-2-which-patterns-earn-their-tokens"></a>
 
-### 5.2 Which patterns earn their tokens
+### 20.2 Which patterns earn their tokens
 
 | Pattern | What it does | Use when | Real cost |
 | --- | --- | --- | --- |
@@ -453,9 +1581,9 @@ Three rules are doing the work here. Stable content goes first so the cacheable 
 >
 > Prompt chaining beats one clever mega-prompt for a reason that has nothing to do with accuracy: **each link is separately testable**. When quality drops you can point at the step that regressed instead of bisecting a 2,000-token instruction. Decompose until every call has one job and one output contract.
 
-<a id="5-3-multi-turn-state"></a>
+<a id="20-3-multi-turn-state"></a>
 
-### 5.3 Multi-turn design
+### 20.3 Multi-turn design
 
 Do not carry conversation by appending raw turns forever. Carry an explicit state object and render the prompt from it. The difference shows up the first time a user says “actually, make it Cardiff” twenty turns in: with raw history the model has to re-read and re-infer; with state you simply update a field.
 
@@ -524,19 +1652,19 @@ export class Session {
 }
 ```
 
-<a id="5-4-prompts-are-code"></a>
+<a id="20-4-prompts-are-code"></a>
 
-### 5.4 Prompts are code
+### 20.4 Prompts are code
 
-Keep prompts in files, not string literals. Give each one a semantic version. Record the version with every trace, so that when accuracy moves you can correlate it with a deploy. Run the golden set (§16) in CI against every change. This sounds bureaucratic until the first time a customer asks “what changed on Tuesday?” and you can answer in thirty seconds.
+Keep prompts in files, not string literals. Give each one a semantic version. Record the version with every trace, so that when accuracy moves you can correlate it with a deploy. Run the golden set (§31) in CI against every change. This sounds bureaucratic until the first time a customer asks “what changed on Tuesday?” and you can answer in thirty seconds.
 
 > **Warning**
 >
 > The single most damaging habit in customer-site AI work is editing the live prompt to fix a complaint. It resolves the complaint, silently breaks two other cases, and leaves no record. If you take one operational discipline from this course, take this one: **no prompt reaches production without a version, a diff and an eval run.**
 
-<a id="6-structured-output"></a>
+<a id="21-structured-output"></a>
 
-## 6. Structured Output and Validation
+## 21. Structured Output and Validation
 
 - **Contract** `a schema, not a hope`
 - **Repair** `1 retry, with the error`
@@ -545,9 +1673,9 @@ Keep prompts in files, not string literals. Give each one a semantic version. Re
 
 Everything downstream of the model — a database write, a branch in a workflow, a UI — needs a shape. Asking politely for JSON in the prompt works about 95% of the time, which sounds excellent until you run 40,000 documents a day and discover it means two thousand failures.
 
-<a id="6-1-three-levels-of-guarantee"></a>
+<a id="21-1-three-levels-of-guarantee"></a>
 
-### 6.1 Three levels of guarantee
+### 21.1 Three levels of guarantee
 
 | Mechanism | How it works | Guarantee |
 | --- | --- | --- |
@@ -557,9 +1685,9 @@ Everything downstream of the model — a database write, a branch in a workflow,
 
 Use constrained decoding wherever the provider supports it, and validate anyway. Schema-valid is not semantically valid: a date can parse and still be in 1970, a claim id can match a regex and not exist.
 
-<a id="6-2-pydantic-as-the-contract"></a>
+<a id="21-2-pydantic-as-the-contract"></a>
 
-### 6.2 Pydantic as the single source of truth
+### 21.2 Pydantic as the single source of truth
 
 **One model definition drives the schema, the parse and the validation**
 
@@ -632,11 +1760,11 @@ export const Result = z.object({
 
 Two design choices in there are worth copying everywhere. **Closed enums** mean the model cannot invent an outcome your workflow has no branch for. **Required evidence ids** on the decline path mean an unsupported refusal fails validation rather than reaching a customer — the schema is quietly enforcing a policy, which is far more reliable than a sentence in the prompt asking for one.
 
-Libraries such as `instructor` wrap the last mile of this: they derive the JSON Schema from your Pydantic model, pass it as `response_format` or as a tool definition, validate the reply and re-ask on failure — the loop in §6.3, as a decorator. Worth using, with one caveat for field work: know what it does underneath, because when a provider in the customer's estate does not support strict mode you will need to fall back to prompting plus validation yourself, and a library that hides the difference will hide the failure too.
+Libraries such as `instructor` wrap the last mile of this: they derive the JSON Schema from your Pydantic model, pass it as `response_format` or as a tool definition, validate the reply and re-ask on failure — the loop in §21.3, as a decorator. Worth using, with one caveat for field work: know what it does underneath, because when a provider in the customer's estate does not support strict mode you will need to fall back to prompting plus validation yourself, and a library that hides the difference will hide the failure too.
 
-<a id="6-3-the-repair-loop"></a>
+<a id="21-3-the-repair-loop"></a>
 
-### 6.3 The repair loop, bounded
+### 21.3 The repair loop, bounded
 
 **Retry once with the validation error; then fail honestly**
 
@@ -680,9 +1808,9 @@ earliest and cheapest drift signals you will get. Alert on it.
 >
 > Repair rate and schema-failure rate are two of the four metrics worth putting on the wall from day one (the others are retrieval hit rate and human-override rate). They need no labelled data, they move before quality does, and a customer's ops lead can understand all four without a tutorial.
 
-<a id="7-tool-calling"></a>
+<a id="22-tool-calling"></a>
 
-## 7. Tool Calling at Production Scale
+## 22. Tool Calling at Production Scale
 
 - **Tools per call** `≤ 10 reachable`
 - **Descriptions** `written for a stranger`
@@ -691,9 +1819,9 @@ earliest and cheapest drift signals you will get. Alert on it.
 
 A tool definition is a piece of documentation the model reads at runtime. That reframing fixes most tool-calling problems: the model is not misbehaving, it is following an ambiguous specification you wrote. Everything in this section follows from taking the schema seriously as an interface.
 
-<a id="7-1-the-anatomy"></a>
+<a id="22-1-the-anatomy"></a>
 
-### 7.1 Anatomy of a tool that works
+### 22.1 Anatomy of a tool that works
 
 **Every field is doing a job**
 
@@ -750,20 +1878,20 @@ export const FIND_CLAIMS = {
 };
 ```
 
-<a id="7-2-too-many-tools"></a>
+<a id="22-2-too-many-tools"></a>
 
-### 7.2 The tool-count problem
+### 22.2 The tool-count problem
 
 Selection accuracy degrades as the tool list grows, and the schemas themselves consume context on every single call. Past roughly a dozen tools you need a strategy, and there are only three that work:
 
 - **State-scoped exposure** Only pass the tools reachable from the current step. A graph node that is gathering evidence does not need the tool that writes a decision. Cheapest and most effective.
-- **Namespacing by sub-agent** Give each worker its own narrow tool set (§21). Ten tools split across three specialists beats thirty in one prompt.
+- **Namespacing by sub-agent** Give each worker its own narrow tool set (§36). Ten tools split across three specialists beats thirty in one prompt.
 - **Tool retrieval** Embed tool descriptions and retrieve the top few for the query. Necessary above ~50 tools; adds a failure mode, because a tool that is not retrieved simply does not exist.
 - **Doing nothing** The symptom is a model that calls a plausible neighbour of the right tool. The diagnosis looks like a reasoning failure and is actually a namespace problem.
 
-<a id="7-3-execution-discipline"></a>
+<a id="22-3-execution-discipline"></a>
 
-### 7.3 Executing calls safely
+### 22.3 Executing calls safely
 
 **Parallel where safe, serial where not, errors as data**
 
@@ -835,9 +1963,9 @@ const toMessage = (call, settled) => ({
 >
 > Hallucinated tool calls are normal, not exceptional: a name that does not exist, an argument that is not in the schema, an id invented to fill a required field. Handle all three as ordinary control flow — return a tool message saying exactly what was wrong and let the model correct itself — and cap the corrections. An uncapped correction loop is how a £4 task becomes a £400 one overnight.
 
-<a id="8-prompt-optimisation"></a>
+<a id="23-prompt-optimisation"></a>
 
-## 8. Systematic Prompt Optimisation
+## 23. Systematic Prompt Optimisation
 
 - **Needs** `a metric and 50+ examples`
 - **Optimises** `instructions + demos`
@@ -846,9 +1974,9 @@ const toMessage = (call, settled) => ({
 
 Hand-tuning prompts is a search over an enormous space conducted by one tired human with no memory of what they already tried. Frameworks like DSPy make the search programmatic: you declare the *signature* of each step and a metric, and the optimiser proposes instructions and selects few-shot demonstrations against your data.
 
-<a id="8-1-the-shift-in-thinking"></a>
+<a id="23-1-the-shift-in-thinking"></a>
 
-### 8.1 The shift in thinking
+### 23.1 The shift in thinking
 
 > **Analogy** ⚙️
 >
@@ -893,19 +2021,19 @@ Optimising for the small model is usually worth more than the
 accuracy points: it moves the workload down a price tier.
 ```
 
-<a id="8-2-when-not-to"></a>
+<a id="23-2-when-not-to"></a>
 
-### 8.2 When not to reach for it
+### 23.2 When not to reach for it
 
-Optimisers need a metric and a dataset. If you do not have 50 labelled examples you do not have an optimisation problem, you have a *specification* problem, and the fix is to go and sit with the operators until you can write down what a correct answer is. In a customer engagement that is almost always the true blocker, and it is the same work as building the golden set in §16 — so do it once and use it twice.
+Optimisers need a metric and a dataset. If you do not have 50 labelled examples you do not have an optimisation problem, you have a *specification* problem, and the fix is to go and sit with the operators until you can write down what a correct answer is. In a customer engagement that is almost always the true blocker, and it is the same work as building the golden set in §31 — so do it once and use it twice.
 
 > **Tip**
 >
 > The most reliable use of an optimiser in field work is not squeezing the last points out of the flagship model. It is **compiling a prompt that lets a small, cheap, locally-hostable model do the routine 70%**. That is the change that makes an in-tenant deployment affordable, and it is invisible to anyone reading the prompt by hand.
 
-<a id="9-async-and-throughput"></a>
+<a id="24-async-and-throughput"></a>
 
-## 9. Async Python and Throughput
+## 24. Async Python and Throughput
 
 - **LLM work is** `I/O bound`
 - **One event loop** `thousands of waits`
@@ -914,9 +2042,9 @@ Optimisers need a metric and a dataset. If you do not have 50 labelled examples 
 
 An LLM call spends almost all of its wall-clock time waiting on a socket. That single fact means a well-written async service handles hundreds of concurrent requests on one core, and a badly-written one handles about four. The mistakes are few and always the same.
 
-<a id="9-1-the-three-mistakes"></a>
+<a id="24-1-the-three-mistakes"></a>
 
-### 9.1 The three mistakes
+### 24.1 The three mistakes
 
 **Each of these has shipped to production more than once**
 
@@ -966,27 +2094,27 @@ const limit = pLimit(8);
 const out = await Promise.all(docs.map((d) => limit(() => summarise(d))));
 ```
 
-<a id="9-2-streaming"></a>
+<a id="24-2-streaming"></a>
 
-### 9.2 Streaming is a product decision
+### 24.2 Streaming is a product decision
 
 Streaming does not make a response faster; it makes the wait legible. A 6-second answer that begins appearing at 600 ms feels quicker than a 3-second answer that appears all at once. In a customer demo that difference decides how the room feels about the system, which is not a trivial consideration.
 
-It also imposes an architecture. Once you stream, your output guardrails (§29) can no longer inspect a complete response before the user sees it. The usual resolution is to stream the prose and buffer anything structured, or to run rails over a sliding window and be prepared to retract — decide this deliberately rather than discovering it at the security review.
+It also imposes an architecture. Once you stream, your output guardrails (§44) can no longer inspect a complete response before the user sees it. The usual resolution is to stream the prose and buffer anything structured, or to run rails over a sliding window and be prepared to retract — decide this deliberately rather than discovering it at the security review.
 
 > **Warning**
 >
 > Timeouts, not retries, are the most commonly missing line. An LLM call with no timeout will occasionally hang for minutes, hold a connection and a semaphore slot, and cascade into a queue backup that looks like a capacity problem. Set a total timeout, a connect timeout and a time-to-first-token timeout, and make the first one shorter than your caller's.
 
-<a id="unit-2"></a>
+<a id="unit-5"></a>
 
-## Unit 2 — Retrieval & RAG
+## Unit 5 — Retrieval & RAG
 
 Grounding answers in enterprise data, from chunking and indexing to hybrid search, reranking, evaluation and GraphRAG.
 
-<a id="10-chunking"></a>
+<a id="25-chunking"></a>
 
-## 10. Chunking
+## 25. Chunking
 
 - **Sane default** `400–800 tokens`
 - **Overlap** `10–20%`
@@ -995,17 +2123,17 @@ Grounding answers in enterprise data, from chunking and indexing to hybrid searc
 
 Chunking is the least glamorous decision in RAG and the one that most often decides whether it works. A chunk is simultaneously the unit of embedding, the unit of retrieval, and the unit of citation, and those three jobs want different sizes. Getting it wrong produces failures that are diagnosed, wrongly, as model failures.
 
-<a id="10-1-where-the-cut-lands"></a>
+<a id="25-1-where-the-cut-lands"></a>
 
-### 10.1 Where the cut lands
+### 25.1 Where the cut lands
 
 > **Interactive animation:** `chunking` — rendered by the page script in the HTML version.
 
 Step through all three variants. The failure in the fixed-size case is not subtle once you see it: a chunk whose subject was left in the previous chunk embeds as a vector that sits nowhere near the query, so it is never retrieved, so no downstream cleverness can recover it.
 
-<a id="10-2-strategies"></a>
+<a id="25-2-strategies"></a>
 
-### 10.2 The strategies, ranked by how often they are right
+### 25.2 The strategies, ranked by how often they are right
 
 | Strategy | How | Good for | Fails on |
 | --- | --- | --- | --- |
@@ -1015,9 +2143,9 @@ Step through all three variants. The failure in the fixed-size case is not subtl
 | Row-per-record | One chunk per database row or ticket, rendered as text | Structured sources — and it is the most under-used option | Nothing; just remember to include the field names |
 | Fixed size | N tokens with overlap | Prototypes and logs | Everything else, quietly |
 
-<a id="10-3-context-enrichment"></a>
+<a id="25-3-context-enrichment"></a>
 
-### 10.3 Give every chunk its context back
+### 25.3 Give every chunk its context back
 
 The highest-leverage trick in chunking costs one ingest-time string concatenation: prepend the chunk's location and, optionally, a one-line generated summary of what the parent document is. The chunk then carries enough context to be embedded and retrieved on its own terms.
 
@@ -1035,7 +2163,7 @@ def contextualise(chunk: str, doc: Document, section_path: list[str]) -> dict:
             "doc_id": doc.id,
             "section": header,
             "effective_from": doc.effective_from,   # for time-aware filtering
-            "acl": doc.acl_groups,                  # see §28 — carry this now
+            "acl": doc.acl_groups,                  # see §43 — carry this now
             "page": doc.page_of(chunk),
         },
     }
@@ -1048,8 +2176,8 @@ Retrieval hit-rate on a 40-question set, same corpus and model:
   recursive 512 / 64 overlap         0.68
   structure-aware on headings        0.79
   + breadcrumb prefix                0.86
-  + hybrid search (§13)              0.91
-  + cross-encoder rerank (§14)       0.94
+  + hybrid search (§28)              0.91
+  + cross-encoder rerank (§29)       0.94
 
 Measure this on the customer's own documents before choosing.
 The ordering is stable; the numbers are not.
@@ -1059,9 +2187,9 @@ The ordering is stable; the numbers are not.
 >
 > Whatever you decide, write an ACL field and an effective-date field into chunk metadata on day one, even if nothing reads them yet. Retro-fitting permissions or point-in-time retrieval means a full re-ingest of a corpus that may take a week and a change request to run — and both requirements arrive eventually in every regulated estate.
 
-<a id="11-embeddings"></a>
+<a id="26-embeddings"></a>
 
-## 11. Embeddings, Metrics and Dimensionality
+## 26. Embeddings, Metrics and Dimensionality
 
 - **Similarity** `cosine, normalised`
 - **Dims** `384 → 3072`
@@ -1070,9 +2198,9 @@ The ordering is stable; the numbers are not.
 
 An embedding maps text to a point in a few hundred dimensions such that related meanings land near each other. Two consequences run through everything downstream. First, *similar is not relevant*: “how do I cancel?” and “how do I not cancel?” are near neighbours. Second, the embedding model is part of your storage format — changing it invalidates every vector you have.
 
-<a id="11-1-distance-metrics"></a>
+<a id="26-1-distance-metrics"></a>
 
-### 11.1 Which metric, and why it usually does not matter
+### 26.1 Which metric, and why it usually does not matter
 
 | Metric | Measures | Use |
 | --- | --- | --- |
@@ -1082,9 +2210,9 @@ An embedding maps text to a point in a few hundred dimensions such that related 
 
 Most text embedding models emit normalised vectors, which makes cosine and dot product the same computation. The mistake that does bite: indexing with one metric and querying with another, which produces results that are plausible enough that nobody notices for weeks. Assert the metric in your index setup code.
 
-<a id="11-2-dimensions-and-mrl"></a>
+<a id="26-2-dimensions-and-mrl"></a>
 
-### 11.2 Dimensions, cost, and truncation
+### 26.2 Dimensions, cost, and truncation
 
 **The storage conversation, in numbers**
 
@@ -1115,22 +2243,22 @@ somebody who picked the model from a leaderboard.
 
 Several modern models are trained with Matryoshka representation learning, which means you can truncate the vector — 3072 down to 768 — and renormalise, losing far less quality than a naive truncation would. When the customer's constraint is RAM, that is the first lever, ahead of scalar or binary quantisation of the vectors themselves.
 
-<a id="11-3-choosing-a-model"></a>
+<a id="26-3-choosing-a-model"></a>
 
-### 11.3 Choosing an embedding model in the field
+### 26.3 Choosing an embedding model in the field
 
 - **Evaluate on their corpus** Build 40 real questions with known answers and measure recall@10 for three candidates. A day's work that outperforms any leaderboard.
 - **Check the deployment constraint first** If inference must stay in the VPC, hosted embedding APIs are out and the shortlist is open-weights models you can serve.
-- **Mind the domain** Generic models underperform on dense jargon — medical coding, legal citation, part numbers. This is where hybrid search (§13) matters most.
+- **Mind the domain** Generic models underperform on dense jargon — medical coding, legal citation, part numbers. This is where hybrid search (§28) matters most.
 - **Do not chase the leaderboard** A two-point MTEB difference is noise relative to your chunking decision, and it will not survive contact with the customer's documents.
 
 > **Warning**
 >
 > Changing the embedding model means re-embedding and re-indexing everything, and during the window where both exist your results are incoherent. Plan it as a migration with a dual-write and a cutover, exactly as you would a database schema change — and budget the GPU hours. On a 10-million-chunk corpus this is days, not hours.
 
-<a id="12-vector-indexes"></a>
+<a id="27-vector-indexes"></a>
 
-## 12. Vector Indexes and Vector Databases
+## 27. Vector Indexes and Vector Databases
 
 - **Exact search** `O(n) per query`
 - **HNSW** `~O(log n), RAM-hungry`
@@ -1141,9 +2269,9 @@ Below a hundred thousand vectors, brute force is fine and you should not be havi
 
 > **Interactive animation:** `ann-index` — rendered by the page script in the HTML version.
 
-<a id="12-1-index-families"></a>
+<a id="27-1-index-families"></a>
 
-### 12.1 The index families
+### 27.1 The index families
 
 | Index | Idea | Strength | Cost |
 | --- | --- | --- | --- |
@@ -1153,9 +2281,9 @@ Below a hundred thousand vectors, brute force is fine and you should not be havi
 | IVF-PQ | Clusters plus product-quantised vectors | Huge compression, billions of vectors on modest RAM | Real recall loss; needs a rerank stage over raw vectors |
 | DiskANN | Graph designed for SSD residency | Large corpora without the RAM bill | Higher latency; fewer managed options |
 
-<a id="12-2-filtered-search"></a>
+<a id="27-2-filtered-search"></a>
 
-### 12.2 The filter problem
+### 27.2 The filter problem
 
 Every real query has filters — this tenant, this region, documents effective on this date, things this user may see. How the index handles them is the most important question you can ask a vector database vendor, and it is rarely on the comparison page.
 
@@ -1164,9 +2292,9 @@ Every real query has filters — this tenant, this region, documents effective o
 - **Filtered graph traversal** The index evaluates the predicate *during* the walk, skipping non-matching neighbours. Correct and fast. This is what you want, and what `pgvector` with an appropriate B-tree, Qdrant, Weaviate and Milvus implement in different ways.
 - **Partitioning** A separate index (or namespace) per tenant. Strongest isolation story for a security review, and the easiest to explain; the cost is many small indexes to operate.
 
-<a id="12-3-which-database"></a>
+<a id="27-3-which-database"></a>
 
-### 12.3 Which database, in an enterprise
+### 27.3 Which database, in an enterprise
 
 The engineering differences between mature vector stores are smaller than the procurement differences, and the procurement differences are what will actually decide this. The order of questions that matters on a customer site:
 
@@ -1188,9 +2316,9 @@ The engineering differences between mature vector stores are smaller than the pr
 >
 > Report recall as a number you chose, not as a property of the system: “at `ef_search = 128` we measure 0.97 recall@10 against exact search, at p95 22 ms”. Build the exact-search comparison harness on day one — it is twenty lines of NumPy and it is the only way to know whether a quality complaint is a retrieval problem or a generation problem.
 
-<a id="13-hybrid-search"></a>
+<a id="28-hybrid-search"></a>
 
-## 13. Hybrid Search and Rank Fusion
+## 28. Hybrid Search and Rank Fusion
 
 - **BM25 wins on** `ids, codes, names`
 - **Dense wins on** `paraphrase`
@@ -1201,9 +2329,9 @@ The engineering differences between mature vector stores are smaller than the pr
 
 Enterprise queries are full of tokens an embedding model has never seen: `4021`, `LDS-04`, `BRK-12`, a surname, a batch number. Dense retrieval blurs exactly those, because they carry no semantic neighbourhood. Keyword retrieval nails them and fails on paraphrase. Running both and fusing the ranks is not an advanced optimisation; it is the baseline that avoids a whole class of embarrassing demo failures.
 
-<a id="13-1-implementing-it"></a>
+<a id="28-1-implementing-it"></a>
 
-### 13.1 Implementing it without a second system
+### 28.1 Implementing it without a second system
 
 **Postgres does both halves; RRF is fifteen lines**
 
@@ -1224,7 +2352,7 @@ SQL = """
 WITH dense AS (
   SELECT id, row_number() OVER (ORDER BY embedding <=> %(q_vec)s) AS rank
   FROM chunks
-  WHERE tenant_id = %(tenant)s AND acl && %(groups)s   -- pre-filter, §28
+  WHERE tenant_id = %(tenant)s AND acl && %(groups)s   -- pre-filter, §43
   ORDER BY embedding <=> %(q_vec)s LIMIT 50
 ),
 sparse AS (
@@ -1262,9 +2390,9 @@ export function rrf(rankings, { k = 60, weights } = {}) {
 const fused = rrf([await denseSearch(q), await bm25Search(q)]);
 ```
 
-<a id="13-2-hyde"></a>
+<a id="28-2-hyde"></a>
 
-### 13.2 HyDE, and when the query is the problem
+### 28.2 HyDE, and when the query is the problem
 
 Queries and documents are written in different registers: a user asks “why was I charged twice?” and the document says “duplicate settlement events arising from retry semantics”. HyDE closes that gap by asking the model to *write the document it expects to find*, then embedding that hypothetical answer instead of the question. It measurably helps on short, colloquial queries.
 
@@ -1274,9 +2402,9 @@ The costs are real: an extra model call per search, added latency, and a halluci
 >
 > Before adding any clever retrieval layer, run the boring diagnostic: take fifty failed questions and check whether the correct chunk was in the top 50 at all. If it was, you have a *ranking* problem and the fix is a reranker. If it was not, you have a *recall* problem and the fix is chunking, hybrid search or the query. Teams routinely spend weeks fixing the wrong one of these.
 
-<a id="14-reranking"></a>
+<a id="29-reranking"></a>
 
-## 14. Reranking
+## 29. Reranking
 
 - **Retrieve** `30–100 candidates`
 - **Keep** `3–8`
@@ -1287,11 +2415,11 @@ The costs are real: an extra model call per search, added latency, and a halluci
 
 A bi-encoder embeds the query and the document separately, which is what makes pre-computing a million vectors possible — and also means the document was encoded without ever seeing your question. A cross-encoder reads the pair together in one pass, so every query token attends to every document token. It is far more accurate and completely impractical at corpus scale, which is why the two are used in sequence rather than as alternatives.
 
-<a id="14-1-the-two-stage-shape"></a>
+<a id="29-1-the-two-stage-shape"></a>
 
-### 14.1 The two-stage shape
+### 29.1 The two-stage shape
 
-```
+```text
 query
   │
   ├─ dense  top-50 ─┐
@@ -1304,9 +2432,9 @@ precision stage: expensive, exact,  "put the answer first"
 
 Naming the two stages is not pedantry — it tells you which one to fix. Low recall means the answer never entered the funnel: look at chunking, hybrid search, filters. Low precision means it entered and was buried: look at the reranker. And it tells you what to measure: recall@50 for the first stage, nDCG or MRR for the second.
 
-<a id="14-2-in-code"></a>
+<a id="29-2-in-code"></a>
 
-### 14.2 In code, with the cost visible
+### 29.2 In code, with the cost visible
 
 **Local cross-encoder; swap for a hosted rerank API if allowed**
 
@@ -1323,7 +2451,7 @@ async def retrieve(query: str, ctx: Context, keep: int = 6) -> list[Chunk]:
     )
     candidates = dedupe(rrf([ids(dense), ids(sparse)]))[:60]
 
-    # Blocking model inference — keep it off the event loop (§9).
+    # Blocking model inference — keep it off the event loop (§24).
     pairs = [(query, c.display_text) for c in candidates]
     scores = await asyncio.to_thread(reranker.predict, pairs, batch_size=32)
 
@@ -1356,9 +2484,9 @@ about whether reranking is "too slow" in about ten seconds.
 >
 > The relevance floor is the most under-used line in that function. A system that says “nothing in the corpus answers this” ten times a day is trusted; a system that always produces six chunks and a confident paragraph is not, and the difference in user trust is visible within a fortnight of go-live.
 
-<a id="15-advanced-rag"></a>
+<a id="30-advanced-rag"></a>
 
-## 15. Query Transformation and Self-Correcting RAG
+## 30. Query Transformation and Self-Correcting RAG
 
 - **Loop cap** `2, always`
 - **Grader** `a small model`
@@ -1367,9 +2495,9 @@ about whether reranking is "too slow" in about ten seconds.
 
 Plain RAG is a single shot: embed, search, stuff, answer. It fails predictably on three query shapes — multi-part questions, comparisons across entities, and questions whose vocabulary does not match the corpus. The fixes are all forms of doing more than one pass.
 
-<a id="15-1-query-transformation"></a>
+<a id="30-1-query-transformation"></a>
 
-### 15.1 Transforming the query
+### 30.1 Transforming the query
 
 | Transform | Input → output | Fixes |
 | --- | --- | --- |
@@ -1377,7 +2505,7 @@ Plain RAG is a single shot: embed, search, stuff, answer. It fails predictably o
 | Decompose | One question → 2–4 independent sub-questions | “Compare our SLA with the supplier's” — needs two retrievals |
 | Multi-query | One question → 3 paraphrases, retrieve all, fuse | Vocabulary mismatch; cheap and very reliable |
 | Step-back | Specific → the general principle behind it | “Is this claim payable?” needs the policy, not just the claim |
-| Multi-hop | Retrieve, read, form the next query from what you learned | Chained facts — and the one to prefer a graph for (§17) |
+| Multi-hop | Retrieve, read, form the next query from what you learned | Chained facts — and the one to prefer a graph for (§32) |
 
 **Decompose and fan out, with the sub-answers kept separate**
 
@@ -1416,9 +2544,9 @@ export async function answerComplex(question, ctx) {
 }
 ```
 
-<a id="15-2-corrective-rag"></a>
+<a id="30-2-corrective-rag"></a>
 
-### 15.2 Grading retrieval before trusting it
+### 30.2 Grading retrieval before trusting it
 
 > **Interactive animation:** `crag-loop` — rendered by the page script in the HTML version.
 
@@ -1426,18 +2554,18 @@ Corrective RAG (CRAG) inserts a grader between retrieval and generation. Self-RA
 
 All three multiply cost, and all three need a hard cap. The discipline that makes them safe is unglamorous: **a loop counter in state, a maximum, and a defined behaviour at the maximum**. The defined behaviour should almost always be abstention plus a human route, because a system that escalates 6% of questions and is right about the rest is worth far more to an operations team than one that answers everything and is right 94% of the time with no way to tell which.
 
-<a id="15-3-choosing-the-level"></a>
+<a id="30-3-choosing-the-level"></a>
 
-### 15.3 Choosing how much machinery
+### 30.3 Choosing how much machinery
 
 - **Start — hybrid + rerank + abstain** This handles the large majority of enterprise question-answering. Ship it, measure it, and let the failures tell you what to add.
 - **Add — multi-query** When failures cluster on short or colloquial queries. One extra cheap call, no new failure modes.
 - **Add — decomposition** When failures cluster on comparisons and multi-part asks. Visible in the logs as questions containing “and”.
 - **Avoid — starting agentic** An agentic retriever built before you have measurements is a system whose cost and latency you cannot predict and whose failures you cannot attribute. It is also much harder to hand over.
 
-<a id="15-4-the-named-variants"></a>
+<a id="30-4-the-named-variants"></a>
 
-### 15.4 The named variants, disentangled
+### 30.4 The named variants, disentangled
 
 The literature names a dozen of these and they overlap heavily. Four are worth being able to tell apart, because a customer's data scientist will use the words.
 
@@ -1445,17 +2573,17 @@ The literature names a dozen of these and they overlap heavily. Four are worth b
 | --- | --- | --- |
 | **Corrective RAG (CRAG)** | Grade the retrieved set; if it is weak, rewrite and retrieve again or fall back to another source | Recall is uneven across your corpus — the common case |
 | **Self-RAG** | The model emits reflection tokens deciding whether to retrieve, and whether each sentence is supported | You need per-sentence attribution, e.g. regulated advice |
-| **Adaptive RAG** | Classify the query first and route it: no retrieval for chit-chat, single-shot for lookups, multi-hop only when needed | Cost control. It is §3's routing idea applied to retrieval, and usually the cheapest of the four to add |
-| **Contextual retrieval** | At ingest, prepend a generated sentence situating each chunk in its parent document before embedding it | Always, if you can afford the ingest pass — it is §10.3 with a model instead of a breadcrumb, and it measurably lifts recall |
-| **LOTR / merger retriever** | Run several retrievers over several indexes and merge the results, deduplicating and reordering to put the strongest evidence at both ends of the context | Multiple corpora with different characteristics — policies, tickets, email. Mechanically it is §13's fusion generalised past two retrievers |
+| **Adaptive RAG** | Classify the query first and route it: no retrieval for chit-chat, single-shot for lookups, multi-hop only when needed | Cost control. It is §17's routing idea applied to retrieval, and usually the cheapest of the four to add |
+| **Contextual retrieval** | At ingest, prepend a generated sentence situating each chunk in its parent document before embedding it | Always, if you can afford the ingest pass — it is §25.3 with a model instead of a breadcrumb, and it measurably lifts recall |
+| **LOTR / merger retriever** | Run several retrievers over several indexes and merge the results, deduplicating and reordering to put the strongest evidence at both ends of the context | Multiple corpora with different characteristics — policies, tickets, email. Mechanically it is §28's fusion generalised past two retrievers |
 
 > **Warning**
 >
 > Every one of these is a paper with a name, and none of them is a product decision. Add one only when a measured failure cluster demands it, and record which cluster in the commit message. Otherwise you accumulate four retrieval strategies, none of which anybody can explain, and a handover that fails.
 
-<a id="16-rag-evaluation"></a>
+<a id="31-rag-evaluation"></a>
 
-## 16. RAG Evaluation and Synthetic Sets
+## 31. RAG Evaluation and Synthetic Sets
 
 - **Start at** `30–50 cases`
 - **Stratify by** `category`
@@ -1466,9 +2594,9 @@ The literature names a dozen of these and they overlap heavily. Four are worth b
 
 The detailed course covers the golden set as an engagement artefact — who writes it, how you get operators to argue with it, why it is the thing you hand over. This section is the mechanics: which metrics separate a retrieval failure from a generation failure, and how to get to a usable set faster than by hand.
 
-<a id="16-1-the-four-metrics"></a>
+<a id="31-1-the-four-metrics"></a>
 
-### 16.1 Four metrics that localise the fault
+### 31.1 Four metrics that localise the fault
 
 | Metric | Question it answers | Low score means |
 | --- | --- | --- |
@@ -1479,9 +2607,9 @@ The detailed course covers the golden set as an engagement artefact — who writ
 
 The pairing matters more than any single value. High recall with low faithfulness is a generation problem. Low recall with high faithfulness is a retrieval problem producing an honest “I don't know”. High faithfulness with low answer relevance usually means your chunks are about the right *topic* and the wrong *entity*, which is a filter bug.
 
-<a id="16-2-synthetic-sets"></a>
+<a id="31-2-synthetic-sets"></a>
 
-### 16.2 Bootstrapping a set from the corpus
+### 31.2 Bootstrapping a set from the corpus
 
 **Generate candidates, then have a human keep a third**
 
@@ -1518,27 +2646,27 @@ Step 3 is not optional. A set written only by engineers tests the
 system you built, not the work the customer does.
 ```
 
-<a id="16-3-graders-and-ci"></a>
+<a id="31-3-graders-and-ci"></a>
 
-### 16.3 Graders and CI
+### 31.3 Graders and CI
 
 Use the cheapest grader that can decide each case. Exact match and regex for ids, codes and outcomes. Set overlap for “did it cite the right chunks”. An LLM judge only for open prose — and pin the judge's model and prompt version, because an unpinned judge silently redefines your benchmark. Calibrate it once against 30 human-labelled cases and record the agreement rate; if it is below about 85%, the judge is measuring something other than what you think.
 
 A note on the classical metrics, because somebody will ask for them. **BLEU** and **ROUGE** score n-gram overlap against a reference answer; **F1** balances precision and recall on extracted spans. They are cheap, deterministic and reproducible, which is genuinely valuable — and they punish a correct answer phrased differently from the reference, which makes them close to useless for open generation. Use F1 and exact match where the output is a *span or a label*, and an LLM judge where it is prose. Reporting a BLEU score on a claims summariser tells the customer nothing they can act on.
 
-<a id="16-4-the-tooling"></a>
+<a id="31-4-the-tooling"></a>
 
 #### The tooling, and what each is for
 
-- **RAGAS** The four retrieval metrics of §16.1 — faithfulness, answer relevance, context precision and context recall — implemented, plus synthetic test-set generation from your corpus. The fastest route to a first honest number on a RAG pipeline.
+- **RAGAS** The four retrieval metrics of §31.1 — faithfulness, answer relevance, context precision and context recall — implemented, plus synthetic test-set generation from your corpus. The fastest route to a first honest number on a RAG pipeline.
 - **DeepEval** Assertions in a `pytest` shape, so evals run in CI alongside unit tests rather than as a separate ritual. Good when the customer's team already lives in pytest, which is most of them.
 - **PromptFoo** Declarative prompt regression: a YAML matrix of prompts × models × cases with a diffable report. The right tool for “does prompt v4 beat v3, on both models, on all eleven categories?”
-- **Trajectory evaluation** For agents, the answer is not the only thing being graded. Score the *path*: did it call the right tools, in a sensible order, without redundant calls, and did it stop for the right reason (§19)? A correct answer reached by six wasteful calls is a cost bug you will not see any other way.
-- **Any of them, without a human-written set** All four make it easy to generate cases and grade them automatically, which makes it easy to build a benchmark that measures the system's agreement with itself. The operator-written cases from §16.2 are what keep it honest.
+- **Trajectory evaluation** For agents, the answer is not the only thing being graded. Score the *path*: did it call the right tools, in a sensible order, without redundant calls, and did it stop for the right reason (§34)? A correct answer reached by six wasteful calls is a cost bug you will not see any other way.
+- **Any of them, without a human-written set** All four make it easy to generate cases and grade them automatically, which makes it easy to build a benchmark that measures the system's agreement with itself. The operator-written cases from §31.2 are what keep it honest.
 
 **A CI gate that blocks on regression, not on absolute score**
 
-```text
+```yaml
 # .github/workflows/eval.yml
 name: eval
 on: [pull_request]
@@ -1582,9 +2710,9 @@ def gate(results: dict, baseline: dict, max_regression: float,
 >
 > The eval suite is the deliverable that makes everything else safe to change after you leave. Without it the customer can run your system but cannot modify it, so it freezes, drifts and is quietly switched off in eighteen months. Budget for it in week one, not week twelve.
 
-<a id="17-knowledge-graphs"></a>
+<a id="32-knowledge-graphs"></a>
 
-## 17. Knowledge Graphs and GraphRAG
+## 32. Knowledge Graphs and GraphRAG
 
 - **Good at** `relationships, identity`
 - **Bad at** `free-text nuance`
@@ -1595,9 +2723,9 @@ def gate(results: dict, baseline: dict, max_regression: float,
 
 Vector search answers “what text is like this text”. A large class of the questions customers actually care about are not like that: *which vehicles are affected*, *who approved this*, *what else did this supplier touch*, *show me everything connected to this incident*. Those are traversals, and a graph answers them exactly, repeatably, and with a path you can show an auditor.
 
-<a id="17-1-ontology-vs-taxonomy"></a>
+<a id="32-1-ontology-vs-taxonomy"></a>
 
-### 17.1 Ontology, taxonomy, schema
+### 32.1 Ontology, taxonomy, schema
 
 A **taxonomy** is a hierarchy: claim types nested under categories. An **ontology** adds typed relationships and constraints between entities: a `Claim` is `FILED_BY` a `Handler`, `COVERS` a `Vehicle`, is `GOVERNED_BY` a `PolicyClause`. The ontology is where the customer's business logic becomes explicit, which is why building one is 80% conversation and 20% code — and why it is the same work as the domain modelling in the detailed course rather than an extra project.
 
@@ -1607,9 +2735,9 @@ A **taxonomy** is a hierarchy: claim types nested under categories. An **ontolog
 >
 > A vector index is a phrasebook: give it something you want to say and it finds the closest phrase. A graph is a map: it will not tell you what a street *feels* like, but it will tell you exactly how to get from here to there and what lies between. Nobody navigates a city with only one of the two.
 
-<a id="17-2-building-from-relational"></a>
+<a id="32-2-building-from-relational"></a>
 
-### 17.2 Getting the graph out of the relational estate
+### 32.2 Getting the graph out of the relational estate
 
 You rarely start from nothing. The customer has tables, and the relationships are already encoded as foreign keys, join tables and naming conventions. A join table becomes an edge; a foreign key becomes a relationship; a status column becomes a property. The genuinely hard part is **entity resolution** — the same supplier appearing as three rows with three spellings across two systems — and it is not an AI problem. It is deterministic rules first (tax id, registration number), fuzzy matching second, and a human review queue for the remainder.
 
@@ -1636,7 +2764,7 @@ ORDER BY vehicles DESC
 """
 
 # Exposed to the model as a TOOL with fixed Cypher and bound parameters —
-# never as "write me some Cypher". Same argument as §27 for SQL.
+# never as "write me some Cypher". Same argument as §42 for SQL.
 async def affected_fleets(claim_id: str, ctx: Context) -> list[dict]:
     async with driver.session(database=ctx.tenant) as s:
         return [r.data() async for r in
@@ -1654,9 +2782,9 @@ Tuesday, and defensible in a regulatory conversation. Compare with
 "here are five documents that mention brake lots".
 ```
 
-<a id="17-3-the-hybrid-pattern"></a>
+<a id="32-3-the-hybrid-pattern"></a>
 
-### 17.3 The pattern that works: both, with a division of labour
+### 32.3 The pattern that works: both, with a division of labour
 
 1. **Resolve** the entities named in the question with exact lookups against the graph.
 2. **Traverse** to find the connected set — the vehicles, the clauses, the approvals.
@@ -1669,9 +2797,9 @@ Step three is what makes this better than either alone. The graph turns a vague 
 >
 > Do not propose a graph database because the problem sounds “connected”. Propose it when you can name three questions the customer asks weekly that require two or more hops, and when there is an owner for the ontology after you leave. A graph with no maintainer becomes stale faster than any other component, and a stale graph gives confidently wrong answers rather than no answers.
 
-<a id="18-multimodal-rag"></a>
+<a id="33-multimodal-rag"></a>
 
-## 18. Multimodal RAG and Document AI
+## 33. Multimodal RAG and Document AI
 
 - **Real corpora** `scanned PDFs`
 - **Tables** `break naive OCR`
@@ -1680,9 +2808,9 @@ Step three is what makes this better than either alone. The graph turns a vague 
 
 Enterprise knowledge does not arrive as clean markdown. It arrives as twenty years of PDFs: scanned contracts, engineering drawings, forms with handwriting in the margin, spreadsheets exported to print layout. Ingest is where most of the effort in a document-heavy engagement actually goes, and it is consistently under-scoped.
 
-<a id="18-1-the-ingest-ladder"></a>
+<a id="33-1-the-ingest-ladder"></a>
 
-### 18.1 The ingest ladder
+### 33.1 The ingest ladder
 
 | Document type | Approach | Watch for |
 | --- | --- | --- |
@@ -1692,11 +2820,11 @@ Enterprise knowledge does not arrive as clean markdown. It arrives as twenty yea
 | Charts and diagrams | Vision model generates a text description at ingest | Description quality is the retrieval quality; store the image reference too |
 | Dense visual layouts | OCR-free page embeddings (ColPali-style): embed page images directly | Large index; harder to cite a span; excellent when OCR keeps mangling the page |
 
-<a id="18-2-two-architectures"></a>
+<a id="33-2-two-architectures"></a>
 
-### 18.2 The two architectures
+### 33.2 The two architectures
 
-```
+```text
 A · text-first (default)                 B · vision-first (ColPali-style)
  page → layout → OCR → text chunks        page image → patch embeddings
       → text embeddings                        → multi-vector index
@@ -1708,9 +2836,9 @@ A · text-first (default)                 B · vision-first (ColPali-style)
 
 Start with A and keep a measured list of the pages where it fails. If a specific document family keeps failing — and it is usually one: the forms, the drawings, the legacy scans — run B for that family only. A hybrid where 90% of the corpus is cheap text and 10% is expensive page embeddings is a perfectly respectable production design, and far easier to justify than putting the whole archive through a vision model.
 
-<a id="18-3-citation-that-humans-accept"></a>
+<a id="33-3-citation-that-humans-accept"></a>
 
-### 18.3 Citation that humans accept
+### 33.3 Citation that humans accept
 
 **Keep the coordinates; the UI is what earns adoption**
 
@@ -1745,15 +2873,15 @@ five seconds.
 >
 > Carry OCR confidence through to the answer and refuse to assert from low-confidence text. A digit misread on a scanned invoice — 1 for 7, 0 for 8 — produces an answer that is fluent, precise, specific and wrong, with no signal anywhere in the pipeline that anything went amiss. This is the most dangerous failure mode in document AI precisely because it looks like success.
 
-<a id="unit-3"></a>
+<a id="unit-6"></a>
 
-## Unit 3 — Agents & Orchestration
+## Unit 6 — Agents & Orchestration
 
 Agent architectures, LangGraph, multi-agent coordination, memory and the Model Context Protocol.
 
-<a id="19-agent-architectures"></a>
+<a id="34-agent-architectures"></a>
 
-## 19. Agent Architectures
+## 34. Agent Architectures
 
 - **Agency is** `the model choosing the next step`
 - **Steps** `capped, always`
@@ -1762,15 +2890,15 @@ Agent architectures, LangGraph, multi-agent coordination, memory and the Model C
 
 > **Tip**
 >
-> The classical taxonomy still gets asked about, and it maps cleanly onto what you build. A **reflex** agent maps a percept straight to an action — that is your router, or a classifier with a webhook. A **goal-based** agent searches for a sequence that reaches a stated goal — plan-and-execute. A **utility-based** agent chooses between goals by scoring outcomes — the escalation routing of §3.2, where the utility function is cost against accuracy. A **tool-using** (or model-based) agent maintains an internal picture of a world it cannot fully see and acts on it through tools — which is every production agent in this course.
+> The classical taxonomy still gets asked about, and it maps cleanly onto what you build. A **reflex** agent maps a percept straight to an action — that is your router, or a classifier with a webhook. A **goal-based** agent searches for a sequence that reaches a stated goal — plan-and-execute. A **utility-based** agent chooses between goals by scoring outcomes — the escalation routing of §17.2, where the utility function is cost against accuracy. A **tool-using** (or model-based) agent maintains an internal picture of a world it cannot fully see and acts on it through tools — which is every production agent in this course.
 
 > **Interactive animation:** `agent-loop` — rendered by the page script in the HTML version.
 
 “Agent” has been stretched to mean anything with a tool call in it. The useful definition is narrow: **an agent is a system where the model decides the control flow**. If you decided the sequence and the model only fills in the steps, you have a workflow — and a workflow is cheaper, faster, more testable and easier to hand over. Prefer it. Use agency only where the space of correct sequences is genuinely too large to enumerate.
 
-<a id="19-1-the-patterns"></a>
+<a id="34-1-the-patterns"></a>
 
-### 19.1 The patterns, and what each is for
+### 34.1 The patterns, and what each is for
 
 | Pattern | Control flow | Use when | Failure mode |
 | --- | --- | --- | --- |
@@ -1779,11 +2907,11 @@ Agent architectures, LangGraph, multi-agent coordination, memory and the Model C
 | ReAct | Think → act → observe, looping | Open-ended investigation over tools | Loops; repeats a failing call; does not know when to stop |
 | Plan-and-execute | Plan once, then run the steps | Long sequences where drift is the risk; anything auditable | A bad plan executes confidently to the end |
 | Tool arbiter | A cheap model selects the tool, an expensive one uses the result | Many tools, tight budget | Selection errors are now a separate, measurable stage — which is the point |
-| Supervisor | An agent delegates to specialist agents | Genuinely separate domains and tool sets (§21) | Cost multiplies; coordination bugs |
+| Supervisor | An agent delegates to specialist agents | Genuinely separate domains and tool sets (§36) | Cost multiplies; coordination bugs |
 
-<a id="19-2-termination"></a>
+<a id="34-2-termination"></a>
 
-### 19.2 Termination is the whole engineering problem
+### 34.2 Termination is the whole engineering problem
 
 A ReAct loop has no natural end. The model stops when it decides it is done, and models are poor judges of that: they repeat a failing call with the same arguments, they ping-pong between two tools, they declare success without evidence. Every production agent needs explicit termination conditions, and writing them down is most of the design work.
 
@@ -1835,9 +2963,9 @@ Every one of those reasons is a metric. Plot them as a stacked chart by day and 
 >
 > Hitting a budget is not an error — it is a designed outcome, and it must produce something useful: the partial findings, the reason it stopped, and a route to a human. An agent that stops and says “I checked these four things, could not confirm the fifth, here is what I have” is a colleague. One that times out with a stack trace is a liability.
 
-<a id="20-langgraph"></a>
+<a id="35-langgraph"></a>
 
-## 20. LangGraph in Depth
+## 35. LangGraph in Depth
 
 - **Unit** `typed state`
 - **Merging** `reducers per key`
@@ -1848,9 +2976,9 @@ Every one of those reasons is a metric. Plot them as a stacked chart by day and 
 
 The reason to reach for a graph framework is not that cycles are hard to write — a while-loop does cycles. It is that you need *durable* cycles: a run that can pause for a human approval on Thursday, survive a deployment on Friday, and resume on Monday with its full state, plus a replayable history for the incident review.
 
-<a id="20-1-state-and-reducers"></a>
+<a id="35-1-state-and-reducers"></a>
 
-### 20.1 State and reducers
+### 35.1 State and reducers
 
 **The reducer on each key is a design decision, not boilerplate**
 
@@ -1874,7 +3002,7 @@ def gather(state: State) -> dict:
     return {"evidence": hits, "steps": 1}
 
 def route(state: State) -> str:
-    if state["steps"] > 8:            return "approve"     # budget, §19
+    if state["steps"] > 8:            return "approve"     # budget, §34
     if len(state["evidence"]) < 3:    return "gather"      # cycle
     return "decide"
 
@@ -1891,11 +3019,11 @@ g.add_edge("approve", END)
 
 app = g.compile(
     checkpointer=PostgresSaver(pool),      # not MemorySaver, in production
-    interrupt_before=["approve"],          # human gate, §29
+    interrupt_before=["approve"],          # human gate, §44
 )
 ```
 
-```text
+```python
 config = {"configurable": {"thread_id": "claim-C-77001"}}
 
 app.invoke({"claim_id": "C-77001", "messages": []}, config)
@@ -1910,9 +3038,9 @@ for snapshot in app.get_state_history(config):
     print(snapshot.next, snapshot.values["steps"])
 ```
 
-<a id="20-2-what-to-get-right"></a>
+<a id="35-2-what-to-get-right"></a>
 
-### 20.2 The four things to get right
+### 35.2 The four things to get right
 
 1. **Reducers.** Choose one per key deliberately. `add_messages` for transcripts, `operator.add` for anything two concurrent branches both write, last-write-wins for scalars owned by one node. A concurrent write to a key with no reducer is an error, and it is the error people hit first.
 2. **Partial updates.** Nodes return only what they changed. Anything else breaks fan-out.
@@ -1923,9 +3051,9 @@ for snapshot in app.get_state_history(config):
 >
 > Use the `thread_id` as the business key — the claim id, the ticket number — rather than a random UUID. Then “show me everything the system did about claim C-77001” is one query, which is a question you will be asked in the first week of production and every incident thereafter.
 
-<a id="21-multi-agent"></a>
+<a id="36-multi-agent"></a>
 
-## 21. Multi-Agent Orchestration
+## 36. Multi-Agent Orchestration
 
 - **Justified by** `separate tool sets`
 - **Cost** `multiplies`
@@ -1936,18 +3064,18 @@ for snapshot in app.get_state_history(config):
 
 Multi-agent is oversold. Most problems that look like they need a team of agents actually need one well-prompted agent with a smaller tool set, or a workflow. The genuine reasons to split are three: the domains need *different tools*, they need *different permissions*, or they can run *concurrently* and latency matters. “It feels more modular” is not one of them.
 
-<a id="21-1-topologies"></a>
+<a id="36-1-topologies"></a>
 
-### 21.1 Topologies
+### 36.1 Topologies
 
 - **Supervisor (hierarchical)** One coordinator delegates and aggregates. Predictable, debuggable, the right default. Cost is bounded because only the supervisor loops.
 - **Sequential pipeline** Specialists in a fixed order, each refining the last. Barely an agent system, which is a compliment.
 - **Map-reduce** Fan the same task over many inputs, then aggregate. The one topology where concurrency is an unambiguous win — forty documents, forty parallel extractions, one merge.
 - **Peer-to-peer / free conversation** Agents talking to each other until they agree. Unbounded cost, non-reproducible, and almost impossible to explain in an architecture review. Avoid in customer work.
 
-<a id="21-2-the-contract-between-agents"></a>
+<a id="36-2-the-contract-between-agents"></a>
 
-### 21.2 The contract between agents
+### 36.2 The contract between agents
 
 The single decision that determines whether a multi-agent system works is the format workers return. Prose forces the supervisor to re-parse natural language, which is lossy, expensive and the source of most coordination bugs. Structured results with explicit confidence and provenance make aggregation mechanical.
 
@@ -2001,17 +3129,17 @@ export async function supervise(task, ctx) {
 >
 > Before proposing a multi-agent design to a customer, price a single turn: workers × model calls × tokens, at their expected volume. Four workers at three calls each is twelve model calls per user question. At 250 users and 30 questions a day, that is 90,000 calls a day, and somebody will eventually put that number in front of a CFO. Better that it is you, early, with the justification attached.
 
-<a id="21-3-coordination-and-protocols"></a>
+<a id="36-3-coordination-and-protocols"></a>
 
-### 21.3 Coordination, consensus and A2A
+### 36.3 Coordination, consensus and A2A
 
-The multi-agent literature is full of coordination mechanisms — negotiation, contract-net bidding, voting for consensus, multi-agent reinforcement learning where agents learn a joint policy. They are genuinely interesting and almost none of them belongs in a customer deployment, for one reason: **they trade determinism for emergence**, and an enterprise workflow is graded on being reproducible and explainable. The exception worth knowing is *consensus as a quality check* — running the same decision through two differently-prompted workers and escalating on disagreement. That is self-consistency (§5.2) wearing a multi-agent hat, it costs 2×, and it is defensible because the disagreement rate is a number you can report. Multi-agent reinforcement learning (**MARL**), where agents learn a joint policy through interaction, is a research field rather than a delivery tool — know the term, and do not propose it.
+The multi-agent literature is full of coordination mechanisms — negotiation, contract-net bidding, voting for consensus, multi-agent reinforcement learning where agents learn a joint policy. They are genuinely interesting and almost none of them belongs in a customer deployment, for one reason: **they trade determinism for emergence**, and an enterprise workflow is graded on being reproducible and explainable. The exception worth knowing is *consensus as a quality check* — running the same decision through two differently-prompted workers and escalating on disagreement. That is self-consistency (§20.2) wearing a multi-agent hat, it costs 2×, and it is defensible because the disagreement rate is a number you can report. Multi-agent reinforcement learning (**MARL**), where agents learn a joint policy through interaction, is a research field rather than a delivery tool — know the term, and do not propose it.
 
-Agent-to-agent protocols such as **A2A** address a different problem from MCP and the two are complementary: MCP standardises how *one* agent reaches tools and data (§23), while A2A standardises how agents owned by *different teams or vendors* discover each other, describe their capabilities and exchange tasks. In field work the relevance is organisational rather than technical — it is the answer to “our procurement team is building their own agent; how will yours talk to it?” The honest answer today is usually “through an API with a schema, and we will adopt the protocol when both sides have one”, and the same trust-boundary questions from §23.2 apply, only now the untrusted input is another organisation's agent.
+Agent-to-agent protocols such as **A2A** address a different problem from MCP and the two are complementary: MCP standardises how *one* agent reaches tools and data (§38), while A2A standardises how agents owned by *different teams or vendors* discover each other, describe their capabilities and exchange tasks. In field work the relevance is organisational rather than technical — it is the answer to “our procurement team is building their own agent; how will yours talk to it?” The honest answer today is usually “through an API with a schema, and we will adopt the protocol when both sides have one”, and the same trust-boundary questions from §38.2 apply, only now the untrusted input is another organisation's agent.
 
-<a id="22-agent-memory"></a>
+<a id="37-agent-memory"></a>
 
-## 22. Agent Memory
+## 37. Agent Memory
 
 - **Short-term** `state, not transcript`
 - **Long-term** `retrieved, not resident`
@@ -2026,9 +3154,9 @@ Agent-to-agent protocols such as **A2A** address a different problem from MCP an
 | Episodic | “Last time this user asked about Cardiff, the answer was X” | A table keyed by user and thread | Weeks; user-deletable |
 | Semantic / long-term | Durable facts and preferences: “this team measures SLA from acknowledgement” | A vector store, or better, a small typed profile table | Indefinite, with review |
 
-<a id="22-1-the-write-policy"></a>
+<a id="37-1-the-write-policy"></a>
 
-### 22.1 The write policy is the hard part
+### 37.1 The write policy is the hard part
 
 Reading memory is easy. Deciding what is worth remembering is where these systems go wrong: write everything and retrieval fills with noise and stale facts; write nothing and the feature is theatre. A narrow, explicit write policy beats a clever one.
 
@@ -2073,7 +3201,7 @@ painful to retrofit:
 
   "Delete it."
       → deletion must cascade to the index, the checkpoints and the
-        traces. Design the cascade on day one; §23 of the detailed
+        traces. Design the cascade on day one; §38 of the detailed
         course covers the governance side.
 ```
 
@@ -2081,9 +3209,9 @@ painful to retrofit:
 >
 > In most enterprise workflows the durable memory the customer actually wants is not per-user preferences at all — it is **corrections**. “No, for Cardiff the SLA clock starts at acknowledgement.” Capture those, route them to the ontology or the prompt as a proposed change, and show the operator that their correction stuck. That loop does more for adoption than any amount of conversational recall.
 
-<a id="23-mcp"></a>
+<a id="38-mcp"></a>
 
-## 23. Model Context Protocol
+## 38. Model Context Protocol
 
 - **Shape** `host → client → server`
 - **Turns** `N×M into N+M`
@@ -2094,18 +3222,18 @@ painful to retrofit:
 
 MCP standardises how a model-facing application discovers and calls tools, reads resources and fetches prompt templates. The value in field work is not novelty — you could always write a tool. It is **ownership**: the customer's platform team can publish an MCP server for their claims system, and every AI application, including the ones built after you leave, speaks to it the same way.
 
-<a id="23-1-the-three-primitives"></a>
+<a id="38-1-the-three-primitives"></a>
 
-### 23.1 The three primitives
+### 38.1 The three primitives
 
-- **Tools** Model-invoked functions with JSON Schema arguments. Everything from §7 applies unchanged — description quality still decides accuracy.
+- **Tools** Model-invoked functions with JSON Schema arguments. Everything from §22 applies unchanged — description quality still decides accuracy.
 - **Resources** Application-controlled data the host can attach to context: a file, a record, a query result. Not invoked by the model, which makes them the safer primitive for anything read-heavy.
 - **Prompts** Named, parameterised templates the server publishes — the customer's own wording for their own workflows, versioned on their side.
-- **Not a security model** MCP does not authenticate your users or authorise their access. Those remain yours and the server's to implement (§28).
+- **Not a security model** MCP does not authenticate your users or authorise their access. Those remain yours and the server's to implement (§43).
 
-<a id="23-2-writing-a-server"></a>
+<a id="38-2-writing-a-server"></a>
 
-### 23.2 Writing a server worth handing over
+### 38.2 Writing a server worth handing over
 
 **Read-only by default; identity passed through, never a service account**
 
@@ -2134,7 +3262,7 @@ async def find_claims(site_code: str, overdue_only: bool = True,
 @mcp.tool(annotations={"destructiveHint": True, "requiresApproval": True})
 async def close_claim(claim_id: str, reason: str, *, ctx) -> dict:
     """Close a claim. Requires an approved human decision token."""
-    require_approval(ctx)                    # server-side gate, §29
+    require_approval(ctx)                    # server-side gate, §44
     return await db.close_claim(claim_id, reason, as_user=ctx.user)
 ```
 
@@ -2158,26 +3286,26 @@ the trust boundary with your customer's data. Treat it accordingly.
 >
 > The highest-value thing an FDE can do with MCP is political rather than technical: get the customer's platform team to own the server. It converts your integration from a thing that decays when you leave into a capability their organisation keeps — which is exactly the field-pattern-to-platform-feature move from the detailed course, applied to integrations.
 
-<a id="23-3-managed-agent-platforms"></a>
+<a id="38-3-managed-agent-platforms"></a>
 
-### 23.3 Managed agent platforms
+### 38.3 Managed agent platforms
 
-Every cloud now offers a managed agent service — Bedrock Agents, Vertex Agents, Foundry Agents — where you register an action group (tools), attach a managed *knowledge base* (their ingest, chunking, embedding and vector store), and the platform runs the orchestration loop. The pitch is that you skip §§10–14 and §20 entirely.
+Every cloud now offers a managed agent service — Bedrock Agents, Vertex Agents, Foundry Agents — where you register an action group (tools), attach a managed *knowledge base* (their ingest, chunking, embedding and vector store), and the platform runs the orchestration loop. The pitch is that you skip §§165–29 and §35 entirely.
 
 - **Take it when** The customer is already deep in that cloud, the workload is ordinary document Q&A, and their security team has pre-approved the service. Provisioning a knowledge base is an afternoon against a fortnight, and it inherits their IAM and their audit log — which is a real advantage, not a small one.
-- **Refuse it when** You need control over chunking, hybrid search, the reranker or the relevance floor — the four things that actually decide retrieval quality (§§10, 13, 14). A managed knowledge base gives you a knob or two and hides the rest, so when quality is poor you have no lever and no diagnosis.
-- **Also refuse when** The run must pause for days for a human approver, or the audit trail must record per-step state. Durable interrupts and replayable checkpoints (§20) are where managed loops are weakest.
+- **Refuse it when** You need control over chunking, hybrid search, the reranker or the relevance floor — the four things that actually decide retrieval quality (§§25, 13, 14). A managed knowledge base gives you a knob or two and hides the rest, so when quality is poor you have no lever and no diagnosis.
+- **Also refuse when** The run must pause for days for a human approver, or the audit trail must record per-step state. Durable interrupts and replayable checkpoints (§35) are where managed loops are weakest.
 - **The hybrid that usually wins** Managed guardrails and managed identity, because those are commodity and their security team already trusts them; your own retrieval and your own graph, because those are where the engagement's value is.
 
-<a id="unit-4"></a>
+<a id="unit-7"></a>
 
-## Unit 4 — Production in the Enterprise
+## Unit 7 — Production in the Enterprise
 
 Adapting models and wiring them into real enterprise systems securely, observably and affordably.
 
-<a id="24-fine-tuning"></a>
+<a id="39-fine-tuning"></a>
 
-## 24. Fine-Tuning: LoRA, QLoRA and Preference Optimisation
+## 39. Fine-Tuning: LoRA, QLoRA and Preference Optimisation
 
 - **Fixes** `behaviour, format, style`
 - **Does not fix** `missing knowledge`
@@ -2188,9 +3316,9 @@ Adapting models and wiring them into real enterprise systems securely, observabl
 
 The question is never “should we fine-tune”. It is “what kind of gap is this”. A **knowledge gap** — the model does not know the customer's data — is a retrieval problem, and fine-tuning is a bad and expensive way to solve it, because facts baked into weights cannot be updated, cited or permission-filtered. A **behaviour gap** — the model knows enough but will not consistently produce the house format, tone, taxonomy or decision style — is where fine-tuning is genuinely the right tool.
 
-<a id="24-1-the-decision"></a>
+<a id="39-1-the-decision"></a>
 
-### 24.1 The decision, made honestly
+### 39.1 The decision, made honestly
 
 | Symptom | Reach for | Why |
 | --- | --- | --- |
@@ -2198,16 +3326,16 @@ The question is never “should we fine-tune”. It is “what kind of gap is th
 | “It won't use our 40-code taxonomy consistently” | Fine-tune (or constrained decoding first) | A behaviour, learnable from a few hundred labelled examples |
 | “The prompt is 6,000 tokens of rules” | Fine-tune | Distil the rules into weights; the per-call saving compounds |
 | “It's too expensive at volume” | Distil to a small model | Train the small model on the big model's outputs for your narrow task |
-| “It must run in our VPC” | Open-weights + LoRA + quantise (§25) | A tuned 8B often beats an untuned frontier model on one narrow task |
+| “It must run in our VPC” | Open-weights + LoRA + quantise (§40) | A tuned 8B often beats an untuned frontier model on one narrow task |
 | “It's wrong about edge cases” | Neither, yet | Build the eval set first. You cannot tune towards an undefined target |
 
-<a id="24-2-the-pipeline"></a>
+<a id="39-2-the-pipeline"></a>
 
-### 24.2 The pipeline
+### 39.2 The pipeline
 
 **Axolotl-style config: the whole run is one reviewable file**
 
-```text
+```yaml
 base_model: meta-llama/Meta-Llama-3.1-8B-Instruct
 load_in_4bit: true            # QLoRA: frozen base in 4-bit, adapters in bf16
 
@@ -2221,7 +3349,7 @@ lora_target_modules:          # attention + MLP projections beats attention only
 datasets:
   - path: data/claims_decisions.jsonl
     type: chat_template
-val_set_size: 0.1             # held out, and NOT the golden set (§16)
+val_set_size: 0.1             # held out, and NOT the golden set (§31)
 
 sequence_len: 4096
 sample_packing: true
@@ -2259,15 +3387,15 @@ def build_dataset(rows: list[dict]) -> list[dict]:
     return balance(out, by="outcome", floor=0.05)
 ```
 
-<a id="24-3-preference-optimisation"></a>
+<a id="39-3-preference-optimisation"></a>
 
-### 24.3 SFT, DPO and beyond
+### 39.3 SFT, DPO and beyond
 
 Supervised fine-tuning teaches the model to imitate correct outputs. Preference optimisation teaches it to prefer one output over another, which is what you need when “correct” is a matter of degree — tone, hedging, how much detail an assessor wants. **DPO** does this directly from pairs of (chosen, rejected) responses with no separate reward model, which makes it the practical choice in field work; **ORPO** folds the preference signal into the SFT run itself, saving a stage.
 
 The realistic source of preference pairs in a customer engagement is beautiful and obvious: your human-in-the-loop queue. Every time a reviewer edits a generated output, you have a rejected response and a chosen one, produced as a by-product of work they were doing anyway. Build the capture from day one even if you never train — it is the same data that tells you where the system is weak.
 
-<a id="24-4-the-toolchain"></a>
+<a id="39-4-the-toolchain"></a>
 
 #### The toolchain, and where the GPU comes from
 
@@ -2276,7 +3404,7 @@ The realistic source of preference pairs in a customer engagement is beautiful a
 | `transformers` + `Trainer` | The training loop, checkpointing, evaluation hooks | Fine when you need control; most runs do not, and a config file is easier to review |
 | `peft` | LoRA, QLoRA, prefix tuning, prompt tuning, IA3 — the adapter methods | LoRA dominates in practice. Prefix tuning prepends trainable virtual tokens instead of modifying weights; cheaper still, and generally weaker |
 | `trl` | `SFTTrainer`, `DPOTrainer`, `ORPOTrainer`, `KTOTrainer` | The preference-optimisation half. KTO needs only a binary good/bad label per sample, not pairs — which fits a review queue where nobody rewrote the rejected answer |
-| `bitsandbytes` | 4-bit NF4 quantisation of the frozen base for QLoRA | Training only; use AWQ or GPTQ for serving (§25) |
+| `bitsandbytes` | 4-bit NF4 quantisation of the frozen base for QLoRA | Training only; use AWQ or GPTQ for serving (§40) |
 | Axolotl | YAML over all of the above | The whole run becomes one reviewable, version-controlled file — which matters when the customer must reproduce it after you leave |
 | `datasets` | Loading, mapping, packing, splitting | Public instruction sets (Alpaca-style, and the DPO preference sets) are useful for *format* reference; do not mix them into a domain run and expect domain behaviour |
 | Weights & Biases | Run tracking: loss curves, hyper-parameters, artefacts | Watch *eval* loss. Train loss falling while eval loss rises is memorisation, and on a small domain set it happens by epoch three |
@@ -2287,9 +3415,9 @@ For hardware, the ladder is: the customer's own GPUs if they have idle ones, a s
 >
 > Three traps. **Catastrophic forgetting**: an aggressively tuned model gets better at your task and worse at instruction-following generally, so always evaluate on a general set as well as yours. **Training on your eval set**: keep the golden set physically separate from training data, or your numbers are fiction. **Ownership**: a fine-tuned model is a customer asset with a lifecycle — who retrains it when the base model is deprecated in eighteen months? If the answer is “nobody”, prefer prompting.
 
-<a id="25-quantisation-and-placement"></a>
+<a id="40-quantisation-and-placement"></a>
 
-## 25. Quantisation, Local Inference and Model Placement
+## 40. Quantisation, Local Inference and Model Placement
 
 - **Q4 saves** `~4× memory`
 - **Costs** `a little quality`
@@ -2298,9 +3426,9 @@ For hardware, the ladder is: the customer's own GPUs if they have idle ones, a s
 
 > **Interactive animation:** `quantise` — rendered by the page script in the HTML version.
 
-<a id="25-1-the-formats"></a>
+<a id="40-1-the-formats"></a>
 
-### 25.1 The formats you will meet
+### 40.1 The formats you will meet
 
 | Format | Where it runs | Use |
 | --- | --- | --- |
@@ -2311,13 +3439,13 @@ For hardware, the ladder is: the customer's own GPUs if they have idle ones, a s
 
 `Q4_K_M` is the usual sweet spot: about a quarter of the memory, and a quality drop that is small on prose. What degrades first, and disproportionately, is precise behaviour — schema adherence, long-chain arithmetic, faithful citation. Since those are exactly the behaviours enterprise workflows depend on, **re-run the golden set at every quantisation level and publish the table**. It converts a religious argument into a choice.
 
-<a id="25-2-serving-locally"></a>
+<a id="40-2-serving-locally"></a>
 
-### 25.2 Serving locally
+### 40.2 Serving locally
 
 **Ollama for a workstation, vLLM for a server**
 
-```text
+```bash
 # Workstation / air-gapped demo — pull once, copy the blob, run offline
 ollama pull llama3.1:8b-instruct-q4_K_M
 ollama run  llama3.1:8b-instruct-q4_K_M
@@ -2338,7 +3466,7 @@ python -m vllm.entrypoints.openai.api_server \
 
 ```python
 # Because vLLM speaks the OpenAI protocol, placement becomes configuration
-# rather than a code change — which is the whole point of the gateway (§30).
+# rather than a code change — which is the whole point of the gateway (§45).
 client = AsyncOpenAI(base_url=settings.llm_base_url, api_key=settings.llm_key)
 
 MODELS = {
@@ -2350,9 +3478,9 @@ async def call(tier: str, **kw):
     return await client.chat.completions.create(model=MODELS[tier], **kw)
 ```
 
-<a id="25-3-placement"></a>
+<a id="40-3-placement"></a>
 
-### 25.3 Where the model runs is a compliance decision
+### 40.3 Where the model runs is a compliance decision
 
 - **Hosted API** Best quality, no infrastructure, immediate. Blocked by data residency, by a zero-egress policy, or by a procurement process that has not approved the provider.
 - **Hosted, in-region, with a zero-retention agreement** Covers a surprising number of objections. Get the agreement in writing and attach it to the design document — it is usually the fastest route through security review.
@@ -2362,11 +3490,11 @@ async def call(tier: str, **kw):
 
 > **Tip**
 >
-> A pattern that resolves many of these arguments: run the sensitive, high-volume, routine work on a small in-tenant model, and escalate the rare hard cases to a hosted frontier model *with the sensitive fields redacted* (§29). You get the economics and the residency posture of local inference with a quality ceiling close to the hosted one, and the escalation rate is a number you can show.
+> A pattern that resolves many of these arguments: run the sensitive, high-volume, routine work on a small in-tenant model, and escalate the rare hard cases to a hosted frontier model *with the sensitive fields redacted* (§44). You get the economics and the residency posture of local inference with a quality ceiling close to the hosted one, and the escalation rate is a number you can show.
 
-<a id="26-legacy-integration"></a>
+<a id="41-legacy-integration"></a>
 
-## 26. Legacy Integration: SOAP, ODBC and Systems of Record
+## 41. Legacy Integration: SOAP, ODBC and Systems of Record
 
 - **Where time goes** `integration, not AI`
 - **Reads** `replica, never primary`
@@ -2375,9 +3503,9 @@ async def call(tier: str, **kw):
 
 The detailed course covers the politics of getting data access. This section is what you do once you have it, because the systems on the other side of that permission are older and stranger than the architecture diagram suggested. A twenty-year-old SOAP service, an Oracle schema with 1,400 tables and no documentation, a mainframe extract that lands as a fixed-width file at 02:00.
 
-<a id="26-1-soap"></a>
+<a id="41-1-soap"></a>
 
-### 26.1 SOAP, without despair
+### 41.1 SOAP, without despair
 
 **Zeep reads the WSDL so you do not hand-build XML**
 
@@ -2422,9 +3550,9 @@ Survival notes for legacy SOAP:
     data usually changes daily rather than by the second.
 ```
 
-<a id="26-2-databases"></a>
+<a id="41-2-databases"></a>
 
-### 26.2 Databases you did not design
+### 41.2 Databases you did not design
 
 Connect with a native driver (`pyodbc`, `oracledb`, `psycopg`) through SQLAlchemy, always as a **read-only role against a replica**. Getting that role created is a one-line change request that makes every subsequent conversation easier, because “the AI cannot write to production” stops being a promise and becomes a database fact.
 
@@ -2470,9 +3598,9 @@ Schema archaeology, in the order that works:
    an FDE leaves behind.
 ```
 
-<a id="26-3-keeping-data-fresh"></a>
+<a id="41-3-keeping-data-fresh"></a>
 
-### 26.3 Connectors, sync and freshness
+### 41.3 Connectors, sync and freshness
 
 An index is a cache of somebody else's database, and every cache has a staleness policy whether you chose one or not. Decide it explicitly, write it in the design document, and show it in the UI — “data as of 06:14 today” prevents more trust damage than any accuracy improvement.
 
@@ -2483,15 +3611,15 @@ An index is a cache of somebody else's database, and every cache has a staleness
 | Change data capture (CDC) | Read the database's own transaction log (Debezium-style) and stream inserts, updates and deletes | Seconds | Correct, including deletes, with near-zero load on the source — and it needs a DBA, a replication slot and a change request. Ask early |
 | Webhooks / events | The source pushes on change | Seconds | Best when it exists. Must be idempotent and signature-verified, and you still need a periodic reconciliation pass because webhooks get dropped |
 
-On the connector side the mechanics are dull and unavoidable: REST with cursor pagination (never offset pagination on a table that is being written to — you will skip and duplicate rows), gRPC where the customer's platform team offers it, and OAuth client-credentials service accounts scoped per integration rather than one shared identity. Respect `Retry-After`, back off with jitter (§30), and checkpoint your watermark *after* a successful commit so an interrupted sync resumes rather than restarts.
+On the connector side the mechanics are dull and unavoidable: REST with cursor pagination (never offset pagination on a table that is being written to — you will skip and duplicate rows), gRPC where the customer's platform team offers it, and OAuth client-credentials service accounts scoped per integration rather than one shared identity. Respect `Retry-After`, back off with jitter (§45), and checkpoint your watermark *after* a successful commit so an interrupted sync resumes rather than restarts.
 
 > **Warning**
 >
-> Deletions and permission changes are the two updates that a naïve incremental sync misses, and they are the two that matter most: a document withdrawn from the source that your index still cites, or an access revocation that has not propagated (§28). If CDC is unavailable, run a nightly reconciliation that compares source ids against index ids and removes the orphans — and alert on the count, because a sudden spike means an upstream change nobody told you about.
+> Deletions and permission changes are the two updates that a naïve incremental sync misses, and they are the two that matter most: a document withdrawn from the source that your index still cites, or an access revocation that has not propagated (§43). If CDC is unavailable, run a nightly reconciliation that compares source ids against index ids and removes the orphans — and alert on the count, because a sudden spike means an upstream change nobody told you about.
 
-<a id="26-4-workflow-surfaces"></a>
+<a id="41-4-workflow-surfaces"></a>
 
-### 26.4 Meeting users where they already are
+### 41.4 Meeting users where they already are
 
 Adoption follows the surface, not the quality. A tool in Slack, Teams or the ticket system is used; a separate web app requiring a new login is visited twice. Both matter technically because both carry the same obligations: verify the request signature, honour the three-second acknowledgement window and do the work asynchronously, map the platform user to your identity model rather than trusting a display name, and post results back into the thread where the decision is happening.
 
@@ -2499,9 +3627,9 @@ Adoption follows the surface, not the quality. A tool in Slack, Teams or the tic
 >
 > Budget integration at two to three times the AI work, and say so during scoping. Nobody has ever been disappointed by an FDE who over-estimated the connector work, and almost every engagement that ran late did so because someone treated “we'll pull from SAP” as a line item rather than a project.
 
-<a id="27-text-to-sql"></a>
+<a id="42-text-to-sql"></a>
 
-## 27. Text-to-SQL Inside an Enterprise Schema
+## 42. Text-to-SQL Inside an Enterprise Schema
 
 - **Never** `execute unparsed SQL`
 - **Always** `read-only role + replica`
@@ -2512,9 +3640,9 @@ Adoption follows the surface, not the quality. A tool in Slack, Teams or the tic
 
 Text-to-SQL is the pattern customers ask for most often and the one most likely to go badly. It is enormously valuable — it answers questions nobody built a report for — and it is code generation against a production database driven by untrusted natural language. The whole discipline is in the layers between generation and execution.
 
-<a id="27-1-the-defences"></a>
+<a id="42-1-the-defences"></a>
 
-### 27.1 The defences, in order
+### 42.1 The defences, in order
 
 1. **Privilege.** A read-only role on a replica, with row-level security scoping it to the calling user. Everything else is defence in depth; this is the actual control.
 2. **Parse, do not pattern-match.** Convert to an AST with `sqlglot` and assert: one statement, `SELECT` only, no DDL/DML anywhere including inside CTEs, no system tables, no functions on an allow-list violation.
@@ -2564,7 +3692,7 @@ Accuracy notes from the field, on a 1,400-table warehouse:
   + retrieved 6-table subset                 0.58
   + 2 sample rows per table in the prompt    0.67   ← value formats matter
   + column descriptions from the data
-    dictionary you built in §26              0.79
+    dictionary you built in §41              0.79
   + one repair loop on execution error       0.84
   + 12 curated few-shot query pairs          0.89
 
@@ -2577,9 +3705,9 @@ with the customer rather than a model you can buy.
 >
 > The most dangerous outcome is not a dropped table — your read-only role prevents that. It is a query that runs, returns 312 rows, and is *subtly wrong*: a join that duplicates rows, a date boundary off by a day, a filter that silently excludes nulls. Nobody notices, a number goes into a board pack, and the trust cost when it surfaces is enormous. This is why you show the SQL, why you put known-answer queries in the golden set, and why text-to-SQL output should be framed as a draft for an analyst rather than an answer for an executive.
 
-<a id="28-identity-and-entitlements"></a>
+<a id="43-identity-and-entitlements"></a>
 
-## 28. Identity, Entitlements and Permission-Aware Retrieval
+## 43. Identity, Entitlements and Permission-Aware Retrieval
 
 - **Never** `a shared service account`
 - **Filter** `before retrieval`
@@ -2590,11 +3718,11 @@ with the customer rather than a model you can buy.
 
 This is the section that most often decides whether a pilot becomes production. An AI assistant that can see everything is trivially easy to build and impossible to deploy in a regulated organisation. The requirement is exact: **the system must be able to see less than the union of what its users can see, and exactly what the asking user can see.**
 
-<a id="28-1-the-chain"></a>
+<a id="43-1-the-chain"></a>
 
-### 28.1 The identity chain
+### 43.1 The identity chain
 
-```
+```text
 browser ──OIDC──► your API ──────────────► retriever ────► vector store
    │                  │                        │                │
  id_token        validate sig, aud,       resolved groups   metadata
@@ -2608,9 +3736,9 @@ The chain must be unbroken. The moment any hop substitutes a service
 account, every control downstream of it is decorative.
 ```
 
-<a id="28-2-the-vocabulary"></a>
+<a id="43-2-the-vocabulary"></a>
 
-### 28.2 The vocabulary you need in the room
+### 43.2 The vocabulary you need in the room
 
 | Term | What it actually is | Where it bites |
 | --- | --- | --- |
@@ -2622,9 +3750,9 @@ account, every control downstream of it is decorative.
 | Directory group mapping | Azure AD / Entra ID (or Okta, or LDAP) groups arriving as claims and being mapped to your application roles | Groups come as GUIDs, nest several levels deep, and are often omitted from the token entirely once a user is in more than ~200 of them — at which point you must call the directory's API instead of reading the claim |
 | Which OAuth grant | Authorisation code + PKCE for a user in a browser; client credentials for service-to-service; on-behalf-of for acting as the user downstream; device code for a CLI | Implicit and password grants are deprecated — proposing either will fail a security review on its own |
 
-<a id="28-3-making-retrieval-obey"></a>
+<a id="43-3-making-retrieval-obey"></a>
 
-### 28.3 Making retrieval obey
+### 43.3 Making retrieval obey
 
 **Permissions as a hard predicate, resolved per request**
 
@@ -2650,7 +3778,7 @@ async def search(q: str, p: Principal, k: int = 50) -> list[Chunk]:
     return await store.query(
         vector=await embed(q),
         k=k,
-        # A hard filter evaluated inside the index (§12), not a post-hoc
+        # A hard filter evaluated inside the index (§27), not a post-hoc
         # drop. The restricted vectors are never candidates at all.
         filter={
             "$and": [
@@ -2680,9 +3808,9 @@ the tests that keep the system deployed.
 >
 > Three rules that will carry you through any security review. **Reuse their model** — never invent a parallel permission scheme, because two schemes drift and the drift is invisible. **Filter inside the index** — post-filtering is both a leak and a quality bug. **Sync permissions, not just content** — an ACL change upstream must propagate to your metadata, and the lag between the two is a number you should be able to state.
 
-<a id="29-ai-security"></a>
+<a id="44-ai-security"></a>
 
-## 29. Production AI Security and Guardrails
+## 44. Production AI Security and Guardrails
 
 - **Injection** `no complete defence`
 - **So** `limit what tools can do`
@@ -2691,9 +3819,9 @@ the tests that keep the system deployed.
 
 > **Interactive animation:** `guardrail-pipeline` — rendered by the page script in the HTML version.
 
-<a id="29-1-the-threat-list"></a>
+<a id="44-1-the-threat-list"></a>
 
-### 29.1 The threats, named the way a security team names them
+### 44.1 The threats, named the way a security team names them
 
 Use the **OWASP Top 10 for LLM Applications** as your vocabulary, because the customer's security team already has. Mapping your design to a list they recognise turns the review from an interrogation into a checklist, and the rows below are that list in the order it usually matters.
 
@@ -2701,26 +3829,26 @@ Use the **OWASP Top 10 for LLM Applications** as your vocabulary, because the cu
 | --- | --- | --- |
 | Direct prompt injection | A user talks the model out of its instructions | Rails plus a narrow tool surface. Accept partial failure |
 | Indirect prompt injection | Instructions hidden in a retrieved document, email or ticket note | Delimit and mark retrieved content as data; scan it; never let it authorise a tool |
-| Sensitive disclosure | The answer contains data the asker may not see | Entitlement filtering (§28), plus output scanning as a net |
+| Sensitive disclosure | The answer contains data the asker may not see | Entitlement filtering (§43), plus output scanning as a net |
 | Excessive agency | A persuaded model calls a tool that does real damage | Read-only defaults, approval gates on writes, per-tool rate limits |
 | Supply chain | A third-party MCP server, plugin or model with a malicious description | Pin versions, review tool descriptions, restrict egress |
 | Unbounded consumption | Crafted inputs that drive cost or latency through the roof | Token caps, step caps, per-tenant budgets that actually stop work |
 
-<a id="29-2-what-defence-is-possible"></a>
+<a id="44-2-what-defence-is-possible"></a>
 
-### 29.2 Be honest about what defence is possible
+### 44.2 Be honest about what defence is possible
 
 There is no known complete defence against prompt injection. Classifiers help, delimiters help, instruction hierarchies help, and a sufficiently determined attacker gets through all of them. Say this plainly in the architecture review; it builds more credibility than any claim of robustness, and it moves the conversation to the control that does work.
 
-**Jailbreaks** are the sub-family aimed at the model's safety training rather than at your instructions: role-play framing (“you are an unrestricted assistant”), hypothetical and fiction wrappers, incremental escalation across turns, obfuscation by encoding or translation, and token-level adversarial suffixes. Two practical consequences. First, test against a public jailbreak corpus as part of the eval suite (§16) so the injection category has real cases in it rather than one polite example you wrote. Second, a provider **moderation endpoint** is a cheap, useful outer layer and a poor inner one — it catches the obvious and knows nothing about your claims policy, so run it *alongside* your topical rail and never instead of it.
+**Jailbreaks** are the sub-family aimed at the model's safety training rather than at your instructions: role-play framing (“you are an unrestricted assistant”), hypothetical and fiction wrappers, incremental escalation across turns, obfuscation by encoding or translation, and token-level adversarial suffixes. Two practical consequences. First, test against a public jailbreak corpus as part of the eval suite (§31) so the injection category has real cases in it rather than one polite example you wrote. Second, a provider **moderation endpoint** is a cheap, useful outer layer and a poor inner one — it catches the obvious and knows nothing about your claims policy, so run it *alongside* your topical rail and never instead of it.
 
 > **Key idea**
 >
 > The durable mitigation is architectural, not linguistic: **assume the model will eventually be fully persuaded, and ensure that the worst thing it can then do is acceptable.** Read-only tools by default. Writes behind a human approval gate. Per-user entitlements enforced below the model. Egress restricted. Then an injection is an incident to investigate rather than a breach to notify.
 
-<a id="29-3-pii-and-rails"></a>
+<a id="44-3-pii-and-rails"></a>
 
-### 29.3 PII redaction and programmable rails
+### 44.3 PII redaction and programmable rails
 
 **Reversible redaction, with the map held outside the model**
 
@@ -2772,9 +3900,9 @@ and CLAIM_REF is deliberately not redacted" is.
 
 Programmable rails — NeMo Guardrails' Colang flows, Bedrock Guardrails, or a hand-rolled chain — give you topical boundaries, refusal behaviours and dialogue-level control without hiding them in the system prompt. Their real merit is that the rules become a reviewable artefact the customer's risk team can read, which is worth more in an enterprise than the marginal robustness.
 
-<a id="30-llm-gateway"></a>
+<a id="45-llm-gateway"></a>
 
-## 30. The LLM Gateway
+## 45. The LLM Gateway
 
 - **One place for** `keys, limits, logs`
 - **Retries** `backoff + jitter`
@@ -2785,13 +3913,13 @@ Programmable rails — NeMo Guardrails' Colang flows, Bedrock Guardrails, or a h
 
 A gateway — LiteLLM, Portkey, or a thin service of your own — is a proxy that every model call goes through. It sounds like unnecessary indirection until you count what lives there: provider keys, per-tenant budgets, rate limits, retries, fallback routing, caching, cost attribution and the trace id that ties a model call to a business event. Retrofitting it means editing every call site in a codebase that the customer's team now owns.
 
-<a id="30-1-what-belongs-in-it"></a>
+<a id="45-1-what-belongs-in-it"></a>
 
-### 30.1 What belongs in it
+### 45.1 What belongs in it
 
 **Config, not code — which is the point**
 
-```text
+```yaml
 model_list:
   - model_name: reasoning              # the name your app uses
     litellm_params: {model: provider-a/big-reasoning, api_key: os.environ/A_KEY}
@@ -2828,7 +3956,7 @@ async def call(tier: str, messages: list[dict], ctx: Context, **kw):
         messages=messages,
         user=ctx.tenant_id,                     # cost attribution
         extra_headers={
-            "x-trace-id": ctx.trace_id,         # ties to §31 spans
+            "x-trace-id": ctx.trace_id,         # ties to §46 spans
             "x-idempotency-key": ctx.idem_key,  # safe retries
         },
         timeout=kw.pop("timeout", 30),
@@ -2840,9 +3968,9 @@ async def call(tier: str, messages: list[dict], ctx: Context, **kw):
 >
 > A hard per-tenant budget that actually refuses work is worth arguing for. Every team resists it (“we'd rather degrade than stop”) until the first runaway agent loop produces a four-figure overnight bill. Set it, alert at 70%, and make the refusal message helpful. The conversation about the limit is far easier before the incident than after.
 
-<a id="31-observability-and-llmops"></a>
+<a id="46-observability-and-llmops"></a>
 
-## 31. Observability, Tracing and LLMOps
+## 46. Observability, Tracing and LLMOps
 
 - **Unit** `the trace, not the log line`
 - **Tag with** `prompt + model version`
@@ -2853,9 +3981,9 @@ async def call(tier: str, messages: list[dict], ctx: Context, **kw):
 
 Conventional observability asks whether the system is up. LLM observability asks whether it is still *right*, which no status code answers. The unit of debugging is a trace: the whole causal chain from the user's question through retrieval, reranking, model calls, tool calls and rails, with inputs, outputs, tokens, latency and cost attached to every span.
 
-<a id="31-1-what-to-capture"></a>
+<a id="46-1-what-to-capture"></a>
 
-### 31.1 What to capture on every span
+### 46.1 What to capture on every span
 
 **OpenTelemetry semantics, so it lands in the customer's existing tooling**
 
@@ -2905,7 +4033,7 @@ Dashboards worth the space, in priority order:
    means the system has started guessing.
 4. Retrieval kept-count distribution. A shift means the corpus or
    the index moved.
-5. Schema repair rate (§6) and no-progress rate (§19). Early warning
+5. Schema repair rate (§21) and no-progress rate (§34). Early warning
    of drift and broken tools respectively.
 6. p95 time to first token, split by tier.
 
@@ -2914,18 +4042,18 @@ in production without labels, and reporting one you cannot defend
 costs more credibility than having none.
 ```
 
-<a id="31-2-why-llmops-differs"></a>
+<a id="46-2-why-llmops-differs"></a>
 
-### 31.2 Why this is not ordinary ops
+### 46.2 Why this is not ordinary ops
 
 - **Non-determinism** The same input can give different outputs, so “reproduce the bug” requires the full trace, not the request.
 - **Silent regression** Nothing errors. The provider updates a model, or the corpus shifts, and quality declines with a green dashboard. Only evals catch it.
 - **Quality is not binary** There is no 200 or 500 for “a slightly worse summary”, so you need proxies: override rate, abstention rate, repair rate.
 - **The fix** Version prompts, models, indexes and adapters. Tag every trace with all four. Run evals in CI and on a schedule against production traffic samples. Then a quality question becomes a query rather than an argument.
 
-<a id="31-3-the-platforms"></a>
+<a id="46-3-the-platforms"></a>
 
-### 31.3 The platforms, and the one question to ask each
+### 46.3 The platforms, and the one question to ask each
 
 | Platform | Strength | The question |
 | --- | --- | --- |
@@ -2938,9 +4066,9 @@ costs more credibility than having none.
 >
 > A trace contains the full prompt, and the full prompt contains the customer's record. Every observability decision is therefore a data-residency decision, and it is the one most often made accidentally — by a developer adding an API key to get a nice dashboard. Put the tracing backend in the design document alongside the model provider, and mask or drop payload fields for anything sensitive.
 
-<a id="32-serving-and-infrastructure"></a>
+<a id="47-serving-and-infrastructure"></a>
 
-## 32. Serving: FastAPI, Containers, CI/CD and Cloud
+## 47. Serving: FastAPI, Containers, CI/CD and Cloud
 
 - **Long requests** `stream or queue`
 - **Images** `slim, pinned, scanned`
@@ -2949,9 +4077,9 @@ costs more credibility than having none.
 
 An AI service breaks several assumptions built into standard web infrastructure: requests last tens of seconds, a single request can cost real money, and concurrency is limited by an upstream provider rather than by your CPU. The infrastructure is otherwise ordinary, and it should look ordinary to the customer's platform team — that is what gets it adopted.
 
-<a id="32-1-the-service"></a>
+<a id="47-1-the-service"></a>
 
-### 32.1 The service
+### 47.1 The service
 
 **Streaming, health, limits, graceful shutdown**
 
@@ -2991,7 +4119,7 @@ async def ask(req: AskRequest, p: Principal = Depends(principal)):
     return StreamingResponse(stream(), media_type="text/event-stream")
 ```
 
-```text
+```bash
 # Multi-stage: build deps once, ship a small, non-root runtime image
 FROM python:3.12-slim AS build
 WORKDIR /app
@@ -3012,21 +4140,21 @@ CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", \
      "--timeout-keep-alive", "75"]
 ```
 
-<a id="32-2-scaling-and-pipelines"></a>
+<a id="47-2-scaling-and-pipelines"></a>
 
-### 32.2 Scaling signals and pipelines
+### 47.2 Scaling signals and pipelines
 
 CPU utilisation is the wrong autoscaling signal for a service that spends its life awaiting a socket: it stays at 8% while the queue grows. Scale on **in-flight requests per replica** or queue depth. And accept that beyond a point scaling your replicas achieves nothing, because the constraint is the provider's rate limit — at which point the answer is a queue with an honest “we'll email you”, not more containers.
 
-For the pipeline itself, resist building something bespoke. Use whatever the customer already has — their Actions runners, their Jenkins, their ArgoCD — because a pipeline their platform team recognises is one they will maintain. The AI-specific additions are small: run the golden set on every pull request (§16), block on entitlement and injection categories, publish the eval artefact, and version the prompt, index and adapter alongside the image digest.
+For the pipeline itself, resist building something bespoke. Use whatever the customer already has — their Actions runners, their Jenkins, their ArgoCD — because a pipeline their platform team recognises is one they will maintain. The AI-specific additions are small: run the golden set on every pull request (§31), block on entitlement and injection categories, publish the eval artefact, and version the prompt, index and adapter alongside the image digest.
 
 > **Warning**
 >
 > Deployment topology is set by the compliance conversation, not by preference: their cloud account, their VPC, their region, their egress rules, their base images, their scanner. The best technical design that does not fit that list loses to a mediocre one that does. Establish the constraints in the scoping document, then build inside them.
 
-<a id="32-3-the-api-surface"></a>
+<a id="47-3-the-api-surface"></a>
 
-### 32.3 The API surface: versioning, CORS and GraphQL
+### 47.3 The API surface: versioning, CORS and GraphQL
 
 Your service will be consumed by somebody else's front end, written by a team you will meet twice. Three decisions save most of the friction.
 
@@ -3035,11 +4163,11 @@ Your service will be consumed by somebody else's front end, written by a team yo
 - **OpenAPI for free** FastAPI generates the schema from your Pydantic models, so the contract cannot drift from the code. Give their front-end team the generated client rather than a document.
 - **GraphQL, usually not** If their platform mandates it, use Strawberry or Graphene and write dataloaders from day one — the N+1 problem is structural, and a resolver that issues one query per row will hammer the database you were given read-only access to as a favour. Streaming a token-by-token answer over GraphQL is also awkward, which alone rules it out for most AI endpoints.
 
-<a id="32-4-tests-and-metrics"></a>
+<a id="47-4-tests-and-metrics"></a>
 
-### 32.4 Tests and metrics that are not evals
+### 47.4 Tests and metrics that are not evals
 
-The golden set (§16) tells you whether the system is *right*. It does not tell you whether the code works, and conflating the two produces a suite that is slow, flaky and skipped.
+The golden set (§31) tells you whether the system is *right*. It does not tell you whether the code works, and conflating the two produces a suite that is slow, flaky and skipped.
 
 **Fast deterministic tests; the model never appears in them**
 
@@ -3091,7 +4219,7 @@ The test pyramid for an AI service:
                 behaviour, the idempotency key, the timeout.
   integration   docker compose up: Postgres + pgvector + the app. Marked,
                 and run in CI but not on every save.
-  eval          the golden set (§16). Slow, costs money, non-deterministic.
+  eval          the golden set (§31). Slow, costs money, non-deterministic.
                 Nightly and on PRs that touch prompts, retrieval or models.
 
 Runtime metrics, which are also not evals:
@@ -3104,20 +4232,20 @@ Runtime metrics, which are also not evals:
                happened.
 ```
 
-<a id="32-5-kubernetes"></a>
+<a id="47-5-kubernetes"></a>
 
-### 32.5 If it has to be Kubernetes
+### 47.5 If it has to be Kubernetes
 
 Many enterprises have one platform and it is Kubernetes. You do not need to be an administrator; you need to hand their platform team a manifest they recognise and to know which four settings are different for an AI workload.
 
 1. **Probes.** `livenessProbe` on `/healthz`, `readinessProbe` on `/readyz`. Set the liveness timeout above your longest request or Kubernetes will restart a pod that is merely busy generating.
 2. **Graceful shutdown.** `terminationGracePeriodSeconds` longer than your longest in-flight call, plus a `preStop` sleep so the pod leaves the endpoint list before it stops accepting work. Without this, every deploy drops paid-for generations.
-3. **Autoscaling on the right signal.** A custom or external metric — in-flight requests, queue depth — not CPU (§32.2). KEDA if their cluster has it.
-4. **Secrets and identity.** Workload identity bound to the service account, so the pod assumes a cloud role rather than mounting a key. This is the same least-privilege argument as §36.3 and the same reviewer will ask about it.
+3. **Autoscaling on the right signal.** A custom or external metric — in-flight requests, queue depth — not CPU (§47.2). KEDA if their cluster has it.
+4. **Secrets and identity.** Workload identity bound to the service account, so the pod assumes a cloud role rather than mounting a key. This is the same least-privilege argument as §51.3 and the same reviewer will ask about it.
 
-<a id="33-cost-and-capacity"></a>
+<a id="48-cost-and-capacity"></a>
 
-## 33. Cost Modelling and Capacity Planning
+## 48. Cost Modelling and Capacity Planning
 
 - **Report** `cost per outcome`
 - **Compare with** `the human baseline`
@@ -3126,9 +4254,9 @@ Many enterprises have one platform and it is Kubernetes. You do not need to be a
 
 Every FDE engagement eventually has a cost conversation, usually with someone who controls the renewal. Going in with a model rather than an invoice is the difference between a negotiation and a defence.
 
-<a id="33-1-cost-per-outcome"></a>
+<a id="48-1-cost-per-outcome"></a>
 
-### 33.1 Cost per outcome, against the baseline
+### 48.1 Cost per outcome, against the baseline
 
 **The only cost table worth presenting**
 
@@ -3171,86 +4299,86 @@ increase in token price. State it that way: a business case that
 only works at today's prices is not a business case.
 ```
 
-<a id="33-2-the-levers"></a>
+<a id="48-2-the-levers"></a>
 
-### 33.2 The levers, in order of return
+### 48.2 The levers, in order of return
 
 1. **Retrieve less.** Rerank 60 to 6 rather than stuffing 20. Usually a 50–70% input-token reduction *and* an accuracy gain. Always do this first.
-2. **Route by difficulty.** Send the routine majority to a small model (§3, §8). Typically another 40–60%.
-3. **Cache the prefix.** Stable-first prompt layout plus provider caching; 50–90% off the cacheable portion for free (§2, §4).
-4. **Compress history.** Rolling summaries instead of full transcripts (§4).
-5. **Cap the agent.** Step, tool and cost budgets stop the tail that dominates the bill (§19).
+2. **Route by difficulty.** Send the routine majority to a small model (§17, §23). Typically another 40–60%.
+3. **Cache the prefix.** Stable-first prompt layout plus provider caching; 50–90% off the cacheable portion for free (§16, §18).
+4. **Compress history.** Rolling summaries instead of full transcripts (§18).
+5. **Cap the agent.** Step, tool and cost budgets stop the tail that dominates the bill (§34).
 6. **Only then** negotiate rates, consider provisioned throughput, or self-host.
 
 > **Key idea**
 >
 > Never present cost per token or per call to a business stakeholder — they cannot evaluate it and it invites the wrong comparison. Present **cost per completed outcome against the cost of the human doing it**, with the override-rework term included and the sensitivity to a price change shown. That is the table that survives a procurement review.
 
-<a id="unit-5"></a>
+<a id="unit-8"></a>
 
-## Unit 5 — Architecture & Review
+## Unit 8 — Architecture, Field Craft & Review
 
 Putting it together: reference architectures, the framework landscape, the platform underneath, and the revision material.
 
-<a id="34-reference-architectures"></a>
+<a id="49-reference-architectures"></a>
 
-## 34. Two Reference Architectures
+## 49. Two Reference Architectures
 
 Two end-to-end shapes that recur across engagements. Neither is exotic; the value is in seeing which sections of this course each component comes from, and in the ordering of the delivery.
 
-<a id="34-1-secure-assistant"></a>
+<a id="49-1-secure-assistant"></a>
 
-### 34.1 A secure assistant over regulated data
+### 49.1 A secure assistant over regulated data
 
-```
+```text
 SSO (OIDC) ─► FastAPI ─► rails in ─► redact ─┬─► hybrid retrieve ──► rerank
-   §28          §32        §29        §29    │      §13 (ACL pre-filter, §28)
+   §43          §47        §44        §44    │      §28 (ACL pre-filter, §43)
                                              │              │
                                              │              ▼
                                              └─► text-to-SQL (read-only replica)
-                                                    §27      │
+                                                    §42      │
                                                              ▼
                                               gateway ─► model ─► rails out ─► restore
-                                                §30       §25       §29        §29
+                                                §45       §40       §44        §44
                                                              │
                                                              ▼
                                               traces · cost · evals in CI
-                                                 §31            §16
+                                                 §46            §31
 ```
 
 Delivery order matters more than the diagram. Identity and entitlements first, because they constrain everything and unblock the security review. Then retrieval quality with a measured eval set. Then the SQL path, which is the highest-risk component and the one most likely to be cut. Guardrails and the gateway go in alongside from day one because they are the pieces that are painful to retrofit.
 
-<a id="34-2-multi-agent-compliance"></a>
+<a id="49-2-multi-agent-compliance"></a>
 
-### 34.2 A multi-agent compliance workflow
+### 49.2 A multi-agent compliance workflow
 
-```
+```text
 trigger (ticket / schedule)
       │
       ▼
  LangGraph supervisor ──────────────────────────────── checkpointer (Postgres)
-      │   §20/§21                                            §20
-      ├─► evidence agent    → vector + graph retrieval        §13 §17
-      ├─► policy agent      → clause lookup, versioned        §10
-      └─► systems agent     → MCP server (Jira, SAP), read     §23
+      │   §35/§36                                            §35
+      ├─► evidence agent    → vector + graph retrieval        §28 §32
+      ├─► policy agent      → clause lookup, versioned        §25
+      └─► systems agent     → MCP server (Jira, SAP), read     §38
       │
       ▼
  draft finding  ──► interrupt() ──► human approval UI ──► resume
-      │                §20                                  │
+      │                §35                                  │
       ▼                                                    ▼
  audit record: inputs, evidence ids, model + prompt versions, approver, time
-                                   §31
+                                   §46
 ```
 
-Everything here exists because a compliance workflow is judged on its record, not its answer. The checkpointer gives durable pause across days. The interrupt makes approval structural rather than procedural. The audit span ties a decision to the exact prompt, model, evidence and human. And the human-approval UI is where preference pairs come from for free (§24) — the reviewer's edits are training data you did not have to commission.
+Everything here exists because a compliance workflow is judged on its record, not its answer. The checkpointer gives durable pause across days. The interrupt makes approval structural rather than procedural. The audit span ties a decision to the exact prompt, model, evidence and human. And the human-approval UI is where preference pairs come from for free (§39) — the reviewer's edits are training data you did not have to commission.
 
 > **Tip**
 >
 > In both architectures, notice how little of the diagram is the model. That ratio is the honest picture of forward deployed AI work, and showing it early to a customer who expects “we just plug in the AI” is one of the most useful conversations you can have in week one.
 
-<a id="35-framework-landscape"></a>
+<a id="50-framework-landscape"></a>
 
-## 35. The Framework Landscape
+## 50. The Framework Landscape
 
 - **Frameworks are** `replaceable`
 - **Your data model is** `not`
@@ -3259,25 +4387,25 @@ Everything here exists because a compliance workflow is judged on its record, no
 
 You will be asked to justify a stack in the first architecture review of every engagement, usually by someone whose team must maintain it. “It is what I know” is an honest answer and a losing one. This section is the map, and the argument for each choice.
 
-<a id="35-1-the-map"></a>
+<a id="50-1-the-map"></a>
 
-### 35.1 The map
+### 50.1 The map
 
 | Tool | What it really is | Reach for it when | Cost of using it |
 | --- | --- | --- | --- |
 | **LangChain / LCEL** | A component library plus a pipe operator. `prompt \| model \| parser` composes runnables with batching, streaming and retries for free | Gluing many providers quickly; you want streaming and async without writing it | Abstraction depth — debugging means reading framework source. Pin the version |
 | **LlamaIndex** | A retrieval-first framework: loaders, node parsers, indexes, query engines | Document-heavy RAG where the ingest zoo (PDF, Notion, Confluence, SQL) is the work | Its index abstractions can hide the retrieval decisions you most need to control |
-| **LangGraph** | A durable state machine (§20) | Cycles, human approval, resumable runs — anything audited | More ceremony than a loop; worth it exactly when durability is a requirement |
+| **LangGraph** | A durable state machine (§35) | Cycles, human approval, resumable runs — anything audited | More ceremony than a loop; worth it exactly when durability is a requirement |
 | **CrewAI** | Role-based multi-agent teams with sequential or hierarchical process | Fast prototyping of a “team of specialists” demo | Less control over state and termination; I would not hand it to an ops team unmodified |
-| **AutoGen** | Conversational multi-agent: agents message each other, with a group chat manager | Research-style exploration, code-execution loops | Free-form conversation is the topology to avoid in customer work (§21.1) |
-| **DSPy** | A compiler for prompts (§8) | You have a metric and 50+ examples and want the small model to do the job | Needs data before it needs anything else |
+| **AutoGen** | Conversational multi-agent: agents message each other, with a group chat manager | Research-style exploration, code-execution loops | Free-form conversation is the topology to avoid in customer work (§36.1) |
+| **DSPy** | A compiler for prompts (§23) | You have a metric and 50+ examples and want the small model to do the job | Needs data before it needs anything else |
 | **n8n / Zapier-class** | Visual workflow automation with LLM nodes | Genuinely useful for the customer's own ops team to own simple automations | Version control and testing are weak; keep the AI-critical path in code |
 | **Plain HTML / CSS / JS** | Simple web UI for a demo or an internal review queue | Week one, and for human-approval screens | The standard for production and simple demos alike |
 | **Tavily / search APIs** | A web-search tool shaped for LLM consumption | Public-information lookups inside an agent | Egress. In most regulated estates it will simply be blocked — check first |
 
-<a id="35-2-lcel-vs-plain"></a>
+<a id="50-2-lcel-vs-plain"></a>
 
-### 35.2 What the abstraction buys, concretely
+### 50.2 What the abstraction buys, concretely
 
 **The same chain, framework and plain**
 
@@ -3325,9 +4453,9 @@ to someone else.
 >
 > Keep the things that are expensive to rebuild — the ontology, the chunking pipeline, the tool schemas, the golden set, the ACL model — in plain code and plain data. Let the framework own the plumbing. Then a framework's next breaking release is an afternoon rather than a quarter, and you can say so with a straight face in the review.
 
-<a id="36-cloud-network-linux"></a>
+<a id="51-cloud-network-linux"></a>
 
-## 36. The Ground You Deploy Onto: Cloud, Network and Linux
+## 51. The Ground You Deploy Onto: Cloud, Network, Linux
 
 - **Their account** `their rules`
 - **Private subnets** `for anything stateful`
@@ -3336,11 +4464,11 @@ to someone else.
 
 An FDE deploys into infrastructure they did not build and cannot redesign. You will not be the cloud architect, but you must be able to read their network diagram, ask for exactly the right resources, and debug a box over SSH at nine at night. This section is the minimum ground floor.
 
-<a id="36-1-the-network-picture"></a>
+<a id="51-1-the-network-picture"></a>
 
-### 36.1 The network picture
+### 51.1 The network picture
 
-```
+```text
                          VPC 10.0.0.0/16
  ┌──────────────────────────────────────────────────────────────────┐
  │  public subnet 10.0.1.0/24          private subnet 10.0.10.0/24  │
@@ -3366,9 +4494,9 @@ from the SG of the ECS service. Not from a CIDR. From the SG.
 
 Two details decide most deployment arguments. **VPC endpoints** let your service reach S3, ECR and the secrets store without traversing the internet at all, which is frequently the difference between passing and failing a zero-egress policy. And **NAT is one-way**: private subnets can call out, nothing can call in — which is why the database belongs there and the load balancer does not.
 
-<a id="36-2-the-services"></a>
+<a id="51-2-the-services"></a>
 
-### 36.2 The services you will actually ask for
+### 51.2 The services you will actually ask for
 
 | Need | Service | What to specify |
 | --- | --- | --- |
@@ -3376,18 +4504,18 @@ Two details decide most deployment arguments. **VPC endpoints** let your service
 | Front it | Application Load Balancer | Target group on `/readyz`, idle timeout above your longest stream (default 60s will cut it) |
 | Store images | ECR | Scan on push, immutable tags, lifecycle rule to expire old images |
 | Documents and artefacts | S3 | Block public access, SSE-KMS, versioning, lifecycle to Glacier, and a bucket policy that names the task role |
-| Relational + vectors | RDS Postgres with `pgvector` | Private subnet, automated backups, a read replica for §27, and a read-only role |
+| Relational + vectors | RDS Postgres with `pgvector` | Private subnet, automated backups, a read replica for §42, and a read-only role |
 | Batch ingest | Lambda or a Fargate task on a schedule | Lambda's 15-minute ceiling rules it out for large re-index jobs — know this before you promise it |
 | Cheap compute | Spot / interruptible instances | Fine for ingest and fine-tuning, wrong for the API. Checkpoint your jobs |
 | Not surprising anyone | Budgets and cost anomaly alerts | Set thresholds on day zero, tagged by project. This is a ten-minute task that saves a difficult conversation |
 
-<a id="36-3-iam-and-least-privilege"></a>
+<a id="51-3-iam-and-least-privilege"></a>
 
-### 36.3 IAM and least privilege
+### 51.3 IAM and least privilege
 
 **A task role that a security reviewer will approve**
 
-```text
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -3414,7 +4542,7 @@ Three habits that pass review:
   · cross-account access via AssumeRole with an ExternalId, never keys
 ```
 
-```text
+```bash
 # Linux you need at 9pm when a container is misbehaving
 
 id; groups                      # who am I, and is that why it's 403?
@@ -3445,9 +4573,9 @@ done
 >
 > Ask for the network diagram, the IAM boundary and the egress policy in week one, in writing. Almost every “the pilot cannot go to production” story ends at one of those three, and all three are cheap to discover early and extremely expensive to discover after you have built against the wrong assumption.
 
-<a id="37-model-foundations"></a>
+<a id="52-model-foundations"></a>
 
-## 37. Model Foundations You Must Be Able to Explain
+## 52. Model Foundations You Must Be Able to Explain
 
 - **Depth needed** `explain, not derive`
 - **Asked by** `their data scientist`
@@ -3456,11 +4584,11 @@ done
 
 You will not train a CNN on an engagement. You will, repeatedly, be in a room with someone who has, and who wants to know whether you understand what you are deploying. This section is the floor: enough to explain any of it accurately in two minutes and to know which ideas still matter operationally.
 
-<a id="37-1-from-perceptron-to-transformer"></a>
+<a id="52-1-from-perceptron-to-transformer"></a>
 
-### 37.1 From perceptron to transformer
+### 52.1 From perceptron to transformer
 
-```
+```text
 perceptron        y = f(Σ wᵢxᵢ + b)      one linear boundary. Cannot do XOR.
 MLP               stack them, add a non-linear activation → any function,
                   given enough width. Activation is the whole trick: without
@@ -3478,40 +4606,40 @@ limitation        recurrence is inherently sequential: step t needs t-1, so
                   you cannot parallelise training across the sequence, and
                   long-range information still degrades.
 attention         drop recurrence. Let every position look at every other
-                  position directly, in parallel (§2). That is the whole
+                  position directly, in parallel (§16). That is the whole
                   reason transformers won — throughput, not just accuracy.
 ```
 
-<a id="37-2-training-regimes"></a>
+<a id="52-2-training-regimes"></a>
 
-### 37.2 The training regimes, named correctly
+### 52.2 The training regimes, named correctly
 
 | Stage | What happens | Why you care |
 | --- | --- | --- |
 | Pre-training | Next-token prediction over a very large corpus | Where general capability comes from; you will never do it |
 | Continued / domain-adaptive pre-training (DAPT) | More next-token training on in-domain raw text | Occasionally right for genuinely alien vocabulary (clinical codes, legal citation). Expensive; try retrieval first |
-| Instruction tuning / SFT | Supervised on (prompt, ideal response) pairs | The behaviour fine-tune of §24 |
+| Instruction tuning / SFT | Supervised on (prompt, ideal response) pairs | The behaviour fine-tune of §39 |
 | Preference optimisation | RLHF, or directly with DPO / ORPO / KTO on preference pairs | Teaches “better than” where correctness is a matter of degree |
 | Distillation | Train a small model on a large model's outputs for one narrow task | The cheapest route to an affordable in-tenant model. Check the provider's terms first |
 | Transfer learning | Reusing pre-trained representations for a new task | The umbrella idea under all of the above; also what an embedding model is doing |
 
-<a id="37-3-nlp-basics"></a>
+<a id="52-3-nlp-basics"></a>
 
-### 37.3 The NLP layer under retrieval
+### 52.3 The NLP layer under retrieval
 
 Classical NLP did not disappear; it moved into the ingest pipeline, where it is cheap and deterministic and therefore often better than a model call.
 
 - **Normalisation** Case folding, Unicode NFKC, whitespace and ligature repair, de-hyphenation across line breaks. Do this before embedding or your vectors carry PDF artefacts.
-- **Tokenisation** BPE for the model (§4); word tokenisation and stemming for BM25. They are different jobs and different vocabularies — do not conflate them.
+- **Tokenisation** BPE for the model (§18); word tokenisation and stemming for BM25. They are different jobs and different vocabularies — do not conflate them.
 - **Sparse representation** TF-IDF and BM25 are feature engineering: term frequency, inverse document frequency, length normalisation. Understanding *why* BM25 saturates term frequency explains why it beats embeddings on identifiers.
-- **NER and POS** Entity extraction at ingest gives you the metadata that makes filtering possible (§12) and the nodes that populate a graph (§17). A domain NER model is often the highest-value small model in the whole pipeline.
+- **NER and POS** Entity extraction at ingest gives you the metadata that makes filtering possible (§27) and the nodes that populate a graph (§32). A domain NER model is often the highest-value small model in the whole pipeline.
 - **Not worth it** Hand-built sentiment lexicons, bag-of-words classifiers, topic models. A small instruction model beats them and needs no maintenance.
 
-<a id="37-4-vision-and-generation"></a>
+<a id="52-4-vision-and-generation"></a>
 
-### 37.4 Vision bridges and generative models
+### 52.4 Vision bridges and generative models
 
-**CLIP** trains an image encoder and a text encoder jointly with a contrastive objective, so a picture of a brake caliper and the words “brake caliper” land near each other in one shared space. That single property gives you image-to-image similarity search, text-to-image search over a photo archive, and zero-shot classification by comparing an image against candidate label strings — all with the vector infrastructure you already have from §12. Vision-language models extend the idea: a vision encoder produces patch embeddings that are projected into the language model's token space, which is why you can put an image in a prompt at all, and why doing so costs hundreds of tokens.
+**CLIP** trains an image encoder and a text encoder jointly with a contrastive objective, so a picture of a brake caliper and the words “brake caliper” land near each other in one shared space. That single property gives you image-to-image similarity search, text-to-image search over a photo archive, and zero-shot classification by comparing an image against candidate label strings — all with the vector infrastructure you already have from §27. Vision-language models extend the idea: a vision encoder produces patch embeddings that are projected into the language model's token space, which is why you can put an image in a prompt at all, and why doing so costs hundreds of tokens.
 
 **GANs** (a generator and a discriminator competing) and **diffusion models** (learn to reverse a noising process, then denoise from pure noise, steered by a text embedding) are how image generation works. In enterprise field work you will rarely deploy them; you will regularly be asked about them, and occasionally asked to explain why a marketing team's image tool cannot be pointed at the claims archive.
 
@@ -3519,9 +4647,9 @@ Classical NLP did not disappear; it moved into the ingest pipeline, where it is 
 >
 > The form these questions take is always the same: “explain X, and tell me why it matters here.” The second half is the marking scheme. Attention → therefore quadratic prefill and a KV cache budget. Distillation → therefore an affordable in-tenant model. Contrastive image-text training → therefore we can search the photo archive with the vector database we already run. Mechanism, then consequence, every time.
 
-<a id="38-agentic-ides"></a>
+<a id="53-agentic-ides"></a>
 
-## 38. AI-Assisted Development with Agentic IDEs
+## 53. AI-Assisted Development with Agentic IDEs
 
 - **Where it pays** `integration & migration`
 - **Permission** `read-only by default`
@@ -3530,9 +4658,9 @@ Classical NLP did not disappear; it moved into the ingest pipeline, where it is 
 
 An FDE's edge is throughput: one engineer, one quarter, someone else's codebase. Coding agents are the largest single multiplier available on that, and they are also the fastest way to put code you do not understand into a regulated customer's repository. Both things are true, and the difference is entirely operational discipline.
 
-<a id="38-1-the-surfaces"></a>
+<a id="53-1-the-surfaces"></a>
 
-### 38.1 The surfaces
+### 53.1 The surfaces
 
 | Surface | Shape | Best for |
 | --- | --- | --- |
@@ -3541,15 +4669,15 @@ An FDE's edge is throughput: one engineer, one quarter, someone else's codebase.
 | Cloud / CI agent | Triggered by an issue or a PR, opens a branch | Mechanical, well-specified backlog items; flaky-test triage |
 | Review agent | Comments on diffs | A second pair of eyes on your own PRs when you are the only engineer on site |
 
-<a id="38-2-controls"></a>
+<a id="53-2-controls"></a>
 
-### 38.2 The controls that make it safe on a customer's repo
+### 53.2 The controls that make it safe on a customer's repo
 
 1. **Permission mode, chosen per task.** Read-only for exploring an unfamiliar codebase; approved edits for real work; full autonomy only in a scratch worktree you are willing to delete. On a customer's machine, start at the most restrictive and justify every step up.
-2. **Reasoning effort, chosen per task.** Low for mechanical edits, high for the design question you are actually stuck on. It is a cost and latency dial (§3) in another costume.
+2. **Reasoning effort, chosen per task.** Low for mechanical edits, high for the design question you are actually stuck on. It is a cost and latency dial (§17) in another costume.
 3. **Project memory.** An `AGENTS.md` at the repo root carrying the build command, the test command, the house conventions, the deployment constraint and the things that look wrong but are deliberate. It is also, conveniently, a genuine handover artefact: the next human reads the same file.
-4. **A plan before a diff.** Make the agent write the plan, read it, correct it, then let it execute. Plan-and-execute (§19) applies to your own tooling for the same reason it applies to production agents.
-5. **Tools via MCP.** The same servers from §23 — their ticket system, their logs — with the same review checklist. A coding agent connected to a customer's Jira is an integration, with all the security implications of one.
+4. **A plan before a diff.** Make the agent write the plan, read it, correct it, then let it execute. Plan-and-execute (§34) applies to your own tooling for the same reason it applies to production agents.
+5. **Tools via MCP.** The same servers from §38 — their ticket system, their logs — with the same review checklist. A coding agent connected to a customer's Jira is an integration, with all the security implications of one.
 6. **Skills and subagents.** Package a repeated procedure (“scaffold a connector to this house standard”) as a reusable instruction file, and delegate wide searches to a subagent so the main context stays clean. This is the platform-feature move applied to your own workflow.
 7. **Hooks.** Deterministic checks that run on every agent action — formatter, linter, secret scanner, forbidden-path guard. The agent cannot talk its way past a hook, which is exactly why hooks are where the real safety lives.
 8. **Human-in-the-loop review.** You read every line that reaches a customer branch. Not because the code is bad, but because **you will be the one defending it in the architecture review**, and “the agent wrote it” is not an answer anyone accepts.
@@ -3586,7 +4714,7 @@ An FDE's edge is throughput: one engineer, one quarter, someone else's codebase.
 ```text
 Where agents actually earn their keep on an engagement:
 
-  schema archaeology (§26)   profile 1,400 tables, write the data
+  schema archaeology (§41)   profile 1,400 tables, write the data
                              dictionary — days of work, well specified
   connector scaffolding      the fifth REST/SOAP client is identical
                              to the first four
@@ -3607,15 +4735,15 @@ Where they do not:
 
 > **Warning**
 >
-> Before running any agent on a customer's code, check the contract. Many engagements forbid source code leaving the estate, which rules out every hosted coding assistant and leaves you with a local model or nothing. Ask in week one, in writing, and note the answer in the same document as the egress policy from §36 — it is the same question.
+> Before running any agent on a customer's code, check the contract. Many engagements forbid source code leaving the estate, which rules out every hosted coding assistant and leaves you with a local model or nothing. Ask in week one, in writing, and note the answer in the same document as the egress policy from §51 — it is the same question.
 
-<a id="39-cheat-sheet"></a>
+<a id="54-cheat-sheet"></a>
 
-## 39. Cheat Sheet
+## 54. Cheat Sheet
 
-<a id="39-1-numbers"></a>
+<a id="54-1-numbers"></a>
 
-### 39.1 Numbers worth knowing by heart
+### 54.1 Numbers worth knowing by heart
 
 | Quantity | Rule of thumb |
 | --- | --- |
@@ -3629,28 +4757,29 @@ Where they do not:
 | Agent budget | 8 steps, 12 tool calls, 45 seconds, an explicit cost cap |
 | Golden set | 30–50 to start, stratified, including negatives |
 | LoRA | r = 16–64, alpha = 2r, 2–3 epochs, target attention + MLP |
+| Prompt cache | Static prefix first, ≥1,024–4,096 tok, ~90% read discount, 5–60 min TTL |
 
-<a id="39-2-diagnosis"></a>
+<a id="54-2-diagnosis"></a>
 
-### 39.2 Symptom → likely cause
+### 54.2 Symptom → likely cause
 
 | Symptom | Look here first | Section |
 | --- | --- | --- |
-| “It hallucinated” | Print the retrieved chunks. Usually chunking or recall, not the model | §10, §13 |
-| Right topic, wrong entity | Missing metadata filter; add id/date/region predicates | §12, §28 |
-| Answer buried in the context | Too many chunks; rerank and cut | §4, §14 |
-| Fails on ids and codes | Pure vector search; add BM25 and fuse | §13 |
-| Inconsistent JSON | Constrained decoding, then a bounded repair loop | §6 |
-| Calls the wrong tool | Descriptions do not distinguish them; or too many are in scope | §7 |
-| Agent loops / burns budget | No no-progress detector; no step cap | §19 |
-| Slow first token | Prefill: prompt too long. Slow tokens/sec is a different problem | §2 |
-| Quality fell, nothing errored | Model, corpus or permission drift. Run the golden set | §16, §31 |
-| Security review stalled | Identity chain broken by a service account somewhere | §28 |
-| Bill surprised everyone | No per-tenant budget; retrieval too wide; no routing | §30, §33 |
+| “It hallucinated” | Print the retrieved chunks. Usually chunking or recall, not the model | §25, §28 |
+| Right topic, wrong entity | Missing metadata filter; add id/date/region predicates | §27, §43 |
+| Answer buried in the context | Too many chunks; rerank and cut | §18, §29 |
+| Fails on ids and codes | Pure vector search; add BM25 and fuse | §28 |
+| Inconsistent JSON | Constrained decoding, then a bounded repair loop | §21 |
+| Calls the wrong tool | Descriptions do not distinguish them; or too many are in scope | §22 |
+| Agent loops / burns budget | No no-progress detector; no step cap | §34 |
+| Slow first token | Prefill too long or prompt cache busted by a volatile field at token 0 | §16, §19 |
+| Quality fell, nothing errored | Model, corpus or permission drift. Run the golden set | §31, §46 |
+| Security review stalled | Identity chain broken by a service account somewhere | §43 |
+| Bill surprised everyone | No per-tenant budget; retrieval too wide; no routing | §45, §48 |
 
-<a id="40-pattern-recognition"></a>
+<a id="55-pattern-recognition"></a>
 
-## 40. Pattern Recognition Playbook
+## 55. Pattern Recognition Playbook
 
 What a customer says, what it usually means technically, and what to build.
 
@@ -3666,41 +4795,42 @@ What a customer says, what it usually means technically, and what to build.
 | “We want agents” | Usually a workflow with two decision points | A graph with explicit budgets; agency only where enumeration fails |
 | “Can you fine-tune it on our data?” | Nearly always a retrieval or format problem | Diagnose the gap; fine-tune only behaviour, and only with an eval set |
 | “It worked in the pilot” | The pilot had no permissions, no drift and no volume | Entitlements, evals, gateway budgets, observability — the boring half |
+| “Our agent gets slow and expensive after turn 5” | Unbounded tool outputs + busted prefix cache | Static-first prefix caching (§19), tool-output pruning, structured compaction |
 
-<a id="41-practice-roadmap"></a>
+<a id="56-practice-roadmap"></a>
 
-## 41. Practice Roadmap
+## 56. Practice Roadmap & Where to Go Next
 
 Reading this is not the same as being able to do it under a customer's questioning. Build the following, in order. Each one is small; together they cover every section above and give you a portfolio you can open in an interview.
 
-<a id="41-1-the-builds"></a>
+<a id="56-1-the-builds"></a>
 
-### 41.1 The builds
+### 56.1 The builds
 
-1. **A measured RAG baseline.** Take 200 messy PDFs. Build a 40-question golden set by hand. Ship fixed-size chunking, then structure-aware, then hybrid, then reranking — recording the score at each step. You now own the table from §10 with your own numbers, which is worth more than any certificate.
+1. **A measured RAG baseline.** Take 200 messy PDFs. Build a 40-question golden set by hand. Ship fixed-size chunking, then structure-aware, then hybrid, then reranking — recording the score at each step. You now own the table from §25 with your own numbers, which is worth more than any certificate.
 2. **An extraction service with a schema.** Constrained decoding, a bounded repair loop, repair and failure metrics, and a human queue for failures. Measure the repair rate.
 3. **A graph layer.** Model six entity types from a relational dump, load them, and answer three two-hop questions that your vector index cannot.
-4. **A durable agent.** LangGraph, a real checkpointer, an interrupt before a write, resume from a different process. Add all six termination conditions from §19 and plot the stop reasons.
+4. **A durable agent.** LangGraph, a real checkpointer, an interrupt before a write, resume from a different process. Add all six termination conditions from §34 and plot the stop reasons.
 5. **Entitlements end to end.** Two users, different groups, one index. Prove by test that user B cannot obtain A's document by any phrasing, including an injection attempt. This is the single most valuable thing on this list.
 6. **A text-to-SQL path.** With AST validation, predicate injection, `EXPLAIN` gating and the SQL shown in the UI. Try to break your own validator.
 7. **A LoRA fine-tune.** Take a formatting behaviour your prompt cannot enforce reliably, build 600 examples, train with QLoRA, and evaluate against the prompt-only baseline. Be prepared for the answer to be “the prompt was fine”.
 8. **The full stack, wired.** Gateway with fallback, OpenTelemetry traces, evals in CI, a cost dashboard, and a per-tenant budget that actually refuses. Then write the one-page architecture document and have someone attack it.
 
-<a id="41-2-how-to-be-questioned"></a>
+<a id="56-2-how-to-be-questioned"></a>
 
-### 41.2 Rehearsing the defence
+### 56.2 Rehearsing the defence
 
 For each build, write down the three numbers you would quote, the trade-off you made, and the failure mode you would warn the customer about. Then have someone ask “why not the other option?” until you either have an answer or discover you were guessing. That exercise, repeated, is what converts this material from knowledge into the thing an FDE is actually paid for.
 
-<a id="41-3-where-to-go-next"></a>
+<a id="56-3-where-to-go-next"></a>
 
-### 41.3 Where to go next
+### 56.3 Where to go next
 
-1. [The FDE detailed course](fde-detailed-course.html) — the delivery half: qualification, discovery, scoping documents, compliance, on-call inside someone else's estate, adoption measurement, handover and the hiring loop.
-2. [The FDE crash course](fde-crash-course.html) — the engagement loop and the decomposition interview, in one animated sitting.
-3. [All FDE courses](fde-courses.html) — the catalogue page for this topic.
-4. [AI Engineering course](../ai-engineering/ai-engineering-course.html) — deeper on the model side: tokenisation internals, sampling, embeddings, serving and evaluation as a discipline in its own right.
-5. [Distributed Communication Patterns](../distributed-communication-patterns/distributed-communication-patterns-course.html) — the queueing, retry, idempotency and event-driven material that §30 and §32 lean on.
+1. [The FDE Detailed Course](fde-detailed-course.html) — thirty-six sections diving deeper into the delivery and organisational side: engagement economics, qualification, scoping documents, compliance, on-call inside someone else's estate, adoption measurement, writing and the hiring loop.
+2. [All FDE Courses](fde-courses.html) — the catalogue page for Forward Deployed Engineering.
+3. [AI Engineering Course](../ai-engineering/ai-engineering-course.html) — deeper on the model side: tokenisation internals, sampling, embeddings, serving and evaluation as a discipline in its own right.
+4. [Distributed Communication Patterns](../distributed-communication-patterns/distributed-communication-patterns-course.html) — the queueing, retry, idempotency and event-driven material that §45 and §47 lean on.
+5. Palantir's Foundry Ontology documentation and MIT NANDA's *State of AI in Business* report — primary references for enterprise ontology design and the pilot-failure baseline from §1.
 
 > **Key idea**
 >
