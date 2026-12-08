@@ -1959,6 +1959,110 @@ VIZ["compute-choice"] = {
     },
 };
 
+/* ---- 25. Amazon Bedrock RAG & Guardrails ---- */
+
+VIZ["bedrock-rag"] = {
+    title: "Amazon Bedrock — Knowledge Base (RAG) & Guardrails",
+    legend: [["lg-act", "active step"], ["lg-cmp", "checking / retrieving"], ["lg-done", "grounded / allowed"], ["lg-out", "blocked by guardrail"], ["lg-idle", "idle"]],
+    options: [
+        { value: "rag", label: "RAG + Guardrails (allowed)" },
+        { value: "blocked", label: "Guardrail intervention" },
+    ],
+    build(opt) {
+        const blocked = opt === "blocked";
+        const W = 680, H = 220;
+        const draw = (st, edges, caps = []) => {
+            let b = "";
+            b += boxHTML(20, 76, 98, 52, "App / Lambda", st.app || "n-idle", "IAM Role");
+            b += boxHTML(156, 76, 118, 52, "Guardrails", st.guard || "n-idle", "PII & topics");
+            b += boxHTML(314, 22, 152, 52, "Knowledge Base", st.kb || "n-idle", "S3 + Vector DB");
+            b += boxHTML(314, 132, 152, 52, "Foundation Model", st.fm || "n-idle", "Converse API");
+            b += boxHTML(514, 76, 146, 52, "Caller Response", st.out || "n-idle", "cited + filtered");
+            b += arrowHTML(118, 102, 156, 102, edges.e1 || "e-idle");
+            b += arrowHTML(274, 88, 314, 52, edges.e2 || "e-idle");
+            b += arrowHTML(390, 74, 390, 132, edges.e3 || "e-idle");
+            b += arrowHTML(274, 116, 314, 154, edges.e4 || "e-idle");
+            b += arrowHTML(466, 154, 514, 114, edges.e5 || "e-idle");
+            b += arrowHTML(274, 102, 514, 102, edges.e6 || "e-idle");
+            caps.forEach(([x, y, txt]) => { b += capHTML(x, y, txt); });
+            return svgHTML(W, H, b);
+        };
+        const f = [];
+        if (blocked) {
+            f.push({ stage: draw({}, {}), note: "Your Lambda calls Bedrock over a VPC Interface Endpoint (PrivateLink) using its IAM execution role — no API keys and no public internet traversal." });
+            f.push({ stage: draw({ app: "n-act" }, { e1: "e-act" }, [[340, 206, "Prompt: \"Share SSN 123-45-6789 and give tax advice\""]]), note: "A user submits a prompt containing PII and a denied topic (financial/tax advice) to the Bedrock Guardrail-protected endpoint." });
+            f.push({ stage: draw({ app: "n-done", guard: "n-cmp" }, { e1: "e-done" }, [[340, 206, "Input filter: SSN detected + DeniedTopic: TaxAdvice"]]), note: "<b>Input evaluation runs before the Foundation Model is ever invoked.</b> Bedrock Guardrails detects the SSN pattern and the denied topic." });
+            f.push({ stage: draw({ app: "n-done", guard: "n-out", out: "n-out" }, { e1: "e-done", e6: "e-act" }, [[340, 206, "stopReason: guardrail_intervened · 0 model tokens billed"]]), note: "Guardrails short-circuits the call and returns your configured safe message. Neither the Knowledge Base nor the Foundation Model runs." });
+            f.push({ stage: draw({ guard: "n-done", out: "n-done" }, { e6: "e-done" }, [[340, 206, "No PII logged to model · predictable compliance boundary"]]), note: "<b>Conclusion.</b> Applying Guardrails at the Bedrock boundary enforces PII redaction and topic rules consistently across every model you call, without baking regexes into every prompt." });
+            return f;
+        }
+        f.push({ stage: draw({}, {}), note: "A typical enterprise GenAI flow on AWS: your app calls Bedrock via IAM, checks input against Guardrails, retrieves private chunks from a Knowledge Base, and invokes a Foundation Model." });
+        f.push({ stage: draw({ app: "n-act" }, { e1: "e-act" }, [[340, 206, "Prompt: \"What is our EU data retention window?\""]]), note: "Your application calls Bedrock's <code>Converse</code> (or <code>RetrieveAndGenerate</code>) API using its IAM role over PrivateLink. Data never trains AWS or partner models." });
+        f.push({ stage: draw({ app: "n-done", guard: "n-cmp" }, { e1: "e-done" }, [[340, 206, "Input guardrail: PASS (no PII, allowed topic)"]]), note: "Bedrock Guardrails checks the incoming prompt against your configured denied topics, prompt-attack filters, and PII rules." });
+        f.push({ stage: draw({ app: "n-done", guard: "n-done", kb: "n-cmp" }, { e1: "e-done", e2: "e-act" }, [[340, 206, "Embed query → top-3 chunks from S3 / OpenSearch Serverless"]]), note: "The Knowledge Base embeds the question and fetches the most relevant chunks from your vector store (synced from S3) with source metadata." });
+        f.push({ stage: draw({ app: "n-done", guard: "n-done", kb: "n-done", fm: "n-act" }, { e1: "e-done", e2: "e-done", e3: "e-act", e4: "e-act" }, [[340, 206, "Prompt + retrieved chunks → FM generates grounded answer"]]), note: "The Foundation Model receives the question plus the retrieved context and generates an answer with inline citations — no model fine-tuning required." });
+        f.push({ stage: draw({ guard: "n-cmp", fm: "n-done", out: "n-act" }, { e3: "e-done", e5: "e-act" }, [[340, 206, "Output guardrail: contextual grounding check PASS"]]), note: "Before returning to the caller, Guardrails runs an output check (including hallucination / contextual grounding against the retrieved chunks)." });
+        f.push({ stage: draw({ app: "n-done", guard: "n-done", kb: "n-done", fm: "n-done", out: "n-done" }, { e1: "e-done", e2: "e-done", e3: "e-done", e5: "e-done" }, [[340, 206, "Answer returned with S3 document citations"]]), note: "<b>Conclusion.</b> Start with Bedrock RAG + Guardrails over PrivateLink; only reach for fine-tuning or SageMaker when you need custom model weights or specialised training pipelines." });
+        return f;
+    },
+};
+
+/* ---- 26. Multi-Region Disaster Recovery strategies ---- */
+
+VIZ["dr-strategies"] = {
+    title: "Multi-Region Disaster Recovery — RPO, RTO & Cost",
+    legend: [["lg-done", "active / serving"], ["lg-cmp", "standby / replicating"], ["lg-act", "failing over / scaling"], ["lg-out", "region outage"], ["lg-idle", "cold / off"]],
+    options: [
+        { value: "pilot", label: "Pilot Light (mins)" },
+        { value: "warm", label: "Warm Standby (mins)" },
+        { value: "active", label: "Multi-Site Active-Active (secs)" },
+        { value: "backup", label: "Backup & Restore (hours)" },
+    ],
+    build(opt) {
+        const mode = opt || "pilot";
+        const W = 680, H = 226;
+        const draw = (st, edges, cap) => {
+            let b = "";
+            b += boxHTML(255, 14, 170, 40, "Route 53 / Global Accel", st.dns || "n-done", "health-checked DNS");
+            b += boxHTML(30, 88, 250, 108, "Primary: us-east-1", st.pBox || "n-done", st.pSub || "App (100%) + DB Primary");
+            b += boxHTML(400, 88, 250, 108, "DR: us-west-2", st.dBox || "n-idle", st.dSub || "Standby");
+            b += arrowHTML(295, 54, 175, 88, edges.ep || "e-done");
+            b += arrowHTML(385, 54, 505, 88, edges.ed || "e-idle");
+            b += arrowHTML(280, 142, 400, 142, edges.er || "e-idle");
+            b += capHTML(340, 132, st.rep || "replication");
+            b += capHTML(340, 214, cap);
+            return svgHTML(W, H, b);
+        };
+        const f = [];
+        if (mode === "backup") {
+            f.push({ stage: draw({ pBox: "n-done", dBox: "n-idle", dSub: "S3 backups + IaC templates only", rep: "async snapshots" }, { ep: "e-done", er: "e-done" }, "Normal: lowest cost · RPO: hours · RTO: hours"), note: "<b>Backup &amp; Restore:</b> Only periodic database snapshots and S3 Cross-Region Replication exist in the DR Region. Zero compute runs in DR." });
+            f.push({ stage: draw({ pBox: "n-out", pSub: "us-east-1 unavailable", dBox: "n-idle", dSub: "S3 backups intact", rep: "stopped" }, { ep: "e-idle" }, "Outage detected in Primary Region"), note: "Primary Region suffers a major outage. Route 53 health checks fail, but there is no live stack in <code>us-west-2</code> to receive traffic yet." });
+            f.push({ stage: draw({ pBox: "n-out", pSub: "unavailable", dBox: "n-act", dSub: "Provisioning VPC, DB restore, ECS...", rep: "restoring" }, { ed: "e-act" }, "IaC deploys infra + restores latest DB snapshot (hours)"), note: "You run Terraform/CloudFormation to build compute and restore the database from the last snapshot — data since that snapshot is lost (RPO)." });
+            f.push({ stage: draw({ pBox: "n-out", pSub: "unavailable", dBox: "n-done", dSub: "Serving 100% traffic", rep: "standalone" }, { ed: "e-done" }, "Recovered · Lowest steady-state cost, slowest recovery"), note: "<b>Conclusion.</b> Backup &amp; Restore is ideal for non-critical workloads where hours of downtime are cheaper than paying for standby infrastructure." });
+            return f;
+        }
+        if (mode === "warm") {
+            f.push({ stage: draw({ pBox: "n-done", dBox: "n-cmp", dSub: "Scaled-down App (10%) + DB replica", rep: "continuous async" }, { ep: "e-done", er: "e-done" }, "Normal: reduced DR fleet running · RPO: seconds · RTO: minutes"), note: "<b>Warm Standby:</b> A scaled-down but fully functional copy of your stack runs in DR, with continuous database replication (e.g. Aurora Global Database)." });
+            f.push({ stage: draw({ pBox: "n-out", pSub: "us-east-1 unavailable", dBox: "n-cmp", dSub: "Replica healthy (lag < 1 s)", rep: "broken" }, { ep: "e-idle" }, "Outage in Primary — DR stack already warm"), note: "Primary fails. Because the DR app tier is already booted and warm, you can route smoke traffic immediately while scaling out." });
+            f.push({ stage: draw({ dns: "n-act", pBox: "n-out", pSub: "unavailable", dBox: "n-act", dSub: "Promote DB + Auto Scale to 100%", rep: "promoted" }, { ed: "e-act" }, "Promote Aurora secondary (< 1 min) & scale compute"), note: "You promote the DR database replica to primary, scale the ECS/EC2 fleet from 10% to 100%, and flip Route 53 to <code>us-west-2</code>." });
+            f.push({ stage: draw({ dns: "n-done", pBox: "n-out", pSub: "unavailable", dBox: "n-done", dSub: "Serving 100% traffic", rep: "new primary" }, { ed: "e-done" }, "Recovered in minutes · balanced cost vs speed"), note: "<b>Conclusion.</b> Warm Standby gives minute-level RTO and continuous DR testing because the DR stack is always alive, at a fraction of active-active cost." });
+            return f;
+        }
+        if (mode === "active") {
+            f.push({ stage: draw({ pBox: "n-done", pSub: "50% live traffic + Global DB", dBox: "n-done", dSub: "50% live traffic + Global DB", rep: "bi-directional" }, { ep: "e-done", ed: "e-done", er: "e-done" }, "Normal: both Regions serve traffic · RPO: near-0 · RTO: seconds"), note: "<b>Multi-Site Active-Active:</b> Both Regions run at full capacity behind Route 53 latency routing, backed by DynamoDB Global Tables or Aurora Global." });
+            f.push({ stage: draw({ dns: "n-act", pBox: "n-out", pSub: "us-east-1 unavailable", dBox: "n-done", dSub: "Absorbing 100% traffic", rep: "paused" }, { ep: "e-idle", ed: "e-done" }, "Route 53 health check removes failed Region automatically"), note: "When <code>us-east-1</code> fails, Route 53 (or Global Accelerator) stops sending traffic there within seconds. <code>us-west-2</code> handles the full load." });
+            f.push({ stage: draw({ dns: "n-done", pBox: "n-out", pSub: "unavailable", dBox: "n-done", dSub: "Serving 100% traffic · no promotion wait", rep: "standalone" }, { ed: "e-done" }, "Zero manual failover · highest cost & conflict complexity"), note: "<b>Conclusion.</b> Active-Active delivers near-zero RTO/RPO, but doubles baseline compute cost and forces you to design for multi-Region write conflicts." });
+            return f;
+        }
+        // Default: pilot light
+        f.push({ stage: draw({ pBox: "n-done", dBox: "n-cmp", dSub: "DB replica LIVE · App compute OFF", rep: "continuous async" }, { ep: "e-done", er: "e-done" }, "Normal: data hot, compute cold · RPO: secs-mins · RTO: 10s of mins"), note: "<b>Pilot Light:</b> Core data replicates continuously to <code>us-west-2</code> (the flame stays lit), while stateless app servers remain turned off to save money." });
+        f.push({ stage: draw({ pBox: "n-out", pSub: "us-east-1 unavailable", dBox: "n-cmp", dSub: "DB replica intact · App compute OFF", rep: "broken" }, { ep: "e-idle" }, "Primary Region fails — data is already in DR"), note: "Primary goes down. Your data is already in <code>us-west-2</code> with minimal lag, so you skip the slow snapshot-restore phase." });
+        f.push({ stage: draw({ dns: "n-act", pBox: "n-out", pSub: "unavailable", dBox: "n-act", dSub: "Promote DB + Launch ASG/ECS tasks", rep: "promoted" }, { ed: "e-act" }, "Promote DB replica & boot stateless app tier"), note: "You promote the read replica to writable primary, scale the Auto Scaling Group / ECS service from 0 to N, and shift Route 53 DNS." });
+        f.push({ stage: draw({ dns: "n-done", pBox: "n-out", pSub: "unavailable", dBox: "n-done", dSub: "Serving 100% traffic", rep: "new primary" }, { ed: "e-done" }, "Recovered in ~10-15 min · much cheaper than Warm Standby"), note: "<b>Conclusion.</b> Pilot Light is the sweet spot for many production teams: near-zero data loss without paying 24/7 for idle DR compute." });
+        return f;
+    },
+};
+
 /* ------------------------------------------------------------ viz player */
 
 const mountViz = (root) => {

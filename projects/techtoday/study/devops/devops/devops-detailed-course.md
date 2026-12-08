@@ -1805,7 +1805,7 @@ runcmd:
 
 ## 22. Cloud Foundations for DevOps
 
-You do not need to be a cloud architect to do this work, but four areas come up constantly and being vague about them is expensive. This section is the DevOps-relevant subset; the [AWS detailed course](../../aws/aws-detailed-course.html) covers the rest.
+You do not need to be a cloud architect to do this work, but four areas come up constantly and being vague about them is expensive. This section is the DevOps-relevant subset; the [AWS detailed course](../../aws/aws-course.html) covers the rest.
 
 <a id="22-1-identity"></a>
 
@@ -3482,7 +3482,7 @@ The distinction that matters is between a paved road and a fence. A paved road i
 2. [All DevOps courses](../devops-courses.html) — the catalogue page for this topic.
 3. [Operating Systems course](../../os/os-course.html) — namespaces, cgroups, signals, the page cache and scheduling, from the kernel side.
 4. [Networking course](../../networking/networking-course.html) — what Services, Ingress, TLS termination and load balancing are doing to your packets.
-5. [AWS detailed course](../../aws/aws-detailed-course.html) — the cloud primitives underneath §22, in depth.
+5. [AWS detailed course](../../aws/aws-course.html) — the cloud primitives underneath §22, in depth.
 6. *Accelerate* (Forsgren, Humble, Kim) for the DORA research; Google's *Site Reliability Engineering* and *The SRE Workbook*, both free online, for SLOs, alerting and incident practice; and the OpenTelemetry and Kubernetes documentation, which are unusually good primary sources.
 
 > **Key idea**

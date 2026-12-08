@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TechToday - AWS Courses</title>
     <meta name="description"
-        content="AWS courses — an animated crash course covering Regions and AZs, IAM, VPCs, S3, EC2 and Lambda, databases, load balancing, messaging, observability and infrastructure as code, plus a 38-section deep dive from Organizations and policy evaluation to PrivateLink, Aurora, DynamoDB modelling, containers, streaming, analytics and cost optimisation." />
+        content="Complete AWS course — Basic foundations (Regions, IAM, CLI/SDKs, VPCs, S3, Compute, Databases, Messaging, Observability, IaC) through Advanced internals (Organizations &amp; RCPs, IAM evaluation, PrivateLink, Aurora, DynamoDB, Lambda, ECS/EKS, Amazon Bedrock GenAI, Multi-Region DR, and FinOps)." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../style.css" />
 </head>
@@ -65,91 +65,51 @@
 
         <section>
             <div class="container">
-                <div class="grid grid-2">
+                <div class="grid">
                     <div class="card">
                         <div class="card-header">
                             <span class="icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <defs>
-                                        <linearGradient id="awsCrashGrad" x1="3" y1="6" x2="21" y2="18"
+                                        <linearGradient id="awsCourseGrad" x1="3" y1="6" x2="21" y2="18"
                                             gradientUnits="userSpaceOnUse">
                                             <stop offset="0%" stop-color="#ff9900" />
                                             <stop offset="100%" stop-color="#f59e0b" />
                                         </linearGradient>
-                                        <linearGradient id="awsCrashCloudFill" x1="12" y1="6" x2="12" y2="18"
+                                        <linearGradient id="awsCourseCloudFill" x1="12" y1="6" x2="12" y2="18"
                                             gradientUnits="userSpaceOnUse">
                                             <stop offset="0%" stop-color="#ff9900" stop-opacity="0.25" />
                                             <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.08" />
                                         </linearGradient>
-                                        <filter id="awsCrashGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <filter id="awsCourseGlow" x="-20%" y="-20%" width="140%" height="140%">
                                             <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#ff9900"
                                                 flood-opacity="0.45" />
                                         </filter>
                                     </defs>
                                     <path
                                         d="M7.5 18H17.5C19.4 18 21 16.4 21 14.5C21 12.7 19.6 11.2 17.8 11C17.4 8.2 15 6 12 6C9.6 6 7.5 7.4 6.6 9.5C4.6 9.8 3 11.5 3 13.5C3 16 5 18 7.5 18Z"
-                                        fill="url(#awsCrashCloudFill)" stroke="url(#awsCrashGrad)" stroke-width="1.6"
-                                        stroke-linejoin="round" filter="url(#awsCrashGlow)" />
+                                        fill="url(#awsCourseCloudFill)" stroke="url(#awsCourseGrad)" stroke-width="1.6"
+                                        stroke-linejoin="round" filter="url(#awsCourseGlow)" />
                                     <path d="M12.5 9L10 13H13.5L11.5 16.5" stroke="#ff9900" stroke-width="1.5"
                                         stroke-linecap="round" stroke-linejoin="round" />
                                 </svg>
                             </span>
-                            <h3>AWS Crash Course</h3>
+                            <h3>AWS Course (Basic &rarr; Advanced)</h3>
                         </div>
                         <p>
-                            Fourteen sections with a mental model and an animation each: Regions and Availability
-                            Zones, IAM policy evaluation and roles, VPCs, security groups and NACLs, what you are
-                            actually paying for, S3 and storage classes, Lambda, containers and EC2 Auto Scaling,
-                            RDS and DynamoDB, ALB, Route 53 and CloudFront, SQS, SNS and EventBridge, CloudWatch
-                            alarms, KMS and secrets, infrastructure as code, and the retry, timeout and idempotency
-                            habits that make systems survive.
+                            Fifty-two sections on one page with mental models, 26 interactive animations, and runnable
+                            CLI/SDK code with outputs as comments. <strong>Basic (15 topics):</strong> Regions and AZs,
+                            IAM, AWS CLI &amp; SDKs, VPCs, cost drivers, S3, Lambda/containers/EC2, RDS &amp; DynamoDB,
+                            ALB/Route 53/CloudFront, SQS/SNS/EventBridge, CloudWatch, KMS &amp; secrets, IaC, and
+                            resilience. <strong>Advanced (37 topics):</strong> Organizations, SCPs &amp; RCPs, IAM
+                            evaluation, OIDC &amp; EKS Pod Identity, VPC connectivity &amp; PrivateLink, EC2/EBS/ELB,
+                            S3 &amp; EFS/FSx, Aurora &amp; DynamoDB modelling, ElastiCache, Lambda internals, API Gateway,
+                            ECS/EKS, Step Functions, Kinesis &amp; analytics, Amazon Bedrock GenAI, Multi-Region DR,
+                            observability, security services, CI/CD, FinOps, Well-Architected, cheat sheet, and
+                            pattern-recognition playbook.
                         </p>
-                        <a href="aws-crash-course.html">Start learning &rarr;</a>
-                    </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <span class="icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <linearGradient id="awsDetGrad" x1="2" y1="3" x2="22" y2="21"
-                                            gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#ff9900" />
-                                            <stop offset="100%" stop-color="#f59e0b" />
-                                        </linearGradient>
-                                        <filter id="awsDetGlow" x="-20%" y="-20%" width="140%" height="140%">
-                                            <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#ff9900"
-                                                flood-opacity="0.45" />
-                                        </filter>
-                                    </defs>
-                                    <path
-                                        d="M6 14C4.3 14 3 12.7 3 11C3 9.5 4.1 8.2 5.5 8.1C6.2 5.7 8.4 4 11 4C13.8 4 16 6 16.4 8.7C17.9 8.9 19 10.2 19 11.7C19 13.4 17.6 14.8 16 14.8"
-                                        stroke="url(#awsDetGrad)" stroke-width="1.5" stroke-linecap="round"
-                                        filter="url(#awsDetGlow)" />
-                                    <rect x="5" y="16.5" width="4" height="4" rx="1" fill="#1e1e1e" stroke="#ff9900"
-                                        stroke-width="1.3" />
-                                    <rect x="15" y="16.5" width="4" height="4" rx="1" fill="#1e1e1e" stroke="#ff9900"
-                                        stroke-width="1.3" />
-                                    <path d="M7 14V16.5M17 14.8V16.5M9 18.5H15" stroke="#ff9900" stroke-width="1.3"
-                                        stroke-linecap="round" />
-                                    <circle cx="12" cy="18.5" r="1" fill="#f59e0b" />
-                                </svg>
-                            </span>
-                            <h3>AWS Detailed Course</h3>
-                        </div>
-                        <p>
-                            Thirty-eight sections from first principles: SigV4 and ARNs, control plane versus data
-                            plane, Organizations, SCPs and landing zones, the full IAM evaluation engine, the
-                            credential chain, VPC addressing, routing, PrivateLink and Transit Gateway, EC2 families
-                            and purchase options, Auto Scaling, load balancing, S3 in depth, EFS and FSx, Aurora,
-                            DynamoDB modelling, caching, Lambda internals, API Gateway, ECS and EKS, Step Functions,
-                            messaging, streaming, the analytics lake, Route 53, CloudFront, observability, KMS and
-                            the security services, CloudFormation and CDK, CI/CD, cost optimisation, the
-                            Well-Architected pillars, a cheat sheet, a pattern-recognition playbook and a practice
-                            roadmap.
-                        </p>
-                        <a href="aws-detailed-course.html">Start learning &rarr;</a>
+                        <a href="aws-course.html">Start learning &rarr;</a>
                     </div>
                 </div>
             </div>

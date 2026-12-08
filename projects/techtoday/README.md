@@ -120,7 +120,7 @@ projects/techtoday/
     ├── ai-engineering/          ← ai-engineering-courses.html catalog + crash course + detailed course
     ├── ai-projects/             ← ai-projects.html catalog (10 container projects) + shared study theme/scripts
     ├── ai-study/                ← ai-study-courses.html catalog + 25 revision modules (including 25-bedrock-agents.html inner catalog with 5 Bedrock & AgentCore guides, from ai-bootcamp/all-study-material Revision.md) with curated reference code snippets, SVG architecture diagrams, and collapsible self-check Q&As (ai-study-study.css/js)
-    ├── aws/                     ← aws-courses.html catalog + crash course + detailed course
+    ├── aws/                     ← aws-courses.html catalog + course (Basic + Advanced)
     ├── design-patterns/         ← design-patterns-courses.html catalog + course (Basic + Advanced)
     ├── devops/                  ← devops-courses.html catalog (4 cards)
     │   ├── devops/              ← crash course + detailed course
