@@ -1334,7 +1334,7 @@ What identifies this build?
 1. [The Kubernetes crash course](../kubernetes/kubernetes-crash-course.html) — the natural sequel, also written for developers: what happens to your container once something else is responsible for running it.
 2. [The DevOps crash course](../devops/devops-crash-course.html) — where containers sit in the wider delivery loop: pipelines, deployment strategies, observability and reliability.
 3. [All DevOps courses](../devops-courses.html) — the catalogue page for this topic.
-4. [The Operating Systems crash course](../../os/os-crash-course.html) — namespaces, cgroups, signals and the page cache from the kernel's side, which makes container behaviour stop being surprising.
+4. [The Operating Systems course](../../os/os-course.html) — namespaces, cgroups, signals and the page cache from the kernel's side, which makes container behaviour stop being surprising.
 5. The *Dockerfile reference* and the *BuildKit* documentation are unusually good primary sources — particularly the pages on cache mounts, secret mounts and multi-platform builds, all of which are under-used.
 
 ---

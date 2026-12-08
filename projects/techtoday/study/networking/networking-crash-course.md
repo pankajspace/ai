@@ -944,7 +944,7 @@ Every idea in this course appears, in order, in the most ordinary act on the int
 
 1. [The Networking Detailed Course](networking-detailed-course.html) — the same ground from first principles, plus IPv6, OSPF and BGP, TCP internals, QUIC, cloud networking, security and a full performance playbook.
 2. [All Networking Courses](networking-courses.html) — the catalog page for this topic.
-3. [The OS Crash Course](../os/os-crash-course.html) — sockets, interrupts and the kernel side of everything above.
+3. [The Operating Systems Course](../os/os-course.html) — sockets, interrupts and the kernel side of everything above.
 4. *Beej's Guide to Network Programming* — still the clearest free introduction to sockets ever written.
 5. *High Performance Browser Networking* by Ilya Grigorik — free online, and the best single explanation of why latency beats bandwidth.
 6. Install Wireshark and capture your own machine loading a page. Twenty minutes of watching real packets teaches more than any diagram, including these.

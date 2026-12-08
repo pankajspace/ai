@@ -644,7 +644,7 @@ The runtime layer, from Linux primitives to container images to a Kubernetes clu
 
 ## 9. Linux Foundations for DevOps
 
-Containers, orchestration and most production debugging are applications of a handful of Linux mechanisms. This section is the minimum that makes the next four sections mechanical rather than magical. If you want the full treatment, the [Operating Systems detailed course](../../os/os-detailed-course.html) covers each of these from first principles.
+Containers, orchestration and most production debugging are applications of a handful of Linux mechanisms. This section is the minimum that makes the next four sections mechanical rather than magical. If you want the full treatment, the [Operating Systems course](../../os/os-course.html) covers each of these from first principles.
 
 <a id="9-1-processes"></a>
 
@@ -3480,7 +3480,7 @@ The distinction that matters is between a paved road and a fence. A paved road i
 
 1. [The DevOps crash course](devops-crash-course.html) — the same ground in fourteen sections, useful as a revision pass before an interview.
 2. [All DevOps courses](../devops-courses.html) — the catalogue page for this topic.
-3. [Operating Systems detailed course](../../os/os-detailed-course.html) — namespaces, cgroups, signals, the page cache and scheduling, from the kernel side.
+3. [Operating Systems course](../../os/os-course.html) — namespaces, cgroups, signals, the page cache and scheduling, from the kernel side.
 4. [Networking detailed course](../../networking/networking-detailed-course.html) — what Services, Ingress, TLS termination and load balancing are doing to your packets.
 5. [AWS detailed course](../../aws/aws-detailed-course.html) — the cloud primitives underneath §22, in depth.
 6. *Accelerate* (Forsgren, Humble, Kim) for the DORA research; Google's *Site Reliability Engineering* and *The SRE Workbook*, both free online, for SLOs, alerting and incident practice; and the OpenTelemetry and Kubernetes documentation, which are unusually good primary sources.

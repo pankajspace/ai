@@ -1208,7 +1208,7 @@ A useful way to check your own understanding: for each row below, say what the t
 
 1. [The DevOps detailed course](devops-detailed-course.html) — the same ground in forty numbered sections, from cgroups and Dockerfile internals through Kubernetes networking, Terraform state, pipeline design, OpenTelemetry and platform engineering, with full implementations rather than the idiomatic form only.
 2. [All DevOps courses](../devops-courses.html) — the catalogue page for this topic.
-3. [The Operating Systems crash course](../../os/os-crash-course.html) — containers are a kernel feature, and namespaces, cgroups, signals and the page cache are far easier to reason about once you have seen them from the OS side.
+3. [The Operating Systems course](../../os/os-course.html) — containers are a kernel feature, and namespaces, cgroups, signals and the page cache are far easier to reason about once you have seen them from the OS side.
 4. [The Networking crash course](../../networking/networking-crash-course.html) — Services, Ingress, TLS termination and load balancing all make more sense after encapsulation, NAT and TCP.
 5. *Accelerate* (Forsgren, Humble, Kim) for the research behind the four metrics, and Google's *Site Reliability Engineering* book — free online — for SLOs, error budgets and incident practice in far more depth than any single page can carry.
 

@@ -131,7 +131,7 @@ projects/techtoday/
     ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
     ├── git/                     ← git-courses.html catalog + crash course + detailed course
     ├── networking/              ← networking-courses.html catalog + crash course + detailed course
-    ├── os/                      ← os-courses.html catalog + crash course + detailed course
+    ├── os/                      ← os-courses.html catalog + course (Basic + Advanced)
     └── programming-languages/   ← programming-languages.html catalog (4 cards)
         ├── javascript/          ← crash course + detailed course
         └── python/              ← python-course.html (Basic + Advanced) + my course

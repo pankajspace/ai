@@ -1696,7 +1696,7 @@ Reading about networks does not build the intuition; watching your own packets d
 >
 > **If you remember five things:** layering means the outermost header is local and the innermost is end to end; longest prefix match decides every route; a connection is state in two kernels identified by a four-tuple; throughput is window ÷ RTT while latency is round trips × distance; and when it breaks, debug bottom up — refused and timed out are different bugs.
 
-Related reading on this site: the [Networking Crash Course](networking-crash-course.html) for a faster pass over the same ground, the [OS Detailed Course](../os/os-detailed-course.html) for the kernel side of sockets and interrupts, and the [Networking catalog](networking-courses.html) for everything in this topic.
+Related reading on this site: the [Networking Crash Course](networking-crash-course.html) for a faster pass over the same ground, the [Operating Systems Course](../os/os-course.html) for the kernel side of sockets and interrupts, and the [Networking catalog](networking-courses.html) for everything in this topic.
 
 ---
 
