@@ -25,7 +25,7 @@ In-depth study covering OOP, magic methods, decorators, generators, async/await,
 
 ### Python My Course
 
-Fast-track essentials covering variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules, virtual environments, env vars, logging, generators, context managers & file I/O, decorators, regex, async/await, and parallel processing.
+Fast-track essentials covering variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules, virtual environments, env vars, logging, the collections module, custom containers, generics, generators, context managers & file I/O, decorators, regex, async/await, and parallel processing.
 
 [Start learning →](python/python-my-course.html)
 

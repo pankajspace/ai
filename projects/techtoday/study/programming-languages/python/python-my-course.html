@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0b0d10" />
     <title>Python My Course | TechToday</title>
     <meta name="description"
-        content="Fast-track Python essentials for everyday programming — variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking &amp; destructuring, comprehensions, sorting, functions, error handling, OOP, modules &amp; imports, virtual environments, environment variables, logging, generators, context managers &amp; file I/O, decorators, regular expressions, async/await, and parallel processing." />
+        content="Fast-track Python essentials for everyday programming — variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking &amp; destructuring, comprehensions, sorting, functions, error handling, OOP, modules &amp; imports, virtual environments, environment variables, logging, the collections module, collection ABCs &amp; custom containers, generics, generators, context managers &amp; file I/O, decorators, regular expressions, async/await, and parallel processing." />
     <link rel="icon" href="../../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="python-study.css" />
     <link rel="stylesheet" href="../../../site-header.css" />
@@ -48,12 +48,15 @@
                     <li><a href="#17-virtual-environments">Virtual Environments</a></li>
                     <li><a href="#18-environment-variables-and-configuration">Environment Variables &amp; Configuration</a></li>
                     <li><a href="#19-logging">Logging</a></li>
-                    <li><a href="#20-generators-and-iterators">Generators &amp; Iterators</a></li>
-                    <li><a href="#21-context-managers-and-file-io">Context Managers &amp; File I/O</a></li>
-                    <li><a href="#22-decorators">Decorators</a></li>
-                    <li><a href="#23-regular-expressions">Regular Expressions</a></li>
-                    <li><a href="#24-async-and-await">Async / Await</a></li>
-                    <li><a href="#25-parallel-processing">Parallel Processing</a></li>
+                    <li><a href="#20-collections-module">The collections Module</a></li>
+                    <li><a href="#21-collection-abcs-and-custom-containers">Collection ABCs &amp; Custom Containers</a></li>
+                    <li><a href="#22-generics">Generics</a></li>
+                    <li><a href="#23-generators-and-iterators">Generators &amp; Iterators</a></li>
+                    <li><a href="#24-context-managers-and-file-io">Context Managers &amp; File I/O</a></li>
+                    <li><a href="#25-decorators">Decorators</a></li>
+                    <li><a href="#26-regular-expressions">Regular Expressions</a></li>
+                    <li><a href="#27-async-and-await">Async / Await</a></li>
+                    <li><a href="#28-parallel-processing">Parallel Processing</a></li>
                 </ol>
             </details>
         </nav>
@@ -61,11 +64,11 @@
         <article class="study">
             <h1 id="python-my-course">Python My Course<a class="headerlink" href="#python-my-course"
                     title="Permanent link">#</a></h1>
-            <p class="lede">The high-yield Python course reference, ordered from everyday essentials to advanced techniques: core syntax, type hints, keywords, collections, functions, error handling, practical OOP, modules &amp; imports, virtual environments, environment variables, logging, generators, context managers, decorators, regex, async/await concurrency, and parallel processing with threads and processes.</p>
+            <p class="lede">The high-yield Python course reference, ordered from everyday essentials to advanced techniques: core syntax, type hints, keywords, collections, functions, error handling, practical OOP, modules &amp; imports, virtual environments, environment variables, logging, the collections module, custom containers, generics, generators, context managers, decorators, regex, async/await concurrency, and parallel processing with threads and processes.</p>
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>25 Topics</span>
+                    <span>28 Topics</span>
                     <span class="dot">&bull;</span>
                     <span>Daily Essentials, Clean Examples &amp; Practical Questions</span>
                 </div>
@@ -405,7 +408,7 @@ if user is not None:
                                 <li><strong>Legacy <code>typing</code> spellings:</strong> <code>Optional[str]</code> is <code>str | None</code>, <code>Union[int, str]</code> is <code>int | str</code>, and <code>List[str]</code> / <code>Dict[str, Any]</code> are <code>list[str]</code> / <code>dict[str, Any]</code>. Read them fluently, but prefer the modern forms in new code.</li>
                                 <li><strong><code>Any</code>:</strong> Opts a value out of type checking — handy for raw JSON (<code>dict[str, Any]</code>), but use it sparingly.</li>
                                 <li><strong><code>Iterable[T]</code> / <code>Iterator[T]</code>:</strong> Import from <code>collections.abc</code> to accept any iterable (lists, tuples, generators) instead of demanding a <code>list</code>.</li>
-                                <li><strong><code>TypeVar</code>:</strong> Links input and output types in generic functions: <code>def first(items: list[T]) -&gt; T</code>.</li>
+                                <li><strong><code>TypeVar</code>:</strong> Links input and output types in generic functions: <code>def first(items: list[T]) -&gt; T</code>. Topic 22 covers generics in depth.</li>
                                 <li><strong><code>TypedDict</code> &amp; Pydantic:</strong> Describe dictionary shapes (<code>typing.TypedDict</code>) and validated models (the third-party Pydantic library).</li>
                             </ol>
                             <div class="highlight">
@@ -2303,7 +2306,7 @@ print(labels)  # ['Odd', 'Even', 'Odd', 'Even', 'Odd']
                                 <li><strong>Dict comprehension:</strong> <code>{key_expr: value_expr for item in items}</code> — build lookups such as <code>{u["id"]: u for u in users}</code>.</li>
                                 <li><strong>Set comprehension:</strong> <code>{expr for item in items}</code> — unique values, e.g. distinct domains or sources.</li>
                                 <li><strong>Flattening:</strong> <code>[x for row in rows for x in row]</code> — read the <code>for</code> clauses left to right, exactly like nested loops.</li>
-                                <li><strong>Generator expression:</strong> <code>sum(len(d) for d in docs)</code> — no brackets, no intermediate list (see topic 20).</li>
+                                <li><strong>Generator expression:</strong> <code>sum(len(d) for d in docs)</code> — no brackets, no intermediate list (see topic 23).</li>
                             </ol>
                             <div class="highlight">
                                 <pre><code data-lang="python"># Dict comprehension: build a lookup table
@@ -4773,20 +4776,20 @@ print("Redact secrets passed!")  # Redact secrets passed!
             <div class="unit-divider" id="unit-6">
                 <div class="unit-divider-badge">Unit 6</div>
                 <div class="unit-divider-text">
-                    <h2 class="unit-divider-title">Advanced Python Features<a class="headerlink" href="#unit-6"
+                    <h2 class="unit-divider-title">Collections &amp; Generics<a class="headerlink" href="#unit-6"
                             title="Permanent link">#</a></h2>
-                    <p class="unit-divider-desc">Lazy generators, resource-safe context managers and file I/O, decorators, and text pattern matching with regular expressions.</p>
+                    <p class="unit-divider-desc">Specialised containers from the collections module, building your own containers on collections.abc, and writing type-safe reusable code with generics.</p>
                 </div>
             </div>
 
             <!-- ============================================================ 20 -->
-            <section class="topic-section is-collapsed" id="sec-20-generators-and-iterators" data-topic="20-generators-and-iterators">
+            <section class="topic-section is-collapsed" id="sec-20-collections-module" data-topic="20-collections-module">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-20-generators-and-iterators">
+                    aria-controls="content-20-collections-module">
                     <div class="topic-header-main">
                         <span class="topic-badge">20</span>
-                        <h2 id="20-generators-and-iterators" class="topic-title">Generators &amp; Iterators<a class="headerlink"
-                                href="#20-generators-and-iterators" title="Permanent link">#</a></h2>
+                        <h2 id="20-collections-module" class="topic-title">The collections Module<a class="headerlink"
+                                href="#20-collections-module" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -4797,13 +4800,13 @@ print("Redact secrets passed!")  # Redact secrets passed!
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-20-generators-and-iterators">
-                    <div class="part-section is-collapsed" id="20-generators-and-iterators-theory">
+                <div class="topic-content" id="content-20-collections-module">
+                    <div class="part-section is-collapsed" id="20-collections-module-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-20-generators-and-iterators-theory">
+                            aria-controls="body-20-collections-module-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#20-generators-and-iterators-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#20-collections-module-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -4815,7 +4818,741 @@ print("Redact secrets passed!")  # Redact secrets passed!
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-20-generators-and-iterators-theory">
+                        <div class="part-body" id="body-20-collections-module-theory">
+                            <ul class="meta-strip">
+                                <li><b>Queue / Sliding Window</b> <code class="big-o o-great">deque(maxlen=n)</code></li>
+                                <li><b>Named Records</b> <code class="big-o o-great">namedtuple("Chunk", fields)</code></li>
+                                <li><b>LRU Ordering</b> <code class="big-o o-good">OrderedDict.move_to_end(k)</code></li>
+                                <li><b>Layered Config</b> <code class="big-o o-good">ChainMap(cli, env, defaults)</code></li>
+                            </ul>
+                            <p>The <code>collections</code> module adds specialised containers on top of the built-in <code>list</code>, <code>dict</code>, <code>tuple</code>, and <code>set</code>. Each one replaces a pattern you would otherwise hand-code, usually with better performance and fewer bugs. <code>Counter</code> and <code>defaultdict</code> were introduced in the Dictionaries topic; this topic covers the rest of the module and the more advanced uses of those two.</p>
+                            <p>In AI projects they show up everywhere: <code>deque(maxlen=n)</code> keeps the last few chat turns as conversation memory, <code>deque</code> also powers task queues and breadth-first crawls, <code>namedtuple</code> gives search hits readable fields, <code>Counter</code> aggregates token usage, <code>OrderedDict</code> implements LRU caches for embeddings, and <code>ChainMap</code> layers CLI flags over environment settings over defaults.</p>
+                            <div class="analogy">
+                                <span class="analogy-icon">🎬</span>
+                                <div class="analogy-body">
+                                    <b>Picture it — A Toolbox Beyond the Basic Screwdriver</b>
+                                    <p>A plain <code>list</code> or <code>dict</code> is a universal screwdriver: it can do almost anything, slowly. The <code>collections</code> module is the rest of the toolbox: a conveyor belt that loads from both ends (<code>deque</code>), labelled storage boxes (<code>namedtuple</code>), a tally counter (<code>Counter</code>), a shelf that remembers what was used last (<code>OrderedDict</code>), and transparent stacked overlays where the top sheet wins (<code>ChainMap</code>).</p>
+                                </div>
+                            </div>
+                            <ol>
+                                <li><strong><code>deque</code>:</strong> A double-ended queue with O(1) <code>append</code>, <code>appendleft</code>, <code>pop</code>, and <code>popleft</code>. Use it instead of <code>list.pop(0)</code> or <code>list.insert(0, x)</code>, which are O(n). Indexing into the middle is O(n), so it is not a list replacement.</li>
+                                <li><strong><code>deque(maxlen=n)</code>:</strong> A bounded buffer: appending to a full deque silently drops the item at the opposite end. Ideal for "last N messages", rolling averages, and recent-log buffers.</li>
+                                <li><strong><code>namedtuple</code>:</strong> Creates a tuple subclass with named fields: readable (<code>hit.score</code>), immutable, hashable, and as light as a tuple. <code>_replace()</code> returns a modified copy and <code>_asdict()</code> converts to a dict. <code>typing.NamedTuple</code> is the class-syntax version with type hints.</li>
+                                <li><strong><code>Counter</code> arithmetic:</strong> <code>update()</code> adds counts (unlike <code>dict.update</code>, which replaces), <code>total()</code> sums all counts, <code>+</code> / <code>-</code> combine counters and keep only positive results, and <code>&amp;</code> / <code>|</code> give the minimum / maximum per key.</li>
+                                <li><strong>Nested <code>defaultdict</code>:</strong> <code>defaultdict(lambda: defaultdict(list))</code> builds two-level groupings such as <code>scores[model][metric].append(x)</code> without any key checks.</li>
+                                <li><strong><code>OrderedDict</code>:</strong> Plain dicts already keep insertion order (3.7+), but <code>OrderedDict</code> adds <code>move_to_end(key)</code> and <code>popitem(last=False)</code>, the two operations an LRU cache needs, and its <code>==</code> comparison is order-sensitive.</li>
+                                <li><strong><code>ChainMap</code>:</strong> Searches several mappings in order and returns the first hit, without copying them. Writes go to the first mapping only. Use it for layered configuration and scoped variable lookups.</li>
+                                <li><strong><code>UserDict</code> / <code>UserList</code>:</strong> Wrapper classes designed for subclassing when you need a customised dict or list; the next topic explains why subclassing <code>dict</code> directly is risky.</li>
+                            </ol>
+                            <div class="highlight">
+                                <pre><code data-lang="python">from collections import ChainMap, Counter, OrderedDict, defaultdict, deque, namedtuple
+
+# 1. deque: O(1) appends and pops at BOTH ends (list.pop(0) is O(n))
+tasks = deque(["embed", "index"])
+tasks.appendleft("chunk")   # add to the front
+tasks.append("evaluate")    # add to the back
+print(tasks.popleft(), tasks.pop())  # chunk evaluate
+print(tasks)  # deque(['embed', 'index'])
+
+# 2. deque(maxlen=n): a bounded buffer that silently drops the oldest item
+history = deque(maxlen=3)
+for msg in ["hi", "what is RAG?", "show code", "thanks"]:
+    history.append(msg)
+print(list(history))  # ['what is RAG?', 'show code', 'thanks']
+history.rotate(1)     # rotate right by one step
+print(list(history))  # ['thanks', 'what is RAG?', 'show code']
+
+# 3. namedtuple: a lightweight, immutable record with field names
+Chunk = namedtuple("Chunk", ["doc_id", "text", "score"])
+hit = Chunk("doc-7", "Refunds within 30 days", 0.91)
+print(hit.doc_id, hit[2])        # doc-7 0.91  (access by name or index)
+print(hit._replace(score=0.5))   # Chunk(doc_id='doc-7', text='Refunds within 30 days', score=0.5)
+print(hit._asdict()["text"])     # Refunds within 30 days
+
+# 4. Counter beyond counting: update, arithmetic, and total()
+tokens = Counter(prompt=120, completion=80)
+tokens.update({"completion": 40, "tool": 15})  # update ADDS counts (dict.update replaces)
+print(tokens)          # Counter({'prompt': 120, 'completion': 120, 'tool': 15})
+print(tokens.total())  # 255
+budget = Counter(prompt=100, completion=200, tool=10)
+print(tokens - budget)  # Counter({'prompt': 20, 'tool': 5})  (only positive overruns kept)
+
+# 5. defaultdict: nested auto-creating structures
+scores = defaultdict(lambda: defaultdict(list))
+scores["gpt-4o"]["faithfulness"].append(0.91)
+scores["gpt-4o"]["faithfulness"].append(0.87)
+print(dict(scores["gpt-4o"]))  # {'faithfulness': [0.91, 0.87]}
+
+# 6. OrderedDict: order-aware tools that plain dicts lack
+recent = OrderedDict.fromkeys(["a", "b", "c"])
+recent.move_to_end("a")          # mark "a" as most recently used
+print(list(recent))              # ['b', 'c', 'a']
+print(recent.popitem(last=False))  # ('b', None)  (remove the OLDEST entry)
+
+# 7. ChainMap: layered lookups without copying (first mapping wins)
+defaults = {"model": "gpt-4o-mini", "temperature": 0.2, "top_k": 5}
+env_config = {"temperature": 0.0}
+cli_args = {"top_k": 8}
+config = ChainMap(cli_args, env_config, defaults)
+print(config["model"], config["temperature"], config["top_k"])  # gpt-4o-mini 0.0 8
+defaults["model"] = "gpt-4o"  # ChainMap is a live view of the underlying dicts
+print(config["model"])  # gpt-4o
+</code></pre>
+                            </div>
+                            <ul class="card-grid">
+                                <li class="is-good"><b>Strength — Fast, Tested Building Blocks:</b> Each container encodes a common pattern (queues, bounded buffers, records, tallies, LRU ordering, layered lookups) with C-level performance, so code is shorter, faster, and harder to get wrong than hand-written equivalents.</li>
+                                <li class="is-bad"><b>Weakness — Easy to Pick the Wrong One:</b> A <code>deque</code> is slow for random indexing, <code>namedtuple</code> instances cannot be modified, a <code>defaultdict</code> silently creates keys on every read with <code>[]</code>, and <code>ChainMap</code> writes only to the first mapping, which surprises people who expect it to update the defaults.</li>
+                            </ul>
+                            <div class="callout callout-key">
+                                <p><strong>Key idea:</strong> Reach for <code>deque</code> whenever you add or remove at the front, <code>deque(maxlen=n)</code> for "last N" buffers, <code>namedtuple</code> for small immutable records, <code>Counter</code> for tallies, <code>OrderedDict</code> for LRU ordering, and <code>ChainMap</code> for layered configuration.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="20-collections-module-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-20-collections-module-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#20-collections-module-questions"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-20-collections-module-questions">
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Implement an <code>LRUCache(capacity)</code> class with <code>get(key)</code> (returning <code>None</code> when missing) and <code>put(key, value)</code>. When the cache is full, adding a new key must evict the least recently used entry. Both operations should be O(1).</p>
+                                <p>Store entries in an <code>OrderedDict</code>. On every <code>get</code> hit and every <code>put</code>, call <code>move_to_end(key)</code> so the most recently used key sits at the end. After inserting, if <code>len</code> exceeds the capacity, evict the oldest with <code>popitem(last=False)</code>.</p>
+                                <div class="code-tabs" data-label="Answer — LRU Cache with OrderedDict">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        if capacity &lt;= 0:
+            raise ValueError("capacity must be positive")
+        self.capacity = capacity
+        self._data: OrderedDict[str, str] = OrderedDict()
+
+    def get(self, key: str) -&gt; str | None:
+        if key not in self._data:
+            return None
+        self._data.move_to_end(key)  # mark as most recently used
+        return self._data[key]
+
+    def put(self, key: str, value: str) -&gt; None:
+        self._data[key] = value
+        self._data.move_to_end(key)
+        if len(self._data) &gt; self.capacity:
+            self._data.popitem(last=False)  # evict the least recently used
+
+# Test cases
+cache = LRUCache(2)
+cache.put("q1", "answer-1")
+cache.put("q2", "answer-2")
+print(cache.get("q1"))    # answer-1  (q1 is now the most recent)
+cache.put("q3", "answer-3")  # evicts q2, the least recently used
+print(cache.get("q2"))    # None
+print(list(cache._data))  # ['q1', 'q3']
+print("LRU cache passed!")  # LRU cache passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Write a <code>RateLimiter(max_calls, window)</code> class whose <code>allow(now)</code> method returns <code>True</code> if a call is allowed at timestamp <code>now</code> (at most <code>max_calls</code> within any <code>window</code> seconds), and <code>False</code> otherwise. This is the classic way to stay under an LLM provider's requests-per-minute limit.</p>
+                                <p>Keep accepted timestamps in a <code>deque</code>, oldest on the left. On each call, <code>popleft()</code> every timestamp that has fallen outside the window, then allow the call (and <code>append(now)</code>) only if fewer than <code>max_calls</code> remain.</p>
+                                <div class="code-tabs" data-label="Answer — Sliding-Window Rate Limiter with deque">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from collections import deque
+
+class RateLimiter:
+    def __init__(self, max_calls: int, window: float):
+        self.max_calls = max_calls
+        self.window = window
+        self._calls: deque[float] = deque()  # timestamps, oldest on the left
+
+    def allow(self, now: float) -&gt; bool:
+        while self._calls and now - self._calls[0] &gt;= self.window:
+            self._calls.popleft()  # O(1) eviction of expired timestamps
+        if len(self._calls) &lt; self.max_calls:
+            self._calls.append(now)
+            return True
+        return False
+
+# Test cases (pass time.monotonic() as `now` in real code)
+limiter = RateLimiter(max_calls=3, window=1.0)
+print([limiter.allow(t) for t in (0.0, 0.1, 0.2, 0.3)])  # [True, True, True, False]
+print(limiter.allow(1.05))  # True   (the call at 0.0 has expired)
+print(limiter.allow(1.06))  # False  (0.1, 0.2 and 1.05 are still inside the window)
+print("Rate limiter passed!")  # Rate limiter passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ 21 -->
+            <section class="topic-section is-collapsed" id="sec-21-collection-abcs-and-custom-containers" data-topic="21-collection-abcs-and-custom-containers">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-21-collection-abcs-and-custom-containers">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">21</span>
+                        <h2 id="21-collection-abcs-and-custom-containers" class="topic-title">Collection ABCs &amp; Custom Containers<a class="headerlink"
+                                href="#21-collection-abcs-and-custom-containers" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-21-collection-abcs-and-custom-containers">
+                    <div class="part-section is-collapsed" id="21-collection-abcs-and-custom-containers-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-21-collection-abcs-and-custom-containers-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#21-collection-abcs-and-custom-containers-theory"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-21-collection-abcs-and-custom-containers-theory">
+                            <ul class="meta-strip">
+                                <li><b>Flexible Parameters</b> <code class="big-o o-great">def f(xs: Sequence[float])</code></li>
+                                <li><b>Capability Checks</b> <code class="big-o o-good">isinstance(x, Mapping)</code></li>
+                                <li><b>Custom Sequence</b> <code class="big-o o-good">__getitem__ + __len__</code></li>
+                                <li><b>Custom Dict</b> <code class="big-o o-good">MutableMapping / UserDict</code></li>
+                            </ul>
+                            <p>Python's containers are defined by behaviour, not by class: anything with <code>__len__</code> and <code>__getitem__</code> can act like a sequence, and anything with <code>__getitem__</code>, <code>__iter__</code>, and <code>__len__</code> can act like a read-only mapping. The <code>collections.abc</code> module names these behaviours as abstract base classes (ABCs): <code>Iterable</code>, <code>Sized</code>, <code>Container</code>, <code>Collection</code>, <code>Sequence</code>, <code>MutableSequence</code>, <code>Mapping</code>, <code>MutableMapping</code>, and <code>Set</code>.</p>
+                            <p>ABCs have two everyday uses. In type hints and <code>isinstance</code> checks they let functions accept any suitable container (a <code>Sequence[float]</code> accepts lists, tuples, and ranges). As base classes they let you build your own containers: implement a handful of required methods and inherit dozens of correct helper methods (<code>in</code>, iteration, <code>get</code>, <code>update</code>, <code>index</code>, and more) for free.</p>
+                            <div class="analogy">
+                                <span class="analogy-icon">🎬</span>
+                                <div class="analogy-body">
+                                    <b>Picture it — A Job Description, Not a Family Name</b>
+                                    <p>A hospital does not care which family a doctor comes from, only that they can diagnose and prescribe. <code>Sequence</code> and <code>Mapping</code> are job descriptions: any object that can do the required tasks (<code>__getitem__</code>, <code>__len__</code>) gets the job. Subclassing the ABC is like completing an accredited training course: do the core modules and you are certified for all the related skills automatically.</p>
+                                </div>
+                            </div>
+                            <ol>
+                                <li><strong>The hierarchy:</strong> <code>Iterable</code> (<code>__iter__</code>) → <code>Collection</code> (adds <code>__len__</code> and <code>__contains__</code>) → <code>Sequence</code> (indexed and ordered) / <code>Mapping</code> (key → value) / <code>Set</code>. The <code>Mutable...</code> variants add methods that change the container.</li>
+                                <li><strong>Accept abstract, return concrete:</strong> Annotate parameters with the most general ABC that works (<code>Iterable</code>, <code>Sequence</code>, <code>Mapping</code>) and return concrete types (<code>list</code>, <code>dict</code>). Callers can pass tuples, ranges, or <code>os.environ</code> without converting first.</li>
+                                <li><strong><code>isinstance</code> with ABCs:</strong> <code>isinstance(x, Mapping)</code> is true for <code>dict</code>, <code>OrderedDict</code>, <code>os.environ</code>, and your own mappings; checking <code>type(x) is dict</code> rejects all of them.</li>
+                                <li><strong>Read-only <code>Sequence</code>:</strong> Subclass <code>Sequence</code> and implement <code>__getitem__</code> and <code>__len__</code>; you inherit <code>__iter__</code>, <code>__contains__</code>, <code>__reversed__</code>, <code>index()</code>, and <code>count()</code>.</li>
+                                <li><strong><code>MutableMapping</code>:</strong> Implement five methods (<code>__getitem__</code>, <code>__setitem__</code>, <code>__delitem__</code>, <code>__iter__</code>, <code>__len__</code>) and inherit <code>get</code>, <code>pop</code>, <code>popitem</code>, <code>setdefault</code>, <code>update</code>, <code>keys</code>, <code>items</code>, <code>values</code>, <code>==</code>, and <code>in</code>.</li>
+                                <li><strong>Missing methods fail early:</strong> Instantiating an ABC subclass that forgot a required method raises <code>TypeError</code> immediately, not halfway through a request. <code>SomeABC.__abstractmethods__</code> lists what you must implement.</li>
+                                <li><strong>Do not subclass <code>dict</code> to change behaviour:</strong> The C implementation of <code>dict.__init__</code>, <code>update()</code>, and <code>setdefault()</code> bypasses an overridden <code>__setitem__</code>, so the customisation is applied inconsistently. Subclass <code>collections.UserDict</code> or <code>MutableMapping</code> instead.</li>
+                                <li><strong>Slices are your job:</strong> In a custom <code>__getitem__</code>, <code>obj[1:3]</code> passes a <code>slice</code> object; handle it with <code>range(*index.indices(len(self)))</code>, and support negative indices by adding <code>len(self)</code>.</li>
+                            </ol>
+                            <div class="highlight">
+                                <pre><code data-lang="python">from collections import UserDict
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence, Sized
+
+# 1. isinstance checks against capabilities, not concrete classes
+print(isinstance([1, 2], Sequence), isinstance((1, 2), Sequence))  # True True
+print(isinstance({"a": 1}, Mapping), isinstance({"a": 1}, Sequence))  # True False
+print(isinstance("text", Iterable), isinstance(42, Sized))  # True False
+
+# 2. Accept the most general type you need, return a concrete one
+def mean(values: Sequence[float]) -&gt; float:  # works for lists, tuples, ranges, ...
+    return sum(values) / len(values) if values else 0.0
+
+print(mean([0.9, 0.7]), mean((1, 2, 3)), mean(range(5)))  # 0.8 2.0 2.0
+
+# 3. Sequence: implement __getitem__ + __len__, get the rest for free
+class Batches(Sequence):
+    """A read-only view that splits items into fixed-size batches."""
+    def __init__(self, items: Sequence[str], size: int):
+        self._items, self._size = items, size
+
+    def __len__(self) -&gt; int:
+        return -(-len(self._items) // self._size)  # ceiling division
+
+    def __getitem__(self, index: int) -&gt; list[str]:
+        if index &lt; 0:
+            index += len(self)
+        if not 0 &lt;= index &lt; len(self):
+            raise IndexError("batch index out of range")
+        start = index * self._size
+        return list(self._items[start:start + self._size])
+
+batches = Batches(["a", "b", "c", "d", "e"], size=2)
+print(len(batches), batches[0], batches[-1])  # 3 ['a', 'b'] ['e']
+print(list(batches))            # [['a', 'b'], ['c', 'd'], ['e']]  (__iter__ for free)
+print(["c", "d"] in batches)    # True  (__contains__ for free)
+print(batches.index(["e"]))     # 2     (index() and count() for free)
+print(list(reversed(batches)))  # [['e'], ['c', 'd'], ['a', 'b']]
+
+# 4. Forgetting a required method fails loudly at creation time
+class Broken(Sequence):
+    def __len__(self) -&gt; int:
+        return 0
+
+try:
+    Broken()
+except TypeError as err:
+    print(type(err).__name__)  # TypeError  (abstract method __getitem__ not implemented)
+
+# 5. Don't subclass dict to customise behaviour: dict.update() and the
+#    constructor bypass your __setitem__. Use UserDict or MutableMapping.
+class LowerDict(dict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key.lower(), value)
+
+class LowerUserDict(UserDict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key.lower(), value)
+
+print(LowerDict({"Model": 1}))      # {'Model': 1}  &lt;- the override was skipped
+print(LowerUserDict({"Model": 1}))  # {'model': 1}  &lt;- consistent everywhere
+
+# 6. Check what an ABC gives you for free
+print(sorted(MutableMapping.__abstractmethods__))
+# ['__delitem__', '__getitem__', '__iter__', '__len__', '__setitem__']
+</code></pre>
+                            </div>
+                            <ul class="card-grid">
+                                <li class="is-good"><b>Strength — Write Five Methods, Get Twenty:</b> ABCs turn a small, focused implementation into a container that behaves exactly like the built-ins: it works with <code>in</code>, <code>for</code>, <code>len()</code>, <code>reversed()</code>, and <code>dict</code> helpers, passes <code>isinstance</code> checks, and plugs into any function annotated with <code>Sequence</code> or <code>Mapping</code>.</li>
+                                <li class="is-bad"><b>Weakness — Inherited Helpers Can Be Slow:</b> The free methods are written generically in Python on top of your core methods, so <code>__contains__</code> on a custom <code>Sequence</code> scans every item (O(n)). Override them when you have a faster implementation, and remember that custom containers are slower than the built-ins they imitate.</li>
+                            </ul>
+                            <div class="callout callout-key">
+                                <p><strong>Key idea:</strong> Type parameters with <code>collections.abc</code> types (<code>Iterable</code>, <code>Sequence</code>, <code>Mapping</code>) so functions accept any suitable container. To build your own container, subclass the matching ABC and implement only its abstract methods, and use <code>UserDict</code> or <code>MutableMapping</code>, not <code>dict</code>, when you need custom key handling.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="21-collection-abcs-and-custom-containers-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-21-collection-abcs-and-custom-containers-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#21-collection-abcs-and-custom-containers-questions"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-21-collection-abcs-and-custom-containers-questions">
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Implement <code>CaseInsensitiveDict</code>, a <code>MutableMapping</code> for HTTP headers: lookups, membership, updates, and deletes ignore key case, but iteration returns keys in the casing they were last set with. Support construction from a mapping and from keyword arguments.</p>
+                                <p>Store entries in an internal dict keyed by <code>key.lower()</code>, holding <code>(original_key, value)</code> tuples. Implement the five abstract methods of <code>MutableMapping</code>; then <code>get</code>, <code>pop</code>, <code>update</code>, <code>in</code>, and <code>items()</code> all work automatically, and the constructor can simply call <code>self.update(...)</code>.</p>
+                                <div class="code-tabs" data-label="Answer — Case-Insensitive Headers Dict">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from collections.abc import Iterator, Mapping, MutableMapping
+
+class CaseInsensitiveDict(MutableMapping):
+    def __init__(self, data: Mapping[str, str] | None = None, **kwargs: str):
+        self._store: dict[str, tuple[str, str]] = {}  # lower key -&gt; (original key, value)
+        self.update(data or {}, **kwargs)  # update() comes free and calls __setitem__
+
+    def __setitem__(self, key: str, value: str) -&gt; None:
+        self._store[key.lower()] = (key, value)
+
+    def __getitem__(self, key: str) -&gt; str:
+        return self._store[key.lower()][1]
+
+    def __delitem__(self, key: str) -&gt; None:
+        del self._store[key.lower()]
+
+    def __iter__(self) -&gt; Iterator[str]:
+        return (original for original, _ in self._store.values())
+
+    def __len__(self) -&gt; int:
+        return len(self._store)
+
+    def __repr__(self) -&gt; str:
+        return f"{type(self).__name__}({dict(self.items())})"
+
+# Test cases
+headers = CaseInsensitiveDict({"Content-Type": "application/json"}, Authorization="Bearer x")
+print(headers["content-type"])            # application/json
+print("AUTHORIZATION" in headers)         # True  (__contains__ for free)
+print(headers.get("X-Missing", "none"))   # none  (get() for free)
+headers["CONTENT-TYPE"] = "text/plain"    # overwrites, does not duplicate
+print(len(headers), headers)
+# 2 CaseInsensitiveDict({'CONTENT-TYPE': 'text/plain', 'Authorization': 'Bearer x'})
+print(headers.pop("authorization"), len(headers))  # Bearer x 1
+print("Case-insensitive dict passed!")  # Case-insensitive dict passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Implement <code>TextChunks(text, size, overlap=0)</code>, a read-only <code>Sequence</code> of overlapping text chunks for a RAG pipeline. Chunks are computed on demand, and the class must support <code>len()</code>, positive and negative indexing, slicing (returning a list), iteration, and <code>in</code>.</p>
+                                <p>Each chunk starts <code>size - overlap</code> characters after the previous one. Compute the chunk count with ceiling division in <code>__len__</code>. In <code>__getitem__</code>, handle a <code>slice</code> with <code>range(*index.indices(len(self)))</code>, normalise negative indices, and raise <code>IndexError</code> when out of range, because iteration relies on that <code>IndexError</code> to stop.</p>
+                                <div class="code-tabs" data-label="Answer — Lazy Overlapping Text Chunks">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from collections.abc import Sequence
+
+class TextChunks(Sequence):
+    def __init__(self, text: str, size: int, overlap: int = 0):
+        if not 0 &lt;= overlap &lt; size:
+            raise ValueError("overlap must be &gt;= 0 and smaller than size")
+        self.text, self.size, self.step = text, size, size - overlap
+
+    def __len__(self) -&gt; int:
+        if not self.text:
+            return 0
+        return max(0, -(-(len(self.text) - self.size) // self.step)) + 1
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):  # chunks[1:3] -&gt; list of chunks
+            return [self[i] for i in range(*index.indices(len(self)))]
+        if index &lt; 0:
+            index += len(self)
+        if not 0 &lt;= index &lt; len(self):
+            raise IndexError("chunk index out of range")
+        start = index * self.step
+        return self.text[start:start + self.size]
+
+# Test cases
+chunks = TextChunks("abcdefghij", size=4, overlap=1)
+print(len(chunks), list(chunks))  # 3 ['abcd', 'defg', 'ghij']
+print(chunks[-1], chunks[0:2])    # ghij ['abcd', 'defg']
+print(list(TextChunks("abcdefghijk", size=4, overlap=1)))  # ['abcd', 'defg', 'ghij', 'jk']
+print(len(TextChunks("", size=4)), "defg" in chunks)       # 0 True
+print("Text chunks passed!")  # Text chunks passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ 22 -->
+            <section class="topic-section is-collapsed" id="sec-22-generics" data-topic="22-generics">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-22-generics">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">22</span>
+                        <h2 id="22-generics" class="topic-title">Generics<a class="headerlink"
+                                href="#22-generics" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-22-generics">
+                    <div class="part-section is-collapsed" id="22-generics-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-22-generics-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#22-generics-theory"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-22-generics-theory">
+                            <ul class="meta-strip">
+                                <li><b>Generic Function</b> <code class="big-o o-great">def first[T](xs: Sequence[T]) -&gt; T</code></li>
+                                <li><b>Generic Class</b> <code class="big-o o-great">class Stack[T]: ...</code></li>
+                                <li><b>Bounded Type</b> <code class="big-o o-good">[K: Hashable]</code></li>
+                                <li><b>Structural Typing</b> <code class="big-o o-good">class P(Protocol): ...</code></li>
+                            </ul>
+                            <p>Generics let one function or class work with many types while keeping the link between them. <code>def first[T](items: Sequence[T]) -&gt; T</code> tells a type checker that a list of <code>str</code> gives back a <code>str</code> and a tuple of <code>float</code> gives back a <code>float</code>, instead of losing everything to <code>Any</code>. You already use generic types every day: <code>list[str]</code>, <code>dict[str, int]</code>, and <code>Sequence[float]</code> are all generics with their type parameters filled in.</p>
+                            <p>Python 3.12 introduced a compact syntax (PEP 695): type parameters go in square brackets after the name (<code>def f[T]</code>, <code>class Box[T]</code>, <code>type Pair[T] = ...</code>). Older code declares them with <code>T = TypeVar("T")</code> and <code>class Box(Generic[T])</code>, so you need to read both forms. Generics are a static-typing feature: Python does not check them at runtime, but tools such as mypy, pyright, and IDEs use them to catch bugs and power autocomplete.</p>
+                            <div class="analogy">
+                                <span class="analogy-icon">🎬</span>
+                                <div class="analogy-body">
+                                    <b>Picture it — A Labelled Shipping Container</b>
+                                    <p>A shipping container is built once, but each one is labelled with what it holds: "bananas" or "laptops". The label (<code>Stack[str]</code>) lets inspectors (type checkers) spot a laptop being loaded into the banana container before the ship leaves. The container itself (the runtime object) does not read the label, so a careless worker can still sneak the wrong cargo in if nobody checks.</p>
+                                </div>
+                            </div>
+                            <ol>
+                                <li><strong>Type parameter:</strong> A placeholder such as <code>T</code> that stands for "some type, decided at each use". Using the same <code>T</code> in several places (parameter and return) ties those types together.</li>
+                                <li><strong>3.12+ syntax:</strong> <code>def first[T](items: Sequence[T]) -&gt; T</code>, <code>class Stack[T]:</code>, and <code>type Pair[T] = tuple[T, T]</code>. The parameters are scoped to that function, class, or alias, so no module-level <code>TypeVar</code> is needed.</li>
+                                <li><strong>Legacy syntax:</strong> <code>T = TypeVar("T")</code>, then <code>def first(items: Sequence[T]) -&gt; T</code> and <code>class Stack(Generic[T])</code>. It means exactly the same and is required for Python 3.11 and earlier.</li>
+                                <li><strong>Bounds:</strong> <code>[K: Hashable]</code> (legacy: <code>TypeVar("K", bound=Hashable)</code>) means "any subtype of <code>Hashable</code>", so the body may rely on that type's abilities.</li>
+                                <li><strong>Constraints:</strong> <code>[S: (str, bytes)]</code> means "exactly <code>str</code> or exactly <code>bytes</code>", so <code>concat("a", b"b")</code> is rejected while each call keeps its own precise type.</li>
+                                <li><strong><code>Protocol</code>:</strong> Describes the methods a type must have, with no inheritance required (static duck typing). Combine it with a bound, for example <code>[C: SupportsLessThan]</code>, to accept anything that can be compared.</li>
+                                <li><strong>Runtime erasure:</strong> <code>Stack[str]()</code> creates an ordinary <code>Stack</code>; nothing stops <code>push(42)</code> at runtime. Run mypy or pyright in CI to enforce the types, and use validation libraries when data really must be checked at runtime.</li>
+                                <li><strong>Variance in one sentence:</strong> <code>list[int]</code> is not a <code>list[float]</code> (a function could append a float to it), but <code>Sequence[int]</code> is a <code>Sequence[float]</code> because sequences are read-only; another reason to accept <code>Sequence</code> instead of <code>list</code> in parameters.</li>
+                                <li><strong>Newer additions:</strong> Python 3.13 added default values for type parameters (<code>class Box[T = str]</code>), and <code>ParamSpec</code> (<code>[**P]</code>) types decorators that preserve the wrapped function's signature.</li>
+                            </ol>
+                            <div class="highlight">
+                                <pre><code data-lang="python">from collections.abc import Callable, Hashable, Iterable, Sequence
+from typing import Protocol, TypeVar
+
+# 1. Generic function (Python 3.12+ syntax): T is filled in at each call site
+def first[T](items: Sequence[T], default: T | None = None) -&gt; T | None:
+    return items[0] if items else default
+
+name = first(["ada", "linus"])  # a type checker infers: str | None
+score = first((0.9, 0.7))       # a type checker infers: float | None
+print(name, score, first([]))   # ada 0.9 None
+
+# 2. The same function in pre-3.12 syntax (still common in real codebases)
+T = TypeVar("T")
+
+def last(items: Sequence[T]) -&gt; T:
+    return items[-1]
+
+print(last("xyz"))  # z
+
+# 3. Generic class: one implementation, type-safe for any element type
+class Stack[T]:
+    def __init__(self) -&gt; None:
+        self._items: list[T] = []
+
+    def push(self, item: T) -&gt; None:
+        self._items.append(item)
+
+    def pop(self) -&gt; T:
+        if not self._items:
+            raise IndexError("pop from empty stack")
+        return self._items.pop()
+
+    def __len__(self) -&gt; int:
+        return len(self._items)
+
+calls = Stack[str]()          # explicit parameter; Stack() lets the checker infer it
+calls.push("search")
+calls.push("summarise")
+print(calls.pop(), len(calls))  # summarise 1
+# calls.push(42)  -&gt; type checker error: expected "str", got "int"
+
+# 4. Generics are erased at runtime: annotations are NOT enforced while running
+calls.push(42)  # runs fine, which is why you run mypy or pyright in CI
+print(len(calls))  # 2
+
+# 5. Several type parameters, plus a bound: K must be hashable
+def group_by[T, K: Hashable](items: Iterable[T], key: Callable[[T], K]) -&gt; dict[K, list[T]]:
+    groups: dict[K, list[T]] = {}
+    for item in items:
+        groups.setdefault(key(item), []).append(item)
+    return groups
+
+print(group_by(["apple", "avocado", "banana"], key=lambda w: w[0]))
+# {'a': ['apple', 'avocado'], 'b': ['banana']}
+
+# 6. Constrained type parameter: exactly str OR bytes, never a mix
+def concat[S: (str, bytes)](a: S, b: S) -&gt; S:
+    return a + b
+
+print(concat("tool", "_call"), concat(b"ab", b"cd"))  # tool_call b'abcd'
+
+# 7. Protocol: structural typing, i.e. "anything with these methods" (no inheritance)
+class SupportsLessThan(Protocol):
+    def __lt__(self, other, /) -&gt; bool: ...
+
+def smallest[C: SupportsLessThan](items: Iterable[C]) -&gt; C:
+    return min(items)
+
+print(smallest([3, 1, 2]), smallest(["b", "a"]))  # 1 a
+
+# 8. Generic type alias (3.12+)
+type Pair[T] = tuple[T, T]
+type Scores = dict[str, list[float]]
+
+def swap[T](pair: Pair[T]) -&gt; Pair[T]:
+    return pair[1], pair[0]
+
+print(swap(("q", "a")))  # ('a', 'q')
+print(Stack.__type_params__, Pair.__value__)  # (T,) tuple[T, T]
+</code></pre>
+                            </div>
+                            <ul class="card-grid">
+                                <li class="is-good"><b>Strength — Reusable Code That Keeps Its Types:</b> One generic class or helper serves every element type while the type checker still knows exactly what goes in and what comes out, giving precise autocomplete and catching mixed-type bugs before the code runs.</li>
+                                <li class="is-bad"><b>Weakness — Static Only, and Easy to Over-Engineer:</b> Generic annotations are ignored at runtime, so they protect you only if a type checker actually runs. Deep stacks of type parameters, bounds, and protocols can make simple code hard to read; add generics when a function or class is genuinely reused across types.</li>
+                            </ul>
+                            <div class="callout callout-key">
+                                <p><strong>Key idea:</strong> Use a type parameter whenever the output type depends on the input type: <code>def first[T](items: Sequence[T]) -&gt; T</code>, <code>class Stack[T]</code>. Add bounds or <code>Protocol</code>s to state what the type must support, accept abstract types like <code>Sequence</code> in parameters, and run a type checker, because Python itself does not enforce generics.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="part-section is-collapsed" id="22-generics-questions">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-22-generics-questions">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-questions"></span>
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#22-generics-questions"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-counter">2</span>
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-22-generics-questions">
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Implement a generic <code>Registry[T]</code> for an agent framework: <code>register(name, item)</code> stores an item (raising <code>ValueError</code> for duplicate names), <code>get(name)</code> returns it with its precise type (raising a <code>KeyError</code> that lists the available names), and <code>names()</code> returns the sorted names. Show it holding both tool functions and model prices.</p>
+                                <p>Declare <code>class Registry[T]:</code> and store items in <code>self._items: dict[str, T]</code>. Annotate <code>register(self, name: str, item: T)</code> and <code>get(self, name: str) -&gt; T</code>. Re-raise a missing key with <code>raise KeyError(...) from None</code> to hide the internal traceback, then create <code>Registry[Callable[[str], str]]</code> and <code>Registry[float]</code> instances.</p>
+                                <div class="code-tabs" data-label="Answer — Generic Registry">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from collections.abc import Callable
+
+class Registry[T]:
+    def __init__(self, kind: str) -&gt; None:
+        self.kind = kind
+        self._items: dict[str, T] = {}
+
+    def register(self, name: str, item: T) -&gt; None:
+        if name in self._items:
+            raise ValueError(f"{self.kind} {name!r} is already registered")
+        self._items[name] = item
+
+    def get(self, name: str) -&gt; T:
+        try:
+            return self._items[name]
+        except KeyError:
+            available = ", ".join(sorted(self._items)) or "none"
+            raise KeyError(f"Unknown {self.kind} {name!r}; available: {available}") from None
+
+    def names(self) -&gt; list[str]:
+        return sorted(self._items)
+
+# Test cases
+tools: Registry[Callable[[str], str]] = Registry("tool")
+tools.register("upper", str.upper)
+tools.register("reverse", lambda s: s[::-1])
+print(tools.get("reverse")("agent"))  # tnega
+print(tools.names())                  # ['reverse', 'upper']
+
+prices: Registry[float] = Registry("model price")
+prices.register("gpt-4o-mini", 0.15)
+print(prices.get("gpt-4o-mini") * 2)  # 0.3
+
+try:
+    tools.get("search")
+except KeyError as err:
+    print(err.args[0])  # Unknown tool 'search'; available: reverse, upper
+try:
+    tools.register("upper", str.lower)
+except ValueError as err:
+    print(err)  # tool 'upper' is already registered
+print("Registry passed!")  # Registry passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Interview question</b>
+                                <p class="worked-q">Write a generic <code>top_k(items, k, key)</code> that returns the <code>k</code> items with the highest <code>key(item)</code> score, preserving the element type, for example to rank retrieved chunks. Do it without sorting the whole input.</p>
+                                <p>Use the signature <code>def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -&gt; list[T]</code> and delegate to <code>heapq.nlargest(k, items, key=key)</code>, which runs in O(n log k). Return <code>[]</code> when <code>k &lt;= 0</code>.</p>
+                                <div class="code-tabs" data-label="Answer — Generic Top-K with heapq">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">import heapq
+from collections.abc import Callable, Iterable
+
+def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -&gt; list[T]:
+    if k &lt;= 0:
+        return []
+    return heapq.nlargest(k, items, key=key)  # O(n log k), no full sort
+
+# Test cases
+hits = [("doc-1", 0.42), ("doc-2", 0.91), ("doc-3", 0.77), ("doc-4", 0.88)]
+print(top_k(hits, 2, key=lambda h: h[1]))  # [('doc-2', 0.91), ('doc-4', 0.88)]
+print(top_k(["rag", "agents", "mcp"], 1, key=len))  # ['agents']
+print(top_k(range(10), 3, key=lambda n: -abs(n - 4)))  # [4, 3, 5]
+print(top_k([], 3, key=float), top_k(hits, 0, key=lambda h: h[1]))  # [] []
+print("Top-k passed!")  # Top-k passed!
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ Unit 7 -->
+            <div class="unit-divider" id="unit-7">
+                <div class="unit-divider-badge">Unit 7</div>
+                <div class="unit-divider-text">
+                    <h2 class="unit-divider-title">Advanced Python Features<a class="headerlink" href="#unit-7"
+                            title="Permanent link">#</a></h2>
+                    <p class="unit-divider-desc">Lazy generators, resource-safe context managers and file I/O, decorators, and text pattern matching with regular expressions.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================ 23 -->
+            <section class="topic-section is-collapsed" id="sec-23-generators-and-iterators" data-topic="23-generators-and-iterators">
+                <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
+                    aria-controls="content-23-generators-and-iterators">
+                    <div class="topic-header-main">
+                        <span class="topic-badge">23</span>
+                        <h2 id="23-generators-and-iterators" class="topic-title">Generators &amp; Iterators<a class="headerlink"
+                                href="#23-generators-and-iterators" title="Permanent link">#</a></h2>
+                    </div>
+                    <div class="topic-header-meta">
+                        <span class="topic-chevron" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+                <div class="topic-content" id="content-23-generators-and-iterators">
+                    <div class="part-section is-collapsed" id="23-generators-and-iterators-theory">
+                        <div class="part-header" role="button" tabindex="0" aria-expanded="false"
+                            aria-controls="body-23-generators-and-iterators-theory">
+                            <div class="part-header-left">
+                                <span class="part-indicator ind-theory"></span>
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#23-generators-and-iterators-theory"
+                                        title="Permanent link">#</a></h3>
+                            </div>
+                            <div class="part-header-right">
+                                <span class="part-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="part-body" id="body-23-generators-and-iterators-theory">
                             <ul class="meta-strip">
                                 <li><b>Lazy Function</b> <code class="big-o o-great">yield value</code></li>
                                 <li><b>Generator Expression</b> <code class="big-o o-great">sum(x for x in items)</code></li>
@@ -4903,12 +5640,12 @@ print(list(non_empty(read_lines(raw))))  # ['alpha', 'beta', 'gamma']
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="20-generators-and-iterators-questions">
+                    <div class="part-section is-collapsed" id="23-generators-and-iterators-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-20-generators-and-iterators-questions">
+                            aria-controls="body-23-generators-and-iterators-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
-                                <h3 class="part-heading">Questions<a class="headerlink" href="#20-generators-and-iterators-questions"
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#23-generators-and-iterators-questions"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -4921,7 +5658,7 @@ print(list(non_empty(read_lines(raw))))  # ['alpha', 'beta', 'gamma']
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-20-generators-and-iterators-questions">
+                        <div class="part-body" id="body-23-generators-and-iterators-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Write a generator <code>read_jsonl(lines)</code> that yields parsed records from JSON Lines text (one JSON object per line), skipping blank and malformed lines. Use it to compute the average <code>total_ms</code> without loading all records into a list.</p>
@@ -4966,14 +5703,14 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                 </div>
             </section>
 
-            <!-- ============================================================ 21 -->
-            <section class="topic-section is-collapsed" id="sec-21-context-managers-and-file-io" data-topic="21-context-managers-and-file-io">
+            <!-- ============================================================ 24 -->
+            <section class="topic-section is-collapsed" id="sec-24-context-managers-and-file-io" data-topic="24-context-managers-and-file-io">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-21-context-managers-and-file-io">
+                    aria-controls="content-24-context-managers-and-file-io">
                     <div class="topic-header-main">
-                        <span class="topic-badge">21</span>
-                        <h2 id="21-context-managers-and-file-io" class="topic-title">Context Managers &amp; File I/O<a class="headerlink"
-                                href="#21-context-managers-and-file-io" title="Permanent link">#</a></h2>
+                        <span class="topic-badge">24</span>
+                        <h2 id="24-context-managers-and-file-io" class="topic-title">Context Managers &amp; File I/O<a class="headerlink"
+                                href="#24-context-managers-and-file-io" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -4984,13 +5721,13 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-21-context-managers-and-file-io">
-                    <div class="part-section is-collapsed" id="21-context-managers-and-file-io-theory">
+                <div class="topic-content" id="content-24-context-managers-and-file-io">
+                    <div class="part-section is-collapsed" id="24-context-managers-and-file-io-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-21-context-managers-and-file-io-theory">
+                            aria-controls="body-24-context-managers-and-file-io-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#21-context-managers-and-file-io-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#24-context-managers-and-file-io-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5002,7 +5739,7 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-21-context-managers-and-file-io-theory">
+                        <div class="part-body" id="body-24-context-managers-and-file-io-theory">
                             <ul class="meta-strip">
                                 <li><b>Guaranteed Cleanup</b> <code class="big-o o-great">with open(path) as f:</code></li>
                                 <li><b>Explicit Encoding</b> <code class="big-o o-great">encoding="utf-8"</code></li>
@@ -5123,12 +5860,12 @@ except TimeoutError as err:
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="21-context-managers-and-file-io-questions">
+                    <div class="part-section is-collapsed" id="24-context-managers-and-file-io-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-21-context-managers-and-file-io-questions">
+                            aria-controls="body-24-context-managers-and-file-io-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
-                                <h3 class="part-heading">Questions<a class="headerlink" href="#21-context-managers-and-file-io-questions"
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#24-context-managers-and-file-io-questions"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5141,7 +5878,7 @@ except TimeoutError as err:
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-21-context-managers-and-file-io-questions">
+                        <div class="part-body" id="body-24-context-managers-and-file-io-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Write a context manager <code>atomic_write(path)</code> that yields a file handle to a temporary file and only replaces the target file if the <code>with</code> block completes without errors, so a crash never leaves a half-written config file behind.</p>
@@ -5189,14 +5926,14 @@ print("Atomic write passed!")  # Atomic write passed!
                 </div>
             </section>
 
-            <!-- ============================================================ 22 -->
-            <section class="topic-section is-collapsed" id="sec-22-decorators" data-topic="22-decorators">
+            <!-- ============================================================ 25 -->
+            <section class="topic-section is-collapsed" id="sec-25-decorators" data-topic="25-decorators">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-22-decorators">
+                    aria-controls="content-25-decorators">
                     <div class="topic-header-main">
-                        <span class="topic-badge">22</span>
-                        <h2 id="22-decorators" class="topic-title">Decorators<a class="headerlink"
-                                href="#22-decorators" title="Permanent link">#</a></h2>
+                        <span class="topic-badge">25</span>
+                        <h2 id="25-decorators" class="topic-title">Decorators<a class="headerlink"
+                                href="#25-decorators" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -5207,13 +5944,13 @@ print("Atomic write passed!")  # Atomic write passed!
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-22-decorators">
-                    <div class="part-section is-collapsed" id="22-decorators-theory">
+                <div class="topic-content" id="content-25-decorators">
+                    <div class="part-section is-collapsed" id="25-decorators-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-22-decorators-theory">
+                            aria-controls="body-25-decorators-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#22-decorators-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#25-decorators-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5225,7 +5962,7 @@ print("Atomic write passed!")  # Atomic write passed!
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-22-decorators-theory">
+                        <div class="part-body" id="body-25-decorators-theory">
                             <ul class="meta-strip">
                                 <li><b>Function Wrapper</b> <code class="big-o o-great">@deco  ≡  fn = deco(fn)</code></li>
                                 <li><b>Preserve Metadata</b> <code class="big-o o-great">@functools.wraps(fn)</code></li>
@@ -5341,12 +6078,12 @@ print(fetch_price.cache_info().hits)  # 1
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="22-decorators-questions">
+                    <div class="part-section is-collapsed" id="25-decorators-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-22-decorators-questions">
+                            aria-controls="body-25-decorators-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
-                                <h3 class="part-heading">Questions<a class="headerlink" href="#22-decorators-questions"
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#25-decorators-questions"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5359,7 +6096,7 @@ print(fetch_price.cache_info().hits)  # 1
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-22-decorators-questions">
+                        <div class="part-body" id="body-25-decorators-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Implement a <code>memoize</code> decorator (without using <code>lru_cache</code>) that caches results for both positional and keyword arguments, preserves the function name, and exposes the cache as <code>fn.cache</code>. Use it to compute <code>fib(50)</code> instantly.</p>
@@ -5401,14 +6138,14 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                 </div>
             </section>
 
-            <!-- ============================================================ 23 -->
-            <section class="topic-section is-collapsed" id="sec-23-regular-expressions" data-topic="23-regular-expressions">
+            <!-- ============================================================ 26 -->
+            <section class="topic-section is-collapsed" id="sec-26-regular-expressions" data-topic="26-regular-expressions">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-23-regular-expressions">
+                    aria-controls="content-26-regular-expressions">
                     <div class="topic-header-main">
-                        <span class="topic-badge">23</span>
-                        <h2 id="23-regular-expressions" class="topic-title">Regular Expressions<a class="headerlink"
-                                href="#23-regular-expressions" title="Permanent link">#</a></h2>
+                        <span class="topic-badge">26</span>
+                        <h2 id="26-regular-expressions" class="topic-title">Regular Expressions<a class="headerlink"
+                                href="#26-regular-expressions" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -5419,13 +6156,13 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-23-regular-expressions">
-                    <div class="part-section is-collapsed" id="23-regular-expressions-theory">
+                <div class="topic-content" id="content-26-regular-expressions">
+                    <div class="part-section is-collapsed" id="26-regular-expressions-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-23-regular-expressions-theory">
+                            aria-controls="body-26-regular-expressions-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#23-regular-expressions-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#26-regular-expressions-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5437,7 +6174,7 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-23-regular-expressions-theory">
+                        <div class="part-body" id="body-26-regular-expressions-theory">
                             <ul class="meta-strip">
                                 <li><b>Search &amp; Validate</b> <code class="big-o o-great">re.search(), re.fullmatch()</code></li>
                                 <li><b>Extract All</b> <code class="big-o o-great">re.findall(), re.finditer()</code></li>
@@ -5506,12 +6243,12 @@ print(re.escape("price (USD)?"))                       # price\ \(USD\)\?
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="23-regular-expressions-questions">
+                    <div class="part-section is-collapsed" id="26-regular-expressions-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-23-regular-expressions-questions">
+                            aria-controls="body-26-regular-expressions-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
-                                <h3 class="part-heading">Questions<a class="headerlink" href="#23-regular-expressions-questions"
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#26-regular-expressions-questions"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5524,7 +6261,7 @@ print(re.escape("price (USD)?"))                       # price\ \(USD\)\?
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-23-regular-expressions-questions">
+                        <div class="part-body" id="body-26-regular-expressions-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Write <code>extract_json(reply: str) -&gt; dict | None</code> that extracts the first JSON object from an LLM reply. The JSON may be wrapped in a fenced code block (with or without a <code>json</code> language tag) or embedded directly in prose. Return <code>None</code> if nothing parseable is found.</p>
@@ -5566,24 +6303,24 @@ print("Extract JSON passed!")  # Extract JSON passed!
                 </div>
             </section>
 
-            <!-- ============================================================ Unit 7 -->
-            <div class="unit-divider" id="unit-7">
-                <div class="unit-divider-badge">Unit 7</div>
+            <!-- ============================================================ Unit 8 -->
+            <div class="unit-divider" id="unit-8">
+                <div class="unit-divider-badge">Unit 8</div>
                 <div class="unit-divider-text">
-                    <h2 class="unit-divider-title">Concurrency &amp; Parallelism<a class="headerlink" href="#unit-7"
+                    <h2 class="unit-divider-title">Concurrency &amp; Parallelism<a class="headerlink" href="#unit-8"
                             title="Permanent link">#</a></h2>
                     <p class="unit-divider-desc">Doing several things at once: async/await for high-volume I/O, threads for blocking I/O, and processes for CPU-heavy work.</p>
                 </div>
             </div>
 
-            <!-- ============================================================ 24 -->
-            <section class="topic-section is-collapsed" id="sec-24-async-and-await" data-topic="24-async-and-await">
+            <!-- ============================================================ 27 -->
+            <section class="topic-section is-collapsed" id="sec-27-async-and-await" data-topic="27-async-and-await">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-24-async-and-await">
+                    aria-controls="content-27-async-and-await">
                     <div class="topic-header-main">
-                        <span class="topic-badge">24</span>
-                        <h2 id="24-async-and-await" class="topic-title">Async / Await<a class="headerlink"
-                                href="#24-async-and-await" title="Permanent link">#</a></h2>
+                        <span class="topic-badge">27</span>
+                        <h2 id="27-async-and-await" class="topic-title">Async / Await<a class="headerlink"
+                                href="#27-async-and-await" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -5594,13 +6331,13 @@ print("Extract JSON passed!")  # Extract JSON passed!
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-24-async-and-await">
-                    <div class="part-section is-collapsed" id="24-async-and-await-theory">
+                <div class="topic-content" id="content-27-async-and-await">
+                    <div class="part-section is-collapsed" id="27-async-and-await-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-24-async-and-await-theory">
+                            aria-controls="body-27-async-and-await-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#24-async-and-await-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#27-async-and-await-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5612,7 +6349,7 @@ print("Extract JSON passed!")  # Extract JSON passed!
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-24-async-and-await-theory">
+                        <div class="part-body" id="body-27-async-and-await-theory">
                             <ul class="meta-strip">
                                 <li><b>Coroutine Function</b> <code class="big-o o-great">async def fetch(): ...</code>
                                 </li>
@@ -5788,13 +6525,13 @@ asyncio.run(main())
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="24-async-and-await-questions">
+                    <div class="part-section is-collapsed" id="27-async-and-await-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-24-async-and-await-questions">
+                            aria-controls="body-27-async-and-await-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
                                 <h3 class="part-heading">Questions<a class="headerlink"
-                                        href="#24-async-and-await-questions" title="Permanent link">#</a></h3>
+                                        href="#27-async-and-await-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
                                 <span class="part-counter">1</span>
@@ -5806,7 +6543,7 @@ asyncio.run(main())
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-24-async-and-await-questions">
+                        <div class="part-body" id="body-27-async-and-await-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Write an asynchronous function
@@ -5858,14 +6595,14 @@ asyncio.run(run_tests())
                 </div>
             </section>
 
-            <!-- ============================================================ 25 -->
-            <section class="topic-section is-collapsed" id="sec-25-parallel-processing" data-topic="25-parallel-processing">
+            <!-- ============================================================ 28 -->
+            <section class="topic-section is-collapsed" id="sec-28-parallel-processing" data-topic="28-parallel-processing">
                 <div class="topic-header" role="button" tabindex="0" aria-expanded="false"
-                    aria-controls="content-25-parallel-processing">
+                    aria-controls="content-28-parallel-processing">
                     <div class="topic-header-main">
-                        <span class="topic-badge">25</span>
-                        <h2 id="25-parallel-processing" class="topic-title">Parallel Processing<a class="headerlink"
-                                href="#25-parallel-processing" title="Permanent link">#</a></h2>
+                        <span class="topic-badge">28</span>
+                        <h2 id="28-parallel-processing" class="topic-title">Parallel Processing<a class="headerlink"
+                                href="#28-parallel-processing" title="Permanent link">#</a></h2>
                     </div>
                     <div class="topic-header-meta">
                         <span class="topic-chevron" aria-hidden="true">
@@ -5876,13 +6613,13 @@ asyncio.run(run_tests())
                         </span>
                     </div>
                 </div>
-                <div class="topic-content" id="content-25-parallel-processing">
-                    <div class="part-section is-collapsed" id="25-parallel-processing-theory">
+                <div class="topic-content" id="content-28-parallel-processing">
+                    <div class="part-section is-collapsed" id="28-parallel-processing-theory">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-25-parallel-processing-theory">
+                            aria-controls="body-28-parallel-processing-theory">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-theory"></span>
-                                <h3 class="part-heading">Theory<a class="headerlink" href="#25-parallel-processing-theory"
+                                <h3 class="part-heading">Theory<a class="headerlink" href="#28-parallel-processing-theory"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -5894,7 +6631,7 @@ asyncio.run(run_tests())
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-25-parallel-processing-theory">
+                        <div class="part-body" id="body-28-parallel-processing-theory">
                             <ul class="meta-strip">
                                 <li><b>I/O-Bound Work</b> <code class="big-o o-great">ThreadPoolExecutor(max_workers=n)</code></li>
                                 <li><b>CPU-Bound Work</b> <code class="big-o o-great">ProcessPoolExecutor()</code></li>
@@ -6014,12 +6751,12 @@ if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this
                             </div>
                         </div>
                     </div>
-                    <div class="part-section is-collapsed" id="25-parallel-processing-questions">
+                    <div class="part-section is-collapsed" id="28-parallel-processing-questions">
                         <div class="part-header" role="button" tabindex="0" aria-expanded="false"
-                            aria-controls="body-25-parallel-processing-questions">
+                            aria-controls="body-28-parallel-processing-questions">
                             <div class="part-header-left">
                                 <span class="part-indicator ind-questions"></span>
-                                <h3 class="part-heading">Questions<a class="headerlink" href="#25-parallel-processing-questions"
+                                <h3 class="part-heading">Questions<a class="headerlink" href="#28-parallel-processing-questions"
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
@@ -6032,7 +6769,7 @@ if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this
                                 </span>
                             </div>
                         </div>
-                        <div class="part-body" id="body-25-parallel-processing-questions">
+                        <div class="part-body" id="body-28-parallel-processing-questions">
                             <div class="worked">
                                 <b>Interview question</b>
                                 <p class="worked-q">Write <code>fetch_all(urls, fetch, max_workers=5)</code> that calls a blocking <code>fetch(url)</code> function for every URL concurrently using a thread pool. Return two dictionaries, successful results and error messages, both keyed by URL, so that one failing URL never cancels the rest.</p>

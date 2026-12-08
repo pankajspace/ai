@@ -1,7 +1,7 @@
 <!--
 Source: python-my-course.html
 Title: Python My Course | TechToday
-Description: Fast-track Python essentials for everyday programming — variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules & imports, virtual environments, environment variables, logging, generators, context managers & file I/O, decorators, regular expressions, async/await, and parallel processing.
+Description: Fast-track Python essentials for everyday programming — variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules & imports, virtual environments, environment variables, logging, the collections module, collection ABCs & custom containers, generics, generators, context managers & file I/O, decorators, regular expressions, async/await, and parallel processing.
 -->
 
 Navigation: [TechToday](../../../index.html) · [← Programming Languages](../programming-languages.html)
@@ -10,7 +10,7 @@ Navigation: [TechToday](../../../index.html) · [← Programming Languages](../p
 
 # Python My Course
 
-The high-yield Python course reference, ordered from everyday essentials to advanced techniques: core syntax, type hints, keywords, collections, functions, error handling, practical OOP, modules & imports, virtual environments, environment variables, logging, generators, context managers, decorators, regex, async/await concurrency, and parallel processing with threads and processes.
+The high-yield Python course reference, ordered from everyday essentials to advanced techniques: core syntax, type hints, keywords, collections, functions, error handling, practical OOP, modules & imports, virtual environments, environment variables, logging, the collections module, custom containers, generics, generators, context managers, decorators, regex, async/await concurrency, and parallel processing with threads and processes.
 
 <a id="table-of-contents"></a>
 
@@ -35,12 +35,15 @@ The high-yield Python course reference, ordered from everyday essentials to adva
 17. [Virtual Environments](#17-virtual-environments)
 18. [Environment Variables & Configuration](#18-environment-variables-and-configuration)
 19. [Logging](#19-logging)
-20. [Generators & Iterators](#20-generators-and-iterators)
-21. [Context Managers & File I/O](#21-context-managers-and-file-io)
-22. [Decorators](#22-decorators)
-23. [Regular Expressions](#23-regular-expressions)
-24. [Async / Await](#24-async-and-await)
-25. [Parallel Processing](#25-parallel-processing)
+20. [The collections Module](#20-collections-module)
+21. [Collection ABCs & Custom Containers](#21-collection-abcs-and-custom-containers)
+22. [Generics](#22-generics)
+23. [Generators & Iterators](#23-generators-and-iterators)
+24. [Context Managers & File I/O](#24-context-managers-and-file-io)
+25. [Decorators](#25-decorators)
+26. [Regular Expressions](#26-regular-expressions)
+27. [Async / Await](#27-async-and-await)
+28. [Parallel Processing](#28-parallel-processing)
 
 ---
 
@@ -221,7 +224,7 @@ Type hints you will meet constantly in real codebases (and in older code written
 2. Legacy `typing` spellings: `Optional[str]` is `str | None`, `Union[int, str]` is `int | str`, and `List[str]` / `Dict[str, Any]` are `list[str]` / `dict[str, Any]`. Read them fluently, but prefer the modern forms in new code.
 3. `Any`: Opts a value out of type checking — handy for raw JSON (`dict[str, Any]`), but use it sparingly.
 4. `Iterable[T]` / `Iterator[T]`: Import from `collections.abc` to accept any iterable (lists, tuples, generators) instead of demanding a `list`.
-5. `TypeVar`: Links input and output types in generic functions: `def first(items: list[T]) -> T`.
+5. `TypeVar`: Links input and output types in generic functions: `def first(items: list[T]) -> T`. Topic 22 covers generics in depth.
 6. `TypedDict` & Pydantic: Describe dictionary shapes (`typing.TypedDict`) and validated models (the third-party Pydantic library).
 
 ```python
@@ -1359,7 +1362,7 @@ The same syntax builds dictionaries and sets, flattens nested lists, and (withou
 1. Dict comprehension: `{key_expr: value_expr for item in items}` — build lookups such as `{u["id"]: u for u in users}`.
 2. Set comprehension: `{expr for item in items}` — unique values, e.g. distinct domains or sources.
 3. Flattening: `[x for row in rows for x in row]` — read the `for` clauses left to right, exactly like nested loops.
-4. Generator expression: `sum(len(d) for d in docs)` — no brackets, no intermediate list (see topic 20).
+4. Generator expression: `sum(len(d) for d in docs)` — no brackets, no intermediate list (see topic 23).
 
 ```python
 # Dict comprehension: build a lookup table
@@ -3038,13 +3041,578 @@ print("Redact secrets passed!")  # Redact secrets passed!
 
 <a id="unit-6"></a>
 
-## Unit 6 — Advanced Python Features
+## Unit 6 — Collections & Generics
+
+Specialised containers from the collections module, building your own containers on collections.abc, and writing type-safe reusable code with generics.
+
+<a id="20-collections-module"></a>
+
+## 20. The collections Module
+
+- **Queue / Sliding Window** `deque(maxlen=n)` <!-- great -->
+- **Named Records** `namedtuple("Chunk", fields)` <!-- great -->
+- **LRU Ordering** `OrderedDict.move_to_end(k)` <!-- good -->
+- **Layered Config** `ChainMap(cli, env, defaults)` <!-- good -->
+
+The `collections` module adds specialised containers on top of the built-in `list`, `dict`, `tuple`, and `set`. Each one replaces a pattern you would otherwise hand-code, usually with better performance and fewer bugs. `Counter` and `defaultdict` were introduced in the Dictionaries topic; this topic covers the rest of the module and the more advanced uses of those two.
+
+In AI projects they show up everywhere: `deque(maxlen=n)` keeps the last few chat turns as conversation memory, `deque` also powers task queues and breadth-first crawls, `namedtuple` gives search hits readable fields, `Counter` aggregates token usage, `OrderedDict` implements LRU caches for embeddings, and `ChainMap` layers CLI flags over environment settings over defaults.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Toolbox Beyond the Basic Screwdriver**
+>
+> A plain `list` or `dict` is a universal screwdriver: it can do almost anything, slowly. The `collections` module is the rest of the toolbox: a conveyor belt that loads from both ends (`deque`), labelled storage boxes (`namedtuple`), a tally counter (`Counter`), a shelf that remembers what was used last (`OrderedDict`), and transparent stacked overlays where the top sheet wins (`ChainMap`).
+
+Key everyday patterns:
+1. `deque`: A double-ended queue with O(1) `append`, `appendleft`, `pop`, and `popleft`. Use it instead of `list.pop(0)` or `list.insert(0, x)`, which are O(n). Indexing into the middle is O(n), so it is not a list replacement.
+2. `deque(maxlen=n)`: A bounded buffer: appending to a full deque silently drops the item at the opposite end. Ideal for "last N messages", rolling averages, and recent-log buffers.
+3. `namedtuple`: Creates a tuple subclass with named fields: readable (`hit.score`), immutable, hashable, and as light as a tuple. `_replace()` returns a modified copy and `_asdict()` converts to a dict. `typing.NamedTuple` is the class-syntax version with type hints.
+4. `Counter` arithmetic: `update()` adds counts (unlike `dict.update`, which replaces), `total()` sums all counts, `+` / `-` combine counters and keep only positive results, and `&` / `|` give the minimum / maximum per key.
+5. Nested `defaultdict`: `defaultdict(lambda: defaultdict(list))` builds two-level groupings such as `scores[model][metric].append(x)` without any key checks.
+6. `OrderedDict`: Plain dicts already keep insertion order (3.7+), but `OrderedDict` adds `move_to_end(key)` and `popitem(last=False)`, the two operations an LRU cache needs, and its `==` comparison is order-sensitive.
+7. `ChainMap`: Searches several mappings in order and returns the first hit, without copying them. Writes go to the first mapping only. Use it for layered configuration and scoped variable lookups.
+8. `UserDict` / `UserList`: Wrapper classes designed for subclassing when you need a customised dict or list; the next topic explains why subclassing `dict` directly is risky.
+
+```python
+from collections import ChainMap, Counter, OrderedDict, defaultdict, deque, namedtuple
+
+# 1. deque: O(1) appends and pops at BOTH ends (list.pop(0) is O(n))
+tasks = deque(["embed", "index"])
+tasks.appendleft("chunk")   # add to the front
+tasks.append("evaluate")    # add to the back
+print(tasks.popleft(), tasks.pop())  # chunk evaluate
+print(tasks)  # deque(['embed', 'index'])
+
+# 2. deque(maxlen=n): a bounded buffer that silently drops the oldest item
+history = deque(maxlen=3)
+for msg in ["hi", "what is RAG?", "show code", "thanks"]:
+    history.append(msg)
+print(list(history))  # ['what is RAG?', 'show code', 'thanks']
+history.rotate(1)     # rotate right by one step
+print(list(history))  # ['thanks', 'what is RAG?', 'show code']
+
+# 3. namedtuple: a lightweight, immutable record with field names
+Chunk = namedtuple("Chunk", ["doc_id", "text", "score"])
+hit = Chunk("doc-7", "Refunds within 30 days", 0.91)
+print(hit.doc_id, hit[2])        # doc-7 0.91  (access by name or index)
+print(hit._replace(score=0.5))   # Chunk(doc_id='doc-7', text='Refunds within 30 days', score=0.5)
+print(hit._asdict()["text"])     # Refunds within 30 days
+
+# 4. Counter beyond counting: update, arithmetic, and total()
+tokens = Counter(prompt=120, completion=80)
+tokens.update({"completion": 40, "tool": 15})  # update ADDS counts (dict.update replaces)
+print(tokens)          # Counter({'prompt': 120, 'completion': 120, 'tool': 15})
+print(tokens.total())  # 255
+budget = Counter(prompt=100, completion=200, tool=10)
+print(tokens - budget)  # Counter({'prompt': 20, 'tool': 5})  (only positive overruns kept)
+
+# 5. defaultdict: nested auto-creating structures
+scores = defaultdict(lambda: defaultdict(list))
+scores["gpt-4o"]["faithfulness"].append(0.91)
+scores["gpt-4o"]["faithfulness"].append(0.87)
+print(dict(scores["gpt-4o"]))  # {'faithfulness': [0.91, 0.87]}
+
+# 6. OrderedDict: order-aware tools that plain dicts lack
+recent = OrderedDict.fromkeys(["a", "b", "c"])
+recent.move_to_end("a")          # mark "a" as most recently used
+print(list(recent))              # ['b', 'c', 'a']
+print(recent.popitem(last=False))  # ('b', None)  (remove the OLDEST entry)
+
+# 7. ChainMap: layered lookups without copying (first mapping wins)
+defaults = {"model": "gpt-4o-mini", "temperature": 0.2, "top_k": 5}
+env_config = {"temperature": 0.0}
+cli_args = {"top_k": 8}
+config = ChainMap(cli_args, env_config, defaults)
+print(config["model"], config["temperature"], config["top_k"])  # gpt-4o-mini 0.0 8
+defaults["model"] = "gpt-4o"  # ChainMap is a live view of the underlying dicts
+print(config["model"])  # gpt-4o
+```
+
+- **Strength — Fast, Tested Building Blocks** Each container encodes a common pattern (queues, bounded buffers, records, tallies, LRU ordering, layered lookups) with C-level performance, so code is shorter, faster, and harder to get wrong than hand-written equivalents.
+- **Weakness — Easy to Pick the Wrong One** A `deque` is slow for random indexing, `namedtuple` instances cannot be modified, a `defaultdict` silently creates keys on every read with `[]`, and `ChainMap` writes only to the first mapping, which surprises people who expect it to update the defaults.
+
+**Interview question**
+
+*Implement an `LRUCache(capacity)` class with `get(key)` (returning `None` when missing) and `put(key, value)`. When the cache is full, adding a new key must evict the least recently used entry. Both operations should be O(1).*
+
+Store entries in an `OrderedDict`. On every `get` hit and every `put`, call `move_to_end(key)` so the most recently used key sits at the end. After inserting, if `len` exceeds the capacity, evict the oldest with `popitem(last=False)`.
+
+**Answer — LRU Cache with OrderedDict**
+
+```python
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        if capacity <= 0:
+            raise ValueError("capacity must be positive")
+        self.capacity = capacity
+        self._data: OrderedDict[str, str] = OrderedDict()
+
+    def get(self, key: str) -> str | None:
+        if key not in self._data:
+            return None
+        self._data.move_to_end(key)  # mark as most recently used
+        return self._data[key]
+
+    def put(self, key: str, value: str) -> None:
+        self._data[key] = value
+        self._data.move_to_end(key)
+        if len(self._data) > self.capacity:
+            self._data.popitem(last=False)  # evict the least recently used
+
+# Test cases
+cache = LRUCache(2)
+cache.put("q1", "answer-1")
+cache.put("q2", "answer-2")
+print(cache.get("q1"))    # answer-1  (q1 is now the most recent)
+cache.put("q3", "answer-3")  # evicts q2, the least recently used
+print(cache.get("q2"))    # None
+print(list(cache._data))  # ['q1', 'q3']
+print("LRU cache passed!")  # LRU cache passed!
+```
+
+**Interview question**
+
+*Write a `RateLimiter(max_calls, window)` class whose `allow(now)` method returns `True` if a call is allowed at timestamp `now` (at most `max_calls` within any `window` seconds), and `False` otherwise. This is the classic way to stay under an LLM provider's requests-per-minute limit.*
+
+Keep accepted timestamps in a `deque`, oldest on the left. On each call, `popleft()` every timestamp that has fallen outside the window, then allow the call (and `append(now)`) only if fewer than `max_calls` remain.
+
+**Answer — Sliding-Window Rate Limiter with deque**
+
+```python
+from collections import deque
+
+class RateLimiter:
+    def __init__(self, max_calls: int, window: float):
+        self.max_calls = max_calls
+        self.window = window
+        self._calls: deque[float] = deque()  # timestamps, oldest on the left
+
+    def allow(self, now: float) -> bool:
+        while self._calls and now - self._calls[0] >= self.window:
+            self._calls.popleft()  # O(1) eviction of expired timestamps
+        if len(self._calls) < self.max_calls:
+            self._calls.append(now)
+            return True
+        return False
+
+# Test cases (pass time.monotonic() as `now` in real code)
+limiter = RateLimiter(max_calls=3, window=1.0)
+print([limiter.allow(t) for t in (0.0, 0.1, 0.2, 0.3)])  # [True, True, True, False]
+print(limiter.allow(1.05))  # True   (the call at 0.0 has expired)
+print(limiter.allow(1.06))  # False  (0.1, 0.2 and 1.05 are still inside the window)
+print("Rate limiter passed!")  # Rate limiter passed!
+```
+
+> **Key idea**
+>
+> Reach for `deque` whenever you add or remove at the front, `deque(maxlen=n)` for "last N" buffers, `namedtuple` for small immutable records, `Counter` for tallies, `OrderedDict` for LRU ordering, and `ChainMap` for layered configuration.
+
+---
+
+<a id="21-collection-abcs-and-custom-containers"></a>
+
+## 21. Collection ABCs & Custom Containers
+
+- **Flexible Parameters** `def f(xs: Sequence[float])` <!-- great -->
+- **Capability Checks** `isinstance(x, Mapping)` <!-- good -->
+- **Custom Sequence** `__getitem__ + __len__` <!-- good -->
+- **Custom Dict** `MutableMapping / UserDict` <!-- good -->
+
+Python's containers are defined by behaviour, not by class: anything with `__len__` and `__getitem__` can act like a sequence, and anything with `__getitem__`, `__iter__`, and `__len__` can act like a read-only mapping. The `collections.abc` module names these behaviours as abstract base classes (ABCs): `Iterable`, `Sized`, `Container`, `Collection`, `Sequence`, `MutableSequence`, `Mapping`, `MutableMapping`, and `Set`.
+
+ABCs have two everyday uses. In type hints and `isinstance` checks they let functions accept any suitable container (a `Sequence[float]` accepts lists, tuples, and ranges). As base classes they let you build your own containers: implement a handful of required methods and inherit dozens of correct helper methods (`in`, iteration, `get`, `update`, `index`, and more) for free.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Job Description, Not a Family Name**
+>
+> A hospital does not care which family a doctor comes from, only that they can diagnose and prescribe. `Sequence` and `Mapping` are job descriptions: any object that can do the required tasks (`__getitem__`, `__len__`) gets the job. Subclassing the ABC is like completing an accredited training course: do the core modules and you are certified for all the related skills automatically.
+
+Key everyday patterns:
+1. The hierarchy: `Iterable` (`__iter__`) → `Collection` (adds `__len__` and `__contains__`) → `Sequence` (indexed and ordered) / `Mapping` (key → value) / `Set`. The `Mutable...` variants add methods that change the container.
+2. Accept abstract, return concrete: Annotate parameters with the most general ABC that works (`Iterable`, `Sequence`, `Mapping`) and return concrete types (`list`, `dict`). Callers can pass tuples, ranges, or `os.environ` without converting first.
+3. `isinstance` with ABCs: `isinstance(x, Mapping)` is true for `dict`, `OrderedDict`, `os.environ`, and your own mappings; checking `type(x) is dict` rejects all of them.
+4. Read-only `Sequence`: Subclass `Sequence` and implement `__getitem__` and `__len__`; you inherit `__iter__`, `__contains__`, `__reversed__`, `index()`, and `count()`.
+5. `MutableMapping`: Implement five methods (`__getitem__`, `__setitem__`, `__delitem__`, `__iter__`, `__len__`) and inherit `get`, `pop`, `popitem`, `setdefault`, `update`, `keys`, `items`, `values`, `==`, and `in`.
+6. Missing methods fail early: Instantiating an ABC subclass that forgot a required method raises `TypeError` immediately, not halfway through a request. `SomeABC.__abstractmethods__` lists what you must implement.
+7. Do not subclass `dict` to change behaviour: The C implementation of `dict.__init__`, `update()`, and `setdefault()` bypasses an overridden `__setitem__`, so the customisation is applied inconsistently. Subclass `collections.UserDict` or `MutableMapping` instead.
+8. Slices are your job: In a custom `__getitem__`, `obj[1:3]` passes a `slice` object; handle it with `range(*index.indices(len(self)))`, and support negative indices by adding `len(self)`.
+
+```python
+from collections import UserDict
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence, Sized
+
+# 1. isinstance checks against capabilities, not concrete classes
+print(isinstance([1, 2], Sequence), isinstance((1, 2), Sequence))  # True True
+print(isinstance({"a": 1}, Mapping), isinstance({"a": 1}, Sequence))  # True False
+print(isinstance("text", Iterable), isinstance(42, Sized))  # True False
+
+# 2. Accept the most general type you need, return a concrete one
+def mean(values: Sequence[float]) -> float:  # works for lists, tuples, ranges, ...
+    return sum(values) / len(values) if values else 0.0
+
+print(mean([0.9, 0.7]), mean((1, 2, 3)), mean(range(5)))  # 0.8 2.0 2.0
+
+# 3. Sequence: implement __getitem__ + __len__, get the rest for free
+class Batches(Sequence):
+    """A read-only view that splits items into fixed-size batches."""
+    def __init__(self, items: Sequence[str], size: int):
+        self._items, self._size = items, size
+
+    def __len__(self) -> int:
+        return -(-len(self._items) // self._size)  # ceiling division
+
+    def __getitem__(self, index: int) -> list[str]:
+        if index < 0:
+            index += len(self)
+        if not 0 <= index < len(self):
+            raise IndexError("batch index out of range")
+        start = index * self._size
+        return list(self._items[start:start + self._size])
+
+batches = Batches(["a", "b", "c", "d", "e"], size=2)
+print(len(batches), batches[0], batches[-1])  # 3 ['a', 'b'] ['e']
+print(list(batches))            # [['a', 'b'], ['c', 'd'], ['e']]  (__iter__ for free)
+print(["c", "d"] in batches)    # True  (__contains__ for free)
+print(batches.index(["e"]))     # 2     (index() and count() for free)
+print(list(reversed(batches)))  # [['e'], ['c', 'd'], ['a', 'b']]
+
+# 4. Forgetting a required method fails loudly at creation time
+class Broken(Sequence):
+    def __len__(self) -> int:
+        return 0
+
+try:
+    Broken()
+except TypeError as err:
+    print(type(err).__name__)  # TypeError  (abstract method __getitem__ not implemented)
+
+# 5. Don't subclass dict to customise behaviour: dict.update() and the
+#    constructor bypass your __setitem__. Use UserDict or MutableMapping.
+class LowerDict(dict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key.lower(), value)
+
+class LowerUserDict(UserDict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key.lower(), value)
+
+print(LowerDict({"Model": 1}))      # {'Model': 1}  <- the override was skipped
+print(LowerUserDict({"Model": 1}))  # {'model': 1}  <- consistent everywhere
+
+# 6. Check what an ABC gives you for free
+print(sorted(MutableMapping.__abstractmethods__))
+# ['__delitem__', '__getitem__', '__iter__', '__len__', '__setitem__']
+```
+
+- **Strength — Write Five Methods, Get Twenty** ABCs turn a small, focused implementation into a container that behaves exactly like the built-ins: it works with `in`, `for`, `len()`, `reversed()`, and `dict` helpers, passes `isinstance` checks, and plugs into any function annotated with `Sequence` or `Mapping`.
+- **Weakness — Inherited Helpers Can Be Slow** The free methods are written generically in Python on top of your core methods, so `__contains__` on a custom `Sequence` scans every item (O(n)). Override them when you have a faster implementation, and remember that custom containers are slower than the built-ins they imitate.
+
+**Interview question**
+
+*Implement `CaseInsensitiveDict`, a `MutableMapping` for HTTP headers: lookups, membership, updates, and deletes ignore key case, but iteration returns keys in the casing they were last set with. Support construction from a mapping and from keyword arguments.*
+
+Store entries in an internal dict keyed by `key.lower()`, holding `(original_key, value)` tuples. Implement the five abstract methods of `MutableMapping`; then `get`, `pop`, `update`, `in`, and `items()` all work automatically, and the constructor can simply call `self.update(...)`.
+
+**Answer — Case-Insensitive Headers Dict**
+
+```python
+from collections.abc import Iterator, Mapping, MutableMapping
+
+class CaseInsensitiveDict(MutableMapping):
+    def __init__(self, data: Mapping[str, str] | None = None, **kwargs: str):
+        self._store: dict[str, tuple[str, str]] = {}  # lower key -> (original key, value)
+        self.update(data or {}, **kwargs)  # update() comes free and calls __setitem__
+
+    def __setitem__(self, key: str, value: str) -> None:
+        self._store[key.lower()] = (key, value)
+
+    def __getitem__(self, key: str) -> str:
+        return self._store[key.lower()][1]
+
+    def __delitem__(self, key: str) -> None:
+        del self._store[key.lower()]
+
+    def __iter__(self) -> Iterator[str]:
+        return (original for original, _ in self._store.values())
+
+    def __len__(self) -> int:
+        return len(self._store)
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({dict(self.items())})"
+
+# Test cases
+headers = CaseInsensitiveDict({"Content-Type": "application/json"}, Authorization="Bearer x")
+print(headers["content-type"])            # application/json
+print("AUTHORIZATION" in headers)         # True  (__contains__ for free)
+print(headers.get("X-Missing", "none"))   # none  (get() for free)
+headers["CONTENT-TYPE"] = "text/plain"    # overwrites, does not duplicate
+print(len(headers), headers)
+# 2 CaseInsensitiveDict({'CONTENT-TYPE': 'text/plain', 'Authorization': 'Bearer x'})
+print(headers.pop("authorization"), len(headers))  # Bearer x 1
+print("Case-insensitive dict passed!")  # Case-insensitive dict passed!
+```
+
+**Interview question**
+
+*Implement `TextChunks(text, size, overlap=0)`, a read-only `Sequence` of overlapping text chunks for a RAG pipeline. Chunks are computed on demand, and the class must support `len()`, positive and negative indexing, slicing (returning a list), iteration, and `in`.*
+
+Each chunk starts `size - overlap` characters after the previous one. Compute the chunk count with ceiling division in `__len__`. In `__getitem__`, handle a `slice` with `range(*index.indices(len(self)))`, normalise negative indices, and raise `IndexError` when out of range, because iteration relies on that `IndexError` to stop.
+
+**Answer — Lazy Overlapping Text Chunks**
+
+```python
+from collections.abc import Sequence
+
+class TextChunks(Sequence):
+    def __init__(self, text: str, size: int, overlap: int = 0):
+        if not 0 <= overlap < size:
+            raise ValueError("overlap must be >= 0 and smaller than size")
+        self.text, self.size, self.step = text, size, size - overlap
+
+    def __len__(self) -> int:
+        if not self.text:
+            return 0
+        return max(0, -(-(len(self.text) - self.size) // self.step)) + 1
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):  # chunks[1:3] -> list of chunks
+            return [self[i] for i in range(*index.indices(len(self)))]
+        if index < 0:
+            index += len(self)
+        if not 0 <= index < len(self):
+            raise IndexError("chunk index out of range")
+        start = index * self.step
+        return self.text[start:start + self.size]
+
+# Test cases
+chunks = TextChunks("abcdefghij", size=4, overlap=1)
+print(len(chunks), list(chunks))  # 3 ['abcd', 'defg', 'ghij']
+print(chunks[-1], chunks[0:2])    # ghij ['abcd', 'defg']
+print(list(TextChunks("abcdefghijk", size=4, overlap=1)))  # ['abcd', 'defg', 'ghij', 'jk']
+print(len(TextChunks("", size=4)), "defg" in chunks)       # 0 True
+print("Text chunks passed!")  # Text chunks passed!
+```
+
+> **Key idea**
+>
+> Type parameters with `collections.abc` types (`Iterable`, `Sequence`, `Mapping`) so functions accept any suitable container. To build your own container, subclass the matching ABC and implement only its abstract methods, and use `UserDict` or `MutableMapping`, not `dict`, when you need custom key handling.
+
+---
+
+<a id="22-generics"></a>
+
+## 22. Generics
+
+- **Generic Function** `def first[T](xs: Sequence[T]) -> T` <!-- great -->
+- **Generic Class** `class Stack[T]: ...` <!-- great -->
+- **Bounded Type** `[K: Hashable]` <!-- good -->
+- **Structural Typing** `class P(Protocol): ...` <!-- good -->
+
+Generics let one function or class work with many types while keeping the link between them. `def first[T](items: Sequence[T]) -> T` tells a type checker that a list of `str` gives back a `str` and a tuple of `float` gives back a `float`, instead of losing everything to `Any`. You already use generic types every day: `list[str]`, `dict[str, int]`, and `Sequence[float]` are all generics with their type parameters filled in.
+
+Python 3.12 introduced a compact syntax (PEP 695): type parameters go in square brackets after the name (`def f[T]`, `class Box[T]`, `type Pair[T] = ...`). Older code declares them with `T = TypeVar("T")` and `class Box(Generic[T])`, so you need to read both forms. Generics are a static-typing feature: Python does not check them at runtime, but tools such as mypy, pyright, and IDEs use them to catch bugs and power autocomplete.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Labelled Shipping Container**
+>
+> A shipping container is built once, but each one is labelled with what it holds: "bananas" or "laptops". The label (`Stack[str]`) lets inspectors (type checkers) spot a laptop being loaded into the banana container before the ship leaves. The container itself (the runtime object) does not read the label, so a careless worker can still sneak the wrong cargo in if nobody checks.
+
+Key everyday patterns:
+1. Type parameter: A placeholder such as `T` that stands for "some type, decided at each use". Using the same `T` in several places (parameter and return) ties those types together.
+2. 3.12+ syntax: `def first[T](items: Sequence[T]) -> T`, `class Stack[T]:`, and `type Pair[T] = tuple[T, T]`. The parameters are scoped to that function, class, or alias, so no module-level `TypeVar` is needed.
+3. Legacy syntax: `T = TypeVar("T")`, then `def first(items: Sequence[T]) -> T` and `class Stack(Generic[T])`. It means exactly the same and is required for Python 3.11 and earlier.
+4. Bounds: `[K: Hashable]` (legacy: `TypeVar("K", bound=Hashable)`) means "any subtype of `Hashable`", so the body may rely on that type's abilities.
+5. Constraints: `[S: (str, bytes)]` means "exactly `str` or exactly `bytes`", so `concat("a", b"b")` is rejected while each call keeps its own precise type.
+6. `Protocol`: Describes the methods a type must have, with no inheritance required (static duck typing). Combine it with a bound, for example `[C: SupportsLessThan]`, to accept anything that can be compared.
+7. Runtime erasure: `Stack[str]()` creates an ordinary `Stack`; nothing stops `push(42)` at runtime. Run mypy or pyright in CI to enforce the types, and use validation libraries when data really must be checked at runtime.
+8. Variance in one sentence: `list[int]` is not a `list[float]` (a function could append a float to it), but `Sequence[int]` is a `Sequence[float]` because sequences are read-only; another reason to accept `Sequence` instead of `list` in parameters.
+9. Newer additions: Python 3.13 added default values for type parameters (`class Box[T = str]`), and `ParamSpec` (`[**P]`) types decorators that preserve the wrapped function's signature.
+
+```python
+from collections.abc import Callable, Hashable, Iterable, Sequence
+from typing import Protocol, TypeVar
+
+# 1. Generic function (Python 3.12+ syntax): T is filled in at each call site
+def first[T](items: Sequence[T], default: T | None = None) -> T | None:
+    return items[0] if items else default
+
+name = first(["ada", "linus"])  # a type checker infers: str | None
+score = first((0.9, 0.7))       # a type checker infers: float | None
+print(name, score, first([]))   # ada 0.9 None
+
+# 2. The same function in pre-3.12 syntax (still common in real codebases)
+T = TypeVar("T")
+
+def last(items: Sequence[T]) -> T:
+    return items[-1]
+
+print(last("xyz"))  # z
+
+# 3. Generic class: one implementation, type-safe for any element type
+class Stack[T]:
+    def __init__(self) -> None:
+        self._items: list[T] = []
+
+    def push(self, item: T) -> None:
+        self._items.append(item)
+
+    def pop(self) -> T:
+        if not self._items:
+            raise IndexError("pop from empty stack")
+        return self._items.pop()
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+calls = Stack[str]()          # explicit parameter; Stack() lets the checker infer it
+calls.push("search")
+calls.push("summarise")
+print(calls.pop(), len(calls))  # summarise 1
+# calls.push(42)  -> type checker error: expected "str", got "int"
+
+# 4. Generics are erased at runtime: annotations are NOT enforced while running
+calls.push(42)  # runs fine, which is why you run mypy or pyright in CI
+print(len(calls))  # 2
+
+# 5. Several type parameters, plus a bound: K must be hashable
+def group_by[T, K: Hashable](items: Iterable[T], key: Callable[[T], K]) -> dict[K, list[T]]:
+    groups: dict[K, list[T]] = {}
+    for item in items:
+        groups.setdefault(key(item), []).append(item)
+    return groups
+
+print(group_by(["apple", "avocado", "banana"], key=lambda w: w[0]))
+# {'a': ['apple', 'avocado'], 'b': ['banana']}
+
+# 6. Constrained type parameter: exactly str OR bytes, never a mix
+def concat[S: (str, bytes)](a: S, b: S) -> S:
+    return a + b
+
+print(concat("tool", "_call"), concat(b"ab", b"cd"))  # tool_call b'abcd'
+
+# 7. Protocol: structural typing, i.e. "anything with these methods" (no inheritance)
+class SupportsLessThan(Protocol):
+    def __lt__(self, other, /) -> bool: ...
+
+def smallest[C: SupportsLessThan](items: Iterable[C]) -> C:
+    return min(items)
+
+print(smallest([3, 1, 2]), smallest(["b", "a"]))  # 1 a
+
+# 8. Generic type alias (3.12+)
+type Pair[T] = tuple[T, T]
+type Scores = dict[str, list[float]]
+
+def swap[T](pair: Pair[T]) -> Pair[T]:
+    return pair[1], pair[0]
+
+print(swap(("q", "a")))  # ('a', 'q')
+print(Stack.__type_params__, Pair.__value__)  # (T,) tuple[T, T]
+```
+
+- **Strength — Reusable Code That Keeps Its Types** One generic class or helper serves every element type while the type checker still knows exactly what goes in and what comes out, giving precise autocomplete and catching mixed-type bugs before the code runs.
+- **Weakness — Static Only, and Easy to Over-Engineer** Generic annotations are ignored at runtime, so they protect you only if a type checker actually runs. Deep stacks of type parameters, bounds, and protocols can make simple code hard to read; add generics when a function or class is genuinely reused across types.
+
+**Interview question**
+
+*Implement a generic `Registry[T]` for an agent framework: `register(name, item)` stores an item (raising `ValueError` for duplicate names), `get(name)` returns it with its precise type (raising a `KeyError` that lists the available names), and `names()` returns the sorted names. Show it holding both tool functions and model prices.*
+
+Declare `class Registry[T]:` and store items in `self._items: dict[str, T]`. Annotate `register(self, name: str, item: T)` and `get(self, name: str) -> T`. Re-raise a missing key with `raise KeyError(...) from None` to hide the internal traceback, then create `Registry[Callable[[str], str]]` and `Registry[float]` instances.
+
+**Answer — Generic Registry**
+
+```python
+from collections.abc import Callable
+
+class Registry[T]:
+    def __init__(self, kind: str) -> None:
+        self.kind = kind
+        self._items: dict[str, T] = {}
+
+    def register(self, name: str, item: T) -> None:
+        if name in self._items:
+            raise ValueError(f"{self.kind} {name!r} is already registered")
+        self._items[name] = item
+
+    def get(self, name: str) -> T:
+        try:
+            return self._items[name]
+        except KeyError:
+            available = ", ".join(sorted(self._items)) or "none"
+            raise KeyError(f"Unknown {self.kind} {name!r}; available: {available}") from None
+
+    def names(self) -> list[str]:
+        return sorted(self._items)
+
+# Test cases
+tools: Registry[Callable[[str], str]] = Registry("tool")
+tools.register("upper", str.upper)
+tools.register("reverse", lambda s: s[::-1])
+print(tools.get("reverse")("agent"))  # tnega
+print(tools.names())                  # ['reverse', 'upper']
+
+prices: Registry[float] = Registry("model price")
+prices.register("gpt-4o-mini", 0.15)
+print(prices.get("gpt-4o-mini") * 2)  # 0.3
+
+try:
+    tools.get("search")
+except KeyError as err:
+    print(err.args[0])  # Unknown tool 'search'; available: reverse, upper
+try:
+    tools.register("upper", str.lower)
+except ValueError as err:
+    print(err)  # tool 'upper' is already registered
+print("Registry passed!")  # Registry passed!
+```
+
+**Interview question**
+
+*Write a generic `top_k(items, k, key)` that returns the `k` items with the highest `key(item)` score, preserving the element type, for example to rank retrieved chunks. Do it without sorting the whole input.*
+
+Use the signature `def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -> list[T]` and delegate to `heapq.nlargest(k, items, key=key)`, which runs in O(n log k). Return `[]` when `k <= 0`.
+
+**Answer — Generic Top-K with heapq**
+
+```python
+import heapq
+from collections.abc import Callable, Iterable
+
+def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -> list[T]:
+    if k <= 0:
+        return []
+    return heapq.nlargest(k, items, key=key)  # O(n log k), no full sort
+
+# Test cases
+hits = [("doc-1", 0.42), ("doc-2", 0.91), ("doc-3", 0.77), ("doc-4", 0.88)]
+print(top_k(hits, 2, key=lambda h: h[1]))  # [('doc-2', 0.91), ('doc-4', 0.88)]
+print(top_k(["rag", "agents", "mcp"], 1, key=len))  # ['agents']
+print(top_k(range(10), 3, key=lambda n: -abs(n - 4)))  # [4, 3, 5]
+print(top_k([], 3, key=float), top_k(hits, 0, key=lambda h: h[1]))  # [] []
+print("Top-k passed!")  # Top-k passed!
+```
+
+> **Key idea**
+>
+> Use a type parameter whenever the output type depends on the input type: `def first[T](items: Sequence[T]) -> T`, `class Stack[T]`. Add bounds or `Protocol`s to state what the type must support, accept abstract types like `Sequence` in parameters, and run a type checker, because Python itself does not enforce generics.
+
+---
+
+<a id="unit-7"></a>
+
+## Unit 7 — Advanced Python Features
 
 Lazy generators, resource-safe context managers and file I/O, decorators, and text pattern matching with regular expressions.
 
-<a id="20-generators-and-iterators"></a>
+<a id="23-generators-and-iterators"></a>
 
-## 20. Generators & Iterators
+## 23. Generators & Iterators
 
 - **Lazy Function** `yield value` <!-- great -->
 - **Generator Expression** `sum(x for x in items)` <!-- great -->
@@ -3173,9 +3741,9 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
 
 ---
 
-<a id="21-context-managers-and-file-io"></a>
+<a id="24-context-managers-and-file-io"></a>
 
-## 21. Context Managers & File I/O
+## 24. Context Managers & File I/O
 
 - **Guaranteed Cleanup** `with open(path) as f:` <!-- great -->
 - **Explicit Encoding** `encoding="utf-8"` <!-- great -->
@@ -3340,9 +3908,9 @@ print("Atomic write passed!")  # Atomic write passed!
 
 ---
 
-<a id="22-decorators"></a>
+<a id="25-decorators"></a>
 
-## 22. Decorators
+## 25. Decorators
 
 - **Function Wrapper** `@deco  ≡  fn = deco(fn)` <!-- great -->
 - **Preserve Metadata** `@functools.wraps(fn)` <!-- great -->
@@ -3496,9 +4064,9 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
 
 ---
 
-<a id="23-regular-expressions"></a>
+<a id="26-regular-expressions"></a>
 
-## 23. Regular Expressions
+## 26. Regular Expressions
 
 - **Search & Validate** `re.search(), re.fullmatch()` <!-- great -->
 - **Extract All** `re.findall(), re.finditer()` <!-- great -->
@@ -3605,15 +4173,15 @@ print("Extract JSON passed!")  # Extract JSON passed!
 
 ---
 
-<a id="unit-7"></a>
+<a id="unit-8"></a>
 
-## Unit 7 — Concurrency & Parallelism
+## Unit 8 — Concurrency & Parallelism
 
 Doing several things at once: async/await for high-volume I/O, threads for blocking I/O, and processes for CPU-heavy work.
 
-<a id="24-async-and-await"></a>
+<a id="27-async-and-await"></a>
 
-## 24. Async / Await
+## 27. Async / Await
 
 - **Coroutine Function** `async def fetch(): ...` <!-- great -->
 - **Yield Control** `await coroutine()` <!-- great -->
@@ -3783,9 +4351,9 @@ asyncio.run(run_tests())
 
 ---
 
-<a id="25-parallel-processing"></a>
+<a id="28-parallel-processing"></a>
 
-## 25. Parallel Processing
+## 28. Parallel Processing
 
 - **I/O-Bound Work** `ThreadPoolExecutor(max_workers=n)` <!-- great -->
 - **CPU-Bound Work** `ProcessPoolExecutor()` <!-- great -->
@@ -4014,12 +4582,15 @@ A quick checklist of the most common daily syntax:
 17. **Virtual Environments:** Create isolated project environments with `python3 -m venv .venv`, activate with `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows), install dependencies from `requirements.txt` via `pip install -r requirements.txt`, and check with `sys.prefix != sys.base_prefix`. Never commit `.venv` to git.
 18. **Environment Variables & Configuration:** Read optional settings with `os.getenv("KEY", default)` after `load_dotenv()`, required secrets with `os.environ["KEY"]`, convert strings explicitly (`int()`, `value.lower() in {"1", "true"}`), and fail fast with `sys.exit("message")`. Commit `.env.example`, never `.env`.
 19. **Logging:** Call `logging.basicConfig(level=..., format=...)` once at the entry point, use `logger = logging.getLogger(__name__)` in every module, pass values as `%s` arguments, and call `logger.exception()` inside `except` to keep the traceback.
-20. **Generators & Iterators:** `yield` produces values lazily with constant memory. Generators are single-use; use `next((x for x in items if ok(x)), None)` for the first match and `yield from` to delegate.
-21. **Context Managers & File I/O:** Always `with open(path, mode, encoding="utf-8") as f:`. Use `Path.read_text()` / `write_text()`, `json.load()` / `json.dump()`, `csv.DictReader`, and `@contextmanager` with `try / yield / finally` for custom cleanup.
-22. **Decorators:** `@deco` means `fn = deco(fn)`. Wrap with `def wrapper(*args, **kwargs)`, always add `@functools.wraps(fn)`, and cache pure functions with `@functools.lru_cache(maxsize=N)`.
-23. **Regular Expressions:** Use raw strings (`r"\d+"`), `re.fullmatch` for validation, `re.search` / `re.findall` for extraction, `re.sub` for redaction, flags `re.I | re.S`, and `re.compile` for reused patterns.
-24. **Async & Await:** Concurrency for I/O-bound tasks. Declare with `async def`, yield with `await`, run with `asyncio.run()`, and execute concurrently with `asyncio.gather()`. Never execute blocking synchronous code inside coroutines. Use `async with` for sessions, `async for` for streams, `asyncio.Semaphore(n)` for rate limits, and `asyncio.to_thread()` for blocking calls.
-25. **Parallel Processing:** Threads (`ThreadPoolExecutor`) for blocking I/O, processes (`ProcessPoolExecutor`) for CPU-bound pure-Python work, `as_completed()` to handle results as they finish, `threading.Lock` for shared state, and `if __name__ == "__main__":` around process-pool code.
+20. **The collections Module:** `deque` for O(1) work at both ends and `deque(maxlen=n)` for "last N" buffers, `namedtuple` for immutable records, `Counter.update()` / `total()` / `+` / `-` for tallies, `OrderedDict.move_to_end()` + `popitem(last=False)` for LRU caches, and `ChainMap` for layered config.
+21. **Collection ABCs & Custom Containers:** Annotate parameters with `Iterable`, `Sequence`, or `Mapping` from `collections.abc` and return concrete types. Build containers by subclassing `Sequence` (`__getitem__` + `__len__`) or `MutableMapping` (five methods); use `UserDict`, not `dict`, for custom key handling.
+22. **Generics:** Link input and output types with type parameters: `def first[T](xs: Sequence[T]) -> T`, `class Stack[T]:`, `type Pair[T] = tuple[T, T]` (legacy: `TypeVar` + `Generic[T]`). Restrict with bounds `[K: Hashable]`, constraints `[S: (str, bytes)]`, or a `Protocol`, and run mypy or pyright because generics are not checked at runtime.
+23. **Generators & Iterators:** `yield` produces values lazily with constant memory. Generators are single-use; use `next((x for x in items if ok(x)), None)` for the first match and `yield from` to delegate.
+24. **Context Managers & File I/O:** Always `with open(path, mode, encoding="utf-8") as f:`. Use `Path.read_text()` / `write_text()`, `json.load()` / `json.dump()`, `csv.DictReader`, and `@contextmanager` with `try / yield / finally` for custom cleanup.
+25. **Decorators:** `@deco` means `fn = deco(fn)`. Wrap with `def wrapper(*args, **kwargs)`, always add `@functools.wraps(fn)`, and cache pure functions with `@functools.lru_cache(maxsize=N)`.
+26. **Regular Expressions:** Use raw strings (`r"\d+"`), `re.fullmatch` for validation, `re.search` / `re.findall` for extraction, `re.sub` for redaction, flags `re.I | re.S`, and `re.compile` for reused patterns.
+27. **Async & Await:** Concurrency for I/O-bound tasks. Declare with `async def`, yield with `await`, run with `asyncio.run()`, and execute concurrently with `asyncio.gather()`. Never execute blocking synchronous code inside coroutines. Use `async with` for sessions, `async for` for streams, `asyncio.Semaphore(n)` for rate limits, and `asyncio.to_thread()` for blocking calls.
+28. **Parallel Processing:** Threads (`ThreadPoolExecutor`) for blocking I/O, processes (`ProcessPoolExecutor`) for CPU-bound pure-Python work, `as_completed()` to handle results as they finish, `threading.Lock` for shared state, and `if __name__ == "__main__":` around process-pool code.
 
 ---
 
