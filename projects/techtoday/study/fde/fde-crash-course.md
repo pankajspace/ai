@@ -958,7 +958,7 @@ Everything above, compressed.
 
 1. [The FDE detailed course](fde-detailed-course.html) — thirty-five sections covering the same ground from first principles, plus engagement economics, qualification, data integration, compliance, on-call in someone else's estate, adoption measurement, writing, and the hiring loop in depth.
 2. [All FDE courses](fde-courses.html) — the catalogue page for this topic.
-3. [AI Engineering detailed course](../ai-engineering/ai-engineering-detailed-course.html) — the model-side depth this course deliberately skips: tokenisation, context windows, sampling, embeddings, reranking and serving.
+3. [AI Engineering course](../ai-engineering/ai-engineering-course.html) — the model-side depth this course deliberately skips: tokenisation, context windows, sampling, embeddings, reranking and serving.
 4. Palantir's own product documentation for Foundry's ontology, and the job descriptions for forward deployed roles at Palantir, OpenAI and Anthropic. Read three postings side by side — the overlap is the real syllabus for this role.
 5. MIT NANDA's *State of AI in Business* report, for the primary source behind the pilot-failure numbers in section 0.
 

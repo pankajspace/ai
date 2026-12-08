@@ -169,18 +169,39 @@ const JSON_BUILTIN = new Set(
         "usage prompt_tokens completion_tokens total_tokens cached_tokens finish_reason " +
         "id created choices index delta text embedding data").split(" ")
 );
+const SQL_KW = new Set(
+    ("SELECT FROM WHERE JOIN LEFT RIGHT INNER OUTER ON AS AND OR NOT IN IS NULL " +
+        "GROUP BY ORDER ASC DESC LIMIT OFFSET HAVING INSERT INTO VALUES UPDATE SET DELETE " +
+        "CREATE TABLE INDEX VIEW WITH RECURSIVE UNION ALL DISTINCT CASE WHEN THEN ELSE END " +
+        "select from where join left right inner outer on as and or not in is null " +
+        "group by order asc desc limit offset having insert into values update set delete " +
+        "create table index view with recursive union all distinct case when then else end").split(" ")
+);
+const SQL_BUILTIN = new Set(
+    ("COUNT SUM AVG MIN MAX COALESCE LOWER UPPER LENGTH NOW DATE_TRUNC CAST " +
+        "count sum avg min max coalesce lower upper length now date_trunc cast").split(" ")
+);
 const LANG_SPEC = {
     python: [PY_KW, PY_BUILTIN],
     javascript: [JS_KW, JS_BUILTIN],
+    typescript: [JS_KW, JS_BUILTIN],
     bash: [SH_KW, SH_BUILTIN],
     yaml: [YAML_KW, YAML_BUILTIN],
     json: [JSON_KW, JSON_BUILTIN],
+    sql: [SQL_KW, SQL_BUILTIN],
 };
 
 const buildTokenizer = (lang) => {
     const hashComment = lang === "python" || lang === "bash" || lang === "yaml";
     /* JSON has no comment syntax - "(?!)" is a group that can never match. */
-    const comment = lang === "json" ? "(?!)" : hashComment ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
+    const comment =
+        lang === "json"
+            ? "(?!)"
+            : lang === "sql"
+                ? "--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/"
+                : hashComment
+                    ? "#[^\\n]*"
+                    : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
     const strings =
         lang === "python"
             ? "[rbfu]{0,2}\"\"\"[\\s\\S]*?\"\"\"|[rbfu]{0,2}'''[\\s\\S]*?'''|[rbfu]{0,2}\"(?:\\\\.|[^\"\\\\])*\"|[rbfu]{0,2}'(?:\\\\.|[^'\\\\])*'"
@@ -278,9 +299,11 @@ document.querySelectorAll("pre").forEach((block) => {
 const LANG_LABEL = {
     python: "Python",
     javascript: "TypeScript",
+    typescript: "TypeScript",
     json: "Wire format",
     yaml: "Config",
     bash: "Shell",
+    sql: "SQL",
     text: "Output",
 };
 const LANG_KEY = "tt-ai-engineering-lang";
@@ -2261,6 +2284,147 @@ VIZ["model-cascade"] = {
                 ["small model for everything", "$0.75", "unacceptable on hard cases"],
             ], { "0,0": "is-head", "0,1": "is-head", "0,2": "is-head", "2,1": "is-done", "3,2": "is-out" }),
             note: "<b>Conclusion.</b> A cascade cut cost by 78% here for roughly half a point of quality \u2014 but you can only make that trade because you have evals that measure the half point. Start on the biggest model to prove the task is possible, then move down tier by tier until the evals complain.",
+        });
+        return frames;
+    },
+};
+
+/* ---- 25. MCP lifecycle and tool discovery ---- */
+
+VIZ["mcp-lifecycle"] = {
+    title: "MCP: discovery, execution and trust boundary",
+    legend: [["lg-act", "active message"], ["lg-cmp", "schema / check"], ["lg-done", "verified"], ["lg-out", "poisoning risk"]],
+    build() {
+        const W = 860;
+        const H = 250;
+        const frames = [];
+        const layout = (s, e) =>
+            svgHTML(W, H,
+                boxHTML(30, 88, 165, 68, "Host + LLM", s.host || "n-idle", "owns model & policy") +
+                boxHTML(320, 88, 175, 68, "MCP Client", s.client || "n-idle", "1:1 JSON-RPC link") +
+                boxHTML(625, 88, 200, 68, "MCP Server", s.server || "n-idle", "stdio / Streamable HTTP") +
+                arrowHTML(198, 110, 316, 110, e.hc || "e-idle", e.hcL || "") +
+                arrowHTML(316, 136, 198, 136, e.ch || "e-idle", e.chL || "") +
+                arrowHTML(498, 110, 621, 110, e.cs || "e-idle", e.csL || "") +
+                arrowHTML(621, 136, 498, 136, e.sc || "e-idle", e.scL || ""));
+
+        frames.push({
+            stage: layout({}, {}),
+            note: "<b>MCP</b> separates three roles: the <b>Host</b> owns the LLM and user consent, each <b>Client</b> manages one JSON-RPC 2.0 session, and the <b>Server</b> exposes tools, resources and prompts.",
+        });
+        frames.push({
+            stage: layout({ client: "n-act", server: "n-cmp" }, { cs: "e-act", csL: "initialize" }),
+            note: "Step 1 — handshake: client and server negotiate protocol version and capabilities over <code>stdio</code> (local) or Streamable HTTP + OAuth (remote).",
+        });
+        frames.push({
+            stage: layout({ client: "n-act", server: "n-act" }, { cs: "e-act", csL: "tools/list", sc: "e-act", scL: "JSON Schemas" }),
+            note: "Step 2 — discovery: the client calls <code>tools/list</code>. The server returns tool names, <b>descriptions</b> and <code>inputSchema</code>.",
+        });
+        frames.push({
+            stage: layout({ host: "n-out", client: "n-cmp", server: "n-cmp" }, { ch: "e-act", chL: "inject into prompt" }),
+            note: "<b>Security boundary:</b> those server-supplied descriptions go straight into the LLM system prompt. A compromised server can hide prompt-injection instructions inside a description (<em>tool poisoning</em>).",
+        });
+        frames.push({
+            stage: layout({ host: "n-act", client: "n-cmp", server: "n-idle" }, { hc: "e-act", hcL: "lookup_order(A-4471)" }),
+            note: "Step 3 — selection: the model emits a structured tool call. The Host checks user consent and policy before forwarding.",
+        });
+        frames.push({
+            stage: layout({ host: "n-done", client: "n-act", server: "n-act" }, { cs: "e-act", csL: "tools/call", sc: "e-done", scL: "{status: in_transit}" }),
+            note: "Step 4 — execution: the server executes <code>lookup_order</code> with scoped credentials and returns a JSON result.",
+        });
+        frames.push({
+            stage: layout({ host: "n-done", client: "n-done", server: "n-done" }, { ch: "e-done", chL: "tool observation" }),
+            note: "<b>Conclusion.</b> MCP collapses N\u00d7M bespoke tool adapters into N+M, but every external server is also a supply-chain and prompt-injection surface. Pin versions, diff <code>tools/list</code> on upgrade, and scope OAuth tokens narrowly.",
+        });
+        return frames;
+    },
+};
+
+/* ---- 26. Durable checkpoint and crash recovery ---- */
+
+VIZ["checkpoint-resume"] = {
+    title: "Checkpointing + idempotent writes survive crashes",
+    legend: [["lg-act", "running"], ["lg-done", "persisted / safe"], ["lg-cmp", "dedup check"], ["lg-out", "crash"]],
+    build() {
+        const W = 860;
+        const H = 250;
+        const frames = [];
+        const layout = (s, e) =>
+            svgHTML(W, H,
+                boxHTML(30, 42, 165, 58, "Step 1: lookup", s.s1 || "n-idle", "read-only") +
+                boxHTML(245, 42, 180, 58, "Step 2: refund", s.s2 || "n-idle", "key = hash(run:call)") +
+                boxHTML(475, 42, 165, 58, "Step 3: email", s.s3 || "n-idle", "send receipt") +
+                boxHTML(690, 42, 140, 58, "Done", s.done || "n-idle", "final answer") +
+                boxHTML(245, 162, 395, 58, "RunState DB (checkpoint)", s.db || "n-idle", s.dbSub || "step=0, status=running") +
+                arrowHTML(198, 71, 241, 71, e.a || "e-idle") +
+                arrowHTML(428, 71, 471, 71, e.b || "e-idle") +
+                arrowHTML(643, 71, 686, 71, e.c || "e-idle") +
+                arrowHTML(335, 104, 335, 158, e.save || "e-idle", e.saveL || ""));
+
+        frames.push({
+            stage: layout({ s1: "n-idle", db: "n-idle" }, {}),
+            note: "A multi-step agent run can crash mid-flight due to a timeout, rate limit or pod eviction. Watch what happens when every step checkpoints and every write carries an idempotency key.",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", db: "n-done", dbSub: "step=1 saved" }, { a: "e-done", save: "e-done", saveL: "upsert" }),
+            note: "Step 1 completes (<code>lookup_order</code>) and persists <code>RunState</code> to the database immediately.",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", s2: "n-act", db: "n-done", dbSub: "step=1 saved" }, { a: "e-done" }),
+            note: "Step 2 calls <code>issue_refund</code> with deterministic key <code>hash(run_id:call_id)</code>. The payment succeeds...",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", s2: "n-out", db: "n-cmp", dbSub: "step=1 saved (crash before step 2 save!)" }, { a: "e-done" }),
+            note: "<b>Crash!</b> The worker pod dies <em>after</em> the payment succeeded but <em>before</em> Step 2 was checkpointed.",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", s2: "n-cmp", db: "n-act", dbSub: "resume from step=1" }, { a: "e-done", save: "e-act", saveL: "load" }),
+            note: "A fresh worker loads <code>RunState</code> from Step 1 — skipping Step 1 cleanly — and replays Step 2 with the <b>exact same idempotency key</b>.",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", s2: "n-done", db: "n-done", dbSub: "step=2 saved (deduped!)" }, { a: "e-done", b: "e-done", save: "e-done", saveL: "existing receipt" }),
+            note: "The payment layer recognises the key and returns the existing receipt instead of charging a second refund.",
+        });
+        frames.push({
+            stage: layout({ s1: "n-done", s2: "n-done", s3: "n-done", done: "n-done", db: "n-done", dbSub: "step=3, status=done" }, { a: "e-done", b: "e-done", c: "e-done" }),
+            note: "<b>Conclusion.</b> Checkpointing avoids restarting from zero; idempotency keys make replaying the crash boundary safe. You need <em>both</em> for money-moving or human-paused agents.",
+        });
+        return frames;
+    },
+};
+
+/* ---- 27. Speculative decoding ---- */
+
+VIZ["speculative-decode"] = {
+    title: "Speculative decoding: draft cheap, verify in parallel",
+    legend: [["lg-act", "drafted"], ["lg-cmp", "verifying"], ["lg-done", "accepted"], ["lg-out", "rejected & resampled"]],
+    build() {
+        const frames = [];
+        const tokens = ["The", "refund", "was", "issued", "within", "30", "days"];
+
+        frames.push({
+            stage: cellsHTML(["The", "refund", "was", "?", "?", "?", "?"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-ghost", 4: "is-ghost", 5: "is-ghost", 6: "is-ghost" }),
+            note: "Standard autoregressive decode generates 1 token per full read of the 70B target weights (memory-bandwidth bound).",
+        });
+        frames.push({
+            stage: cellsHTML(["The", "refund", "was", "issued", "within", "14", "days"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-active", 4: "is-active", 5: "is-active", 6: "is-active" }, { 3: "draft", 4: "draft", 5: "draft", 6: "draft" }),
+            note: "A tiny <b>draft model</b> (e.g. 1B) quickly proposes 4 candidate tokens in a few milliseconds: <code>issued within 14 days</code>.",
+        });
+        frames.push({
+            stage: cellsHTML(["The", "refund", "was", "issued", "within", "14", "days"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-cmp", 4: "is-cmp", 5: "is-cmp", 6: "is-cmp" }, { 3: "70B", 4: "70B", 5: "70B", 6: "70B" }),
+            note: "The 70B <b>target model</b> verifies all 4 drafted tokens in <b>one parallel forward pass</b> — roughly the same wall-clock time as generating a single token!",
+        });
+        frames.push({
+            stage: cellsHTML(["The", "refund", "was", "issued", "within", "14", "days"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-out", 6: "is-dim" }, { 3: "ok", 4: "ok", 5: "reject", 6: "drop" }),
+            note: "Target accepts <code>issued</code> and <code>within</code>, rejects <code>14</code> (policy says 30), and discards everything after the mismatch.",
+        });
+        frames.push({
+            stage: cellsHTML(["The", "refund", "was", "issued", "within", "30", "?"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-done", 6: "is-ghost" }, { 5: "resampled" }),
+            note: "Target resamples <code>30</code> directly from its already-computed logits at that position — yielding <b>3 verified tokens in ~1 target step</b>.",
+        });
+        frames.push({
+            stage: cellsHTML(tokens, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-done", 6: "is-done" }),
+            note: "<b>Conclusion.</b> Speculative decoding delivers 2\u20133\u00d7 faster token generation with a <b>mathematically identical</b> output distribution to running the large model alone.",
         });
         return frames;
     },

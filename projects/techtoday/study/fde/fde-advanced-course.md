@@ -3699,7 +3699,7 @@ For each build, write down the three numbers you would quote, the trade-off you 
 1. [The FDE detailed course](fde-detailed-course.html) — the delivery half: qualification, discovery, scoping documents, compliance, on-call inside someone else's estate, adoption measurement, handover and the hiring loop.
 2. [The FDE crash course](fde-crash-course.html) — the engagement loop and the decomposition interview, in one animated sitting.
 3. [All FDE courses](fde-courses.html) — the catalogue page for this topic.
-4. [AI Engineering detailed course](../ai-engineering/ai-engineering-detailed-course.html) — deeper on the model side: tokenisation internals, sampling, embeddings, serving and evaluation as a discipline in its own right.
+4. [AI Engineering course](../ai-engineering/ai-engineering-course.html) — deeper on the model side: tokenisation internals, sampling, embeddings, serving and evaluation as a discipline in its own right.
 5. [Distributed Communication Patterns](../distributed-communication-patterns/distributed-communication-patterns-course.html) — the queueing, retry, idempotency and event-driven material that §30 and §32 lean on.
 
 > **Key idea**
