@@ -3700,7 +3700,7 @@ For each build, write down the three numbers you would quote, the trade-off you 
 2. [The FDE crash course](fde-crash-course.html) — the engagement loop and the decomposition interview, in one animated sitting.
 3. [All FDE courses](fde-courses.html) — the catalogue page for this topic.
 4. [AI Engineering detailed course](../ai-engineering/ai-engineering-detailed-course.html) — deeper on the model side: tokenisation internals, sampling, embeddings, serving and evaluation as a discipline in its own right.
-5. [Distributed Communication Patterns](../distributed-communication-patterns/distributed-communication-patterns-detailed-course.html) — the queueing, retry, idempotency and event-driven material that §30 and §32 lean on.
+5. [Distributed Communication Patterns](../distributed-communication-patterns/distributed-communication-patterns-course.html) — the queueing, retry, idempotency and event-driven material that §30 and §32 lean on.
 
 > **Key idea**
 >

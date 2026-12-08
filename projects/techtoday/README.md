@@ -126,7 +126,7 @@ projects/techtoday/
     │   ├── devops/              ← crash course + detailed course
     │   ├── docker/              ← developer-centric crash course
     │   └── kubernetes/          ← developer-centric crash course
-    ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + crash course + detailed course
+    ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + course (Basic + Advanced)
     ├── dsa/                     ← dsa-courses.html catalog + course (Basic + Advanced), my and advanced courses
     ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
     ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)

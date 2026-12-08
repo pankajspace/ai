@@ -185,6 +185,8 @@ const PROTO_BUILTIN = new Set(
 );
 const GQL_KW = new Set("query mutation subscription fragment on type input enum schema extend true false null".split(" "));
 const GQL_BUILTIN = new Set("ID String Int Float Boolean".split(" "));
+const SQL_KW = new Set("SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE PRIMARY KEY UNIQUE NOT NULL DEFAULT BEGIN COMMIT ROLLBACK ON CONFLICT DO NOTHING RETURNING ORDER BY LIMIT FOR SKIP LOCKED AND OR AS IN JOIN".split(" "));
+const SQL_BUILTIN = new Set("TEXT INTEGER BIGINT BOOLEAN JSONB TIMESTAMP TIMESTAMPTZ UUID NOW COUNT".split(" "));
 const LANG_SPEC = {
     python: [PY_KW, PY_BUILTIN],
     javascript: [JS_KW, JS_BUILTIN],
@@ -193,12 +195,13 @@ const LANG_SPEC = {
     json: [JSON_KW, JSON_BUILTIN],
     proto: [PROTO_KW, PROTO_BUILTIN],
     graphql: [GQL_KW, GQL_BUILTIN],
+    sql: [SQL_KW, SQL_BUILTIN],
 };
 
 const buildTokenizer = (lang) => {
     const hashComment = lang === "python" || lang === "bash" || lang === "yaml" || lang === "graphql";
     /* JSON has no comment syntax - "(?!)" is a group that can never match. */
-    const comment = lang === "json" ? "(?!)" : hashComment ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
+    const comment = lang === "json" ? "(?!)" : lang === "sql" ? "--[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/" : hashComment ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
     const strings =
         lang === "python"
             ? "[rbfu]{0,2}\"\"\"[\\s\\S]*?\"\"\"|[rbfu]{0,2}'''[\\s\\S]*?'''|[rbfu]{0,2}\"(?:\\\\.|[^\"\\\\])*\"|[rbfu]{0,2}'(?:\\\\.|[^'\\\\])*'"
@@ -295,12 +298,13 @@ document.querySelectorAll("pre").forEach((block) => {
 
 const LANG_LABEL = {
     python: "Python",
-    javascript: "TypeScript",
+    javascript: "JavaScript",
     json: "Wire format",
     yaml: "Config",
     proto: "Protobuf",
     bash: "Shell",
     graphql: "GraphQL",
+    sql: "SQL",
     text: "Output",
 };
 const LANG_KEY = "tt-distributed-communication-patterns-lang";
@@ -2968,6 +2972,98 @@ VIZ["event-flavours"] = {
                 pane("Avoid when", [{ text: "you just want a queue", cls: "is-out" }, { text: "you cannot version events forever", cls: "is-out" }, { text: "GDPR erasure applies to the data", cls: "is-out" }]),
             ]),
             note: "<b>Conclusion.</b> Default to <b>event-carried state transfer</b> at team boundaries \u2014 autonomy is worth the bytes. Use <b>notification</b> when payloads are sensitive or huge (&ldquo;fetch, don't trust&rdquo;). Reach for <b>event sourcing</b> only where the history genuinely is the product; it is a data-model commitment, not a messaging style, and deleting a customer's data from an immutable log is a problem you inherit on day one.",
+        });
+        return frames;
+    },
+};
+
+/* ---- 37. mTLS & Zero-Trust Identity ---- */
+
+VIZ["mtls-zero-trust"] = {
+    title: "mTLS + SPIFFE identity verification",
+    legend: [["lg-act", "verifying / handshake"], ["lg-done", "verified"], ["lg-out", "rejected"]],
+    options: [{ value: "allowed", label: "Authorized caller" }, { value: "denied", label: "Compromised pod" }],
+    build(opt) {
+        const denied = opt === "denied";
+        const callerName = denied ? "analytics-pod" : "checkout-svc";
+        const callerId = denied ? "spiffe://prod/analytics" : "spiffe://prod/checkout";
+        const lanes = [
+            { x: 110, label: callerName, sub: callerId },
+            { x: 340, label: "payments-svc", sub: "spiffe://prod/payments" },
+            { x: 570, label: "Mesh CA & AuthZ", sub: "SPIRE + allow-list" },
+        ];
+        const script = [
+            { from: 2, to: 0, y: 108, text: "Issue short-lived SVID (1h)", note: `The mesh CA issues a cryptographic X.509 certificate encoding <code>${callerId}</code> in the SAN.` },
+            { from: 0, to: 1, y: 146, text: "TLS ClientHello", note: `<code>${callerName}</code> initiates a TLS connection to <code>payments-svc</code>.` },
+            { from: 1, to: 0, y: 184, text: "ServerCert + CertRequest", note: "<code>payments-svc</code> presents its own SVID and demands the caller's client certificate (the <em>mutual</em> part of mTLS)." },
+            { from: 0, to: 1, y: 222, text: "ClientCert + Finished", note: "Both sides validate each other against the mesh root CA. Transport is encrypted and both identities are proven." },
+            { from: 1, to: 2, y: 260, text: `AuthZ check: ${callerName}?`, note: "Authentication is not authorization. <code>payments-svc</code> checks the verified SPIFFE ID against its allow-list (checkout only)." },
+            denied
+                ? { from: 1, to: 0, y: 298, text: "403 RBAC Denied", state: "e-act", after: "e-act", lane: "n-out", note: "Policy denies <code>analytics-pod</code>. Even with a valid cluster cert on the private VPC, lateral movement is blocked." }
+                : { from: 0, to: 1, y: 298, text: "POST /charge -> 200 OK", note: "Policy allows <code>checkout-svc</code>. The request succeeds over the mutually authenticated, encrypted channel." },
+        ];
+        return seqFrames(
+            680,
+            330,
+            lanes,
+            script,
+            "Both workloads live inside the same cluster. In a zero-trust network, being on the internal VPC proves nothing.",
+            denied
+                ? "<b>Conclusion.</b> mTLS proves <em>who</em> is calling; RBAC decides <em>what</em> they may call. Together they stop a compromised pod from pivoting to sensitive services."
+                : "<b>Conclusion.</b> Short-lived mTLS certificates bind encryption and workload identity together with zero static API keys, rotated automatically before expiry."
+        );
+    },
+};
+
+/* ---- 38. Durable Execution Replay ---- */
+
+VIZ["durable-execution"] = {
+    title: "Durable execution: crash and deterministic replay",
+    legend: [["lg-act", "executing"], ["lg-done", "cached in history"], ["lg-cmp", "replaying"], ["lg-out", "worker crash"]],
+    build() {
+        const pane = (title, items) => ({ title, items, stack: true });
+        const frames = [];
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker A)", ["1. reserve_inventory()", "2. charge_card()", "3. create_shipment()"]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }]),
+            ]),
+            note: "A durable workflow runs ordinary code, but every side effect (activity) is recorded in an append-only history log.",
+        });
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker A)", [{ text: "1. reserve_inventory()", cls: "is-act" }, "2. charge_card()", "3. create_shipment()"]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }, { text: "ActivityDone(reserve, res-9)", cls: "is-done" }]),
+            ]),
+            note: "Step 1 runs and returns <code>res-9</code>. The engine persists the result to the history log before advancing.",
+        });
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker A)", [{ text: "1. reserve_inventory() -> res-9", cls: "is-done" }, { text: "2. charge_card()", cls: "is-act" }, "3. create_shipment()"]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }, { text: "ActivityDone(reserve, res-9)", cls: "is-done" }, { text: "ActivityDone(charge, chg-4)", cls: "is-done" }]),
+            ]),
+            note: "Step 2 charges the card and persists <code>chg-4</code> in the durable log.",
+        });
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker A)", [{ text: "PROCESS KILLED (OOM)", cls: "is-out" }, "in-memory state lost"]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }, { text: "ActivityDone(reserve, res-9)", cls: "is-done" }, { text: "ActivityDone(charge, chg-4)", cls: "is-done" }]),
+            ]),
+            note: "Worker A crashes before Step 3. In a naive process, the order would be stuck half-finished. Here, the history log survives.",
+        });
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker B)", [{ text: "1. reserve_inventory() [replayed]", cls: "is-cmp" }, { text: "2. charge_card() [replayed]", cls: "is-cmp" }, "3. create_shipment()"]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }, { text: "ActivityDone(reserve, res-9)", cls: "is-done" }, { text: "ActivityDone(charge, chg-4)", cls: "is-done" }]),
+            ]),
+            note: "Worker B picks up the workflow and replays from line 1. Steps 1 and 2 are NOT re-executed; their recorded results are fed straight back from the log.",
+        });
+        frames.push({
+            stage: panesHTML([
+                pane("Workflow code (Worker B)", [{ text: "1. reserve_inventory() -> res-9", cls: "is-done" }, { text: "2. charge_card() -> chg-4", cls: "is-done" }, { text: "3. create_shipment() -> shp-2", cls: "is-act" }]),
+                pane("Durable History Log", [{ text: "WorkflowStarted(ord-7)", cls: "is-done" }, { text: "ActivityDone(reserve, res-9)", cls: "is-done" }, { text: "ActivityDone(charge, chg-4)", cls: "is-done" }, { text: "ActivityDone(ship, shp-2)", cls: "is-done" }]),
+            ]),
+            note: "<b>Conclusion.</b> Step 3 runs live on Worker B and completes the order without double-charging the card. The catch: workflow code outside activities must be <b>deterministic</b> (no raw <code>random()</code> or <code>now()</code>) so replay matches the log.",
         });
         return frames;
     },
