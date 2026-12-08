@@ -543,13 +543,125 @@ const timelineHTML = (W, lanes, ticks, now) => {
 };
 
 /* ==========================================================================
-   DevOps widgets
+   Design pattern widgets
    ========================================================================== */
 
-/* Repeat a state n times - most frames mark "everything up to here is done". */
+/* Most widgets are object diagrams: a fixed set of boxes and arrows whose
+   states change frame by frame. A node is { x, y, w, h, label, iface?, sub? };
+   an edge is { a, b, id?, label?, off?, dash? }. A frame's state object is
+   { n: {id: state}, e: {edgeId: state}, sub: {id: text}, label: {id: text},
+     elabel: {edgeId: text}, caps: [[x, y, text, anchor]] }.
+   Node states: n-idle n-act n-cmp n-done n-out, plus "n-ghost" and "hide". */
+
+const edgeId = (e) => e.id || `${e.a}>${e.b}`;
+
+/* Where the line from box a towards box b leaves a's border. */
+const borderPt = (a, b, pad = 0) => {
+    const ax = a.x + a.w / 2;
+    const ay = a.y + a.h / 2;
+    const dx = b.x + b.w / 2 - ax;
+    const dy = b.y + b.h / 2 - ay;
+    if (Math.abs(dx) * a.h >= Math.abs(dy) * a.w) {
+        const sx = Math.sign(dx) || 1;
+        return [ax + sx * (a.w / 2 + pad), ay + (dy * (a.w / 2 + pad)) / Math.abs(dx || 1)];
+    }
+    const sy = Math.sign(dy) || 1;
+    return [ax + (dx * (a.h / 2 + pad)) / Math.abs(dy || 1), ay + sy * (a.h / 2 + pad)];
+};
+
+const linkHTML = (A, B, state = "e-idle", label = "", off = 0, dash = false) => {
+    let [x1, y1] = borderPt(A, B, 2);
+    let [x2, y2] = borderPt(B, A, 4);
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+    let ny = 0;
+    if (off) {
+        const nx = (-(y2 - y1) / len) * off;
+        ny = ((x2 - x1) / len) * off;
+        x1 += nx;
+        x2 += nx;
+        y1 += ny;
+        y2 += ny;
+    }
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - 9 * Math.cos(a);
+    const hy = y2 - 9 * Math.sin(a);
+    const wing = 5;
+    const da = dash ? ' stroke-dasharray="6 5"' : "";
+    let s =
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${state}"${da}/>` +
+        `<path d="M${(hx - wing * Math.sin(a)).toFixed(1)} ${(hy + wing * Math.cos(a)).toFixed(1)} ` +
+        `L${x2.toFixed(1)} ${y2.toFixed(1)} L${(hx + wing * Math.sin(a)).toFixed(1)} ${(hy - wing * Math.cos(a)).toFixed(1)}" class="${state}"/>`;
+    if (label) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const flat = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+        // A line pushed below its twin carries its label underneath, so paired labels never collide.
+        const below = ny > 0 && flat;
+        s += flat
+            ? capHTML(mx, below ? my + 15 : my - 7, label)
+            : capHTML(mx + 8, my + 4, label, "start");
+    }
+    return s;
+};
+
+const classHTML = (n, state = "n-idle", sub = "", label = n.label) => {
+    const { x, y, w, h } = n;
+    const ghost = state === "n-ghost";
+    const cls = ghost ? "n-idle" : state;
+    const dash = n.iface || ghost ? ' stroke-dasharray="6 4"' : "";
+    const dark = !ghost && state !== "n-idle" ? " n-label-dark" : "";
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}" stroke-width="2"${dash}/>`;
+    if (n.iface) {
+        s += `<text x="${x + w / 2}" y="${y + 13}" class="n-label${dark}" style="font-size:10px">\u00abinterface\u00bb</text>`;
+        s += `<text x="${x + w / 2}" y="${y + h / 2 + 7}" class="n-label${dark}">${esc(label)}</text>`;
+    } else if (ghost) {
+        s += `<text x="${x + w / 2}" y="${y + h / 2 + 4}" class="n-sub">${esc(label)}</text>`;
+    } else {
+        s += `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}">${esc(label)}</text>`;
+    }
+    if (sub) s += `<text x="${x + w / 2}" y="${y + h + 15}" class="n-sub">${esc(sub)}</text>`;
+    return s;
+};
+
+const headlineHTML = (x, y, text, anchor = "middle") =>
+    `<text x="${x}" y="${y}" class="vz-text" style="text-anchor:${anchor}">${esc(text)}</text>`;
+
+const scene = (W, H, nodes, edges, st = {}) => {
+    const ns = st.n || {};
+    const es = st.e || {};
+    const shown = (id) => (ns[id] ?? nodes[id].state ?? "n-idle") !== "hide";
+    let s = "";
+    edges.forEach((e) => {
+        const key = edgeId(e);
+        const state = es[key] ?? e.state ?? "e-idle";
+        if (state === "hide" || !shown(e.a) || !shown(e.b)) return;
+        const label = st.elabel?.[key] ?? e.label ?? "";
+        s += linkHTML(nodes[e.a], nodes[e.b], state, label, e.off || 0, e.dash);
+    });
+    Object.entries(nodes).forEach(([id, n]) => {
+        const state = ns[id] ?? n.state ?? "n-idle";
+        if (state === "hide") return;
+        s += classHTML(n, state, st.sub?.[id] ?? n.sub ?? "", st.label?.[id] ?? n.label);
+    });
+    (st.caps || []).forEach(([x, y, text, anchor]) => (s += headlineHTML(x, y, text, anchor)));
+    return svgHTML(W, H, s);
+};
+
+/* HTML building blocks for widgets that are lists rather than diagrams. */
+const chipHTML = (item) => {
+    const it = typeof item === "string" ? { t: item } : item;
+    return `<span class="chip${it.c ? ` ${it.c}` : ""}">${esc(it.t)}</span>`;
+};
+const rowHTML = (label, items) =>
+    `<div class="vrow"><span class="vrow-label">${esc(label)}</span><div class="chips">${items.map(chipHTML).join("")}</div></div>`;
+const stackHTML = (...parts) => `<div class="vstack">${parts.join("")}</div>`;
+
+/* ==========================================================================
+   DevOps, Docker & Kubernetes widgets
+   ========================================================================== */
+
 const runOf = (n, state = "n-done") => Array.from({ length: n }, () => state);
 
-/* ---- 1. The delivery loop ---- */
 
 VIZ["feedback-loop"] = {
     title: "The delivery loop — and where the time actually goes",
@@ -2043,6 +2155,1305 @@ VIZ["supply-chain"] = {
         return f;
     },
 };
+
+/* ---- 1. The container lifecycle ---- */
+
+VIZ["container-lifecycle"] = {
+    title: "Image → container → gone: where your data actually lives",
+    legend: [["lg-act", "current state"], ["lg-done", "persisted"], ["lg-out", "lost"], ["lg-idle", "not reached"]],
+    build() {
+        const W = 720;
+        const H = 250;
+        const STATES = [
+            { label: "image", sub: "read-only, on disk" },
+            { label: "created", sub: "docker create" },
+            { label: "running", sub: "your process, PID 1" },
+            { label: "exited", sub: "process returned" },
+            { label: "removed", sub: "docker rm" },
+        ];
+        const draw = (states, note = "") => {
+            let s = "";
+            STATES.forEach((st, i) => {
+                s += boxHTML(20 + i * 142, 40, 118, 44, st.label, states[i] || "n-idle", st.sub);
+                if (i < STATES.length - 1) {
+                    s += arrowHTML(140 + i * 142, 62, 158 + i * 142, 62, states[i] && states[i] !== "n-idle" ? "e-done" : "e-idle");
+                }
+            });
+            if (note) s += capHTML(W / 2, 230, note);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: draw(["n-done"]),
+            note: "An <b>image</b> is a stack of read-only layers on disk. It is inert &mdash; nothing about it runs, and a hundred containers can share the same layers without copying a byte.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-act"]),
+            note: "<code>docker create</code> prepares a container: it stacks a thin <b>writable layer</b> on top of the image layers and reserves a name and an ID. Still nothing is running.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-act"]),
+            note: "<code>docker start</code> launches your <code>ENTRYPOINT</code> as PID 1 inside new namespaces. <b>A container is that process.</b> When the process exits, the container exits &mdash; there is no daemon inside keeping it alive.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Image layers — shared, read-only", stack: true, items: [{ text: "COPY . .", cls: "is-done" }, { text: "RUN pip install", cls: "is-done" }, { text: "FROM python:3.12-slim", cls: "is-done" }] },
+                { title: "Writable layer — this container only", items: [{ text: "/app/uploads/photo.png", cls: "is-act" }, { text: "/tmp/session-cache", cls: "is-act" }, { text: "/var/log/app.log", cls: "is-act" }] },
+            ]),
+            note: "Every write goes to the writable layer using <b>copy-on-write</b>: editing a file from an image layer copies it up first. This is why the image is never modified and why two containers from one image cannot see each other's changes.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-act"], "docker ps -a still lists it; the writable layer still exists"),
+            note: "The process returns and the container is <b>exited</b>, not deleted. Its logs and its writable layer are still on disk, which is exactly why <code>docker logs</code> works on a container that crashed &mdash; and why exited containers quietly fill your disk.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "After docker rm", items: [{ text: "/app/uploads/photo.png", cls: "is-out" }, { text: "/tmp/session-cache", cls: "is-out" }, { text: "/var/log/app.log", cls: "is-out" }] },
+                { title: "In a named volume", items: [{ text: "/var/lib/postgresql/data", cls: "is-done" }] },
+            ]),
+            note: "<b>And here is the lesson.</b> Removing the container destroys the writable layer and everything in it. Anything you intend to keep must be in a <b>volume</b>, which lives outside the container's lifecycle entirely.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Belongs in the image", items: [{ text: "code", cls: "is-done" }, { text: "dependencies", cls: "is-done" }, { text: "runtime", cls: "is-done" }] },
+                { title: "Belongs in a volume", items: [{ text: "database files", cls: "is-act" }, { text: "user uploads", cls: "is-act" }] },
+                { title: "Belongs nowhere — send it out", items: [{ text: "logs → stdout", cls: "is-cmp" }, { text: "metrics → an endpoint", cls: "is-cmp" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Treat every container as if it will be deleted in the next five minutes, because in production it will be. Write logs to stdout rather than to a file, keep state in volumes or a database, and you get restarts, rollbacks and scaling for free.",
+        });
+        return f;
+    },
+};
+
+/* ---- 2. Multi-stage builds ---- */
+
+VIZ["multi-stage"] = {
+    title: "Build fat, ship thin",
+    legend: [["lg-act", "build only"], ["lg-done", "shipped"], ["lg-out", "removed"], ["lg-idle", "not yet"]],
+    build() {
+        const f = [];
+        f.push({
+            stage: codeHTML([
+                "FROM node:20",
+                "WORKDIR /app",
+                "COPY package*.json ./",
+                "RUN npm ci                 # includes devDependencies",
+                "COPY . .",
+                "RUN npm run build",
+                "CMD [\"node\", \"dist/server.js\"]",
+            ]),
+            note: "The single-stage version. It works, and it ships everything used to <em>make</em> the application as well as the application itself.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "What is in the 1.1 GB image", items: [{ text: "node:20 base — 380 MB", cls: "is-cmp" }, { text: "devDependencies — 410 MB", cls: "is-out" }, { text: "TypeScript compiler — 65 MB", cls: "is-out" }, { text: "source + tests — 40 MB", cls: "is-out" }, { text: "npm cache — 180 MB", cls: "is-out" }, { text: "your dist/ — 3 MB", cls: "is-done" }] },
+            ]),
+            note: "Three megabytes of application inside 1.1 gigabytes of image. Everything marked in red runs in production and is never used there &mdash; it is slow to pull, and every package in it is a line in your vulnerability report.",
+        });
+        f.push({
+            stage: codeHTML([
+                "FROM node:20 AS build",
+                "WORKDIR /app",
+                "COPY package*.json ./",
+                "RUN npm ci",
+                "COPY . .",
+                "RUN npm run build",
+                "",
+                "FROM node:20-slim AS runtime",
+                "WORKDIR /app",
+                "COPY package*.json ./",
+                "RUN npm ci --omit=dev",
+                "COPY --from=build /app/dist ./dist",
+                "USER node",
+                "CMD [\"node\", \"dist/server.js\"]",
+            ], { 0: "is-act", 7: "is-done" }),
+            note: "<b>Two stages in one file.</b> The <code>build</code> stage compiles; the <code>runtime</code> stage starts from a clean base and copies <em>only</em> the output across with <code>COPY --from=build</code>. Everything else in the build stage is discarded.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Stage: build — discarded", items: [{ text: "node:20 — 380 MB", cls: "is-out" }, { text: "devDependencies", cls: "is-out" }, { text: "TypeScript, source, tests", cls: "is-out" }, { text: "npm cache", cls: "is-out" }] },
+                { title: "Stage: runtime — shipped, 190 MB", items: [{ text: "node:20-slim — 120 MB", cls: "is-done" }, { text: "prod dependencies — 67 MB", cls: "is-done" }, { text: "dist/ — 3 MB", cls: "is-done" }] },
+            ]),
+            note: "1.1 GB becomes 190 MB. That is faster pulls on every deploy and every autoscaling event, and a far smaller surface for a scanner to complain about.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "The security half, often missed", items: [{ text: "no compiler in production", cls: "is-done" }, { text: "no npm, no package manager", cls: "is-done" }, { text: "no source, no .git", cls: "is-done" }, { text: "build secrets left behind", cls: "is-done" }] },
+                { title: "Base images, smallest last", items: [{ text: "node:20 — 380 MB", cls: "is-cmp" }, { text: "node:20-slim — 120 MB", cls: "is-act" }, { text: "distroless — 20 MB, no shell", cls: "is-done" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Multi-stage is not only an optimisation &mdash; it is the cleanest way to guarantee that build-time material never reaches production. Note the trade at the bottom: distroless is the smallest and safest, and it has no shell, so <code>docker exec &hellip; sh</code> stops working. Keep a debug variant for when you need a prompt.",
+        });
+        return f;
+    },
+};
+
+/* ---- 3. Ports ---- */
+
+VIZ["port-mapping"] = {
+    title: "Why your app is not on localhost:5000",
+    legend: [["lg-act", "the request"], ["lg-done", "reachable"], ["lg-out", "unreachable"], ["lg-idle", "idle"]],
+    build() {
+        const W = 720;
+        const H = 260;
+        const draw = (arrow, states, caption) => {
+            const S = (k) => states[k] || "n-idle";
+            let s = bandHTML(20, 20, 680, 210, "host machine");
+            s += boxHTML(50, 100, 130, 46, "browser", S("client"));
+            s += boxHTML(240, 100, 150, 46, "host :8080", S("host"), "published port");
+            s += bandHTML(430, 60, 250, 140, "container — its own net namespace");
+            s += boxHTML(460, 100, 190, 46, "app :5000", S("app"));
+            s += arrowHTML(185, 122, 234, 122, arrow >= 1 ? "e-act" : "e-idle");
+            s += arrowHTML(395, 122, 454, 122, arrow >= 2 ? "e-act" : "e-idle", "NAT");
+            if (caption) s += capHTML(W / 2, 246, caption);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: draw(0, { app: "n-done" }, "docker run myapp   — no -p flag"),
+            note: "Your application is listening on port 5000 <em>inside its own network namespace</em>. That namespace has its own interfaces and its own port space, entirely separate from the host's.",
+        });
+        f.push({
+            stage: draw(1, { client: "n-act", host: "n-out", app: "n-done" }, "connection refused"),
+            note: "<b>So <code>localhost:5000</code> on your machine finds nothing.</b> The port is genuinely in use &mdash; just not on the host. This is the single most common first-day Docker confusion, and it is a namespace boundary, not a bug.",
+        });
+        f.push({
+            stage: draw(2, { client: "n-done", host: "n-done", app: "n-act" }, "docker run -p 8080:5000 myapp"),
+            note: "<code>-p 8080:5000</code> publishes the port: the runtime adds a NAT rule forwarding the <b>host's</b> 8080 to the <b>container's</b> 5000. Read it left to right as <em>outside:inside</em> &mdash; getting the order backwards is the second most common confusion.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Inside a container, localhost means…", items: [{ text: "the container itself", cls: "is-act" }, { text: "not your laptop", cls: "is-out" }, { text: "not another container", cls: "is-out" }] },
+                { title: "So to reach…", items: [{ text: "a service on the host → host.docker.internal", cls: "is-done" }, { text: "another container → its service name", cls: "is-done" }, { text: "a sidecar in the same pod → localhost", cls: "is-done" }] },
+            ]),
+            note: "<b>The rule that resolves most connection errors.</b> <code>localhost</code> is per network namespace. A container that cannot reach your local database is usually pointing at <code>127.0.0.1</code>, which is the container's own empty loopback.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Two containers, same network", items: [{ text: "api  → http://db:5432", cls: "is-done" }, { text: "resolved by the embedded DNS", cls: "is-done" }, { text: "no -p flag needed at all", cls: "is-done" }] },
+                { title: "Default bridge — avoid", items: [{ text: "no DNS between containers", cls: "is-out" }, { text: "IPs only, and they change", cls: "is-out" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Publishing ports is only for traffic entering from <em>outside</em>. Containers on the same user-defined network reach each other by name on the real port, with nothing published &mdash; which is why a Compose file exposes one port for the browser and none for the database.",
+        });
+        return f;
+    },
+};
+
+/* ---- 4. Volumes ---- */
+
+VIZ["volumes"] = {
+    title: "Three kinds of storage, three lifetimes",
+    legend: [["lg-done", "survives"], ["lg-act", "in use"], ["lg-out", "gone"], ["lg-idle", "empty"]],
+    options: [
+        { value: "none", label: "No volume" },
+        { value: "named", label: "Named volume" },
+        { value: "bind", label: "Bind mount" },
+    ],
+    build(option = "none") {
+        const f = [];
+        if (option === "bind") {
+            f.push({
+                stage: panesHTML([
+                    { title: "Host  ./src", items: [{ text: "app.py", cls: "is-done" }, { text: "routes.py", cls: "is-done" }] },
+                    { title: "Container  /app", items: [{ text: "app.py", cls: "is-act" }, { text: "routes.py", cls: "is-act" }] },
+                ]),
+                note: "<code>-v ./src:/app</code> mounts a host directory straight into the container. The same files, one copy, visible from both sides &mdash; which is what makes edit-and-reload development work inside a container.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Host  ./src", items: [{ text: "app.py  (edited)", cls: "is-act" }, { text: "routes.py", cls: "is-done" }] },
+                    { title: "Container  /app", items: [{ text: "app.py  (edited)", cls: "is-act" }, { text: "routes.py", cls: "is-done" }] },
+                ]),
+                note: "You edit on the host; the running process sees it immediately. No rebuild, no restart if your framework reloads. This is the main reason to use Compose in development.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "The trap", items: [{ text: "host node_modules — macOS build", cls: "is-out" }, { text: "mounted over the image's Linux build", cls: "is-out" }, { text: "native modules fail at import", cls: "is-out" }] },
+                    { title: "The fix", items: [{ text: "-v ./src:/app", cls: "is-done" }, { text: "-v /app/node_modules", cls: "is-done" }, { text: "an anonymous volume masks the host dir", cls: "is-done" }] },
+                ]),
+                note: "<b>A bind mount hides whatever was at that path in the image.</b> Mounting your project over <code>/app</code> also replaces the dependencies installed during the build with the ones on your laptop &mdash; compiled for the wrong platform. Mask the dependency directory with an anonymous volume.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Bind mounts are for", items: [{ text: "source code in development", cls: "is-done" }, { text: "a config file you edit", cls: "is-done" }] },
+                    { title: "Not for", items: [{ text: "production data", cls: "is-out" }, { text: "anything on a remote host", cls: "is-out" }, { text: "database files (slow on macOS)", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion.</b> Bind mounts are a development convenience tied to one machine's filesystem layout. Production containers should have nothing bind-mounted, which is also why the image must be able to run without one.",
+            });
+            return f;
+        }
+        if (option === "named") {
+            f.push({
+                stage: panesHTML([
+                    { title: "Container  /var/lib/postgresql/data", items: [{ text: "base/", cls: "is-act" }, { text: "pg_wal/", cls: "is-act" }] },
+                    { title: "Volume  pgdata (managed by Docker)", items: [{ text: "base/", cls: "is-done" }, { text: "pg_wal/", cls: "is-done" }] },
+                ]),
+                note: "<code>-v pgdata:/var/lib/postgresql/data</code> mounts a volume that Docker manages. The path inside the container is normal; the bytes live outside the container's lifecycle.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "docker rm the container", items: [], empty: "container gone" },
+                    { title: "Volume  pgdata", items: [{ text: "base/", cls: "is-done" }, { text: "pg_wal/", cls: "is-done" }] },
+                ]),
+                note: "Delete the container, upgrade the image, recreate it &mdash; the volume is untouched and the new container picks up the same data. <b>This is the only correct way to hold state in a container.</b>",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "docker compose down", items: [{ text: "containers removed", cls: "is-cmp" }, { text: "volumes kept", cls: "is-done" }] },
+                    { title: "docker compose down -v", items: [{ text: "containers removed", cls: "is-cmp" }, { text: "volumes DELETED", cls: "is-out" }] },
+                ]),
+                note: "<b>The one flag worth remembering.</b> <code>-v</code> on <code>compose down</code> deletes named volumes, which is how people lose their local database at 6 p.m. It is also how you get a clean one deliberately &mdash; just know which you are asking for.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Named volume", items: [{ text: "Docker manages the location", cls: "is-done" }, { text: "survives container replacement", cls: "is-done" }, { text: "fast on every platform", cls: "is-done" }, { text: "backed up with docker run --rm -v", cls: "is-cmp" }] },
+                ]),
+                note: "<b>The conclusion.</b> Named volumes are the default for anything stateful in local development. In production the equivalent is a managed database or a persistent volume claim &mdash; but the mental model is identical: the data outlives the container by design.",
+            });
+            return f;
+        }
+        f.push({
+            stage: panesHTML([
+                { title: "Container writable layer", items: [{ text: "/var/lib/postgresql/data", cls: "is-act" }, { text: "10 000 rows", cls: "is-act" }] },
+            ]),
+            note: "No volume. The database writes into the container's own writable layer, and everything works perfectly &mdash; for as long as this exact container exists.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "docker compose up --build", items: [{ text: "new image", cls: "is-done" }, { text: "new container", cls: "is-done" }, { text: "new empty writable layer", cls: "is-act" }] },
+                { title: "Old container", items: [{ text: "10 000 rows", cls: "is-out" }] },
+            ]),
+            note: "<b>Then you rebuild.</b> A new container means a new writable layer, and the old one is removed with the rows in it. Nothing failed and nothing warned you &mdash; a container was replaced, which is the normal thing for containers to do.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Symptoms you will recognise", items: [{ text: "\"my local data keeps disappearing\"", cls: "is-out" }, { text: "\"it works until I rebuild\"", cls: "is-out" }, { text: "\"the migration re-runs every time\"", cls: "is-out" }] },
+            ]),
+            note: "<b>The diagnosis.</b> All three are the same cause: state in the writable layer. Switch the picker to see the fix &mdash; and note that this is not only a local inconvenience, it is exactly what happens to a production container on every deploy.",
+        });
+        return f;
+    },
+};
+
+/* ---- 5. Compose start-up ---- */
+
+VIZ["compose-up"] = {
+    title: "depends_on is not \"wait until it works\"",
+    legend: [["lg-act", "starting"], ["lg-done", "healthy"], ["lg-out", "failing"], ["lg-idle", "not started"]],
+    options: [
+        { value: "naive", label: "depends_on alone" },
+        { value: "healthcheck", label: "depends_on + healthcheck" },
+    ],
+    build(option = "naive") {
+        const W = 700;
+        const H = 210;
+        const draw = (db, api, arrow, caption) => {
+            let s = boxHTML(60, 70, 200, 50, "db  postgres:16", db.state, db.sub);
+            s += boxHTML(420, 70, 200, 50, "api", api.state, api.sub);
+            s += arrowHTML(265, 95, 414, 95, arrow, "connect");
+            if (caption) s += capHTML(W / 2, 180, caption);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        if (option === "healthcheck") {
+            f.push({
+                stage: draw({ state: "n-act", sub: "starting" }, { state: "n-idle", sub: "waiting" }, "e-idle", "condition: service_healthy"),
+                note: "Same file with two additions: a <code>healthcheck</code> on the database and <code>condition: service_healthy</code> on the dependency. Compose now waits for a <em>signal from inside</em> the container.",
+            });
+            f.push({
+                stage: draw({ state: "n-act", sub: "pg_isready → not ready" }, { state: "n-idle", sub: "waiting" }, "e-idle", "probe every 2s"),
+                note: "The healthcheck runs <code>pg_isready</code> inside the database container on a short interval. Until it succeeds, the database is <em>starting</em>, not <em>healthy</em>, and the API is not launched at all.",
+            });
+            f.push({
+                stage: draw({ state: "n-done", sub: "pg_isready → accepting" }, { state: "n-act", sub: "starting" }, "e-idle", "healthy → dependents start"),
+                note: "The probe passes, the database is marked healthy, and only then does the API container start. The race is gone because the condition is about readiness rather than about process start.",
+            });
+            f.push({
+                stage: draw({ state: "n-done", sub: "healthy" }, { state: "n-done", sub: "connected" }, "e-done"),
+                note: "It connects on the first attempt. <b>Note what this cost:</b> four lines of YAML, and it removes a class of \"it works on the second try\" that otherwise follows you into CI.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Still do this as well", items: [{ text: "retry with backoff at start-up", cls: "is-done" }, { text: "fail readiness until connected", cls: "is-done" }, { text: "reconnect if the DB restarts", cls: "is-done" }] },
+                    { title: "Because", items: [{ text: "orchestrators have no depends_on", cls: "is-out" }, { text: "dependencies restart mid-life", cls: "is-out" }, { text: "networks blip", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion worth memorising.</b> Ordering start-up is a convenience; <em>tolerating an unavailable dependency</em> is a requirement. Kubernetes has no equivalent of <code>depends_on</code> at all, so an application that only works when started in the right order will not survive a real deployment.",
+            });
+            return f;
+        }
+        f.push({
+            stage: draw({ state: "n-idle", sub: "not started" }, { state: "n-idle", sub: "not started" }, "e-idle", "depends_on: [db]"),
+            note: "A two-service Compose file. The API declares <code>depends_on: [db]</code>, which reads like \"start the database first and wait for it\".",
+        });
+        f.push({
+            stage: draw({ state: "n-act", sub: "container created" }, { state: "n-act", sub: "container created" }, "e-idle", "both started ~immediately"),
+            note: "<b>What it actually means is \"start it first\".</b> Compose creates the database container, and as soon as the <em>container</em> is running it starts the API &mdash; roughly a hundred milliseconds later.",
+        });
+        f.push({
+            stage: draw({ state: "n-act", sub: "initdb, ~4 s to accept" }, { state: "n-out", sub: "ECONNREFUSED" }, "e-act"),
+            note: "But Postgres needs several seconds to initialise and open its socket. The API connects, is refused, and exits. <b>The container was running; the service was not ready</b> &mdash; and those are different things at every layer of this stack.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "What you will see", items: [{ text: "api exited with code 1", cls: "is-out" }, { text: "works on the second up", cls: "is-out" }, { text: "flaky in CI, fine locally", cls: "is-out" }] },
+                { title: "Cause", items: [{ text: "\"running\" ≠ \"ready\"", cls: "is-act" }] },
+            ]),
+            note: "The failure is timing-dependent, so it passes on a warm machine and fails on a cold CI runner &mdash; which is the most annoying kind of failure to diagnose. Switch the picker for the fix.",
+        });
+        return f;
+    },
+};
+
+/* ---- 6. Signals and PID 1 ---- */
+
+VIZ["signals-pid1"] = {
+    title: "Why your container takes ten seconds to stop",
+    legend: [["lg-act", "signal"], ["lg-done", "clean exit"], ["lg-out", "killed"], ["lg-idle", "idle"]],
+    options: [
+        { value: "shell", label: "CMD python app.py" },
+        { value: "exec", label: "CMD [\"python\", \"app.py\"]" },
+    ],
+    build(option = "shell") {
+        const W = 700;
+        const H = 230;
+        const draw = (sh, app, sig, caption) => {
+            let s = boxHTML(60, 60, 240, 50, "PID 1  /bin/sh -c", sh.state, sh.sub);
+            s += boxHTML(60, 140, 240, 50, "PID 7  python app.py", app.state, app.sub);
+            s += arrowHTML(180, 115, 180, 135, sh.state === "n-idle" ? "e-idle" : "e-done");
+            s += boxHTML(430, 95, 220, 50, sig.label, sig.state);
+            s += arrowHTML(425, 120, 310, 90, sig.arrow || "e-idle");
+            if (caption) s += capHTML(W / 2, 216, caption);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        if (option === "exec") {
+            const drawExec = (app, sig, caption) => {
+                let s = boxHTML(60, 95, 240, 50, "PID 1  python app.py", app.state, app.sub);
+                s += boxHTML(430, 95, 220, 50, sig.label, sig.state);
+                s += arrowHTML(425, 120, 310, 120, sig.arrow || "e-idle");
+                if (caption) s += capHTML(W / 2, 216, caption);
+                return svgHTML(W, H, s);
+            };
+            f.push({
+                stage: drawExec({ state: "n-done", sub: "serving" }, { label: "docker stop", state: "n-idle" }),
+                note: "<b>Exec form.</b> <code>CMD [\"python\", \"app.py\"]</code> runs your process directly &mdash; no shell in between, so your application is PID 1.",
+            });
+            f.push({
+                stage: drawExec({ state: "n-act", sub: "SIGTERM received" }, { label: "SIGTERM", state: "n-act", arrow: "e-act" }, "handler runs"),
+                note: "<code>docker stop</code> sends <code>SIGTERM</code> and it arrives at your code. Your handler stops accepting new work, finishes in-flight requests and closes the database pool.",
+            });
+            f.push({
+                stage: drawExec({ state: "n-done", sub: "exit 0 after 1.2 s" }, { label: "clean exit", state: "n-done", arrow: "e-done" }),
+                note: "The process exits on its own in a second or so. No dropped requests, no ten-second wait, exit code 0 rather than 143 &mdash; and the same handler is what makes rolling deploys invisible to users later.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "If you need a shell wrapper", items: [{ text: "#!/bin/sh", cls: "is-cmp" }, { text: "run_migrations", cls: "is-cmp" }, { text: "exec python app.py", cls: "is-done" }] },
+                    { title: "Why exec matters there", items: [{ text: "exec REPLACES the shell", cls: "is-done" }, { text: "same PID, signals arrive", cls: "is-done" }, { text: "without it, back to square one", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion worth memorising.</b> Use exec form for <code>CMD</code> and <code>ENTRYPOINT</code>, and if you must wrap in a script, end it with <code>exec</code>. If your process spawns children, add an init (<code>--init</code>, or <code>tini</code>) so orphaned processes are reaped &mdash; PID 1 has no default handlers and no reaper.",
+            });
+            return f;
+        }
+        f.push({
+            stage: draw({ state: "n-done", sub: "the shell" }, { state: "n-done", sub: "your app" }, { label: "docker stop", state: "n-idle" }),
+            note: "<b>Shell form.</b> <code>CMD python app.py</code> is rewritten to <code>/bin/sh -c \"python app.py\"</code>. The shell becomes PID 1 and your application is its child &mdash; and almost nobody notices until a deploy drops requests.",
+        });
+        f.push({
+            stage: draw({ state: "n-act", sub: "receives SIGTERM" }, { state: "n-idle", sub: "hears nothing" }, { label: "SIGTERM", state: "n-act", arrow: "e-act" }, "sh does not forward signals"),
+            note: "<code>docker stop</code> sends <code>SIGTERM</code> to <b>PID 1</b> &mdash; the shell. A plain <code>sh</code> running a single command does not forward signals to its child, so your application never learns that it is being asked to stop.",
+        });
+        f.push({
+            stage: draw({ state: "n-out", sub: "waiting" }, { state: "n-act", sub: "still serving" }, { label: "10 s grace period", state: "n-act", arrow: "e-idle" }, "nothing happens for ten seconds"),
+            note: "Your handler never runs. The runtime waits out the grace period while the application carries on as though nothing happened.",
+        });
+        f.push({
+            stage: draw({ state: "n-out", sub: "killed" }, { state: "n-out", sub: "killed mid-request" }, { label: "SIGKILL", state: "n-out", arrow: "e-act" }, "exit code 137"),
+            note: "<b>Then <code>SIGKILL</code>, which cannot be caught.</b> In-flight requests are dropped, connections are not closed, buffers are not flushed. Every stop takes ten seconds and every deploy costs a few errors that nobody can explain.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Symptoms", items: [{ text: "docker stop always takes 10 s", cls: "is-out" }, { text: "exit code 137 on every stop", cls: "is-out" }, { text: "error spike at each deploy", cls: "is-out" }] },
+                { title: "Cause", items: [{ text: "PID 1 is /bin/sh", cls: "is-act" }] },
+            ]),
+            note: "Check it with <code>docker exec &lt;c&gt; ps -o pid,cmd</code>: if PID 1 is a shell, this is you. Switch the picker for the one-line fix.",
+        });
+        return f;
+    },
+};
+
+/* ---- 7. Registries ---- */
+
+VIZ["registry-push"] = {
+    title: "What a push actually uploads",
+    legend: [["lg-act", "uploading"], ["lg-done", "already there"], ["lg-out", "mutable"], ["lg-idle", "local"]],
+    build() {
+        const f = [];
+        f.push({
+            stage: panesHTML([
+                { title: "Local image  myapp:v1", stack: true, items: [{ text: "app source — 3 MB", cls: "is-act" }, { text: "dependencies — 180 MB", cls: "is-act" }, { text: "python:3.12-slim — 130 MB", cls: "is-act" }] },
+                { title: "Registry", items: [], empty: "empty" },
+            ]),
+            note: "First push. Every layer is new to the registry, so all 313 MB is uploaded. This is the slow one, and it is the only slow one.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Local image  myapp:v2", stack: true, items: [{ text: "app source — 3 MB (changed)", cls: "is-act" }, { text: "dependencies — 180 MB", cls: "is-done" }, { text: "python:3.12-slim — 130 MB", cls: "is-done" }] },
+                { title: "Registry", items: [{ text: "sha256:aa11… 130 MB", cls: "is-done" }, { text: "sha256:bb22… 180 MB", cls: "is-done" }] },
+            ]),
+            note: "<b>You change one file and push again: 3 MB moves.</b> Layers are content-addressed, so the client asks the registry which digests it already has and uploads only the rest. This is the practical reason layer ordering matters (see the layer-cache animation).",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Manifest — the image itself", items: [{ text: "config blob", cls: "is-done" }, { text: "layer sha256:aa11…", cls: "is-done" }, { text: "layer sha256:bb22…", cls: "is-done" }, { text: "layer sha256:cc33…", cls: "is-done" }] },
+                { title: "Digest = sha256(manifest)", items: [{ text: "myapp@sha256:9f2c1ab…", cls: "is-act" }] },
+            ]),
+            note: "The <b>manifest</b> is a small JSON document listing the layers. Its own hash is the <b>image digest</b>, and it cannot be changed without becoming a different digest. That is the only truly stable name an image has.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Tags — mutable pointers", items: [{ text: "myapp:latest → 9f2c1ab", cls: "is-out" }, { text: "myapp:v2 → 9f2c1ab", cls: "is-out" }, { text: "myapp:9f2c1ab → 9f2c1ab", cls: "is-cmp" }] },
+                { title: "Digest — immutable", items: [{ text: "myapp@sha256:9f2c1ab", cls: "is-done" }] },
+            ]),
+            note: "<b>Anyone with push access can move a tag.</b> <code>latest</code> is not a version, it is simply the tag used when you give none &mdash; so two containers started an hour apart can be running different code with the same tag.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Deploying by tag", items: [{ text: "cannot say what is running", cls: "is-out" }, { text: "no stable name to roll back to", cls: "is-out" }, { text: "a restart may upgrade you", cls: "is-out" }] },
+                { title: "Deploying by digest", items: [{ text: "exactly one possible artifact", cls: "is-done" }, { text: "rollback = previous digest", cls: "is-done" }, { text: "pull policy can be IfNotPresent", cls: "is-done" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Tag for humans, deploy by digest. Build once, push once, and let every environment reference the same <code>sha256:</code> &mdash; then \"it passed in staging\" is a statement about the identical bytes rather than about something that was rebuilt.",
+        });
+        return f;
+    },
+};
+
+/* ---- 8. Debugging a container that will not start ---- */
+
+VIZ["debug-container"] = {
+    title: "A container will not start — the order to check",
+    legend: [["lg-act", "checking"], ["lg-done", "ruled out"], ["lg-out", "the cause"], ["lg-idle", "not reached"]],
+    build() {
+        const W = 740;
+        const H = 300;
+        const STEPS = [
+            ["docker ps -a", "what is the exit code?"],
+            ["docker logs <c>", "did it print anything?"],
+            ["exit 137?", "OOM — raise memory or fix the leak"],
+            ["exit 127?", "command not found — wrong path or wrong arch"],
+            ["exit 1 + traceback?", "your app — missing env var, unreachable dep"],
+            ["no logs at all?", "entrypoint never ran — check ENTRYPOINT/CMD"],
+        ];
+        const draw = (states) => {
+            let s = "";
+            STEPS.forEach((st, i) => {
+                s += boxHTML(30, 20 + i * 46, 260, 36, st[0], states[i] || "n-idle");
+                s += capHTML(306, 42 + i * 46, st[1], "start");
+            });
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: draw([]),
+            note: "The instinct is to change the Dockerfile and rebuild. Do this instead &mdash; it takes ninety seconds and the exit code alone usually names the problem.",
+        });
+        f.push({
+            stage: draw(["n-act"]),
+            note: "<b>Start with the exit code.</b> <code>docker ps -a</code> shows it for every stopped container. It is the single most informative number available and it is almost always skipped.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-act"]),
+            note: "<b>Then the logs of the container that died.</b> Note that <code>docker logs</code> works on an exited container &mdash; and in Kubernetes the equivalent is <code>kubectl logs --previous</code>, without which you are reading the logs of the replacement rather than the failure.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-out"]),
+            note: "<b>137</b> is 128 + 9: <code>SIGKILL</code>, and in practice always the memory limit. There is no traceback because <code>SIGKILL</code> cannot be caught. Confirm with <code>docker inspect --format='{{.State.OOMKilled}}'</code>.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-out"]),
+            note: "<b>127</b> means the command was not found. Usually a typo in <code>CMD</code>, a binary that is not on <code>PATH</code> in the runtime stage, or &mdash; the one that wastes an afternoon &mdash; an <code>amd64</code> binary on an <code>arm64</code> machine.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-done", "n-out"]),
+            note: "<b>Exit 1 with a traceback</b> is the friendly case: it is your application. Overwhelmingly it is a missing environment variable or a dependency it cannot reach &mdash; which is a networking question, so check the service name and the port from inside the container.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-done", "n-done", "n-out"]),
+            note: "<b>No logs at all</b> means your entrypoint never got as far as printing. Override it and look around: <code>docker run --rm -it --entrypoint sh myapp</code> gives you a shell inside the exact image, which answers \"is the file even there?\" immediately.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Inspect without running", items: [{ text: "docker run --rm -it --entrypoint sh img", cls: "is-done" }, { text: "docker history --no-trunc img", cls: "is-done" }, { text: "docker inspect img | jq .[0].Config", cls: "is-done" }] },
+                { title: "Inspect while running", items: [{ text: "docker exec -it <c> sh", cls: "is-act" }, { text: "docker stats <c>", cls: "is-act" }, { text: "docker top <c>", cls: "is-act" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Almost every container failure is one of: exit code says OOM, exit code says command-not-found, the app logged a real error, or the entrypoint never ran. Work down that list before you change a single line of the Dockerfile.",
+        });
+        return f;
+    },
+};
+
+/* ---- 9. Many services, one system ---- */
+
+VIZ["service-topology"] = {
+    title: "Splitting one container into several",
+    legend: [["lg-act", "changing"], ["lg-done", "running"], ["lg-out", "the new cost"], ["lg-idle", "not yet"]],
+    build() {
+        const W = 720;
+        const H = 250;
+        const draw = (boxes, edges, band, caption) => {
+            let s = band ? bandHTML(30, 30, 660, 160, band) : "";
+            boxes.forEach((b) => {
+                s += boxHTML(b.x, b.y, b.w || 150, 46, b.label, b.state, b.sub || "");
+            });
+            (edges || []).forEach((e) => {
+                s += arrowHTML(e.x1, e.y1, e.x2, e.y2, e.state || "e-idle", e.label || "");
+            });
+            if (caption) s += capHTML(W / 2, 232, caption);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: draw([
+                { x: 250, y: 90, w: 220, label: "shop", state: "n-done", sub: "one image, one container" },
+            ], [], "everything talks over localhost", "one process, one deploy, one language"),
+            note: "The starting point, and a perfectly good one. Orders, payments and search are modules in a single process, so a call between them is a function call: no network, no serialisation, no partial failure.",
+        });
+        f.push({
+            stage: draw([
+                { x: 40, y: 90, label: "web", state: "n-act" },
+                { x: 280, y: 90, label: "orders", state: "n-act" },
+                { x: 520, y: 90, label: "payments", state: "n-act" },
+            ], [
+                { x1: 194, y1: 113, x2: 274, y2: 113, state: "e-act" },
+                { x1: 434, y1: 113, x2: 514, y2: 113, state: "e-act" },
+            ], "one user-defined network", "three images, three Dockerfiles, three release cadences"),
+            note: "Split into three services and the unit of packaging changes. Each has <b>its own Dockerfile, its own dependencies and its own image</b>, so each can be built, tested, scaled and deployed without touching the others. That independence is the entire reason to do this.",
+        });
+        f.push({
+            stage: draw([
+                { x: 40, y: 90, label: "web", state: "n-done" },
+                { x: 280, y: 90, label: "orders", state: "n-done", sub: "resolves as \"orders\"" },
+                { x: 520, y: 90, label: "payments", state: "n-done", sub: "resolves as \"payments\"" },
+            ], [
+                { x1: 194, y1: 113, x2: 274, y2: 113, state: "e-done", label: "http://orders:8080" },
+                { x1: 434, y1: 113, x2: 514, y2: 113, state: "e-done", label: "http://payments:8080" },
+            ], "one user-defined network — embedded DNS", "no published ports between them"),
+            note: "They find each other by <b>service name</b>, resolved by the network's embedded DNS. Note what is <em>not</em> here: no IP addresses, no <code>localhost</code>, and no published ports &mdash; only the browser-facing service needs <code>-p</code>. Everything else is internal.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "What you gained", items: [{ text: "deploy one service alone", cls: "is-done" }, { text: "scale one service alone", cls: "is-done" }, { text: "a bad release blasts one radius", cls: "is-done" }, { text: "different languages per service", cls: "is-done" }, { text: "teams ship independently", cls: "is-done" }] },
+                { title: "What you now own", items: [{ text: "the network is now your program", cls: "is-out" }, { text: "partial failure is normal", cls: "is-out" }, { text: "a transaction spans services", cls: "is-out" }, { text: "one bug = 4 log streams", cls: "is-out" }, { text: "N pipelines, N images, N pagers", cls: "is-out" }] },
+            ]),
+            note: "<b>The honest trade.</b> A function call cannot half-succeed; an HTTP call can time out, return late, or be retried into a duplicate charge. You have exchanged a compile-time problem for a run-time one &mdash; which is the right exchange sometimes, and a terrible one when the driver was \"microservices are modern\".",
+        });
+        f.push({
+            stage: draw([
+                { x: 40, y: 60, label: "web", state: "n-done" },
+                { x: 40, y: 130, label: "orders", state: "n-done" },
+                { x: 250, y: 60, label: "payments", state: "n-done" },
+                { x: 250, y: 130, label: "search", state: "n-done" },
+                { x: 460, y: 60, label: "postgres", state: "n-cmp" },
+                { x: 460, y: 130, label: "redis + kafka", state: "n-cmp" },
+            ], [], "docker compose up — 14 containers, 9 GB", "the laptop problem"),
+            note: "<b>And here is the cost nobody budgets for.</b> Once there are a dozen services plus their databases and brokers, \"run the system locally\" stops being possible. This is the point at which developer experience quietly becomes an engineering problem of its own.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Ways out, cheapest first", items: [{ text: "compose profiles: run a subset", cls: "is-done" }, { text: "point at a shared dev env", cls: "is-done" }, { text: "contract tests, not live peers", cls: "is-done" }, { text: "ephemeral namespace per dev", cls: "is-cmp" }] },
+                { title: "Keep working locally", items: [{ text: "every service starts standalone", cls: "is-act" }, { text: "config by env, no fixed hosts", cls: "is-act" }, { text: "a seed dataset that fits in RAM", cls: "is-act" }] },
+            ]),
+            note: "The practical answer is usually <b>Compose profiles</b>: one file, tagged groups, so a developer starts the two services they are changing and points the rest at a shared environment. It keeps the single-command promise without keeping the whole system on one laptop.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Split when", items: [{ text: "teams block each other", cls: "is-done" }, { text: "one part scales differently", cls: "is-done" }, { text: "one part has a different SLA", cls: "is-done" }, { text: "a separate data model", cls: "is-done" }] },
+                { title: "Do not split when", items: [{ text: "the boundary is a guess", cls: "is-out" }, { text: "one team owns all of it", cls: "is-out" }, { text: "they share one database", cls: "is-out" }, { text: "\"it is more modern\"", cls: "is-out" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Containers make splitting a service <em>easy</em>, which is not the same as making it <em>wise</em>. Split along boundaries that already exist in your organisation and your data, and be suspicious of any split where two services must be deployed together or share a database &mdash; that is a distributed monolith, with every cost of both models and the benefits of neither.",
+        });
+        return f;
+    },
+};
+
+/* ---- 1. Pod lifecycle ---- */
+
+VIZ["pod-lifecycle"] = {
+    title: "From `kubectl apply` to a Pod serving traffic",
+    legend: [["lg-act", "current phase"], ["lg-done", "complete"], ["lg-out", "failed"], ["lg-idle", "not reached"]],
+    options: [
+        { value: "happy", label: "A Pod that starts normally" },
+        { value: "crash", label: "CrashLoopBackOff" },
+    ],
+    build(option = "happy") {
+        const W = 760;
+        const H = 250;
+        const PHASES = [
+            ["Pending", "accepted, no node yet"],
+            ["Scheduled", "bound to node-3"],
+            ["ContainerCreating", "pulling image, mounting"],
+            ["Running", "process started"],
+            ["Ready", "readiness probe passed"],
+        ];
+        const draw = (states, banner = "") => {
+            let s = "";
+            PHASES.forEach((p, i) => {
+                s += boxHTML(18 + i * 150, 70, 132, 44, p[0], states[i] || "n-idle", p[1]);
+                if (i < PHASES.length - 1) {
+                    s += arrowHTML(152 + i * 150, 92, 166 + i * 150, 92, states[i] && states[i] !== "n-idle" ? "e-done" : "e-idle");
+                }
+            });
+            if (banner) s += capHTML(W / 2, 214, banner);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+
+        if (option === "crash") {
+            f.push({
+                stage: draw(["n-done", "n-done", "n-done", "n-act"], "container started"),
+                note: "The Pod reaches <b>Running</b>: the image was pulled and the process started. Everything up to this point is the platform's job and it succeeded.",
+            });
+            f.push({
+                stage: draw(["n-done", "n-done", "n-done", "n-out"], "exit 1 after 0.4 s"),
+                note: "Then your process exits. <code>restartPolicy: Always</code> means the kubelet restarts it &mdash; and because the cause is in your code or your configuration, it will exit again.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Restart backoff", items: [{ text: "restart 1 — after 10 s", cls: "is-cmp" }, { text: "restart 2 — after 20 s", cls: "is-cmp" }, { text: "restart 3 — after 40 s", cls: "is-act" }, { text: "restart 4 — after 80 s", cls: "is-act" }, { text: "capped at 5 min", cls: "is-out" }] },
+                ]),
+                note: "<b><code>CrashLoopBackOff</code> is not an error, it is a waiting state.</b> The kubelet doubles the delay between restarts so a broken Pod cannot hammer the cluster. Once it reaches five minutes, your fix also takes up to five minutes to be tried &mdash; which is why the loop feels so slow at exactly the moment you are iterating.",
+            });
+            f.push({
+                stage: codeHTML([
+                    "$ kubectl logs api-7d4-x9k --previous",
+                    "",
+                    "Traceback (most recent call last):",
+                    "  File \"/app/config.py\", line 14, in load",
+                    "    return os.environ[\"DATABASE_URL\"]",
+                    "KeyError: 'DATABASE_URL'",
+                ], { 0: "is-act", 5: "is-out" }),
+                note: "<b>The one flag that matters: <code>--previous</code>.</b> Without it you read the logs of the container that is <em>currently</em> starting, which usually has not printed anything yet. With it you read the one that died, and the cause is normally in the last three lines.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Crashes with a traceback", items: [{ text: "missing env var or secret", cls: "is-out" }, { text: "cannot reach a dependency", cls: "is-out" }, { text: "migration failed", cls: "is-out" }] },
+                    { title: "Crashes with nothing", items: [{ text: "exit 137 — OOMKilled", cls: "is-out" }, { text: "exit 127 — bad command / wrong arch", cls: "is-out" }, { text: "liveness probe killing it", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion.</b> Split the diagnosis on whether there is output. A traceback means your application ran and objected to something &mdash; nearly always configuration. Silence means it never really ran, and the exit code names which of the three causes it was.",
+            });
+            return f;
+        }
+
+        f.push({
+            stage: draw(["n-act"], "kubectl apply — the object exists in etcd"),
+            note: "<code>kubectl apply</code> writes an object and returns. Nothing is running yet: <b>Pending</b> means the API server accepted the Pod and no node has been chosen.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-act"], "scheduler picked node-3"),
+            note: "The <b>scheduler</b> filters out nodes that cannot fit the Pod &mdash; not enough free CPU or memory against your <code>requests</code>, an untolerated taint, a volume in the wrong zone &mdash; then scores the rest and binds the winner. If nothing survives filtering, the Pod stays <code>Pending</code> and the events say exactly why.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-act"], "pull image, attach network, mount volumes"),
+            note: "The <b>kubelet</b> on that node takes over: pull the image, set up the network namespace, mount the volumes and Secrets, then start the containers. This is where <code>ImagePullBackOff</code> appears if the tag is wrong or the registry credentials are missing.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-act"], "process started — but is it usable?"),
+            note: "<b>Running</b> means the process started. That is all it means. It says nothing about whether your application has connected to its database, warmed a cache or begun listening &mdash; which is exactly the gap the next phase closes.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-done", "n-act"], "readiness probe passed → added to Service endpoints"),
+            note: "<b>Ready</b> is the one that matters. The readiness probe succeeded, so the endpoints controller adds this Pod to its Service and traffic begins arriving. Without a readiness probe, Kubernetes treats <em>Running</em> as <em>Ready</em> &mdash; which is why a rollout can send users to a process that is not listening yet.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Pod phase — coarse", items: [{ text: "Pending", cls: "is-cmp" }, { text: "Running", cls: "is-act" }, { text: "Succeeded / Failed", cls: "is-done" }] },
+                { title: "Conditions — what you read", items: [{ text: "PodScheduled", cls: "is-done" }, { text: "Initialized", cls: "is-done" }, { text: "ContainersReady", cls: "is-act" }, { text: "Ready", cls: "is-act" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> <code>kubectl get pods</code> shows the phase, and the phase is too coarse to debug with. <code>kubectl describe pod</code> shows the <em>conditions</em> and the events, and the false condition plus the last event almost always names the problem.",
+        });
+        return f;
+    },
+};
+
+/* ---- 2. Rolling update ---- */
+
+VIZ["rollout"] = {
+    title: "What a rolling update does to your replicas",
+    legend: [["lg-done", "v2 ready"], ["lg-act", "starting"], ["lg-out", "terminating"], ["lg-idle", "v1 serving"]],
+    options: [
+        { value: "healthy", label: "With a readiness probe" },
+        { value: "noprobe", label: "Without a readiness probe" },
+    ],
+    build(option = "healthy") {
+        const pods = (arr, marks) => cellsHTML(arr, marks);
+        const rs = (oldN, newN, serving) =>
+            panesHTML([
+                { title: "ReplicaSet v1 (old)", items: [{ text: `${oldN} replicas`, cls: oldN ? "is-cmp" : "is-ghost" }] },
+                { title: "ReplicaSet v2 (new)", items: [{ text: `${newN} replicas`, cls: newN ? "is-done" : "is-ghost" }] },
+                { title: "Serving traffic", items: [{ text: serving, cls: serving.startsWith("4") ? "is-done" : "is-out" }] },
+            ]);
+        const f = [];
+
+        if (option === "noprobe") {
+            f.push({
+                stage: pods(["v1", "v1", "v1", "v1"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }) + rs(4, 0, "4 pods"),
+                note: "Four healthy Pods, no <code>readinessProbe</code> defined. Everything looks identical to the healthy case &mdash; which is the problem.",
+            });
+            f.push({
+                stage: pods(["v1", "v1", "v1", "v2"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-active" }) + rs(3, 1, "4 pods"),
+                note: "A v2 Pod starts. Its process is up but the application needs eight seconds to connect to the database and begin listening. <b>Kubernetes has no way to know that</b>, so it treats <em>Running</em> as <em>Ready</em> and adds the Pod to the Service endpoints immediately.",
+            });
+            f.push({
+                stage: pods(["v1", "v1", "v2", "v2"], { 0: "is-done", 1: "is-done", 2: "is-active", 3: "is-active" }) + rs(2, 2, "2 good, 2 refusing"),
+                note: "Because the new Pod counted as available, the controller terminated an old one and started another new one. <b>Half your traffic is now going to processes that are not listening</b> &mdash; connection refused, which the ingress turns into a 502.",
+            });
+            f.push({
+                stage: pods(["v2", "v2", "v2", "v2"], { 0: "is-active", 1: "is-active", 2: "is-active", 3: "is-active" }) + rs(0, 4, "0 good, 4 refusing"),
+                note: "The rollout completes in seconds and reports success. Every old Pod is gone and no new one is serving yet. For the next several seconds the service is entirely down &mdash; and <code>kubectl rollout status</code> said it worked.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "What you will see", items: [{ text: "502s for ~10 s after every deploy", cls: "is-out" }, { text: "rollout reported success", cls: "is-out" }, { text: "all pods Running the whole time", cls: "is-out" }] },
+                    { title: "Cause", items: [{ text: "Running was treated as Ready", cls: "is-act" }] },
+                ]),
+                note: "<b>The lesson.</b> A readiness probe is not an optional refinement &mdash; it is the only signal the rollout has. Without it, every deploy is a gamble on your start-up being faster than the controller. Switch the picker to see the difference.",
+            });
+            return f;
+        }
+
+        f.push({
+            stage: pods(["v1", "v1", "v1", "v1"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }) + rs(4, 0, "4 pods"),
+            note: "Four Pods of v1, all Ready. You change the image in the Deployment, which changes the Pod template &mdash; and that is what triggers everything below.",
+        });
+        f.push({
+            stage: pods(["v1", "v1", "v1", "v1", "v2"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-active" }) + rs(4, 1, "4 pods"),
+            note: "A <b>new ReplicaSet</b> is created for v2 and scaled to 1. <code>maxSurge: 1</code> allows one Pod above the desired count, so this starts <em>before</em> anything is removed and capacity never dips.",
+        });
+        f.push({
+            stage: pods(["v1", "v1", "v1", "v1", "v2"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-out", 4: "is-done" }) + rs(3, 1, "4 pods"),
+            note: "The new Pod's readiness probe passes and it joins the Service endpoints. <b>Only then</b> is an old Pod removed from endpoints and sent <code>SIGTERM</code>. Readiness is the gate on every step of the rollout.",
+        });
+        f.push({
+            stage: pods(["v1", "v1", "v2", "v2"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }) + rs(2, 2, "4 pods"),
+            note: "Halfway. Note what is true here and for the whole rollout: <b>both versions are serving simultaneously</b>. Your v2 must tolerate v1's database schema, v1's cache entries and v1's messages &mdash; this is the constraint people forget until a rollout half-fails.",
+        });
+        f.push({
+            stage: pods(["v2", "v2", "v2", "v2"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }) + rs(0, 4, "4 pods"),
+            note: "Complete. No downtime, no lost requests, one Pod of extra capacity at the peak. The old ReplicaSet is kept at zero replicas rather than deleted.",
+        });
+        f.push({
+            stage: pods(["v1", "v2", "v2", "v2"], { 0: "is-active", 1: "is-done", 2: "is-done", 3: "is-out" }) + rs(1, 3, "4 pods"),
+            note: "<b>And that is why rollback is fast.</b> <code>kubectl rollout undo</code> scales the old ReplicaSet back up and the new one down &mdash; the same mechanism in reverse, with no rebuild and no registry pull, because the images are already on the nodes.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "The four fields that control it", items: [{ text: "maxSurge — how far above desired", cls: "is-act" }, { text: "maxUnavailable — how far below", cls: "is-act" }, { text: "minReadySeconds — hold before counting", cls: "is-act" }, { text: "progressDeadlineSeconds — give up after", cls: "is-act" }] },
+                { title: "Sensible defaults", items: [{ text: "maxSurge: 1", cls: "is-done" }, { text: "maxUnavailable: 0", cls: "is-done" }, { text: "minReadySeconds: 10", cls: "is-done" }, { text: "never set both surge and unavailable to 0", cls: "is-out" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> <code>maxUnavailable: 0</code> buys you full capacity throughout the rollout for the price of one extra Pod &mdash; almost always the right trade. Setting <em>both</em> to zero deadlocks: nothing may be added and nothing removed, so the rollout sits until the progress deadline expires.",
+        });
+        return f;
+    },
+};
+
+/* ---- 3. Probes ---- */
+
+VIZ["probes"] = {
+    title: "Three probes, three different consequences",
+    legend: [["lg-done", "healthy"], ["lg-act", "probing"], ["lg-out", "action taken"], ["lg-idle", "idle"]],
+    options: [
+        { value: "readiness", label: "Readiness fails" },
+        { value: "liveness", label: "Liveness fails" },
+        { value: "cascade", label: "Liveness checks the database" },
+    ],
+    build(option = "readiness") {
+        const f = [];
+        const fleet = (states, endpoints, note) =>
+            cellsHTML(["pod-1", "pod-2", "pod-3"], states) +
+            panesHTML([
+                { title: "Service endpoints", items: endpoints.length ? endpoints.map((e) => ({ text: e, cls: "is-done" })) : [], empty: "none — every request fails" },
+                { title: "Restarts", items: [{ text: note, cls: note === "0" ? "is-done" : "is-out" }] },
+            ]);
+
+        if (option === "liveness") {
+            f.push({
+                stage: fleet({ 0: "is-done", 1: "is-done", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+                note: "Three healthy Pods. <code>livenessProbe</code> asks one question: <em>is this process irrecoverably broken?</em> The consequence of a No is severe, so the threshold should be generous.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-done", 1: "is-cmp", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+                note: "Pod 2 deadlocks &mdash; the process is alive, the event loop is stuck, and it will never recover on its own. This is the case liveness exists for, and it is rarer than people assume.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-done", 1: "is-out", 2: "is-done" }, ["pod-1", "pod-3"], "1"),
+                note: "The probe fails <code>failureThreshold</code> times in a row and the kubelet <b>kills the container and restarts it in place</b>. The Pod keeps its name and its IP; only the container is replaced.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-done", 1: "is-done", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "1"),
+                note: "It comes back healthy and rejoins. Note the restart counter &mdash; <code>kubectl get pods</code> showing a non-zero <code>RESTARTS</code> column is often the first visible sign that something is wrong.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Liveness should be", items: [{ text: "local — no dependencies", cls: "is-done" }, { text: "cheap — no real work", cls: "is-done" }, { text: "tolerant — failureThreshold 6+", cls: "is-done" }, { text: "often just: return 200", cls: "is-done" }] },
+                    { title: "Liveness must never", items: [{ text: "query the database", cls: "is-out" }, { text: "call another service", cls: "is-out" }, { text: "fail on high load", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion.</b> A restart only helps if the problem is <em>inside this process and permanent</em>. For most services that is almost never, which is why an honest liveness probe is usually a handler that returns 200 unconditionally &mdash; and why a too-aggressive one causes far more outages than it prevents.",
+            });
+            return f;
+        }
+
+        if (option === "cascade") {
+            f.push({
+                stage: fleet({ 0: "is-done", 1: "is-done", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+                note: "A well-intentioned configuration: <code>livenessProbe</code> points at <code>/health</code>, and <code>/health</code> runs <code>SELECT 1</code> to prove the service is \"really\" working.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-cmp", 1: "is-cmp", 2: "is-cmp" }, ["pod-1", "pod-2", "pod-3"], "0"),
+                note: "The database has a bad thirty seconds &mdash; a long query, a failover, a network blip. Every Pod's health check starts timing out <b>at the same moment</b>, because they all depend on the same thing.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-out", 1: "is-out", 2: "is-out" }, [], "3"),
+                note: "<b>Every replica is killed simultaneously.</b> A degraded dependency has become a total outage, and there is now nothing serving at all &mdash; not even the requests that did not need the database.",
+            });
+            f.push({
+                stage: fleet({ 0: "is-active", 1: "is-active", 2: "is-active" }, [], "3"),
+                note: "They all restart at once and all reconnect at once, hitting the recovering database with a <b>thundering herd</b> of new connections. That can push it back over, and the loop repeats.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "The rule", items: [{ text: "liveness = is THIS process broken?", cls: "is-done" }, { text: "readiness = should I get traffic now?", cls: "is-done" }] },
+                    { title: "So a dependency check belongs", items: [{ text: "in readiness, never in liveness", cls: "is-act" }, { text: "and even then, think twice", cls: "is-cmp" }] },
+                ]),
+                note: "<b>The conclusion worth memorising.</b> Any check shared by every replica turns a partial failure into a total one. Put dependency checks in <em>readiness</em> if anywhere &mdash; that sheds traffic without killing anything, and it recovers on its own the moment the dependency does.",
+            });
+            return f;
+        }
+
+        f.push({
+            stage: fleet({ 0: "is-done", 1: "is-done", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+            note: "Three Pods, all Ready, all in the Service's endpoint list. <code>readinessProbe</code> asks: <em>should this Pod receive requests right now?</em>",
+        });
+        f.push({
+            stage: fleet({ 0: "is-done", 1: "is-cmp", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+            note: "Pod 2's connection pool is exhausted. It is alive and it is temporarily unable to serve well &mdash; a distinction that matters, because the right response is to stop sending it work, not to destroy it.",
+        });
+        f.push({
+            stage: fleet({ 0: "is-done", 1: "is-out", 2: "is-done" }, ["pod-1", "pod-3"], "0"),
+            note: "The readiness probe fails and the endpoints controller <b>removes the Pod from the Service</b>. Traffic goes to the other two. The container is not restarted and the restart counter stays at zero.",
+        });
+        f.push({
+            stage: fleet({ 0: "is-done", 1: "is-done", 2: "is-done" }, ["pod-1", "pod-2", "pod-3"], "0"),
+            note: "The pool recovers, the probe passes, the Pod rejoins. <b>Self-healing with no restart, no lost state and no cold start</b> &mdash; which is exactly what you want for a transient condition.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "readinessProbe", items: [{ text: "removed from endpoints", cls: "is-act" }, { text: "container keeps running", cls: "is-done" }, { text: "gates rollouts too", cls: "is-done" }] },
+                { title: "livenessProbe", items: [{ text: "container is killed", cls: "is-out" }, { text: "restarted in place", cls: "is-act" }, { text: "use sparingly", cls: "is-cmp" }] },
+                { title: "startupProbe", items: [{ text: "holds the other two off", cls: "is-act" }, { text: "for slow boots", cls: "is-cmp" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Readiness controls <em>traffic</em>; liveness controls <em>life</em>; startup buys <em>time</em>. Almost every service should have a readiness probe, most should have a trivial liveness probe, and anything that takes more than a few seconds to boot should have a startup probe instead of a long initial delay.",
+        });
+        return f;
+    },
+};
+
+/* ---- 4. Requests, limits and QoS ---- */
+
+VIZ["resources-qos"] = {
+    title: "requests schedule you; limits kill you",
+    legend: [["lg-act", "being placed"], ["lg-done", "running"], ["lg-out", "killed or rejected"], ["lg-idle", "free"]],
+    build() {
+        const W = 700;
+        const H = 220;
+        const nodeView = (used, req, label, state) => {
+            let s = bandHTML(20, 20, 660, 160, `node-3 — 4000m CPU, 8 Gi memory`);
+            const barW = 600;
+            s += `<rect x="50" y="60" width="${barW}" height="34" rx="6" class="n-idle" stroke-width="2"/>`;
+            s += `<rect x="50" y="60" width="${Math.round(barW * used)}" height="34" rx="6" class="n-done" stroke-width="2"/>`;
+            if (req) s += `<rect x="${50 + Math.round(barW * used)}" y="60" width="${Math.round(barW * req)}" height="34" rx="6" class="${state}" stroke-width="2"/>`;
+            s += capHTML(50, 118, label, "start");
+            s += capHTML(50, 52, "requests already reserved on this node", "start");
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: nodeView(0.7, 0, "70% of the node's CPU is reserved by other Pods", ""),
+            note: "The scheduler does arithmetic on <b>requests</b>, not on actual usage. It sums the requests of everything already on the node and compares the remainder with what your Pod asks for.",
+        });
+        f.push({
+            stage: nodeView(0.7, 0.2, "your pod requests 800m — it fits", "n-act"),
+            note: "Your Pod requests 800m of CPU and there is 1200m unreserved, so it fits and is scheduled. Note that this is true <em>even if the node is at 5% real utilisation</em> &mdash; reservations are a bookkeeping exercise.",
+        });
+        f.push({
+            stage: nodeView(0.9, 0.25, "requests 1000m, only 400m unreserved — Pending", "n-out"),
+            note: "<b>And the mirror image.</b> A Pod requesting more than the unreserved remainder cannot be placed, and stays <code>Pending</code> with <code>Insufficient cpu</code> in its events &mdash; even on a node that is almost idle. Over-large requests waste more cluster than any other single mistake.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "CPU over the limit", items: [{ text: "throttled by the kernel", cls: "is-cmp" }, { text: "slow, survivable", cls: "is-cmp" }, { text: "shows up as p99 latency", cls: "is-act" }] },
+                { title: "Memory over the limit", items: [{ text: "OOM-killed instantly", cls: "is-out" }, { text: "exit code 137", cls: "is-out" }, { text: "no stack trace, ever", cls: "is-out" }] },
+            ]),
+            note: "<b>The asymmetry that explains most mysterious failures.</b> CPU is compressible so you are merely slowed; memory is not, so the kernel terminates you with <code>SIGKILL</code>, which cannot be caught. \"It vanished and logged nothing\" is memory, essentially always.",
+        });
+        f.push({
+            stage: codeHTML([
+                "$ kubectl get pod api-7d4-x9k -o jsonpath='{.status.containerStatuses[0].lastState.terminated}'",
+                "",
+                "{\"exitCode\":137,\"reason\":\"OOMKilled\",",
+                " \"startedAt\":\"2026-09-10T08:14:02Z\",",
+                " \"finishedAt\":\"2026-09-10T08:41:37Z\"}",
+            ], { 0: "is-act", 2: "is-out" }),
+            note: "Confirm rather than guess. <code>lastState.terminated</code> names the reason for the container that died. Twenty-seven minutes between start and finish points at a slow leak; twenty-seven seconds points at a limit set below the steady-state requirement.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Guaranteed — evicted last", items: [{ text: "requests == limits", cls: "is-done" }, { text: "for every resource", cls: "is-done" }] },
+                { title: "Burstable — evicted next", items: [{ text: "requests < limits", cls: "is-act" }, { text: "the common case", cls: "is-act" }] },
+                { title: "BestEffort — evicted first", items: [{ text: "nothing set at all", cls: "is-out" }, { text: "thrown overboard first", cls: "is-out" }] },
+            ]),
+            note: "<b>QoS class is derived, not declared.</b> When a node runs short of memory the kubelet evicts <code>BestEffort</code> Pods first &mdash; which means the Pod whose author thought \"no limits\" meant \"unlimited\" is the first one deleted. Setting requests is not bureaucracy; it is how you avoid being at the front of that queue.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Set requests from data", items: [{ text: "memory: observed p95 + headroom", cls: "is-done" }, { text: "cpu: observed p50", cls: "is-done" }] },
+                { title: "Set limits deliberately", items: [{ text: "memory limit == request", cls: "is-done" }, { text: "CPU limit: often none", cls: "is-cmp" }, { text: "a CPU limit throttles even when the node is idle", cls: "is-out" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> Requests are a promise the scheduler keeps; limits are a ceiling the kernel enforces. Set memory request and limit equal for predictability, base both on measured usage rather than on a number copied from another service, and think hard before adding a CPU limit to anything latency-sensitive.",
+        });
+        return f;
+    },
+};
+
+/* ---- 5. Config and secret updates ---- */
+
+VIZ["config-update"] = {
+    title: "\"I changed the ConfigMap and nothing happened\"",
+    legend: [["lg-act", "changed"], ["lg-done", "picked up"], ["lg-out", "stale"], ["lg-idle", "unchanged"]],
+    options: [
+        { value: "env", label: "Injected as env vars" },
+        { value: "volume", label: "Mounted as a volume" },
+    ],
+    build(option = "env") {
+        const f = [];
+        if (option === "volume") {
+            f.push({
+                stage: panesHTML([
+                    { title: "ConfigMap  app-config", items: [{ text: "log_level: info", cls: "is-done" }] },
+                    { title: "Pod  /etc/config/log_level", items: [{ text: "info", cls: "is-done" }] },
+                    { title: "Process", items: [{ text: "reads the file on each request", cls: "is-done" }] },
+                ]),
+                note: "Mounted as a <b>volume</b>, each key becomes a file. The kubelet keeps the mounted files in sync with the object.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "ConfigMap  app-config", items: [{ text: "log_level: debug", cls: "is-act" }] },
+                    { title: "Pod  /etc/config/log_level", items: [{ text: "info", cls: "is-out" }] },
+                    { title: "Process", items: [{ text: "still info", cls: "is-out" }] },
+                ]),
+                note: "You edit the ConfigMap. The mounted file is not updated instantly &mdash; the kubelet refreshes it on its sync period, so expect up to about a minute (longer if the kubelet's cache TTL is high).",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "ConfigMap  app-config", items: [{ text: "log_level: debug", cls: "is-done" }] },
+                    { title: "Pod  /etc/config/log_level", items: [{ text: "debug", cls: "is-done" }] },
+                    { title: "Process", items: [{ text: "still info — read once at boot", cls: "is-out" }] },
+                ]),
+                note: "<b>The file updates and your application still does not care.</b> Almost every program reads its configuration once at start-up. The platform did its half; the missing half is code that re-reads the file, or watches it.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Works without a restart", items: [{ text: "TLS certificates", cls: "is-done" }, { text: "anything re-read per request", cls: "is-done" }, { text: "log level, if you watch the file", cls: "is-done" }] },
+                    { title: "Needs a restart anyway", items: [{ text: "values read once at boot", cls: "is-out" }, { text: "subPath mounts — never update", cls: "is-out" }] },
+                ]),
+                note: "<b>The exception worth knowing:</b> a <code>subPath</code> mount is resolved once and never refreshed, which is why a single file mounted that way silently stops tracking the ConfigMap. If you need live updates, mount the whole directory.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "The robust pattern", items: [{ text: "hash the config into the pod template", cls: "is-done" }, { text: "changing config changes the template", cls: "is-done" }, { text: "which triggers a normal rollout", cls: "is-done" }, { text: "and is therefore rollback-able", cls: "is-done" }] },
+                ]),
+                note: "<b>The conclusion worth memorising.</b> Rather than relying on live reload, make configuration part of the Pod template's identity &mdash; Kustomize appends a content hash to the generated name, Helm adds a checksum annotation. A config change then becomes an ordinary, observable, revertible deploy instead of an invisible mutation.",
+            });
+            return f;
+        }
+        f.push({
+            stage: panesHTML([
+                { title: "ConfigMap  app-config", items: [{ text: "log_level: info", cls: "is-done" }] },
+                { title: "Pod env", items: [{ text: "LOG_LEVEL=info", cls: "is-done" }] },
+                { title: "Process", items: [{ text: "log level: info", cls: "is-done" }] },
+            ]),
+            note: "The common setup: the ConfigMap is injected as environment variables with <code>envFrom</code> or <code>valueFrom</code>. Convenient, and it has one property people do not expect.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "ConfigMap  app-config", items: [{ text: "log_level: debug", cls: "is-act" }] },
+                { title: "Pod env", items: [{ text: "LOG_LEVEL=info", cls: "is-out" }] },
+                { title: "Process", items: [{ text: "log level: info", cls: "is-out" }] },
+            ]),
+            note: "<b>You edit the ConfigMap and nothing changes &mdash; ever.</b> Environment is fixed when a process starts; there is no mechanism by which a running process's environment could be rewritten. The Pod will keep the old value for its entire life.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "kubectl rollout restart", items: [{ text: "new pods created", cls: "is-act" }] },
+                { title: "Pod env", items: [{ text: "LOG_LEVEL=debug", cls: "is-done" }] },
+                { title: "Process", items: [{ text: "log level: debug", cls: "is-done" }] },
+            ]),
+            note: "Only new Pods pick it up. <code>kubectl rollout restart</code> patches an annotation on the template, which creates a new ReplicaSet and rolls the Pods &mdash; the same mechanism as any deploy.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "The trap", items: [{ text: "config edited, pods not restarted", cls: "is-out" }, { text: "someone scales up next week", cls: "is-out" }, { text: "new pods get the NEW config", cls: "is-out" }, { text: "old pods keep the OLD config", cls: "is-out" }] },
+            ]),
+            note: "<b>And here is the failure that is genuinely hard to debug.</b> An edited-but-not-rolled ConfigMap leaves a time bomb: the next scale-up or node replacement produces Pods with different configuration from their siblings, and the resulting behaviour depends on which replica served the request.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Env vars", items: [{ text: "fixed at start", cls: "is-cmp" }, { text: "needs a rollout", cls: "is-act" }, { text: "simple, explicit", cls: "is-done" }] },
+                { title: "Volume", items: [{ text: "refreshed by the kubelet", cls: "is-cmp" }, { text: "app must re-read", cls: "is-act" }, { text: "good for certificates", cls: "is-done" }] },
+            ]),
+            note: "<b>The conclusion.</b> Neither option gives you live reload on its own. Choose env vars for simplicity and accept that a config change is a deploy &mdash; then make it one deliberately by hashing the config into the Pod template, so the rollout happens automatically and can be rolled back.",
+        });
+        return f;
+    },
+};
+
+/* ---- 6. Debugging decision tree ---- */
+
+VIZ["kubectl-debug"] = {
+    title: "A Pod is not working — the order to check",
+    legend: [["lg-act", "checking"], ["lg-done", "ruled out"], ["lg-out", "the cause"], ["lg-idle", "not reached"]],
+    build() {
+        const W = 760;
+        const H = 320;
+        const STEPS = [
+            ["Pending", "no node fits — resources, taints, volumes"],
+            ["ImagePullBackOff", "wrong tag, private registry, no pull secret"],
+            ["CrashLoopBackOff", "your process exits — logs --previous"],
+            ["Running, not Ready", "readiness failing — describe shows why"],
+            ["Ready but 502s", "endpoints empty, or wrong port"],
+            ["Ready and slow", "throttling, dependencies — go to traces"],
+        ];
+        const draw = (states) => {
+            let s = capHTML(30, 20, "kubectl get pods  →  the STATUS column tells you which branch", "start");
+            STEPS.forEach((st, i) => {
+                s += boxHTML(30, 38 + i * 46, 240, 36, st[0], states[i] || "n-idle");
+                s += capHTML(288, 60 + i * 46, st[1], "start");
+            });
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        f.push({
+            stage: draw([]),
+            note: "Six states cover almost everything you will meet. The <code>STATUS</code> column picks the branch, and each branch has one command that resolves it.",
+        });
+        f.push({
+            stage: draw(["n-out"]),
+            note: "<b><code>Pending</code></b> means no node was chosen. <code>kubectl describe pod</code> spells it out in the events: <code>Insufficient cpu</code>, <code>untolerated taint</code>, <code>didn't match node selector</code>, or a volume in the wrong zone. Nothing about your image or your code is involved yet.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-out"]),
+            note: "<b><code>ImagePullBackOff</code></b> is the node failing to fetch the image: a tag that does not exist, a private registry with no <code>imagePullSecret</code>, or a typo in the repository. The events contain the registry's own error message, which is usually explicit.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-out"]),
+            note: "<b><code>CrashLoopBackOff</code></b> means your process starts and exits. Go straight to <code>kubectl logs &lt;pod&gt; --previous</code> &mdash; without <code>--previous</code> you are reading the container that is currently starting, which has printed nothing yet.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-out"]),
+            note: "<b><code>Running</code> but <code>0/1 READY</code></b> is a failing readiness probe. <code>describe</code> shows the probe's own error &mdash; connection refused (wrong port), 404 (wrong path), or a timeout (too slow, or the probe is doing real work).",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-done", "n-out"]),
+            note: "<b>Ready but users get 502s</b> is nearly always the Service. <code>kubectl get endpointslice</code> shows whether any Pod is actually behind it: an empty list means the label selector does not match, and a populated list means the port or the path is wrong.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done", "n-done", "n-done", "n-out"]),
+            note: "<b>Ready, serving, and slow</b> is the only case where Kubernetes is probably not the problem. Check CPU throttling first because it is cheap to rule out, then stop looking at the platform and look at a trace.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Always start here", items: [{ text: "kubectl describe pod <p>", cls: "is-act" }, { text: "kubectl get events --sort-by=.lastTimestamp", cls: "is-act" }, { text: "kubectl logs <p> --previous", cls: "is-act" }] },
+                { title: "When you need a shell", items: [{ text: "kubectl exec -it <p> -- sh", cls: "is-done" }, { text: "kubectl debug -it <p> --image=netshoot", cls: "is-done" }, { text: "kubectl port-forward <p> 8080:8080", cls: "is-done" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> <code>describe</code> and <code>events</code> answer most questions before you reach for anything cleverer, because every controller that touched the Pod left a note there. And <code>kubectl debug</code> attaches a toolbox container to a running Pod &mdash; which is how you keep a distroless image in production and still get a shell when you need one.",
+        });
+        return f;
+    },
+};
+
+/* ---- 7. Storage ---- */
+
+VIZ["pvc-pending"] = {
+    title: "Why your second replica is stuck Pending",
+    legend: [["lg-done", "bound and running"], ["lg-act", "requesting"], ["lg-out", "cannot schedule"], ["lg-idle", "idle"]],
+    build() {
+        const f = [];
+        f.push({
+            stage: panesHTML([
+                { title: "PersistentVolumeClaim", items: [{ text: "storage: 20Gi", cls: "is-act" }, { text: "accessModes: ReadWriteOnce", cls: "is-act" }, { text: "storageClassName: gp3", cls: "is-act" }] },
+                { title: "StorageClass gp3", items: [{ text: "provisioner: ebs.csi.aws.com", cls: "is-cmp" }, { text: "volumeBindingMode: WaitForFirstConsumer", cls: "is-cmp" }] },
+            ]),
+            note: "A <b>PVC</b> is a request for storage; a <b>StorageClass</b> says how to satisfy it. Nothing is created until a Pod actually needs it &mdash; that is what <code>WaitForFirstConsumer</code> means, and it exists so the disk is created in the same zone as the Pod.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "pod-1  on node-a (zone 1a)", items: [{ text: "mounted /data", cls: "is-done" }] },
+                { title: "PersistentVolume", items: [{ text: "vol-0abc — 20Gi, zone 1a", cls: "is-done" }] },
+            ]),
+            note: "The first Pod is scheduled, the volume is provisioned in that Pod's zone and bound. Everything works, and it will keep working as long as there is exactly one replica.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "pod-1  on node-a", items: [{ text: "mounted /data", cls: "is-done" }] },
+                { title: "pod-2  Pending", items: [{ text: "Multi-Attach error", cls: "is-out" }, { text: "volume already used by pod-1", cls: "is-out" }] },
+            ]),
+            note: "<b>You scale to two and the second Pod never starts.</b> <code>ReadWriteOnce</code> means the volume can be mounted by one <em>node</em> at a time, so a Deployment with several replicas sharing one PVC is a contradiction. This looks like a scheduling bug and it is a storage constraint.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "ReadWriteOnce", items: [{ text: "one node at a time", cls: "is-act" }, { text: "EBS, GCE PD, Azure Disk", cls: "is-cmp" }, { text: "the default, and the trap", cls: "is-out" }] },
+                { title: "ReadWriteMany", items: [{ text: "many nodes at once", cls: "is-done" }, { text: "NFS, EFS, Azure Files", cls: "is-cmp" }, { text: "slower, and often not offered", cls: "is-out" }] },
+            ]),
+            note: "There is a second consequence people meet later: a Pod using an RWO volume can only be scheduled in the volume's <b>zone</b>. If that zone is short of capacity, the Pod stays <code>Pending</code> while the rest of the cluster sits idle.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Deployment + PVC", items: [{ text: "all replicas share ONE claim", cls: "is-out" }, { text: "works only with 1 replica", cls: "is-out" }] },
+                { title: "StatefulSet", items: [{ text: "volumeClaimTemplates", cls: "is-done" }, { text: "pod-0 → data-pod-0", cls: "is-done" }, { text: "pod-1 → data-pod-1", cls: "is-done" }, { text: "stable names and identity", cls: "is-done" }] },
+            ]),
+            note: "<b>If each replica needs its own disk, that is a StatefulSet.</b> Its <code>volumeClaimTemplates</code> create one PVC per Pod, with stable names that survive rescheduling &mdash; which is the whole reason databases are deployed that way.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Prefer, in this order", items: [{ text: "1. no state in the pod at all", cls: "is-done" }, { text: "2. a managed database / object store", cls: "is-done" }, { text: "3. StatefulSet + PVC per pod", cls: "is-cmp" }, { text: "4. Deployment sharing one PVC", cls: "is-out" }] },
+                { title: "And check", items: [{ text: "reclaimPolicy: Retain for real data", cls: "is-act" }, { text: "or deleting the namespace deletes the disk", cls: "is-out" }] },
+            ]),
+            note: "<b>The conclusion worth memorising.</b> As an application developer, the best storage decision is usually to have none: put durable data in a managed database or object storage and keep your Pods disposable. When you genuinely need a disk per replica, use a StatefulSet &mdash; and set the reclaim policy to <code>Retain</code>, because the default deletes the underlying disk with the claim.",
+        });
+        return f;
+    },
+};
+
+/* ---- 8. Cascading failure across services ---- */
+
+VIZ["cascading-failure"] = {
+    title: "How one slow service takes down all of them",
+    legend: [["lg-done", "healthy"], ["lg-act", "degraded"], ["lg-out", "saturated"], ["lg-idle", "idle"]],
+    options: [
+        { value: "naive", label: "No timeouts" },
+        { value: "timeout", label: "Timeouts and retries" },
+        { value: "breaker", label: "Circuit breaker" },
+    ],
+    build(option = "naive") {
+        const W = 720;
+        const H = 240;
+        const CHAIN = [
+            { x: 40, label: "web", sub: "200 workers" },
+            { x: 280, label: "orders", sub: "100 workers" },
+            { x: 520, label: "payments", sub: "50 workers" },
+        ];
+        const draw = (states, edges, caption) => {
+            let s = "";
+            CHAIN.forEach((c, i) => {
+                s += boxHTML(c.x, 80, 160, 46, c.label, states[i] || "n-idle", c.sub);
+                if (i < CHAIN.length - 1) {
+                    s += arrowHTML(c.x + 164, 103, CHAIN[i + 1].x - 6, 103, (edges && edges[i]) || "e-idle");
+                }
+            });
+            if (caption) s += capHTML(W / 2, 216, caption);
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+
+        if (option === "timeout") {
+            f.push({
+                stage: draw(["n-done", "n-done", "n-act"], ["e-done", "e-act"], "payments p99 = 8 s; orders has a 1 s timeout"),
+                note: "Same failure, one change: <code>orders</code> gives up on <code>payments</code> after one second. A worker is now occupied for a second rather than for eight, which is an eight-fold increase in how much slowness the pool can absorb.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "orders", items: [{ text: "22 / 100 workers busy", cls: "is-done" }, { text: "checkout: degraded, not dead", cls: "is-act" }, { text: "browsing: unaffected", cls: "is-done" }] },
+                    { title: "web", items: [{ text: "responding in 1.1 s", cls: "is-act" }, { text: "still accepting requests", cls: "is-done" }] },
+                ]),
+                note: "<b>The failure is now contained.</b> Checkout is broken, and everything that does not touch payments still works. That distinction &mdash; a degraded feature rather than a dead site &mdash; is worth more than almost any other reliability investment.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Retry naively", items: [{ text: "3 attempts, no delay", cls: "is-out" }, { text: "3× load on a struggling service", cls: "is-out" }, { text: "every caller does it at once", cls: "is-out" }, { text: "recovery becomes impossible", cls: "is-out" }] },
+                    { title: "Retry properly", items: [{ text: "only idempotent operations", cls: "is-done" }, { text: "exponential backoff", cls: "is-done" }, { text: "plus jitter, to break the sync", cls: "is-done" }, { text: "a budget: cap total retries", cls: "is-done" }] },
+                ]),
+                note: "<b>Retries are the most dangerous fix in this list.</b> A service that is slow because it is overloaded gets three times the traffic the moment its callers start retrying &mdash; and because every caller retries on the same schedule, they arrive together. Backoff spreads them out; jitter stops them re-synchronising; a retry budget stops the whole thing amplifying.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Set a timeout for every call", items: [{ text: "HTTP client default = none", cls: "is-out" }, { text: "database client default = none", cls: "is-out" }, { text: "DNS, TLS, connect, read", cls: "is-act" }] },
+                    { title: "And make it shorter inward", items: [{ text: "web → orders: 2 s", cls: "is-done" }, { text: "orders → payments: 1 s", cls: "is-done" }, { text: "caller outlives the callee", cls: "is-done" }] },
+                ]),
+                note: "<b>The conclusion.</b> The single most common cause of a cascading outage is a client with no timeout, because most libraries default to waiting forever. Set one on every network call, make the inner timeout shorter than the outer one, and remember that a retry without backoff is not a mitigation &mdash; it is an amplifier. Switch the picker for the pattern that stops calling altogether.",
+            });
+            return f;
+        }
+
+        if (option === "breaker") {
+            f.push({
+                stage: draw(["n-done", "n-done", "n-out"], ["e-done", "e-act"], "circuit CLOSED — calls flow, failures counted"),
+                note: "A <b>circuit breaker</b> wraps the client. In the <b>closed</b> state everything is normal and it simply counts outcomes over a rolling window.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Rolling window", items: [{ text: "62 of 100 calls failed", cls: "is-out" }, { text: "threshold: 50%", cls: "is-act" }, { text: "→ trip", cls: "is-out" }] },
+                ]),
+                note: "The failure rate crosses the threshold and the breaker <b>trips</b>. Note that this is a decision made from evidence over a window rather than from a single failure &mdash; one timeout is noise, sixty in a hundred is a broken dependency.",
+            });
+            f.push({
+                stage: draw(["n-done", "n-done", "n-out"], ["e-done", "e-idle"], "circuit OPEN — calls fail instantly, nothing is sent"),
+                note: "<b>Open.</b> Calls to <code>payments</code> now fail <em>immediately</em> without a network request. Two things happen at once: <code>orders</code> stops occupying workers on a call that was going to fail anyway, and <code>payments</code> stops receiving traffic it cannot serve, which is what gives it room to recover.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "While open", items: [{ text: "return a cached price", cls: "is-done" }, { text: "queue the payment for later", cls: "is-done" }, { text: "show \"try again shortly\"", cls: "is-done" }, { text: "never: hang, or crash", cls: "is-out" }] },
+                ]),
+                note: "The breaker only buys you the <em>opportunity</em> to degrade well &mdash; you still have to decide what to do instead. A cached value, a queued action or an honest error are all fine; what is not fine is having no answer, because then the breaker just moves the failure one layer up.",
+            });
+            f.push({
+                stage: draw(["n-done", "n-done", "n-act"], ["e-done", "e-act"], "HALF-OPEN — one trial call after 30 s"),
+                note: "<b>Half-open.</b> After a cool-down the breaker lets a single request through. If it succeeds the circuit closes and normal traffic resumes; if it fails the circuit opens again and the timer restarts. One probe, not a flood &mdash; which is the difference between recovering and re-breaking.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "In the application", items: [{ text: "timeouts", cls: "is-done" }, { text: "retries with backoff + jitter", cls: "is-done" }, { text: "circuit breaker", cls: "is-done" }, { text: "bulkheads: separate pools", cls: "is-done" }] },
+                    { title: "In a service mesh", items: [{ text: "the same four, as config", cls: "is-act" }, { text: "plus mTLS and traces for free", cls: "is-act" }, { text: "cost: a sidecar per pod", cls: "is-out" }, { text: "and a large thing to operate", cls: "is-out" }] },
+                ]),
+                note: "<b>The conclusion worth memorising.</b> These four patterns are what turns a set of services into a system that degrades instead of collapsing, and you can implement all of them in a library. A service mesh gives you the same behaviour as configuration plus mutual TLS and traces &mdash; genuinely useful at a few dozen services, and a large operational commitment before that.",
+            });
+            return f;
+        }
+
+        f.push({
+            stage: draw(["n-done", "n-done", "n-done"], ["e-done", "e-done"], "checkout p99 = 40 ms"),
+            note: "Three services. <code>web</code> calls <code>orders</code>, which calls <code>payments</code>. Everything is fast, every pool is nearly empty, and the system looks robust.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-done", "n-act"], ["e-done", "e-act"], "payments p99 → 8 s (a slow query, not a crash)"),
+            note: "<code>payments</code> degrades &mdash; a missing index, a locked table, a slow dependency of its own. Crucially it does <b>not</b> crash: it still answers, just eight seconds later. Every health check it has is passing.",
+        });
+        f.push({
+            stage: draw(["n-done", "n-out", "n-act"], ["e-done", "e-act"], "orders: all 100 workers blocked waiting"),
+            note: "<b>And here is the mechanism.</b> <code>orders</code> has no timeout, so each worker waits the full eight seconds. At 20 requests per second, all 100 workers are occupied within five seconds &mdash; and now <code>orders</code> cannot serve <em>any</em> request, including the ones that never touch payments.",
+        });
+        f.push({
+            stage: draw(["n-out", "n-out", "n-act"], ["e-act", "e-act"], "web saturated too — the site is down"),
+            note: "The same thing happens one layer up. <code>web</code>'s workers block waiting on <code>orders</code>, and the entire site stops responding. <b>One slow service, no crashes anywhere, and total unavailability</b> &mdash; and the graph that shows it is a rising queue depth, not an error rate.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "What Kubernetes does now", items: [{ text: "liveness probes time out", cls: "is-out" }, { text: "it restarts every pod", cls: "is-out" }, { text: "reconnect storm on recovery", cls: "is-out" }, { text: "and it happens again", cls: "is-out" }] },
+                { title: "Why the platform cannot help", items: [{ text: "no pod is unhealthy", cls: "is-act" }, { text: "no container crashed", cls: "is-act" }, { text: "the bug is in the CALLERS", cls: "is-act" }] },
+            ]),
+            note: "<b>This is the failure mode Kubernetes makes worse rather than better.</b> Restarting Pods does not fix a saturated call chain, and doing it to every replica at once adds a thundering herd on top. Resilience between services is an <em>application</em> concern &mdash; switch the picker to see the three patterns that fix it.",
+        });
+        return f;
+    },
+};
+
 /* ------------------------------------------------------------ viz player */
 
 const mountViz = (root) => {

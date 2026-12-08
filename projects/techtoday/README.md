@@ -122,10 +122,7 @@ projects/techtoday/
     ├── ai-study/                ← ai-study-courses.html catalog + 25 revision modules (including 25-bedrock-agents.html inner catalog with 5 Bedrock & AgentCore guides, from ai-bootcamp/all-study-material Revision.md) with curated reference code snippets, SVG architecture diagrams, and collapsible self-check Q&As (ai-study-study.css/js)
     ├── aws/                     ← aws-courses.html catalog + course (Basic + Advanced)
     ├── design-patterns/         ← design-patterns-courses.html catalog + course (Basic + Advanced)
-    ├── devops/                  ← devops-courses.html catalog (4 cards)
-    │   ├── devops/              ← crash course + detailed course
-    │   ├── docker/              ← developer-centric crash course
-    │   └── kubernetes/          ← developer-centric crash course
+    ├── devops/                  ← devops-courses.html catalog + course (Basic + Advanced)
     ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + course (Basic + Advanced)
     ├── dsa/                     ← dsa-courses.html catalog + course (Basic + Advanced), my and advanced courses
     ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
