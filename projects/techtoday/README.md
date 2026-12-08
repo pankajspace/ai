@@ -132,8 +132,8 @@ projects/techtoday/
     ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)
     ├── networking/              ← networking-courses.html catalog + course (Basic + Advanced)
     ├── os/                      ← os-courses.html catalog + course (Basic + Advanced)
-    └── programming-languages/   ← programming-languages.html catalog (4 cards)
-        ├── javascript/          ← crash course + detailed course
+    └── programming-languages/   ← programming-languages.html catalog (3 cards)
+        ├── javascript/          ← javascript-course.html (Basic + Advanced)
         └── python/              ← python-course.html (Basic + Advanced) + my course
 ```
 

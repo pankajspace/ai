@@ -148,9 +148,13 @@ const SH_BUILTIN = new Set(
         "tsc eslint prettier vite webpack esbuild rollup jest vitest git mkdir cd ls rm cp mv chmod " +
         "export watch xargs jq time").split(" ")
 );
+const JSON_KW = new Set(["true", "false", "null"]);
+const TS_KW = new Set([...JS_KW, "interface", "type", "enum", "implements", "private", "public", "protected", "readonly", "abstract", "as", "is", "keyof", "infer", "never", "unknown", "any", "declare", "namespace", "satisfies"]);
 const LANG_SPEC = {
     python: [PY_KW, PY_BUILTIN],
     javascript: [JS_KW, JS_BUILTIN],
+    typescript: [TS_KW, JS_BUILTIN],
+    json: [JSON_KW, new Set()],
     bash: [SH_KW, SH_BUILTIN],
 };
 
@@ -271,7 +275,7 @@ document.querySelectorAll("pre").forEach((block) => {
 
 /* -------------------------------------------------------------- code tabs */
 
-const LANG_LABEL = { python: "Python", javascript: "JavaScript", bash: "Shell", text: "Output" };
+const LANG_LABEL = { python: "Python", javascript: "JavaScript", typescript: "TypeScript", json: "JSON", bash: "Shell", text: "Output" };
 const LANG_KEY = "tt-javascript-lang";
 const tabGroups = [];
 
@@ -1610,6 +1614,130 @@ VIZ["dom-events"] = {
         f.push({
             stage: panesHTML([{ title: "stopPropagation()", items: [{ text: "halts the journey", cls: "is-out" }, { text: "breaks delegation above you", cls: "is-out" }] }, { title: "preventDefault()", items: [{ text: "cancels the browser action", cls: "is-cmp" }, { text: "event keeps travelling", cls: "is-cmp" }] }, { title: "Not everything bubbles", items: [{ text: "focus, blur, scroll ✗", cls: "is-out" }, { text: "focusin, focusout ✓", cls: "is-done" }] }]),
             note: "<b>The two are unrelated</b> and constantly confused. <code>preventDefault</code> stops the <em>default behaviour</em> (following a link, submitting a form); <code>stopPropagation</code> stops <em>other handlers</em> from ever seeing the event.",
+        });
+        return f;
+    },
+};
+
+/* 20. Proxy & Reflect — intercepting property reads and writes */
+VIZ["proxy-trap"] = {
+    title: "Proxy & Reflect — intercepting object operations",
+    legend: [["lg-act", "trap running"], ["lg-cmp", "validating"], ["lg-done", "forwarded"], ["lg-out", "rejected"]],
+    options: [
+        { value: "validate", label: "Validation trap" },
+        { value: "reactive", label: "Reactive get/set" },
+    ],
+    build(option = "validate") {
+        const W = 620;
+        const H = 220;
+        const draw = (st, eSt, sub, cap) => {
+            let s = "";
+            s += boxHTML(24, 70, 130, 62, "Caller", st.caller || "n-idle", sub.caller || "proxy.age = ...");
+            s += boxHTML(220, 56, 175, 90, "Proxy Handler", st.proxy || "n-idle", sub.proxy || "get / set traps");
+            s += boxHTML(462, 70, 134, 62, "Target Object", st.target || "n-idle", sub.target || "{ age: 30 }");
+            s += arrowHTML(154, 101, 220, 101, eSt.e1 || "e-idle");
+            s += arrowHTML(395, 101, 462, 101, eSt.e2 || "e-idle");
+            if (cap) s += capHTML(310, 192, cap, "middle");
+            return svgHTML(W, H, s);
+        };
+        const f = [];
+        if (option === "reactive") {
+            f.push({ stage: draw({}, {}, { caller: "const p = reactive(s)", proxy: "get / set traps", target: "{ count: 0 }" }), note: "A reactive framework wraps a plain state object in a <code>Proxy</code> so reads track dependencies and writes trigger re-renders." });
+            f.push({ stage: draw({ caller: "n-act", proxy: "n-idle", target: "n-idle" }, { e1: "e-act" }, { caller: "effect reads p.count", proxy: "get(t, 'count', r)", target: "{ count: 0 }" }), note: "An effect evaluates <code>p.count</code>. The operation hits the <code>Proxy</code> first instead of touching the target directly." });
+            f.push({ stage: draw({ caller: "n-idle", proxy: "n-act", target: "n-idle" }, { e1: "e-done", e2: "e-act" }, { caller: "waiting", proxy: "track('count') + Reflect.get", target: "{ count: 0 }" }, "deps['count'].add(activeEffect)"), note: "The <code>get</code> trap records the active effect as a subscriber of <code>'count'</code>, then forwards the read via <code>Reflect.get(t, prop, receiver)</code>." });
+            f.push({ stage: draw({ caller: "n-done", proxy: "n-done", target: "n-done" }, { e1: "e-done", e2: "e-done" }, { caller: "got 0", proxy: "returned 0", target: "{ count: 0 }" }), note: "The caller receives <code>0</code> — completely unaware that dependency tracking happened transparently." });
+            f.push({ stage: draw({ caller: "n-act", proxy: "n-cmp", target: "n-idle" }, { e1: "e-act" }, { caller: "p.count = 1", proxy: "set(t, 'count', 1, r)", target: "{ count: 0 }" }), note: "Later, user code writes <code>p.count = 1</code>. The <code>set</code> trap intercepts the assignment." });
+            f.push({ stage: draw({ caller: "n-idle", proxy: "n-act", target: "n-done" }, { e1: "e-done", e2: "e-act" }, { caller: "done", proxy: "Reflect.set -> true", target: "{ count: 1 }" }, "trigger('count') -> re-run subscribers"), note: "<code>Reflect.set</code> updates the target to <code>1</code>, then the trap notifies every subscriber of <code>'count'</code>." });
+            f.push({ stage: draw({ caller: "n-done", proxy: "n-done", target: "n-done" }, { e1: "e-done", e2: "e-done" }, { caller: "UI updated", proxy: "transparent layer", target: "{ count: 1 }" }), note: "<b>Conclusion.</b> Pairing <code>Proxy</code> traps with <code>Reflect</code> forwarding preserves receiver binding (<code>this</code> in getters) while adding invisible cross-cutting behaviour." });
+            return f;
+        }
+        f.push({ stage: draw({}, {}, { caller: "proxy.age = ...", proxy: "set(t, k, v, r)", target: "{ age: 30 }" }), note: "A validation <code>Proxy</code> sits in front of a plain target object. Every property write passes through the <code>set</code> trap." });
+        f.push({ stage: draw({ caller: "n-act" }, { e1: "e-act" }, { caller: "proxy.age = 31", proxy: "set(t, 'age', 31, r)", target: "{ age: 30 }" }), note: "Valid write: caller sets <code>proxy.age = 31</code>." });
+        f.push({ stage: draw({ proxy: "n-cmp" }, { e1: "e-done" }, { caller: "proxy.age = 31", proxy: "typeof 31 === 'number' ✓", target: "{ age: 30 }" }, "check: integer >= 0 -> pass"), note: "The <code>set</code> trap inspects the incoming value before the target is ever mutated." });
+        f.push({ stage: draw({ proxy: "n-done", target: "n-done" }, { e1: "e-done", e2: "e-done" }, { caller: "ok", proxy: "Reflect.set -> true", target: "{ age: 31 }" }), note: "Validation succeeds, so the trap delegates to <code>Reflect.set(t, k, v, r)</code>, which updates the target and returns <code>true</code>." });
+        f.push({ stage: draw({ caller: "n-act" }, { e1: "e-act" }, { caller: "proxy.age = -5", proxy: "set(t, 'age', -5, r)", target: "{ age: 31 }" }), note: "Invalid write: caller tries <code>proxy.age = -5</code>." });
+        f.push({ stage: draw({ proxy: "n-out", target: "n-idle" }, { e1: "e-act" }, { caller: "RangeError thrown!", proxy: "v < 0 -> throw RangeError", target: "{ age: 31 } (unchanged)" }, "target never saw -5"), note: "The trap rejects <code>-5</code> and throws a <code>RangeError</code>. The target object remains untouched at <code>{ age: 31 }</code>." });
+        f.push({ stage: draw({ caller: "n-done", proxy: "n-done", target: "n-done" }, { e1: "e-done", e2: "e-done" }, { caller: "invariant safe", proxy: "gatekeeper", target: "{ age: 31 }" }), note: "<b>Conclusion.</b> A <code>Proxy</code> enforces invariants on every property access — including dynamic keys that getters/setters cannot anticipate." });
+        return f;
+    },
+};
+
+/* 21. Web Workers — main thread vs off-thread parallelism */
+VIZ["web-worker"] = {
+    title: "Web Workers — keeping the main thread responsive",
+    legend: [["lg-act", "running"], ["lg-cmp", "copying / transferring"], ["lg-done", "responsive / done"], ["lg-out", "UI frozen"]],
+    options: [
+        { value: "worker", label: "Offload to Worker" },
+        { value: "transfer", label: "Transferable (zero-copy)" },
+    ],
+    build(option = "transfer") {
+        const f = [];
+        if (option === "worker") {
+            f.push({
+                stage: panesHTML([
+                    { title: "Main Thread (UI + DOM)", items: [{ text: "60fps paint loop", cls: "is-done" }, { text: "click / scroll events", cls: "is-done" }] },
+                    { title: "Message Channel", items: [{ text: "(idle)", cls: "is-ghost" }] },
+                    { title: "Worker Thread (no DOM)", items: [{ text: "waiting for message", cls: "is-ghost" }] },
+                ]),
+                note: "A Web Worker runs in a separate OS thread with its own heap and event loop — no shared objects and no DOM access.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Main Thread (UI + DOM)", items: [{ text: "worker.postMessage(data)", cls: "is-act" }, { text: "returns immediately", cls: "is-done" }] },
+                    { title: "Message Channel", items: [{ text: "structuredClone(data) ->", cls: "is-cmp" }] },
+                    { title: "Worker Thread (no DOM)", items: [{ text: "waiting...", cls: "is-ghost" }] },
+                ]),
+                note: "<code>postMessage()</code> serialises the payload via structured clone and hands a copy to the worker without blocking the UI.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Main Thread (UI + DOM)", items: [{ text: "60fps paint loop ✓", cls: "is-done" }, { text: "user clicks handled ✓", cls: "is-done" }] },
+                    { title: "Message Channel", items: [{ text: "(idle)", cls: "is-ghost" }] },
+                    { title: "Worker Thread (no DOM)", items: [{ text: "onmessage: heavy CPU loop", cls: "is-act" }, { text: "crunching 10M rows...", cls: "is-act" }] },
+                ]),
+                note: "While the worker burns CPU for 400 ms, the main thread stays completely free to paint frames and respond to clicks.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Main Thread (UI + DOM)", items: [{ text: "worker.onmessage(result)", cls: "is-done" }, { text: "render result to DOM", cls: "is-done" }] },
+                    { title: "Message Channel", items: [{ text: "<- postMessage(result)", cls: "is-cmp" }] },
+                    { title: "Worker Thread (no DOM)", items: [{ text: "work complete", cls: "is-done" }] },
+                ]),
+                note: "The worker posts the result back. The main thread receives it on its event loop and updates the DOM.",
+            });
+            f.push({
+                stage: panesHTML([
+                    { title: "Main Thread (UI + DOM)", items: [{ text: "0 dropped frames", cls: "is-done" }] },
+                    { title: "Message Channel", items: [{ text: "isolated heaps", cls: "is-done" }] },
+                    { title: "Worker Thread (no DOM)", items: [{ text: "true parallel CPU", cls: "is-done" }] },
+                ]),
+                note: "<b>Conclusion.</b> Offload CPU-heavy work (parsing, crypto, image/video processing) to a Worker so the main thread never misses a 16.6 ms frame budget.",
+            });
+            return f;
+        }
+        f.push({
+            stage: panesHTML([
+                { title: "Main Thread", items: [{ text: "buf = new ArrayBuffer(32MB)", cls: "is-done" }, { text: "byteLength: 33,554,432", cls: "is-done" }] },
+                { title: "Transfer", items: [{ text: "copying 32MB is slow!", cls: "is-out" }] },
+                { title: "Worker Thread", items: [{ text: "(no buffer yet)", cls: "is-ghost" }] },
+            ]),
+            note: "Structured cloning a 32 MB <code>ArrayBuffer</code> copies all 32 MB and doubles memory usage. Transferable objects avoid the copy.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Main Thread", items: [{ text: "postMessage(buf, [buf])", cls: "is-act" }] },
+                { title: "Transfer", items: [{ text: "ownership pointer moved ->", cls: "is-cmp" }, { text: "O(1) zero-copy", cls: "is-done" }] },
+                { title: "Worker Thread", items: [{ text: "receiving ownership...", cls: "is-act" }] },
+            ]),
+            note: "Passing <code>[buf]</code> in the transfer list moves ownership of the underlying memory block in O(1) time without copying bytes.",
+        });
+        f.push({
+            stage: panesHTML([
+                { title: "Main Thread", items: [{ text: "buf.byteLength === 0", cls: "is-out" }, { text: "(detached!)", cls: "is-out" }] },
+                { title: "Transfer", items: [{ text: "no data races possible", cls: "is-done" }] },
+                { title: "Worker Thread", items: [{ text: "e.data.byteLength === 32MB", cls: "is-done" }, { text: "exclusive owner ✓", cls: "is-done" }] },
+            ]),
+            note: "<b>Conclusion.</b> After transfer, the sender's buffer is detached (<code>byteLength === 0</code>). Zero-copy speed with zero shared-memory race conditions.",
         });
         return f;
     },

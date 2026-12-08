@@ -23,17 +23,11 @@ Fast-track essentials covering variables, type hints, keywords, operators, loops
 
 [Start learning →](python/python-my-course.html)
 
-### JavaScript Crash Course
+### JavaScript Course
 
-Types and coercion, scope and the temporal dead zone, references, closures, prototypes, the event loop, promises and the DOM.
+Basic (16 topics): engines & runtimes, types, scope & TDZ, equality & coercion, strings, loops, objects, array methods, functions, destructuring, errors, promises, modules, DOM, and fetch. Advanced (30 topics): ASI, call stack, closures, `this`, descriptors, prototypes, classes & private fields, `Proxy` & `Reflect`, collections, symbols, generators, TypedArrays, regex, event loop, Web Workers, GC, Node.js, testing, and performance.
 
-[Start learning →](javascript/javascript-crash-course.html)
-
-### JavaScript Detailed Course
-
-Forty sections from engines and runtimes to property descriptors, symbols, iterators, async iteration, modules, memory and tooling.
-
-[Start learning →](javascript/javascript-detailed-course.html)
+[Start learning →](javascript/javascript-course.html)
 
 ---
 
