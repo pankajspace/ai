@@ -1,7 +1,7 @@
 <!--
 Source: git-courses.html
 Title: TechToday - Git Courses
-Description: Git courses — an animated crash course covering the three trees, branches, merging, conflicts, rebase, remotes and recovery; and a forty-section detailed course from the object database to packfiles, hooks, worktrees and history rewriting.
+Description: Complete Git course from Basic everyday workflows (three trees, commits, branches, staging, diffs, undo, merging, conflicts, rebase, stash, remotes, tags, reflog) to Advanced internals, history surgery, rerere, hooks, bisect, worktrees, monorepo scaling, packfiles, and signing.
 Stylesheets: ../../style.css
 -->
 
@@ -9,19 +9,9 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 # Git
 
-Three trees, a graph of immutable snapshots, and a handful of pointers — every command explained as a move on that structure, with animations
+Three trees, a graph of immutable snapshots, and a handful of pointers — every command explained as a move on that structure, with animations.
 
-### Git Crash Course
-
-The three trees, content addressing, branches as pointers, staging with `add -p`, the four diffs, restore/reset/revert, merging and conflicts, rebase and the golden rule, interactive rebase, stash and cherry-pick, remotes, reflog and bisect.
-
-[Start learning →](git-crash-course.html)
-
-### Git Detailed Course
-
-Forty sections: the object database, trees and commits, the index, refs and reflog, archaeology, merge strategies and drivers, `rebase --onto`, refspecs, tags, hooks, bisect, worktrees, submodules, LFS and partial clone, packfiles and gc, signing and scrubbing secrets.
-
-[Start learning →](git-detailed-course.html)
+1. **[Git Course](git-course.html)** — 43 animated sections on one page: **Basic** (the three trees, snapshot commits, branch pointers, config & `.gitignore`, `add -p`, diffs & log, restore/reset/revert, merging, conflicts, rebase, stash, cherry-pick, remotes, tags, and reflog) through **Advanced** (`.git/` internals, blobs/trees/DAG, `packed-refs`, pathspecs & `.gitattributes`, revision ranges, `histogram` & `range-diff`, archaeology, `ort` merges, `zdiff3` & `rerere`, interactive rebase & `--update-refs`, refspecs, `--force-with-lease`, hooks, bisect, worktrees, partial clone & sparse checkout, packfiles, SSH signing, and `git-filter-repo`).
 
 ---
 

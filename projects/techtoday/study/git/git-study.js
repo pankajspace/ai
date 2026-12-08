@@ -2234,6 +2234,101 @@ VIZ["packfile"] = {
     },
 };
 
+/* ---- 22. git rerere conflict resolution cache ---- */
+
+VIZ["rerere-flow"] = {
+    title: "git rerere — record once, replay automatically",
+    legend: [["lg-out", "conflict"], ["lg-act", "recording / matching"], ["lg-done", "resolved"], ["lg-idle", "cached"]],
+    build() {
+        const frames = [];
+        const push = (wt, cache, note) =>
+            frames.push({
+                stage: panesHTML([
+                    { title: "Working Tree (cfg.txt)", items: wt, empty: "clean" },
+                    { title: ".git/rr-cache/", items: cache, empty: "empty" },
+                ]),
+                note,
+            });
+
+        push(
+            [{ text: "port = 8080 (base)" }],
+            [],
+            "Start with <code>rerere.enabled = true</code>. The resolution cache <code>.git/rr-cache/</code> is empty."
+        );
+        push(
+            [{ text: "<<<<<<< HEAD: 4000", cls: "is-out" }, { text: "||||||| base: 8080", cls: "is-cmp" }, { text: ">>>>>>> feat: 3000", cls: "is-out" }],
+            [{ text: "preimage (hash 9f2a)", cls: "is-act" }],
+            "Merge hits a conflict in <code>cfg.txt</code>. Git fingerprints the conflict markers and saves the <b>preimage</b> in <code>.git/rr-cache/9f2a/</code>."
+        );
+        push(
+            [{ text: "port = 4000 (chosen)", cls: "is-done" }],
+            [{ text: "preimage (hash 9f2a)" }, { text: "postimage (port = 4000)", cls: "is-act" }],
+            "You resolve <code>cfg.txt</code>, run <code>git add</code> and commit. Git records your fix as the <b>postimage</b> for fingerprint <code>9f2a</code>."
+        );
+        push(
+            [{ text: "<<<<<<< HEAD: 4000", cls: "is-out" }, { text: ">>>>>>> feat: 3000", cls: "is-out" }],
+            [{ text: "9f2a: preimage MATCH!", cls: "is-act" }, { text: "postimage (port = 4000)" }],
+            "Later, you abort &amp; retry or rebase onto a new base and hit the exact same conflict. Git hashes the conflict and finds <code>9f2a</code> in <code>rr-cache</code>."
+        );
+        push(
+            [{ text: "port = 4000 (auto-applied)", cls: "is-done" }],
+            [{ text: "9f2a: preimage → postimage", cls: "is-done" }],
+            "<code>Resolved 'cfg.txt' using previous resolution.</code> Git replays your postimage automatically — zero manual editing."
+        );
+        push(
+            [{ text: "port = 4000 (staged)", cls: "is-done" }],
+            [{ text: "9f2a: cached", cls: "is-done" }],
+            "<b>Conclusion.</b> <code>rerere</code> turns repeated rebase conflicts into a one-time fix; run <code>git rerere forget &lt;file&gt;</code> if you ever record a wrong resolution."
+        );
+        return frames;
+    },
+};
+
+/* ---- 23. git worktree parallel checkouts ---- */
+
+VIZ["worktrees-flow"] = {
+    title: "git worktree — multiple working trees, one .git database",
+    legend: [["lg-act", "active work"], ["lg-done", "shared store"], ["lg-cmp", "linked worktree"], ["lg-idle", "idle"]],
+    build() {
+        const frames = [];
+        const push = (mainWt, store, hotfixWt, note) =>
+            frames.push({
+                stage: panesHTML([
+                    { title: "/work/repo [feat/refactor]", items: mainWt, empty: "none" },
+                    { title: "Shared .git/objects & refs", items: store, empty: "none" },
+                    { title: "/work/wt-hotfix [hotfix/1]", items: hotfixWt, empty: "not created" },
+                ]),
+                note,
+            });
+
+        push(
+            [{ text: "HEAD → feat/refactor" }, { text: "M billing.py (dirty)", cls: "is-act" }, { text: "M parser.py (dirty)", cls: "is-act" }],
+            [{ text: "objects/ (1 copy)", cls: "is-done" }, { text: "refs/heads/main" }, { text: "refs/heads/feat/refactor" }],
+            [],
+            "You are mid-refactor with dirty uncommitted files when an urgent production bug hits. No need to <code>git stash</code>."
+        );
+        push(
+            [{ text: "HEAD → feat/refactor" }, { text: "M billing.py (untouched)" }, { text: "M parser.py (untouched)" }],
+            [{ text: "objects/ (shared)", cls: "is-done" }, { text: "refs/heads/hotfix/1", cls: "is-act" }, { text: "worktrees/wt-hotfix/", cls: "is-cmp" }],
+            [{ text: ".git → gitdir pointer", cls: "is-cmp" }, { text: "HEAD → hotfix/1", cls: "is-act" }, { text: "clean working tree", cls: "is-done" }],
+            "Run <code>git worktree add -b hotfix/1 ../wt-hotfix main</code>. Git creates a clean sibling directory with its own <code>HEAD</code> and <code>index</code>."
+        );
+        push(
+            [{ text: "HEAD → feat/refactor" }, { text: "M billing.py (untouched)" }, { text: "M parser.py (untouched)" }],
+            [{ text: "objects/ (+commit 9e1a)", cls: "is-act" }, { text: "refs/heads/hotfix/1 → 9e1a", cls: "is-done" }],
+            [{ text: "fix: null guard", cls: "is-done" }, { text: "git push origin hotfix/1", cls: "is-done" }],
+            "Fix, test, commit, and push inside <code>../wt-hotfix</code>. The new commit lands in the shared <code>.git/objects</code> immediately."
+        );
+        push(
+            [{ text: "HEAD → feat/refactor", cls: "is-act" }, { text: "M billing.py (still here!)", cls: "is-done" }, { text: "M parser.py (still here!)", cls: "is-done" }],
+            [{ text: "objects/ (has 9e1a)", cls: "is-done" }, { text: "worktrees/ cleaned", cls: "is-done" }],
+            [],
+            "<b>Conclusion.</b> Run <code>git worktree remove ../wt-hotfix</code> and return to your refactor untouched — zero stashing, zero duplicate clones."
+        );
+        return frames;
+    },
+};
+
 /* ------------------------------------------------------------ viz player */
 
 const mountViz = (root) => {

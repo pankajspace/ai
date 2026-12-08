@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TechToday - Git Courses</title>
     <meta name="description"
-        content="Git courses — an animated crash course covering the three trees, branches, merging, conflicts, rebase, remotes and recovery; and a forty-section detailed course from the object database to packfiles, hooks, worktrees and history rewriting." />
+        content="Complete Git course from Basic everyday workflows (three trees, commits, branches, staging, diffs, undo, merging, conflicts, rebase, stash, remotes, tags, reflog) to Advanced internals, history surgery, rerere, hooks, bisect, worktrees, monorepo scaling, packfiles, and signing." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../style.css" />
 </head>
@@ -69,83 +69,49 @@
 
         <section>
             <div class="container">
-                <div class="grid grid-2">
+                <div class="grid">
                     <div class="card">
                         <div class="card-header">
                             <span class="icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <defs>
-                                        <linearGradient id="gitCrashGrad" x1="4" y1="4" x2="20" y2="20"
+                                        <linearGradient id="gitCourseGrad" x1="4" y1="4" x2="20" y2="20"
                                             gradientUnits="userSpaceOnUse">
                                             <stop offset="0%" stop-color="#f97316" />
                                             <stop offset="100%" stop-color="#ef4444" />
                                         </linearGradient>
-                                        <filter id="gitCrashGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <filter id="gitCourseGlow" x="-20%" y="-20%" width="140%" height="140%">
                                             <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#f97316"
                                                 flood-opacity="0.45" />
                                         </filter>
                                     </defs>
                                     <path d="M6 4V20" stroke="#f97316" stroke-width="1.8" stroke-linecap="round" />
-                                    <path d="M6 14C6 10.5 17 12 17 8.5V5" stroke="url(#gitCrashGrad)" stroke-width="1.8"
+                                    <path d="M6 14C6 10.5 17 12 17 8.5V5" stroke="url(#gitCourseGrad)" stroke-width="1.8"
                                         stroke-linecap="round" />
-                                    <circle cx="6" cy="5" r="2.2" fill="#1e1e1e" stroke="url(#gitCrashGrad)"
-                                        stroke-width="1.5" filter="url(#gitCrashGlow)" />
-                                    <circle cx="6" cy="19" r="2.2" fill="#1e1e1e" stroke="url(#gitCrashGrad)"
+                                    <circle cx="6" cy="5" r="2.2" fill="#1e1e1e" stroke="url(#gitCourseGrad)"
+                                        stroke-width="1.5" filter="url(#gitCourseGlow)" />
+                                    <circle cx="6" cy="19" r="2.2" fill="#1e1e1e" stroke="url(#gitCourseGrad)"
                                         stroke-width="1.5" />
                                     <circle cx="17" cy="5" r="2.2" fill="#f97316" stroke="#ef4444" stroke-width="1.4"
-                                        filter="url(#gitCrashGlow)" />
+                                        filter="url(#gitCourseGlow)" />
                                 </svg>
                             </span>
-                            <h3>Git Crash Course</h3>
+                            <h3>Git Course</h3>
                         </div>
                         <p>
-                            The three trees, content addressing, branches as pointers, staging with
-                            <code>add -p</code>, the four diffs, restore/reset/revert, merging and conflicts, rebase
-                            and the golden rule, interactive rebase, stash and cherry-pick, remotes, reflog and
-                            bisect.
+                            43 animated sections on one page: <strong>Basic</strong> (the three trees, snapshot commits,
+                            branch pointers, config &amp; <code>.gitignore</code>, <code>add -p</code>, diffs &amp; log,
+                            restore/reset/revert, merging, conflicts, rebase, stash, cherry-pick, remotes, tags, and
+                            reflog) through <strong>Advanced</strong> (<code>.git/</code> internals, blobs/trees/DAG,
+                            <code>packed-refs</code>, pathspecs &amp; <code>.gitattributes</code>, revision ranges,
+                            <code>histogram</code> &amp; <code>range-diff</code>, archaeology, <code>ort</code> merges,
+                            <code>zdiff3</code> &amp; <code>rerere</code>, interactive rebase &amp;
+                            <code>--update-refs</code>, refspecs, <code>--force-with-lease</code>, hooks, bisect,
+                            worktrees, partial clone &amp; sparse checkout, packfiles, SSH signing, and
+                            <code>git-filter-repo</code>).
                         </p>
-                        <a href="git-crash-course.html">Start learning &rarr;</a>
-                    </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <span class="icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <linearGradient id="gitDetGrad" x1="3" y1="3" x2="21" y2="21"
-                                            gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#f97316" />
-                                            <stop offset="100%" stop-color="#fb923c" />
-                                        </linearGradient>
-                                        <filter id="gitDetGlow" x="-20%" y="-20%" width="140%" height="140%">
-                                            <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#f97316"
-                                                flood-opacity="0.45" />
-                                        </filter>
-                                    </defs>
-                                    <path d="M5 19V5" stroke="#f97316" stroke-width="1.6" stroke-linecap="round" />
-                                    <path d="M5 16C5 12 18 14 18 10V7" stroke="url(#gitDetGrad)" stroke-width="1.6"
-                                        stroke-linecap="round" />
-                                    <path d="M18 7C18 5 5 7 5 5" stroke="url(#gitDetGrad)" stroke-width="1.6"
-                                        stroke-linecap="round" />
-                                    <circle cx="5" cy="19" r="2" fill="#1e1e1e" stroke="url(#gitDetGrad)"
-                                        stroke-width="1.4" />
-                                    <circle cx="5" cy="12" r="2" fill="#1e1e1e" stroke="url(#gitDetGrad)"
-                                        stroke-width="1.4" />
-                                    <circle cx="18" cy="10" r="2" fill="#f97316" stroke="#fb923c" stroke-width="1.4" />
-                                    <circle cx="5" cy="5" r="2.2" fill="#f97316" stroke="#fb923c" stroke-width="1.5"
-                                        filter="url(#gitDetGlow)" />
-                                </svg>
-                            </span>
-                            <h3>Git Detailed Course</h3>
-                        </div>
-                        <p>
-                            Forty sections: the object database, trees and commits, the index, refs and reflog,
-                            archaeology, merge strategies and drivers, <code>rebase --onto</code>, refspecs, tags,
-                            hooks, bisect, worktrees, submodules, LFS and partial clone, packfiles and gc, signing
-                            and scrubbing secrets.
-                        </p>
-                        <a href="git-detailed-course.html">Start learning &rarr;</a>
+                        <a href="git-course.html">Start learning &rarr;</a>
                     </div>
                 </div>
             </div>

@@ -129,7 +129,7 @@ projects/techtoday/
     ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + crash course + detailed course
     ├── dsa/                     ← dsa-courses.html catalog + course (Basic + Advanced), my and advanced courses
     ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
-    ├── git/                     ← git-courses.html catalog + crash course + detailed course
+    ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)
     ├── networking/              ← networking-courses.html catalog + course (Basic + Advanced)
     ├── os/                      ← os-courses.html catalog + course (Basic + Advanced)
     └── programming-languages/   ← programming-languages.html catalog (4 cards)
