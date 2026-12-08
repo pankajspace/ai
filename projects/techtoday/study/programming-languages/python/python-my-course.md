@@ -1,7 +1,7 @@
 <!--
 Source: python-my-course.html
 Title: Python My Course | TechToday
-Description: Fast-track Python essentials for everyday programming — variables, type hints, keywords, strings, operators, loops, lists, dictionaries, sorting, tuples, sets, unpacking & destructuring, comprehensions, functions, async/await, OOP, error handling, modules & imports, virtual environments, decorators, generators, context managers & file I/O, dataclasses & Pydantic, regular expressions, environment variables & logging, testing with pytest, and the standard library toolkit.
+Description: Fast-track Python essentials for everyday programming — variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules & imports, virtual environments, environment variables, logging, generators, context managers & file I/O, decorators, regular expressions, async/await, and parallel processing.
 -->
 
 Navigation: [TechToday](../../../index.html) · [← Programming Languages](../programming-languages.html)
@@ -10,7 +10,7 @@ Navigation: [TechToday](../../../index.html) · [← Programming Languages](../p
 
 # Python My Course
 
-The high-yield Python course reference: common everyday syntax, type hints, keywords, core collections, functions, async/await concurrency, practical OOP solutions, error handling, modules & imports, virtual environments, decorators, generators, context managers, data models, regex, configuration & logging, testing, and the standard-library toolkit used in real projects.
+The high-yield Python course reference, ordered from everyday essentials to advanced techniques: core syntax, type hints, keywords, collections, functions, error handling, practical OOP, modules & imports, virtual environments, environment variables, logging, generators, context managers, decorators, regex, async/await concurrency, and parallel processing with threads and processes.
 
 <a id="table-of-contents"></a>
 
@@ -19,29 +19,28 @@ The high-yield Python course reference: common everyday syntax, type hints, keyw
 1. [Variables, Types & Casting](#1-variables-types-and-casting)
 2. [Type Hints](#2-type-hints)
 3. [Keywords in Python](#3-keywords-in-python)
-4. [Everyday Error Handling](#4-everyday-error-handling)
-5. [Everyday String Operations](#5-everyday-string-operations)
-6. [Operators, Truthiness & Conditionals](#6-operators-truthiness-and-conditionals)
-7. [Loops & Iteration](#7-loops-and-iteration)
-8. [Lists & Slicing](#8-lists-and-slicing)
-9. [Dictionaries](#9-dictionaries)
-10. [Tuples & Sets](#10-tuples-and-sets)
-11. [Sorting in Python](#11-sorting-in-python)
-12. [Unpacking & Destructuring](#12-unpacking-and-destructuring)
-13. [List, Dict & Set Comprehensions](#13-list-comprehensions)
-14. [Functions & Arguments](#14-functions-and-arguments)
-15. [Async / Await](#15-async-and-await)
-16. [Object-Oriented Programming (OOP)](#16-object-oriented-programming)
-17. [Modules & Imports](#17-modules-and-imports)
-18. [Virtual Environments](#18-virtual-environments)
-19. [Decorators](#19-decorators)
+4. [Operators, Truthiness & Conditionals](#4-operators-truthiness-and-conditionals)
+5. [Loops & Iteration](#5-loops-and-iteration)
+6. [Everyday String Operations](#6-everyday-string-operations)
+7. [Lists & Slicing](#7-lists-and-slicing)
+8. [Dictionaries](#8-dictionaries)
+9. [Tuples & Sets](#9-tuples-and-sets)
+10. [Unpacking & Destructuring](#10-unpacking-and-destructuring)
+11. [List, Dict & Set Comprehensions](#11-list-comprehensions)
+12. [Sorting in Python](#12-sorting-in-python)
+13. [Functions & Arguments](#13-functions-and-arguments)
+14. [Everyday Error Handling](#14-everyday-error-handling)
+15. [Object-Oriented Programming (OOP)](#15-object-oriented-programming)
+16. [Modules & Imports](#16-modules-and-imports)
+17. [Virtual Environments](#17-virtual-environments)
+18. [Environment Variables & Configuration](#18-environment-variables-and-configuration)
+19. [Logging](#19-logging)
 20. [Generators & Iterators](#20-generators-and-iterators)
 21. [Context Managers & File I/O](#21-context-managers-and-file-io)
-22. [Dataclasses, TypedDict & Pydantic](#22-dataclasses-typeddict-and-pydantic)
+22. [Decorators](#22-decorators)
 23. [Regular Expressions](#23-regular-expressions)
-24. [Environment Variables, CLI & Logging](#24-environment-variables-cli-and-logging)
-25. [Testing with pytest](#25-testing-with-pytest)
-26. [Standard Library Toolkit](#26-standard-library-toolkit)
+24. [Async / Await](#24-async-and-await)
+25. [Parallel Processing](#25-parallel-processing)
 
 ---
 
@@ -49,7 +48,7 @@ The high-yield Python course reference: common everyday syntax, type hints, keyw
 
 ## Unit 1 — Daily Syntax & Logic
 
-The daily syntax: declaring variables, type hints, reserved keywords, error handling, strings, operators, truthiness, and loops.
+The daily syntax: declaring variables, type hints, reserved keywords, operators, truthiness, conditionals, loops, and strings.
 
 <a id="1-variables-types-and-casting"></a>
 
@@ -223,7 +222,7 @@ Type hints you will meet constantly in real codebases (and in older code written
 3. `Any`: Opts a value out of type checking — handy for raw JSON (`dict[str, Any]`), but use it sparingly.
 4. `Iterable[T]` / `Iterator[T]`: Import from `collections.abc` to accept any iterable (lists, tuples, generators) instead of demanding a `list`.
 5. `TypeVar`: Links input and output types in generic functions: `def first(items: list[T]) -> T`.
-6. `TypedDict` & Pydantic: Describe dictionary shapes and validated models (see topic 22).
+6. `TypedDict` & Pydantic: Describe dictionary shapes (`typing.TypedDict`) and validated models (the third-party Pydantic library).
 
 ```python
 from __future__ import annotations
@@ -368,342 +367,9 @@ print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
 
 ---
 
-<a id="4-everyday-error-handling"></a>
+<a id="4-operators-truthiness-and-conditionals"></a>
 
-## 4. Everyday Error Handling
-
-- **Try / Except** `Catch specific exceptions safely` <!-- great -->
-- **Common Errors** `ValueError, KeyError, FileNotFoundError` <!-- great -->
-- **Cleanup** `finally block always runs` <!-- good -->
-- **Custom & Chained** `class AppError(Exception), raise ... from err` <!-- good -->
-
-Errors happen: an API returns bad text, a user types letters into a number field, or a file doesn't exist. Python uses `try / except` blocks so your program handles errors gracefully instead of crashing abruptly.
-
-> **Analogy** 🎬
->
-> **Picture it — A Gymnast's Safety Net**
->
-> The code inside `try:` is the gymnast performing high on the trapeze. If they perform the routine smoothly, they finish and dismount. If they slip (an error occurs), the `except:` safety net catches them safely so nobody gets hurt.
-
-Key patterns:
-1. `try ... except ValueError as e:`: Catches specific conversion errors
-2. `except (KeyError, IndexError):`: Catches multiple possible lookup errors
-3. `except Exception as e:`: Fallback for unexpected errors
-4. `finally:`: Code that is guaranteed to run (e.g. closing connections)
-5. `raise ValueError("Invalid value")`: Manually triggers an error
-
-```python
-from __future__ import annotations
-
-# 1. Parsing with error handling (get_age)
-def get_age(age: str) -> int | None:
-    try:
-        return int(age)
-    except ValueError as e:
-        print("Cant covert age to int")  # Cant covert age to int
-
-print(f"get_age: {get_age('40')}")       # get_age: 40
-print(f"get_age: {get_age('fourty')}")   # get_age: None
-
-# 2. Dictionary key lookups with default fallback (get_retries)
-def get_retries(data: dict) -> int | None:
-    try:
-        return data["retries"]
-    except KeyError:
-        return 3
-
-print(f"get_retries: {get_retries({'retries': 5})}")  # get_retries: 5
-print(f"get_retries: {get_retries({})}")               # get_retries: 3
-
-# 3. Catching multiple lookup errors (KeyError, IndexError)
-items = [10, 20]
-try:
-    val = items[5]
-except (KeyError, IndexError) as err:
-    print(f"Lookup failed: {err}")  # Lookup failed: list index out of range
-
-# 4. Cleanup with finally block and manual raise
-def parse_percentage(val: str) -> float:
-    try:
-        num = float(val)
-        if num < 0 or num > 100:
-            raise ValueError(f"Percentage out of range: {num}")
-        return num
-    finally:
-        print("Parsing completed.")  # Parsing completed.
-
-print(parse_percentage("85.5"))  # 85.5
-```
-
-Production code (agents, tools, APIs) relies on a few more error-handling patterns:
-
-1. `try / except / else / finally`: The `else` block runs only when no exception was raised, keeping the `try` block focused on the one risky line.
-2. Custom exception classes: Subclass `Exception` to create a domain-specific hierarchy (`class AssessorError(Exception)`, `class LLMResponseError(AssessorError)`); catching the base class catches every subclass.
-3. `raise NewError(...) from err`: Chains exceptions: the original error is kept in `__cause__`, and the traceback shows both — essential when translating low-level errors into meaningful ones.
-4. Bare `raise`: Inside `except`, re-raises the current exception unchanged after logging or cleanup.
-5. Error boundaries: Tools called by an LLM agent should catch expected errors and return an error message (often JSON) instead of crashing the whole agent loop.
-
-```python
-import json
-
-# Custom exception hierarchy for a package
-class AssessorError(Exception):
-    """Base error for the assessor package."""
-
-class LLMResponseError(AssessorError):
-    def __init__(self, message: str, raw: str):
-        super().__init__(message)
-        self.raw = raw
-
-# try / except / else + exception chaining with `raise ... from`
-def parse_llm_json(raw: str) -> dict:
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as err:
-        raise LLMResponseError("Model returned invalid JSON", raw=raw) from err
-    else:  # runs only when no exception was raised
-        return data
-
-try:
-    parse_llm_json("{not valid")
-except AssessorError as err:  # the base class also catches subclasses
-    print(type(err).__name__, "|", err, "|", type(err.__cause__).__name__)
-    # LLMResponseError | Model returned invalid JSON | JSONDecodeError
-
-print(parse_llm_json('{"ok": true}'))  # {'ok': True}
-
-# Error boundary: a tool never crashes the agent loop
-def safe_tool(payload: str) -> str:
-    try:
-        data = parse_llm_json(payload)
-        return json.dumps({"ok": True, "keys": sorted(data)})
-    except AssessorError as err:
-        return json.dumps({"ok": False, "error": str(err)})
-
-print(safe_tool('{"b": 1, "a": 2}'))  # {"ok": true, "keys": ["a", "b"]}
-print(safe_tool("oops"))              # {"ok": false, "error": "Model returned invalid JSON"}
-```
-
-- **Strength — Prevents Application Crashes** Catching specific errors lets services log failures and return fallback responses without taking down the server.
-- **Weakness — Bare `except: pass` Anti-pattern** Writing `except: pass` silences every error, including keyboard interrupts and variable typos, making debugging impossible.
-
-**Interview question**
-
-*Write a function that safely divides two numbers and returns None if division by zero occurs.*
-
-Wrap the division operation `a / b` inside a `try / except ZeroDivisionError` block.
-
-**Answer — Safe Division**
-
-```python
-def safe_divide(a: float, b: float):
-    try:
-        return a / b
-    except ZeroDivisionError:
-        return None
-
-# Test cases
-print(safe_divide(10, 2))  # 5.0
-print(safe_divide(5, 0))   # None
-print(safe_divide(0, 5))   # 0.0
-print("Safe divide passed!")  # Safe divide passed!
-```
-
-**Interview question**
-
-*Write `parse_port(value: str) -> int` that raises a custom `ConfigError` when the value is not an integer (chained from the original `ValueError`) or is outside the range 1–65535.*
-
-Define `class ConfigError(Exception)`. Convert with `int()` inside `try`, and in `except ValueError as err:` use `raise ConfigError(...) from err`. Check the range after a successful conversion.
-
-**Answer — Custom Exception with Chaining**
-
-```python
-class ConfigError(Exception):
-    pass
-
-def parse_port(value: str) -> int:
-    try:
-        port = int(value)
-    except ValueError as err:
-        raise ConfigError(f"Port must be an integer, got {value!r}") from err
-    if not 1 <= port <= 65535:
-        raise ConfigError(f"Port out of range: {port}")
-    return port
-
-# Test cases
-print(parse_port("8080"))  # 8080
-for bad in ["http", "70000"]:
-    try:
-        parse_port(bad)
-    except ConfigError as err:
-        cause = type(err.__cause__).__name__ if err.__cause__ else None
-        print(f"{err} | caused by: {cause}")
-# Port must be an integer, got 'http' | caused by: ValueError
-# Port out of range: 70000 | caused by: None
-print("Parse port passed!")  # Parse port passed!
-```
-
-> **Key idea**
->
-> Always specify the error you expect to catch (such as `except ValueError:`, not just `except:`).
-
----
-
-<a id="5-everyday-string-operations"></a>
-
-## 5. Everyday String Operations
-
-- **Formatting & Operators** `f"{var}", +, *, in, not in` <!-- great -->
-- **Whitespace & Cleaning** `.strip(), .split(), .join()` <!-- great -->
-- **Search & Inspection** `.replace(), .startswith(), in` <!-- good -->
-- **Format Specifiers** `f"{x:,.2f} {r:.1%} {s:<10}"` <!-- good -->
-
-Strings are one of the most commonly used data types in Python. Python strings are immutable (they cannot be changed in place; operations return a new string). Formatted string literals (f-strings) are the modern, standard way to embed variables and expressions inside text. Python also provides native string operators like `+` for concatenation, `*` for repetition, and the membership operators `in` and `not in` to test for substrings.
-
-> **Analogy** 🎬
->
-> **Picture it — A Template Letter with Fill-in Blanks**
->
-> An f-string `f"Hello {name}, your total is ${price:.2f}"` is like a printed letter with blank brackets. Python reads the variables, formats them directly into the blanks, and produces the final letter in a single pass. The `in` operator is like using Ctrl+F on the document to quickly see if a keyword appears anywhere on the page.
-
-Most commonly used string methods and operators:
-1. `f"{name}"`: Embeds variable or expression inside text (f-strings)
-2. `f"{price:.2f}"`: Formats float with 2 decimal places
-3. Membership operators `in` and `not in`: Substring checks (`"@" in email`, `"admin" not in roles`)
-4. String operators `+` and `*`: Concatenation (`first + " " + last`) and repetition (`"=" * 30`)
-5. Safe identity check: `if text is None:` or `if text is not None:` (never use `text is ""` or `text is "hello"`)
-6. `s.strip()`: Trims leading and trailing spaces or newlines
-7. `s.split(",")`: Splits a string by delimiter into a list of strings
-8. `", ".join(list_of_strings)`: Joins a list of strings into one string
-9. `s.lower()` and `s.upper()`: Changes text casing
-10. `s.replace(old, new)`: Replaces occurrences of a substring
-11. `s.startswith(prefix)` and `s.endswith(suffix)`: Checks prefix or suffix
-
-```python
-# 1. Modern f-strings and string operators (+, *)
-product = "Coffee Mug"
-price = 12.994
-print(f"Item: {product} | Cost: ${price:.2f}")  # Item: Coffee Mug | Cost: $12.99
-
-divider = "=" * 30
-header = "[ " + product.upper() + " ]"
-print(f"{header}\n{divider}")
-# [ COFFEE MUG ]
-# ==============================
-
-# 2. Membership operators (in and not in)
-user_email = "alex@company.com"
-if "@" in user_email and "." in user_email:
-    print("Valid email structure.")  # Valid email structure.
-
-if "admin" not in user_email:
-    print("Standard user account.")  # Standard user account.
-
-# 3. Cleaning user inputs
-raw_email = "   Alex@Company.COM \n"
-clean_email = raw_email.strip().lower()
-print(clean_email)  # alex@company.com
-
-# 4. Splitting and joining
-csv_row = "laptop,electronics,999"
-parts = csv_row.split(",")
-print(parts)  # ['laptop', 'electronics', '999']
-
-joined = " -> ".join(parts)
-print(joined)  # laptop -> electronics -> 999
-
-# 5. Substring replacement and prefix/suffix checks
-sentence = "Hello World"
-print(sentence.replace("World", "Python"))  # Hello Python
-print(sentence.startswith("Hello"))         # True
-print(sentence.endswith("World"))           # True
-
-# 6. Safe None check vs value equality
-user_input = None
-if user_input is None:
-    print("No input provided.")  # No input provided.
-
-# Value equality vs identity
-status = "active"
-print(status == "active")  # True (always use == for string comparisons)
-```
-
-The part after the colon in an f-string is a **format specifier**. These are the ones used most for reports, metrics tables, and logs:
-
-1. Decimals: `{x:.2f}` fixed decimals, `{x:,.2f}` adds thousands separators, `{n:,}` for integers.
-2. Percentages: `{ratio:.1%}` multiplies by 100 and appends `%` (`0.457` → `45.7%`).
-3. Signs & zero padding: `{delta:+.1f}` always shows the sign; `{n:03d}` pads with zeros (`007`).
-4. Alignment: `{s:<10}` left, `{s:>10}` right, `{s:^10}` centre within 10 characters — ideal for aligned console tables.
-5. Debugging: `{value!r}` uses `repr()` (shows quotes), and `{value=}` prints the expression and its value (Python 3.8+).
-6. `textwrap.dedent`: Removes common indentation from triple-quoted strings, keeping multi-line prompts readable inside functions.
-
-```python
-import textwrap
-
-price, ratio, big, delta = 1234.5678, 0.4567, 12_500_000, 3.27
-print(f"{price:.2f}")   # 1234.57
-print(f"{price:,.2f}")  # 1,234.57
-print(f"{big:,}")       # 12,500,000
-print(f"{ratio:.1%}")   # 45.7%
-print(f"{delta:+.1f}")  # +3.3
-print(f"{7:03d}")       # 007
-print(f"[{'id':<6}|{'score':>7}|{'ok':^4}]")  # [id    |  score| ok ]
-
-model = "gpt-4o"
-print(f"{model!r}")  # 'gpt-4o'
-print(f"{model=}")   # model='gpt-4o'
-
-# Aligned metrics table
-for name, score in [("faithfulness", 0.912), ("relevance", 0.78)]:
-    print(f"{name:<14}{score:>7.1%}")
-# faithfulness    91.2%
-# relevance       78.0%
-
-# Multi-line prompt without leading indentation
-def build_prompt(question: str) -> str:
-    return textwrap.dedent(f"""\
-        You are a helpful assistant.
-        Question: {question}""")
-
-print(build_prompt("What is RAG?").splitlines())
-# ['You are a helpful assistant.', 'Question: What is RAG?']
-```
-
-- **Strength — Clean F-strings & Native Operators** F-strings and operators like `in`, `+`, and `*` make text formatting, substring search, and visual dividers clean and readable without helper functions.
-- **Weakness — Passing None to String Methods** Calling `.strip()` or `.lower()` on a variable that happens to be `None` throws an `AttributeError`. Always check `if val is not None:` first.
-
-**Interview question**
-
-*Write a function that normalizes a full name by removing extra spaces and capitalizing each word.*
-
-Use `s.split()` to automatically split words by any amount of consecutive whitespace, title-case each word with `.capitalize()`, and re-join with a single space.
-
-**Answer — Normalize Name**
-
-```python
-def normalize_name(raw_name: str) -> str:
-    if raw_name is None:
-        return ""
-    words = raw_name.split()
-    return " ".join(w.capitalize() for w in words)
-
-# Test cases
-print(normalize_name("  alex   MORGAN  "))  # Alex Morgan
-print(normalize_name("john"))                # John
-print(repr(normalize_name("   ")))           # ''
-print(repr(normalize_name(None)))            # ''
-print("Normalize name passed!")  # Normalize name passed!
-```
-
-> **Key idea**
->
-> Use the `in` and `not in` operators for fast substring membership checks (`"@" in email`). When checking whether a string variable is missing, always check `if s is None:`. For comparing string values, always use `==` and `!=` (never `is` or `is not`).
-
----
-
-<a id="6-operators-truthiness-and-conditionals"></a>
-
-## 6. Operators, Truthiness & Conditionals
+## 4. Operators, Truthiness & Conditionals
 
 - **Division & Remainder** `/, //, %, divmod()` <!-- great -->
 - **Identity & Membership** `is, is not, in, not in` <!-- great -->
@@ -907,9 +573,9 @@ print("FizzBuzz passed!")  # FizzBuzz passed!
 
 ---
 
-<a id="7-loops-and-iteration"></a>
+<a id="5-loops-and-iteration"></a>
 
-## 7. Loops & Iteration
+## 5. Loops & Iteration
 
 - **Counting Loop** `for i in range(n):` <!-- great -->
 - **Index & Item** `for idx, item in enumerate(seq):` <!-- great -->
@@ -1075,15 +741,167 @@ print("Find first negative passed!")  # Find first negative passed!
 
 ---
 
+<a id="6-everyday-string-operations"></a>
+
+## 6. Everyday String Operations
+
+- **Formatting & Operators** `f"{var}", +, *, in, not in` <!-- great -->
+- **Whitespace & Cleaning** `.strip(), .split(), .join()` <!-- great -->
+- **Search & Inspection** `.replace(), .startswith(), in` <!-- good -->
+- **Format Specifiers** `f"{x:,.2f} {r:.1%} {s:<10}"` <!-- good -->
+
+Strings are one of the most commonly used data types in Python. Python strings are immutable (they cannot be changed in place; operations return a new string). Formatted string literals (f-strings) are the modern, standard way to embed variables and expressions inside text. Python also provides native string operators like `+` for concatenation, `*` for repetition, and the membership operators `in` and `not in` to test for substrings.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Template Letter with Fill-in Blanks**
+>
+> An f-string `f"Hello {name}, your total is ${price:.2f}"` is like a printed letter with blank brackets. Python reads the variables, formats them directly into the blanks, and produces the final letter in a single pass. The `in` operator is like using Ctrl+F on the document to quickly see if a keyword appears anywhere on the page.
+
+Most commonly used string methods and operators:
+1. `f"{name}"`: Embeds variable or expression inside text (f-strings)
+2. `f"{price:.2f}"`: Formats float with 2 decimal places
+3. Membership operators `in` and `not in`: Substring checks (`"@" in email`, `"admin" not in roles`)
+4. String operators `+` and `*`: Concatenation (`first + " " + last`) and repetition (`"=" * 30`)
+5. Safe identity check: `if text is None:` or `if text is not None:` (never use `text is ""` or `text is "hello"`)
+6. `s.strip()`: Trims leading and trailing spaces or newlines
+7. `s.split(",")`: Splits a string by delimiter into a list of strings
+8. `", ".join(list_of_strings)`: Joins a list of strings into one string
+9. `s.lower()` and `s.upper()`: Changes text casing
+10. `s.replace(old, new)`: Replaces occurrences of a substring
+11. `s.startswith(prefix)` and `s.endswith(suffix)`: Checks prefix or suffix
+
+```python
+# 1. Modern f-strings and string operators (+, *)
+product = "Coffee Mug"
+price = 12.994
+print(f"Item: {product} | Cost: ${price:.2f}")  # Item: Coffee Mug | Cost: $12.99
+
+divider = "=" * 30
+header = "[ " + product.upper() + " ]"
+print(f"{header}\n{divider}")
+# [ COFFEE MUG ]
+# ==============================
+
+# 2. Membership operators (in and not in)
+user_email = "alex@company.com"
+if "@" in user_email and "." in user_email:
+    print("Valid email structure.")  # Valid email structure.
+
+if "admin" not in user_email:
+    print("Standard user account.")  # Standard user account.
+
+# 3. Cleaning user inputs
+raw_email = "   Alex@Company.COM \n"
+clean_email = raw_email.strip().lower()
+print(clean_email)  # alex@company.com
+
+# 4. Splitting and joining
+csv_row = "laptop,electronics,999"
+parts = csv_row.split(",")
+print(parts)  # ['laptop', 'electronics', '999']
+
+joined = " -> ".join(parts)
+print(joined)  # laptop -> electronics -> 999
+
+# 5. Substring replacement and prefix/suffix checks
+sentence = "Hello World"
+print(sentence.replace("World", "Python"))  # Hello Python
+print(sentence.startswith("Hello"))         # True
+print(sentence.endswith("World"))           # True
+
+# 6. Safe None check vs value equality
+user_input = None
+if user_input is None:
+    print("No input provided.")  # No input provided.
+
+# Value equality vs identity
+status = "active"
+print(status == "active")  # True (always use == for string comparisons)
+```
+
+The part after the colon in an f-string is a **format specifier**. These are the ones used most for reports, metrics tables, and logs:
+
+1. Decimals: `{x:.2f}` fixed decimals, `{x:,.2f}` adds thousands separators, `{n:,}` for integers.
+2. Percentages: `{ratio:.1%}` multiplies by 100 and appends `%` (`0.457` → `45.7%`).
+3. Signs & zero padding: `{delta:+.1f}` always shows the sign; `{n:03d}` pads with zeros (`007`).
+4. Alignment: `{s:<10}` left, `{s:>10}` right, `{s:^10}` centre within 10 characters — ideal for aligned console tables.
+5. Debugging: `{value!r}` uses `repr()` (shows quotes), and `{value=}` prints the expression and its value (Python 3.8+).
+6. `textwrap.dedent`: Removes common indentation from triple-quoted strings, keeping multi-line prompts readable inside functions.
+
+```python
+import textwrap
+
+price, ratio, big, delta = 1234.5678, 0.4567, 12_500_000, 3.27
+print(f"{price:.2f}")   # 1234.57
+print(f"{price:,.2f}")  # 1,234.57
+print(f"{big:,}")       # 12,500,000
+print(f"{ratio:.1%}")   # 45.7%
+print(f"{delta:+.1f}")  # +3.3
+print(f"{7:03d}")       # 007
+print(f"[{'id':<6}|{'score':>7}|{'ok':^4}]")  # [id    |  score| ok ]
+
+model = "gpt-4o"
+print(f"{model!r}")  # 'gpt-4o'
+print(f"{model=}")   # model='gpt-4o'
+
+# Aligned metrics table
+for name, score in [("faithfulness", 0.912), ("relevance", 0.78)]:
+    print(f"{name:<14}{score:>7.1%}")
+# faithfulness    91.2%
+# relevance       78.0%
+
+# Multi-line prompt without leading indentation
+def build_prompt(question: str) -> str:
+    return textwrap.dedent(f"""\
+        You are a helpful assistant.
+        Question: {question}""")
+
+print(build_prompt("What is RAG?").splitlines())
+# ['You are a helpful assistant.', 'Question: What is RAG?']
+```
+
+- **Strength — Clean F-strings & Native Operators** F-strings and operators like `in`, `+`, and `*` make text formatting, substring search, and visual dividers clean and readable without helper functions.
+- **Weakness — Passing None to String Methods** Calling `.strip()` or `.lower()` on a variable that happens to be `None` throws an `AttributeError`. Always check `if val is not None:` first.
+
+**Interview question**
+
+*Write a function that normalizes a full name by removing extra spaces and capitalizing each word.*
+
+Use `s.split()` to automatically split words by any amount of consecutive whitespace, title-case each word with `.capitalize()`, and re-join with a single space.
+
+**Answer — Normalize Name**
+
+```python
+def normalize_name(raw_name: str) -> str:
+    if raw_name is None:
+        return ""
+    words = raw_name.split()
+    return " ".join(w.capitalize() for w in words)
+
+# Test cases
+print(normalize_name("  alex   MORGAN  "))  # Alex Morgan
+print(normalize_name("john"))                # John
+print(repr(normalize_name("   ")))           # ''
+print(repr(normalize_name(None)))            # ''
+print("Normalize name passed!")  # Normalize name passed!
+```
+
+> **Key idea**
+>
+> Use the `in` and `not in` operators for fast substring membership checks (`"@" in email`). When checking whether a string variable is missing, always check `if s is None:`. For comparing string values, always use `==` and `!=` (never `is` or `is not`).
+
+---
+
 <a id="unit-2"></a>
 
 ## Unit 2 — Core Data Collections
 
-The primary data structures used every day: ordered lists, fast key-value dictionaries, sorting collections, unique sets, and readable list comprehensions.
+The primary data structures used every day: ordered lists, fast key-value dictionaries, tuples and unique sets, unpacking, readable comprehensions, and sorting.
 
-<a id="8-lists-and-slicing"></a>
+<a id="7-lists-and-slicing"></a>
 
-## 8. Lists & Slicing
+## 7. Lists & Slicing
 
 - **Index Lookup** `O(1) instant access` <!-- great -->
 - **Append** `list.append(item) adds to end` <!-- great -->
@@ -1163,9 +981,9 @@ print("Deduplicate passed!")  # Deduplicate passed!
 
 ---
 
-<a id="9-dictionaries"></a>
+<a id="8-dictionaries"></a>
 
-## 9. Dictionaries
+## 8. Dictionaries
 
 - **Key Lookup** `Instant O(1) hash access` <!-- great -->
 - **Safe Retrieval** `d.get(key, default)` <!-- great -->
@@ -1318,9 +1136,9 @@ print("Summarize latency passed!")  # Summarize latency passed!
 
 ---
 
-<a id="10-tuples-and-sets"></a>
+<a id="9-tuples-and-sets"></a>
 
-## 10. Tuples & Sets
+## 9. Tuples & Sets
 
 - **Tuples** `Immutable fixed records: (x, y)` <!-- great -->
 - **Sets** `Unique values with fast in checks` <!-- great -->
@@ -1404,9 +1222,195 @@ print("Common users passed!")  # Common users passed!
 
 ---
 
-<a id="11-sorting-in-python"></a>
+<a id="10-unpacking-and-destructuring"></a>
 
-## 11. Sorting in Python
+## 10. Unpacking & Destructuring
+
+- **Multiple Assignment** `a, b = [10, 20]` <!-- great -->
+- **Starred Unpacking** `first, *rest = items` <!-- great -->
+- **Dict Merging** `{**defaults, **custom}` <!-- good -->
+
+Unpacking (often called destructuring) allows you to extract elements from iterables (tuples, lists, dictionaries, or strings) and assign them directly to multiple variables in a single, clean statement. Python inspects the shape of the data on the right and distributes each element to the corresponding variable on the left.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Card Dealer Distributing Hands**
+>
+> Imagine a card dealer laying out cards onto labelled player mats. Instead of picking up the deck, finding card 0, and walking it over to Player A, then finding card 1 and handing it to Player B, the dealer deals the cards across the table in one swift motion (`player_a, player_b = deal()`). With a starred variable (`*bench`), any remaining cards are collected into a single pile automatically.
+
+Common unpacking patterns:
+1. Sequence unpacking: `x, y = (10, 20)` or `a, b, c = [1, 2, 3]`
+2. In-place swapping: `a, b = b, a` (evaluates right-hand side first into a temporary tuple, then unpacks)
+3. Starred leftovers: `first, *middle, last = [1, 2, 3, 4, 5]` (`first=1, middle=[2, 3, 4], last=5`)
+4. Discarding unused values: `user, _, email = ("Alice", 28, "alice@example.com")` or `head, *_ = items`
+5. Unpacking in iterations: `for key, value in config.items():` or `for idx, val in enumerate(items):`
+6. Nested data destructuring: `name, (lat, lon) = ("Warehouse", (37.77, -122.42))`
+7. Dictionary unpacking & merging: `merged = {**defaults, **custom}` (keys on the right overwrite earlier ones)
+
+```python
+# 1. Multiple assignment and variable swap
+a, b = 10, 20
+a, b = b, a
+print(f"Swapped: a={a}, b={b}")  # Swapped: a=20, b=10
+
+# 2. Starred unpacking for flexible lengths
+scores = [98, 85, 91, 78, 88]
+highest, *others, lowest = sorted(scores, reverse=True)
+print(f"Top: {highest}, Rest: {others}, Lowest: {lowest}")
+# Top: 98, Rest: [91, 88, 85], Lowest: 78
+
+# 3. Discarding unneeded elements
+name, _, email = ("Bob Smith", "Accountant", "bob@example.com")
+print(f"{name} <{email}>")  # Bob Smith <bob@example.com>
+
+# 4. Nested unpacking and dictionary merging
+user_payload = ("admin_user", ("us-east", "cluster-1"))
+username, (region, cluster) = user_payload
+print(f"User {username} deployed to {region}/{cluster}")
+# User admin_user deployed to us-east/cluster-1
+
+default_settings = {"theme": "light", "notifications": True, "timeout": 30}
+user_settings = {"theme": "dark", "timeout": 60}
+active_settings = {**default_settings, **user_settings}
+print(active_settings)  # {'theme': 'dark', 'notifications': True, 'timeout': 60}
+```
+
+- **Strength — Expressive & Clean Syntax** Eliminates clunky temporary variables, index lookups like `row[0]`, and verbose slice assignments.
+- **Weakness — ValueError on Shape Mismatch** Unpacking without `*` requires the exact number of variables to match the elements (`too many values to unpack` or `not enough values to unpack`).
+
+**Interview question**
+
+*Given a list of transaction records where each record is a tuple formatted as `(transaction_id, customer_name, (amount, currency), status)`, write a function `extract_successful_totals(transactions: list[tuple]) -> dict[str, float]` that uses destructuring to calculate the total amount spent per currency for all `"COMPLETED"` transactions.*
+
+Loop through transactions using nested destructuring `for _tx_id, _customer, (amount, currency), status in transactions:`. If status is `"COMPLETED"`, accumulate `amount` into the dictionary for that `currency`.
+
+**Answer — Extract Successful Totals with Destructuring**
+
+```python
+def extract_successful_totals(transactions: list[tuple]) -> dict[str, float]:
+    totals = {}
+    for _tx_id, _customer, (amount, currency), status in transactions:
+        if status == "COMPLETED":
+            totals[currency] = round(totals.get(currency, 0.0) + amount, 2)
+    return totals
+
+# Test cases
+records = [
+    ("TX101", "Alice", (120.50, "USD"), "COMPLETED"),
+    ("TX102", "Bob", (45.00, "EUR"), "PENDING"),
+    ("TX103", "Charlie", (80.25, "USD"), "COMPLETED"),
+    ("TX104", "Alice", (30.00, "EUR"), "COMPLETED"),
+]
+print(extract_successful_totals(records))  # {'USD': 200.75, 'EUR': 30.0}
+print("Extract successful totals passed!")  # Extract successful totals passed!
+```
+
+> **Key idea**
+>
+> In Python, unpacking requires an exact count match. Writing `x, y = [1, 2, 3]` raises `ValueError: too many values to unpack (expected 2)`. Use a starred variable like `x, y, *rest = [1, 2, 3]` or `x, *_, y = ...` when iterable length varies.
+
+---
+
+<a id="11-list-comprehensions"></a>
+
+## 11. List, Dict & Set Comprehensions
+
+- **Syntax** `[expression for item in iterable]` <!-- great -->
+- **With Filter** `[expr for item in iterable if condition]` <!-- great -->
+- **Readability** `Replaces 4 lines of loop with 1 line` <!-- good -->
+- **Dict & Set Variants** `{k: v for ...}, {x for ...}` <!-- good -->
+
+A list comprehension provides a concise, readable way to create a new list by transforming or filtering elements from an existing collection. It replaces verbose multi-line `for` loops that append items one by one.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Filtering Sieve on a Production Line**
+>
+> A standard `for` loop is like an inspector inspecting each widget, deciding if it meets standards, and walking it over to place it into a bin. A list comprehension is a conveyor belt with a built-in filter: pieces that pass the filter drop directly into the box in one smooth motion.
+
+Common patterns:
+1. Basic transformation: `[x * 2 for x in numbers]`
+2. Transformation with condition: `[x for x in numbers if x > 0]`
+3. Cleaning strings: `[word.strip() for word in words]`
+4. Inline ternary: `["Even" if x % 2 == 0 else "Odd" for x in numbers]`
+
+```python
+# Example 1: Squaring numbers
+numbers = [1, 2, 3, 4, 5]
+squares = [n * n for n in numbers]
+print(squares)  # [1, 4, 9, 16, 25]
+
+# Example 2: Filtering even numbers
+evens = [n for n in numbers if n % 2 == 0]
+print(evens)  # [2, 4]
+
+# Example 3: Cleaning strings
+raw_tags = ["  python ", "FASTAPI", "  sql  "]
+clean_tags = [tag.strip().lower() for tag in raw_tags]
+print(clean_tags)  # ['python', 'fastapi', 'sql']
+
+# Example 4: Inline ternary conditional inside comprehension
+labels = ["Even" if n % 2 == 0 else "Odd" for n in numbers]
+print(labels)  # ['Odd', 'Even', 'Odd', 'Even', 'Odd']
+```
+
+The same syntax builds dictionaries and sets, flattens nested lists, and (without brackets) produces lazy generator expressions:
+
+1. Dict comprehension: `{key_expr: value_expr for item in items}` — build lookups such as `{u["id"]: u for u in users}`.
+2. Set comprehension: `{expr for item in items}` — unique values, e.g. distinct domains or sources.
+3. Flattening: `[x for row in rows for x in row]` — read the `for` clauses left to right, exactly like nested loops.
+4. Generator expression: `sum(len(d) for d in docs)` — no brackets, no intermediate list (see topic 20).
+
+```python
+# Dict comprehension: build a lookup table
+users = [{"id": 1, "name": "Ana"}, {"id": 2, "name": "Raj"}]
+by_id = {u["id"]: u["name"] for u in users}
+print(by_id)  # {1: 'Ana', 2: 'Raj'}
+
+# Set comprehension: unique values
+emails = ["A@x.com", "a@x.com", "b@y.com"]
+domains = {e.split("@")[1].lower() for e in emails}
+print(sorted(domains))  # ['x.com', 'y.com']
+
+# Flattening nested lists (outer loop first, inner loop second)
+batches = [["d1", "d2"], ["d3"], []]
+flat = [doc for batch in batches for doc in batch]
+print(flat)  # ['d1', 'd2', 'd3']
+
+# Generator expression: no brackets, no intermediate list
+print(sum(len(doc) for doc in flat))  # 6
+```
+
+- **Strength — Clean & Expressive** Turns repetitive 4-line accumulator loops into a single self-explanatory statement.
+- **Weakness — Avoid Overcomplicating** Don't write nested comprehensions spanning three lines with multiple `if` clauses; write a regular `for` loop when logic gets complex.
+
+**Interview question**
+
+*Given a list of file names, return a list containing only the `.csv` files converted to lowercase.*
+
+Use a list comprehension filtering with `.endswith(".csv")` and transforming with `.lower()`.
+
+**Answer — Filter CSV Files**
+
+```python
+def get_csv_files(filenames: list[str]) -> list[str]:
+    return [name.lower() for name in filenames if name.lower().endswith(".csv")]
+
+# Test cases
+files = ["data.CSV", "report.pdf", "users.csv", "image.png"]
+print(get_csv_files(files))  # ['data.csv', 'users.csv']
+print("Filter CSV files passed!")  # Filter CSV files passed!
+```
+
+> **Key idea**
+>
+> Only use list comprehensions when you intend to produce a new list. Never use a comprehension solely to produce side effects (like `[print(x) for x in items]`); use a normal `for` loop instead.
+
+---
+
+<a id="12-sorting-in-python"></a>
+
+## 12. Sorting in Python
 
 - **In-Place vs New List** `list.sort() vs sorted(iter)` <!-- great -->
 - **Order Flag** `reverse=True for descending` <!-- great -->
@@ -1651,201 +1655,15 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
 
 ---
 
-<a id="12-unpacking-and-destructuring"></a>
-
-## 12. Unpacking & Destructuring
-
-- **Multiple Assignment** `a, b = [10, 20]` <!-- great -->
-- **Starred Unpacking** `first, *rest = items` <!-- great -->
-- **Dict Merging** `{**defaults, **custom}` <!-- good -->
-
-Unpacking (often called destructuring) allows you to extract elements from iterables (tuples, lists, dictionaries, or strings) and assign them directly to multiple variables in a single, clean statement. Python inspects the shape of the data on the right and distributes each element to the corresponding variable on the left.
-
-> **Analogy** 🎬
->
-> **Picture it — A Card Dealer Distributing Hands**
->
-> Imagine a card dealer laying out cards onto labelled player mats. Instead of picking up the deck, finding card 0, and walking it over to Player A, then finding card 1 and handing it to Player B, the dealer deals the cards across the table in one swift motion (`player_a, player_b = deal()`). With a starred variable (`*bench`), any remaining cards are collected into a single pile automatically.
-
-Common unpacking patterns:
-1. Sequence unpacking: `x, y = (10, 20)` or `a, b, c = [1, 2, 3]`
-2. In-place swapping: `a, b = b, a` (evaluates right-hand side first into a temporary tuple, then unpacks)
-3. Starred leftovers: `first, *middle, last = [1, 2, 3, 4, 5]` (`first=1, middle=[2, 3, 4], last=5`)
-4. Discarding unused values: `user, _, email = ("Alice", 28, "alice@example.com")` or `head, *_ = items`
-5. Unpacking in iterations: `for key, value in config.items():` or `for idx, val in enumerate(items):`
-6. Nested data destructuring: `name, (lat, lon) = ("Warehouse", (37.77, -122.42))`
-7. Dictionary unpacking & merging: `merged = {**defaults, **custom}` (keys on the right overwrite earlier ones)
-
-```python
-# 1. Multiple assignment and variable swap
-a, b = 10, 20
-a, b = b, a
-print(f"Swapped: a={a}, b={b}")  # Swapped: a=20, b=10
-
-# 2. Starred unpacking for flexible lengths
-scores = [98, 85, 91, 78, 88]
-highest, *others, lowest = sorted(scores, reverse=True)
-print(f"Top: {highest}, Rest: {others}, Lowest: {lowest}")
-# Top: 98, Rest: [91, 88, 85], Lowest: 78
-
-# 3. Discarding unneeded elements
-name, _, email = ("Bob Smith", "Accountant", "bob@example.com")
-print(f"{name} <{email}>")  # Bob Smith <bob@example.com>
-
-# 4. Nested unpacking and dictionary merging
-user_payload = ("admin_user", ("us-east", "cluster-1"))
-username, (region, cluster) = user_payload
-print(f"User {username} deployed to {region}/{cluster}")
-# User admin_user deployed to us-east/cluster-1
-
-default_settings = {"theme": "light", "notifications": True, "timeout": 30}
-user_settings = {"theme": "dark", "timeout": 60}
-active_settings = {**default_settings, **user_settings}
-print(active_settings)  # {'theme': 'dark', 'notifications': True, 'timeout': 60}
-```
-
-- **Strength — Expressive & Clean Syntax** Eliminates clunky temporary variables, index lookups like `row[0]`, and verbose slice assignments.
-- **Weakness — ValueError on Shape Mismatch** Unpacking without `*` requires the exact number of variables to match the elements (`too many values to unpack` or `not enough values to unpack`).
-
-**Interview question**
-
-*Given a list of transaction records where each record is a tuple formatted as `(transaction_id, customer_name, (amount, currency), status)`, write a function `extract_successful_totals(transactions: list[tuple]) -> dict[str, float]` that uses destructuring to calculate the total amount spent per currency for all `"COMPLETED"` transactions.*
-
-Loop through transactions using nested destructuring `for _tx_id, _customer, (amount, currency), status in transactions:`. If status is `"COMPLETED"`, accumulate `amount` into the dictionary for that `currency`.
-
-**Answer — Extract Successful Totals with Destructuring**
-
-```python
-def extract_successful_totals(transactions: list[tuple]) -> dict[str, float]:
-    totals = {}
-    for _tx_id, _customer, (amount, currency), status in transactions:
-        if status == "COMPLETED":
-            totals[currency] = round(totals.get(currency, 0.0) + amount, 2)
-    return totals
-
-# Test cases
-records = [
-    ("TX101", "Alice", (120.50, "USD"), "COMPLETED"),
-    ("TX102", "Bob", (45.00, "EUR"), "PENDING"),
-    ("TX103", "Charlie", (80.25, "USD"), "COMPLETED"),
-    ("TX104", "Alice", (30.00, "EUR"), "COMPLETED"),
-]
-print(extract_successful_totals(records))  # {'USD': 200.75, 'EUR': 30.0}
-print("Extract successful totals passed!")  # Extract successful totals passed!
-```
-
-> **Key idea**
->
-> In Python, unpacking requires an exact count match. Writing `x, y = [1, 2, 3]` raises `ValueError: too many values to unpack (expected 2)`. Use a starred variable like `x, y, *rest = [1, 2, 3]` or `x, *_, y = ...` when iterable length varies.
-
----
-
-<a id="13-list-comprehensions"></a>
-
-## 13. List, Dict & Set Comprehensions
-
-- **Syntax** `[expression for item in iterable]` <!-- great -->
-- **With Filter** `[expr for item in iterable if condition]` <!-- great -->
-- **Readability** `Replaces 4 lines of loop with 1 line` <!-- good -->
-- **Dict & Set Variants** `{k: v for ...}, {x for ...}` <!-- good -->
-
-A list comprehension provides a concise, readable way to create a new list by transforming or filtering elements from an existing collection. It replaces verbose multi-line `for` loops that append items one by one.
-
-> **Analogy** 🎬
->
-> **Picture it — A Filtering Sieve on a Production Line**
->
-> A standard `for` loop is like an inspector inspecting each widget, deciding if it meets standards, and walking it over to place it into a bin. A list comprehension is a conveyor belt with a built-in filter: pieces that pass the filter drop directly into the box in one smooth motion.
-
-Common patterns:
-1. Basic transformation: `[x * 2 for x in numbers]`
-2. Transformation with condition: `[x for x in numbers if x > 0]`
-3. Cleaning strings: `[word.strip() for word in words]`
-4. Inline ternary: `["Even" if x % 2 == 0 else "Odd" for x in numbers]`
-
-```python
-# Example 1: Squaring numbers
-numbers = [1, 2, 3, 4, 5]
-squares = [n * n for n in numbers]
-print(squares)  # [1, 4, 9, 16, 25]
-
-# Example 2: Filtering even numbers
-evens = [n for n in numbers if n % 2 == 0]
-print(evens)  # [2, 4]
-
-# Example 3: Cleaning strings
-raw_tags = ["  python ", "FASTAPI", "  sql  "]
-clean_tags = [tag.strip().lower() for tag in raw_tags]
-print(clean_tags)  # ['python', 'fastapi', 'sql']
-
-# Example 4: Inline ternary conditional inside comprehension
-labels = ["Even" if n % 2 == 0 else "Odd" for n in numbers]
-print(labels)  # ['Odd', 'Even', 'Odd', 'Even', 'Odd']
-```
-
-The same syntax builds dictionaries and sets, flattens nested lists, and (without brackets) produces lazy generator expressions:
-
-1. Dict comprehension: `{key_expr: value_expr for item in items}` — build lookups such as `{u["id"]: u for u in users}`.
-2. Set comprehension: `{expr for item in items}` — unique values, e.g. distinct domains or sources.
-3. Flattening: `[x for row in rows for x in row]` — read the `for` clauses left to right, exactly like nested loops.
-4. Generator expression: `sum(len(d) for d in docs)` — no brackets, no intermediate list (see topic 20).
-
-```python
-# Dict comprehension: build a lookup table
-users = [{"id": 1, "name": "Ana"}, {"id": 2, "name": "Raj"}]
-by_id = {u["id"]: u["name"] for u in users}
-print(by_id)  # {1: 'Ana', 2: 'Raj'}
-
-# Set comprehension: unique values
-emails = ["A@x.com", "a@x.com", "b@y.com"]
-domains = {e.split("@")[1].lower() for e in emails}
-print(sorted(domains))  # ['x.com', 'y.com']
-
-# Flattening nested lists (outer loop first, inner loop second)
-batches = [["d1", "d2"], ["d3"], []]
-flat = [doc for batch in batches for doc in batch]
-print(flat)  # ['d1', 'd2', 'd3']
-
-# Generator expression: no brackets, no intermediate list
-print(sum(len(doc) for doc in flat))  # 6
-```
-
-- **Strength — Clean & Expressive** Turns repetitive 4-line accumulator loops into a single self-explanatory statement.
-- **Weakness — Avoid Overcomplicating** Don't write nested comprehensions spanning three lines with multiple `if` clauses; write a regular `for` loop when logic gets complex.
-
-**Interview question**
-
-*Given a list of file names, return a list containing only the `.csv` files converted to lowercase.*
-
-Use a list comprehension filtering with `.endswith(".csv")` and transforming with `.lower()`.
-
-**Answer — Filter CSV Files**
-
-```python
-def get_csv_files(filenames: list[str]) -> list[str]:
-    return [name.lower() for name in filenames if name.lower().endswith(".csv")]
-
-# Test cases
-files = ["data.CSV", "report.pdf", "users.csv", "image.png"]
-print(get_csv_files(files))  # ['data.csv', 'users.csv']
-print("Filter CSV files passed!")  # Filter CSV files passed!
-```
-
-> **Key idea**
->
-> Only use list comprehensions when you intend to produce a new list. Never use a comprehension solely to produce side effects (like `[print(x) for x in items]`); use a normal `for` loop instead.
-
----
-
 <a id="unit-3"></a>
 
-## Unit 3 — Functions & Asynchronous Programming
+## Unit 3 — Functions & Error Handling
 
-Writing clean reusable functions, argument packing, and non-blocking asynchronous coroutines.
+Writing clean reusable functions with flexible arguments, and handling failures with exceptions instead of crashes.
 
-<a id="14-functions-and-arguments"></a>
+<a id="13-functions-and-arguments"></a>
 
-## 14. Functions & Arguments
+## 13. Functions & Arguments
 
 - **Definition & Defaults** `def fn(param=default):` <!-- great -->
 - **Variable Positional** `*args (packed as tuple)` <!-- great -->
@@ -2037,175 +1855,184 @@ print("Build query URL passed!")  # Build query URL passed!
 
 ---
 
-<a id="15-async-and-await"></a>
+<a id="14-everyday-error-handling"></a>
 
-## 15. Async / Await
+## 14. Everyday Error Handling
 
-- **Coroutine Function** `async def fetch(): ...` <!-- great -->
-- **Yield Control** `await coroutine()` <!-- great -->
-- **Concurrent Execution** `asyncio.gather(*tasks)` <!-- good -->
-- **Event Loop Runner** `asyncio.run(main())` <!-- good -->
-- **Async Context & Streams** `async with, async for, Semaphore` <!-- good -->
+- **Try / Except** `Catch specific exceptions safely` <!-- great -->
+- **Common Errors** `ValueError, KeyError, FileNotFoundError` <!-- great -->
+- **Cleanup** `finally block always runs` <!-- good -->
+- **Custom & Chained** `class AppError(Exception), raise ... from err` <!-- good -->
 
-Modern Python supports asynchronous programming via `async` and `await` and the built-in `asyncio` library. Unlike multi-threading which relies on the operating system to switch between threads, asynchronous programming uses **cooperative multitasking** on a single thread. When a coroutine reaches an I/O operation (such as waiting for an HTTP API response or database query), it uses `await` to yield control back to the **event loop**, allowing other tasks to run in the meantime.
+Errors happen: an API returns bad text, a user types letters into a number field, or a file doesn't exist. Python uses `try / except` blocks so your program handles errors gracefully instead of crashing abruptly.
 
 > **Analogy** 🎬
 >
-> **Picture it — A Fast-Order Chef with Kitchen Timers**
+> **Picture it — A Gymnast's Safety Net**
 >
-> In synchronous code, a chef puts bread in the toaster and stares blankly at it for 3 minutes before starting to boil water for tea. In asynchronous code (`async/await`), the chef pushes the toaster lever down (`await toast()`), immediately turns around to start the kettle (`await boil_water()`), and chops vegetables. When a timer dings, the chef picks up the finished item. One chef (a single thread), zero idle waiting time.
+> The code inside `try:` is the gymnast performing high on the trapeze. If they perform the routine smoothly, they finish and dismount. If they slip (an error occurs), the `except:` safety net catches them safely so nobody gets hurt.
 
-Key async patterns and concepts:
-1. `async def`: Declares an asynchronous coroutine function. Calling it does not run the code immediately; it returns a coroutine object.
-2. `await`: Pauses execution of the coroutine until the awaited operation finishes, yielding the thread back to the event loop. `await` can only be used inside `async def` functions.
-3. `asyncio.run(main())`: The modern entry point to run an async program. It creates a new event loop, executes the passed coroutine, and closes the loop upon completion.
-4. `asyncio.gather(*tasks)`: Runs multiple coroutines concurrently and returns their aggregated results in the order the tasks were passed.
-5. `asyncio.sleep(delay)`: A non-blocking asynchronous sleep. In contrast, `time.sleep()` freezes the entire thread and blocks all concurrent tasks.
-6. `asyncio.create_task(coro)`: Schedules a coroutine to run immediately in the background on the event loop as an independent Task.
-7. I/O-bound vs CPU-bound: Use `asyncio` for I/O-bound operations (network requests, API calls, database queries, file transfers). For CPU-intensive operations (heavy number crunching, image processing), use `multiprocessing` to run tasks on separate CPU cores.
+Key patterns:
+1. `try ... except ValueError as e:`: Catches specific conversion errors
+2. `except (KeyError, IndexError):`: Catches multiple possible lookup errors
+3. `except Exception as e:`: Fallback for unexpected errors
+4. `finally:`: Code that is guaranteed to run (e.g. closing connections)
+5. `raise ValueError("Invalid value")`: Manually triggers an error
 
 ```python
-import asyncio
-import time
+from __future__ import annotations
 
-# Asynchronous coroutine simulating non-blocking network I/O
-async def fetch_service_data(service_name: str, delay: float) -> dict:
-    await asyncio.sleep(delay)  # Non-blocking pause
-    return {"service": service_name, "status": "online", "latency_ms": int(delay * 1000)}
-
-async def main():
-    # Running multiple coroutines concurrently
-    start = time.perf_counter()
-    results = await asyncio.gather(
-        fetch_service_data("auth-service", 0.05),
-        fetch_service_data("billing-service", 0.03),
-        fetch_service_data("analytics-service", 0.01),
-    )
-    elapsed = time.perf_counter() - start
-
-    for res in results:
-        print(f"Service: {res['service']} | Status: {res['status']} ({res['latency_ms']}ms)")
-    # Service: auth-service | Status: online (50ms)
-    # Service: billing-service | Status: online (30ms)
-    # Service: analytics-service | Status: online (10ms)
-
-    # Elapsed time is approximately max(delays) ~0.05s, not sum(delays) 0.09s
-    print(f"Concurrent fetch completed in {elapsed:.3f}s")
-    # Concurrent fetch completed in 0.052s
-
-    # Running a background task independently with create_task
-    task = asyncio.create_task(fetch_service_data("metrics-collector", 0.02))
-    bg_res = await task
-    print(f"Background: {bg_res['service']} ({bg_res['latency_ms']}ms)")
-    # Background: metrics-collector (20ms)
-
-# Entry point to execute top-level coroutine
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-Async SDKs (MCP clients, A2A agents, `httpx.AsyncClient`, streaming LLM responses) add a few more tools:
-
-1. `async with`: Async context managers (`__aenter__` / `__aexit__`) open and close network sessions, e.g. `async with ClientSession(read, write) as session:`.
-2. `async for`: Consumes async iterators and async generators, such as streamed LLM tokens or agent events.
-3. `asyncio.Semaphore(n)`: Limits how many coroutines run a section at once — respect API rate limits while still using `gather()`.
-4. `asyncio.wait_for(coro, timeout)`: Cancels a slow operation and raises `TimeoutError`.
-5. `await asyncio.to_thread(fn, *args)`: Runs blocking synchronous code in a worker thread without freezing the event loop.
-
-```python
-import asyncio
-import time
-
-class FakeSession:  # stands in for an MCP ClientSession or httpx.AsyncClient
-    async def __aenter__(self):
-        print("session opened")
-        return self
-
-    async def __aexit__(self, exc_type, exc, tb):
-        print("session closed")
-
-    async def call_tool(self, name: str) -> str:
-        await asyncio.sleep(0.01)
-        return f"{name}: ok"
-
-async def stream_tokens(text: str):  # an async generator
-    for token in text.split():
-        await asyncio.sleep(0)
-        yield token
-
-async def limited_fetch(sem: asyncio.Semaphore, i: int) -> int:
-    async with sem:  # at most 2 coroutines inside this block at once
-        await asyncio.sleep(0.01)
-        return i * i
-
-def blocking_io() -> str:
-    time.sleep(0.02)  # legacy synchronous call (e.g. requests.get)
-    return "legacy done"
-
-async def main():
-    async with FakeSession() as session:
-        print(await session.call_tool("search"))
-    # session opened
-    # search: ok
-    # session closed
-
-    tokens = [tok async for tok in stream_tokens("hello from the agent")]
-    print(tokens)  # ['hello', 'from', 'the', 'agent']
-
-    sem = asyncio.Semaphore(2)
-    print(await asyncio.gather(*(limited_fetch(sem, i) for i in range(5))))  # [0, 1, 4, 9, 16]
-
+# 1. Parsing with error handling (get_age)
+def get_age(age: str) -> int | None:
     try:
-        await asyncio.wait_for(asyncio.sleep(1), timeout=0.05)
-    except TimeoutError:
-        print("timed out")  # timed out
+        return int(age)
+    except ValueError as e:
+        print("Cant covert age to int")  # Cant covert age to int
 
-    print(await asyncio.to_thread(blocking_io))  # legacy done
+print(f"get_age: {get_age('40')}")       # get_age: 40
+print(f"get_age: {get_age('fourty')}")   # get_age: None
 
-asyncio.run(main())
+# 2. Dictionary key lookups with default fallback (get_retries)
+def get_retries(data: dict) -> int | None:
+    try:
+        return data["retries"]
+    except KeyError:
+        return 3
+
+print(f"get_retries: {get_retries({'retries': 5})}")  # get_retries: 5
+print(f"get_retries: {get_retries({})}")               # get_retries: 3
+
+# 3. Catching multiple lookup errors (KeyError, IndexError)
+items = [10, 20]
+try:
+    val = items[5]
+except (KeyError, IndexError) as err:
+    print(f"Lookup failed: {err}")  # Lookup failed: list index out of range
+
+# 4. Cleanup with finally block and manual raise
+def parse_percentage(val: str) -> float:
+    try:
+        num = float(val)
+        if num < 0 or num > 100:
+            raise ValueError(f"Percentage out of range: {num}")
+        return num
+    finally:
+        print("Parsing completed.")  # Parsing completed.
+
+print(parse_percentage("85.5"))  # 85.5
 ```
 
-- **Strength — Massive I/O Concurrency with Low Overhead** A single process can easily manage tens of thousands of concurrent network connections without the high memory and context-switching overhead of OS threads.
-- **Weakness — Blocking Calls Freeze the Entire Event Loop** If you execute synchronous blocking code (like `time.sleep()` or synchronous `requests.get()`) inside a coroutine, the entire event loop stops, stalling every other concurrent task.
+Production code (agents, tools, APIs) relies on a few more error-handling patterns:
+
+1. `try / except / else / finally`: The `else` block runs only when no exception was raised, keeping the `try` block focused on the one risky line.
+2. Custom exception classes: Subclass `Exception` to create a domain-specific hierarchy (`class AssessorError(Exception)`, `class LLMResponseError(AssessorError)`); catching the base class catches every subclass.
+3. `raise NewError(...) from err`: Chains exceptions: the original error is kept in `__cause__`, and the traceback shows both — essential when translating low-level errors into meaningful ones.
+4. Bare `raise`: Inside `except`, re-raises the current exception unchanged after logging or cleanup.
+5. Error boundaries: Tools called by an LLM agent should catch expected errors and return an error message (often JSON) instead of crashing the whole agent loop.
+
+```python
+import json
+
+# Custom exception hierarchy for a package
+class AssessorError(Exception):
+    """Base error for the assessor package."""
+
+class LLMResponseError(AssessorError):
+    def __init__(self, message: str, raw: str):
+        super().__init__(message)
+        self.raw = raw
+
+# try / except / else + exception chaining with `raise ... from`
+def parse_llm_json(raw: str) -> dict:
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as err:
+        raise LLMResponseError("Model returned invalid JSON", raw=raw) from err
+    else:  # runs only when no exception was raised
+        return data
+
+try:
+    parse_llm_json("{not valid")
+except AssessorError as err:  # the base class also catches subclasses
+    print(type(err).__name__, "|", err, "|", type(err.__cause__).__name__)
+    # LLMResponseError | Model returned invalid JSON | JSONDecodeError
+
+print(parse_llm_json('{"ok": true}'))  # {'ok': True}
+
+# Error boundary: a tool never crashes the agent loop
+def safe_tool(payload: str) -> str:
+    try:
+        data = parse_llm_json(payload)
+        return json.dumps({"ok": True, "keys": sorted(data)})
+    except AssessorError as err:
+        return json.dumps({"ok": False, "error": str(err)})
+
+print(safe_tool('{"b": 1, "a": 2}'))  # {"ok": true, "keys": ["a", "b"]}
+print(safe_tool("oops"))              # {"ok": false, "error": "Model returned invalid JSON"}
+```
+
+- **Strength — Prevents Application Crashes** Catching specific errors lets services log failures and return fallback responses without taking down the server.
+- **Weakness — Bare `except: pass` Anti-pattern** Writing `except: pass` silences every error, including keyboard interrupts and variable typos, making debugging impossible.
 
 **Interview question**
 
-*Write an asynchronous function `check_all_services(endpoints: list[tuple[str, float]]) -> dict[str, str]` that queries multiple service endpoints concurrently using `asyncio.gather()`. Simulate network latency using `asyncio.sleep()`, and return a dictionary mapping each service name to its health status.*
+*Write a function that safely divides two numbers and returns None if division by zero occurs.*
 
-Define a helper coroutine `ping_endpoint(name: str, delay: float) -> tuple[str, str]` that awaits `asyncio.sleep(delay)` and returns `(name, "healthy")`. In `check_all_services`, construct task coroutines for each endpoint, execute them concurrently with `await asyncio.gather(*tasks)`, and convert the returned list of tuples into a dictionary.
+Wrap the division operation `a / b` inside a `try / except ZeroDivisionError` block.
 
-**Answer — Concurrent Service Health Checker**
+**Answer — Safe Division**
 
 ```python
-import asyncio
-
-async def ping_endpoint(name: str, delay: float) -> tuple[str, str]:
-    await asyncio.sleep(delay)
-    return (name, "healthy")
-
-async def check_all_services(endpoints: list[tuple[str, float]]) -> dict[str, str]:
-    tasks = [ping_endpoint(name, delay) for name, delay in endpoints]
-    results = await asyncio.gather(*tasks)
-    return dict(results)
+def safe_divide(a: float, b: float):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
 
 # Test cases
-async def run_tests():
-    services = [("auth", 0.02), ("db", 0.01), ("cache", 0.01)]
-    status_map = await check_all_services(services)
-    print(status_map)
-    # {'auth': 'healthy', 'db': 'healthy', 'cache': 'healthy'}
+print(safe_divide(10, 2))  # 5.0
+print(safe_divide(5, 0))   # None
+print(safe_divide(0, 5))   # 0.0
+print("Safe divide passed!")  # Safe divide passed!
+```
 
-    # Empty list test
-    empty_res = await check_all_services([])
-    print(empty_res)  # {}
-    print("Service health checker passed!")  # Service health checker passed!
+**Interview question**
 
-asyncio.run(run_tests())
+*Write `parse_port(value: str) -> int` that raises a custom `ConfigError` when the value is not an integer (chained from the original `ValueError`) or is outside the range 1–65535.*
+
+Define `class ConfigError(Exception)`. Convert with `int()` inside `try`, and in `except ValueError as err:` use `raise ConfigError(...) from err`. Check the range after a successful conversion.
+
+**Answer — Custom Exception with Chaining**
+
+```python
+class ConfigError(Exception):
+    pass
+
+def parse_port(value: str) -> int:
+    try:
+        port = int(value)
+    except ValueError as err:
+        raise ConfigError(f"Port must be an integer, got {value!r}") from err
+    if not 1 <= port <= 65535:
+        raise ConfigError(f"Port out of range: {port}")
+    return port
+
+# Test cases
+print(parse_port("8080"))  # 8080
+for bad in ["http", "70000"]:
+    try:
+        parse_port(bad)
+    except ConfigError as err:
+        cause = type(err.__cause__).__name__ if err.__cause__ else None
+        print(f"{err} | caused by: {cause}")
+# Port must be an integer, got 'http' | caused by: ValueError
+# Port out of range: 70000 | caused by: None
+print("Parse port passed!")  # Parse port passed!
 ```
 
 > **Key idea**
 >
-> Never invoke synchronous blocking calls (such as `time.sleep()` or synchronous file/network I/O) inside coroutines. If you must run blocking legacy code, delegate it to a worker thread using `await asyncio.to_thread(blocking_func, arg)`.
+> Always specify the error you expect to catch (such as `except ValueError:`, not just `except:`).
 
 ---
 
@@ -2215,9 +2042,9 @@ asyncio.run(run_tests())
 
 Modeling real-world entities, encapsulating state, and writing clean maintainable classes with methods and inheritance.
 
-<a id="16-object-oriented-programming"></a>
+<a id="15-object-oriented-programming"></a>
 
-## 16. Object-Oriented Programming (OOP)
+## 15. Object-Oriented Programming (OOP)
 
 - **Class & Instance** `class BankAccount: / acc = BankAccount()` <!-- great -->
 - **Initializer** `def __init__(self, ...):` <!-- great -->
@@ -2595,13 +2422,13 @@ print("Temperature property passed!")  # Temperature property passed!
 
 <a id="unit-5"></a>
 
-## Unit 5 — Modules & Environments
+## Unit 5 — Modules, Environments & Configuration
 
-Structuring scripts, and managing isolated project environments.
+Structuring code into modules, isolating project dependencies, reading configuration from the environment, and logging diagnostics.
 
-<a id="17-modules-and-imports"></a>
+<a id="16-modules-and-imports"></a>
 
-## 17. Modules & Imports
+## 16. Modules & Imports
 
 - **Import Syntax** `import mod / from mod import fn` <!-- great -->
 - **Script Guard** `if __name__ == "__main__":` <!-- great -->
@@ -2756,9 +2583,9 @@ print("Load config passed!")  # Load config passed!
 
 ---
 
-<a id="18-virtual-environments"></a>
+<a id="17-virtual-environments"></a>
 
-## 18. Virtual Environments
+## 17. Virtual Environments
 
 - **Environment Creation** `python3 -m venv .venv` <!-- great -->
 - **Activation** `source .venv/bin/activate` <!-- great -->
@@ -2876,167 +2703,344 @@ print("Parse requirements passed!")  # Parse requirements passed!
 
 ---
 
-<a id="unit-6"></a>
+<a id="18-environment-variables-and-configuration"></a>
 
-## Unit 6 — Advanced Functions & Data Models
+## 18. Environment Variables & Configuration
 
-Decorators, lazy generators, resource-safe context managers and file I/O, and structured data models with dataclasses, TypedDict, and Pydantic.
+- **Optional Setting** `os.getenv("KEY", default)` <!-- great -->
+- **Required Secret** `os.environ["KEY"]` <!-- great -->
+- **.env Files** `load_dotenv()` <!-- good -->
+- **Fail Fast** `sys.exit("message")` <!-- good -->
 
-<a id="19-decorators"></a>
+Real programs need configuration that changes from machine to machine: API keys, model names, database URLs, temperatures, and feature flags. Hardcoding these values leaks secrets into git and forces a code change for every environment.
 
-## 19. Decorators
-
-- **Function Wrapper** `@deco  ≡  fn = deco(fn)` <!-- great -->
-- **Preserve Metadata** `@functools.wraps(fn)` <!-- great -->
-- **Built-in Caching** `@lru_cache(maxsize=64)` <!-- good -->
-- **Registration** `@tool, @mcp.tool, @app.get("/")` <!-- good -->
-
-In Python, functions are first-class objects: you can pass them as arguments, return them from other functions, and store them in dictionaries. A **decorator** is simply a callable that takes a function and returns a replacement (usually a wrapper that adds behavior before or after the original call). Writing `@timer` above `def fetch():` is syntactic sugar for `fetch = timer(fetch)`.
-
-Decorators are everywhere in AI and web projects: `@tool` turns a plain function into an LLM-callable tool (its docstring becomes the tool description), `@mcp.tool` registers MCP server tools, `@app.get("/health")` maps FastAPI routes, `@lru_cache` caches expensive API calls, `@pytest.fixture` provides test setup, and `@dataclass` generates class boilerplate.
+Environment variables solve this. The operating system hands every process a dictionary of strings, exposed in Python as `os.environ`. Locally they usually come from a `.env` file loaded with `python-dotenv`; in Docker, CI, and cloud platforms the deployment sets them. Almost every agent, RAG pipeline, and API server starts with `load_dotenv()` followed by `os.getenv(...)` calls.
 
 > **Analogy** 🎬
 >
-> **Picture it — Gift Wrapping at the Checkout Counter**
+> **Picture it — A Rental Car's Adjustable Settings**
 >
-> The gift (your function) stays exactly the same. The wrapping counter adds a box, a ribbon, and a greeting card around it (logging, timing, retries, caching). The recipient still opens the same gift — they just get some extras around it, and you can wrap any gift the same way without changing the gift itself.
+> The engine (your code) is identical for every driver. Each driver adjusts the seat and mirrors (environment variables) for their own trip without opening the hood. A car that refuses to start without its key (failing fast on a missing secret) is far safer than one that stalls halfway down the motorway.
 
 Key everyday patterns:
-1. Functions are objects: Pass them around like data: `handlers = {"add": add}`, `apply(fn, x)`.
-2. `@decorator` syntax: `@log_calls` placed above `def add(...)` is exactly `add = log_calls(add)`.
-3. Wrapper signature: Define `def wrapper(*args, **kwargs):` and call `fn(*args, **kwargs)` so the decorator works with any function signature.
-4. `@functools.wraps(fn)`: Copies `__name__`, `__doc__`, and the signature onto the wrapper. Without it, frameworks that read the docstring (like `@tool`) and tracebacks see `wrapper` instead of your function.
-5. Decorators with arguments: `@retry(times=3)` is a factory: `retry(times=3)` returns the actual decorator, which then receives the function (three nested levels).
-6. Registration decorators: Store the function in a registry and return it unchanged. This is how `@tool`, `@mcp.tool`, and `@app.get` discover your functions.
-7. `@functools.lru_cache(maxsize=N)`: Memoizes results of pure functions with hashable arguments; inspect with `.cache_info()` and reset with `.cache_clear()`.
-8. Stacking order: Decorators apply bottom-up: `@a` over `@b` over `def f` means `f = a(b(f))`.
+1. `os.getenv("NAME", "default")`: Returns the value, or the default (`None` if omitted) when the variable is missing. Use it for optional settings.
+2. `os.environ["NAME"]`: `os.environ` is a dict-like mapping; indexing it raises `KeyError` when the variable is missing, which suits required secrets.
+3. Values are strings: Convert explicitly with `int()` / `float()`, split lists on commas, and parse booleans with `value.lower() in {"1", "true", "yes", "on"}`, because `bool("false")` is `True`.
+4. `.env` files: `pip install python-dotenv`, then `load_dotenv()` copies `KEY=VALUE` lines into `os.environ` without overriding variables that are already set (pass `override=True` to force). Commit a `.env.example` with placeholder values and add `.env` to `.gitignore`.
+5. Fail fast: Validate required configuration once at startup. `sys.exit("message")` prints the message to stderr and exits with status 1, which beats crashing on the first API call ten minutes later.
+6. Load once, pass around: Read the environment in one place (a `settings` module or a `load_settings()` function) and pass typed values into the rest of the code instead of scattering `os.getenv` calls everywhere.
+7. Inheritance: Child processes (`subprocess`, worker pools) inherit a copy of the parent's environment. Changing `os.environ` affects only the current process and the children it starts afterwards, never the parent shell.
+8. Never log secrets: Log the names of loaded settings, not their values; if a key must be shown, mask it as `sk-****7890`.
 
 ```python
-import functools
+import os
+import sys
 
-# 1. A basic decorator: log every call and its result
-def log_calls(fn):
-    @functools.wraps(fn)  # keep fn's name and docstring on the wrapper
-    def wrapper(*args, **kwargs):
-        print(f"-> {fn.__name__}{args}")
-        result = fn(*args, **kwargs)
-        print(f"<- {fn.__name__} returned {result!r}")
-        return result
-    return wrapper
+# 1. Reading variables: values are ALWAYS strings, so convert explicitly
+os.environ["MODEL_NAME"] = "gpt-4o-mini"  # normally set by the shell, Docker, CI, or a .env file
+model = os.getenv("MODEL_NAME", "gpt-4o")
+max_retries = int(os.getenv("MAX_RETRIES", "3"))
+temperature = float(os.getenv("TEMPERATURE", "0.2"))
+print(model, max_retries, temperature)  # gpt-4o-mini 3 0.2
 
-@log_calls
-def add(a: int, b: int) -> int:
-    """Add two numbers."""
-    return a + b
+# 2. Booleans: bool() of any non-empty string is True, so compare against a set
+print(bool("false"))  # True  (the classic trap)
+debug = os.getenv("DEBUG", "false").strip().lower() in {"1", "true", "yes", "on"}
+print(debug)  # False
 
-print(add(2, 3))
-# -> add(2, 3)
-# <- add returned 5
-# 5
-print(add.__name__, "|", add.__doc__)  # add | Add two numbers.
+# 3. Lists: split comma-separated values and drop blanks
+os.environ["ALLOWED_HOSTS"] = "api.acme.com, localhost, "
+hosts = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "").split(",") if h.strip()]
+print(hosts)  # ['api.acme.com', 'localhost']
 
-# 2. A decorator with arguments (factory -> decorator -> wrapper)
-def retry(times: int = 3, exceptions: tuple = (ConnectionError,)):
-    def decorator(fn):
-        @functools.wraps(fn)
-        def wrapper(*args, **kwargs):
-            for attempt in range(1, times + 1):
-                try:
-                    return fn(*args, **kwargs)
-                except exceptions as err:
-                    print(f"Attempt {attempt} failed: {err}")
-            raise RuntimeError(f"{fn.__name__} failed after {times} attempts")
-        return wrapper
-    return decorator
+# 4. Optional vs required: getenv returns None, os.environ[...] raises KeyError
+print(os.getenv("SOME_MISSING_KEY"))  # None
+try:
+    os.environ["SOME_MISSING_KEY"]
+except KeyError as err:
+    print(f"KeyError: {err}")  # KeyError: 'SOME_MISSING_KEY'
 
-calls = {"count": 0}
+# 5. Loading a .env file (pip install python-dotenv)
+# .env contents:            OPENAI_API_KEY=sk-local-123
+#                           MODEL_NAME=gpt-4o-mini
+# from dotenv import load_dotenv
+# load_dotenv()                # does NOT override variables already set in the shell
+# load_dotenv(override=True)   # .env wins over the shell
 
-@retry(times=3)
-def flaky_api() -> str:
-    calls["count"] += 1
-    if calls["count"] < 3:
-        raise ConnectionError("timeout")
-    return "200 OK"
+# 6. Fail fast at startup when a required secret is missing
+def require_env(name: str) -> str:
+    value = os.getenv(name, "").strip()
+    if not value:
+        sys.exit(f"Missing required environment variable: {name}")  # stderr + exit status 1
+    return value
 
-print(flaky_api())
-# Attempt 1 failed: timeout
-# Attempt 2 failed: timeout
-# 200 OK
+try:
+    require_env("SOME_MISSING_KEY")
+except SystemExit as exc:  # caught here only to show the message
+    print(exc.code)  # Missing required environment variable: SOME_MISSING_KEY
 
-# 3. A registration decorator: how @tool / @mcp.tool / @app.get work
-TOOLS: dict[str, dict] = {}
-
-def tool(fn):
-    TOOLS[fn.__name__] = {"fn": fn, "description": (fn.__doc__ or "").strip()}
-    return fn  # returned unchanged
-
-@tool
-def get_weather(city: str) -> str:
-    """Get the current weather for a city."""
-    return f"Sunny in {city}"
-
-print(list(TOOLS))                          # ['get_weather']
-print(TOOLS["get_weather"]["description"])  # Get the current weather for a city.
-print(TOOLS["get_weather"]["fn"]("Pune"))   # Sunny in Pune
-
-# 4. Built-in caching with lru_cache
-@functools.lru_cache(maxsize=64)
-def fetch_price(ticker: str) -> float:
-    print(f"Calling API for {ticker}")
-    return {"AAPL": 189.5, "MSFT": 410.2}.get(ticker, 0.0)
-
-print(fetch_price("AAPL"))
-# Calling API for AAPL
-# 189.5
-print(fetch_price("AAPL"))  # 189.5 (served from cache, no API call)
-print(fetch_price.cache_info().hits)  # 1
+# 7. Child processes inherit a copy of the environment
+child_env = {**os.environ, "LOG_LEVEL": "DEBUG"}  # extend without mutating os.environ
+print(child_env["LOG_LEVEL"], "LOG_LEVEL" in os.environ)  # DEBUG False
 ```
 
-- **Strength — Write Cross-Cutting Logic Once** Logging, timing, retries, caching, auth checks, and tool registration are written once and applied to any function with a single line, keeping business logic clean.
-- **Weakness — Hidden Behavior & Lost Metadata** Forgetting `@functools.wraps` hides the original name and docstring (breaking `@tool` descriptions and debugging). `lru_cache` needs hashable arguments, never expires entries, and caching impure functions returns stale data.
+- **Strength — Same Code, Any Environment** Separating configuration from code lets one codebase run locally, in CI, and in production by swapping variables, and secrets stay out of git and out of code reviews.
+- **Weakness — Stringly-Typed and Easy to Leak** Every value is an untyped string, so a typo in a variable name silently falls back to the default and `bool(os.getenv("DEBUG"))` is `True` even for `"false"`. Committing `.env` or logging the full configuration leaks credentials.
 
 **Interview question**
 
-*Implement a `memoize` decorator (without using `lru_cache`) that caches results for both positional and keyword arguments, preserves the function name, and exposes the cache as `fn.cache`. Use it to compute `fib(50)` instantly.*
+*Write `load_settings(env)` that reads `OPENAI_API_KEY` (required), `MODEL_NAME` (default `"gpt-4o-mini"`), `TEMPERATURE` (float, default `0.2`, must be between 0 and 2), and `DEBUG` (true for `1/true/yes/on`). Collect every problem and raise a single `ValueError` listing them. Accept the environment as a mapping so the function is testable (pass `os.environ` in production).*
 
-Build a hashable key from `args` and `tuple(sorted(kwargs.items()))`, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with `@functools.wraps(fn)`.
+Read each key with `env.get(key, default)`, append error messages to a list instead of raising immediately, convert `TEMPERATURE` inside `try / except ValueError`, and raise once at the end if the error list is non-empty.
 
-**Answer — Memoize Decorator**
+**Answer — Validated Settings Loader**
 
 ```python
-import functools
+from collections.abc import Mapping
 
-def memoize(fn):
-    cache: dict = {}
+TRUTHY = {"1", "true", "yes", "on"}
 
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        key = (args, tuple(sorted(kwargs.items())))
-        if key not in cache:
-            cache[key] = fn(*args, **kwargs)
-        return cache[key]
+def load_settings(env: Mapping[str, str]) -> dict:
+    errors = []
+    api_key = env.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        errors.append("OPENAI_API_KEY is required")
 
-    wrapper.cache = cache
-    return wrapper
+    temperature = None
+    try:
+        temperature = float(env.get("TEMPERATURE", "0.2"))
+        if not 0 <= temperature <= 2:
+            errors.append("TEMPERATURE must be between 0 and 2")
+    except ValueError:
+        errors.append("TEMPERATURE must be a number")
 
-@memoize
-def fib(n: int) -> int:
-    """Return the nth Fibonacci number."""
-    return n if n < 2 else fib(n - 1) + fib(n - 2)
+    if errors:
+        raise ValueError("; ".join(errors))
+    return {
+        "api_key": api_key,
+        "model": env.get("MODEL_NAME", "gpt-4o-mini"),
+        "temperature": temperature,
+        "debug": env.get("DEBUG", "").strip().lower() in TRUTHY,
+    }
 
 # Test cases
-print(fib(50))         # 12586269025
-print(len(fib.cache))  # 51
-print(fib.__name__)    # fib
-print(fib.__doc__)     # Return the nth Fibonacci number.
-print("Memoize decorator passed!")  # Memoize decorator passed!
+settings = load_settings({"OPENAI_API_KEY": "sk-test", "DEBUG": "True"})
+print(settings["model"], settings["temperature"], settings["debug"])  # gpt-4o-mini 0.2 True
+
+try:
+    load_settings({"TEMPERATURE": "hot"})
+except ValueError as err:
+    print(err)  # OPENAI_API_KEY is required; TEMPERATURE must be a number
+
+try:
+    load_settings({"OPENAI_API_KEY": "sk-test", "TEMPERATURE": "3"})
+except ValueError as err:
+    print(err)  # TEMPERATURE must be between 0 and 2
+print("Load settings passed!")  # Load settings passed!
 ```
 
 > **Key idea**
 >
-> A decorator is just `fn = decorator(fn)`. Always forward `*args, **kwargs`, always apply `@functools.wraps(fn)` to the wrapper, and only cache pure functions whose arguments are hashable.
+> Read configuration from the environment in one place, convert and validate it at startup, and fail fast with a clear message. Commit `.env.example`, never `.env`.
 
 ---
+
+<a id="19-logging"></a>
+
+## 19. Logging
+
+- **Module Logger** `logging.getLogger(__name__)` <!-- great -->
+- **One-Time Setup** `logging.basicConfig(level=...)` <!-- great -->
+- **Error + Traceback** `logger.exception(msg)` <!-- good -->
+- **Log Files** `RotatingFileHandler(path)` <!-- good -->
+
+`print()` is fine for a program's real output, but diagnostics need more: severity levels you can turn up or down without editing code, the module each line came from, timestamps, output to files or log services, and full tracebacks when something fails. The standard-library `logging` module provides all of this.
+
+It has four moving parts: **loggers** (the objects you call, named after modules), **levels** (which records are important enough to keep), **handlers** (where records go: console, file, network), and **formatters** (how each line looks). Agents and RAG services rely on logs to trace every LLM call, tool invocation, retry, and latency spike in production.
+
+> **Analogy** 🎬
+>
+> **Picture it — A Ship's Logbook with Alarm Levels**
+>
+> Every officer (module) writes entries into the logbook, each tagged routine, notice, warning, or emergency. The captain decides how much to read: in calm waters only warnings and emergencies, during an investigation every routine entry too. Copies of the important pages are sent to headquarters (a log file or service) automatically.
+
+Key everyday patterns:
+1. Configure once: Call `logging.basicConfig(level=..., format=...)` only in the entry-point script. Library modules never configure logging; they only create loggers.
+2. One logger per module: `logger = logging.getLogger(__name__)` names the logger after its module (for example `rag.retriever`), so every line shows where it came from and levels can be tuned per package.
+3. Levels: `DEBUG < INFO < WARNING < ERROR < CRITICAL`; records below the configured level are dropped. The root logger defaults to `WARNING`, which is why `logger.info()` prints nothing until logging is configured.
+4. Lazy arguments: Write `logger.info("Loaded %d docs", n)` instead of an f-string: the message is only formatted if the record is actually emitted, and log tools can group lines by their template.
+5. `logger.exception(...)`: Call it inside `except` to log at `ERROR` level with the full traceback attached; `logger.error(..., exc_info=True)` does the same anywhere else.
+6. Hierarchy & propagation: Dotted names form a tree (`rag.retriever` → `rag` → root). Records propagate up to their ancestors' handlers, so adding a handler to both a child logger and the root prints every line twice.
+7. Handlers & formatters: `StreamHandler` writes to the console and `FileHandler` / `RotatingFileHandler` write to files. Each handler can have its own level and `Formatter`; add `%(asctime)s` to the format for timestamps.
+8. Quiet noisy libraries: `logging.getLogger("httpx").setLevel(logging.WARNING)` silences a chatty dependency without touching your own logs. Read the overall level from an environment variable such as `LOG_LEVEL`.
+9. `print` vs `logging`: Use `print()` for output a user or a pipe consumes, and `logging` (which writes to stderr by default) for diagnostics you may want to silence, redirect, or ship to a log service.
+
+```python
+import logging
+import os
+import sys
+
+# 1. Configure ONCE, in the entry-point script (main.py / app startup)
+#    Real apps usually add %(asctime)s to the format; stdout is used here so the
+#    output interleaves with print() (the default stream is stderr).
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(levelname)-7s %(name)s: %(message)s",
+    stream=sys.stdout,
+)
+
+# 2. In every module: one logger named after the module (here a dotted name)
+logger = logging.getLogger("rag.retriever")  # in a real module: logging.getLogger(__name__)
+
+# 3. Levels: DEBUG < INFO < WARNING < ERROR < CRITICAL
+logger.debug("Not shown: DEBUG is below the configured INFO level")
+logger.info("Retrieved %d chunks for %r", 8, "refund policy")
+# INFO    rag.retriever: Retrieved 8 chunks for 'refund policy'
+logger.warning("Slow vector search: %.2fs", 2.5)
+# WARNING rag.retriever: Slow vector search: 2.50s
+
+# 4. Lazy %-style arguments: the string is only built if the record is emitted
+logger.debug("Payload: %s", {"big": "dict"})  # no formatting cost when DEBUG is off
+
+# 5. logger.exception() inside except: logs at ERROR level and appends the traceback
+try:
+    1 / 0
+except ZeroDivisionError:
+    logger.exception("Scoring failed for doc %s", "doc-42")
+# ERROR   rag.retriever: Scoring failed for doc doc-42
+# Traceback (most recent call last):
+#   ...
+# ZeroDivisionError: division by zero
+
+# 6. Hierarchy: "rag.retriever" -> "rag" -> root; records propagate up to root's handlers
+package_logger = logging.getLogger("rag")  # set a level here to tune the whole package
+print(logger.parent.name, package_logger.parent.name)  # rag root
+
+# 7. Tune noisy third-party libraries per logger
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+# 8. Level from an environment variable (setLevel accepts level names)
+logging.getLogger().setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+
+# 9. Handlers decide WHERE records go, formatters decide HOW they look
+from logging.handlers import RotatingFileHandler
+
+file_handler = RotatingFileHandler("app.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
+file_handler.setLevel(logging.WARNING)  # the file only keeps WARNING and above
+file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+logging.getLogger().addHandler(file_handler)
+logger.error("Vendor API returned %d", 503)  # goes to the console AND app.log
+# ERROR   rag.retriever: Vendor API returned 503
+```
+
+- **Strength — Configurable Diagnostics Without Code Changes** One environment variable switches between quiet production logs and verbose debugging, every line carries its level and source module, and the same records can go to the console, rotating files, and a central log service at once.
+- **Weakness — Global State and Silent Misconfiguration** Logging configuration is process-wide, so a library that calls `basicConfig()` or adds its own handlers causes duplicate or missing lines. Forgetting to configure logging leaves `INFO` messages invisible, and careless messages can leak secrets or personal data.
+
+**Interview question**
+
+*Write `setup_logging(name, level="INFO", stream=None) -> logging.Logger` that configures a named logger with a single stream handler and the format `LEVEL name: message`. Calling it twice must not duplicate output, and an unknown level name must raise `ValueError`.*
+
+Look the level up in `logging.getLevelNamesMapping()` (Python 3.11+). Remove any existing handlers before adding the new one, set `propagate = False` so the root logger does not print the line again, and test by passing an `io.StringIO` as the stream.
+
+**Answer — Idempotent Logger Setup**
+
+```python
+import io
+import logging
+
+FORMAT = "%(levelname)s %(name)s: %(message)s"
+
+def setup_logging(name: str, level: str = "INFO", stream=None) -> logging.Logger:
+    levels = logging.getLevelNamesMapping()  # {'DEBUG': 10, 'INFO': 20, ...}
+    level = level.strip().upper()
+    if level not in levels:
+        raise ValueError(f"Unknown log level: {level!r}")
+
+    logger = logging.getLogger(name)
+    logger.setLevel(levels[level])
+    logger.propagate = False              # do not also print via the root logger
+    for old in list(logger.handlers):     # idempotent: drop handlers from earlier calls
+        logger.removeHandler(old)
+
+    handler = logging.StreamHandler(stream)  # None means sys.stderr
+    handler.setFormatter(logging.Formatter(FORMAT))
+    logger.addHandler(handler)
+    return logger
+
+# Test cases
+buffer = io.StringIO()
+log = setup_logging("agent", "debug", stream=buffer)
+log = setup_logging("agent", "debug", stream=buffer)  # second call must not duplicate output
+log.debug("Planning step %d", 1)
+log.info("Calling tool %s", "search")
+print(buffer.getvalue(), end="")
+# DEBUG agent: Planning step 1
+# INFO agent: Calling tool search
+print(len(log.handlers))  # 1
+
+try:
+    setup_logging("agent", "verbose")
+except ValueError as err:
+    print(err)  # Unknown log level: 'VERBOSE'
+print("Setup logging passed!")  # Setup logging passed!
+```
+
+**Interview question**
+
+*Write a `logging.Filter` subclass `RedactSecrets(secrets)` that replaces every occurrence of the given secret values (API keys, passwords) with `***` before a log line is written, including values passed as `%s` arguments.*
+
+Override `filter(self, record)`: build the final text with `record.getMessage()`, replace each non-empty secret, store the result back in `record.msg` with `record.args = None`, and return `True` to keep the record. Attach the filter to the handler so it covers every logger that writes through it.
+
+**Answer — Redact Secrets with a Logging Filter**
+
+```python
+import io
+import logging
+
+class RedactSecrets(logging.Filter):
+    def __init__(self, secrets: list[str]):
+        super().__init__()
+        self.secrets = [s for s in secrets if s]  # ignore empty values
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()  # msg % args, fully formatted
+        for secret in self.secrets:
+            message = message.replace(secret, "***")
+        record.msg, record.args = message, None  # freeze the redacted text
+        return True  # True = keep the record; False would drop it
+
+# Test cases
+buffer = io.StringIO()
+handler = logging.StreamHandler(buffer)
+handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+handler.addFilter(RedactSecrets(["sk-live-9f8e7d", "hunter2", ""]))
+
+logger = logging.getLogger("llm.client")
+logger.setLevel(logging.INFO)
+logger.propagate = False
+logger.addHandler(handler)
+
+logger.info("Calling API with key=%s", "sk-live-9f8e7d")
+logger.warning("DB login failed for admin:hunter2")
+logger.info("Tokens used: %d", 512)
+print(buffer.getvalue(), end="")
+# INFO Calling API with key=***
+# WARNING DB login failed for admin:***
+# INFO Tokens used: 512
+print("Redact secrets passed!")  # Redact secrets passed!
+```
+
+> **Key idea**
+>
+> Configure logging once at the entry point, use `logging.getLogger(__name__)` everywhere else, pass values as `%s` arguments, and log failures with `logger.exception()` so the traceback is never lost.
+
+---
+
+<a id="unit-6"></a>
+
+## Unit 6 — Advanced Python Features
+
+Lazy generators, resource-safe context managers and file I/O, decorators, and text pattern matching with regular expressions.
 
 <a id="20-generators-and-iterators"></a>
 
@@ -3336,160 +3340,161 @@ print("Atomic write passed!")  # Atomic write passed!
 
 ---
 
-<a id="22-dataclasses-typeddict-and-pydantic"></a>
+<a id="22-decorators"></a>
 
-## 22. Dataclasses, TypedDict & Pydantic
+## 22. Decorators
 
-- **Data Containers** `@dataclass` <!-- great -->
-- **Mutable Defaults** `field(default_factory=list)` <!-- great -->
-- **Dict Shapes** `class State(TypedDict)` <!-- good -->
-- **Runtime Validation** `class Report(BaseModel)` <!-- great -->
+- **Function Wrapper** `@deco  ≡  fn = deco(fn)` <!-- great -->
+- **Preserve Metadata** `@functools.wraps(fn)` <!-- great -->
+- **Built-in Caching** `@lru_cache(maxsize=64)` <!-- good -->
+- **Registration** `@tool, @mcp.tool, @app.get("/")` <!-- good -->
 
-Most application code passes structured records around: retrieved chunks, tool results, agent state, API payloads, and LLM structured outputs. Python gives you three complementary tools for describing them:
+In Python, functions are first-class objects: you can pass them as arguments, return them from other functions, and store them in dictionaries. A **decorator** is simply a callable that takes a function and returns a replacement (usually a wrapper that adds behavior before or after the original call). Writing `@timer` above `def fetch():` is syntactic sugar for `fetch = timer(fetch)`.
 
-**`@dataclass`** (standard library) auto-generates `__init__`, `__repr__`, and `__eq__` from annotated fields, but performs no validation. **`TypedDict`** describes the keys and value types of a plain `dict` for type checkers, with zero runtime cost (LangGraph agent state is usually a `TypedDict`). **Pydantic `BaseModel`** (`pip install pydantic`) validates and coerces data at runtime, parses JSON, and generates JSON Schema — the backbone of LLM structured output (`llm.with_structured_output(Model)`) and FastAPI request bodies.
+Decorators are everywhere in AI and web projects: `@tool` turns a plain function into an LLM-callable tool (its docstring becomes the tool description), `@mcp.tool` registers MCP server tools, `@app.get("/health")` maps FastAPI routes, `@lru_cache` caches expensive API calls, `@pytest.fixture` provides test setup, and `@dataclass` generates class boilerplate.
 
 > **Analogy** 🎬
 >
-> **Picture it — Forms at a Government Office**
+> **Picture it — Gift Wrapping at the Checkout Counter**
 >
-> A `TypedDict` is a sample form pinned to the wall: it shows what the boxes should contain, but nobody checks your copy. A dataclass is a pre-printed form with labelled boxes: the structure is fixed, but the clerk never reads what you wrote. Pydantic is the strict clerk at the counter: every box is checked, "29" is converted to the number 29, and an invalid form is handed back with a list of every mistake.
+> The gift (your function) stays exactly the same. The wrapping counter adds a box, a ribbon, and a greeting card around it (logging, timing, retries, caching). The recipient still opens the same gift — they just get some extras around it, and you can wrap any gift the same way without changing the gift itself.
 
 Key everyday patterns:
-1. `@dataclass`: Declare typed fields; get `__init__`, `__repr__`, and `__eq__` for free.
-2. `field(default_factory=list)`: Required for mutable defaults — `tags: list[str] = []` raises `ValueError` so instances never share one list.
-3. `__post_init__`: Runs after the generated `__init__`; use it for normalisation or derived fields.
-4. `@dataclass(frozen=True)`: Immutable and hashable instances (safe as dict keys); `asdict(obj)` converts to a dictionary.
-5. `TypedDict`: Type hints for dict-shaped data; at runtime it is an ordinary `dict`. `total=False` makes every key optional.
-6. Pydantic `BaseModel`: Fields are validated and coerced on construction; bad data raises `ValidationError` listing every problem.
-7. `Field(...)`: Adds constraints (`ge`, `le`, `min_length`, `max_length`) and a `description` that is sent to the LLM in structured-output schemas.
-8. Pydantic I/O: `model_dump()` → dict, `model_dump_json()` → JSON string, `Model.model_validate(dict)`, `Model.model_validate_json(text)`, and `Model.model_json_schema()`.
-9. Which to choose: Dataclasses for trusted internal data, `TypedDict` for dict-based framework state, and Pydantic at trust boundaries (LLM output, HTTP requests, config files).
+1. Functions are objects: Pass them around like data: `handlers = {"add": add}`, `apply(fn, x)`.
+2. `@decorator` syntax: `@log_calls` placed above `def add(...)` is exactly `add = log_calls(add)`.
+3. Wrapper signature: Define `def wrapper(*args, **kwargs):` and call `fn(*args, **kwargs)` so the decorator works with any function signature.
+4. `@functools.wraps(fn)`: Copies `__name__`, `__doc__`, and the signature onto the wrapper. Without it, frameworks that read the docstring (like `@tool`) and tracebacks see `wrapper` instead of your function.
+5. Decorators with arguments: `@retry(times=3)` is a factory: `retry(times=3)` returns the actual decorator, which then receives the function (three nested levels).
+6. Registration decorators: Store the function in a registry and return it unchanged. This is how `@tool`, `@mcp.tool`, and `@app.get` discover your functions.
+7. `@functools.lru_cache(maxsize=N)`: Memoizes results of pure functions with hashable arguments; inspect with `.cache_info()` and reset with `.cache_clear()`.
+8. Stacking order: Decorators apply bottom-up: `@a` over `@b` over `def f` means `f = a(b(f))`.
 
 ```python
-from dataclasses import asdict, dataclass, field
-from typing import Literal, TypedDict
+import functools
 
-from pydantic import BaseModel, Field, ValidationError
+# 1. A basic decorator: log every call and its result
+def log_calls(fn):
+    @functools.wraps(fn)  # keep fn's name and docstring on the wrapper
+    def wrapper(*args, **kwargs):
+        print(f"-> {fn.__name__}{args}")
+        result = fn(*args, **kwargs)
+        print(f"<- {fn.__name__} returned {result!r}")
+        return result
+    return wrapper
 
-# 1. Dataclass: boilerplate-free record with safe mutable defaults
-@dataclass
-class Chunk:
-    doc_id: str
-    text: str
-    score: float = 0.0
-    metadata: dict[str, str] = field(default_factory=dict)
+@log_calls
+def add(a: int, b: int) -> int:
+    """Add two numbers."""
+    return a + b
 
-    def __post_init__(self):
-        self.text = self.text.strip()
+print(add(2, 3))
+# -> add(2, 3)
+# <- add returned 5
+# 5
+print(add.__name__, "|", add.__doc__)  # add | Add two numbers.
 
-c = Chunk("policy-1", "  Vendors must encrypt data.  ")
-print(c)  # Chunk(doc_id='policy-1', text='Vendors must encrypt data.', score=0.0, metadata={})
-print(c == Chunk("policy-1", "Vendors must encrypt data."))  # True
-print(asdict(c)["doc_id"])  # policy-1
+# 2. A decorator with arguments (factory -> decorator -> wrapper)
+def retry(times: int = 3, exceptions: tuple = (ConnectionError,)):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except exceptions as err:
+                    print(f"Attempt {attempt} failed: {err}")
+            raise RuntimeError(f"{fn.__name__} failed after {times} attempts")
+        return wrapper
+    return decorator
 
-@dataclass(frozen=True)
-class ModelConfig:
-    name: str
-    temperature: float = 0.2
+calls = {"count": 0}
 
-cfg = ModelConfig("gpt-4o-mini")
-try:
-    cfg.temperature = 0.9
-except AttributeError as err:  # FrozenInstanceError is a subclass of AttributeError
-    print(type(err).__name__)  # FrozenInstanceError
+@retry(times=3)
+def flaky_api() -> str:
+    calls["count"] += 1
+    if calls["count"] < 3:
+        raise ConnectionError("timeout")
+    return "200 OK"
 
-# 2. TypedDict: type hints for plain dicts (e.g. LangGraph agent state)
-class AgentState(TypedDict, total=False):
-    question: str
-    documents: list[str]
-    answer: str
+print(flaky_api())
+# Attempt 1 failed: timeout
+# Attempt 2 failed: timeout
+# 200 OK
 
-state: AgentState = {"question": "What is RAG?"}
-state["documents"] = ["doc-a", "doc-b"]
-print(type(state).__name__, len(state))  # dict 2
+# 3. A registration decorator: how @tool / @mcp.tool / @app.get work
+TOOLS: dict[str, dict] = {}
 
-# 3. Pydantic: runtime validation and coercion at trust boundaries
-class RiskFinding(BaseModel):
-    vendor: str = Field(description="Vendor company name")
-    risk_level: Literal["low", "medium", "high"]
-    score: int = Field(ge=0, le=100, description="Risk score 0-100")
-    evidence: list[str] = Field(default_factory=list)
+def tool(fn):
+    TOOLS[fn.__name__] = {"fn": fn, "description": (fn.__doc__ or "").strip()}
+    return fn  # returned unchanged
 
-finding = RiskFinding(vendor="Acme", risk_level="high", score="87")  # "87" is coerced to 87
-print(finding.score, type(finding.score).__name__)  # 87 int
-print(finding.model_dump())
-# {'vendor': 'Acme', 'risk_level': 'high', 'score': 87, 'evidence': []}
+@tool
+def get_weather(city: str) -> str:
+    """Get the current weather for a city."""
+    return f"Sunny in {city}"
 
-llm_json = '{"vendor": "Globex", "risk_level": "low", "score": 12, "evidence": ["SOC 2 report"]}'
-parsed = RiskFinding.model_validate_json(llm_json)
-print(parsed.evidence)  # ['SOC 2 report']
+print(list(TOOLS))                          # ['get_weather']
+print(TOOLS["get_weather"]["description"])  # Get the current weather for a city.
+print(TOOLS["get_weather"]["fn"]("Pune"))   # Sunny in Pune
 
-try:
-    RiskFinding(vendor="Initech", risk_level="critical", score=150)
-except ValidationError as err:
-    print(err.error_count())                     # 2
-    print([e["loc"][0] for e in err.errors()])  # ['risk_level', 'score']
+# 4. Built-in caching with lru_cache
+@functools.lru_cache(maxsize=64)
+def fetch_price(ticker: str) -> float:
+    print(f"Calling API for {ticker}")
+    return {"AAPL": 189.5, "MSFT": 410.2}.get(ticker, 0.0)
 
-schema = RiskFinding.model_json_schema()  # what with_structured_output() sends to the LLM
-print(schema["required"])                           # ['vendor', 'risk_level', 'score']
-print(schema["properties"]["score"]["description"])  # Risk score 0-100
+print(fetch_price("AAPL"))
+# Calling API for AAPL
+# 189.5
+print(fetch_price("AAPL"))  # 189.5 (served from cache, no API call)
+print(fetch_price.cache_info().hits)  # 1
 ```
 
-- **Strength — Less Boilerplate, Safer Boundaries** Dataclasses remove hand-written `__init__` / `__repr__` / `__eq__`, while Pydantic turns untrusted JSON (LLM replies, HTTP bodies, config) into typed, validated objects with precise error messages and an automatic JSON Schema.
-- **Weakness — No Validation Without Pydantic** Dataclasses and `TypedDict` never check types at runtime — `Chunk(doc_id=123, text=None)` is accepted silently. Pydantic adds a dependency and validation overhead, and lax coercion ("87" → 87) can hide sloppy upstream data unless you enable strict mode.
+- **Strength — Write Cross-Cutting Logic Once** Logging, timing, retries, caching, auth checks, and tool registration are written once and applied to any function with a single line, keeping business logic clean.
+- **Weakness — Hidden Behavior & Lost Metadata** Forgetting `@functools.wraps` hides the original name and docstring (breaking `@tool` descriptions and debugging). `lru_cache` needs hashable arguments, never expires entries, and caching impure functions returns stale data.
 
 **Interview question**
 
-*An LLM returns JSON for support-ticket triage. Define a Pydantic model `Triage` with `category` (one of `"billing"`, `"bug"`, `"feature"`), `priority` (integer 1–5), and `summary` (non-empty, at most 80 characters). Write `parse_triage(raw: str) -> Triage | None` that returns `None` and prints the names of the failing fields when the output is invalid.*
+*Implement a `memoize` decorator (without using `lru_cache`) that caches results for both positional and keyword arguments, preserves the function name, and exposes the cache as `fn.cache`. Use it to compute `fib(50)` instantly.*
 
-Use `Literal` for the category and `Field(ge=1, le=5)` / `Field(min_length=1, max_length=80)` for the constraints. Call `Triage.model_validate_json(raw)` inside `try / except ValidationError`, and read each error's `loc` tuple (an empty `loc` means the JSON itself was invalid).
+Build a hashable key from `args` and `tuple(sorted(kwargs.items()))`, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with `@functools.wraps(fn)`.
 
-**Answer — Validate LLM Output**
+**Answer — Memoize Decorator**
 
 ```python
-from typing import Literal
+import functools
 
-from pydantic import BaseModel, Field, ValidationError
+def memoize(fn):
+    cache: dict = {}
 
-class Triage(BaseModel):
-    category: Literal["billing", "bug", "feature"]
-    priority: int = Field(ge=1, le=5)
-    summary: str = Field(min_length=1, max_length=80)
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        key = (args, tuple(sorted(kwargs.items())))
+        if key not in cache:
+            cache[key] = fn(*args, **kwargs)
+        return cache[key]
 
-def parse_triage(raw: str) -> Triage | None:
-    try:
-        return Triage.model_validate_json(raw)
-    except ValidationError as err:
-        fields = [str(e["loc"][0]) if e["loc"] else "<root>" for e in err.errors()]
-        print(f"Invalid fields: {fields}")
-        return None
+    wrapper.cache = cache
+    return wrapper
+
+@memoize
+def fib(n: int) -> int:
+    """Return the nth Fibonacci number."""
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
 
 # Test cases
-ok = parse_triage('{"category": "bug", "priority": 2, "summary": "Login button crashes app"}')
-print(ok.category, ok.priority)  # bug 2
-
-bad = parse_triage('{"category": "spam", "priority": 9, "summary": ""}')
-# Invalid fields: ['category', 'priority', 'summary']
-print(bad)  # None
-
-print(parse_triage("not json"))
-# Invalid fields: ['<root>']
-# None
-print("Parse triage passed!")  # Parse triage passed!
+print(fib(50))         # 12586269025
+print(len(fib.cache))  # 51
+print(fib.__name__)    # fib
+print(fib.__doc__)     # Return the nth Fibonacci number.
+print("Memoize decorator passed!")  # Memoize decorator passed!
 ```
 
 > **Key idea**
 >
-> Validate at the boundary, trust inside: parse LLM responses, API payloads, and config with Pydantic once, then pass dataclasses or validated models through internal code. Never use a mutable literal (`[]`, `{}`) as a default — use `field(default_factory=...)` or `Field(default_factory=...)`.
+> A decorator is just `fn = decorator(fn)`. Always forward `*args, **kwargs`, always apply `@functools.wraps(fn)` to the wrapper, and only cache pure functions whose arguments are hashable.
 
 ---
-
-<a id="unit-7"></a>
-
-## Unit 7 — Production Toolkit
-
-Regular expressions, configuration and logging, automated testing with pytest, and the everyday standard library used across real projects.
 
 <a id="23-regular-expressions"></a>
 
@@ -3600,438 +3605,389 @@ print("Extract JSON passed!")  # Extract JSON passed!
 
 ---
 
-<a id="24-environment-variables-cli-and-logging"></a>
+<a id="unit-7"></a>
 
-## 24. Environment Variables, CLI & Logging
+## Unit 7 — Concurrency & Parallelism
 
-- **Secrets & Config** `os.getenv("KEY", default)` <!-- great -->
-- **.env Files** `load_dotenv()` <!-- great -->
-- **CLI Flags** `argparse.ArgumentParser()` <!-- good -->
-- **Diagnostics** `logging.getLogger(__name__)` <!-- good -->
+Doing several things at once: async/await for high-volume I/O, threads for blocking I/O, and processes for CPU-heavy work.
 
-Real scripts need configuration (API keys, model names, temperatures), command-line options, and diagnostics that can be switched on or off. Hardcoding these makes code insecure and impossible to reuse across laptops, CI, and production.
+<a id="24-async-and-await"></a>
 
-The standard toolkit is: environment variables via `os.getenv()` / `os.environ`, a local `.env` file loaded with `python-dotenv`, `argparse` for typed command-line flags, `sys.exit()` for failing fast, and the `logging` module for leveled diagnostics. Almost every agent, RAG pipeline, and API server in a real codebase starts with `load_dotenv()` followed by `os.getenv(...)` calls.
+## 24. Async / Await
+
+- **Coroutine Function** `async def fetch(): ...` <!-- great -->
+- **Yield Control** `await coroutine()` <!-- great -->
+- **Concurrent Execution** `asyncio.gather(*tasks)` <!-- good -->
+- **Event Loop Runner** `asyncio.run(main())` <!-- good -->
+- **Async Context & Streams** `async with, async for, Semaphore` <!-- good -->
+
+Modern Python supports asynchronous programming via `async` and `await` and the built-in `asyncio` library. Unlike multi-threading which relies on the operating system to switch between threads, asynchronous programming uses **cooperative multitasking** on a single thread. When a coroutine reaches an I/O operation (such as waiting for an HTTP API response or database query), it uses `await` to yield control back to the **event loop**, allowing other tasks to run in the meantime.
 
 > **Analogy** 🎬
 >
-> **Picture it — A Rental Car's Adjustable Settings**
+> **Picture it — A Fast-Order Chef with Kitchen Timers**
 >
-> The engine (your code) is identical for every driver. Each driver adjusts the seat and mirrors (environment variables and CLI flags) for their trip without opening the hood, and the dashboard warning lights (logging) report what is happening at the level of detail the driver chooses.
+> In synchronous code, a chef puts bread in the toaster and stares blankly at it for 3 minutes before starting to boil water for tea. In asynchronous code (`async/await`), the chef pushes the toaster lever down (`await toast()`), immediately turns around to start the kettle (`await boil_water()`), and chops vegetables. When a timer dings, the chef picks up the finished item. One chef (a single thread), zero idle waiting time.
 
-Key everyday patterns:
-1. `os.getenv("NAME", "default")`: Returns the value or the default (`None` if omitted). `os.environ["NAME"]` raises `KeyError` when missing — use it for required secrets.
-2. Values are strings: Convert explicitly: `int(os.getenv("MAX_RETRIES", "3"))`; parse booleans with `value.lower() in {"1", "true", "yes"}`, because `bool("false")` is `True`.
-3. `.env` files: `pip install python-dotenv`, then `from dotenv import load_dotenv; load_dotenv()` copies `KEY=VALUE` lines into `os.environ` without overriding variables that are already set (pass `override=True` to force). Commit `.env.example`, never `.env`.
-4. Fail fast: Validate required configuration at startup; `sys.exit("Missing OPENAI_API_KEY")` prints the message to stderr and exits with status 1.
-5. `sys.argv` vs `argparse`: `sys.argv` is the raw list of arguments; `argparse` adds types, defaults, `choices`, boolean flags (`action="store_true"`), and a free `--help`.
-6. Testable CLIs: `parser.parse_args(["--top-k", "8"])` accepts an explicit list, so tests do not need a real command line.
-7. `logging` setup: Call `logging.basicConfig(level=..., format=...)` once in the entry-point script and use `logger = logging.getLogger(__name__)` in every module.
-8. Log levels: `DEBUG < INFO < WARNING < ERROR < CRITICAL`; messages below the configured level are dropped. Inside `except`, `logger.exception(...)` also records the traceback.
-9. `print` vs `logging`: Use `print()` for the program's actual output and `logging` (stderr by default) for diagnostics you may want to silence or redirect.
+Key async patterns and concepts:
+1. `async def`: Declares an asynchronous coroutine function. Calling it does not run the code immediately; it returns a coroutine object.
+2. `await`: Pauses execution of the coroutine until the awaited operation finishes, yielding the thread back to the event loop. `await` can only be used inside `async def` functions.
+3. `asyncio.run(main())`: The modern entry point to run an async program. It creates a new event loop, executes the passed coroutine, and closes the loop upon completion.
+4. `asyncio.gather(*tasks)`: Runs multiple coroutines concurrently and returns their aggregated results in the order the tasks were passed.
+5. `asyncio.sleep(delay)`: A non-blocking asynchronous sleep. In contrast, `time.sleep()` freezes the entire thread and blocks all concurrent tasks.
+6. `asyncio.create_task(coro)`: Schedules a coroutine to run immediately in the background on the event loop as an independent Task.
+7. I/O-bound vs CPU-bound: Use `asyncio` for I/O-bound operations (network requests, API calls, database queries, file transfers). For CPU-intensive operations (heavy number crunching, image processing), use `multiprocessing` to run tasks on separate CPU cores.
 
 ```python
-import argparse
-import logging
-import os
-import sys
+import asyncio
+import time
 
-# 1. Environment variables (always strings, so convert explicitly)
-os.environ["MODEL_NAME"] = "gpt-4o-mini"  # normally set by the shell or a .env file
-model = os.getenv("MODEL_NAME", "gpt-4o")
-max_retries = int(os.getenv("MAX_RETRIES", "3"))
-debug = os.getenv("DEBUG", "false").lower() in {"1", "true", "yes"}
-print(model, max_retries, debug)  # gpt-4o-mini 3 False
+# Asynchronous coroutine simulating non-blocking network I/O
+async def fetch_service_data(service_name: str, delay: float) -> dict:
+    await asyncio.sleep(delay)  # Non-blocking pause
+    return {"service": service_name, "status": "online", "latency_ms": int(delay * 1000)}
 
-# 2. Loading a .env file (pip install python-dotenv)
-# from dotenv import load_dotenv
-# load_dotenv()  # reads KEY=VALUE lines from .env into os.environ
+async def main():
+    # Running multiple coroutines concurrently
+    start = time.perf_counter()
+    results = await asyncio.gather(
+        fetch_service_data("auth-service", 0.05),
+        fetch_service_data("billing-service", 0.03),
+        fetch_service_data("analytics-service", 0.01),
+    )
+    elapsed = time.perf_counter() - start
 
-# 3. Fail fast when a required secret is missing
-def require_env(name: str) -> str:
-    value = os.getenv(name)
-    if not value:
-        sys.exit(f"Missing required environment variable: {name}")  # exit status 1
-    return value
+    for res in results:
+        print(f"Service: {res['service']} | Status: {res['status']} ({res['latency_ms']}ms)")
+    # Service: auth-service | Status: online (50ms)
+    # Service: billing-service | Status: online (30ms)
+    # Service: analytics-service | Status: online (10ms)
 
-try:
-    require_env("SOME_MISSING_KEY")
-except SystemExit as exc:  # caught here only to show the message
-    print(exc.code)  # Missing required environment variable: SOME_MISSING_KEY
+    # Elapsed time is approximately max(delays) ~0.05s, not sum(delays) 0.09s
+    print(f"Concurrent fetch completed in {elapsed:.3f}s")
+    # Concurrent fetch completed in 0.052s
 
-# 4. argparse: typed CLI options with defaults, choices, flags, and --help
-parser = argparse.ArgumentParser(description="Run the vendor risk assessor")
-parser.add_argument("vendor", help="Vendor name to assess")
-parser.add_argument("--top-k", type=int, default=5, help="Chunks to retrieve")
-parser.add_argument("--provider", choices=["openai", "groq"], default="openai")
-parser.add_argument("--verbose", action="store_true")
+    # Running a background task independently with create_task
+    task = asyncio.create_task(fetch_service_data("metrics-collector", 0.02))
+    bg_res = await task
+    print(f"Background: {bg_res['service']} ({bg_res['latency_ms']}ms)")
+    # Background: metrics-collector (20ms)
 
-args = parser.parse_args(["Acme Corp", "--top-k", "8", "--verbose"])  # scripts call parse_args()
-print(args.vendor, args.top_k, args.provider, args.verbose)  # Acme Corp 8 openai True
-
-# 5. logging: configure once at the entry point, then use module-level loggers
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-logger = logging.getLogger("assessor")
-logger.debug("Not shown: DEBUG is below the INFO level")
-logger.info("Retrieved %d chunks for %s", 8, args.vendor)
-# INFO assessor: Retrieved 8 chunks for Acme Corp
-try:
-    int("eight")
-except ValueError as err:
-    logger.warning("Bad --top-k value, using default: %s", err)
-# WARNING assessor: Bad --top-k value, using default: invalid literal for int() with base 10: 'eight'
+# Entry point to execute top-level coroutine
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
-- **Strength — Same Code, Any Environment** Separating configuration from code lets one script run locally, in CI, and in production by swapping environment variables. `argparse` gives free validation and `--help`, and log levels silence noise without deleting statements.
-- **Weakness — Leaked Secrets and Stringly-Typed Config** Committing `.env`, hardcoding keys in notebooks, or logging full request headers leaks credentials. Environment values are untyped strings, so `bool(os.getenv("DEBUG"))` is `True` even for `"false"`.
+Async SDKs (MCP clients, A2A agents, `httpx.AsyncClient`, streaming LLM responses) add a few more tools:
+
+1. `async with`: Async context managers (`__aenter__` / `__aexit__`) open and close network sessions, e.g. `async with ClientSession(read, write) as session:`.
+2. `async for`: Consumes async iterators and async generators, such as streamed LLM tokens or agent events.
+3. `asyncio.Semaphore(n)`: Limits how many coroutines run a section at once — respect API rate limits while still using `gather()`.
+4. `asyncio.wait_for(coro, timeout)`: Cancels a slow operation and raises `TimeoutError`.
+5. `await asyncio.to_thread(fn, *args)`: Runs blocking synchronous code in a worker thread without freezing the event loop.
+
+```python
+import asyncio
+import time
+
+class FakeSession:  # stands in for an MCP ClientSession or httpx.AsyncClient
+    async def __aenter__(self):
+        print("session opened")
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        print("session closed")
+
+    async def call_tool(self, name: str) -> str:
+        await asyncio.sleep(0.01)
+        return f"{name}: ok"
+
+async def stream_tokens(text: str):  # an async generator
+    for token in text.split():
+        await asyncio.sleep(0)
+        yield token
+
+async def limited_fetch(sem: asyncio.Semaphore, i: int) -> int:
+    async with sem:  # at most 2 coroutines inside this block at once
+        await asyncio.sleep(0.01)
+        return i * i
+
+def blocking_io() -> str:
+    time.sleep(0.02)  # legacy synchronous call (e.g. requests.get)
+    return "legacy done"
+
+async def main():
+    async with FakeSession() as session:
+        print(await session.call_tool("search"))
+    # session opened
+    # search: ok
+    # session closed
+
+    tokens = [tok async for tok in stream_tokens("hello from the agent")]
+    print(tokens)  # ['hello', 'from', 'the', 'agent']
+
+    sem = asyncio.Semaphore(2)
+    print(await asyncio.gather(*(limited_fetch(sem, i) for i in range(5))))  # [0, 1, 4, 9, 16]
+
+    try:
+        await asyncio.wait_for(asyncio.sleep(1), timeout=0.05)
+    except TimeoutError:
+        print("timed out")  # timed out
+
+    print(await asyncio.to_thread(blocking_io))  # legacy done
+
+asyncio.run(main())
+```
+
+- **Strength — Massive I/O Concurrency with Low Overhead** A single process can easily manage tens of thousands of concurrent network connections without the high memory and context-switching overhead of OS threads.
+- **Weakness — Blocking Calls Freeze the Entire Event Loop** If you execute synchronous blocking code (like `time.sleep()` or synchronous `requests.get()`) inside a coroutine, the entire event loop stops, stalling every other concurrent task.
 
 **Interview question**
 
-*Write `load_settings(env)` that reads `OPENAI_API_KEY` (required), `MODEL_NAME` (default `"gpt-4o-mini"`), `TEMPERATURE` (float, default `0.2`, must be between 0 and 2), and `DEBUG` (true for `1/true/yes/on`). Collect every problem and raise a single `ValueError` listing them. Accept the environment as a mapping so the function is testable (pass `os.environ` in production).*
+*Write an asynchronous function `check_all_services(endpoints: list[tuple[str, float]]) -> dict[str, str]` that queries multiple service endpoints concurrently using `asyncio.gather()`. Simulate network latency using `asyncio.sleep()`, and return a dictionary mapping each service name to its health status.*
 
-Read each key with `env.get(key, default)`, append error messages to a list instead of raising immediately, convert `TEMPERATURE` inside `try / except ValueError`, and raise once at the end if the error list is non-empty.
+Define a helper coroutine `ping_endpoint(name: str, delay: float) -> tuple[str, str]` that awaits `asyncio.sleep(delay)` and returns `(name, "healthy")`. In `check_all_services`, construct task coroutines for each endpoint, execute them concurrently with `await asyncio.gather(*tasks)`, and convert the returned list of tuples into a dictionary.
 
-**Answer — Validated Settings Loader**
+**Answer — Concurrent Service Health Checker**
 
 ```python
-from collections.abc import Mapping
+import asyncio
 
-TRUTHY = {"1", "true", "yes", "on"}
+async def ping_endpoint(name: str, delay: float) -> tuple[str, str]:
+    await asyncio.sleep(delay)
+    return (name, "healthy")
 
-def load_settings(env: Mapping[str, str]) -> dict:
-    errors = []
-    api_key = env.get("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        errors.append("OPENAI_API_KEY is required")
-
-    temperature = None
-    try:
-        temperature = float(env.get("TEMPERATURE", "0.2"))
-        if not 0 <= temperature <= 2:
-            errors.append("TEMPERATURE must be between 0 and 2")
-    except ValueError:
-        errors.append("TEMPERATURE must be a number")
-
-    if errors:
-        raise ValueError("; ".join(errors))
-    return {
-        "api_key": api_key,
-        "model": env.get("MODEL_NAME", "gpt-4o-mini"),
-        "temperature": temperature,
-        "debug": env.get("DEBUG", "").strip().lower() in TRUTHY,
-    }
+async def check_all_services(endpoints: list[tuple[str, float]]) -> dict[str, str]:
+    tasks = [ping_endpoint(name, delay) for name, delay in endpoints]
+    results = await asyncio.gather(*tasks)
+    return dict(results)
 
 # Test cases
-settings = load_settings({"OPENAI_API_KEY": "sk-test", "DEBUG": "True"})
-print(settings["model"], settings["temperature"], settings["debug"])  # gpt-4o-mini 0.2 True
+async def run_tests():
+    services = [("auth", 0.02), ("db", 0.01), ("cache", 0.01)]
+    status_map = await check_all_services(services)
+    print(status_map)
+    # {'auth': 'healthy', 'db': 'healthy', 'cache': 'healthy'}
 
-try:
-    load_settings({"TEMPERATURE": "hot"})
-except ValueError as err:
-    print(err)  # OPENAI_API_KEY is required; TEMPERATURE must be a number
+    # Empty list test
+    empty_res = await check_all_services([])
+    print(empty_res)  # {}
+    print("Service health checker passed!")  # Service health checker passed!
 
-try:
-    load_settings({"OPENAI_API_KEY": "sk-test", "TEMPERATURE": "3"})
-except ValueError as err:
-    print(err)  # TEMPERATURE must be between 0 and 2
-print("Load settings passed!")  # Load settings passed!
+asyncio.run(run_tests())
 ```
 
 > **Key idea**
 >
-> Read configuration from the environment, validate required values at startup, and fail fast with a clear message. Use `print()` for program output and `logging` for diagnostics, and call `logging.basicConfig()` only once, in the entry-point script.
+> Never invoke synchronous blocking calls (such as `time.sleep()` or synchronous file/network I/O) inside coroutines. If you must run blocking legacy code, delegate it to a worker thread using `await asyncio.to_thread(blocking_func, arg)`.
 
 ---
 
-<a id="25-testing-with-pytest"></a>
+<a id="25-parallel-processing"></a>
 
-## 25. Testing with pytest
+## 25. Parallel Processing
 
-- **Test Functions** `def test_x(): assert ...` <!-- great -->
-- **Expected Errors** `with pytest.raises(ValueError):` <!-- great -->
-- **Data-Driven** `@pytest.mark.parametrize` <!-- good -->
-- **Setup & Fakes** `@pytest.fixture, monkeypatch, tmp_path` <!-- good -->
+- **I/O-Bound Work** `ThreadPoolExecutor(max_workers=n)` <!-- great -->
+- **CPU-Bound Work** `ProcessPoolExecutor()` <!-- great -->
+- **First Finished** `as_completed(futures)` <!-- good -->
+- **Shared State** `threading.Lock()` <!-- good -->
 
-Automated tests prove that parsers, scoring functions, tools, and prompts-building code still work after every change. `pytest` (`pip install pytest`) is the de-facto standard: it discovers files named `test_*.py` and functions named `test_*`, and uses plain `assert` statements while showing the actual values when an assertion fails.
+Python offers three ways to do several things at once: **threads** (`threading`, `ThreadPoolExecutor`), **processes** (`multiprocessing`, `ProcessPoolExecutor`), and **coroutines** (`asyncio`, covered in the previous topic). The right choice depends on what the work spends its time doing: waiting for I/O, or computing on the CPU.
 
-For AI applications, the key skill is isolating your logic from slow, costly, nondeterministic LLM and network calls: replace them with fakes via fixtures or `monkeypatch`, so unit tests run in milliseconds and always give the same answer. (Measuring model quality is a separate job for evaluation suites.)
+The deciding factor in standard CPython is the **Global Interpreter Lock (GIL)**: only one thread runs Python bytecode at a time. Threads still speed up I/O-bound work, because a thread waiting on the network, the disk, or `time.sleep()` releases the GIL. CPU-bound pure-Python work (parsing, scoring, counting) only scales across cores with separate processes, each with its own interpreter and GIL. In AI projects, threads call LLM APIs or download documents in parallel from synchronous code, and process pools speed up chunking, text cleaning, or evaluation scoring over large datasets.
 
 > **Analogy** 🎬
 >
-> **Picture it — Crash Tests at the Car Factory**
+> **Picture it — Cooks Sharing a Stove vs Extra Kitchens**
 >
-> Every new car model goes through the same crash tests before it leaves the factory, using crash-test dummies instead of real people. Your test suite is that crash-test track: every code change drives through the same checks, and fake LLMs and APIs play the role of the dummies.
+> Threads are several cooks sharing one stove (the GIL). While one cook waits for the oven timer, another uses the stove, so recipes full of waiting finish much faster, but only one cook can stir at any moment. Processes are separate kitchens, each with its own stove: true simultaneous cooking for chopping-heavy work, at the cost of renting more kitchens and carrying ingredients between them (pickling data between processes).
 
 Key everyday patterns:
-1. Running tests: `pytest` runs everything; `pytest tests/test_rag.py -q` one file; `pytest -k "cost"` by name; `pytest -x` stops at the first failure; `-v` lists each test.
-2. Naming: Files `test_*.py`, functions `test_*`, optional grouping classes `Test*` (no `__init__`).
-3. Plain `assert`: `assert result == expected`; use `pytest.approx(x)` when comparing floats.
-4. `pytest.raises`: `with pytest.raises(ValueError, match="non-negative"):` asserts that the block raises that exception with a matching message.
-5. `@pytest.mark.parametrize`: Runs one test function over many input/expected pairs; each pair is reported as a separate test.
-6. `@pytest.fixture`: Reusable setup injected by parameter name; put shared fixtures in `conftest.py`.
-7. Built-in fixtures: `tmp_path` (fresh temp directory), `monkeypatch` (set env vars, replace functions or attributes), and `capsys` (capture printed output).
-8. Fake external services: Pass a fake LLM callable into your function, or `monkeypatch.setattr` the client method, so tests make zero network calls.
-9. `unittest`: The standard-library alternative (`class TestX(unittest.TestCase)` with `self.assertEqual`); pytest runs these tests too.
+1. Concurrency vs parallelism: Concurrency makes progress on many tasks by interleaving them (threads waiting on I/O, `asyncio`); parallelism executes on several CPU cores at the same instant (processes).
+2. I/O-bound → threads: `ThreadPoolExecutor` from `concurrent.futures` is the simplest choice for blocking calls (HTTP with `requests`, database drivers, file reads) in synchronous code. Size `max_workers` to the number of simultaneous requests the remote service tolerates.
+3. CPU-bound → processes: `ProcessPoolExecutor` (or `multiprocessing.Pool`) runs work in separate interpreters on all cores. Arguments and results are pickled, so pass top-level functions (not lambdas) and keep payloads small.
+4. `pool.map` vs `submit`: `pool.map(fn, items)` returns results in input order. `pool.submit(fn, x)` returns a `Future`, and `as_completed(futures)` yields futures as they finish so you can handle the fastest first.
+5. Errors: An exception raised in a worker is stored in its `Future` and re-raised when you call `future.result()` (or iterate over `pool.map`), so wrap that call in `try / except` to stop one failure from losing the whole batch.
+6. `if __name__ == "__main__":`: Required around process-pool code: on macOS and Windows (and by default on Linux since Python 3.14) workers start a fresh interpreter and re-import your module, so unguarded top-level code would run again in every worker.
+7. Shared state: Threads share memory, so read-modify-write operations such as `counter += 1` need a `threading.Lock`. Prefer returning results from workers, or passing work through a thread-safe `queue.Queue`, over sharing mutable objects.
+8. Choosing a tool: Thousands of concurrent network calls in async code → `asyncio`; a handful to a few hundred blocking calls in sync code → threads; heavy pure-Python computation → processes. NumPy, PyTorch, and similar libraries already release the GIL and use several cores internally.
+9. Free-threaded Python: Python 3.13 introduced an optional build without the GIL (`python3.13t`), officially supported from 3.14 (`python3.14t`). On it, threads run CPU-bound Python code in parallel; `sys._is_gil_enabled()` reports which mode you are in. The standard build still has the GIL.
 
 ```python
-# test_pricing.py  -  run with:  pytest -q test_pricing.py
-import os
-
-import pytest
-
-# --- code under test (normally imported, e.g. from pricing import estimate_cost) ---
-def estimate_cost(input_tokens: int, output_tokens: int, usd_per_m_in: float, usd_per_m_out: float) -> float:
-    if input_tokens < 0 or output_tokens < 0:
-        raise ValueError("token counts must be non-negative")
-    return input_tokens / 1e6 * usd_per_m_in + output_tokens / 1e6 * usd_per_m_out
-
-def summarize(text: str, llm) -> str:
-    return llm(f"Summarize: {text}").strip()
-
-# 1. Plain assert + approx for floats
-def test_estimate_cost_basic():
-    assert estimate_cost(1_000_000, 0, 0.15, 0.60) == pytest.approx(0.15)
-
-# 2. Expected exceptions
-def test_negative_tokens_rejected():
-    with pytest.raises(ValueError, match="non-negative"):
-        estimate_cost(-1, 0, 0.15, 0.60)
-
-# 3. One test function, many cases
-@pytest.mark.parametrize(
-    ("inp", "out", "expected"),
-    [(0, 0, 0.0), (500_000, 0, 0.075), (0, 1_000_000, 0.60)],
-)
-def test_estimate_cost_cases(inp, out, expected):
-    assert estimate_cost(inp, out, 0.15, 0.60) == pytest.approx(expected)
-
-# 4. Fixture providing a fake LLM (no network, deterministic)
-@pytest.fixture
-def fake_llm():
-    calls = []
-
-    def _llm(prompt: str) -> str:
-        calls.append(prompt)
-        return "  A short summary.  "
-
-    _llm.calls = calls
-    return _llm
-
-def test_summarize_uses_llm(fake_llm):
-    assert summarize("long text", fake_llm) == "A short summary."
-    assert fake_llm.calls == ["Summarize: long text"]
-
-# 5. Built-in fixtures: monkeypatch (env vars) and tmp_path (temp directory)
-def test_reads_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")  # restored automatically after the test
-    cfg = tmp_path / "config.txt"
-    cfg.write_text("model=gpt-4o-mini", encoding="utf-8")
-    assert os.environ["OPENAI_API_KEY"] == "sk-test"
-    assert cfg.read_text(encoding="utf-8").split("=")[1] == "gpt-4o-mini"
-```
-
-```bash
-$ pytest -q test_pricing.py
-.......                                                                  [100%]
-7 passed in 0.02s
-```
-
-- **Strength — Fast, Readable Safety Net** Plain asserts, fixtures, and parametrization keep tests short. Fast deterministic tests with fake LLMs catch regressions in parsers, tools, and scoring logic before they reach users.
-- **Weakness — Real API Calls and Over-Mocking** Tests that call real LLMs or web APIs are slow, cost money, need secrets, and fail randomly. On the other hand, mocking too much ends up testing the mock instead of real behavior.
-
-**Interview question**
-
-*Write parametrized pytest tests for `classify_nps(score: int) -> str`, which returns `"detractor"` for 0–6, `"passive"` for 7–8, and `"promoter"` for 9–10. Cover every boundary and verify that out-of-range scores raise `ValueError`.*
-
-Use one `@pytest.mark.parametrize` test for the boundary values (0, 6, 7, 8, 9, 10) and a second parametrized test using `pytest.raises(ValueError, match=...)` for invalid scores.
-
-**Answer — Parametrized NPS Tests**
-
-```python
-# test_nps.py  -  run with:  pytest -q test_nps.py
-import pytest
-
-def classify_nps(score: int) -> str:
-    if not 0 <= score <= 10:
-        raise ValueError(f"NPS score out of range: {score}")
-    if score >= 9:
-        return "promoter"
-    if score >= 7:
-        return "passive"
-    return "detractor"
-
-@pytest.mark.parametrize(
-    ("score", "expected"),
-    [(0, "detractor"), (6, "detractor"), (7, "passive"), (8, "passive"), (9, "promoter"), (10, "promoter")],
-)
-def test_classify_nps_boundaries(score, expected):
-    assert classify_nps(score) == expected
-
-@pytest.mark.parametrize("bad_score", [-1, 11, 100])
-def test_classify_nps_rejects_out_of_range(bad_score):
-    with pytest.raises(ValueError, match="out of range"):
-        classify_nps(bad_score)
-
-# $ pytest -q test_nps.py
-# .........                                                              [100%]
-# 9 passed in 0.01s
-```
-
-> **Key idea**
->
-> Unit-test pure logic (parsers, scoring, tool functions) with fast tests, replace LLM and network calls with fakes via fixtures or `monkeypatch`, use `pytest.approx` for floats and `pytest.raises` for errors, and keep model-quality checks in a separate evaluation suite.
-
----
-
-<a id="26-standard-library-toolkit"></a>
-
-## 26. Standard Library Toolkit
-
-- **Dates & Times** `datetime.now(timezone.utc), timedelta` <!-- great -->
-- **Timing** `time.perf_counter()` <!-- great -->
-- **IDs & Fingerprints** `uuid.uuid4(), hashlib.sha256()` <!-- good -->
-- **Local Database** `sqlite3.connect(path)` <!-- good -->
-- **Threads & Processes** `ThreadPoolExecutor, Lock, subprocess.run` <!-- good -->
-
-Python ships with "batteries included": a large standard library that needs no `pip install`. Beyond `json`, `pathlib`, `re`, and `collections`, a handful of modules show up in almost every real project: `datetime` for timestamps, `time` for measuring latency, `uuid` and `hashlib` for IDs and content fingerprints, `statistics` for quick metrics, `sqlite3` for a zero-setup database, `concurrent.futures` / `threading` for parallel I/O, and `subprocess` for running other programs.
-
-> **Analogy** 🎬
->
-> **Picture it — A Fully Stocked Workshop Pegboard**
->
-> Before buying a specialised power tool (a third-party package), look at the pegboard that came with the workshop. The tape measure (`time`), calendar (`datetime`), label maker (`uuid`), fingerprint scanner (`hashlib`), filing cabinet (`sqlite3`), and extra pairs of hands (threads) are already hanging there, tested and ready to use.
-
-Key everyday modules:
-1. `datetime`: `datetime.now(timezone.utc)` for timezone-aware timestamps (avoid the deprecated `datetime.utcnow()`), `timedelta` arithmetic, `.isoformat()` / `datetime.fromisoformat()`, `strftime` / `strptime`, and `zoneinfo.ZoneInfo("Asia/Kolkata")` for named time zones.
-2. `time`: `time.perf_counter()` to measure durations (monotonic, high resolution); `time.time()` for wall-clock epoch timestamps; `time.sleep()` blocks the thread (use `asyncio.sleep` in async code).
-3. `uuid` & `hashlib`: `uuid.uuid4()` for random unique session, trace, or thread IDs; `hashlib.sha256(text.encode()).hexdigest()` for deterministic fingerprints used in de-duplication and caching (never for storing passwords).
-4. `statistics`: `mean`, `median`, `stdev`, and `quantiles` for quick metrics without NumPy.
-5. `sqlite3`: A full SQL database in a single file (or `":memory:"`). Always use `?` placeholders for values, set `conn.row_factory = sqlite3.Row` for dict-like rows, and remember `with conn:` commits or rolls back a transaction but does not close the connection.
-6. `concurrent.futures`: `ThreadPoolExecutor` runs blocking I/O (HTTP calls, file reads) in parallel from synchronous code; `pool.map` keeps results in input order. Guard shared mutable state with `threading.Lock`.
-7. CPU-bound work: Threads do not speed up pure-Python CPU work on the standard (GIL) interpreter; use `ProcessPoolExecutor` or `multiprocessing` instead.
-8. `subprocess.run`: Run external commands with a list of arguments, `capture_output=True, text=True`, and a `timeout`; avoid `shell=True` with untrusted input.
-
-```python
-import hashlib
-import sqlite3
-import statistics
-import subprocess
+import math
+import queue
 import sys
 import threading
 import time
-import uuid
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
-# 1. datetime: timezone-aware timestamps and arithmetic
-created = datetime(2026, 1, 15, 9, 30, tzinfo=timezone.utc)
-expires = created + timedelta(days=30)
-print(expires.isoformat())        # 2026-02-14T09:30:00+00:00
-print((expires - created).days)   # 30
-print(datetime.fromisoformat("2026-02-14T09:30:00+00:00") == expires)  # True
-print(created.strftime("%d %b %Y"))  # 15 Jan 2026
-now = datetime.now(timezone.utc)  # prefer this over the deprecated datetime.utcnow()
+def fake_api_call(doc_id: int) -> str:
+    time.sleep(0.2)  # blocking I/O (HTTP, DB, disk) releases the GIL while waiting
+    return f"doc-{doc_id}"
 
-# 2. Measuring durations with perf_counter
-start = time.perf_counter()
-time.sleep(0.01)
-elapsed_ms = (time.perf_counter() - start) * 1000
-print(elapsed_ms >= 10)  # True
+def is_prime(n: int) -> bool:  # pure-Python CPU work holds the GIL
+    if n < 2:
+        return False
+    return all(n % d for d in range(2, math.isqrt(n) + 1))
 
-# 3. Unique IDs and content fingerprints
-session_id = str(uuid.uuid4())
-print(len(session_id), session_id.count("-"))  # 36 4
-fingerprint = hashlib.sha256("Vendors must encrypt data.".encode("utf-8")).hexdigest()
-print(len(fingerprint), fingerprint == hashlib.sha256(b"Vendors must encrypt data.").hexdigest())  # 64 True
+def count_primes(bounds: tuple[int, int]) -> int:
+    start, stop = bounds
+    return sum(1 for n in range(start, stop) if is_prime(n))
 
-# 4. Quick statistics
-latencies = [120, 95, 410, 130, 101]
-print(statistics.mean(latencies), statistics.median(latencies))  # 171.2 120
+def main() -> None:
+    # 1. Sequential baseline: 5 blocking calls x 0.2s each
+    t0 = time.perf_counter()
+    results = [fake_api_call(i) for i in range(5)]
+    print(f"sequential: {time.perf_counter() - t0:.1f}s")  # sequential: 1.0s
 
-# 5. sqlite3: parameterized queries and dict-like rows
-conn = sqlite3.connect(":memory:")  # or a file such as "trips.db"
-conn.row_factory = sqlite3.Row
-with conn:  # commits on success, rolls back on error
-    conn.execute("CREATE TABLE bookings (id INTEGER PRIMARY KEY, city TEXT, nights INTEGER)")
-    conn.executemany("INSERT INTO bookings (city, nights) VALUES (?, ?)", [("Goa", 3), ("Pune", 2), ("Goa", 4)])
-city = "Goa"  # user input: always pass values through ? placeholders, never an f-string
-row = conn.execute("SELECT city, SUM(nights) AS total FROM bookings WHERE city = ?", (city,)).fetchone()
-print(row["city"], row["total"])  # Goa 7
-conn.close()
+    # 2. ThreadPoolExecutor.map for I/O-bound work: results keep INPUT order
+    t0 = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        results = list(pool.map(fake_api_call, range(5)))
+    print(results)  # ['doc-0', 'doc-1', 'doc-2', 'doc-3', 'doc-4']
+    print(f"threads: {time.perf_counter() - t0:.1f}s")  # threads: 0.2s
 
-# 6. Threads for blocking I/O, with a Lock protecting shared state
-counter = {"done": 0}
-lock = threading.Lock()
+    # 3. submit + as_completed: handle each result as soon as it finishes
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {pool.submit(time.sleep, d): d for d in (0.3, 0.1, 0.2)}
+        print([futures[f] for f in as_completed(futures)])  # [0.1, 0.2, 0.3]
 
-def fetch(url: str) -> int:
-    time.sleep(0.01)  # stands in for a blocking HTTP call
-    with lock:
-        counter["done"] += 1
-    return len(url)
+    # 4. ProcessPoolExecutor for CPU-bound work: one interpreter (and GIL) per core
+    chunks = [(i, i + 50_000) for i in range(0, 200_000, 50_000)]
+    with ProcessPoolExecutor() as pool:  # max_workers defaults to the CPU count
+        print(sum(pool.map(count_primes, chunks)))  # 17984
 
-urls = ["https://a.dev", "https://bb.dev", "https://ccc.dev"]
-with ThreadPoolExecutor(max_workers=3) as pool:
-    sizes = list(pool.map(fetch, urls))  # results keep input order
-print(sizes, counter["done"])  # [13, 14, 15] 3
+    # 5. Shared mutable state between threads needs a Lock
+    counter = 0
+    lock = threading.Lock()
 
-# 7. subprocess: run another program safely (list args, timeout, captured output)
-result = subprocess.run(
-    [sys.executable, "-c", "print('tests passed')"], capture_output=True, text=True, timeout=30
-)
-print(result.returncode, result.stdout.strip())  # 0 tests passed
+    def add_many(times: int) -> None:
+        nonlocal counter
+        for _ in range(times):
+            with lock:  # += is read-modify-write, not atomic
+                counter += 1
+
+    threads = [threading.Thread(target=add_many, args=(10_000,)) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()  # wait for every thread to finish
+    print(counter)  # 40000
+
+    # 6. queue.Queue: thread-safe producer/consumer hand-off
+    jobs: queue.Queue[str | None] = queue.Queue()
+    done: list[str] = []
+
+    def worker() -> None:
+        while (item := jobs.get()) is not None:  # None is the "stop" signal
+            done.append(item.upper())
+
+    consumer = threading.Thread(target=worker)
+    consumer.start()
+    for text in ["chunk-a", "chunk-b", "chunk-c"]:
+        jobs.put(text)
+    jobs.put(None)
+    consumer.join()
+    print(done)  # ['CHUNK-A', 'CHUNK-B', 'CHUNK-C']
+
+    # 7. Is the GIL on? (False only on a free-threaded build such as python3.14t)
+    print(getattr(sys, "_is_gil_enabled", lambda: True)())  # True
+
+if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this module)
+    main()
 ```
 
-- **Strength — Zero Dependencies, Battle-Tested** Standard-library modules need no installation, are stable across versions, and cover most daily utility needs — fewer dependencies mean fewer security updates and version conflicts.
-- **Weakness — Subtle Defaults** Naive datetimes (no `tzinfo`) silently mix time zones and cannot be compared with aware ones (`TypeError`); `with sqlite3.connect()` does not close the connection; and threads do not speed up CPU-bound Python code on the standard interpreter.
+- **Strength — Use Every Core and Hide I/O Latency** `concurrent.futures` gives one simple API for threads and processes: switching `ThreadPoolExecutor` to `ProcessPoolExecutor` is often a one-word change, and pools handle worker startup, result ordering, and exception propagation for you.
+- **Weakness — Overhead, Pickling and Race Conditions** Processes are slow to start and must pickle every argument and result, so tiny tasks can run slower in parallel than sequentially. Threads give no speed-up for CPU-bound code on the standard interpreter, and shared mutable state without locks causes rare, hard-to-reproduce bugs.
 
 **Interview question**
 
-*Using only the standard library, implement a `TTLCache` class with `set(key, value)` and `get(key, default=None)` where entries expire `ttl_seconds` after being set (useful for caching stock prices or API responses). Make it testable without real waiting.*
+*Write `fetch_all(urls, fetch, max_workers=5)` that calls a blocking `fetch(url)` function for every URL concurrently using a thread pool. Return two dictionaries, successful results and error messages, both keyed by URL, so that one failing URL never cancels the rest.*
 
-Store `(expires_at, value)` tuples in a dictionary. Inject the clock as a constructor parameter that defaults to `time.monotonic`, so tests can pass a fake clock and advance time instantly. Delete expired entries lazily inside `get`.
+Submit each URL with `pool.submit(fetch, url)` and keep a `{future: url}` mapping. Iterate over `as_completed(...)`, call `future.result()` inside `try / except Exception`, and record either the result or `f"{type(err).__name__}: {err}"`.
 
-**Answer — TTL Cache with Injectable Clock**
+**Answer — Concurrent Fetch with Error Collection**
 
 ```python
 import time
 from collections.abc import Callable
-from typing import Any
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-class TTLCache:
-    def __init__(self, ttl_seconds: float, clock: Callable[[], float] = time.monotonic):
-        self.ttl = ttl_seconds
-        self.clock = clock
-        self._data: dict[str, tuple[float, Any]] = {}
+def fetch_all(
+    urls: list[str], fetch: Callable[[str], str], max_workers: int = 5
+) -> tuple[dict[str, str], dict[str, str]]:
+    results: dict[str, str] = {}
+    errors: dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        future_to_url = {pool.submit(fetch, url): url for url in urls}
+        for future in as_completed(future_to_url):
+            url = future_to_url[future]
+            try:
+                results[url] = future.result()  # re-raises the worker's exception here
+            except Exception as err:
+                errors[url] = f"{type(err).__name__}: {err}"
+    return results, errors
 
-    def set(self, key: str, value: Any) -> None:
-        self._data[key] = (self.clock() + self.ttl, value)
+# Test cases
+def fake_fetch(url: str) -> str:
+    time.sleep(0.2)  # simulated network latency
+    if "bad" in url:
+        raise ConnectionError("connection refused")
+    return f"<html>{url}</html>"
 
-    def get(self, key: str, default: Any = None) -> Any:
-        item = self._data.get(key)
-        if item is None:
-            return default
-        expires_at, value = item
-        if self.clock() >= expires_at:
-            del self._data[key]
-            return default
-        return value
+urls = [f"https://site{i}.com" for i in range(8)] + ["https://bad.com"]
+start = time.perf_counter()
+ok, failed = fetch_all(urls, fake_fetch, max_workers=10)
+elapsed = time.perf_counter() - start
 
-# Test cases with a fake clock: instant and deterministic
-fake_now = [1000.0]
-cache = TTLCache(ttl_seconds=60, clock=lambda: fake_now[0])
-cache.set("AAPL", 189.5)
-print(cache.get("AAPL"))  # 189.5
-fake_now[0] += 59
-print(cache.get("AAPL"))  # 189.5
-fake_now[0] += 1
-print(cache.get("AAPL"))  # None
-print(cache.get("MSFT", "miss"))  # miss
-print("TTL cache passed!")  # TTL cache passed!
+print(len(ok), failed)  # 8 {'https://bad.com': 'ConnectionError: connection refused'}
+print(ok["https://site0.com"])  # <html>https://site0.com</html>
+print(f"{elapsed:.1f}s")  # 0.2s  (sequential would take 1.8s)
+print("Fetch all passed!")  # Fetch all passed!
+```
+
+**Interview question**
+
+*Write `count_primes_parallel(limit, workers=4)` that counts the primes below `limit` by splitting the range into chunks and processing them in parallel with a process pool. Check that it returns the same answer as a sequential count.*
+
+Write a top-level worker `count_range((start, stop))` (process pools can only pickle top-level functions), split `0..limit` into more chunks than workers so one slow chunk does not leave cores idle, then return `sum(pool.map(count_range, chunks))`. Put the test code under `if __name__ == "__main__":`.
+
+**Answer — CPU-Bound Map-Reduce with ProcessPoolExecutor**
+
+```python
+import math
+from concurrent.futures import ProcessPoolExecutor
+
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    return all(n % d for d in range(2, math.isqrt(n) + 1))
+
+def count_range(bounds: tuple[int, int]) -> int:  # top-level so it can be pickled
+    start, stop = bounds
+    return sum(1 for n in range(start, stop) if is_prime(n))
+
+def split_range(limit: int, parts: int) -> list[tuple[int, int]]:
+    step = math.ceil(limit / parts)
+    return [(lo, min(lo + step, limit)) for lo in range(0, limit, step)]
+
+def count_primes_parallel(limit: int, workers: int = 4) -> int:
+    chunks = split_range(limit, workers * 4)  # more chunks than workers balances the load
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return sum(pool.map(count_range, chunks))
+
+if __name__ == "__main__":
+    # Test cases
+    print(split_range(10, 3))  # [(0, 4), (4, 8), (8, 10)]
+    print(count_primes_parallel(100))  # 25
+    print(count_primes_parallel(1_000_000) == count_range((0, 1_000_000)))  # True
+    print(count_primes_parallel(1_000_000))  # 78498
+    print("Parallel primes passed!")  # Parallel primes passed!
 ```
 
 > **Key idea**
 >
-> Store and compare timestamps as timezone-aware UTC, measure durations with `time.perf_counter()`, always use `?` placeholders in SQL, and use threads for blocking I/O but processes for CPU-heavy work.
+> Measure first, then match the tool to the bottleneck: threads (or `asyncio`) for waiting on I/O, processes for CPU-heavy pure-Python work. Use `concurrent.futures` pools, guard process code with `if __name__ == "__main__":`, and return results instead of sharing mutable state.
 
 ---
 
@@ -4042,29 +3998,28 @@ A quick checklist of the most common daily syntax:
 1. **Variables, Types & Casting:** Python is dynamically typed. Check for emptiness with `if items:` or `if not items:`. Compare singletons with `if val is None:`. Cast explicitly with `int()`, `float()`, `str()`, `bool()`.
 2. **Type Hints:** Annotate variables and functions: `def fn(x: int) -> str | None:`. Use `list[str]` and `dict[str, int]` for generic collections. Read legacy forms fluently (`Optional[X]` = `X | None`), accept `Iterable[T]` for inputs, and use `TypeVar` for generic helpers.
 3. **Keywords:** Only 35 reserved words in Python (`keyword.kwlist`). Check with `keyword.iskeyword()`. Never name variables after keywords.
-4. **Error Handling:** Catch expected issues with `try / except SpecificError:`. Use `else` for code that runs only when no exception occurs, and `finally` for cleanup. Never write bare `except: pass`. Define domain exceptions by subclassing `Exception`, and translate low-level errors with `raise AppError(...) from err`.
-5. **Strings:** Format with `f"Hello {name}"`. Clean with `.strip()`, split into lists with `.split()`, join with `", ".join(list)`, and test substrings with `in` and `not in`. Format numbers with specifiers: `{x:,.2f}`, `{ratio:.1%}`, `{name:<10}`, and debug with `{value=}`.
-6. **Conditionals & Operators:** Use `/` for float division, `//` for floor division, `%` for modulo, and `divmod()` for both. Use `is` and `is not` for identity (`val is None`), `==` and `!=` for values. Chain comparisons: `18 <= age < 65`.
-7. **Loops:** Iterate cleanly with `for item in items:` or `for i, item in enumerate(items):`. Use `zip()` for parallel iteration, and `break` / `continue` for control flow.
-8. **Lists:** Access with `items[0]` and `items[-1]`. Append with `.append()`, remove with `.pop()`. Slice with `seq[start:stop:step]` and reverse with `[::-1]`.
-9. **Dictionaries:** Use `.get(key, default)` for safe lookups that never crash with `KeyError`. Iterate over `items()` for `(key, value)` pairs. Count with `Counter(items).most_common(n)`, group with `defaultdict(list)`, and merge with `defaults | overrides`.
-10. **Tuples & Sets:** Use immutable tuples for fixed records and instant hash keys. Use `set(items)` to strip duplicates with $O(1)$ membership checks, union (`|`), and intersection (`&`).
-11. **Sorting:** Sort in-place with `list.sort()` or create a new sorted list with `sorted(iterable)`. Pass `reverse=True` for descending order. Works on lists, tuples, sets, strings, and dictionaries. Supply `key=func` for $O(n)$ single-element keys, or use `from functools import cmp_to_key` with `key=cmp_to_key(compare_func)` for custom two-argument pairwise comparators (-1, 0, 1).
-12. **Unpacking & Destructuring:** Multiple assignment (`a, b = b, a`), capture leftovers with `*` (`head, *tail = items`), ignore values (`first, *_ = items`), and merge dictionaries with `{**defaults, **custom}`.
-13. **Comprehensions:** Transform and filter concisely: `[x.lower() for x in names if x]`. Use dictionary comprehensions `{k: v for ...}` and set comprehensions similarly. Flatten with `[x for row in rows for x in row]`, and drop the brackets for lazy generator expressions inside `sum()`, `any()`, and `max()`.
-14. **Functions & Arguments:** Define with `def fn(a, b=default, *args, **kwargs):`. `*args` captures extra positional arguments into a tuple, while `**kwargs` captures keyword arguments into a dictionary. Force named arguments with a bare `*` (`def search(q, *, top_k=5)`), use `lambda` for `key=` callbacks, and never use mutable defaults like `items=[]`.
-15. **Async & Await:** Concurrency for I/O-bound tasks. Declare with `async def`, yield with `await`, run with `asyncio.run()`, and execute concurrently with `asyncio.gather()`. Never execute blocking synchronous code inside coroutines. Use `async with` for sessions, `async for` for streams, `asyncio.Semaphore(n)` for rate limits, and `asyncio.to_thread()` for blocking calls.
-16. **Classes & OOP:** Define classes with `class Item:`, initialize attributes inside `def __init__(self, ...):`, and provide `__str__` or `__repr__` for clean display. For single or multiple inheritance (the diamond problem), resolve ancestors safely using cooperative `super().__init__(**kwargs)` and C3 Linearization MRO (`ClassName.__mro__`) rather than calling base classes directly. Expose computed attributes with `@property`, write alternative constructors with `@classmethod`, and define interfaces with base methods that raise `NotImplementedError`.
-17. **Modules & Imports:** Organize code into `.py` files. Use `from module import func` or `import module as alias`. Guard scripts with `if __name__ == "__main__":` and avoid `from module import *`. Inside packages, use relative imports (`from .config import settings`) and run modules from the project root with `python -m package.module`.
-18. **Virtual Environments:** Create isolated project environments with `python3 -m venv .venv`, activate with `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows), install dependencies from `requirements.txt` via `pip install -r requirements.txt`, and check with `sys.prefix != sys.base_prefix`. Never commit `.venv` to git.
-19. **Decorators:** `@deco` means `fn = deco(fn)`. Wrap with `def wrapper(*args, **kwargs)`, always add `@functools.wraps(fn)`, and cache pure functions with `@functools.lru_cache(maxsize=N)`.
+4. **Conditionals & Operators:** Use `/` for float division, `//` for floor division, `%` for modulo, and `divmod()` for both. Use `is` and `is not` for identity (`val is None`), `==` and `!=` for values. Chain comparisons: `18 <= age < 65`.
+5. **Loops:** Iterate cleanly with `for item in items:` or `for i, item in enumerate(items):`. Use `zip()` for parallel iteration, and `break` / `continue` for control flow.
+6. **Strings:** Format with `f"Hello {name}"`. Clean with `.strip()`, split into lists with `.split()`, join with `", ".join(list)`, and test substrings with `in` and `not in`. Format numbers with specifiers: `{x:,.2f}`, `{ratio:.1%}`, `{name:<10}`, and debug with `{value=}`.
+7. **Lists:** Access with `items[0]` and `items[-1]`. Append with `.append()`, remove with `.pop()`. Slice with `seq[start:stop:step]` and reverse with `[::-1]`.
+8. **Dictionaries:** Use `.get(key, default)` for safe lookups that never crash with `KeyError`. Iterate over `items()` for `(key, value)` pairs. Count with `Counter(items).most_common(n)`, group with `defaultdict(list)`, and merge with `defaults | overrides`.
+9. **Tuples & Sets:** Use immutable tuples for fixed records and instant hash keys. Use `set(items)` to strip duplicates with $O(1)$ membership checks, union (`|`), and intersection (`&`).
+10. **Unpacking & Destructuring:** Multiple assignment (`a, b = b, a`), capture leftovers with `*` (`head, *tail = items`), ignore values (`first, *_ = items`), and merge dictionaries with `{**defaults, **custom}`.
+11. **Comprehensions:** Transform and filter concisely: `[x.lower() for x in names if x]`. Use dictionary comprehensions `{k: v for ...}` and set comprehensions similarly. Flatten with `[x for row in rows for x in row]`, and drop the brackets for lazy generator expressions inside `sum()`, `any()`, and `max()`.
+12. **Sorting:** Sort in-place with `list.sort()` or create a new sorted list with `sorted(iterable)`. Pass `reverse=True` for descending order. Works on lists, tuples, sets, strings, and dictionaries. Supply `key=func` for $O(n)$ single-element keys, or use `from functools import cmp_to_key` with `key=cmp_to_key(compare_func)` for custom two-argument pairwise comparators (-1, 0, 1).
+13. **Functions & Arguments:** Define with `def fn(a, b=default, *args, **kwargs):`. `*args` captures extra positional arguments into a tuple, while `**kwargs` captures keyword arguments into a dictionary. Force named arguments with a bare `*` (`def search(q, *, top_k=5)`), use `lambda` for `key=` callbacks, and never use mutable defaults like `items=[]`.
+14. **Error Handling:** Catch expected issues with `try / except SpecificError:`. Use `else` for code that runs only when no exception occurs, and `finally` for cleanup. Never write bare `except: pass`. Define domain exceptions by subclassing `Exception`, and translate low-level errors with `raise AppError(...) from err`.
+15. **Classes & OOP:** Define classes with `class Item:`, initialize attributes inside `def __init__(self, ...):`, and provide `__str__` or `__repr__` for clean display. For single or multiple inheritance (the diamond problem), resolve ancestors safely using cooperative `super().__init__(**kwargs)` and C3 Linearization MRO (`ClassName.__mro__`) rather than calling base classes directly. Expose computed attributes with `@property`, write alternative constructors with `@classmethod`, and define interfaces with base methods that raise `NotImplementedError`.
+16. **Modules & Imports:** Organize code into `.py` files. Use `from module import func` or `import module as alias`. Guard scripts with `if __name__ == "__main__":` and avoid `from module import *`. Inside packages, use relative imports (`from .config import settings`) and run modules from the project root with `python -m package.module`.
+17. **Virtual Environments:** Create isolated project environments with `python3 -m venv .venv`, activate with `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows), install dependencies from `requirements.txt` via `pip install -r requirements.txt`, and check with `sys.prefix != sys.base_prefix`. Never commit `.venv` to git.
+18. **Environment Variables & Configuration:** Read optional settings with `os.getenv("KEY", default)` after `load_dotenv()`, required secrets with `os.environ["KEY"]`, convert strings explicitly (`int()`, `value.lower() in {"1", "true"}`), and fail fast with `sys.exit("message")`. Commit `.env.example`, never `.env`.
+19. **Logging:** Call `logging.basicConfig(level=..., format=...)` once at the entry point, use `logger = logging.getLogger(__name__)` in every module, pass values as `%s` arguments, and call `logger.exception()` inside `except` to keep the traceback.
 20. **Generators & Iterators:** `yield` produces values lazily with constant memory. Generators are single-use; use `next((x for x in items if ok(x)), None)` for the first match and `yield from` to delegate.
 21. **Context Managers & File I/O:** Always `with open(path, mode, encoding="utf-8") as f:`. Use `Path.read_text()` / `write_text()`, `json.load()` / `json.dump()`, `csv.DictReader`, and `@contextmanager` with `try / yield / finally` for custom cleanup.
-22. **Dataclasses, TypedDict & Pydantic:** `@dataclass` for internal records (`field(default_factory=list)` for mutable defaults), `TypedDict` for dict-shaped state, and Pydantic `BaseModel` + `Field(...)` to validate LLM output and API input with `model_validate_json()`.
+22. **Decorators:** `@deco` means `fn = deco(fn)`. Wrap with `def wrapper(*args, **kwargs)`, always add `@functools.wraps(fn)`, and cache pure functions with `@functools.lru_cache(maxsize=N)`.
 23. **Regular Expressions:** Use raw strings (`r"\d+"`), `re.fullmatch` for validation, `re.search` / `re.findall` for extraction, `re.sub` for redaction, flags `re.I | re.S`, and `re.compile` for reused patterns.
-24. **Environment Variables, CLI & Logging:** Read config with `os.getenv("KEY", default)` after `load_dotenv()`, fail fast with `sys.exit("message")`, parse flags with `argparse`, and log with `logging.getLogger(__name__)` after one `basicConfig()` call.
-25. **Testing with pytest:** Name files `test_*.py`, use plain `assert`, `pytest.approx` for floats, `pytest.raises` for errors, `@pytest.mark.parametrize` for cases, and fixtures / `monkeypatch` / `tmp_path` to fake LLMs, env vars, and files.
-26. **Standard Library Toolkit:** `datetime.now(timezone.utc)` + `timedelta`, `time.perf_counter()` for latency, `uuid.uuid4()` for IDs, `hashlib.sha256()` for fingerprints, `sqlite3` with `?` placeholders, `ThreadPoolExecutor` for blocking I/O, and `subprocess.run([...], timeout=...)`.
+24. **Async & Await:** Concurrency for I/O-bound tasks. Declare with `async def`, yield with `await`, run with `asyncio.run()`, and execute concurrently with `asyncio.gather()`. Never execute blocking synchronous code inside coroutines. Use `async with` for sessions, `async for` for streams, `asyncio.Semaphore(n)` for rate limits, and `asyncio.to_thread()` for blocking calls.
+25. **Parallel Processing:** Threads (`ThreadPoolExecutor`) for blocking I/O, processes (`ProcessPoolExecutor`) for CPU-bound pure-Python work, `as_completed()` to handle results as they finish, `threading.Lock` for shared state, and `if __name__ == "__main__":` around process-pool code.
 
 ---
 
