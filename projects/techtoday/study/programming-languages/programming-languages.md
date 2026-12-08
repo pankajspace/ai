@@ -11,17 +11,11 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Deep-dive language internals, runtime architectures, OOP patterns & asynchronous models
 
-### Python Crash Course
+### Python Course
 
-Fast-paced guide covering language syntax, collections, functions, list comprehensions, and core idiomatic patterns.
+Basic (16 topics): variables, operators, strings, control flow, loops, collections, comprehensions, functions, classes, error handling, modules, file I/O, and venvs. Advanced (26 topics): CPython memory & GC, closures, pattern matching, MRO, dunder methods, descriptors, dataclasses, generators, decorators, typing, stdlib, asyncio, concurrency & GIL, packaging, and testing.
 
-[Start learning →](python/python-crash-course.html)
-
-### Python Detailed Course
-
-In-depth study covering OOP, magic methods, decorators, generators, async/await, type hints, and the CPython memory model.
-
-[Start learning →](python/python-detailed-course.html)
+[Start learning →](python/python-course.html)
 
 ### Python My Course
 

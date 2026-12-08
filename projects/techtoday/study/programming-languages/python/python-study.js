@@ -1,9 +1,17 @@
+/* ==========================================================================
+   TechToday - Design Patterns study guide
+   Page chrome, syntax highlighting, language tabs and the animation engine.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ chrome */
+
 const progress = document.querySelector(".progress");
 const backToTop = document.querySelector(".back-to-top");
 const toc = document.querySelector(".table-of-contents");
 const article = document.querySelector("article.study");
 const main = document.querySelector("main");
 const desktopMenu = window.matchMedia("(min-width: 961px)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const setupTopicMenu = () => {
     let nav = document.querySelector(".topic-menu");
@@ -73,7 +81,6 @@ const copyText = async (text) => {
         await navigator.clipboard.writeText(text);
         return;
     }
-
     const textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.style.position = "fixed";
@@ -82,10 +89,26 @@ const copyText = async (text) => {
     textarea.select();
     const copied = document.execCommand("copy");
     textarea.remove();
-    if (!copied) {
-        throw new Error("Copy failed");
-    }
+    if (!copied) throw new Error("Copy failed");
 };
+
+document.querySelectorAll("table").forEach((table) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrap";
+    table.before(wrapper);
+    wrapper.append(table);
+});
+
+const updateScroll = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+    progress.style.width = `${Math.min(percentage, 100)}%`;
+    backToTop.classList.toggle("visible", window.scrollY > 600);
+};
+
+window.addEventListener("scroll", updateScroll, { passive: true });
+backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+updateScroll();
 
 /* ------------------------------------------------------------ highlighting */
 
@@ -101,7 +124,11 @@ const PY_BUILTIN = new Set(
     ("abs all any bin bool chr dict divmod enumerate filter float format frozenset getattr hash " +
         "hex id input int isinstance issubclass iter len list map max min next object ord pow print " +
         "range repr reversed round set setattr slice sorted str sum super tuple type zip " +
-        "deque defaultdict Counter heappush heappop heapify").split(" ")
+        "deque defaultdict Counter dataclass field Enum Optional List Dict Any Literal " +
+        "Protocol ABC abstractmethod property staticmethod classmethod Callable Iterator Iterable " +
+        "Generic TypeVar Self Final ClassVar functools partial wraps lru_cache cache singledispatch " +
+        "copy deepcopy weakref contextmanager itertools threading uuid " +
+        "pytest asyncio json os time math random logging").split(" ")
 );
 const JS_KW = new Set(
     ("await break case catch class const continue debugger default delete do else export extends " +
@@ -116,54 +143,98 @@ const JS_BUILTIN = new Set(
         "setTimeout setInterval clearTimeout clearInterval setImmediate fetch AbortController URL " +
         "URLSearchParams Headers Response Request document window Intl localStorage").split(" ")
 );
+/* TypeScript = JavaScript plus the words that make interfaces and access modifiers visible. */
+const TS_KW = new Set([
+    ...JS_KW,
+    ...("interface implements type enum abstract private protected public readonly declare namespace " +
+        "keyof is as satisfies override infer asserts").split(" "),
+]);
+const TS_BUILTIN = new Set([
+    ...JS_BUILTIN,
+    ...("string number boolean void never unknown any object bigint symbol " +
+        "Record Partial Readonly Required Pick Omit ReturnType Parameters Awaited " +
+        "Iterable Iterator IterableIterator Generator PropertyKey ReadonlyArray").split(" "),
+]);
 const SH_KW = new Set(
     ("case do done elif else esac fi for function if in select then time until while export local " +
         "readonly return set unset source sudo").split(" ")
 );
 const SH_BUILTIN = new Set(
-    ("echo cat grep awk sed cut sort uniq head tail wc curl node npm npx pnpm yarn deno bun nvm " +
-        "tsc eslint prettier vite webpack esbuild rollup jest vitest git mkdir cd ls rm cp mv chmod " +
-        "export watch xargs jq time python python3 pip pip3 pytest virtualenv venv poetry conda uv").split(" ")
+    ("echo cat grep awk sed cut sort uniq head tail wc curl jq mkdir cd ls rm cp mv chmod xargs " +
+        "find diff less tree printf test exit python python3 pip pip3 uv poetry pytest ruff mypy " +
+        "pyright venv virtualenv activate deactivate which env printenv").split(" ")
+);
+const YAML_KW = new Set("true false null yes no on off".split(" "));
+const YAML_BUILTIN = new Set(
+    ("name on jobs steps run uses with needs env if runs-on strategy matrix permissions").split(" ")
+);
+const INI_KW = new Set("true false on off yes no".split(" "));
+const INI_BUILTIN = new Set(
+    ("project build-system tool pytest ruff mypy dependencies optional-dependencies scripts " +
+        "requires requires-python name version description readme authors license").split(" ")
+);
+const JSON_KW = new Set("true false null".split(" "));
+const JSON_BUILTIN = new Set(
+    ("name version scripts dependencies devDependencies config type url files main").split(" ")
 );
 const LANG_SPEC = {
     python: [PY_KW, PY_BUILTIN],
-    py: [PY_KW, PY_BUILTIN],
     javascript: [JS_KW, JS_BUILTIN],
-    js: [JS_KW, JS_BUILTIN],
+    typescript: [TS_KW, TS_BUILTIN],
     bash: [SH_KW, SH_BUILTIN],
-    sh: [SH_KW, SH_BUILTIN],
-    shell: [SH_KW, SH_BUILTIN],
+    yaml: [YAML_KW, YAML_BUILTIN],
+    ini: [INI_KW, INI_BUILTIN],
+    toml: [INI_KW, INI_BUILTIN],
+    json: [JSON_KW, JSON_BUILTIN],
 };
 
 const buildTokenizer = (lang) => {
-    const hashComment = lang === "python" || lang === "py" || lang === "bash" || lang === "sh" || lang === "shell";
-    const comment = hashComment ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
+    const hashComment = lang === "python" || lang === "bash" || lang === "yaml" || lang === "ini" || lang === "toml";
+    const comment = lang === "json" ? "(?!)" : hashComment ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/";
+    /* Template literals may nest one level: `<tr>${cells.map((c) => `<td>${c}</td>`)}</tr>`. */
+    const tplInner = "`(?:\\\\[\\s\\S]|[^`\\\\])*`";
+    const tpl = "`(?:\\\\[\\s\\S]|\\$\\{(?:" + tplInner + "|\\{[^{}]*\\}|[^{}`])*\\}|[^`\\\\])*`";
     const strings =
-        lang === "python" || lang === "py"
-            ? "[rbfuRBFU]{0,2}\"\"\"[\\s\\S]*?\"\"\"|[rbfuRBFU]{0,2}'''[\\s\\S]*?'''|[rbfuRBFU]{0,2}\"(?:\\\\.|[^\"\\\\])*\"|[rbfuRBFU]{0,2}'(?:\\\\.|[^'\\\\])*'"
-            : "`(?:\\\\.|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'";
+        lang === "python"
+            ? "[rbfu]{0,2}\"\"\"[\\s\\S]*?\"\"\"|[rbfu]{0,2}'''[\\s\\S]*?'''|[rbfu]{0,2}\"(?:\\\\.|[^\"\\\\])*\"|[rbfu]{0,2}'(?:\\\\.|[^'\\\\])*'"
+            : tpl + "|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'";
+    /* JS/TS regex literals, so quotes inside /[&<>"']/g don't open a string. "(?!)" never matches. */
+    const regex = (hashComment || lang === "json") ? "(?!)" : "\\/(?![*/])(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\\\n])*\\]|[^/\\\\\\n\\[])+\\/[dgimsuvy]*";
     return new RegExp(
         `(${comment})|(${strings})` +
         "|(\\b0[xXbBoO][0-9a-fA-F_]+\\b|\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b)" +
         "|(@?[A-Za-z_$][\\w$]*)" +
         "|([{}()\\[\\],;])" +
-        "|([+\\-*/%=<>!&|^~?:.]+)",
+        `|(${regex})` +
+        "|([+\\-*%=<>!&|^~?:.]+|\\/=?)",
         "g"
     );
 };
 
 const highlight = (code, lang) => {
-    const [kw, builtin] = LANG_SPEC[lang] || LANG_SPEC.python;
+    const [kw, builtin] = LANG_SPEC[lang] || LANG_SPEC.javascript;
     const re = buildTokenizer(lang);
     let out = "";
     let last = 0;
     let previous = "";
+    /* True after a value (name, number, string, ")" or "]"), where "/" means division. */
+    let afterValue = false;
     let match;
 
     while ((match = re.exec(code)) !== null) {
+        if (match[6] !== undefined && afterValue) {
+            re.lastIndex = match.index + 1;
+            match = ["/", undefined, undefined, undefined, undefined, undefined, undefined, "/"];
+            match.index = re.lastIndex - 1;
+        }
         out += esc(code.slice(last, match.index));
         last = match.index + match[0].length;
-        const [, com, str, num, word, pun, op] = match;
+        const [, com, str, num, word, pun, rx, op] = match;
+        if (com === undefined) {
+            afterValue = str !== undefined || num !== undefined || rx !== undefined ||
+                (word !== undefined && (!kw.has(word) || /^(this|super|true|false|null|undefined)$/.test(word))) ||
+                pun === ")" || pun === "]";
+        }
 
         if (com !== undefined) {
             out += `<span class="tok-com">${esc(com)}</span>`;
@@ -186,6 +257,8 @@ const highlight = (code, lang) => {
             continue;
         } else if (pun !== undefined) {
             out += `<span class="tok-pun">${esc(pun)}</span>`;
+        } else if (rx !== undefined) {
+            out += `<span class="tok-str">${esc(rx)}</span>`;
         } else if (op !== undefined) {
             out += `<span class="tok-op">${esc(op)}</span>`;
         }
@@ -203,15 +276,10 @@ const dedent = (text) => {
 };
 
 document.querySelectorAll("pre > code").forEach((block) => {
-    if (block.dataset.highlighted) return;
-    if (block.children.length > 0 && !block.dataset.lang) return;
-    const lang = block.dataset.lang;
-    if (!lang && block.closest(".highlight")) return;
-    const effectiveLang = lang || "python";
+    const lang = block.dataset.lang || "text";
     const source = dedent(block.textContent);
     block.dataset.source = source;
-    block.dataset.highlighted = "true";
-    block.innerHTML = LANG_SPEC[effectiveLang] ? highlight(source, effectiveLang) : esc(source);
+    block.innerHTML = LANG_SPEC[lang] ? highlight(source, lang) : esc(source);
 });
 
 document.querySelectorAll("pre").forEach((block) => {
@@ -223,7 +291,7 @@ document.querySelectorAll("pre").forEach((block) => {
     button.addEventListener("click", async () => {
         try {
             const code = block.querySelector("code");
-            await copyText(code?.dataset?.source ?? code?.textContent ?? block.textContent);
+            await copyText(code.dataset.source ?? code.textContent);
             button.textContent = "Copied";
         } catch {
             button.textContent = "Copy failed";
@@ -235,67 +303,1382 @@ document.querySelectorAll("pre").forEach((block) => {
     block.append(button);
 });
 
-document.querySelectorAll("table").forEach((table) => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "table-wrap";
-    table.before(wrapper);
-    wrapper.append(table);
-});
+/* -------------------------------------------------------------- code tabs */
 
-const updateScroll = () => {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-    progress.style.width = `${Math.min(percentage, 100)}%`;
-    backToTop.classList.toggle("visible", window.scrollY > 600);
+const LANG_LABEL = {
+    python: "Python",
+    bash: "Bash",
+    json: "JSON",
+    toml: "TOML",
+    yaml: "YAML",
+    ini: "INI",
+    typescript: "TypeScript",
+    javascript: "JavaScript",
+    text: "Output",
+};
+const LANG_KEY = "tt-python-lang";
+const tabGroups = [];
+
+const selectLang = (lang, persist = true) => {
+    tabGroups.forEach((group) => group(lang));
+    if (persist) {
+        try {
+            localStorage.setItem(LANG_KEY, lang);
+        } catch {
+            /* storage unavailable - preference is simply not remembered */
+        }
+    }
 };
 
-window.addEventListener("scroll", updateScroll, { passive: true });
-backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-updateScroll();
-(() => {
-    const isAiUrl = () => {
-        const href = window.location.href.toLowerCase();
-        const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, "");
-        const search = window.location.search.toLowerCase();
-        const hash = window.location.hash.toLowerCase();
+document.querySelectorAll(".code-tabs").forEach((wrap) => {
+    const panes = [...wrap.querySelectorAll(".tab-pane")];
+    if (panes.length < 2) return;
 
-        if (
-            href.startsWith("https://techtoday.click/ai") ||
-            href.startsWith("https://www.techtoday.click/ai") ||
-            href.startsWith("http://techtoday.click/ai") ||
-            href.startsWith("http://www.techtoday.click/ai")
-        ) {
-            return true;
-        }
+    const bar = document.createElement("div");
+    bar.className = "tab-bar";
+    bar.setAttribute("role", "tablist");
 
-        if (pathname === "/ai" || pathname.endsWith("/ai")) {
-            return true;
-        }
+    if (wrap.dataset.label) {
+        const label = document.createElement("span");
+        label.className = "tab-label";
+        label.textContent = wrap.dataset.label;
+        bar.append(label);
+    }
 
-        if (search.includes("ai") || hash === "#ai") {
-            return true;
-        }
+    const buttons = panes.map((pane) => {
+        const lang = pane.dataset.lang;
+        const button = document.createElement("button");
+        button.className = "tab";
+        button.type = "button";
+        button.textContent = LANG_LABEL[lang] || lang;
+        button.setAttribute("role", "tab");
+        button.addEventListener("click", () => selectLang(lang));
+        bar.append(button);
+        return { button, pane, lang };
+    });
 
-        return false;
+    wrap.prepend(bar);
+
+    const apply = (lang) => {
+        const known = buttons.some((b) => b.lang === lang) ? lang : buttons[0].lang;
+        buttons.forEach(({ button, pane, lang: own }) => {
+            const on = own === known;
+            button.setAttribute("aria-selected", String(on));
+            pane.hidden = !on;
+        });
     };
 
-    const updateAiMenuVisibility = () => {
-        const aiGroup = document.getElementById("ai-study-group");
-        if (!aiGroup) return;
+    tabGroups.push(apply);
+    apply("python");
+});
 
-        if (isAiUrl()) {
-            aiGroup.removeAttribute("hidden");
-            aiGroup.style.display = "";
-        } else {
-            aiGroup.setAttribute("hidden", "");
-            aiGroup.style.display = "none";
+let storedLang = "python";
+try {
+    storedLang = localStorage.getItem(LANG_KEY) || "python";
+} catch {
+    /* ignore */
+}
+selectLang(storedLang, false);
+
+/* ==========================================================================
+   Animation engine
+   Every widget precomputes an array of frames: { stage, note }.
+   The player just swaps innerHTML, so playback is always deterministic.
+   ========================================================================== */
+
+const VIZ = {};
+
+/* ---- render helpers ---- */
+
+const cellsHTML = (arr, marks = {}, tags = {}) =>
+    `<div class="cells">${arr
+        .map((value, i) => {
+            const cls = marks[i] ? ` ${marks[i]}` : "";
+            const tag = tags[i] ? `<span class="cell-tag">${tags[i]}</span>` : "";
+            return `<div class="cell${cls}">${tag}<div class="cell-box">${esc(value)}</div><div class="cell-idx">${i}</div></div>`;
+        })
+        .join("")}</div>`;
+
+const barsHTML = (arr, marks = {}) => {
+    const max = Math.max(...arr, 1);
+    return `<div class="bars">${arr
+        .map((value, i) => {
+            const cls = marks[i] ? ` ${marks[i]}` : "";
+            const h = Math.round((value / max) * 155) + 12;
+            return `<div class="bar${cls}" style="height:${h}px"><span>${value}</span></div>`;
+        })
+        .join("")}</div>`;
+};
+
+const gridHTML = (rows, marks = {}) =>
+    `<div class="gridviz" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows
+        .map((row, r) =>
+            row
+                .map((value, c) => {
+                    const cls = marks[`${r},${c}`] || "";
+                    const empty = value === "" || value === null ? " is-empty" : "";
+                    return `<div class="gcell ${cls}${empty}">${esc(value ?? "")}</div>`;
+                })
+                .join("")
+        )
+        .join("")}</div>`;
+
+const svgHTML = (w, h, body) =>
+    `<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-hidden="true">${body}</svg>`;
+
+const nodeHTML = (x, y, label, state = "n-idle", r = 20, sub = "") => {
+    const dark = state !== "n-idle" ? " n-label-dark" : "";
+    return (
+        `<circle cx="${x}" cy="${y}" r="${r}" class="${state}" stroke-width="2"/>` +
+        `<text x="${x}" y="${y}" class="n-label${dark}">${esc(label)}</text>` +
+        (sub ? `<text x="${x}" y="${y + r + 14}" class="n-sub">${esc(sub)}</text>` : "")
+    );
+};
+
+const edgeHTML = (x1, y1, x2, y2, state = "e-idle") =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${state}"/>`;
+
+const clone = (a) => a.slice();
+
+/* ---- shared shapes ---- */
+
+const boxHTML = (x, y, w, h, label, state = "n-idle", sub = "") => {
+    const dark = state !== "n-idle" ? " n-label-dark" : "";
+    return (
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${state}" stroke-width="2"/>` +
+        `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}">${esc(label)}</text>` +
+        (sub ? `<text x="${x + w / 2}" y="${y + h + 14}" class="n-sub">${esc(sub)}</text>` : "")
+    );
+};
+
+const capHTML = (x, y, text, anchor = "middle") =>
+    `<text x="${x}" y="${y}" class="n-sub" style="text-anchor:${anchor}">${esc(text)}</text>`;
+
+const bandHTML = (x, y, w, h, label) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#28303a" stroke-dasharray="5 5"/>` +
+    capHTML(x + 12, y + 18, label, "start");
+
+const pathHTML = (d, state = "e-idle") => `<path d="${d}" class="${state}"/>`;
+
+/* gridHTML sizes cells for matrices; these tables hold addresses and states,
+   so they need the wider .is-text variant. */
+const dataGridHTML = (rows, marks = {}) =>
+    `<div class="gridviz is-text" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows
+        .map((row, r) =>
+            row
+                .map((value, c) => {
+                    const cls = marks[`${r},${c}`] || "";
+                    const empty = value === "" || value === null ? " is-empty" : "";
+                    return `<div class="gcell ${cls}${empty}">${esc(value ?? "")}</div>`;
+                })
+                .join("")
+        )
+        .join("")}</div>`;
+
+/* An arrow whose head is stroked, not filled - the .e-* classes set fill:none. */
+const arrowHTML = (x1, y1, x2, y2, state = "e-idle", label = "") => {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - 9 * Math.cos(a);
+    const hy = y2 - 9 * Math.sin(a);
+    const wing = 5;
+    const p1x = hx - wing * Math.sin(a);
+    const p1y = hy + wing * Math.cos(a);
+    const p2x = hx + wing * Math.sin(a);
+    const p2y = hy - wing * Math.cos(a);
+    return (
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${state}"/>` +
+        `<path d="M${p1x.toFixed(1)} ${p1y.toFixed(1)} L${x2} ${y2} L${p2x.toFixed(1)} ${p2y.toFixed(1)}" class="${state}"/>` +
+        (label ? capHTML((x1 + x2) / 2, Math.min(y1, y2) - 8, label) : "")
+    );
+};
+
+/* A sequence diagram: vertical lifelines with labelled arrows between them. */
+const seqHTML = (W, H, lanes, msgs, marks = []) => {
+    let s = "";
+    lanes.forEach((ln) => {
+        s += `<line x1="${ln.x}" y1="80" x2="${ln.x}" y2="${H - 10}" class="e-idle" stroke-dasharray="4 6"/>`;
+        s += boxHTML(ln.x - 84, 14, 168, 40, ln.label, ln.state || "n-idle", ln.sub || "");
+    });
+    msgs.forEach((m) => {
+        const x1 = lanes[m.from].x;
+        const x2 = lanes[m.to].x;
+        const dir = x2 > x1 ? 1 : -1;
+        s += arrowHTML(x1 + 4 * dir, m.y, x2 - 6 * dir, m.y, m.state || "e-idle", m.text);
+    });
+    marks.forEach((k) => {
+        s += capHTML(k.x, k.y, k.text, k.anchor || "middle");
+    });
+    return svgHTML(W, H, s);
+};
+
+/* ==========================================================================
+   Extra render helpers
+   ========================================================================== */
+
+/* A source listing with per-line state: marks is { lineIndex: "is-act" }. */
+const codeHTML = (lines, marks = {}) =>
+    `<div class="codeviz">${lines
+        .map((src, i) => {
+            const cls = marks[i] ? ` ${marks[i]}` : "";
+            return `<div class="cline${cls}"><span class="cline-no">${i + 1}</span><span class="cline-src">${esc(src)}</span></div>`;
+        })
+        .join("")}</div>`;
+
+/* Side-by-side panels. Each pane is { title, items, stack, empty }, where an
+   item is a string or { text, cls }. */
+const panesHTML = (panes) =>
+    `<div class="panes">${panes
+        .map((p) => {
+            const items = (p.items || []).map((it) => (typeof it === "string" ? { text: it } : it));
+            const body = items.length
+                ? `<div class="pane-items">${items
+                    .map((it) => `<div class="pane-item${it.cls ? ` ${it.cls}` : ""}">${esc(it.text)}</div>`)
+                    .join("")}</div>`
+                : `<div class="pane-empty">${esc(p.empty || "empty")}</div>`;
+            return `<div class="pane${p.stack ? " is-stack" : ""}"><div class="pane-title">${esc(p.title)}</div>${body}</div>`;
+        })
+        .join("")}</div>`;
+
+/* A horizontal time axis with events plotted on lanes. */
+const timelineHTML = (W, lanes, ticks, now) => {
+    const H = 44 + lanes.length * 54;
+    const x0 = 92;
+    const x1 = W - 24;
+    const at = (t) => x0 + (x1 - x0) * t;
+    let s = `<line x1="${x0}" y1="${H - 20}" x2="${x1}" y2="${H - 20}" class="e-idle"/>`;
+    ticks.forEach((t) => {
+        s += `<line x1="${at(t.at)}" y1="${H - 26}" x2="${at(t.at)}" y2="${H - 14}" class="e-idle"/>`;
+        s += capHTML(at(t.at), H - 2, t.label);
+    });
+    lanes.forEach((lane, i) => {
+        const y = 30 + i * 54;
+        s += capHTML(x0 - 10, y + 20, lane.label, "end");
+        s += `<line x1="${x0}" y1="${y + 15}" x2="${x1}" y2="${y + 15}" class="e-idle" stroke-dasharray="3 6"/>`;
+        (lane.marks || []).forEach((m) => {
+            const w = m.width ? (x1 - x0) * m.width : 0;
+            if (w) s += `<rect x="${at(m.at)}" y="${y + 2}" width="${w}" height="26" rx="5" class="${m.state || "n-idle"}" stroke-width="2"/>`;
+            else s += nodeHTML(at(m.at), y + 15, m.label || "", m.state || "n-idle", 12);
+            if (w) s += `<text x="${at(m.at) + w / 2}" y="${y + 15}" class="n-label${m.state && m.state !== "n-idle" ? " n-label-dark" : ""}">${esc(m.label || "")}</text>`;
+        });
+    });
+    if (now !== undefined) s += `<line x1="${at(now)}" y1="14" x2="${at(now)}" y2="${H - 14}" class="e-act"/>`;
+    return svgHTML(W, H, s);
+};
+
+/* ==========================================================================
+   Python widgets
+   ========================================================================== */
+
+/* Most widgets are object diagrams: a fixed set of boxes and arrows whose
+   states change frame by frame. A node is { x, y, w, h, label, iface?, sub? };
+   an edge is { a, b, id?, label?, off?, dash? }. A frame's state object is
+   { n: {id: state}, e: {edgeId: state}, sub: {id: text}, label: {id: text},
+     elabel: {edgeId: text}, caps: [[x, y, text, anchor]] }.
+   Node states: n-idle n-act n-cmp n-done n-out, plus "n-ghost" and "hide". */
+
+const edgeId = (e) => e.id || `${e.a}>${e.b}`;
+
+/* Where the line from box a towards box b leaves a's border. */
+const borderPt = (a, b, pad = 0) => {
+    const ax = a.x + a.w / 2;
+    const ay = a.y + a.h / 2;
+    const dx = b.x + b.w / 2 - ax;
+    const dy = b.y + b.h / 2 - ay;
+    if (Math.abs(dx) * a.h >= Math.abs(dy) * a.w) {
+        const sx = Math.sign(dx) || 1;
+        return [ax + sx * (a.w / 2 + pad), ay + (dy * (a.w / 2 + pad)) / Math.abs(dx || 1)];
+    }
+    const sy = Math.sign(dy) || 1;
+    return [ax + (dx * (a.h / 2 + pad)) / Math.abs(dy || 1), ay + sy * (a.h / 2 + pad)];
+};
+
+const linkHTML = (A, B, state = "e-idle", label = "", off = 0, dash = false) => {
+    let [x1, y1] = borderPt(A, B, 2);
+    let [x2, y2] = borderPt(B, A, 4);
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+    let ny = 0;
+    if (off) {
+        const nx = (-(y2 - y1) / len) * off;
+        ny = ((x2 - x1) / len) * off;
+        x1 += nx;
+        x2 += nx;
+        y1 += ny;
+        y2 += ny;
+    }
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - 9 * Math.cos(a);
+    const hy = y2 - 9 * Math.sin(a);
+    const wing = 5;
+    const da = dash ? ' stroke-dasharray="6 5"' : "";
+    let s =
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${state}"${da}/>` +
+        `<path d="M${(hx - wing * Math.sin(a)).toFixed(1)} ${(hy + wing * Math.cos(a)).toFixed(1)} ` +
+        `L${x2.toFixed(1)} ${y2.toFixed(1)} L${(hx + wing * Math.sin(a)).toFixed(1)} ${(hy - wing * Math.cos(a)).toFixed(1)}" class="${state}"/>`;
+    if (label) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const flat = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+        // A line pushed below its twin carries its label underneath, so paired labels never collide.
+        const below = ny > 0 && flat;
+        s += flat
+            ? capHTML(mx, below ? my + 15 : my - 7, label)
+            : capHTML(mx + 8, my + 4, label, "start");
+    }
+    return s;
+};
+
+const classHTML = (n, state = "n-idle", sub = "", label = n.label) => {
+    const { x, y, w, h } = n;
+    const ghost = state === "n-ghost";
+    const cls = ghost ? "n-idle" : state;
+    const dash = n.iface || ghost ? ' stroke-dasharray="6 4"' : "";
+    const dark = !ghost && state !== "n-idle" ? " n-label-dark" : "";
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}" stroke-width="2"${dash}/>`;
+    if (n.iface) {
+        s += `<text x="${x + w / 2}" y="${y + 13}" class="n-label${dark}" style="font-size:10px">\u00abinterface\u00bb</text>`;
+        s += `<text x="${x + w / 2}" y="${y + h / 2 + 7}" class="n-label${dark}">${esc(label)}</text>`;
+    } else if (ghost) {
+        s += `<text x="${x + w / 2}" y="${y + h / 2 + 4}" class="n-sub">${esc(label)}</text>`;
+    } else {
+        s += `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}">${esc(label)}</text>`;
+    }
+    if (sub) s += `<text x="${x + w / 2}" y="${y + h + 15}" class="n-sub">${esc(sub)}</text>`;
+    return s;
+};
+
+const headlineHTML = (x, y, text, anchor = "middle") =>
+    `<text x="${x}" y="${y}" class="vz-text" style="text-anchor:${anchor}">${esc(text)}</text>`;
+
+const scene = (W, H, nodes, edges, st = {}) => {
+    const ns = st.n || {};
+    const es = st.e || {};
+    const shown = (id) => (ns[id] ?? nodes[id].state ?? "n-idle") !== "hide";
+    let s = "";
+    edges.forEach((e) => {
+        const key = edgeId(e);
+        const state = es[key] ?? e.state ?? "e-idle";
+        if (state === "hide" || !shown(e.a) || !shown(e.b)) return;
+        const label = st.elabel?.[key] ?? e.label ?? "";
+        s += linkHTML(nodes[e.a], nodes[e.b], state, label, e.off || 0, e.dash);
+    });
+    Object.entries(nodes).forEach(([id, n]) => {
+        const state = ns[id] ?? n.state ?? "n-idle";
+        if (state === "hide") return;
+        s += classHTML(n, state, st.sub?.[id] ?? n.sub ?? "", st.label?.[id] ?? n.label);
+    });
+    (st.caps || []).forEach(([x, y, text, anchor]) => (s += headlineHTML(x, y, text, anchor)));
+    return svgHTML(W, H, s);
+};
+
+/* HTML building blocks for widgets that are lists rather than diagrams. */
+const chipHTML = (item) => {
+    const it = typeof item === "string" ? { t: item } : item;
+    return `<span class="chip${it.c ? ` ${it.c}` : ""}">${esc(it.t)}</span>`;
+};
+const rowHTML = (label, items) =>
+    `<div class="vrow"><span class="vrow-label">${esc(label)}</span><div class="chips">${items.map(chipHTML).join("")}</div></div>`;
+const stackHTML = (...parts) => `<div class="vstack">${parts.join("")}</div>`;
+
+
+/* ---- 1. CPython execution pipeline ---- */
+VIZ["py-exec-pipeline"] = {
+    title: "CPython execution pipeline: .py to running VM",
+    legend: [["lg-act", "current stage"], ["lg-done", "completed"], ["lg-idle", "waiting"]],
+    build() {
+        const nodes = {
+            src:  { x: 16,  y: 62, w: 120, h: 56, label: "app.py", sub: "source text" },
+            ast:  { x: 176, y: 62, w: 120, h: 56, label: "Lexer & AST", sub: "syntax tree" },
+            pyc:  { x: 336, y: 62, w: 128, h: 56, label: "Bytecode", sub: "__pycache__/*.pyc" },
+            vm:   { x: 504, y: 62, w: 120, h: 56, label: "CPython VM", sub: "eval loop" },
+        };
+        const edges = [
+            { a: "src", b: "ast", id: "e1", label: "parse" },
+            { a: "ast", b: "pyc", id: "e2", label: "compile" },
+            { a: "pyc", b: "vm",  id: "e3", label: "exec" },
+        ];
+        const f = (st, note) => ({ stage: scene(640, 180, nodes, edges, st), note });
+        return [
+            f({}, "Running <code>python3 app.py</code> feeds your source file through four stages."),
+            f({ n: { src: "n-act" } }, "CPython reads <code>app.py</code> as UTF-8 text from disk."),
+            f({ n: { src: "n-done", ast: "n-act" }, e: { e1: "e-act" } }, "The tokenizer strips <code>#</code> comments and parses indentation into an <b>AST</b>."),
+            f({ n: { src: "n-done", ast: "n-done", pyc: "n-act" }, e: { e1: "e-done", e2: "e-act" } }, "The compiler turns the AST into compact <b>bytecode</b> instructions (cached in <code>.pyc</code> for imports)."),
+            f({ n: { src: "n-done", ast: "n-done", pyc: "n-done", vm: "n-act" }, e: { e1: "e-done", e2: "e-done", e3: "e-act" } }, "The CPython Virtual Machine executes bytecode top to bottom — <code>def</code> and <code>class</code> run here."),
+            f({ n: { src: "n-done", ast: "n-done", pyc: "n-done", vm: "n-done" }, e: { e1: "e-done", e2: "e-done", e3: "e-done" } }, "<b>Conclusion.</b> CPython compiles to bytecode automatically and interprets it in one step — instant iteration, with runtime type checking."),
+        ];
+    },
+};
+
+/* ---- 2. Name binding: mutable alias vs immutable rebind ---- */
+VIZ["name-binding"] = {
+    title: "Variables are sticky labels pointing to heap objects",
+    legend: [["lg-act", "bound / updated"], ["lg-done", "shared / unchanged"], ["lg-out", "mutated in place"]],
+    options: [
+        { value: "mutable", label: "Mutable list (alias)" },
+        { value: "immutable", label: "Immutable int (rebind)" },
+    ],
+    build(opt = "mutable") {
+        if (opt === "immutable") {
+            const nodes = {
+                x: { x: 40,  y: 34, w: 120, h: 46, label: "name: x", sub: "local frame" },
+                y: { x: 40,  y: 112, w: 120, h: 46, label: "name: y", sub: "local frame" },
+                o1: { x: 310, y: 34, w: 180, h: 46, label: "int(10)", sub: "immutable · refcnt=1" },
+                o2: { x: 310, y: 112, w: 180, h: 46, label: "int(11)", sub: "new object · refcnt=1" },
+            };
+            const edges = [
+                { a: "x", b: "o1", id: "xo1", label: "binds" },
+                { a: "y", b: "o1", id: "yo1", label: "alias" },
+                { a: "y", b: "o2", id: "yo2", label: "rebinds" },
+            ];
+            const f = (st, note) => ({ stage: scene(540, 190, nodes, edges, st), note });
+            return [
+                f({ n: { y: "n-ghost", o2: "hide" }, e: { yo1: "hide", yo2: "hide" } }, "Setup: local frame on the left, heap objects on the right."),
+                f({ n: { x: "n-act", o1: "n-act", y: "n-ghost", o2: "hide" }, e: { xo1: "e-act", yo1: "hide", yo2: "hide" } }, "<code>x = 10</code> allocates <code>int(10)</code> on the heap and attaches label <code>x</code>."),
+                f({ n: { x: "n-done", y: "n-act", o1: "n-done", o2: "hide" }, e: { xo1: "e-done", yo1: "e-act", yo2: "hide" }, sub: { o1: "immutable · refcnt=2" } }, "<code>y = x</code> does NOT copy 10 — it attaches label <code>y</code> to the same object."),
+                f({ n: { x: "n-done", y: "n-act", o1: "n-done", o2: "n-act" }, e: { xo1: "e-done", yo1: "hide", yo2: "e-act" }, sub: { o1: "immutable · refcnt=1" } }, "<code>y = y + 1</code> cannot change <code>int(10)</code>; it creates a new <code>int(11)</code> and moves label <code>y</code>."),
+                f({ n: { x: "n-done", y: "n-done", o1: "n-done", o2: "n-done" }, e: { xo1: "e-done", yo1: "hide", yo2: "e-done" } }, "<b>Conclusion.</b> Rebinding an immutable never affects aliases: <code>x</code> stays <code>10</code> while <code>y</code> is <code>11</code>."),
+            ];
         }
+        const nodes = {
+            a: { x: 40,  y: 34, w: 120, h: 46, label: "name: a", sub: "local frame" },
+            b: { x: 40,  y: 112, w: 120, h: 46, label: "name: b", sub: "local frame" },
+            lst: { x: 300, y: 70, w: 200, h: 56, label: "list [1, 2]", sub: "mutable · refcnt=1" },
+        };
+        const edges = [
+            { a: "a", b: "lst", id: "al", label: "binds" },
+            { a: "b", b: "lst", id: "bl", label: "alias" },
+        ];
+        const f = (st, note) => ({ stage: scene(540, 190, nodes, edges, st), note });
+        return [
+            f({ n: { b: "n-ghost" }, e: { bl: "hide" } }, "Setup: names live in your frame; objects live on the heap."),
+            f({ n: { a: "n-act", lst: "n-act", b: "n-ghost" }, e: { al: "e-act", bl: "hide" } }, "<code>a = [1, 2]</code> creates one list object and binds <code>a</code> to it."),
+            f({ n: { a: "n-done", b: "n-act", lst: "n-done" }, e: { al: "e-done", bl: "e-act" }, sub: { lst: "mutable · refcnt=2" } }, "<code>b = a</code> attaches a second sticky label to the <b>same</b> list object."),
+            f({ n: { a: "n-done", b: "n-act", lst: "n-out" }, e: { al: "e-done", bl: "e-act" }, label: { lst: "list [1, 2, 3]" }, sub: { lst: "mutated in place!" } }, "<code>b.append(3)</code> mutates the shared list in place — both <code>a</code> and <code>b</code> see <code>[1, 2, 3]</code>."),
+            f({ n: { a: "n-done", b: "n-done", lst: "n-out" }, e: { al: "e-done", bl: "e-done" }, label: { lst: "list [1, 2, 3]" }, sub: { lst: "shared by a and b" } }, "<b>Conclusion.</b> Assignment never copies. Call <code>a.copy()</code> when you need an independent list."),
+        ];
+    },
+};
+
+/* ---- 3. Short-circuit evaluation ---- */
+VIZ["short-circuit"] = {
+    title: "Short-circuit evaluation returns the deciding operand",
+    legend: [["lg-cmp", "checking truthiness"], ["lg-done", "returned operand"], ["lg-out", "skipped"]],
+    build() {
+        const nodes = {
+            e1: { x: 20,  y: 62, w: 120, h: 56, label: '""', sub: "username (falsy)" },
+            e2: { x: 185, y: 62, w: 120, h: 56, label: '"Guest"', sub: "fallback (truthy)" },
+            e3: { x: 350, y: 62, w: 130, h: 56, label: "expensive()", sub: "never called" },
+            out: { x: 520, y: 62, w: 105, h: 56, label: "Result", sub: "?" },
+        };
+        const edges = [
+            { a: "e1", b: "e2", id: "s1", label: "or" },
+            { a: "e2", b: "e3", id: "s2", label: "or" },
+            { a: "e2", b: "out", id: "s3", label: "returns" },
+        ];
+        const f = (st, note) => ({ stage: scene(640, 180, nodes, edges, st), note });
+        return [
+            f({ e: { s3: "hide" } }, 'Evaluating <code>username or "Guest" or expensive()</code> left to right.'),
+            f({ n: { e1: "n-cmp" }, e: { s3: "hide" } }, 'Check operand 1: <code>""</code> is empty, so <code>bool("")</code> is <code>False</code>. Keep going.'),
+            f({ n: { e1: "n-idle", e2: "n-cmp" }, e: { s1: "e-act", s3: "hide" } }, 'Check operand 2: <code>"Guest"</code> is non-empty, so <code>bool("Guest")</code> is <code>True</code>!'),
+            f({ n: { e2: "n-done", e3: "n-out", out: "n-done" }, e: { s1: "e-done", s2: "hide", s3: "e-done" }, sub: { out: '"Guest"' } }, 'Short-circuit! <code>expensive()</code> is skipped completely and <code>"Guest"</code> is returned.'),
+            f({ n: { e2: "n-done", e3: "n-out", out: "n-done" }, e: { s1: "e-done", s2: "hide", s3: "e-done" }, sub: { out: '"Guest"' } }, "<b>Conclusion.</b> <code>or</code>/<code>and</code> stop at the first deciding value and return that value itself, saving work and guarding against errors."),
+        ];
+    },
+};
+
+/* ---- 4. String indexing & slicing ---- */
+VIZ["string-slicing"] = {
+    title: 'String slicing: word = "Python" -> word[1:5:2]',
+    legend: [["lg-cmp", "visiting index"], ["lg-done", "picked into slice"], ["lg-idle", "skipped"]],
+    build() {
+        const chars = ["P", "y", "t", "h", "o", "n"];
+        const tags = { 0: "0 / -6", 1: "1 / -5", 2: "2 / -4", 3: "3 / -3", 4: "4 / -2", 5: "5 / -1" };
+        const f = (marks, note) => ({ stage: cellsHTML(chars, marks, tags), note });
+        return [
+            f({}, 'String <code>"Python"</code> has positive indices <code>0..5</code> and negative indices <code>-6..-1</code>.'),
+            f({ 1: "is-window", 2: "is-window", 3: "is-window", 4: "is-window" }, "Slice <code>[1:5:2]</code> selects the half-open window <code>[1, 5)</code> — index <code>5</code> is excluded."),
+            f({ 1: "is-active", 2: "is-window", 3: "is-window", 4: "is-window" }, "Start at index <code>1</code>: pick <code>'y'</code>."),
+            f({ 1: "is-done", 2: "is-dim", 3: "is-active", 4: "is-window" }, "Step by <code>+2</code> to index <code>3</code>: pick <code>'h'</code>."),
+            f({ 1: "is-done", 2: "is-dim", 3: "is-done", 4: "is-dim", 5: "is-out" }, "Next index <code>5</code> reaches stop bound — loop ends. New string <code>\"yh\"</code> returned."),
+            f({ 1: "is-done", 3: "is-done" }, "<b>Conclusion.</b> Slicing is always half-open <code>[start:stop:step]</code> and returns a new string without mutating the original."),
+        ];
+    },
+};
+
+/* ---- 5. Control flow branching ---- */
+VIZ["control-flow"] = {
+    title: "if / elif / else: first matching branch wins",
+    legend: [["lg-cmp", "testing condition"], ["lg-done", "taken branch"], ["lg-out", "false / skipped"]],
+    build() {
+        const lines = [
+            "def classify(status):   # status = 404",
+            "    if 200 <= status < 300:",
+            '        return "success"',
+            "    elif 400 <= status < 500:",
+            '        return "client_error"',
+            "    elif status >= 500:",
+            '        return "server_error"',
+            "    else:",
+            '        return "other"',
+        ];
+        const f = (m, note) => ({ stage: codeHTML(lines, m), note });
+        return [
+            f({ 0: "is-act" }, "Call <code>classify(404)</code>. Conditions are evaluated strictly top to bottom."),
+            f({ 1: "is-cmp" }, "Test <code>200 <= 404 < 300</code> → <code>False</code>. Skip its body."),
+            f({ 1: "is-out", 3: "is-cmp" }, "Test <code>400 <= 404 < 500</code> → <code>True</code>!"),
+            f({ 3: "is-done", 4: "is-act" }, 'Execute body and return <code>"client_error"</code>.'),
+            f({ 4: "is-done", 5: "is-out", 7: "is-out" }, "Remaining <code>elif</code>/<code>else</code> branches are never tested — zero fall-through."),
+            f({ 4: "is-done" }, "<b>Conclusion.</b> Order mutually exclusive branches from most specific (or most common) to general; use early returns to stay flat."),
+        ];
+    },
+};
+
+/* ---- 6. Loop iteration with enumerate & else ---- */
+VIZ["loop-iteration"] = {
+    title: "for / else loop: else runs only if break never triggers",
+    legend: [["lg-cmp", "checking element"], ["lg-done", "passed / else ran"], ["lg-out", "skipped"]],
+    build() {
+        const nums = [2, 4, 6, 8];
+        const tags = { 0: "i=0", 1: "i=1", 2: "i=2", 3: "i=3" };
+        const f = (m, note) => ({ stage: cellsHTML(nums, m, tags), note });
+        return [
+            f({}, "Searching <code>[2, 4, 6, 8]</code> for an odd number using <code>for ... else</code>."),
+            f({ 0: "is-cmp" }, "<code>i=0, n=2</code>: <code>2 % 2 != 0</code> is <code>False</code>."),
+            f({ 0: "is-done", 1: "is-cmp" }, "<code>i=1, n=4</code>: <code>4 % 2 != 0</code> is <code>False</code>."),
+            f({ 0: "is-done", 1: "is-done", 2: "is-cmp" }, "<code>i=2, n=6</code>: <code>6 % 2 != 0</code> is <code>False</code>."),
+            f({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-cmp" }, "<code>i=3, n=8</code>: <code>8 % 2 != 0</code> is <code>False</code>."),
+            f({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, 'Loop exhausted without hitting <code>break</code> → <code>else:</code> runs and prints <code>"All even"</code>. <b>Conclusion.</b> Think of loop <code>else</code> as "no-break".'),
+        ];
+    },
+};
+
+/* ---- 7. List dynamic array resize ---- */
+VIZ["list-resize"] = {
+    title: "List append() amortized O(1) via geometric overallocation",
+    legend: [["lg-act", "appending"], ["lg-done", "occupied slot"], ["lg-idle", "pre-allocated spare"]],
+    build() {
+        const f = (arr, m, t, note) => ({ stage: cellsHTML(arr, m, t), note });
+        return [
+            f(["10", "20", "30", "·"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-ghost" }, { 3: "spare" }, "List of length 3 inside a backing C array of capacity 4 (1 spare slot)."),
+            f(["10", "20", "30", "40"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-active" }, { 3: "O(1)" }, "<code>append(40)</code> drops straight into the spare slot — instant <code>O(1)</code>."),
+            f(["10", "20", "30", "40"], { 0: "is-cmp", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, {}, "Now capacity is full (4/4). Next <code>append(50)</code> triggers a resize!"),
+            f(["10", "20", "30", "40", "50", "·", "·", "·"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-active", 5: "is-ghost", 6: "is-ghost", 7: "is-ghost" }, { 4: "new", 7: "cap=8" }, "CPython allocates a larger array (cap 8), copies the 4 pointers, and writes <code>50</code>."),
+            f(["10", "20", "30", "40", "50", "60", "·", "·"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-active", 6: "is-ghost", 7: "is-ghost" }, { 5: "O(1)" }, "Subsequent appends are <code>O(1)</code> again until capacity 8 fills."),
+            f(["10", "20", "30", "40", "50", "60", "·", "·"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-done", 6: "is-ghost", 7: "is-ghost" }, {}, "<b>Conclusion.</b> Overallocation spreads resize cost across many appends so <code>append()</code> is <code>O(1)</code> amortized, while <code>insert(0)</code> always shifts all elements in <code>O(n)</code>."),
+        ];
+    },
+};
+
+/* ---- 8. Dict hash table lookup ---- */
+VIZ["dict-hash-lookup"] = {
+    title: 'Dict O(1) lookup: user["role"]',
+    legend: [["lg-act", "hashing / probing"], ["lg-done", "key matched"], ["lg-idle", "other buckets"]],
+    build() {
+        const nodes = {
+            key: { x: 20,  y: 72, w: 120, h: 50, label: '"role"', sub: "lookup key" },
+            hfn: { x: 185, y: 72, w: 130, h: 50, label: "hash(key) % 4", sub: "slot index" },
+            b0:  { x: 375, y: 12, w: 230, h: 36, label: '0: "name" -> "Ana"' },
+            b1:  { x: 375, y: 56, w: 230, h: 36, label: "1: <empty>" },
+            b2:  { x: 375, y: 100, w: 230, h: 36, label: '2: "role" -> "admin"' },
+            b3:  { x: 375, y: 144, w: 230, h: 36, label: "3: <empty>" },
+        };
+        const edges = [
+            { a: "key", b: "hfn", id: "e1", label: "hash" },
+            { a: "hfn", b: "b2",  id: "e2", label: "slot 2" },
+        ];
+        const f = (st, note) => ({ stage: scene(630, 194, nodes, edges, st), note });
+        return [
+            f({ e: { e2: "hide" } }, 'Looking up <code>user["role"]</code> without scanning every entry.'),
+            f({ n: { key: "n-act", hfn: "n-act" }, e: { e1: "e-act", e2: "hide" } }, 'CPython hashes <code>"role"</code> and masks the hash to table index <code>2</code>.'),
+            f({ n: { key: "n-done", hfn: "n-done", b2: "n-cmp" }, e: { e1: "e-done", e2: "e-act" } }, 'Jump directly to bucket <code>2</code> and verify key equality (<code>"role" == "role"</code>).'),
+            f({ n: { key: "n-done", hfn: "n-done", b2: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, 'Match! Return <code>"admin"</code> in <code>O(1)</code> average time.'),
+            f({ n: { key: "n-done", hfn: "n-done", b2: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "<b>Conclusion.</b> Hashing turns key lookup into direct bucket indexing — which is why keys must be hashable (immutable)."),
+        ];
+    },
+};
+
+/* ---- 9. Comprehension filter + transform pipeline ---- */
+VIZ["comprehension-pipeline"] = {
+    title: "Comprehension pipeline: [n * n for n in [1, 2, 3, 4] if n % 2 == 0]",
+    legend: [["lg-cmp", "testing filter"], ["lg-out", "filtered out"], ["lg-done", "appended to result"]],
+    build() {
+        const mk = (src, flt, out, note) => ({
+            stage: panesHTML([
+                { title: "Input", items: src },
+                { title: "if n % 2 == 0", items: flt },
+                { title: "Output (n * n)", items: out },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "1" }, { text: "2" }, { text: "3" }, { text: "4" }], [], [], "Start with input <code>[1, 2, 3, 4]</code> and an empty result list."),
+            mk([{ text: "1", state: "is-cmp" }, { text: "2" }, { text: "3" }, { text: "4" }], [{ text: "1 % 2 == 0 -> False", state: "is-out" }], [], "<code>n = 1</code> fails the filter and is dropped."),
+            mk([{ text: "1", state: "is-ghost" }, { text: "2", state: "is-act" }, { text: "3" }, { text: "4" }], [{ text: "2 % 2 == 0 -> True", state: "is-done" }], [{ text: "4", state: "is-done" }], "<code>n = 2</code> passes! Transform <code>2 * 2 = 4</code> and append."),
+            mk([{ text: "1", state: "is-ghost" }, { text: "2", state: "is-ghost" }, { text: "3", state: "is-cmp" }, { text: "4" }], [{ text: "3 % 2 == 0 -> False", state: "is-out" }], [{ text: "4", state: "is-done" }], "<code>n = 3</code> fails the filter and is dropped."),
+            mk([{ text: "1", state: "is-ghost" }, { text: "2", state: "is-ghost" }, { text: "3", state: "is-ghost" }, { text: "4", state: "is-act" }], [{ text: "4 % 2 == 0 -> True", state: "is-done" }], [{ text: "4", state: "is-done" }, { text: "16", state: "is-done" }], "<code>n = 4</code> passes! Transform <code>4 * 2 -> 16</code> and append."),
+            mk([{ text: "done", state: "is-done" }], [], [{ text: "4", state: "is-done" }, { text: "16", state: "is-done" }], "<b>Conclusion.</b> A comprehension streams items through filter -> transform -> <code>LIST_APPEND</code> in one fast, readable expression."),
+        ];
+    },
+};
+
+/* ---- 10. Mutable default argument bug vs fix ---- */
+VIZ["call-stack-defaults"] = {
+    title: "Default arguments are evaluated once at def time",
+    legend: [["lg-act", "current call"], ["lg-out", "shared list mutated!"], ["lg-done", "fresh list"]],
+    options: [
+        { value: "bug", label: "Bug: items=[]" },
+        { value: "fix", label: "Fix: items=None" },
+    ],
+    build(opt = "bug") {
+        if (opt === "fix") {
+            const mk = (c1, c2, heap, note) => ({
+                stage: panesHTML([
+                    { title: "Call 1: good(1)", items: c1 },
+                    { title: "Call 2: good(2)", items: c2 },
+                    { title: "Heap lists", items: heap },
+                ]),
+                note,
+            });
+            return [
+                mk([], [], [{ text: "default = None", state: "is-done" }], "<code>def good(val, items=None):</code> stores immutable <code>None</code> as the default."),
+                mk([{ text: "items is None -> []", state: "is-act" }], [], [{ text: "list#1: [1]", state: "is-done" }], "Call 1 creates a brand-new <code>list#1</code> and appends <code>1</code>."),
+                mk([{ text: "returned [1]", state: "is-done" }], [{ text: "items is None -> []", state: "is-act" }], [{ text: "list#1: [1]", state: "is-done" }, { text: "list#2: [2]", state: "is-done" }], "Call 2 sees <code>None</code> again, allocates a fresh <code>list#2</code>, and appends <code>2</code>."),
+                mk([{ text: "[1]", state: "is-done" }], [{ text: "[2]", state: "is-done" }], [{ text: "list#1: [1]", state: "is-done" }, { text: "list#2: [2]", state: "is-done" }], "<b>Conclusion.</b> Always use <code>None</code> as the sentinel default and instantiate mutable containers inside the function body."),
+            ];
+        }
+        const mk = (fnObj, call, note) => ({
+            stage: panesHTML([
+                { title: "bad.__defaults__", items: fnObj },
+                { title: "Calls", items: call },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "list#0: []", state: "is-act" }], [], "When <code>def bad(val, items=[]):</code> runs, Python creates <b>one</b> list and saves it in <code>bad.__defaults__</code>."),
+            mk([{ text: "list#0: [1]", state: "is-out" }], [{ text: "bad(1) -> [1]", state: "is-act" }], "Call 1 mutates <code>list#0</code> in place to <code>[1]</code>."),
+            mk([{ text: "list#0: [1, 2]", state: "is-out" }], [{ text: "bad(1) -> [1]", state: "is-done" }, { text: "bad(2) -> [1, 2] !", state: "is-out" }], "Call 2 reuses the <b>exact same</b> <code>list#0</code> — leaking state from Call 1!"),
+            mk([{ text: "list#0: [1, 2]", state: "is-out" }], [{ text: "Switch to Fix tab ->", state: "is-done" }], "<b>Conclusion.</b> Never put <code>[]</code> or <code>{}</code> in a default parameter; switch to the <b>Fix</b> variant to see the safe pattern."),
+        ];
+    },
+};
+
+/* ---- 11. Class & instance attribute lookup ---- */
+VIZ["class-instance-lookup"] = {
+    title: "Attribute lookup: instance __dict__ -> class -> parent",
+    legend: [["lg-cmp", "checking"], ["lg-done", "found"], ["lg-idle", "not checked"]],
+    build() {
+        const nodes = {
+            inst: { x: 20,  y: 55, w: 175, h: 72, label: "acct (SavingsAccount)", sub: "owner='Ana', balance=150" },
+            cls:  { x: 235, y: 55, w: 175, h: 72, label: "SavingsAccount", sub: "apply_interest()" },
+            base: { x: 450, y: 55, w: 175, h: 72, label: "BankAccount", sub: "currency='USD', deposit()" },
+        };
+        const edges = [
+            { a: "inst", b: "cls",  id: "e1", label: "__class__" },
+            { a: "cls",  b: "base", id: "e2", label: "inherits" },
+        ];
+        const f = (st, note) => ({ stage: scene(640, 180, nodes, edges, st), note });
+        return [
+            f({}, "Evaluating <code>acct.currency</code> on a <code>SavingsAccount</code> instance."),
+            f({ n: { inst: "n-cmp" } }, "Step 1: Check <code>acct.__dict__</code> — has <code>owner</code> and <code>balance</code>, not <code>currency</code>."),
+            f({ n: { inst: "n-idle", cls: "n-cmp" }, e: { e1: "e-act" } }, "Step 2: Check <code>SavingsAccount.__dict__</code> — not found there either."),
+            f({ n: { cls: "n-idle", base: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "Step 3: Check parent <code>BankAccount.__dict__</code> — found <code>currency = 'USD'</code>!"),
+            f({ n: { base: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "<b>Conclusion.</b> Instance attributes shadow class attributes; methods and shared constants live once on the class rather than being copied per instance."),
+        ];
+    },
+};
+
+/* ---- 12. Exception propagation up the call stack ---- */
+VIZ["exception-propagation"] = {
+    title: "Exception unwinding: try -> except -> finally",
+    legend: [["lg-act", "executing"], ["lg-out", "exception raised"], ["lg-done", "caught / cleaned up"]],
+    build() {
+        const nodes = {
+            main:  { x: 30,  y: 58, w: 165, h: 66, label: "parse_port('abc')", sub: "try / except / finally" },
+            inner: { x: 245, y: 58, w: 150, h: 66, label: "int('abc')", sub: "raises ValueError" },
+            hand:  { x: 445, y: 20, w: 170, h: 52, label: "except ValueError", sub: "handles error" },
+            fin:   { x: 445, y: 98, w: 170, h: 52, label: "finally:", sub: "always runs" },
+        };
+        const edges = [
+            { a: "main",  b: "inner", id: "e1", label: "call" },
+            { a: "inner", b: "hand",  id: "e2", label: "unwind" },
+            { a: "hand",  b: "fin",   id: "e3", label: "then" },
+        ];
+        const f = (st, note) => ({ stage: scene(640, 174, nodes, edges, st), note });
+        return [
+            f({}, "Entering <code>try: port = int('abc')</code>."),
+            f({ n: { main: "n-act", inner: "n-act" }, e: { e1: "e-act" } }, "<code>parse_port</code> calls <code>int('abc')</code> inside the <code>try</code> block."),
+            f({ n: { inner: "n-out" }, e: { e1: "e-done" } }, "<code>int('abc')</code> raises <code>ValueError</code> — normal execution stops immediately."),
+            f({ n: { inner: "n-out", hand: "n-done" }, e: { e2: "e-act" } }, "Stack unwinds to matching <code>except ValueError</code>; <code>else:</code> is skipped."),
+            f({ n: { hand: "n-done", fin: "n-act" }, e: { e2: "e-done", e3: "e-act" } }, "<code>finally:</code> executes regardless of whether an exception happened."),
+            f({ n: { hand: "n-done", fin: "n-done" }, e: { e2: "e-done", e3: "e-done" } }, "<b>Conclusion.</b> Catch specific exceptions so unexpected bugs still surface; put guaranteed cleanup in <code>finally</code> or a <code>with</code> block."),
+        ];
+    },
+};
+
+/* ---- 13. Context manager file lifecycle ---- */
+VIZ["context-manager-file"] = {
+    title: "with open(...) guarantees file.close() even on error",
+    legend: [["lg-act", "active step"], ["lg-out", "error in body"], ["lg-done", "closed safely"]],
+    build() {
+        const nodes = {
+            enter: { x: 20,  y: 62, w: 145, h: 56, label: "__enter__()", sub: "open OS file handle" },
+            body:  { x: 205, y: 62, w: 175, h: 56, label: "with body", sub: "read / parse JSON" },
+            exit:  { x: 420, y: 62, w: 195, h: 56, label: "__exit__(exc...)", sub: "flush & close handle" },
+        };
+        const edges = [
+            { a: "enter", b: "body", id: "e1", label: "as f" },
+            { a: "body",  b: "exit", id: "e2", label: "always" },
+        ];
+        const f = (st, note) => ({ stage: scene(635, 180, nodes, edges, st), note });
+        return [
+            f({}, "Entering <code>with cfg.open('r', encoding='utf-8') as f:</code>."),
+            f({ n: { enter: "n-act" } }, "<code>__enter__()</code> opens the file descriptor and binds it to <code>f</code>."),
+            f({ n: { enter: "n-done", body: "n-act" }, e: { e1: "e-act" } }, "Your code reads from <code>f</code> inside the <code>with</code> block."),
+            f({ n: { enter: "n-done", body: "n-out" }, e: { e1: "e-done" } }, "Even if <code>json.load(f)</code> raises <code>JSONDecodeError</code> midway..."),
+            f({ n: { enter: "n-done", body: "n-out", exit: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "...Python still calls <code>__exit__()</code> immediately, flushing and closing the OS file descriptor before propagating the error."),
+            f({ n: { enter: "n-done", exit: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "<b>Conclusion.</b> Always use <code>with open(...)</code> — it eliminates leaked file descriptors and truncated writes."),
+        ];
+    },
+};
+
+/* ---- 14. Reference counting + cyclic GC ---- */
+VIZ["refcount-gc"] = {
+    title: "CPython memory: refcounting + generational cycle GC",
+    legend: [["lg-act", "refcount updated"], ["lg-out", "unreachable cycle"], ["lg-done", "freed"]],
+    build() {
+        const nodes = {
+            va: { x: 25,  y: 26, w: 100, h: 42, label: "var: a" },
+            vb: { x: 25,  y: 112, w: 100, h: 42, label: "var: b" },
+            na: { x: 215, y: 26, w: 165, h: 48, label: "Node A", sub: "refcnt = 1" },
+            nb: { x: 215, y: 112, w: 165, h: 48, label: "Node B", sub: "refcnt = 1" },
+            gc: { x: 455, y: 66, w: 155, h: 52, label: "Cyclic GC", sub: "gen 0 / 1 / 2" },
+        };
+        const edges = [
+            { a: "va", b: "na", id: "ea" },
+            { a: "vb", b: "nb", id: "eb" },
+            { a: "na", b: "nb", id: "ab", label: ".peer", off: -10 },
+            { a: "nb", b: "na", id: "ba", label: ".peer", off: -10 },
+            { a: "gc", b: "na", id: "ga", label: "sweep" },
+            { a: "gc", b: "nb", id: "gb" },
+        ];
+        const f = (st, note) => ({ stage: scene(630, 186, nodes, edges, st), note });
+        return [
+            f({ e: { ab: "hide", ba: "hide", ga: "hide", gb: "hide" } }, "Two objects <code>Node A</code> and <code>Node B</code> each start with <code>refcnt = 1</code>."),
+            f({ n: { na: "n-act", nb: "n-act" }, e: { ab: "e-act", ba: "e-act", ga: "hide", gb: "hide" }, sub: { na: "refcnt = 2", nb: "refcnt = 2" } }, "<code>a.peer = b; b.peer = a</code> creates a cycle — both refcounts rise to <code>2</code>."),
+            f({ n: { va: "n-ghost", vb: "n-ghost", na: "n-out", nb: "n-out" }, e: { ea: "hide", eb: "hide", ab: "e-act", ba: "e-act", ga: "hide", gb: "hide" }, sub: { na: "refcnt = 1 (leaked!)", nb: "refcnt = 1 (leaked!)" } }, "<code>del a, b</code> drops external names, yet refcounts stay at <code>1</code> because A and B point to each other."),
+            f({ n: { va: "n-ghost", vb: "n-ghost", na: "n-out", nb: "n-out", gc: "n-act" }, e: { ea: "hide", eb: "hide", ab: "e-act", ba: "e-act", ga: "e-act", gb: "e-act" } }, "CPython's <b>generational cyclic GC</b> traces containers and discovers A & B have zero external roots."),
+            f({ n: { va: "n-ghost", vb: "n-ghost", na: "n-done", nb: "n-done", gc: "n-done" }, e: { ea: "hide", eb: "hide", ab: "hide", ba: "hide", ga: "e-done", gb: "e-done" }, sub: { na: "freed", nb: "freed" } }, "<b>Conclusion.</b> Refcounting frees acyclic objects immediately; the cyclic GC cleans up unreachable reference cycles."),
+        ];
+    },
+};
+
+/* ---- 15. LEGB & late-binding closure ---- */
+VIZ["legb-closure"] = {
+    title: "Closures capture variable cells, not snapshot values",
+    legend: [["lg-act", "cell / binding"], ["lg-out", "late-binding bug"], ["lg-done", "captured cleanly"]],
+    options: [
+        { value: "late", label: "Late-binding trap" },
+        { value: "fixed", label: "Fix: lambda i=i" },
+    ],
+    build(opt = "late") {
+        if (opt === "fixed") {
+            const mk = (fns, call, note) => ({
+                stage: panesHTML([
+                    { title: "Functions (default arg)", items: fns },
+                    { title: "Call results", items: call },
+                ]),
+                note,
+            });
+            return [
+                mk([{ text: "fn0: default i=0", state: "is-done" }], [], "Iteration 0: default arg <code>i=0</code> is evaluated eagerly and stored on <code>fn0</code>."),
+                mk([{ text: "fn0: i=0", state: "is-done" }, { text: "fn1: i=1", state: "is-done" }, { text: "fn2: i=2", state: "is-done" }], [], "Each lambda gets its own snapshot default: <code>0</code>, <code>1</code>, <code>2</code>."),
+                mk([{ text: "fn0: i=0", state: "is-done" }, { text: "fn1: i=1", state: "is-done" }, { text: "fn2: i=2", state: "is-done" }], [{ text: "fn0() -> 0", state: "is-done" }, { text: "fn1() -> 1", state: "is-done" }, { text: "fn2() -> 2", state: "is-done" }], "<b>Conclusion.</b> Default arguments bind at definition time, giving <code>[0, 1, 2]</code>."),
+            ];
+        }
+        const mk = (cell, fns, call, note) => ({
+            stage: panesHTML([
+                { title: "Shared cell i", items: cell },
+                { title: "Lambdas", items: fns },
+                { title: "Call results", items: call },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "i = 0", state: "is-act" }], [{ text: "fn0 -> cell(i)" }], [], "Loop <code>i = 0</code>: <code>fn0</code> stores a pointer to the shared cell <code>i</code>."),
+            mk([{ text: "i = 1", state: "is-act" }], [{ text: "fn0 -> cell(i)" }, { text: "fn1 -> cell(i)" }], [], "Loop <code>i = 1</code>: <code>fn1</code> points to the <b>same</b> cell <code>i</code>."),
+            mk([{ text: "i = 2 (final)", state: "is-out" }], [{ text: "fn0 -> cell(i)" }, { text: "fn1 -> cell(i)" }, { text: "fn2 -> cell(i)" }], [], "Loop finishes with <code>cell(i) == 2</code>. None of the lambdas has run yet!"),
+            mk([{ text: "i = 2", state: "is-out" }], [{ text: "fn0..fn2 -> 2", state: "is-out" }], [{ text: "[2, 2, 2] !", state: "is-out" }], "<b>Conclusion.</b> All three lambdas read <code>cell(i)</code> at call time and return <code>2</code>. Switch to <b>Fix</b> to capture early."),
+        ];
+    },
+};
+
+/* ---- 16. Function parameter binding ---- */
+VIZ["arg-binding"] = {
+    title: 'Binding request("GET", "/items", 10, "Accept", retries=3, page=2)',
+    legend: [["lg-act", "binding slot"], ["lg-done", "bound"], ["lg-idle", "waiting"]],
+    build() {
+        const mk = (call, slots, note) => ({
+            stage: panesHTML([
+                { title: "Call arguments", items: call },
+                { title: "Parameter slots", items: slots },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: '"GET"' }, { text: '"/items"' }, { text: "10" }, { text: '"Accept"' }, { text: "retries=3" }, { text: "page=2" }], [{ text: "pos-only (/): method, url" }, { text: "std: timeout=5" }, { text: "*headers: ()" }, { text: "kw-only (*): retries=1" }, { text: "**query: {}" }], "Python matches call arguments into 5 ordered parameter zones."),
+            mk([{ text: '"GET"', state: "is-act" }, { text: '"/items"', state: "is-act" }, { text: "10" }, { text: '"Accept"' }, { text: "retries=3" }, { text: "page=2" }], [{ text: 'method="GET", url="/items"', state: "is-done" }, { text: "std: timeout=5" }, { text: "*headers: ()" }, { text: "kw-only (*): retries=1" }, { text: "**query: {}" }], "Positional-only params before <code>/</code> bind first; passing them by name would raise <code>TypeError</code>."),
+            mk([{ text: "10", state: "is-act" }, { text: '"Accept"', state: "is-act" }, { text: "retries=3" }, { text: "page=2" }], [{ text: 'method="GET", url="/items"', state: "is-done" }, { text: "timeout = 10", state: "is-done" }, { text: 'headers = ("Accept",)', state: "is-done" }, { text: "kw-only (*): retries=1" }, { text: "**query: {}" }], "Standard param binds <code>timeout=10</code>; extra positional args collect into tuple <code>*headers</code>."),
+            mk([{ text: "retries=3", state: "is-act" }, { text: "page=2", state: "is-act" }], [{ text: 'method="GET", url="/items"', state: "is-done" }, { text: "timeout = 10", state: "is-done" }, { text: 'headers = ("Accept",)', state: "is-done" }, { text: "retries = 3", state: "is-done" }, { text: "query = {'page': 2}", state: "is-done" }], "<b>Conclusion.</b> Keyword-only params after <code>*</code> bind by name, and leftover keywords sweep into <code>**query</code>."),
+        ];
+    },
+};
+
+/* ---- 17. Structural pattern matching ---- */
+VIZ["pattern-matching"] = {
+    title: 'match {"type": "click", "pos": [12, 34], "ts": 999}',
+    legend: [["lg-cmp", "checking pattern"], ["lg-done", "matched & bound"], ["lg-out", "not reached"]],
+    build() {
+        const lines = [
+            "match event:",
+            '    case {"type": "click", "pos": [x, y]} if x >= 0:',
+            '        return f"Click at ({x}, {y})"',
+            "    case Point(x=0, y=0):",
+            '        return "Origin"',
+            "    case _:",
+            '        return "Unhandled"',
+        ];
+        const f = (m, note) => ({ stage: codeHTML(lines, m), note });
+        return [
+            f({ 0: "is-act" }, 'Subject is <code>{"type": "click", "pos": [12, 34], "ts": 999}</code>.'),
+            f({ 1: "is-cmp" }, 'Case 1: dict has <code>"type" == "click"</code> and 2-element sequence <code>"pos"</code>; extra key <code>"ts"</code> is ignored!'),
+            f({ 1: "is-act" }, "Bind <code>x = 12, y = 34</code>, then evaluate guard <code>if x >= 0</code> -> <code>True</code>."),
+            f({ 1: "is-done", 2: "is-done", 3: "is-out", 5: "is-out" }, '<b>Conclusion.</b> Case 1 matches and returns <code>"Click at (12, 34)"</code>; later cases are skipped.'),
+        ];
+    },
+};
+
+/* ---- 18. Unicode code points -> UTF-8 bytes ---- */
+VIZ["unicode-utf8"] = {
+    title: 'UTF-8 encoding: "café" (4 code points -> 5 bytes)',
+    legend: [["lg-act", "encoding char"], ["lg-done", "1-byte ASCII"], ["lg-cmp", "2-byte UTF-8"]],
+    build() {
+        const mk = (cp, b, note) => ({
+            stage: panesHTML([
+                { title: "str (Unicode code points)", items: cp },
+                { title: "bytes (UTF-8 octets)", items: b },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "'c' U+0063" }, { text: "'a' U+0061" }, { text: "'f' U+0066" }, { text: "'é' U+00E9" }], [], 'In memory, <code>"café"</code> has <code>len(s) == 4</code> Unicode code points.'),
+            mk([{ text: "'c' U+0063", state: "is-done" }, { text: "'a' U+0061", state: "is-done" }, { text: "'f' U+0066", state: "is-done" }, { text: "'é' U+00E9" }], [{ text: "0x63", state: "is-done" }, { text: "0x61", state: "is-done" }, { text: "0x66", state: "is-done" }], "ASCII code points (<code>U+0000..U+007F</code>) encode to 1 byte each."),
+            mk([{ text: "'c' U+0063", state: "is-done" }, { text: "'a' U+0061", state: "is-done" }, { text: "'f' U+0066", state: "is-done" }, { text: "'é' U+00E9", state: "is-cmp" }], [{ text: "0x63", state: "is-done" }, { text: "0x61", state: "is-done" }, { text: "0x66", state: "is-done" }, { text: "0xc3", state: "is-cmp" }, { text: "0xa9", state: "is-cmp" }], "<code>'é' (U+00E9)</code> needs 2 bytes in UTF-8: <code>\\xc3\\xa9</code>."),
+            mk([{ text: "len(str) = 4", state: "is-done" }], [{ text: "len(bytes) = 5", state: "is-cmp" }], "<b>Conclusion.</b> Decode bytes at input boundaries and encode to UTF-8 at output boundaries — never assume 1 char == 1 byte."),
+        ];
+    },
+};
+
+/* ---- 19. C3 MRO diamond & cooperative super() ---- */
+VIZ["mro-diamond"] = {
+    title: "C3 MRO for Diamond(Left, Right) -> [Diamond, Left, Right, Base]",
+    legend: [["lg-act", "active in super()"], ["lg-done", "visited once"], ["lg-idle", "pending"]],
+    build() {
+        const nodes = {
+            D: { x: 250, y: 12,  w: 130, h: 42, label: "1. Diamond" },
+            L: { x: 110, y: 74,  w: 130, h: 42, label: "2. Left" },
+            R: { x: 390, y: 74,  w: 130, h: 42, label: "3. Right" },
+            B: { x: 250, y: 136, w: 130, h: 42, label: "4. Base" },
+        };
+        const edges = [
+            { a: "D", b: "L", id: "dl", label: "super()" },
+            { a: "L", b: "R", id: "lr", label: "super() -> MRO next!", dash: true },
+            { a: "R", b: "B", id: "rb", label: "super()" },
+            { a: "D", b: "R", id: "dr" },
+            { a: "L", b: "B", id: "lb" },
+        ];
+        const f = (st, note) => ({ stage: scene(630, 190, nodes, edges, st), note });
+        return [
+            f({ e: { lr: "hide" } }, "Diamond inheritance: both <code>Left</code> and <code>Right</code> inherit from <code>Base</code>."),
+            f({ n: { D: "n-act" }, e: { lr: "hide" } }, "Call <code>Diamond().trace()</code> -> starts at <code>Diamond</code>, calls <code>super().trace()</code>."),
+            f({ n: { D: "n-done", L: "n-act" }, e: { dl: "e-act", lr: "hide" } }, "Next in MRO is <code>Left</code>. Inside <code>Left</code>, <code>super()</code> does NOT jump to <code>Base</code>..."),
+            f({ n: { D: "n-done", L: "n-done", R: "n-act" }, e: { dl: "e-done", lr: "e-act" } }, "...<code>super()</code> steps across to <code>Right</code> (the next class in <code>Diamond.__mro__</code>)!"),
+            f({ n: { D: "n-done", L: "n-done", R: "n-done", B: "n-done" }, e: { dl: "e-done", lr: "e-done", rb: "e-done" } }, "<b>Conclusion.</b> C3 MRO visits <code>Base</code> exactly once: <code>['Diamond', 'Left', 'Right', 'Base']</code>."),
+        ];
+    },
+};
+
+/* ---- 20. Dunder dispatch ---- */
+VIZ["dunder-dispatch"] = {
+    title: "Python Data Model: syntax dispatches to __dunder__ methods",
+    legend: [["lg-act", "dispatching"], ["lg-done", "method invoked"]],
+    build() {
+        const nodes = {
+            s1: { x: 30,  y: 16,  w: 170, h: 42, label: "v1 + v2" },
+            s2: { x: 30,  y: 74,  w: 170, h: 42, label: "len(playlist)" },
+            s3: { x: 30,  y: 132, w: 170, h: 42, label: "double(21)" },
+            d1: { x: 360, y: 16,  w: 220, h: 42, label: "Vector.__add__(v1, v2)" },
+            d2: { x: 360, y: 74,  w: 220, h: 42, label: "Playlist.__len__(playlist)" },
+            d3: { x: 360, y: 132, w: 220, h: 42, label: "Multiplier.__call__(double, 21)" },
+        };
+        const edges = [
+            { a: "s1", b: "d1", id: "e1", label: "dispatches" },
+            { a: "s2", b: "d2", id: "e2", label: "dispatches" },
+            { a: "s3", b: "d3", id: "e3", label: "dispatches" },
+        ];
+        const f = (st, note) => ({ stage: scene(610, 190, nodes, edges, st), note });
+        return [
+            f({}, "Python operators and built-ins delegate directly to dunder hooks on the object's class."),
+            f({ n: { s1: "n-act", d1: "n-done" }, e: { e1: "e-act" } }, "<code>v1 + v2</code> calls <code>type(v1).__add__(v1, v2)</code> (falling back to <code>__radd__</code> if <code>NotImplemented</code>)."),
+            f({ n: { s1: "n-done", d1: "n-done", s2: "n-act", d2: "n-done" }, e: { e1: "e-done", e2: "e-act" } }, "<code>len(playlist)</code> invokes <code>__len__</code> without needing a custom <code>.size()</code> method."),
+            f({ n: { s1: "n-done", d1: "n-done", s2: "n-done", d2: "n-done", s3: "n-act", d3: "n-done" }, e: { e1: "e-done", e2: "e-done", e3: "e-act" } }, "<b>Conclusion.</b> Implementing standard dunders makes your classes plug seamlessly into Python's built-ins and syntax."),
+        ];
+    },
+};
+
+/* ---- 21. Descriptor lookup precedence ---- */
+VIZ["descriptor-lookup"] = {
+    title: "Attribute lookup priority: obj.attr",
+    legend: [["lg-cmp", "checking tier"], ["lg-done", "wins lookup"], ["lg-idle", "lower priority"]],
+    build() {
+        const nodes = {
+            t1: { x: 16,  y: 62, w: 136, h: 56, label: "1. Data Desc", sub: "__get__ + __set__" },
+            t2: { x: 174, y: 62, w: 136, h: 56, label: "2. obj.__dict__", sub: "instance attrs" },
+            t3: { x: 332, y: 62, w: 136, h: 56, label: "3. Non-Data Desc", sub: "methods, cached_prop" },
+            t4: { x: 490, y: 62, w: 136, h: 56, label: "4. __getattr__", sub: "fallback hook" },
+        };
+        const edges = [
+            { a: "t1", b: "t2", id: "e1" },
+            { a: "t2", b: "t3", id: "e2" },
+            { a: "t3", b: "t4", id: "e3" },
+        ];
+        const f = (st, note) => ({ stage: scene(642, 180, nodes, edges, st), note });
+        return [
+            f({}, "Evaluating <code>obj.attr</code> walks four strict priority tiers."),
+            f({ n: { t1: "n-cmp" } }, "Tier 1: Data descriptors on the class (like <code>@property</code>) win even if the same key exists in <code>obj.__dict__</code>!"),
+            f({ n: { t1: "n-idle", t2: "n-done" }, e: { e1: "e-act" } }, "Tier 2: Instance <code>obj.__dict__</code> beats non-data descriptors (which is how <code>@cached_property</code> caches itself!)."),
+            f({ n: { t2: "n-idle", t3: "n-cmp" }, e: { e1: "e-done", e2: "e-act" } }, "Tier 3: Non-data descriptors (methods binding <code>self</code>) and plain class attributes."),
+            f({ n: { t3: "n-idle", t4: "n-done" }, e: { e1: "e-done", e2: "e-done", e3: "e-act" } }, "<b>Conclusion.</b> Only if all three tiers miss does Python invoke <code>__getattr__</code> (or raise <code>AttributeError</code>)."),
+        ];
+    },
+};
+
+/* ---- 22. Generator lazy yield vs eager list ---- */
+VIZ["generator-yield"] = {
+    title: "Lazy generator (O(1) RAM) vs eager list (O(n) RAM)",
+    legend: [["lg-act", "currently yielded / allocated"], ["lg-done", "consumed"], ["lg-out", "all in RAM at once"]],
+    options: [
+        { value: "generator", label: "Generator (yield)" },
+        { value: "list", label: "Eager list" },
+    ],
+    build(opt = "generator") {
+        if (opt === "list") {
+            const mk = (ram, cons, note) => ({
+                stage: panesHTML([
+                    { title: "RAM (full list)", items: ram },
+                    { title: "Consumer", items: cons },
+                ]),
+                note,
+            });
+            return [
+                mk([{ text: "0", state: "is-out" }, { text: "1", state: "is-out" }, { text: "4", state: "is-out" }, { text: "9", state: "is-out" }, { text: "...1M items", state: "is-out" }], [], "List comprehension builds ALL 1,000,000 items in memory before the consumer sees item 0."),
+                mk([{ text: "0", state: "is-done" }, { text: "1", state: "is-out" }, { text: "4", state: "is-out" }, { text: "9", state: "is-out" }, { text: "...1M items", state: "is-out" }], [{ text: "only needed first!", state: "is-act" }], "<b>Conclusion.</b> If you only need the first match or a running sum, an eager list wastes <code>O(n)</code> memory and CPU."),
+            ];
+        }
+        const mk = (frame, out, note) => ({
+            stage: panesHTML([
+                { title: "Generator frame (paused)", items: frame },
+                { title: "Yielded to caller", items: out },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "created (not started yet)", state: "is-act" }], [], "Calling <code>fibonacci(20)</code> returns a generator object immediately without running the body."),
+            mk([{ text: "a=0, b=1 -> PAUSED at yield", state: "is-act" }], [{ text: "next() -> 0", state: "is-done" }], "First <code>next()</code> runs until <code>yield 0</code> and freezes the local frame."),
+            mk([{ text: "a=1, b=1 -> PAUSED at yield", state: "is-act" }], [{ text: "next() -> 1", state: "is-done" }], "Second <code>next()</code> resumes right after <code>yield</code>, updates <code>a, b</code>, and yields <code>1</code>."),
+            mk([{ text: "a=1, b=2 -> PAUSED at yield", state: "is-act" }], [{ text: "next() -> 1", state: "is-done" }], "<b>Conclusion.</b> Only one value exists in memory at a time (<code>O(1)</code> RAM), enabling infinite or multi-GB streams."),
+        ];
+    },
+};
+
+/* ---- 23. Decorator wrap at def time vs call time ---- */
+VIZ["decorator-wrap"] = {
+    title: "Decorator lifecycle: wrap once at def time, intercept every call",
+    legend: [["lg-act", "executing"], ["lg-done", "wrapped / returned"]],
+    build() {
+        const nodes = {
+            caller: { x: 20,  y: 62, w: 120, h: 56, label: "multiply(6, 7)", sub: "call site" },
+            wrap:   { x: 185, y: 62, w: 165, h: 56, label: "trace.wrapper", sub: "@wraps(multiply)" },
+            orig:   { x: 395, y: 62, w: 175, h: 56, label: "original multiply", sub: "return 6 * 7" },
+        };
+        const edges = [
+            { a: "caller", b: "wrap", id: "e1", label: "call" },
+            { a: "wrap",   b: "orig", id: "e2", label: "fn(*args)" },
+            { a: "orig",   b: "wrap", id: "e3", label: "42", off: -16 },
+        ];
+        const f = (st, note) => ({ stage: scene(595, 180, nodes, edges, st), note });
+        return [
+            f({ n: { wrap: "n-act", orig: "n-done" }, e: { e1: "hide", e2: "hide", e3: "hide" } }, "<b>Definition time:</b> <code>@trace</code> runs <code>multiply = trace(multiply)</code> once when the module loads."),
+            f({ n: { caller: "n-act", wrap: "n-act" }, e: { e1: "e-act", e2: "hide", e3: "hide" } }, "<b>Call time:</b> Calling <code>multiply(6, 7)</code> enters <code>wrapper(6, 7)</code> first."),
+            f({ n: { wrap: "n-done", orig: "n-act" }, e: { e1: "e-done", e2: "e-act", e3: "hide" } }, "<code>wrapper</code> forwards arguments to the original <code>multiply(6, 7)</code>."),
+            f({ n: { wrap: "n-act", orig: "n-done" }, e: { e1: "e-done", e2: "e-done", e3: "e-act" } }, "Original returns <code>42</code>; <code>wrapper</code> logs <code>multiply(6, 7) -> 42</code> and returns <code>42</code>."),
+            f({ n: { caller: "n-done", wrap: "n-done", orig: "n-done" }, e: { e1: "e-done", e2: "e-done", e3: "e-done" } }, "<b>Conclusion.</b> Decorators wrap functions once at import time and preserve identity with <code>@functools.wraps(fn)</code>."),
+        ];
+    },
+};
+
+/* ---- 24. Context manager rollback on exception ---- */
+VIZ["context-exit"] = {
+    title: "Transactional context manager: rollback on error",
+    legend: [["lg-act", "active"], ["lg-out", "exception raised"], ["lg-done", "rolled back cleanly"]],
+    build() {
+        const mk = (data, snap, status, note) => ({
+            stage: panesHTML([
+                { title: "data", items: data },
+                { title: "snapshot", items: snap },
+                { title: "Phase", items: status },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "[1, 2]" }], [{ text: "[1, 2]", state: "is-done" }], [{ text: "__enter__ / before yield", state: "is-act" }], "Before <code>yield</code>, save a snapshot <code>[1, 2]</code>."),
+            mk([{ text: "[1, 2, 3]", state: "is-act" }], [{ text: "[1, 2]" }], [{ text: "inside with body", state: "is-act" }], "Body appends <code>3</code> to <code>data</code>."),
+            mk([{ text: "[1, 2, 3]", state: "is-out" }], [{ text: "[1, 2]" }], [{ text: "RuntimeError('boom')!", state: "is-out" }], "An exception is raised inside the <code>with</code> block and thrown into <code>yield</code>."),
+            mk([{ text: "[1, 2]", state: "is-done" }], [{ text: "[1, 2]", state: "is-done" }], [{ text: "except -> restore & re-raise", state: "is-done" }], "<b>Conclusion.</b> The <code>except</code> block restores <code>data[:] = snapshot</code> and re-raises — atomic rollback guaranteed."),
+        ];
+    },
+};
+
+/* ---- 25. deque.popleft() O(1) vs list.pop(0) O(n) ---- */
+VIZ["deque-vs-list"] = {
+    title: "Front removal: list.pop(0) shifts O(n) vs deque.popleft() O(1)",
+    legend: [["lg-out", "popped"], ["lg-cmp", "shifted left O(n)"], ["lg-done", "untouched O(1)"]],
+    options: [
+        { value: "list", label: "list.pop(0) — O(n)" },
+        { value: "deque", label: "deque.popleft() — O(1)" },
+    ],
+    build(opt = "list") {
+        if (opt === "deque") {
+            const f = (arr, m, t, note) => ({ stage: cellsHTML(arr, m, t), note });
+            return [
+                f(["A", "B", "C", "D"], { 0: "is-active" }, { 0: "head", 3: "tail" }, "<code>deque(['A', 'B', 'C', 'D'])</code> maintains head and tail pointers."),
+                f(["B", "C", "D"], { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "new head", 2: "tail" }, "<code>popleft()</code> moves the head pointer in <code>O(1)</code> — zero elements shifted!"),
+                f(["B", "C", "D"], { 0: "is-done", 1: "is-done", 2: "is-done" }, {}, "<b>Conclusion.</b> Always use <code>collections.deque</code> for queues and BFS."),
+            ];
+        }
+        const f = (arr, m, t, note) => ({ stage: cellsHTML(arr, m, t), note });
+        return [
+            f(["A", "B", "C", "D"], { 0: "is-out" }, { 0: "pop(0)" }, "<code>list.pop(0)</code> removes index <code>0</code>, leaving a hole at the front."),
+            f(["·", "B", "C", "D"], { 0: "is-ghost", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 1: "shift <-" }, "Every remaining pointer (<code>B, C, D</code>) must shift left by one slot!"),
+            f(["B", "C", "D"], { 0: "is-done", 1: "is-done", 2: "is-done" }, {}, "<b>Conclusion.</b> Shifting <code>n - 1</code> items makes <code>list.pop(0)</code> <code>O(n)</code>; switch to <code>deque.popleft()</code> for <code>O(1)</code>."),
+        ];
+    },
+};
+
+/* ---- 26. Regex greedy vs non-greedy backtracking ---- */
+VIZ["regex-backtrack"] = {
+    title: 'Greedy "<b>.*</b>" vs Non-greedy "<b>.*?</b>"',
+    legend: [["lg-cmp", "scanning"], ["lg-out", "greedy overshoots"], ["lg-done", "minimal match"]],
+    build() {
+        const tokens = ["<b>", "one", "</b>", " and ", "<b>", "two", "</b>"];
+        const f = (m, note) => ({ stage: cellsHTML(tokens, m, {}), note });
+        return [
+            f({}, 'Input: <code>"<b>one</b> and <b>two</b>"</code>.'),
+            f({ 0: "is-cmp", 1: "is-out", 2: "is-out", 3: "is-out", 4: "is-out", 5: "is-out", 6: "is-out" }, "Greedy <code>.*</code> races all the way to the end of the string, then backtracks just enough to match the final <code>&lt;/b&gt;</code>!"),
+            f({ 0: "is-done", 1: "is-done", 2: "is-done" }, "Non-greedy <code>.*?</code> expands one character at a time and stops at the very first <code>&lt;/b&gt;</code> -> <code>'&lt;b&gt;one&lt;/b&gt;'</code>."),
+            f({ 0: "is-done", 1: "is-done", 2: "is-done", 4: "is-done", 5: "is-done", 6: "is-done" }, "<b>Conclusion.</b> Use lazy <code>.*?</code> (or negated classes like <code>[^&lt;]+</code>) to avoid overshooting and backtracking traps."),
+        ];
+    },
+};
+
+/* ---- 27. asyncio event loop: concurrent vs blocking ---- */
+VIZ["asyncio-event-loop"] = {
+    title: "asyncio event loop: cooperative await vs blocking time.sleep",
+    legend: [["lg-act", "running on loop"], ["lg-cmp", "awaiting I/O"], ["lg-out", "loop frozen!"], ["lg-done", "finished"]],
+    options: [
+        { value: "concurrent", label: "Non-blocking (await)" },
+        { value: "blocking", label: "Blocking (time.sleep)" },
+    ],
+    build(opt = "concurrent") {
+        if (opt === "blocking") {
+            const mk = (t1, t2, note) => ({
+                stage: panesHTML([
+                    { title: "Task 1", items: t1 },
+                    { title: "Task 2", items: t2 },
+                ]),
+                note,
+            });
+            return [
+                mk([{ text: "time.sleep(2) BLOCKS THREAD", state: "is-out" }], [{ text: "starved (cannot start!)", state: "is-out" }], "Task 1 calls synchronous <code>time.sleep(2)</code> — the single event-loop thread freezes."),
+                mk([{ text: "done at t=2s", state: "is-done" }], [{ text: "finally starts at t=2s", state: "is-act" }], "Task 2 only begins after Task 1 finishes (total time = <code>4s</code>)."),
+                mk([{ text: "done", state: "is-done" }], [{ text: "done at t=4s", state: "is-out" }], "<b>Conclusion.</b> Never call blocking I/O or <code>time.sleep</code> in <code>async def</code>; use <code>await asyncio.sleep</code> or <code>asyncio.to_thread</code>."),
+            ];
+        }
+        const mk = (t1, t2, loop, note) => ({
+            stage: panesHTML([
+                { title: "Event Loop", items: loop },
+                { title: "Task 1", items: t1 },
+                { title: "Task 2", items: t2 },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "starts -> await I/O", state: "is-act" }], [{ text: "ready" }], [{ text: "running Task 1", state: "is-act" }], "Task 1 starts and hits <code>await asyncio.sleep(0.02)</code>, yielding control back to the loop."),
+            mk([{ text: "waiting on I/O", state: "is-cmp" }], [{ text: "starts -> await I/O", state: "is-act" }], [{ text: "switched to Task 2", state: "is-act" }], "While Task 1 waits, the event loop immediately starts Task 2."),
+            mk([{ text: "waiting on I/O", state: "is-cmp" }], [{ text: "resumed -> done!", state: "is-done" }], [{ text: "Task 2 ready", state: "is-done" }], "Task 2's I/O completes first; loop resumes and finishes Task 2."),
+            mk([{ text: "resumed -> done!", state: "is-done" }], [{ text: "done", state: "is-done" }], [{ text: "all done in max(t1, t2)", state: "is-done" }], "<b>Conclusion.</b> Cooperative <code>await</code> overlaps I/O waits on one thread so total time is <code>max(delays)</code>, not <code>sum(delays)</code>."),
+        ];
+    },
+};
+
+/* ---- 28. GIL threading vs multiprocessing ---- */
+VIZ["gil-vs-mp"] = {
+    title: "CPU-bound work: Threading (1 GIL) vs Multiprocessing (N cores)",
+    legend: [["lg-act", "running Python bytecode"], ["lg-out", "waiting for GIL"], ["lg-done", "parallel on own core"]],
+    options: [
+        { value: "threading", label: "Threading (GIL serialized)" },
+        { value: "multiprocessing", label: "Multiprocessing (parallel)" },
+    ],
+    build(opt = "threading") {
+        if (opt === "multiprocessing") {
+            const mk = (p1, p2, note) => ({
+                stage: panesHTML([
+                    { title: "Core 1 (Process 1 · own GIL)", items: p1 },
+                    { title: "Core 2 (Process 2 · own GIL)", items: p2 },
+                ]),
+                note,
+            });
+            return [
+                mk([{ text: "crunching chunk 1", state: "is-done" }], [{ text: "crunching chunk 2", state: "is-done" }], "Each process has its own Python interpreter and its own GIL."),
+                mk([{ text: "done in T/2", state: "is-done" }], [{ text: "done in T/2", state: "is-done" }], "<b>Conclusion.</b> Use <code>ProcessPoolExecutor</code> for pure-Python CPU-bound work to achieve true multi-core parallelism."),
+            ];
+        }
+        const mk = (t1, t2, note) => ({
+            stage: panesHTML([
+                { title: "Thread 1 (same process)", items: t1 },
+                { title: "Thread 2 (same process)", items: t2 },
+            ]),
+            note,
+        });
+        return [
+            mk([{ text: "holds GIL -> running", state: "is-act" }], [{ text: "blocked waiting for GIL", state: "is-out" }], "Only one thread can hold the GIL to execute Python bytecode at a time."),
+            mk([{ text: "yields GIL (blocked)", state: "is-out" }], [{ text: "acquires GIL -> running", state: "is-act" }], "CPython switches the GIL every ~5ms — threads take turns on CPU work (no speedup; great for I/O where GIL is released)."),
+            mk([{ text: "total time >= T", state: "is-out" }], [{ text: "switch to Multiprocessing ->", state: "is-done" }], "<b>Conclusion.</b> Use <code>ThreadPoolExecutor</code> for blocking I/O (GIL released) and <code>ProcessPoolExecutor</code> for CPU-bound Python."),
+        ];
+    },
+};
+
+/* ---- 29. pytest fixture lifecycle ---- */
+VIZ["pytest-fixture"] = {
+    title: "pytest fixture lifecycle: setup -> yield -> test -> teardown",
+    legend: [["lg-act", "running"], ["lg-done", "completed"], ["lg-idle", "pending"]],
+    build() {
+        const nodes = {
+            setup: { x: 16,  y: 62, w: 145, h: 56, label: "1. Fixture Setup", sub: "create sample_cart" },
+            test:  { x: 205, y: 62, w: 185, h: 56, label: "2. test_checkout(cart)", sub: "asserts run here" },
+            tear:  { x: 434, y: 62, w: 175, h: 56, label: "3. Fixture Teardown", sub: "code after yield" },
+        };
+        const edges = [
+            { a: "setup", b: "test", id: "e1", label: "yield cart" },
+            { a: "test",  b: "tear", id: "e2", label: "always" },
+        ];
+        const f = (st, note) => ({ stage: scene(625, 180, nodes, edges, st), note });
+        return [
+            f({}, "<code>pytest</code> inspects <code>test_checkout(sample_cart)</code> and matches the fixture by parameter name."),
+            f({ n: { setup: "n-act" } }, "Step 1: Run fixture code before <code>yield</code> to create a fresh <code>sample_cart</code>."),
+            f({ n: { setup: "n-done", test: "n-act" }, e: { e1: "e-act" } }, "Step 2: Inject the yielded object into <code>test_checkout</code> and run assertions."),
+            f({ n: { setup: "n-done", test: "n-done", tear: "n-act" }, e: { e1: "e-done", e2: "e-act" } }, "Step 3: Even if an assertion fails, <code>pytest</code> resumes the fixture after <code>yield</code> to clean up."),
+            f({ n: { setup: "n-done", test: "n-done", tear: "n-done" }, e: { e1: "e-done", e2: "e-done" } }, "<b>Conclusion.</b> Fixtures keep tests isolated and guarantee teardown without repetitive <code>try/finally</code> boilerplate."),
+        ];
+    },
+};
+
+
+/* ------------------------------------------------------------ viz player */
+
+const mountViz = (root) => {
+    const spec = VIZ[root.dataset.viz];
+    if (!spec) return;
+
+    const optValue = root.dataset.option;
+    const optObj = spec.options ? spec.options.find((o) => o.value === optValue) : null;
+
+    const head = document.createElement("div");
+    head.className = "viz-head";
+    const title = document.createElement("span");
+    title.className = "viz-title";
+    let defaultTitle = spec.title;
+    if (optObj) {
+        defaultTitle = `${optObj.label}, step by step`;
+    }
+    title.textContent = root.dataset.title || defaultTitle;
+    const counter = document.createElement("span");
+    counter.className = "viz-step";
+    head.append(title, counter);
+
+    const stage = document.createElement("div");
+    stage.className = "viz-stage";
+
+    const note = document.createElement("div");
+    note.className = "viz-note";
+
+    const controls = document.createElement("div");
+    controls.className = "viz-controls";
+
+    const button = (label, cls = "") => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `viz-btn ${cls}`.trim();
+        b.innerHTML = label;
+        controls.append(b);
+        return b;
     };
 
-    updateAiMenuVisibility();
-    window.addEventListener("popstate", updateAiMenuVisibility);
-    window.addEventListener("hashchange", updateAiMenuVisibility);
-})();
+    const resetBtn = button("&#x21BA;");
+    resetBtn.title = "Restart";
+    const prevBtn = button("&#x2039;");
+    prevBtn.title = "Previous step";
+    const playBtn = button("Play", "is-primary");
+    const nextBtn = button("&#x203A;");
+    nextBtn.title = "Next step";
+
+    const scrub = document.createElement("input");
+    scrub.type = "range";
+    scrub.className = "viz-scrub";
+    scrub.min = "0";
+    scrub.setAttribute("aria-label", "Step");
+    controls.append(scrub);
+
+    const speed = document.createElement("select");
+    speed.className = "viz-select";
+    speed.setAttribute("aria-label", "Speed");
+    [["900", "0.5×"], ["450", "1×"], ["200", "2×"], ["80", "4×"]].forEach(([v, l]) => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = l;
+        if (v === "450") opt.selected = true;
+        speed.append(opt);
+    });
+    controls.append(speed);
+
+    let picker = null;
+    if (spec.options && !optValue) {
+        picker = document.createElement("select");
+        picker.className = "viz-select";
+        picker.setAttribute("aria-label", "Variant");
+        spec.options.forEach(({ value, label }) => {
+            const opt = document.createElement("option");
+            opt.value = value;
+            opt.textContent = label;
+            picker.append(opt);
+        });
+        head.append(picker);
+    }
+
+    root.append(head, stage, note, controls);
+
+    if (spec.legend) {
+        const legend = document.createElement("div");
+        legend.className = "viz-legend";
+        legend.innerHTML = spec.legend.map(([cls, label]) => `<span class="${cls}">${label}</span>`).join("");
+        root.append(legend);
+    }
+
+    let frames = [];
+    let index = 0;
+    let timer = null;
+
+    const draw = () => {
+        const frame = frames[index];
+        if (!frame) return;
+        stage.innerHTML = frame.stage;
+        note.innerHTML = frame.note;
+        counter.textContent = `step ${index + 1} / ${frames.length}`;
+        scrub.value = String(index);
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === frames.length - 1;
+    };
+
+    const stop = () => {
+        window.clearInterval(timer);
+        timer = null;
+        playBtn.textContent = "Play";
+    };
+
+    const play = () => {
+        if (timer) return stop();
+        if (index === frames.length - 1) index = 0;
+        playBtn.textContent = "Pause";
+        timer = window.setInterval(() => {
+            if (index >= frames.length - 1) return stop();
+            index += 1;
+            draw();
+        }, Number(speed.value));
+    };
+
+    const load = () => {
+        stop();
+        frames = spec.build(picker ? picker.value : root.dataset.option);
+        index = 0;
+        scrub.max = String(frames.length - 1);
+        draw();
+    };
+
+    resetBtn.addEventListener("click", () => {
+        stop();
+        index = 0;
+        draw();
+    });
+    prevBtn.addEventListener("click", () => {
+        stop();
+        index = Math.max(0, index - 1);
+        draw();
+    });
+    nextBtn.addEventListener("click", () => {
+        stop();
+        index = Math.min(frames.length - 1, index + 1);
+        draw();
+    });
+    playBtn.addEventListener("click", play);
+    scrub.addEventListener("input", () => {
+        stop();
+        index = Number(scrub.value);
+        draw();
+    });
+    speed.addEventListener("change", () => {
+        if (timer) {
+            stop();
+            play();
+        }
+    });
+    picker?.addEventListener("change", () => {
+        if (!root.dataset.title && spec.options) {
+            const curOpt = spec.options.find((o) => o.value === picker.value);
+            if (curOpt) title.textContent = `${curOpt.label}, step by step`;
+        }
+        load();
+    });
+
+    load();
+
+    if (!reduceMotion.matches && "IntersectionObserver" in window) {
+        let autoplayed = false;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && !autoplayed && index === 0) {
+                        autoplayed = true;
+                        play();
+                    } else if (!entry.isIntersecting && timer) {
+                        stop();
+                    }
+                });
+            },
+            { threshold: 0.55 }
+        );
+        observer.observe(root);
+    }
+};
+
+document.querySelectorAll("[data-viz]").forEach(mountViz);
 
 /* ------------------------------------------------ collapsible questions */
 
@@ -363,13 +1746,49 @@ updateScroll();
     const openHashTarget = () => {
         const id = decodeURIComponent(window.location.hash.slice(1));
         const card = id && document.getElementById(id)?.closest(".worked.is-collapsible");
-        if (card) {
-            setOpen(card, true);
-            setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
+        if (card) setOpen(card, true);
+    };
+    openHashTarget();
+    window.addEventListener("hashchange", openHashTarget);
+})();
+
+/* ------------------------------------------------- shared header behaviour */
+
+(() => {
+    const isAiUrl = () => {
+        const href = window.location.href.toLowerCase();
+        const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+        const search = window.location.search.toLowerCase();
+        const hash = window.location.hash.toLowerCase();
+
+        if (
+            href.startsWith("https://techtoday.click/ai") ||
+            href.startsWith("https://www.techtoday.click/ai") ||
+            href.startsWith("http://techtoday.click/ai") ||
+            href.startsWith("http://www.techtoday.click/ai")
+        ) {
+            return true;
+        }
+        if (pathname === "/ai" || pathname.endsWith("/ai")) return true;
+        if (search.includes("ai") || hash === "#ai") return true;
+        return false;
+    };
+
+    const updateAiMenuVisibility = () => {
+        const aiGroup = document.getElementById("ai-study-group");
+        if (!aiGroup) return;
+        if (isAiUrl()) {
+            aiGroup.removeAttribute("hidden");
+            aiGroup.style.display = "";
+        } else {
+            aiGroup.setAttribute("hidden", "");
+            aiGroup.style.display = "none";
         }
     };
-    if (window.location.hash) setTimeout(openHashTarget, 200);
-    window.addEventListener("hashchange", openHashTarget);
+
+    updateAiMenuVisibility();
+    window.addEventListener("popstate", updateAiMenuVisibility);
+    window.addEventListener("hashchange", updateAiMenuVisibility);
 })();
 
 /* ------------------------------------------------ topic & part accordions */

@@ -141,7 +141,7 @@ body {
 }
 
 .study>h1:first-child::before {
-    content: "Python study guide";
+    content: "Python course";
     display: block;
     margin-bottom: 14px;
     color: var(--accent);
@@ -150,10 +150,6 @@ body {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-}
-
-body.is-crash .study>h1:first-child::before {
-    content: "Python crash course";
 }
 
 body.is-my .study>h1:first-child::before {
@@ -3094,4 +3090,43 @@ details.extra[open] {
     .part-section:not(.is-collapsed)>.part-body {
         animation: none !important;
     }
+}
+
+
+/* ------------------------------------------------------------------
+   Level divider (Basic / Advanced)
+   ------------------------------------------------------------------ */
+.level-divider {
+    margin: 36px 0 14px;
+    padding: 16px 18px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.02) 100%);
+}
+.level-divider.level-advanced {
+    border-color: rgba(167, 139, 250, 0.4);
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.16) 0%, rgba(167, 139, 250, 0.02) 100%);
+}
+.level-divider-badge {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #38bdf8;
+}
+.level-advanced .level-divider-badge { color: #a78bfa; }
+.level-divider-title {
+    margin: 4px 0 4px !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    color: #f8fafc !important;
+}
+.level-divider-desc {
+    margin: 0 !important;
+    font-size: 16px !important;
+    color: #94a3b8 !important;
+    line-height: 1.5;
 }
