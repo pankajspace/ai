@@ -11,17 +11,11 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Visual explanations, real-world mental models, algorithmic paradigms & complexity analysis
 
-### DSA Crash Course
+### DSA Course
 
-Visual crash course with real-world analogies, animated diagrams, and Python/JS code for arrays, linked lists, stacks, queues, trees, heaps & sorting.
+Complete two-level course covering 51 topics across 10 units: Basic visual mental models and animations (Big-O, arrays, strings, linked lists, stacks, queues, hash tables, trees, graphs, searching, sorting, problem-solving philosophies) through Advanced internals, complexity proofs, dynamic programming, union-find, shortest paths, segment trees, string algorithms, and interview patterns.
 
-[Start learning →](dsa-crash-course.html)
-
-### DSA Detailed Course
-
-Comprehensive study covering 38 sections: dynamic programming, graphs, heaps, union-find, topological sort, monotonic stacks, and interview patterns.
-
-[Start learning →](dsa-detailed-course.html)
+[Start learning →](dsa-course.html)
 
 ### DSA My Course
 

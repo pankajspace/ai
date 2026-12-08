@@ -1688,7 +1688,7 @@ When a network disappears, the news travels slowly while stale information circu
 
 > **Tip**
 >
-> If you know Dijkstra from an algorithms course, you already know the core of OSPF: nodes are routers, edges are links, weights are costs, and the output is a shortest-path tree rooted at yourself. The [DSA crash course](../dsa/dsa-crash-course.html) has the algorithm animated; the only addition here is the flooding protocol that keeps every router's copy of the graph identical.
+> If you know Dijkstra from an algorithms course, you already know the core of OSPF: nodes are routers, edges are links, weights are costs, and the output is a shortest-path tree rooted at yourself. The [DSA course](../dsa/dsa-course.html) has the algorithm animated; the only addition here is the flooding protocol that keeps every router's copy of the graph identical.
 
 <a id="29-bgp"></a>
 
