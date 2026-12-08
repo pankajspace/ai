@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TechToday - Computer Networking Courses</title>
     <meta name="description"
-        content="Computer networking courses — an animated crash course covering encapsulation, ARP, subnets, routing, NAT, TCP, DNS, HTTP, TLS and CDNs, plus a 38-section deep dive from Ethernet frames to BGP, QUIC, cloud networking and performance debugging." />
+        content="Computer networking course — Basic mental models and animations (encapsulation, ARP, subnets, routing, NAT, TCP, DNS, HTTP, TLS, CDNs) plus Advanced protocol internals (Ethernet, VLANs, IPv6, OSPF, BGP, TCP tuning, QUIC, cloud networking, security and performance debugging)." />
     <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../style.css" />
 </head>
@@ -70,78 +70,48 @@
 
         <section>
             <div class="container">
-                <div class="grid grid-2">
+                <div class="grid">
                     <div class="card">
                         <div class="card-header">
                             <span class="icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <defs>
-                                        <linearGradient id="netCrashGrad" x1="2" y1="2" x2="22" y2="22"
-                                            gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#38bdf8" />
-                                            <stop offset="100%" stop-color="#0284c7" />
-                                        </linearGradient>
-                                        <filter id="netCrashGlow" x="-20%" y="-20%" width="140%" height="140%">
-                                            <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#38bdf8"
-                                                flood-opacity="0.5" />
-                                        </filter>
-                                    </defs>
-                                    <path d="M4 12H9L11 8L13 16L15 12H20" stroke="url(#netCrashGrad)" stroke-width="1.8"
-                                        stroke-linecap="round" stroke-linejoin="round" />
-                                    <circle cx="4" cy="12" r="2.2" fill="#0284c7" stroke="#38bdf8" stroke-width="1.3"
-                                        filter="url(#netCrashGlow)" />
-                                    <circle cx="20" cy="12" r="2.2" fill="#0284c7" stroke="#38bdf8" stroke-width="1.3"
-                                        filter="url(#netCrashGlow)" />
-                                    <circle cx="13" cy="16" r="1.2" fill="#38bdf8" />
-                                </svg>
-                            </span>
-                            <h3>Networking Crash Course</h3>
-                        </div>
-                        <p>
-                            Fourteen sections with a mental model and an animation each: encapsulation, MAC addresses
-                            and switching, ARP, subnets and CIDR, routing and NAT, sockets and ports, the TCP
-                            handshake, retransmission, flow and congestion control, DNS, HTTP/1.1 through HTTP/3, TLS,
-                            load balancers and CDNs, and a debugging ladder.
-                        </p>
-                        <a href="networking-crash-course.html">Start learning &rarr;</a>
-                    </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <span class="icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <linearGradient id="netDetGrad" x1="2" y1="2" x2="22" y2="22"
+                                        <linearGradient id="netCourseGrad" x1="2" y1="2" x2="22" y2="22"
                                             gradientUnits="userSpaceOnUse">
                                             <stop offset="0%" stop-color="#38bdf8" />
                                             <stop offset="100%" stop-color="#a855f7" />
                                         </linearGradient>
-                                        <filter id="netDetGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <filter id="netCourseGlow" x="-20%" y="-20%" width="140%" height="140%">
                                             <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#38bdf8"
                                                 flood-opacity="0.45" />
                                         </filter>
                                     </defs>
                                     <path d="M12 4.5V10.5M6 18.5L12 10.5M18 18.5L12 10.5M6 18.5H18"
-                                        stroke="url(#netDetGrad)" stroke-width="1.5" stroke-linecap="round" />
-                                    <circle cx="12" cy="4.5" r="2.5" fill="#0284c7" stroke="url(#netDetGrad)"
-                                        stroke-width="1.5" filter="url(#netDetGlow)" />
+                                        stroke="url(#netCourseGrad)" stroke-width="1.5" stroke-linecap="round" />
+                                    <circle cx="12" cy="4.5" r="2.5" fill="#0284c7" stroke="url(#netCourseGrad)"
+                                        stroke-width="1.5" filter="url(#netCourseGlow)" />
                                     <circle cx="12" cy="10.5" r="1.8" fill="#38bdf8" />
-                                    <circle cx="5" cy="18.5" r="2.5" fill="#7c3aed" stroke="url(#netDetGrad)"
+                                    <circle cx="5" cy="18.5" r="2.5" fill="#7c3aed" stroke="url(#netCourseGrad)"
                                         stroke-width="1.5" />
-                                    <circle cx="19" cy="18.5" r="2.5" fill="#7c3aed" stroke="url(#netDetGrad)"
+                                    <circle cx="19" cy="18.5" r="2.5" fill="#7c3aed" stroke="url(#netCourseGrad)"
                                         stroke-width="1.5" />
                                 </svg>
                             </span>
-                            <h3>Networking Detailed Course</h3>
+                            <h3>Computer Networking Course</h3>
                         </div>
                         <p>
-                            Thirty-eight sections from first principles: Ethernet framing, VLANs and spanning tree,
-                            IPv4 and IPv6, subnetting arithmetic, MTU and fragmentation, OSPF and BGP, NAT and DHCP,
-                            the socket API, TCP internals and tuning, DNS in depth, HTTP/2 and QUIC, TLS and the PKI,
-                            proxies, CDNs, cloud networking, security, and a performance-debugging playbook.
+                            One complete 52-section course in two levels. <strong>Basic (Topics 1&ndash;14)</strong>
+                            covers everyday mental models and animations: encapsulation, MAC addresses and switching,
+                            ARP, subnets and CIDR, routing and NAT, sockets and ports, TCP connection management,
+                            retransmission, flow and congestion control, DNS, HTTP/1.1 through HTTP/3, TLS, load
+                            balancers, CDNs, and a debugging ladder. <strong>Advanced (Topics 15&ndash;52)</strong>
+                            goes deep into Ethernet framing, VLANs and spanning tree, IPv4 and IPv6, subnetting
+                            arithmetic, MTU and fragmentation, OSPF and BGP, NAT and DHCP, the socket API, TCP
+                            internals and tuning, DNS in depth, HTTP/2 and QUIC, TLS and the PKI, cloud networking,
+                            security, and a performance-debugging playbook.
                         </p>
-                        <a href="networking-detailed-course.html">Start learning &rarr;</a>
+                        <a href="networking-course.html">Start learning &rarr;</a>
                     </div>
                 </div>
             </div>

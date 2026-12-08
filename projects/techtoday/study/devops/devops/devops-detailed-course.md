@@ -3481,7 +3481,7 @@ The distinction that matters is between a paved road and a fence. A paved road i
 1. [The DevOps crash course](devops-crash-course.html) — the same ground in fourteen sections, useful as a revision pass before an interview.
 2. [All DevOps courses](../devops-courses.html) — the catalogue page for this topic.
 3. [Operating Systems course](../../os/os-course.html) — namespaces, cgroups, signals, the page cache and scheduling, from the kernel side.
-4. [Networking detailed course](../../networking/networking-detailed-course.html) — what Services, Ingress, TLS termination and load balancing are doing to your packets.
+4. [Networking course](../../networking/networking-course.html) — what Services, Ingress, TLS termination and load balancing are doing to your packets.
 5. [AWS detailed course](../../aws/aws-detailed-course.html) — the cloud primitives underneath §22, in depth.
 6. *Accelerate* (Forsgren, Humble, Kim) for the DORA research; Google's *Site Reliability Engineering* and *The SRE Workbook*, both free online, for SLOs, alerting and incident practice; and the OpenTelemetry and Kubernetes documentation, which are unusually good primary sources.
 

@@ -22,9 +22,10 @@
 
 ### All Courses
 1. [Docker and Kubernetes UDM SG](https://www.udemy.com/course/docker-and-kubernetes-the-complete-guide/) 21Hrs
-2. [AWS Cloud Practitioner UDM](https://www.udemy.com/course/aws-certified-cloud-practitioner-new/) 15Hrs
-3. [Microservices Node JS & React UDM SG](https://www.udemy.com/course/microservices-with-node-js-and-react/) 55Hrs
-4. [AWS Certified AI Practitioner AIF-C01](https://www.udemy.com/course/aws-ai-practitioner-certified) 10Hrs
+2. [AWS Networking Full Course](https://www.youtube.com/watch?v=8-m7hqOqs9Y) 2Hrs
+3. [AWS Cloud Practitioner UDM](https://www.udemy.com/course/aws-certified-cloud-practitioner-new/) 15Hrs
+4. [Microservices Node JS & React UDM SG](https://www.udemy.com/course/microservices-with-node-js-and-react/) 55Hrs
+5. [AWS Certified AI Practitioner AIF-C01](https://www.udemy.com/course/aws-ai-practitioner-certified) 10Hrs
 
 
 

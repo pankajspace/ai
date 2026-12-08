@@ -130,7 +130,7 @@ projects/techtoday/
     ├── dsa/                     ← dsa-courses.html catalog + crash, detailed, my and advanced courses
     ├── fde/                     ← fde-courses.html catalog + crash course + detailed course + advanced course
     ├── git/                     ← git-courses.html catalog + crash course + detailed course
-    ├── networking/              ← networking-courses.html catalog + crash course + detailed course
+    ├── networking/              ← networking-courses.html catalog + course (Basic + Advanced)
     ├── os/                      ← os-courses.html catalog + course (Basic + Advanced)
     └── programming-languages/   ← programming-languages.html catalog (4 cards)
         ├── javascript/          ← crash course + detailed course
