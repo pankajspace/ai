@@ -28,6 +28,7 @@
             <details class="topic-menu-panel">
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
+                    <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
                     <li><a href="#1-hello-python">Hello Python &amp; How It Runs</a></li>
                     <li><a href="#2-variables-and-types">Variables, Names &amp; Core Types</a></li>
                     <li><a href="#3-operators">Operators &amp; Expressions</a></li>
@@ -44,6 +45,7 @@
                     <li><a href="#14-file-io">File I/O &amp; Context Managers</a></li>
                     <li><a href="#15-virtual-environments">Virtual Environments &amp; Packages</a></li>
                     <li><a href="#16-basic-recap">Basic Recap</a></li>
+                    <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
                     <li><a href="#17-object-model-and-memory">CPython Object Model &amp; Memory</a></li>
                     <li><a href="#18-scope-and-closures">Scope, Namespaces &amp; Closures</a></li>
                     <li><a href="#19-advanced-functions">Advanced Functions: <code>*args</code>, <code>**kwargs</code>, <code>/</code> &amp; <code>*</code></a></li>
@@ -81,9 +83,9 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>Basic &middot; 16 Topics</span>
+                    <a class="level-pill level-pill-basic" href="#basic">Basic &middot; 16 Topics</a>
                     <span class="dot">&bull;</span>
-                    <span>Advanced &middot; 26 Topics</span>
+                    <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 26 Topics</a>
                     <span class="dot">&bull;</span>
                     <span>Mental Models, Interactive Animations &amp; Runnable Code</span>
                 </div>
@@ -106,6 +108,7 @@
             </div>
 
             <!-- ==== BASIC -->
+            <div class="level-group level-basic">
             <div class="level-divider level-basic" id="basic">
                 <div class="level-divider-badge">Level 1 &middot; Topics 1&ndash;16</div>
                 <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
@@ -1646,7 +1649,9 @@ pip install -r requirements.txt
                     </div>
                 </div>
             </section>
+            </div>
             <!-- ==== ADVANCED -->
+            <div class="level-group level-advanced">
             <div class="level-divider level-advanced" id="advanced">
                 <div class="level-divider-badge">Level 2 &middot; Topics 17&ndash;42</div>
                 <h2 class="level-divider-title">Advanced<a class="headerlink" href="#advanced" title="Permanent link">#</a></h2>
@@ -4677,6 +4682,7 @@ print(sorted(items, key=lambda x: x[1]))   # [(&#x27;c&#x27;, 1), (&#x27;b&#x27;
                     </div>
                 </div>
             </section>
+            </div>
 
         </article>
     </main>

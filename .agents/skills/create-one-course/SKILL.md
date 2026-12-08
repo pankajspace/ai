@@ -305,18 +305,18 @@ Must-haves:
 
 - `<p class="lede">` after the `<h1>`. It says the page runs Basic → Advanced and tells the reader to press **Play** on animations.
 - Every `<h1>`–`<h4>` ends with `<a class="headerlink" href="#id" title="Permanent link">#</a>`.
-- Pre-render the sidebar: `<nav class="topic-menu" aria-label="Topics"><details class="topic-menu-panel"><summary>Topics</summary><ol class="table-of-contents table-of-contents-numbered">…</ol></details></nav>`, followed by the desktop auto-open `<script>` (copy both from the reference) directly inside `main.study-layout`, before `article.study`. Use one `<li><a href="#<id>">Title</a></li>` per section, with the title unnumbered and no level or unit entries, so the scroll-spy and the numbering stay intact.
-- The toolbar, then the Basic level divider, its units and sections, then the Advanced level divider, its units and sections.
-- A `<!-- ============================================================ n -->` ruler before each section, and `<!-- ==== BASIC -->` / `<!-- ==== ADVANCED -->` rulers before the level dividers.
+- Pre-render the sidebar: `<nav class="topic-menu" aria-label="Topics"><details class="topic-menu-panel"><summary>Topics</summary><ol class="table-of-contents table-of-contents-numbered">…</ol></details></nav>`, followed by the desktop auto-open `<script>` (copy both from the reference) directly inside `main.study-layout`, before `article.study`. Use one `<li><a href="#<id>">Title</a></li>` per section (title unnumbered, no unit entries). Place `<li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>` before section 1 and `<li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>` before the first Advanced section; because they contain no `<a>` and set `counter-increment: none`, scroll-spy and 1…N numbering stay intact while CSS sibling selectors tint each group's active/hover state.
+- The toolbar, then `<div class="level-group level-basic">` (containing the Basic level divider, its units and sections), then `<div class="level-group level-advanced">` (containing the Advanced level divider, its units and sections).
+- A `<!-- ============================================================ n -->` ruler before each section, and `<!-- ==== BASIC -->` / `<!-- ==== ADVANCED -->` rulers before each level group.
 
 ### Toolbar
 
 ```html
 <div class="course-toolbar">
     <div class="course-toolbar-info">
-        <span>Basic · 15 Topics</span>
+        <a class="level-pill level-pill-basic" href="#basic">Basic &middot; 15 Topics</a>
         <span class="dot">&bull;</span>
-        <span>Advanced · 32 Topics</span>
+        <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 32 Topics</a>
         <span class="dot">&bull;</span>
         <span>Mental Models, Interactive Animations &amp; Runnable Code</span>
     </div>
@@ -327,56 +327,287 @@ Must-haves:
 </div>
 ```
 
-### Level divider (Basic / Advanced)
+### Level groups and dividers (Basic / Advanced)
+
+Wrap each level's divider, units and topic sections in `.level-group.level-basic` (teal-emerald palette) and `.level-group.level-advanced` (violet-purple palette) so Basic and Advanced remain visually distinct even when scrolled deep inside a unit:
 
 ```html
 <!-- ==== BASIC -->
-<div class="level-divider level-basic" id="basic">
-    <div class="level-divider-badge">Level 1 · Topics 1–15</div>
-    <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
-    <p class="level-divider-desc">One sentence from the Markdown.</p>
+<div class="level-group level-basic">
+    <div class="level-divider level-basic" id="basic">
+        <div class="level-divider-badge">Level 1 &middot; Topics 1&ndash;15</div>
+        <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
+        <p class="level-divider-desc">One sentence from the Markdown.</p>
+    </div>
+    <!-- Basic unit dividers & topic sections -->
 </div>
 ```
 
-For Advanced, use `level-advanced`, `id="advanced"` and `Level 2 · Topics 16–47`. Append this CSS to `<slug>-study.css`. It is deliberately heavier than `.unit-divider`, so the two levels read as the page's top-level split:
+For Advanced, use `<div class="level-group level-advanced">`, `level-advanced`, `id="advanced"` and `Level 2 · Topics 16–47`. Append this CSS to `<slug>-study.css` (copy from `study/programming-languages/python/python-study.css` if already present). It styles the toolbar jump pills, sidebar TOC level headers and sibling hover/active tints, the left track rail, the elevated chapter banners (teal sheen for Basic, violet dot-grid for Advanced), and level-themed unit dividers and topic accordion cards:
 
 ```css
 /* ------------------------------------------------------------------
-   Level divider (Basic / Advanced)
+   Level Differentiation (Basic vs Advanced)
    ------------------------------------------------------------------ */
-.level-divider {
-    margin: 36px 0 14px;
-    padding: 16px 18px;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.02) 100%);
-}
-.level-divider.level-advanced {
-    border-color: rgba(167, 139, 250, 0.4);
-    background: linear-gradient(135deg, rgba(167, 139, 250, 0.16) 0%, rgba(167, 139, 250, 0.02) 100%);
-}
-.level-divider-badge {
+
+/* Toolbar level jump pills */
+.level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
     font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
     font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.level-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.level-pill-basic {
+    color: #2dd4bf;
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+}
+.level-pill-basic::before {
+    background: #2dd4bf;
+    box-shadow: 0 0 6px rgba(45, 212, 191, 0.8);
+}
+.level-pill-basic:hover,
+.level-pill-basic:focus-visible {
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.18);
+    border-color: rgba(45, 212, 191, 0.55);
+}
+.level-pill-advanced {
+    color: #c084fc;
+    background: rgba(192, 132, 252, 0.1);
+    border: 1px solid rgba(192, 132, 252, 0.32);
+}
+.level-pill-advanced::before {
+    background: #c084fc;
+    box-shadow: 0 0 6px rgba(192, 132, 252, 0.8);
+}
+.level-pill-advanced:hover,
+.level-pill-advanced:focus-visible {
+    color: #d8b4fe;
+    background: rgba(192, 132, 252, 0.18);
+    border-color: rgba(192, 132, 252, 0.58);
+}
+
+/* Sidebar TOC level group headers & level-tinted links */
+.table-of-contents-numbered li.toc-level-heading {
+    counter-increment: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 14px 0 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 10px;
+    font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #38bdf8;
+    user-select: none;
 }
-.level-advanced .level-divider-badge { color: #a78bfa; }
+.table-of-contents-numbered li.toc-level-heading:first-child { margin-top: 2px; }
+.table-of-contents-numbered li.toc-level-heading::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.table-of-contents-numbered li.toc-level-basic {
+    color: #2dd4bf;
+    background: rgba(45, 212, 191, 0.08);
+    border: 1px solid rgba(45, 212, 191, 0.22);
+}
+.table-of-contents-numbered li.toc-level-basic::before { background: #2dd4bf; }
+.table-of-contents-numbered li.toc-level-advanced {
+    margin-top: 18px;
+    color: #c084fc;
+    background: rgba(192, 132, 252, 0.09);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+}
+.table-of-contents-numbered li.toc-level-advanced::before {
+    background: #c084fc;
+    border-radius: 1px;
+    transform: rotate(45deg);
+}
+.topic-menu .table-of-contents .toc-level-basic ~ li a:hover,
+.topic-menu .table-of-contents .toc-level-basic ~ li a:focus-visible,
+.topic-menu .table-of-contents .toc-level-basic ~ li a.is-active {
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.09);
+    border-left-color: #2dd4bf;
+}
+.topic-menu .table-of-contents .toc-level-advanced ~ li a:hover,
+.topic-menu .table-of-contents .toc-level-advanced ~ li a:focus-visible,
+.topic-menu .table-of-contents .toc-level-advanced ~ li a.is-active {
+    color: #d8b4fe;
+    background: rgba(192, 132, 252, 0.1);
+    border-left-color: #c084fc;
+}
+
+/* Level group track wrapper */
+.level-group {
+    --lvl-accent: #2dd4bf;
+    --lvl-accent-soft: #5eead4;
+    --lvl-accent-rgb: 45, 212, 191;
+    --lvl-accent-2-rgb: 56, 189, 248;
+    --lvl-card-bg: #0f1317;
+    --lvl-card-open-bg: #10161c;
+    position: relative;
+    margin: 28px 0 36px;
+    padding-left: 18px;
+    border-left: 2px solid rgba(var(--lvl-accent-rgb), 0.28);
+}
+.level-group.level-basic {
+    --lvl-accent: #2dd4bf;
+    --lvl-accent-soft: #5eead4;
+    --lvl-accent-rgb: 45, 212, 191;
+    --lvl-accent-2-rgb: 56, 189, 248;
+    --lvl-card-bg: #0e1317;
+    --lvl-card-open-bg: #10171d;
+}
+.level-group.level-advanced {
+    --lvl-accent: #c084fc;
+    --lvl-accent-soft: #d8b4fe;
+    --lvl-accent-rgb: 192, 132, 252;
+    --lvl-accent-2-rgb: 244, 114, 182;
+    --lvl-card-bg: #11101a;
+    --lvl-card-open-bg: #151322;
+    margin-top: 52px;
+    padding-top: 6px;
+    border-left-color: rgba(192, 132, 252, 0.34);
+}
+
+/* Level divider banner */
+.level-divider {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 18px;
+    padding: 20px 22px 18px;
+    border: 1px solid rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.35);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(var(--lvl-accent-2-rgb, 56, 189, 248), 0.14) 0%, transparent 52%),
+        linear-gradient(135deg, rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.14) 0%, rgba(15, 18, 23, 0.85) 70%);
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+    scroll-margin-top: 76px;
+}
+.level-divider::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lvl-accent, #2dd4bf) 0%, rgba(var(--lvl-accent-2-rgb, 56, 189, 248), 0.85) 60%, transparent 100%);
+}
+.level-divider.level-advanced {
+    border-color: rgba(192, 132, 252, 0.42);
+    background:
+        radial-gradient(rgba(192, 132, 252, 0.12) 1px, transparent 1px),
+        radial-gradient(circle at 100% 0%, rgba(244, 114, 182, 0.14) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(192, 132, 252, 0.16) 0%, rgba(17, 16, 26, 0.92) 72%);
+    background-size: 18px 18px, 100% 100%, 100% 100%;
+}
+.level-divider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lvl-accent, #2dd4bf);
+    background: rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.12);
+    border: 1px solid rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.32);
+}
+.level-divider-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lvl-accent, #2dd4bf);
+    box-shadow: 0 0 8px var(--lvl-accent, #2dd4bf);
+}
+.level-advanced .level-divider-badge {
+    color: #d8b4fe;
+    background: rgba(192, 132, 252, 0.14);
+    border-color: rgba(192, 132, 252, 0.38);
+}
+.level-advanced .level-divider-badge::before {
+    background: #c084fc;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px #c084fc;
+}
 .level-divider-title {
-    margin: 4px 0 4px !important;
+    margin: 10px 0 6px !important;
     padding: 0 !important;
     border: none !important;
-    font-size: 24px !important;
+    font-size: 26px !important;
     font-weight: 800 !important;
     color: #f8fafc !important;
 }
 .level-divider-desc {
     margin: 0 !important;
-    font-size: 16px !important;
-    color: #94a3b8 !important;
-    line-height: 1.5;
+    font-size: 15.5px !important;
+    color: #cbd5e1 !important;
+    line-height: 1.55;
+}
+
+/* Level-themed unit dividers & topic accordion cards */
+.level-group .unit-divider {
+    background: linear-gradient(90deg, rgba(var(--lvl-accent-rgb), 0.1) 0%, rgba(var(--lvl-accent-rgb), 0.01) 100%);
+    border-left: 3px solid var(--lvl-accent);
+}
+.level-group .unit-divider-badge { color: var(--lvl-accent); }
+.level-group .topic-section {
+    background: var(--lvl-card-bg);
+    border-color: rgba(var(--lvl-accent-rgb), 0.12);
+}
+.level-group .topic-section:hover { border-color: rgba(var(--lvl-accent-rgb), 0.34); }
+.level-group .topic-section:not(.is-collapsed) {
+    background: var(--lvl-card-open-bg);
+    border-color: rgba(var(--lvl-accent-rgb), 0.42);
+    border-left: 3px solid var(--lvl-accent);
+}
+.level-group .topic-section:not(.is-collapsed) .topic-header {
+    background: linear-gradient(90deg, rgba(var(--lvl-accent-rgb), 0.09) 0%, rgba(20, 24, 33, 0.3) 100%);
+}
+.level-group .topic-header:focus-visible { outline-color: var(--lvl-accent); }
+.level-group .topic-badge,
+.level-group .topic-section:not(.is-collapsed) .topic-badge {
+    color: var(--lvl-accent);
+    background: rgba(var(--lvl-accent-rgb), 0.11);
+    border-color: rgba(var(--lvl-accent-rgb), 0.28);
+}
+.level-group.level-advanced .topic-badge {
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.12);
+}
+.level-group .topic-section:not(.is-collapsed) .topic-chevron {
+    background: rgba(var(--lvl-accent-rgb), 0.16);
+    border-color: rgba(var(--lvl-accent-rgb), 0.4);
+    color: var(--lvl-accent);
+}
+
+@media (max-width: 640px) {
+    .level-group { padding-left: 10px; border-left-width: 2px; }
+    .level-divider { padding: 16px 16px 14px; }
 }
 ```
 
@@ -594,7 +825,7 @@ Edit `.hub-grid` in `projects/techtoday/index.html`:
 ## 11. Verification checklist
 
 - [ ] `<slug>-course.html` and `<slug>-course.md` have the same levels, units, sections, prose and code.
-- [ ] The Basic and Advanced level dividers render. Units sit inside levels. Section numbers run 1…N and unit numbers run 1…U across both levels.
+- [ ] Basic (teal-emerald) and Advanced (violet-purple) are visually distinct across toolbar jump pills, sidebar TOC group headers/hover/active states, `.level-group` track rails, `.level-divider` banners, `.unit-divider` headers, and `.topic-section` cards. Units sit inside levels, and section numbers run 1…N and unit numbers run 1…U across both levels.
 - [ ] Basic has 12–18 sections and ends with the recap. Advanced has 25–40 sections and ends with the cheat sheet, the playbook and "Where to go next".
 - [ ] Every runnable snippet was executed and its output comments match the real output. Every output-producing line has an output comment.
 - [ ] Everything loads collapsed. Header click and Enter/Space toggle. Expand All / Collapse All drive topics, parts and answers. A `#<id>` URL and every sidebar link open and scroll to the right topic.
