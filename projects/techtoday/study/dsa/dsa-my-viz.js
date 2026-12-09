@@ -18403,7 +18403,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
     };
 
     /* ======================================================================
-       TOPIC 38 — TREES 2: BST (my-t38-q01 .. my-t38-q08)
+       TOPIC 38 — TREES 2: BST (my-t38-q01 .. my-t38-q07)
        ====================================================================== */
 
     /* ---- T38 Q01: Searching in Binary Search Tree ---- */
@@ -19260,130 +19260,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 "Return False (short-circuit)",
                 "is-out",
                 "<b>Conclusion.</b> <code>and</code> short-circuits (skipping <code>9</code>) and bubbles <code>False</code> to the top! Propagating <code>(min_val, max_val)</code> enforces global BST ordering across all ancestors in <code>O(N)</code> time and <code>O(H)</code> call-stack space."
-            );
-
-            return frames;
-        },
-    };
-
-    /* ---- T38 Q08: Sorted Array To Balanced BST ---- */
-    VIZ["my-t38-q08"] = {
-        title: "Sorted Array [1, 2, 3, 5, 10] to Height-Balanced BST (BBST)",
-        legend: [
-            ["lg-act", "mid = (left + right) // 2"],
-            ["lg-cmp", "active slice arr[left..right]"],
-            ["lg-done", "balanced node (|hL - hR| ≤ 1)"],
-        ],
-        build() {
-            const arr = [1, 2, 3, 5, 10];
-            // Exact tree from code_preview:
-            //       3 (idx 2)
-            //      / \
-            //     1   5
-            //      \   \
-            //       2  10
-            const coords = [
-                { v: 3, x: 250, y: 36, l: 1, r: 2, aIdx: 2 },
-                { v: 1, x: 145, y: 106, l: null, r: 3, aIdx: 0 },
-                { v: 5, x: 355, y: 106, l: null, r: 4, aIdx: 3 },
-                { v: 2, x: 200, y: 174, l: null, r: null, aIdx: 1 },
-                { v: 10, x: 410, y: 174, l: null, r: null, aIdx: 4 },
-            ];
-            const placed = new Set();
-            const frames = [];
-
-            const snap = (L, R, mid, actNode, subs, helperMsg, note) => {
-                const marks = {};
-                const tags = {};
-                arr.forEach((_, i) => {
-                    const done = [...placed].some((nIdx) => coords[nIdx].aIdx === i);
-                    if (done) marks[i] = "is-done";
-                    else if (L !== null && i >= L && i <= R) marks[i] = "is-window";
-                    else marks[i] = "is-dim";
-                });
-                if (L !== null && L <= R) {
-                    tags[L] = L === R ? "L=R" : "L";
-                    if (R !== L) tags[R] = "R";
-                }
-                if (mid !== null) {
-                    marks[mid] = "is-active";
-                    tags[mid] = tags[mid] ? `${tags[mid]} mid` : "mid";
-                }
-
-                const partial = coords.map((nd, idx) => {
-                    if (!placed.has(idx)) return null;
-                    return {
-                        v: nd.v,
-                        x: nd.x,
-                        y: nd.y,
-                        l: nd.l !== null && placed.has(nd.l) ? nd.l : null,
-                        r: nd.r !== null && placed.has(nd.r) ? nd.r : null,
-                    };
-                });
-                const states = {};
-                placed.forEach((idx) => (states[idx] = "n-done"));
-                if (actNode !== null) states[actNode] = "n-act";
-
-                const treeBlock = placed.size
-                    ? treeSVG(partial, { w: 500, h: 214, states, subs })
-                    : svgHTML(500, 90, capHTML(250, 48, "Empty — calling helper(0, 4)"));
-
-                frames.push({
-                    stage: stackHTML(
-                        rowHTML("arr", cellsHTML(arr, marks, tags)),
-                        rowHTML("helper", chipsHTML([helperMsg], { 0: "is-act" })),
-                        treeBlock
-                    ),
-                    note,
-                });
-            };
-
-            snap(
-                0, 4, null, null, {},
-                "helper(0, 4) on [1, 2, 3, 5, 10]",
-                "Convert ascending array <code>arr = [1, 2, 3, 5, 10]</code> into a height-balanced BST (<code>|depth(L) - depth(R)| ≤ 1</code> at every node) using divide and conquer."
-            );
-
-            placed.add(0);
-            snap(
-                0, 4, 2, 0, { 0: "arr[2]" },
-                "helper(0, 4): mid = (0+4)//2 = 2 → TreeNode(3)",
-                "<code>helper(0, 4)</code>: <code>mid = 2</code>, creating root <code>TreeNode(3)</code>. Left slice <code>[1, 2]</code> has 2 items; right slice <code>[5, 10]</code> has 2 items."
-            );
-
-            placed.add(1);
-            snap(
-                0, 1, 0, 1, { 1: "arr[0]" },
-                "3.left = helper(0, 1): mid = (0+1)//2 = 0 → TreeNode(1)",
-                "Even-length slice <code>helper(0, 1)</code>: floor division picks <code>mid = 0</code> → <code>3.left = TreeNode(1)</code>. Notice <code>1.left = helper(0, -1)</code> has <code>left &gt; right → None</code>."
-            );
-
-            placed.add(3);
-            snap(
-                1, 1, 1, 3, { 1: "1.left=None", 3: "arr[1]" },
-                "1.right = helper(1, 1): mid = 1 → TreeNode(2)",
-                "<code>1.right = helper(1, 1)</code>: <code>mid = 1</code> attaches leaf <code>TreeNode(2)</code>. At node <code>1</code>, heights are <code>hL = 0, hR = 1</code> (<code>|0 - 1| = 1 ≤ 1</code> ✓)!"
-            );
-
-            placed.add(2);
-            snap(
-                3, 4, 3, 2, { 2: "arr[3]" },
-                "3.right = helper(3, 4): mid = (3+4)//2 = 3 → TreeNode(5)",
-                "Recurse right from root: <code>helper(3, 4)</code> picks <code>mid = 3</code> → <code>3.right = TreeNode(5)</code>; <code>5.left = helper(3, 2) → None</code>."
-            );
-
-            placed.add(4);
-            snap(
-                4, 4, 4, 4, { 2: "5.left=None", 4: "arr[4]" },
-                "5.right = helper(4, 4): mid = 4 → TreeNode(10)",
-                "<code>5.right = helper(4, 4)</code>: <code>mid = 4</code> attaches leaf <code>TreeNode(10)</code>."
-            );
-
-            snap(
-                null, null, null, null,
-                { 0: "|2-2|=0 ✓", 1: "|0-1|=1 ✓", 2: "|0-1|=1 ✓", 3: "|0-0|=0 ✓", 4: "|0-0|=0 ✓" },
-                "BBST verified: every node has |hL - hR| ≤ 1",
-                "<b>Conclusion.</b> Every node's left and right subtree heights differ by at most <code>1</code> (<code>0</code> at root <code>3</code> and leaves <code>2, 10</code>; <code>1</code> at <code>1</code> and <code>5</code>), and in-order recovers <code>[1, 2, 3, 5, 10]</code>. Runs in <code>O(N)</code> time with <code>O(log N)</code> call-stack auxiliary space."
             );
 
             return frames;
