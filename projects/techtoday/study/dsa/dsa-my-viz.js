@@ -20177,7 +20177,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
     };
 
     /* ======================================================================
-       Topic 40 — Backtracking (my-t40-q01 .. my-t40-q05)
+       Topic 40 — Backtracking (my-t40-q01 .. my-t40-q04)
        ====================================================================== */
 
     /* ---- my-t40-q01: Print Valid Parenthesis ---- */
@@ -20193,109 +20193,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             { value: "proactive", label: "Proactive Backtracking (Pruned)" },
             { value: "reactive", label: "Reactive Backtracking (Reject Invalid)" },
             { value: "stack", label: "Iterative DFS with Stack" },
-            { value: "dp", label: "Dynamic Programming (Catalan DP)" },
         ],
         build(opt = "proactive") {
             const frames = [];
-
-            if (opt === "dp") {
-                const code = [
-                    "dp = [[] for _ in range(n + 1)]; dp[0] = ['']",
-                    "for i in range(1, n + 1):",
-                    "    for j in range(i):  # j inside, i-1-j outside",
-                    "        for left in dp[j]:",
-                    "            for right in dp[i - 1 - j]:",
-                    "                dp[i].append(f'({left}){right}')",
-                ];
-                const dp = [['""'], [], [], []];
-                const snapDP = (actI, jIdx, kIdx, formula, codeMarks, note) => {
-                    frames.push({
-                        stage: stackHTML(
-                            panesHTML(
-                                [0, 1, 2, 3].map((idx) => ({
-                                    title: `dp[${idx}] (${idx} pair${idx === 1 ? "" : "s"})`,
-                                    empty: "[]",
-                                    items: dp[idx].map((s, pos) => ({
-                                        text: s,
-                                        cls:
-                                            idx === actI && pos === dp[idx].length - 1
-                                                ? "is-act"
-                                                : idx === jIdx || idx === kIdx
-                                                  ? "is-cmp"
-                                                  : "is-done",
-                                    })),
-                                }))
-                            ),
-                            rowHTML("recurrence", chipsHTML(["( left ) right", formula], { 0: "is-cmp", 1: actI >= 0 ? "is-act" : "is-done" })),
-                            codeHTML(code, codeMarks)
-                        ),
-                        note,
-                    });
-                };
-
-                snapDP(
-                    0, -1, -1,
-                    'Base case: dp[0] = [""]',
-                    { 0: "is-act" },
-                    `<b>Dynamic Programming (n = 3):</b> Every non-empty valid parenthesis string uniquely decomposes as <code>"(" + left + ")" + right</code>, where <code>left ∈ dp[j]</code> has <code>j</code> pairs inside the first <code>(...)</code> and <code>right ∈ dp[i - 1 - j]</code> has the remaining pairs after it. Start with <code>dp[0] = [""]</code>.`
-                );
-
-                dp[1].push('"()"');
-                snapDP(
-                    1, 0, 0,
-                    'i=1, j=0: "(" + dp[0]("") + ")" + dp[0]("") → "()"',
-                    { 1: "is-cmp", 2: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 1:</b> Reserve 1 outer pair <code>"()"</code>; only split is <code>j = 0</code> (inside) and <code>i - 1 - j = 0</code> (outside) → <code>"(" + "" + ")" + "" = "()"</code>.`
-                );
-
-                dp[2].push('"()()"');
-                snapDP(
-                    2, 0, 1,
-                    'i=2, j=0: "(" + dp[0]("") + ")" + dp[1]("()") → "()()"',
-                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 2, split j = 0:</b> <code>0</code> pairs inside (<code>dp[0] = [""]</code>) and <code>1</code> pair outside (<code>dp[1] = ["()"]</code>) → <code>"()" + "()" = "()()"</code>.`
-                );
-
-                dp[2].push('"(())"');
-                snapDP(
-                    2, 1, 0,
-                    'i=2, j=1: "(" + dp[1]("()") + ")" + dp[0]("") → "(())"',
-                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 2, split j = 1:</b> <code>1</code> pair inside (<code>dp[1] = ["()"]</code>) and <code>0</code> pairs outside (<code>dp[0] = [""]</code>) → <code>"(" + "()" + ")" + "" = "(())"</code>. Now <code>dp[2]</code> is complete!`
-                );
-
-                dp[3].push('"()()()"', '"()(())"');
-                snapDP(
-                    3, 0, 2,
-                    'i=3, j=0: "(" + dp[0] + ")" + dp[2] → "()()()", "()(())"',
-                    { 2: "is-cmp", 4: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 3, split j = 0:</b> Pair <code>left ∈ dp[0] ([""])</code> with each <code>right ∈ dp[2] (["()()", "(())"])</code> → prepends <code>"()"</code> to give <code>"()()()"</code> and <code>"()(())"</code>.`
-                );
-
-                dp[3].push('"(())()"');
-                snapDP(
-                    3, 1, 1,
-                    'i=3, j=1: "(" + dp[1]("()") + ")" + dp[1]("()") → "(())()"',
-                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 3, split j = 1:</b> <code>left ∈ dp[1] ("()")</code> and <code>right ∈ dp[1] ("()")</code> → <code>"(" + "()" + ")" + "()" = "(())()"</code>.`
-                );
-
-                dp[3].push('"(()())"', '"((()))"');
-                snapDP(
-                    3, 2, 0,
-                    'i=3, j=2: "(" + dp[2] + ")" + dp[0] → "(()())", "((()))"',
-                    { 2: "is-cmp", 3: "is-cmp", 5: "is-act" },
-                    `<b>Size i = 3, split j = 2:</b> Wrap each <code>left ∈ dp[2] (["()()", "(())"])</code> inside outer <code>"(...)"</code> with <code>right = ""</code> → <code>"(()())"</code> and <code>"((()))"</code>.`
-                );
-
-                snapDP(
-                    -1, -1, -1,
-                    "dp[3] complete → C₃ = 5 valid sequences!",
-                    { 0: "is-done", 5: "is-done" },
-                    `<b>Conclusion.</b> Bottom-up DP constructs all <code>C₃ = 5</code> valid sequences without recursion or invalid branches! Time: <code>O(4^n / √n)</code>, Space: <code>O(4^n / √n)</code> because intermediate lists <code>dp[0..n]</code> are stored in memory (higher space than backtracking's <code>O(n)</code> call stack).`
-                );
-                return frames;
-            }
 
             if (opt === "reactive") {
                 const nodes = [
@@ -20885,93 +20785,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     rowHTML("result", chipsHTML(res, allDone))
                 ),
                 note: `<b>Conclusion.</b> All <code>3! = 6</code> unique permutations collected using only swaps on <code>nums</code> (copying <code>nums[:]</code> only at leaves)! Time: <code>O(N · N!)</code>, Auxiliary Space: <code>O(N)</code> recursion stack.`,
-            });
-            return frames;
-        },
-    };
-
-    /* ---- my-t40-q05: Generate all Parentheses II (A = 3 Pairs) ---- */
-    VIZ["my-t40-q05"] = {
-        title: "Generate All Parentheses II (A = 3 Pairs → 5 Catalan Strings)",
-        legend: [
-            ["lg-act", "current prefix"],
-            ["lg-cmp", "active branch"],
-            ["lg-done", "complete 2A string"],
-        ],
-        build() {
-            const A = 3;
-            const code = [
-                "def solve(curr, open_c, close_c):",
-                "    if len(curr) == 2 * A:",
-                "        ans.append(curr); return",
-                "    if open_c < A:",
-                "        solve(curr + '(', open_c + 1, close_c)",
-                "    if close_c < open_c:",
-                "        solve(curr + ')', open_c, close_c + 1)",
-            ];
-            const ans = [];
-            const frames = [];
-
-            const makeFrame = (curr, o, c, codeMarks, note, isDone = false) => {
-                const slots = Array.from({ length: 6 }, (_, i) => curr[i] || "·");
-                const sMarks = {};
-                for (let i = 0; i < curr.length; i += 1) {
-                    sMarks[i] = isDone ? "is-done" : i === curr.length - 1 ? "is-active" : "is-window";
-                }
-                const aMarks = {};
-                ans.forEach((_, i) => { aMarks[i] = i === ans.length - 1 && isDone ? "is-act" : "is-done"; });
-                frames.push({
-                    stage: stackHTML(
-                        rowHTML("curr", cellsHTML(slots, sMarks, curr.length < 6 ? { [curr.length]: "next" } : {})),
-                        rowHTML(
-                            "counts",
-                            chipsHTML(
-                                [`open_c = ${o} / ${A}`, `close_c = ${c} / ${A}`, `unmatched '(' = ${o - c}`],
-                                { 0: o < A ? "is-act" : "is-done", 1: c < o ? "is-cmp" : "is-done", 2: "is-act" }
-                            )
-                        ),
-                        rowHTML("ans", chipsHTML(ans, aMarks)),
-                        codeHTML(code, codeMarks)
-                    ),
-                    note,
-                });
-            };
-
-            makeFrame("", 0, 0, { 0: "is-act" }, `Start <code>solve("", 0, 0)</code> for <code>A = 3</code> pairs (target length <code>2A = 6</code>). Out of <code>2⁶ = 64</code> raw bracket strings, proactive pruning visits only valid prefixes!`);
-
-            makeFrame("(((", 3, 0, { 3: "is-cmp", 4: "is-act" }, `Choice 1 repeats three times while <code>open_c &lt; 3</code>: <code>"" → "(" → "((" → "((("</code>. Now <code>open_c == 3</code>, so only <code>")"</code> is allowed!`);
-
-            ans.push("((()))");
-            makeFrame("((()))", 3, 3, { 1: "is-done", 2: "is-done" }, `Three forced <code>")"</code> additions complete <code>"((()))"</code> (<code>len == 6</code>) → append #1 to <code>ans</code>!`, true);
-
-            makeFrame("(()", 2, 1, { 5: "is-cmp", 6: "is-act" }, `Backtrack to <code>"((" (open=2, close=0)</code> — the nearest ancestor that still had a second choice (<code>close_c &lt; open_c</code>) — and append <code>")"</code> → <code>"(()"</code>.`);
-
-            makeFrame("(()(", 3, 1, { 3: "is-cmp", 4: "is-act" }, `At <code>"(()" (2, 1)</code>, both <code>open_c &lt; 3</code> and <code>close_c &lt; 2</code> hold! Try Choice 1 first: <code>"(()(" (3, 1)</code>.`);
-
-            ans.push("(()())");
-            makeFrame("(()())", 3, 3, { 1: "is-done", 2: "is-done" }, `With <code>open_c == 3</code>, two <code>")"</code> calls finish <code>"(()())"</code> → append #2 to <code>ans</code>!`, true);
-
-            makeFrame("(())", 2, 2, { 5: "is-cmp", 6: "is-act" }, `Backtrack to <code>"(()" (2, 1)</code> and take Choice 2 (<code>")"</code>) → <code>"(())" (2, 2)</code>. Now <code>unmatched '(' = 0</code>, forcing <code>"("</code> next!`);
-
-            ans.push("(())()");
-            makeFrame("(())()", 3, 3, { 1: "is-done", 2: "is-done" }, `<code>"(())" → "(())(" → "(())()"</code> reaches length <code>6</code> → append #3 to <code>ans</code>!`, true);
-
-            makeFrame("()", 1, 1, { 5: "is-cmp", 6: "is-act" }, `Backtrack all the way to <code>"(" (1, 0)</code> and take Choice 2 (<code>")"</code>) → <code>"()" (1, 1)</code>. Since <code>close_c == open_c</code>, the next char must be <code>"("</code> → <code>"()(" (2, 1)</code>.`);
-
-            ans.push("()(())");
-            makeFrame("()(())", 3, 3, { 1: "is-done", 2: "is-done" }, `From <code>"()(" (2, 1)</code>, Choice 1 gives <code>"()((" (3, 1)</code> then two <code>")"</code> → append #4 <code>"()(())"</code>!`, true);
-
-            ans.push("()()()");
-            makeFrame("()()()", 3, 3, { 1: "is-done", 2: "is-done" }, `Backtrack to <code>"()(" (2, 1)</code>, take Choice 2 → <code>"()()" (2, 2) → "()()(" (3, 2) → "()()()" (3, 3)</code> → append #5!`, true);
-
-            const allDone = {};
-            ans.forEach((_, i) => { allDone[i] = "is-done"; });
-            frames.push({
-                stage: stackHTML(
-                    rowHTML("ans (C₃=5)", chipsHTML(ans, allDone)),
-                    codeHTML(code, { 1: "is-done", 2: "is-done" })
-                ),
-                note: `<b>Conclusion.</b> Generated all <code>C₃ = 5</code> balanced strings <code>['((()))', '(()())', '(())()', '()(())', '()()()']</code>! Time: <code>O(4^A / √A)</code> (the <code>A</code>-th Catalan number × <code>O(A)</code> string work), Space: <code>O(A)</code> recursion stack.`,
             });
             return frames;
         },
