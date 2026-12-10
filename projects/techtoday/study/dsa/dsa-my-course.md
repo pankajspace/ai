@@ -7645,6 +7645,8 @@ console.log(power(2, 0)); // 1
 
 12. Fast Power function. **T(log N), S(log N)**
 
+#### 1. Sub-optimal Recursive Approach (Two Recursive Calls)
+
 ```python
 # Incorrect / Sub-optimal implementation of fast power without caching the recursive subcall.
 # Even though the exponent is halved each step, calling the function twice on the same
@@ -7700,6 +7702,8 @@ console.log(fastPowerIncorrect(2, 7)); // 128
 // Time Complexity: O(n) - Because two recursive calls of size n/2 are made at each step, forming a full binary recursion tree with 2^(log₂ n) = n leaves.
 // Space Complexity: O(log n) - Maximum depth of the recursive call stack is ⌊log₂ n⌋ + 1.
 ```
+
+#### 2. Optimal Recursive Approach (Binary Exponentiation)
 
 ```python
 # Computes base^exponent using Divide and Conquer (Binary Exponentiation).
@@ -9762,6 +9766,8 @@ It is not necessary that the array is sorted, but it is necessary that the array
 
 1. Search element K in sorted array | Binary Search on Array **T(log N), S(1)**
 
+#### 1. Iterative Approach
+
 ```python
 # Iterative implementation of binary search on a sorted list
 def binary_search_iterative(arr, k):
@@ -9821,6 +9827,8 @@ console.log(binarySearch([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 21)); // -1
 // Time Complexity: O(log n)
 // Space Complexity: O(1)
 ```
+
+#### 2. Recursive Approach
 
 ```python
 # Recursive implementation of binary search on a sorted list
@@ -13678,6 +13686,8 @@ Given an array of integers and a window size, find the maximum element in each s
 Implement the solution using Sliding Window technique with a Double Ended Queue (Deque) to achieve O(n) time complexity.
 ```
 
+#### 1. Monotonic Deque (Two-Phase Window Initialization)
+
 ```python
 # ALGORITHM: SLIDING WINDOW MAXIMUM (MONOTONIC QUEUE)
 #
@@ -13985,6 +13995,8 @@ console.log("Sliding window maximums:", result); // [3, 3, 5, 5, 6, 7]
  * - The output array 'maxValues' takes O(N - windowSize + 1) space, but auxiliary space is dominated by the Deque.
  */
 ```
+
+#### 2. Monotonic Deque (Single-Pass Loop)
 
 ```python
 # Alternate implementation of Sliding Window Maximum using a Monotonic Deque
@@ -15070,6 +15082,8 @@ Given Root of a BST and a value K, return true if the value is present in the BS
    1   3
 ```
 
+#### 1. Iterative Approach
+
 ```python
 class TreeNode:
     def __init__(self, data=0, left=None, right=None):
@@ -15151,6 +15165,8 @@ console.log(searchInBST(root, 5)); // false
 // Space Complexity: O(1) for iterative approach
 ```
 
+#### 2. Recursive Approach
+
 ```python
 class TreeNode:
     def __init__(self, data=0, left=None, right=None):
@@ -15227,6 +15243,8 @@ console.log(searchInBSTRecursive(rootRecursive, 5)); // false
 ```text
 Given Root of a BST and a value K, insert the value K into the BST and return the root of the modified BST.
 ```
+
+#### 1. Recursive Approach
 
 ```python
 # Recursive approach to insert a value into a Binary Search Tree (BST)
@@ -15326,6 +15344,8 @@ console.log(JSON.stringify(insertIntoBST(rootInsert, 6))); // BST with 6 inserte
 // Time Complexity: O(h) where h is the height of the tree
 // Space Complexity: O(h) for recursive stack space
 ```
+
+#### 2. Iterative Approach
 
 ```python
 class TreeNode:
@@ -15465,6 +15485,8 @@ Smallest value is the leftmost node in the BST.
 - Or it will have a single right child.
 ```
 
+#### 1. Iterative Approach
+
 ```python
 # Iterative approach to find the smallest (minimum) value in a Binary Search Tree (BST)
 class Node:
@@ -15547,6 +15569,8 @@ console.log(findSmallestInBST(rootSmallest2)); // 4
 // Time Complexity: O(h) where h is the height of the tree
 // Space Complexity: O(1) for iterative approach
 ```
+
+#### 2. Recursive Approach
 
 ```python
 # Recursive approach to find the smallest value in a Binary Search Tree (BST).
@@ -15658,6 +15682,8 @@ Largest value is the rightmost node in the BST.
 - Or it will have a single left child.
 ```
 
+#### 1. Iterative Approach
+
 ```python
 # Iterative approach to find the largest value in a Binary Search Tree (BST).
 #
@@ -15742,6 +15768,8 @@ console.log(findLargestInBST(rootLargest)); // 7
 // Time Complexity: O(h) where h is the height of the tree
 // Space Complexity: O(1) for iterative approach
 ```
+
+#### 2. Recursive Approach
 
 ```python
 # Recursive approach to find the largest value in a Binary Search Tree (BST).
@@ -15845,6 +15873,8 @@ Approach 2: (with min value in right subtree)
 2. Replace the value of the node to be deleted with the min value.
 3. Delete the min value node from the right subtree.
 ```
+
+#### 1. Recursive Approach
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -16075,6 +16105,8 @@ console.log(JSON.stringify(deleteNode(rootDelete, 2))); // BST with node 2 delet
 // Space Complexity: O(h) for recursive stack space.
 // - We use recursion, which consumes stack memory proportional to the height of the tree.
 ```
+
+#### 2. Iterative Approach
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -18448,6 +18480,8 @@ printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 Given an array of distinct elements, return all possible subsets using recursion.
 ```
 
+#### 1. Backtracking (For-Loop / Include-First DFS)
+
 ```python
 # ALGORITHM EXPLANATION (Backtracking / DFS):
 # -------------------------------------------
@@ -18571,6 +18605,8 @@ subsets([1, 2, 3]); // [1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []
  */
 ```
 
+#### 2. Backtracking (Exclude Before Include)
+
 ```python
 # ALGORITHM EXPLANATION (Backtracking - Exclude Before Include):
 # --------------------------------------------------------------
@@ -18658,6 +18694,8 @@ To mix things up, FitBit wants to show all the different ways the exercises can 
 Your challenge is to write a program for FitBit that takes a string A as input, where each character in the string represents a different exercise.
 Your program should then find and display all possible arrangements of these exercises.
 ```
+
+#### 1. Backtracking with Visited Array (DFS)
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking with Visited List / DFS):
@@ -18801,6 +18839,8 @@ permuteExercises('abc');
   - O(N) for the string storage in the stack frames.
 */
 ```
+
+#### 2. Backtracking with Seen Set (DFS)
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking with a Seen Set / DFS):
@@ -18956,6 +18996,8 @@ console.log(solution("ABC"));
  * - Note: If including the space to hold the result, it would be O(N * N!).
  */
 ```
+
+#### 3. Backtracking with In-Place Swapping
 
 ```python
 # ALGORITHM EXPLANATION (In-Place Swapping Backtracking):
@@ -26489,6 +26531,8 @@ Implement following methods with best time complexity possible.
 6. size() → int
 7. isEmpty() → boolean
 
+#### 1. Custom Hash Map (Separate Chaining)
+
 ```python
 # ======================================================================================
 # ALGORITHM EXPLANATION: HASH MAP IMPLEMENTATION (SEPARATE CHAINING)
@@ -26917,6 +26961,8 @@ map.display(); // Visualizing buckets after more insertions
  * ======================================================================================
  */
 ```
+
+#### 2. Optimized Hash Map (Rehashing / Built-in Dict)
 
 ```python
 # ======================================================================================
@@ -28068,6 +28114,8 @@ printPascalTriangleNCr(5);
  * We only use a few variables (val, i, j) for calculations and print directly to the console.
  */
 ```
+
+#### 3. Full Pascal Triangle using nCr Formula
 
 ```python
 # Algorithm Explanation:
@@ -29394,6 +29442,8 @@ printPascalTriangleNCr(5);
  * We only use a few variables (val, i, j) for calculations and print directly to the console.
  */
 ```
+
+#### 3. Full Pascal Triangle using nCr Formula
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -34976,6 +35026,8 @@ console.log(`C_5: ${calculateCatalan(5)}`); // Expected output: 42
 // Time Complexity: O(N^2) - Due to the nested loops.
 // Space Complexity: O(N) - For the DP array.
 ```
+
+#### 2. Using Combinatorial Formula (Iterative)
 
 ```python
 # ALGORITHM EXPLANATION:
