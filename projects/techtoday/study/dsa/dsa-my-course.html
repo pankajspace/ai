@@ -556,6 +556,101 @@
             padding: 3px 8px 0;
             background: rgba(255, 255, 255, 0.02);
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .code-tabs.is-code-collapsed .tab-bar {
+            border-bottom-color: transparent;
+        }
+
+        .code-tabs .code-body[hidden] {
+            display: none;
+        }
+
+        .code-toggle {
+            margin-left: auto;
+            margin-bottom: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #8c9ba8;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .code-toggle:hover {
+            color: #f2c98a;
+            background: rgba(224, 175, 104, 0.1);
+            border-color: rgba(224, 175, 104, 0.3);
+        }
+
+        .code-toggle svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .code-toggle-v {
+            transform-origin: center;
+            transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .code-tabs:not(.is-code-collapsed) .code-toggle-v,
+        pre.is-collapsible-code:not(.is-code-collapsed) .code-toggle-v {
+            transform: scaleY(0);
+        }
+
+        .code-tabs:not(.is-code-collapsed) .code-toggle,
+        pre.is-collapsible-code:not(.is-code-collapsed) .code-toggle {
+            color: #f2c98a;
+            background: rgba(224, 175, 104, 0.1);
+            border-color: rgba(224, 175, 104, 0.25);
+        }
+
+        pre.is-collapsible-code .pre-code-label {
+            display: none;
+            font-family: "Avenir Next", Avenir, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #f2c98a;
+            letter-spacing: 0.03em;
+        }
+
+        pre.is-collapsible-code:not(.is-code-collapsed) .pre-code-toggle {
+            position: absolute;
+            top: 5px;
+            right: 48px;
+            z-index: 2;
+            margin: 0;
+        }
+
+        pre.is-collapsible-code.is-code-collapsed {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px 6px 12px;
+            cursor: pointer;
+        }
+
+        pre.is-collapsible-code.is-code-collapsed .pre-code-label {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        pre.is-collapsible-code.is-code-collapsed .pre-code-toggle {
+            position: static;
+            margin: 0;
+        }
+
+        pre.is-collapsible-code.is-code-collapsed code,
+        pre.is-collapsible-code.is-code-collapsed .copy-code {
+            display: none;
         }
 
         .tab-bar .tab-label {
@@ -47664,6 +47759,129 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
             }
             window.addEventListener("hashchange", () => openAndScrollTo(window.location.hash));
         })();
+
+        // Collapsible Code Snippets (runs after deferred dsa-study.js builds .tab-bar & .copy-code)
+        document.addEventListener("DOMContentLoaded", () => {
+            const LANG_NAMES = { python: "Python", javascript: "JavaScript", java: "Java", text: "Code" };
+            const TOGGLE_SVG =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line><line class="code-toggle-v" x1="12" y1="5" x2="12" y2="19"></line></svg>';
+            const codeBlocks = [];
+
+            const makeToggleBtn = (extraClass = "") => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = extraClass ? `code-toggle ${extraClass}` : "code-toggle";
+                btn.setAttribute("aria-expanded", "false");
+                btn.setAttribute("aria-label", "Show code");
+                btn.title = "Show code";
+                btn.innerHTML = TOGGLE_SVG;
+                return btn;
+            };
+
+            const setCodeOpen = (entry, open) => {
+                entry.el.classList.toggle("is-code-collapsed", !open);
+                entry.btn.setAttribute("aria-expanded", String(open));
+                const label = open ? "Hide code" : "Show code";
+                entry.btn.setAttribute("aria-label", label);
+                entry.btn.title = label;
+                if (open) {
+                    entry.body.removeAttribute("hidden");
+                } else {
+                    entry.body.setAttribute("hidden", "until-found");
+                }
+            };
+
+            // 1. All .code-tabs blocks (multi-pane and single-pane)
+            document.querySelectorAll(".code-tabs").forEach((wrap) => {
+                let bar = wrap.querySelector(":scope > .tab-bar");
+                const panes = [...wrap.querySelectorAll(":scope > .tab-pane")];
+                if (!panes.length) return;
+
+                if (!bar) {
+                    bar = document.createElement("div");
+                    bar.className = "tab-bar";
+                    const lang = panes[0].dataset.lang || "text";
+                    const tab = document.createElement("span");
+                    tab.className = "tab";
+                    tab.setAttribute("aria-selected", "true");
+                    tab.textContent = LANG_NAMES[lang] || lang;
+                    bar.append(tab);
+                    wrap.prepend(bar);
+                }
+
+                const body = document.createElement("div");
+                body.className = "code-body";
+                body.append(...panes);
+                wrap.append(body);
+
+                const btn = makeToggleBtn();
+                bar.append(btn);
+
+                const entry = { el: wrap, body, btn };
+                body.addEventListener("beforematch", () => setCodeOpen(entry, true));
+                setCodeOpen(entry, false);
+                codeBlocks.push(entry);
+
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+                });
+
+                bar.addEventListener("click", (e) => {
+                    if (e.target.closest(".code-toggle")) return;
+                    if (e.target.closest("button.tab")) {
+                        if (wrap.classList.contains("is-code-collapsed")) {
+                            setCodeOpen(entry, true);
+                        }
+                        return;
+                    }
+                    setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+                });
+            });
+
+            // 2. Standalone <pre><code data-lang="..."> outside .code-tabs and .mermaid-fig
+            document.querySelectorAll("pre").forEach((pre) => {
+                if (pre.closest(".code-tabs") || pre.closest(".mermaid-fig")) return;
+                const code = pre.querySelector(":scope > code");
+                if (!code) return;
+
+                const lang = code.dataset.lang || "text";
+                const label = document.createElement("span");
+                label.className = "pre-code-label";
+                label.textContent = LANG_NAMES[lang] || lang;
+
+                const btn = makeToggleBtn("pre-code-toggle");
+                pre.classList.add("is-collapsible-code");
+                pre.prepend(label);
+                pre.append(btn);
+
+                const entry = { el: pre, body: code, btn };
+                code.addEventListener("beforematch", () => setCodeOpen(entry, true));
+                setCodeOpen(entry, false);
+                codeBlocks.push(entry);
+
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setCodeOpen(entry, pre.classList.contains("is-code-collapsed"));
+                });
+
+                pre.addEventListener("click", (e) => {
+                    if (!pre.classList.contains("is-code-collapsed")) return;
+                    if (e.target.closest(".code-toggle")) return;
+                    setCodeOpen(entry, true);
+                });
+            });
+
+            // Sync with toolbar Expand All / Collapse All
+            document.addEventListener("click", (e) => {
+                const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
+                if (action === "expand-all") {
+                    codeBlocks.forEach((entry) => setCodeOpen(entry, true));
+                } else if (action === "collapse-all") {
+                    codeBlocks.forEach((entry) => setCodeOpen(entry, false));
+                }
+            });
+        });
     </script>
 </body>
 
