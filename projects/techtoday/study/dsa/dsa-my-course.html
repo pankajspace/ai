@@ -593,40 +593,50 @@
             cursor: default;
         }
 
-        .solution-title-toggle {
+        .worked .solution-title-toggle {
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 10px;
-            margin: 12px 0 6px !important;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 5px 10px;
+            margin: 8px 0 4px !important;
+            border-radius: 5px;
+            background: rgba(15, 20, 28, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 2px solid rgba(224, 175, 104, 0.35);
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            line-height: 1.4;
+            letter-spacing: 0.01em;
+            color: #9fb3c8 !important;
             cursor: pointer;
             user-select: none;
             transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
-        .solution-title-toggle:hover {
+        .worked .solution-title-toggle:hover {
             background: rgba(255, 255, 255, 0.045);
             border-color: rgba(224, 175, 104, 0.25);
+            border-left-color: rgba(224, 175, 104, 0.65);
+            color: #d8e4f0 !important;
         }
 
-        .solution-title-toggle:not(.is-code-collapsed) {
+        .worked .solution-title-toggle:not(.is-code-collapsed) {
+            background: rgba(224, 175, 104, 0.06);
             border-color: rgba(224, 175, 104, 0.22);
+            border-left-color: #e0af68;
             color: #f2c98a !important;
         }
 
-        .solution-title-toggle .code-toggle {
+        .worked .solution-title-toggle .code-toggle {
             margin-left: auto;
             margin-bottom: 0;
         }
 
-        .solution-title-toggle:not(.is-code-collapsed) .code-toggle-v {
+        .worked .solution-title-toggle:not(.is-code-collapsed) .code-toggle-v {
             transform: scaleY(0);
         }
 
-        .solution-title-toggle:not(.is-code-collapsed) .code-toggle {
+        .worked .solution-title-toggle:not(.is-code-collapsed) .code-toggle {
             color: #f2c98a;
             background: rgba(224, 175, 104, 0.1);
             border-color: rgba(224, 175, 104, 0.25);
