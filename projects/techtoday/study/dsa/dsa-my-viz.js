@@ -18537,14 +18537,18 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- T38 Q02: Insertion in Binary Search Tree ---- */
     VIZ["my-t38-q02"] = {
-        title: "Recursive Insertion of val = 5 into BST [4, 2, 7, 1, 3]",
+        title: "Insert val = 5 into BST [4, 2, 7, 1, 3]",
         legend: [
-            ["lg-act", "current call / new node"],
-            ["lg-cmp", "ancestor awaiting return"],
-            ["lg-done", "re-linked BST node"],
+            ["lg-act", "current node / new node"],
+            ["lg-cmp", "ancestor / traversed node"],
+            ["lg-done", "inserted / valid BST node"],
             ["lg-out", "untouched branch"],
         ],
-        build() {
+        options: [
+            { value: "rec", label: "1. Recursive Insertion O(H) stack" },
+            { value: "iter", label: "2. Iterative Insertion O(1) space" },
+        ],
+        build(opt = "rec") {
             const baseNodes = [
                 { v: 4, x: 250, y: 36, l: 1, r: 2 },
                 { v: 2, x: 145, y: 106, l: 3, r: 4 },
@@ -18561,6 +18565,70 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 { v: 5, x: 300, y: 174, l: null, r: null },
             ];
             const frames = [];
+
+            if (opt === "iter") {
+                const code = [
+                    "curr = root",
+                    "while True:",
+                    "    if val < curr.data:",
+                    "        if curr.left is None: curr.left = TreeNode(val); break",
+                    "        curr = curr.left",
+                    "    else:",
+                    "        if curr.right is None: curr.right = TreeNode(val); break",
+                    "        curr = curr.right",
+                ];
+                const snapIter = (nds, states, subs, edgeStates, ptrText, codeMarks, note) => {
+                    frames.push({
+                        stage: stackHTML(
+                            treeSVG(nds, { w: 500, h: 214, states, subs, edgeStates }),
+                            rowHTML("pointers", chipsHTML([ptrText, "Aux Space: O(1) — zero call stack!"], { 0: "is-act", 1: "is-done" })),
+                            codeHTML(code, codeMarks)
+                        ),
+                        note,
+                    });
+                };
+
+                snapIter(
+                    baseNodes,
+                    { 0: "n-act" },
+                    { 0: "curr = 4" },
+                    {},
+                    "curr → Node(4), val = 5",
+                    { 0: "is-act" },
+                    `<b>Iterative BST Insertion:</b> Walk a single pointer <code>curr</code> from <code>root = 4</code> until finding the exact <code>None</code> child slot where <code>val = 5</code> belongs — no recursion stack needed!`
+                );
+
+                snapIter(
+                    baseNodes,
+                    { 0: "n-cmp", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-act" },
+                    { 0: "5 > 4 → right", 2: "curr = 7" },
+                    { "0-2": "e-act" },
+                    "5 > 4 & 4.right != None → curr = 4.right (7)",
+                    { 5: "is-cmp", 7: "is-act" },
+                    `At <code>curr = 4</code>: <code>5 &gt; 4</code> and <code>curr.right</code> exists (<code>7</code>), so advance <code>curr = curr.right</code> in <code>O(1)</code> space.`
+                );
+
+                snapIter(
+                    withFive,
+                    { 0: "n-cmp", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-cmp", 5: "n-act" },
+                    { 2: "7.left = Node(5)", 5: "attached!" },
+                    { "0-2": "e-done", "2-5": "e-act" },
+                    "5 < 7 & 7.left is None → 7.left = TreeNode(5); break",
+                    { 2: "is-cmp", 3: "is-done" },
+                    `At <code>curr = 7</code>: <code>5 &lt; 7</code> and <code>curr.left is None</code>! Link <code>curr.left = TreeNode(5)</code> directly and <code>break</code>.`
+                );
+
+                snapIter(
+                    withFive,
+                    { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done" },
+                    { 0: "return root", 5: "inserted" },
+                    { "0-1": "e-done", "0-2": "e-done", "1-3": "e-done", "1-4": "e-done", "2-5": "e-done" },
+                    "return original root (4)",
+                    { 3: "is-done" },
+                    `<b>Conclusion.</b> Iterative insertion attaches <code>TreeNode(5)</code> in-place and returns <code>root</code> without unwinding any call frames: <code>O(H)</code> time and <code>O(1)</code> auxiliary space!`
+                );
+                return frames;
+            }
 
             const snap = (nds, states, subs, edgeStates, stk, note) => {
                 const stkItems = [...stk].reverse().map((s, i) => ({
@@ -20125,9 +20193,109 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             { value: "proactive", label: "Proactive Backtracking (Pruned)" },
             { value: "reactive", label: "Reactive Backtracking (Reject Invalid)" },
             { value: "stack", label: "Iterative DFS with Stack" },
+            { value: "dp", label: "Dynamic Programming (Catalan DP)" },
         ],
         build(opt = "proactive") {
             const frames = [];
+
+            if (opt === "dp") {
+                const code = [
+                    "dp = [[] for _ in range(n + 1)]; dp[0] = ['']",
+                    "for i in range(1, n + 1):",
+                    "    for j in range(i):  # j inside, i-1-j outside",
+                    "        for left in dp[j]:",
+                    "            for right in dp[i - 1 - j]:",
+                    "                dp[i].append(f'({left}){right}')",
+                ];
+                const dp = [['""'], [], [], []];
+                const snapDP = (actI, jIdx, kIdx, formula, codeMarks, note) => {
+                    frames.push({
+                        stage: stackHTML(
+                            panesHTML(
+                                [0, 1, 2, 3].map((idx) => ({
+                                    title: `dp[${idx}] (${idx} pair${idx === 1 ? "" : "s"})`,
+                                    empty: "[]",
+                                    items: dp[idx].map((s, pos) => ({
+                                        text: s,
+                                        cls:
+                                            idx === actI && pos === dp[idx].length - 1
+                                                ? "is-act"
+                                                : idx === jIdx || idx === kIdx
+                                                  ? "is-cmp"
+                                                  : "is-done",
+                                    })),
+                                }))
+                            ),
+                            rowHTML("recurrence", chipsHTML(["( left ) right", formula], { 0: "is-cmp", 1: actI >= 0 ? "is-act" : "is-done" })),
+                            codeHTML(code, codeMarks)
+                        ),
+                        note,
+                    });
+                };
+
+                snapDP(
+                    0, -1, -1,
+                    'Base case: dp[0] = [""]',
+                    { 0: "is-act" },
+                    `<b>Dynamic Programming (n = 3):</b> Every non-empty valid parenthesis string uniquely decomposes as <code>"(" + left + ")" + right</code>, where <code>left ∈ dp[j]</code> has <code>j</code> pairs inside the first <code>(...)</code> and <code>right ∈ dp[i - 1 - j]</code> has the remaining pairs after it. Start with <code>dp[0] = [""]</code>.`
+                );
+
+                dp[1].push('"()"');
+                snapDP(
+                    1, 0, 0,
+                    'i=1, j=0: "(" + dp[0]("") + ")" + dp[0]("") → "()"',
+                    { 1: "is-cmp", 2: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 1:</b> Reserve 1 outer pair <code>"()"</code>; only split is <code>j = 0</code> (inside) and <code>i - 1 - j = 0</code> (outside) → <code>"(" + "" + ")" + "" = "()"</code>.`
+                );
+
+                dp[2].push('"()()"');
+                snapDP(
+                    2, 0, 1,
+                    'i=2, j=0: "(" + dp[0]("") + ")" + dp[1]("()") → "()()"',
+                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 2, split j = 0:</b> <code>0</code> pairs inside (<code>dp[0] = [""]</code>) and <code>1</code> pair outside (<code>dp[1] = ["()"]</code>) → <code>"()" + "()" = "()()"</code>.`
+                );
+
+                dp[2].push('"(())"');
+                snapDP(
+                    2, 1, 0,
+                    'i=2, j=1: "(" + dp[1]("()") + ")" + dp[0]("") → "(())"',
+                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 2, split j = 1:</b> <code>1</code> pair inside (<code>dp[1] = ["()"]</code>) and <code>0</code> pairs outside (<code>dp[0] = [""]</code>) → <code>"(" + "()" + ")" + "" = "(())"</code>. Now <code>dp[2]</code> is complete!`
+                );
+
+                dp[3].push('"()()()"', '"()(())"');
+                snapDP(
+                    3, 0, 2,
+                    'i=3, j=0: "(" + dp[0] + ")" + dp[2] → "()()()", "()(())"',
+                    { 2: "is-cmp", 4: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 3, split j = 0:</b> Pair <code>left ∈ dp[0] ([""])</code> with each <code>right ∈ dp[2] (["()()", "(())"])</code> → prepends <code>"()"</code> to give <code>"()()()"</code> and <code>"()(())"</code>.`
+                );
+
+                dp[3].push('"(())()"');
+                snapDP(
+                    3, 1, 1,
+                    'i=3, j=1: "(" + dp[1]("()") + ")" + dp[1]("()") → "(())()"',
+                    { 2: "is-cmp", 3: "is-cmp", 4: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 3, split j = 1:</b> <code>left ∈ dp[1] ("()")</code> and <code>right ∈ dp[1] ("()")</code> → <code>"(" + "()" + ")" + "()" = "(())()"</code>.`
+                );
+
+                dp[3].push('"(()())"', '"((()))"');
+                snapDP(
+                    3, 2, 0,
+                    'i=3, j=2: "(" + dp[2] + ")" + dp[0] → "(()())", "((()))"',
+                    { 2: "is-cmp", 3: "is-cmp", 5: "is-act" },
+                    `<b>Size i = 3, split j = 2:</b> Wrap each <code>left ∈ dp[2] (["()()", "(())"])</code> inside outer <code>"(...)"</code> with <code>right = ""</code> → <code>"(()())"</code> and <code>"((()))"</code>.`
+                );
+
+                snapDP(
+                    -1, -1, -1,
+                    "dp[3] complete → C₃ = 5 valid sequences!",
+                    { 0: "is-done", 5: "is-done" },
+                    `<b>Conclusion.</b> Bottom-up DP constructs all <code>C₃ = 5</code> valid sequences without recursion or invalid branches! Time: <code>O(4^n / √n)</code>, Space: <code>O(4^n / √n)</code> because intermediate lists <code>dp[0..n]</code> are stored in memory (higher space than backtracking's <code>O(n)</code> call stack).`
+                );
+                return frames;
+            }
 
             if (opt === "reactive") {
                 const nodes = [
@@ -20235,13 +20403,51 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- my-t40-q02: Generate All Subsets ---- */
     VIZ["my-t40-q02"] = {
-        title: "Generate Power Set of [1, 2, 3] via Backtracking",
+        title: "Generate Power Set via Backtracking",
         legend: [
             ["lg-act", "current subset"],
             ["lg-cmp", "active DFS path"],
             ["lg-done", "recorded subset"],
         ],
-        build() {
+        options: [
+            { value: "forloop", label: "1. For-Loop Include-First DFS" },
+            { value: "exclude_first", label: "2. Two-Branch Exclude-Before-Include" },
+        ],
+        build(opt = "forloop") {
+            if (opt === "exclude_first") {
+                const nodes = [
+                    { v: "[]", x: 260, y: 24, l: 1, r: 2, sub: "idx=0 (1?)" },
+                    { v: "[]", x: 140, y: 92, l: 3, r: 4, sub: "skip 1" },
+                    { v: "[1]", x: 380, y: 92, l: 5, r: 6, sub: "pick 1" },
+                    { v: "[]", x: 80, y: 168, l: null, r: null, sub: "skip 2" },
+                    { v: "[2]", x: 200, y: 168, l: null, r: null, sub: "pick 2" },
+                    { v: "[1]", x: 320, y: 168, l: null, r: null, sub: "skip 2" },
+                    { v: "[1,2]", x: 440, y: 168, l: null, r: null, sub: "pick 2" },
+                ];
+                const code = [
+                    "def dfs(idx, current):",
+                    "    if idx == len(nums): result.append(current[:]); return",
+                    "    dfs(idx + 1, current)              # 1. EXCLUDE nums[idx]",
+                    "    current.append(nums[idx])          # 2. INCLUDE nums[idx]",
+                    "    dfs(idx + 1, current); current.pop()",
+                ];
+                const steps = [
+                    { st: { 0: "n-act" }, res: [], cm: { 0: "is-act" }, note: `<b>Exclude-Before-Include on <code>nums = [1, 2]</code>:</b> At every index <code>idx</code>, branch <b>Exclude</b> first and <b>Include</b> second; subsets are emitted only at leaves (<code>idx == len(nums)</code>).` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done" }, res: ["[]"], cm: { 1: "is-done", 2: "is-cmp" }, note: `Exclude <code>1</code> → Exclude <code>2</code> reaches leaf <code>idx == 2</code> → emit <code>[]</code> first!` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done", 4: "n-done" }, res: ["[]", "[2]"], cm: { 3: "is-act", 4: "is-cmp", 1: "is-done" }, note: `Backtrack to <code>idx = 1</code>, now <b>Include</b> <code>2</code> → leaf emits <code>[2]</code>, then <code>current.pop()</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-act" }, res: ["[]", "[2]"], cm: { 3: "is-act", 4: "is-cmp" }, note: `Back at root <code>idx = 0</code>: take the right branch — <b>Include</b> <code>1</code> (<code>current = [1]</code>) and recurse to <code>idx = 1</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-cmp", 5: "n-done" }, res: ["[]", "[2]", "[1]"], cm: { 2: "is-act", 1: "is-done" }, note: `At <code>idx = 1</code> with <code>[1]</code>, <b>Exclude</b> <code>2</code> first → leaf emits <code>[1]</code>.` },
+                    { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done" }, res: ["[]", "[2]", "[1]", "[1,2]"], cm: { 1: "is-done", 3: "is-done" }, note: `<b>Conclusion.</b> Finally <b>Include</b> <code>2</code> → leaf emits <code>[1, 2]</code>! Calling Exclude before Include produces all <code>2^N</code> subsets in binary-counter order (reversed vs include-first) in <code>O(N · 2^N)</code> time and <code>O(N)</code> stack space.` },
+                ];
+                return steps.map((s) => ({
+                    stage: stackHTML(
+                        treeSVG(nodes, { w: 520, h: 204, states: s.st, radius: 18 }),
+                        rowHTML("subsets", chipsHTML(s.res, Object.fromEntries(s.res.map((_, i) => [i, i === s.res.length - 1 ? "is-act" : "is-done"])))),
+                        codeHTML(code, s.cm)
+                    ),
+                    note: s.note,
+                }));
+            }
             const nums = [1, 2, 3];
             const gNodes = [
                 { id: 0, label: "[]", x: 270, y: 26, sub: "idx=0" },
@@ -20345,11 +20551,75 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "complete workout"],
         ],
         options: [
-            { value: "visited", label: "Backtracking + Visited Array" },
-            { value: "swap", label: "Backtracking + In-Place Swapping" },
+            { value: "visited", label: "1. Backtracking + Visited Array" },
+            { value: "seen_set", label: "2. Backtracking + Seen Hash Set" },
+            { value: "swap", label: "3. Backtracking + In-Place Swapping" },
         ],
         build(opt = "visited") {
             const frames = [];
+
+            if (opt === "seen_set") {
+                const nums = [1, 2, 3];
+                const seen = [];
+                const path = [];
+                const res = [];
+                const code = [
+                    "def dfs(path, seen):",
+                    "    if len(path) == len(nums): res.append(path[:]); return",
+                    "    for x in nums:",
+                    "        if x in seen: continue        # O(1) hash lookup",
+                    "        seen.add(x); path.append(x)",
+                    "        dfs(path, seen)",
+                    "        path.pop(); seen.remove(x)    # un-choose",
+                ];
+                const snapSet = (actVal, cm, note) => {
+                    const nMarks = {};
+                    nums.forEach((v, idx) => {
+                        if (v === actVal) nMarks[idx] = "is-active";
+                        else if (seen.includes(v)) nMarks[idx] = "is-cmp";
+                    });
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("nums", cellsHTML(nums, nMarks)),
+                            panesHTML([
+                                { title: "seen (Hash Set — O(1) lookup)", empty: "∅", items: seen.map((v) => ({ text: String(v), cls: v === actVal ? "is-act" : "is-cmp" })) },
+                                { title: "path (current permutation)", empty: "[]", items: path.map((v, k) => ({ text: String(v), cls: k === path.length - 1 ? "is-act" : "is-done" })) },
+                                { title: "permutations", empty: "[]", items: res.map((r, k) => ({ text: r, cls: k === res.length - 1 ? "is-act" : "is-done" })) },
+                            ]),
+                            codeHTML(code, cm)
+                        ),
+                        note,
+                    });
+                };
+
+                snapSet(null, { 0: "is-act" }, `<b>Backtracking + Seen Set on <code>nums = [1, 2, 3]</code>:</b> Instead of indexing a boolean <code>visited[i]</code> array, store chosen distinct values directly in a hash set <code>seen</code> for <code>O(1)</code> average membership checks.`);
+
+                const run = () => {
+                    if (path.length === 3) {
+                        res.push(`[${path.join(",")}]`);
+                        snapSet(null, { 1: "is-done" }, `<code>len(path) == 3</code>: record permutation <code>[${path.join(", ")}]</code> (#${res.length} of 6)!`);
+                        return;
+                    }
+                    for (const x of nums) {
+                        if (seen.includes(x)) continue;
+                        seen.push(x);
+                        path.push(x);
+                        if (path.length === 1 || (res.length === 0 && path.length === 2)) {
+                            snapSet(x, { 3: "is-cmp", 4: "is-act" }, `<code>${x} not in seen</code> → <code>seen.add(${x})</code>, append to <code>path = [${path.join(", ")}]</code>, and recurse.`);
+                        }
+                        run();
+                        path.pop();
+                        seen.splice(seen.indexOf(x), 1);
+                        if (path.length === 0 && x < 3) {
+                            snapSet(null, { 6: "is-act" }, `Backtrack to root: <code>path.pop()</code> and <code>seen.remove(${x})</code> so <code>${x}</code> can be placed in later positions.`);
+                        }
+                    }
+                };
+                run();
+
+                snapSet(null, { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! = 6</code> permutations generated cleanly using <code>O(1)</code> hash-set membership tests! Time: <code>O(N · N!)</code>, Auxiliary Space: <code>O(N)</code> for <code>seen</code> + call stack.`);
+                return frames;
+            }
 
             if (opt === "swap") {
                 const code = [
@@ -21416,14 +21686,49 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- my-t42-q04: Implement an LRU Cache ---- */
     VIZ["my-t42-q04"] = {
-        title: "LRU Cache (Capacity = 3): Hash Map + Doubly Linked List",
+        title: "LRU Cache: OrderedDict / JS Map vs Manual Doubly Linked List + Hash Map",
         legend: [
             ["lg-act", "MRU / accessed"],
             ["lg-out", "LRU / evicted"],
             ["lg-done", "cached entry"],
         ],
-        build() {
+        options: [
+            { value: "od", label: "1. OrderedDict / JS Map Insertion-Order" },
+            { value: "dll", label: "2. Manual Doubly Linked List + Hash Map" },
+        ],
+        build(opt = "od") {
             const frames = [];
+
+            if (opt === "od") {
+                const code = [
+                    "class LRUCache:  # Python OrderedDict (cap = 2)",
+                    "    def get(self, k):",
+                    "        if k not in self.cache: return -1",
+                    "        self.cache.move_to_end(k); return self.cache[k]",
+                    "    def set(self, k, v):",
+                    "        if k in self.cache: self.cache.move_to_end(k)",
+                    "        self.cache[k] = v",
+                    "        if len(self.cache) > self.cap: self.cache.popitem(last=False)",
+                ];
+                const snapOD = (entries, marks, tags, opText, cm, note) => {
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("OrderedDict", cellsHTML(entries.length ? entries : ["(empty)"], entries.length ? marks : { 0: "is-ghost" }, tags)),
+                            rowHTML("operation", chipsHTML(["cap = 2 (front = LRU, end = MRU)", opText], { 0: "is-cmp", 1: "is-act" })),
+                            codeHTML(code, cm)
+                        ),
+                        note,
+                    });
+                };
+
+                snapOD([], {}, {}, "LRUCache(capacity = 2)", { 0: "is-act" }, `<b>Approach 1 (OrderedDict / JS Map):</b> Built-in <code>OrderedDict</code> (and JS <code>Map</code>) preserves insertion order via an internal hash table + doubly linked list, exposing <code>move_to_end(k)</code> and <code>popitem(last=False)</code> in <code>O(1)</code>!`);
+                snapOD(["1:10"], { 0: "is-active" }, { 0: "LRU & MRU" }, "set(1, 10)", { 6: "is-act" }, `<code>set(1, 10)</code>: insert <code>1 → 10</code> at the MRU end (size <code>1/2</code>).`);
+                snapOD(["1:10", "2:20"], { 0: "is-done", 1: "is-active" }, { 0: "LRU", 1: "MRU" }, "set(2, 20)", { 6: "is-act" }, `<code>set(2, 20)</code>: append <code>2 → 20</code> at MRU end; <code>1:10</code> sits at LRU front (size <code>2/2</code>).`);
+                snapOD(["2:20", "1:10"], { 0: "is-out", 1: "is-active" }, { 0: "new LRU", 1: "moved MRU" }, "get(1) → 10", { 3: "is-act" }, `<code>get(1)</code>: cache hit! <code>move_to_end(1)</code> (in JS <code>Map</code>: <code>delete(1)</code> + <code>set(1, 10)</code>) promotes <code>1:10</code> to MRU in <code>O(1)</code>, leaving <code>2:20</code> at LRU front.`);
+                snapOD(["1:10", "3:30"], { 0: "is-done", 1: "is-active" }, { 0: "LRU", 1: "MRU (2 evicted)" }, "set(3, 30) → popitem(last=False) evicts 2:20", { 6: "is-cmp", 7: "is-act" }, `<code>set(3, 30)</code>: size hits <code>3 &gt; 2</code>, so <code>popitem(last=False)</code> (in JS: <code>map.keys().next().value</code>) evicts front LRU <code>2:20</code> in <code>O(1)</code>!`);
+                snapOD(["1:10", "3:30"], { 0: "is-done", 1: "is-done" }, { 0: "LRU", 1: "MRU" }, "get(2) → -1 (miss)", { 2: "is-done" }, `<b>Conclusion.</b> <code>get(2)</code> returns <code>-1</code> since key <code>2</code> was evicted. <code>OrderedDict</code> / JS <code>Map</code> delivers concise, production-ready <code>O(1)</code> <code>get</code> &amp; <code>set</code> in <code>O(C)</code> space.`);
+                return frames;
+            }
             const snap = (dll, states, ptrs, mapItems, logItems, note) => {
                 const subs = {};
                 dll.forEach((_, i) => {
@@ -23655,18 +23960,70 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
-    /* ---- my-t44-q02: Implement Hash Map (Separate Chaining) ---- */
+    /* ---- my-t44-q02: Implement Hash Map (Separate Chaining & Rehashing / Compact Dict) ---- */
     VIZ["my-t44-q02"] = {
-        title: "Hash Map Internal Implementation via Separate Chaining (capacity = 4)",
+        title: "Hash Map Internals: Separate Chaining vs Dynamic Rehashing / Compact Dict",
         legend: [
             ["lg-act", "target bucket / mutated node"],
-            ["lg-cmp", "chain traversal"],
-            ["lg-done", "stored key:val node"],
+            ["lg-cmp", "chain / probe traversal"],
+            ["lg-done", "stored key:val entry"],
         ],
-        build() {
+        options: [
+            { value: "chain", label: "1. Separate Chaining (Array of Linked Lists)" },
+            { value: "rehash", label: "2. Load-Factor Rehashing & Compact Dict Table" },
+        ],
+        build(opt = "chain") {
+            const frames = [];
+
+            if (opt === "rehash") {
+                const steps = [
+                    {
+                        slots: ["·", "5:50", "·", "·"],
+                        marks: { 1: "is-active" },
+                        tags: { 0: "idx 0", 1: "5%4=1", 2: "idx 2", 3: "idx 3" },
+                        meta: ["cap = 4, size = 1", "load factor λ = 1/4 = 0.25 ≤ 0.67"],
+                        note: `<b>Compact Hash Table &amp; Dynamic Resizing (<code>dict</code>):</b> Instead of per-node linked-list pointers, built-in <code>dict</code> uses a flat open-addressed array and tracks load factor <code>λ = size / capacity</code>.`,
+                    },
+                    {
+                        slots: ["·", "5:50", "9:90", "·"],
+                        marks: { 1: "is-cmp", 2: "is-active" },
+                        tags: { 0: "idx 0", 1: "occupied", 2: "probed!", 3: "idx 3" },
+                        meta: ["put(9, 90): 9%4 = 1 collides!", "Probe next open slot → idx 2 (λ = 2/4 = 0.50)"],
+                        note: `<code>my_map[9] = 90</code>: <code>9 % 4 = 1</code> is occupied by <code>5:50</code>, so open addressing probes directly to empty slot <code>[2]</code> with high CPU cache locality.`,
+                    },
+                    {
+                        slots: ["·", "5:50", "9:90", "3:30"],
+                        marks: { 1: "is-done", 2: "is-done", 3: "is-active" },
+                        tags: { 0: "idx 0", 1: "5:50", 2: "9:90", 3: "λ=0.75!" },
+                        meta: ["put(3, 30) → size = 3, cap = 4", "λ = 3/4 = 0.75 > 2/3 threshold → TRIGGER REHASH!"],
+                        note: `Inserting <code>3:30</code> pushes load factor <code>λ = 3/4 = 0.75</code> past the <code>2/3</code> resize threshold! Table doubles capacity <code>4 → 8</code> and re-hashes existing keys.`,
+                    },
+                    {
+                        slots: ["·", "9:90", "·", "3:30", "·", "5:50", "·", "·"],
+                        marks: { 1: "is-done", 3: "is-done", 5: "is-done" },
+                        tags: { 1: "9%8=1", 3: "3%8=3", 5: "5%8=5" },
+                        meta: ["Rehashed into cap = 8!", "5%8=5, 9%8=1, 3%8=3 (collision resolved, λ = 3/8)"],
+                        note: `<b>After Rehash (cap = 8):</b> Re-computing <code>key % 8</code> separates <code>5</code> (slot <code>5</code>) and <code>9</code> (slot <code>1</code>) so lookups hit in 1 probe!`,
+                    },
+                    {
+                        slots: ["·", "9:90", "·", "3:30", "·", "5:50", "14:140", "·"],
+                        marks: { 1: "is-done", 3: "is-done", 5: "is-done", 6: "is-active" },
+                        tags: { 1: "9:90", 3: "3:30", 5: "5:50", 6: "14%8=6" },
+                        meta: ["put(14, 140) → idx 6 in O(1)", "Amortized O(1) put / get / del, O(N) space"],
+                        note: `<b>Conclusion.</b> Doubling capacity only when <code>λ</code> crosses threshold costs <code>O(N)</code> across <code>Ω(N)</code> insertions = <b><code>O(1)</code> amortized</b> time per operation while keeping chains/probes short!`,
+                    },
+                ];
+                return steps.map((s) => ({
+                    stage: stackHTML(
+                        rowHTML("table", cellsHTML(s.slots, s.marks, s.tags)),
+                        rowHTML("state", chipsHTML(s.meta, { 0: "is-cmp", 1: "is-act" }))
+                    ),
+                    note: s.note,
+                }));
+            }
+
             const cap = 4;
             const buckets = [[], [], [], []];
-            const frames = [];
 
             const renderBucketsSVG = (actBucket, nodeStates = {}) => {
                 const W = 520;
@@ -24255,12 +24612,54 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "completed Pascal entry"],
         ],
         options: [
-            { value: "dp2d", label: "1. Pascal Triangle using 2D Arrays" },
-            { value: "ncr", label: "2. Using nCr Formula" },
+            { value: "dp2d", label: "1. Pascal Triangle using 2D Arrays O(N²)" },
+            { value: "ncr", label: "2. Single Nth Row via nCr Formula O(N), S(1)" },
+            { value: "ncr_all", label: "3. All N Rows via nCr Row Generator O(N²)" },
         ],
         build(option) {
             const mode = option || "dp2d";
             const frames = [];
+
+            if (mode === "ncr_all") {
+                const rows = [];
+                const pushRowFrame = (rIdx, curRow, note, done = false) => {
+                    frames.push({
+                        stage: stackHTML(
+                            panesHTML([
+                                {
+                                    title: "Generated Rows via pascal_row_ncr(r)",
+                                    empty: "[]",
+                                    items: rows.map((r, idx) => ({
+                                        text: `r = ${idx}: [${r.join(", ")}]`,
+                                        cls: done ? "is-done" : idx === rIdx ? "is-act" : "is-done",
+                                    })),
+                                },
+                            ]),
+                            ...(curRow ? [rowHTML(`r = ${rIdx}`, cellsHTML(curRow, Object.fromEntries(curRow.map((_, k) => [k, "is-active"]))))] : []),
+                            rowHTML("call", chipsHTML([done ? "All 5 rows generated without reading prior rows!" : `pascal_row_ncr(${rIdx}) → C(${rIdx}, k) = prev * (${rIdx} - k + 1) // k`], { 0: done ? "is-done" : "is-act" }))
+                        ),
+                        note,
+                    });
+                };
+
+                const genRow = (r) => {
+                    const out = [1];
+                    for (let k = 1; k <= r; k += 1) out.push((out[k - 1] * (r - k + 1)) / k);
+                    return out;
+                };
+
+                for (let r = 0; r < 5; r += 1) {
+                    const cur = genRow(r);
+                    rows.push(cur);
+                    pushRowFrame(
+                        r,
+                        cur,
+                        `Outer loop <code>r = ${r}</code>: call <code>pascal_row_ncr(${r})</code>, multiplying along row <code>${r}</code> in <code>O(${r + 1})</code> time and <code>O(1)</code> auxiliary working variables → <code>[${cur.join(", ")}]</code>.`
+                    );
+                }
+                pushRowFrame(4, null, `<b>Conclusion.</b> Calling <code>pascal_row_ncr(r)</code> for <code>r = 0..N-1</code> prints or collects all <code>N</code> rows in <code>1 + 2 + … + N = O(N²)</code> time while needing <code>O(1)</code> auxiliary space when streaming rows!`, true);
+                return frames;
+            }
 
             if (mode === "dp2d") {
                 const R = 5;
@@ -24746,12 +25145,43 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "finalized triangle rows"],
         ],
         options: [
-            { value: "two_d", label: "1. Jagged 2D List O(N²)" },
-            { value: "ncr_mod", label: "2. Row nCr Formula (& % M)" },
+            { value: "two_d", label: "1. Jagged 2D List O(N²), S(N²)" },
+            { value: "ncr_single", label: "2. Single Nth Row via nCr O(N), S(1)" },
+            { value: "ncr_mod", label: "3. All N Rows via nCr (& % M) O(N²)" },
         ],
         build(option) {
             const mode = option || "two_d";
             const frames = [];
+
+            if (mode === "ncr_single") {
+                const row = ["", "", "", "", ""];
+                const tags = { 0: "k=0", 1: "k=1", 2: "k=2", 3: "k=3", 4: "k=4" };
+                const pushStep = (k, expr, note, done = false) => {
+                    const marks = {};
+                    for (let idx = 0; idx < 5; idx += 1) {
+                        if (row[idx] !== "") marks[idx] = done ? "is-done" : idx === k ? "is-active" : idx === k - 1 ? "is-cmp" : "is-done";
+                    }
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("row n = 4", cellsHTML(row, marks, tags)),
+                            rowHTML("recurrence", chipsHTML(["val = val * (n - k + 1) // k", expr], { 0: "is-cmp", 1: done ? "is-done" : "is-act" }))
+                        ),
+                        note,
+                    });
+                };
+                row[0] = 1;
+                pushStep(0, "k = 0: C(4, 0) = 1", `<b>Single Row Generator (<code>pascal_row_ncr_single(4)</code>):</b> Start with <code>val = 1</code> for <code>C(4, 0)</code> — no earlier rows of the triangle are allocated!`);
+                row[1] = 4;
+                pushStep(1, "k = 1: 1 * (4 - 1 + 1) // 1 = 4", `<code>k = 1</code>: derive <code>C(4, 1) = 1 * 4 // 1 = 4</code> directly from previous <code>val = 1</code>.`);
+                row[2] = 6;
+                pushStep(2, "k = 2: 4 * (4 - 2 + 1) // 2 = 6", `<code>k = 2</code>: <code>C(4, 2) = 4 * 3 // 2 = 6</code>.`);
+                row[3] = 4;
+                pushStep(3, "k = 3: 6 * (4 - 3 + 1) // 3 = 4", `<code>k = 3</code>: <code>C(4, 3) = 6 * 2 // 3 = 4</code>.`);
+                row[4] = 1;
+                pushStep(4, "k = 4: 4 * (4 - 4 + 1) // 4 = 1", `<code>k = 4</code>: <code>C(4, 4) = 4 * 1 // 4 = 1</code>.`);
+                pushStep(4, "Result: [1, 4, 6, 4, 1] in O(N) time, O(1) aux space", `<b>Conclusion.</b> Computes row <code>n</code> directly in <code>O(N)</code> time and <code>O(1)</code> auxiliary space without building rows <code>0..n-1</code>!`, true);
+                return frames;
+            }
 
             if (mode === "two_d") {
                 const tri = [];
@@ -27848,13 +28278,49 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "computed path count"],
         ],
         options: [
-            { value: "tab", label: "2D DP (Tabulation)" },
-            { value: "memo", label: "Top-Down Memoization" },
+            { value: "rec", label: "1. Brute-Force Recursion O(2^(M+N))" },
+            { value: "memo", label: "2. Top-Down Memoization O(M·N)" },
+            { value: "tab", label: "3. 2D DP (Tabulation) O(M·N)" },
         ],
         build(option = "tab") {
             const R = 3;
             const C = 4;
             const frames = [];
+
+            if (option === "rec") {
+                // Recursion tree on 2x3 subgrid (0,0) -> (1,2) showing overlapping subproblem (1,1)!
+                const nodes = [
+                    { v: "0,0", x: 260, y: 24, l: 1, r: 2, sub: "start" },
+                    { v: "1,0", x: 135, y: 82, l: null, r: 3, sub: "down" },
+                    { v: "0,1", x: 385, y: 82, l: 4, r: 5, sub: "right" },
+                    { v: "1,1", x: 135, y: 142, l: null, r: 6, sub: "dup #1" },
+                    { v: "1,1", x: 320, y: 142, l: null, r: 7, sub: "dup #2!" },
+                    { v: "0,2", x: 450, y: 142, l: 8, r: null, sub: "right" },
+                    { v: "1,2", x: 135, y: 200, l: null, r: null, sub: "ret 1" },
+                    { v: "1,2", x: 320, y: 200, l: null, r: null, sub: "ret 1" },
+                    { v: "1,2", x: 450, y: 200, l: null, r: null, sub: "ret 1" },
+                ];
+                const code = [
+                    "def paths(r, c):",
+                    "    if r >= m or c >= n: return 0",
+                    "    if r == m - 1 and c == n - 1: return 1",
+                    "    return paths(r + 1, c) + paths(r, c + 1)",
+                ];
+                const steps = [
+                    { st: { 0: "n-act" }, cm: { 0: "is-act", 3: "is-cmp" }, note: `<b>1. Brute-Force Recursion (shown on <code>2 × 3</code> grid <code>(0,0) → (1,2)</code>):</b> Every cell branches into <code>paths(r + 1, c)</code> (down) and <code>paths(r, c + 1)</code> (right) without caching.` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-cmp", 6: "n-done" }, cm: { 2: "is-done", 3: "is-act" }, note: `Left branch <code>(0,0) → (1,0) → (1,1) → (1,2)</code> hits destination base case (returns <code>1</code>; out-of-bounds calls return <code>0</code>). So <code>paths(1, 1) = 1</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 6: "n-done", 2: "n-cmp", 4: "n-act" }, cm: { 3: "is-act" }, note: `<b>Overlapping Subproblem!</b> Right branch <code>(0,0) → (0,1) → down</code> calls <code>paths(1, 1)</code> <em>all over again</em> from scratch because no memo table exists!` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 6: "n-done", 2: "n-cmp", 4: "n-done", 7: "n-done", 5: "n-cmp", 8: "n-done" }, cm: { 2: "is-done", 3: "is-cmp" }, note: `Recomputing <code>paths(1,1) → 1</code> and exploring <code>(0,1) → (0,2) → (1,2) → 1</code> gives <code>paths(0,1) = 1 + 1 = 2</code>.` },
+                    { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-act", 4: "n-act", 5: "n-done", 6: "n-done", 7: "n-done", 8: "n-done" }, cm: { 3: "is-done" }, note: `<b>Conclusion.</b> Root combines <code>1 + 2 = 3</code> paths, but subproblem <code>(1, 1)</code> was solved twice! On an <code>M × N</code> grid, repeated subtrees explode to <code>O(2^(M+N))</code> time (with <code>O(M + N)</code> stack depth), motivating Memoization &amp; Tabulation.` },
+                ];
+                return steps.map((s) => ({
+                    stage: stackHTML(
+                        treeSVG(nodes, { w: 520, h: 232, states: s.st, radius: 17 }),
+                        codeHTML(code, s.cm)
+                    ),
+                    note: s.note,
+                }));
+            }
 
             if (option === "memo") {
                 const memo = Array.from({ length: R }, () => Array(C).fill("·"));
@@ -28174,17 +28640,72 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- my-t50-q04: Catalan Numbers ---- */
     VIZ["my-t50-q04"] = {
-        title: "Catalan Numbers C₀..C₅ via Bottom-Up Convolution DP",
+        title: "Catalan Numbers (n = 5): 1D Convolution DP vs O(N) Combinatorics Formula",
         legend: [
-            ["lg-act", "target C_i being computed"],
-            ["lg-cmp", "paired factors C_j and C_{i-1-j}"],
-            ["lg-done", "known Catalan numbers"],
+            ["lg-act", "current step / target C_i"],
+            ["lg-cmp", "paired factors"],
+            ["lg-done", "computed Catalan value"],
         ],
-        build() {
+        options: [
+            { value: "dp", label: "1. Bottom-Up 1D DP O(N²), S(N)" },
+            { value: "comb", label: "2. Combinatorics Binomial Formula O(N), S(1)" },
+        ],
+        build(opt = "dp") {
             const n = 5;
+            const frames = [];
+
+            if (opt === "comb") {
+                const code = [
+                    "def catalan_formula(n):  # C_n = C(2n, n) // (n + 1)",
+                    "    res = 1",
+                    "    for i in range(n):   # compute C(2n, n) in O(n)",
+                    "        res = res * (2 * n - i) // (i + 1)",
+                    "    return res // (n + 1)",
+                ];
+                const steps = [];
+                let res = 1;
+                const history = ["init: res = 1"];
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("identity", chipsHTML(["C_n = (1 / (n + 1)) · C(2n, n)", "For n = 5: C₅ = C(10, 5) // 6"], { 0: "is-cmp", 1: "is-act" })),
+                        rowHTML("steps", chipsHTML(history, { 0: "is-act" })),
+                        codeHTML(code, { 0: "is-cmp", 1: "is-act" })
+                    ),
+                    note: `<b>Combinatorics Approach (<code>O(N)</code> Time, <code>O(1)</code> Space):</b> Use the closed-form identity <code>Cₙ = C(2n, n) / (n + 1)</code>. Compute <code>C(10, 5)</code> multiplicatively in 5 loop steps without factorials or a DP array!`,
+                });
+
+                for (let i = 0; i < n; i += 1) {
+                    const prev = res;
+                    const num = 2 * n - i;
+                    const den = i + 1;
+                    res = (res * num) / den;
+                    steps.push(`${num}/${den}`);
+                    history.push(`i=${i}: ${prev}×${num}//${den} = ${res}`);
+                    const hMarks = {};
+                    history.forEach((_, idx) => { hMarks[idx] = idx === history.length - 1 ? "is-act" : "is-done"; });
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("factors", cellsHTML(["10/1", "9/2", "8/3", "7/4", "6/5"], Object.fromEntries([0, 1, 2, 3, 4].map((k) => [k, k < i ? "is-done" : k === i ? "is-active" : "is-ghost"])))),
+                            rowHTML("running C(10,5)", chipsHTML(history, hMarks)),
+                            codeHTML(code, { 2: "is-cmp", 3: "is-act" })
+                        ),
+                        note: `Iteration <code>i = ${i}</code>: <code>res = ${prev} * (10 - ${i}) // (${i} + 1) = ${prev} * ${num} // ${den} = ${res}</code> (exact integer division equals <code>C(10, ${i + 1})</code>!).`,
+                    });
+                }
+
+                const ans = res / (n + 1);
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("final divide", chipsHTML([`C(10, 5) = ${res}`, `n + 1 = ${n + 1}`, `C₅ = ${res} // ${n + 1} = ${ans}`], { 0: "is-cmp", 1: "is-cmp", 2: "is-done" })),
+                        codeHTML(code, { 4: "is-done" })
+                    ),
+                    note: `<b>Conclusion.</b> Divide <code>C(10, 5) = 252</code> by <code>n + 1 = 6</code> to obtain <code>C₅ = 42</code>! Runs in just <code>O(N)</code> arithmetic steps and <code>O(1)</code> space vs <code>O(N²)</code> time and <code>O(N)</code> space for 1D DP.`,
+                });
+                return frames;
+            }
+
             const dp = [1, 1, "·", "·", "·", "·"];
             const tags = { 0: "C0", 1: "C1", 2: "C2", 3: "C3", 4: "C4", 5: "C5" };
-            const frames = [];
 
             frames.push({
                 stage: stackHTML(
