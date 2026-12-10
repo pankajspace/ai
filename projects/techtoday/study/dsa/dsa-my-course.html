@@ -796,6 +796,66 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
+        .viz.is-collapsible-viz .viz-head {
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .viz.is-collapsible-viz .viz-title {
+            margin-right: auto;
+        }
+
+        .viz.is-viz-collapsed {
+            padding: 7px 10px;
+        }
+
+        .viz.is-viz-collapsed .viz-head {
+            margin-bottom: 0;
+        }
+
+        .viz .viz-body[hidden] {
+            display: none;
+        }
+
+        .viz-toggle {
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #8c9ba8;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .viz-toggle:hover {
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .viz-toggle svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .viz.is-collapsible-viz:not(.is-viz-collapsed) .code-toggle-v {
+            transform: scaleY(0);
+        }
+
+        .viz.is-collapsible-viz:not(.is-viz-collapsed) .viz-toggle {
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+
         .figure {
             margin: 10px 0;
             padding: 10px 10px;
@@ -47872,13 +47932,72 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
                 });
             });
 
+            // 3. Collapsible animations (.viz)
+            const vizBlocks = [];
+
+            const setVizOpen = (entry, open) => {
+                entry.el.classList.toggle("is-viz-collapsed", !open);
+                entry.btn.setAttribute("aria-expanded", String(open));
+                const label = open ? "Hide animation" : "Show animation";
+                entry.btn.setAttribute("aria-label", label);
+                entry.btn.title = label;
+                if (open) {
+                    entry.body.removeAttribute("hidden");
+                } else {
+                    const playBtn = entry.body.querySelector(".viz-btn.is-primary");
+                    if (playBtn && playBtn.textContent.trim() === "Pause") {
+                        playBtn.click();
+                    }
+                    entry.body.setAttribute("hidden", "until-found");
+                }
+            };
+
+            document.querySelectorAll(".viz").forEach((viz) => {
+                const head = viz.querySelector(":scope > .viz-head");
+                if (!head) return;
+                const rest = [...viz.children].filter((child) => child !== head);
+                if (!rest.length) return;
+
+                const body = document.createElement("div");
+                body.className = "viz-body";
+                body.append(...rest);
+                viz.append(body);
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "viz-toggle";
+                btn.setAttribute("aria-expanded", "false");
+                btn.setAttribute("aria-label", "Show animation");
+                btn.title = "Show animation";
+                btn.innerHTML = TOGGLE_SVG;
+                head.append(btn);
+
+                viz.classList.add("is-collapsible-viz");
+                const entry = { el: viz, body, btn };
+                body.addEventListener("beforematch", () => setVizOpen(entry, true));
+                setVizOpen(entry, false);
+                vizBlocks.push(entry);
+
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+                });
+
+                head.addEventListener("click", (e) => {
+                    if (e.target.closest(".viz-toggle") || e.target.closest("select")) return;
+                    setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+                });
+            });
+
             // Sync with toolbar Expand All / Collapse All
             document.addEventListener("click", (e) => {
                 const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
                 if (action === "expand-all") {
                     codeBlocks.forEach((entry) => setCodeOpen(entry, true));
+                    vizBlocks.forEach((entry) => setVizOpen(entry, true));
                 } else if (action === "collapse-all") {
                     codeBlocks.forEach((entry) => setCodeOpen(entry, false));
+                    vizBlocks.forEach((entry) => setVizOpen(entry, false));
                 }
             });
         });
