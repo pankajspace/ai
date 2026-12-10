@@ -1834,7 +1834,7 @@ factorialComplexityRecursive(3);
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Count factors of a number</p>
-                                <h4 id="2-numbers-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="2-numbers-q1-solution" class="theory-subheading">Square-Root Factor Pairing <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -1941,7 +1941,7 @@ console.log(`Factors of 36: ${countFactors(36)}`); // Expected: 9 (Factors are 1
                                 <p class="worked-q">Prime Number Check</p>
                                 <div class="ascii">Prime number is a number that can only be divided evenly (without leaving a remainder) by 1 and the number itself.
 Thus it has exactly 2 factors. For example, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 are prime numbers.</div>
-                                <h4 id="2-numbers-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="2-numbers-q2-solution" class="theory-subheading">Factor Count Check (O(sqrt(N))) <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -1998,7 +1998,7 @@ console.log(isPrime(2)); // true
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Count Prime Numbers below given number</p>
-                                <h4 id="2-numbers-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N * sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="2-numbers-q3-solution" class="theory-subheading">Trial Division per Number <span class="sol-complexity">T(N * sqrt(N)), S(1)</span><a class="headerlink" href="#2-numbers-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -2154,7 +2154,7 @@ console.log(countPrimes(20)); // 8 // Prime numbers are 2, 3, 5, 7, 11, 13, 17, 
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Reversing an array involves swapping elements from the start and end</p>
-                                <h4 id="3-1d-arrays-basics-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#3-1d-arrays-basics-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="3-1d-arrays-basics-q1-solution" class="theory-subheading">In-Place Two-Pointer Swap <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#3-1d-arrays-basics-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -2236,7 +2236,7 @@ console.log(reverse([1, 2, 3, 4, 5], 1, 3)); // [ 1, 4, 3, 2, 5 ]
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Rotating an array involves reversing segments of the array</p>
-                                <h4 id="3-1d-arrays-basics-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#3-1d-arrays-basics-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="3-1d-arrays-basics-q2-solution" class="theory-subheading">Three-Step Array Reversal <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#3-1d-arrays-basics-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -2623,7 +2623,7 @@ function countAllSubarrays(A) {
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Create a prefix sum array</p>
-                                <h4 id="5-prefix-sum-basics-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#5-prefix-sum-basics-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="5-prefix-sum-basics-q1-solution" class="theory-subheading">Prefix Sum Construction <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#5-prefix-sum-basics-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -2664,7 +2664,7 @@ console.log(createPrefixSumArray([2, 3, 1, 6, 4, 5])); // [2, 5, 6, 12, 16, 21]
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Calculate the sum of elements in an array in a given range. / Range Sum Query</p>
-                                <h4 id="5-prefix-sum-basics-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N + Q), S(N)</span><a class="headerlink" href="#5-prefix-sum-basics-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="5-prefix-sum-basics-q2-solution" class="theory-subheading">Prefix Sum Range Query <span class="sol-complexity">T(N + Q), S(N)</span><a class="headerlink" href="#5-prefix-sum-basics-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -2729,7 +2729,7 @@ console.log(prefixSum([-3, 6, 2, 4, 5, 2, 8, -9, 3, 1], [[4, 8], [3, 7], [1, 3],
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">In place prefix sum</p>
-                                <h4 id="5-prefix-sum-basics-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#5-prefix-sum-basics-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="5-prefix-sum-basics-q3-solution" class="theory-subheading">In-Place Prefix Sum <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#5-prefix-sum-basics-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3240,7 +3240,7 @@ Total subarrays = 2 * 5 = 10</div>
 
 Total subarrays containing index i = (i + 1) * (n - i)
 Contribution of A[i]               = A[i] * (i + 1) * (n - i)</div>
-                                <h4 id="7-contribution-technique-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#7-contribution-technique-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="7-contribution-technique-q1-solution" class="theory-subheading">Element Contribution Formula <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#7-contribution-technique-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3385,7 +3385,7 @@ Bottom-right corner (r2, c2):  r2 in [i..N-1], c2 in [j..M-1]
 
 freq(i, j)         = count TL * count BR = (i+1) * (j+1) * (N-i) * (M-j)
 contribution(i, j) = freq(i, j) * mat[i][j]</div>
-                                <h4 id="7-contribution-technique-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N * M), S(1)</span><a class="headerlink" href="#7-contribution-technique-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="7-contribution-technique-q2-solution" class="theory-subheading">2D Cell Contribution Formula <span class="sol-complexity">T(N * M), S(1)</span><a class="headerlink" href="#7-contribution-technique-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3574,7 +3574,7 @@ console.log(sumOfSubmatricesSums([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 500
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Creating and printing a 2D Array</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N * M), S(N * M)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q1-solution" class="theory-subheading">Nested Loops Matrix Traversal <span class="sol-complexity">T(N * M), S(N * M)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3639,7 +3639,7 @@ for (let i = 0; i &lt; rows; i++) {
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Given a matrix print row-wise sum</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q2-solution" class="theory-subheading">Row-Major Traversal <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3701,7 +3701,7 @@ console.log(rowWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 6 15 24
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Given a matrix print col-wise sum</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q3-solution" class="theory-subheading">Column-Major Traversal <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3762,7 +3762,7 @@ console.log(colWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 12 15 18
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Given a square matrix print principal diagonal</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q4-solution" class="theory-subheading">Single-Loop Diagonal Traversal <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3822,7 +3822,7 @@ console.log(printMainDiagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 1 5 9
                             <div class="worked">
                                 <b>Question 5</b>
                                 <p class="worked-q">Given a square matrix print anti-diagonal</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q5-solution" class="theory-subheading">Two-Pointer Anti-Diagonal Traversal <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -3907,7 +3907,7 @@ console.log(printAntiDiagonal(matrix)); // 3 5 7
                             <div class="worked">
                                 <b>Question 6</b>
                                 <p class="worked-q">Print all anti-diagonals in a rec matrix (right to left)</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q6-solution" class="theory-subheading">Top-Row &amp; Right-Column Anti-Diagonals <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4036,7 +4036,7 @@ console.log(printAntiDiagonals(matrix2));
                             <div class="worked">
                                 <b>Question 7</b>
                                 <p class="worked-q">Transpose of a square matrix. Swap A[i][j] with A[j][i]</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q7-solution" class="theory-subheading">In-Place Upper-Triangle Swap <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4137,7 +4137,7 @@ console.log(transpose(matrix));
                             <div class="worked">
                                 <b>Question 8</b>
                                 <p class="worked-q">Rotate a matrix 90 degree clockwise. Transpose + Reverse rows</p>
-                                <h4 id="8-2d-arrays-matrix-basics-q8-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q8-solution" title="Permanent link">#</a></h4>
+                                <h4 id="8-2d-arrays-matrix-basics-q8-solution" class="theory-subheading">In-Place Transpose + Row Reversal <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#8-2d-arrays-matrix-basics-q8-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4390,7 +4390,7 @@ console.log(countSubarraysOfLengthK([1, 2, 3, 4, 5], 3)); // 3
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Find maximum subarray sum of length K</p>
-                                <h4 id="9-sliding-window-fixed-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#9-sliding-window-fixed-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="9-sliding-window-fixed-q2-solution" class="theory-subheading">Fixed-Size Sliding Window <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#9-sliding-window-fixed-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4486,7 +4486,7 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Check if there is a subarray with given sum and length K</p>
-                                <h4 id="9-sliding-window-fixed-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#9-sliding-window-fixed-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="9-sliding-window-fixed-q3-solution" class="theory-subheading">Fixed-Size Sliding Window <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#9-sliding-window-fixed-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4897,7 +4897,7 @@ console.log(&quot;Count of subarrays:&quot;, countSubarraysWithSum([1, 2, 3], 3)
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Toggling case of a string / Toggling Case of each character in a string</p>
-                                <h4 id="11-strings-basics-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-strings-basics-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="11-strings-basics-q1-solution" class="theory-subheading">ASCII Character Arithmetic <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-strings-basics-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -4983,7 +4983,7 @@ console.log(toggleCaseString(&quot;Hello&quot;)); // hELLO
                                 <b>Question 2</b>
                                 <p class="worked-q">Count occurrences of a given substring in a string</p>
                                 <div class="ascii">(Better solution will be KMP -&gt; T(N + M), S(M))</div>
-                                <h4 id="11-strings-basics-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N*M), S(M)</span><a class="headerlink" href="#11-strings-basics-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="11-strings-basics-q2-solution" class="theory-subheading">Fixed-Size Sliding Window <span class="sol-complexity">T(N*M), S(M)</span><a class="headerlink" href="#11-strings-basics-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -5080,7 +5080,7 @@ console.log(countOccurrences(&quot;aaaa&quot;, &quot;aa&quot;)); // 3
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Count all the substrings of a string starting with a vowel</p>
-                                <h4 id="11-strings-basics-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#11-strings-basics-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="11-strings-basics-q3-solution" class="theory-subheading">Single-Pass Combinatorial Counting <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#11-strings-basics-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -5164,7 +5164,7 @@ console.log(countVowelSubstrings(&quot;baceb&quot;));   // 6 // &#x27;a&#x27; at
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Longest common prefix in an array of strings</p>
-                                <h4 id="11-strings-basics-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#11-strings-basics-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="11-strings-basics-q4-solution" class="theory-subheading">Horizontal Scanning <span class="sol-complexity">T(N*M), S(1)</span><a class="headerlink" href="#11-strings-basics-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -5293,7 +5293,7 @@ console.log(longestCommonPrefix([&quot;flower&quot;, &quot;flow&quot;, &quot;fli
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Checking whether the given string is palindrome or not</p>
-                                <h4 id="12-strings-two-pointers-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-strings-two-pointers-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="12-strings-two-pointers-q1-solution" class="theory-subheading">Two Pointers (Converging Inward) <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-strings-two-pointers-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -5356,7 +5356,7 @@ console.log(isPalindrome(&quot;abccbad&quot;, 1, 4)); // true
                                 <b>Question 2</b>
                                 <p class="worked-q">Longest palindrome substring</p>
                                 <div class="ascii">Better solution will be: Manacher&#x27;s Algo -&gt; T(N), S(N)</div>
-                                <h4 id="12-strings-two-pointers-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#12-strings-two-pointers-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="12-strings-two-pointers-q2-solution" class="theory-subheading">Expand Around Center <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#12-strings-two-pointers-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -5864,7 +5864,7 @@ console.log(countNobleIntegers([-10, 1, 1, 2, 4, 4, 4, 8, 10])); // 5 // [1, 1, 
                                 <b>Question 1</b>
                                 <p class="worked-q">Majority Element</p>
                                 <div class="ascii">Majority Element is an element that occurs more than n/2 times.</div>
-                                <h4 id="14-boyer-moore-voting-algorithm-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#14-boyer-moore-voting-algorithm-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="14-boyer-moore-voting-algorithm-q1-solution" class="theory-subheading">Boyer-Moore Majority Vote <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#14-boyer-moore-voting-algorithm-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -6110,7 +6110,7 @@ bitwise_operations(5, 3)</code></pre>
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Binary to Decimal Conversion</p>
-                                <h4 id="15-bit-manipulations-basics-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#15-bit-manipulations-basics-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="15-bit-manipulations-basics-q1-solution" class="theory-subheading">Positional Base-2 Accumulation <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#15-bit-manipulations-basics-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="javascript">
                                         <pre><code data-lang="javascript">
@@ -6141,7 +6141,7 @@ binaryToDecimal(1101) // 13
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Decimal to Binary Conversion</p>
-                                <h4 id="15-bit-manipulations-basics-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#15-bit-manipulations-basics-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="15-bit-manipulations-basics-q2-solution" class="theory-subheading">Repeated Division by 2 <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#15-bit-manipulations-basics-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="javascript">
                                         <pre><code data-lang="javascript">
@@ -7452,7 +7452,7 @@ console.log(trap([5, 2, 1, 4])); // 5
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Merge Overlapping Intervals</p>
-                                <h4 id="20-interval-technique-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#20-interval-technique-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="20-interval-technique-q1-solution" class="theory-subheading">Sort by Start Time + Linear Merge <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#20-interval-technique-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -7698,7 +7698,7 @@ console.log(mergeIntervals(intervals3)); // [[0, 3], [4, 9]]
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Max Sum Contiguous Subarray / Maximum Subarray Sum. Negative numbers allowed</p>
-                                <h4 id="21-kadane-s-algorithm-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="21-kadane-s-algorithm-q1-solution" class="theory-subheading">Kadane's Algorithm <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -7787,7 +7787,7 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Find the maximum subarray sum as well as the subarray itself. Negative numbers allowed</p>
-                                <h4 id="21-kadane-s-algorithm-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="21-kadane-s-algorithm-q2-solution" class="theory-subheading">Kadane's Algorithm with Index Tracking <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -7886,7 +7886,7 @@ Explanation : No operation is needed as there are already maximum number of 1s.
 Input : A = &quot;000&quot;
 Output : [1, 3]
 Explanation : Flipping the whole array will give us 111 which is the maximum number of 1s we can have.</div>
-                                <h4 id="21-kadane-s-algorithm-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="21-kadane-s-algorithm-q3-solution" class="theory-subheading">Kadane's Algorithm on Gain Array <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#21-kadane-s-algorithm-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -8545,7 +8545,7 @@ printSpiral(mat2);
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Checking even/odd. Check if the last bit is 0, then number is even, else odd</p>
-                                <h4 id="23-bit-manipulation-advanced-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(1), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q1-solution" class="theory-subheading">Bitwise AND with 1 (LSB Check) <span class="sol-complexity">T(1), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -8734,7 +8734,7 @@ function unsetBit(n, i) {
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Single Number 1. Every element appears twice except one</p>
-                                <h4 id="23-bit-manipulation-advanced-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q3-solution" class="theory-subheading">Bitwise XOR Cancellation <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -8777,7 +8777,7 @@ console.log(singleNumber([2, 2, 1])); // 1
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Single Number 2. Every element appears thrice except one</p>
-                                <h4 id="23-bit-manipulation-advanced-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q4-solution" class="theory-subheading">32-Bit Position Counting (mod 3) <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -8906,7 +8906,7 @@ console.log(singleNumber([1, 1, 1, 4, 3, 3, 3, 5, 5, 5], 3)); // 4
                             <div class="worked">
                                 <b>Question 5</b>
                                 <p class="worked-q">Single Number 3. Every element appears twice except two</p>
-                                <h4 id="23-bit-manipulation-advanced-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q5-solution" class="theory-subheading">XOR + Distinguishing Bit Partition <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9079,7 +9079,7 @@ console.log(singleNumber([1, 2])); // [1, 2]
                             <div class="worked">
                                 <b>Question 6</b>
                                 <p class="worked-q">Number of 1 Bits. Count the number of 1 bits in binary representation</p>
-                                <h4 id="23-bit-manipulation-advanced-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q6-solution" class="theory-subheading">Right-Shift LSB Counting <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9132,7 +9132,7 @@ console.log(numSetBits(15)); // 4 // 1111
                             <div class="worked">
                                 <b>Question 7</b>
                                 <p class="worked-q">Set Bit. Set the A-th bit and B-th bit in 0 and return output in decimal Number System</p>
-                                <h4 id="23-bit-manipulation-advanced-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(1), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="23-bit-manipulation-advanced-q7-solution" class="theory-subheading">Bitwise Left-Shift OR <span class="sol-complexity">T(1), S(1)</span><a class="headerlink" href="#23-bit-manipulation-advanced-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9684,7 +9684,7 @@ To convert a recursive solution into an iterative one, we manage that pending wo
    - Standard pattern for BFS / level-order traversal or iterative worklists where unwinding isn't needed.
 
 Below we solve the same simple problem — Sum of first N natural numbers — 3 ways: Recursive, Iterative (Stack), and Iterative (Queue).</div>
-                                <h4 id="24-recursion-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q1-solution" class="theory-subheading">Recursive vs Iterative (Stack &amp; Queue) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9785,7 +9785,7 @@ console.log(sumIterativeQueue(5));  // 15
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Sum of n natural numbers</p>
-                                <h4 id="24-recursion-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q2-solution" class="theory-subheading">Linear Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9819,7 +9819,7 @@ console.log(sum(5)); // 15
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Factorial of a number</p>
-                                <h4 id="24-recursion-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q3-solution" class="theory-subheading">Linear Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9853,7 +9853,7 @@ console.log(factorial(5)); // 120
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Increasing order / Print 1 to N</p>
-                                <h4 id="24-recursion-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q4-solution" class="theory-subheading">Post-Order Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9894,7 +9894,7 @@ increasing(5); // 1 2 3 4 5
                                 <div class="ascii">Whirlpool wants to design a timer for their washing machines. This feature is a simple countdown timer. When a user sets a time, for example, 10 minutes, the washing machine needs to show each minute passing, counting down until it reaches 0.
 
 Your task is to write a program that takes an integer A (the time in minutes set by the user) and then prints out each minute as it counts down to 0. The requirement is that after a user sets a timer for the washing machine for some time say A, the washing machine should display each minute after that decremented one by one till the time becomes 0.</div>
-                                <h4 id="24-recursion-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q5-solution" class="theory-subheading">Pre-Order Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9932,7 +9932,7 @@ decreasing(5); // 5 4 3 2 1
                             <div class="worked">
                                 <b>Question 6</b>
                                 <p class="worked-q">Fibonacci series / Find Nth Fibonacci number using recursion</p>
-                                <h4 id="24-recursion-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#24-recursion-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q6-solution" class="theory-subheading">Naive Binary Recursion <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#24-recursion-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -9973,7 +9973,7 @@ console.log(fibonacci(7)); // 13
                             <div class="worked">
                                 <b>Question 7</b>
                                 <p class="worked-q">Fibonacci series using Memoization / Find Nth Fibonacci number using memoization</p>
-                                <h4 id="24-recursion-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q7-solution" class="theory-subheading">Top-Down Memoization (Recursion + Cache) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -10104,7 +10104,7 @@ Total function calls: 9  (with memo)  vs  15 (without memo)
                             <div class="worked">
                                 <b>Question 8</b>
                                 <p class="worked-q">Fibonacci series using Tabulation / Find Nth Fibonacci number using tabulation</p>
-                                <h4 id="24-recursion-q8-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q8-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q8-solution" class="theory-subheading">Bottom-Up Tabulation (Iterative DP) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q8-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -10220,7 +10220,7 @@ Key observations:
                             <div class="worked">
                                 <b>Question 9</b>
                                 <p class="worked-q">Sum of Digits! Find the sum of digits of a given number using recursion</p>
-                                <h4 id="24-recursion-q9-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#24-recursion-q9-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q9-solution" class="theory-subheading">Recursive Digit Extraction (mod 10) <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#24-recursion-q9-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -10265,7 +10265,7 @@ console.log(sumOfDigits(0)); // 0
                             <div class="worked">
                                 <b>Question 10</b>
                                 <p class="worked-q">Decreasing &amp; Increasing in one function. / Print 1 to N and N to 1 in one function</p>
-                                <h4 id="24-recursion-q10-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q10-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q10-solution" class="theory-subheading">Pre-Order &amp; Post-Order Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q10-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -10318,7 +10318,7 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
                             <div class="worked">
                                 <b>Question 11</b>
                                 <p class="worked-q">Power function</p>
-                                <h4 id="24-recursion-q11-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q11-solution" title="Permanent link">#</a></h4>
+                                <h4 id="24-recursion-q11-solution" class="theory-subheading">Linear Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#24-recursion-q11-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -12980,7 +12980,7 @@ console.log(largestNumber([10, 5, 2, 8, 200])); // &quot;85220010&quot;
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Search element K in sorted array</p>
-                                <h4 id="31-searching-1-binary-search-iterative" class="theory-subheading">1. Binary Search — Iterative Approach <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#31-searching-1-binary-search-iterative" title="Permanent link">#</a></h4>
+                                <h4 id="31-searching-1-binary-search-iterative" class="theory-subheading">1. Iterative Approach | Binary Search <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#31-searching-1-binary-search-iterative" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -13045,7 +13045,7 @@ console.log(binarySearch([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 21)); // -1
 </code></pre>
                                     </div>
                                 </div>
-                                <h4 id="31-searching-1-binary-search-recursive" class="theory-subheading">2. Binary Search — Recursive Approach <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#31-searching-1-binary-search-recursive" title="Permanent link">#</a></h4>
+                                <h4 id="31-searching-1-binary-search-recursive" class="theory-subheading">2. Recursive Approach | Binary Search <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#31-searching-1-binary-search-recursive" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -14976,7 +14976,7 @@ console.log(list.getKthElement(2)); // 5
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Simple linked list implementation</p>
-                                <h4 id="34-linked-list-basic-problems-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q1-solution" class="theory-subheading">Singly Linked List Class <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15076,7 +15076,7 @@ console.log(JSON.stringify(list.head));
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Check if value K is present in the linked list or not</p>
-                                <h4 id="34-linked-list-basic-problems-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q2-solution" class="theory-subheading">Linear Traversal Search <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15131,7 +15131,7 @@ console.log(isValuePresent(head, 5)); // true
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Insert a new node with data V at position P in the linked list. / Insert in Linked List</p>
-                                <h4 id="34-linked-list-basic-problems-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q3-solution" class="theory-subheading">Pointer Re-linking at Position P <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15219,7 +15219,7 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Size of the linked list</p>
-                                <h4 id="34-linked-list-basic-problems-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q4-solution" class="theory-subheading">Linear Traversal Counter <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15270,7 +15270,7 @@ console.log(getSize(head)); // Output the size of the list
                                 <b>Question 5</b>
                                 <p class="worked-q">Deletion in the linked list. / Delete in Linked List</p>
                                 <div class="ascii">Delete the first occurrence of value X in the linked list. If the value is not found, leave the list unchanged.</div>
-                                <h4 id="34-linked-list-basic-problems-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q5-solution" class="theory-subheading">Pointer Bypass Deletion <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15354,7 +15354,7 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
                             <div class="worked">
                                 <b>Question 6</b>
                                 <p class="worked-q">Reverse the linked list given the head of the linked list</p>
-                                <h4 id="34-linked-list-basic-problems-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="34-linked-list-basic-problems-q6-solution" class="theory-subheading">Iterative Three-Pointer Reversal <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-linked-list-basic-problems-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15515,7 +15515,7 @@ Answer: 50.833</div>
                             <div class="worked">
                                 <b>Question 1</b>
                                 <p class="worked-q">Implementation of Stack using static array</p>
-                                <h4 id="35-stacks-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(1) per op, S(N)</span><a class="headerlink" href="#35-stacks-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q1-solution" class="theory-subheading">Fixed-Capacity Array Stack <span class="sol-complexity">T(1) per op, S(N)</span><a class="headerlink" href="#35-stacks-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15650,7 +15650,7 @@ stack.display(); // 10 20 30 40
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Implementation of Stack using dynamic array</p>
-                                <h4 id="35-stacks-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(1) amortized, S(N)</span><a class="headerlink" href="#35-stacks-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q2-solution" class="theory-subheading">Dynamic Array Stack <span class="sol-complexity">T(1) amortized, S(N)</span><a class="headerlink" href="#35-stacks-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15772,7 +15772,7 @@ stack.display(); // 10 20 30 40
                                 <b>Question 3</b>
                                 <p class="worked-q">Balanced Parenthesis</p>
                                 <div class="ascii">Check whether the given sequence of parentheses is valid or not.</div>
-                                <h4 id="35-stacks-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q3-solution" class="theory-subheading">Stack Matching (LIFO) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15886,7 +15886,7 @@ console.log(isValidParentheses(&quot;{[]}&quot;));   // true
                                 <div class="ascii">Given a postfix expression, evaluate and calculate its value.
 
 Demonstrated how to resolve postfix expressions using a stack to store operands and apply operators in sequence.</div>
-                                <h4 id="35-stacks-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q4-solution" class="theory-subheading">Operand Stack Evaluation (RPN) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -15987,7 +15987,7 @@ console.log(evaluatePostfix(&quot;3 5 + 2 - 2 5 * -&quot;)); // -4
 Formally, for all i, find the largest j &lt; i such that A[j] &lt; A[i]. If no such j exists, return -1.
 
 For each element in an array, find the nearest smaller element on the left</div>
-                                <h4 id="35-stacks-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q5-solution" class="theory-subheading">Monotonic Increasing Stack (Left-to-Right) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -16066,7 +16066,7 @@ console.log(nextSmallerIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, 0, -1, 2, 2, -
                                 <p class="worked-q">Nearest Greater Element Index on Left</p>
                                 <div class="ascii">Given an array, find the index of the nearest greater element on the left for all i index in A[].
 Formally, for all i, find the largest j &lt; i such that A[j] &gt; A[i]. If no such j exists, return -1.</div>
-                                <h4 id="35-stacks-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q6-solution" class="theory-subheading">Monotonic Decreasing Stack (Left-to-Right) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -16140,7 +16140,7 @@ console.log(nextGreaterIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, -1, 1, -1, 3, 
                                 <p class="worked-q">Nearest Smaller Element Index on Right</p>
                                 <div class="ascii">Given an array, find the index of the nearest smaller element on the right for all i index in A[].
 Formally, for all i, find the smallest j &gt; i such that A[j] &lt; A[i]. If no such j exists, return -1.</div>
-                                <h4 id="35-stacks-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q7-solution" class="theory-subheading">Monotonic Increasing Stack (Right-to-Left) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -16216,7 +16216,7 @@ console.log(nextSmallerIndexOnRight([4, 5, 2, 10, 8, 2])); // [2, 2, -1, 4, 5, -
                                 <p class="worked-q">Nearest Greater Element Index on Right</p>
                                 <div class="ascii">Given an array, find the index of the nearest greater element on the right for all i index in A[].
 Formally, for all i, find the smallest j &gt; i such that A[j] &gt; A[i]. If no such j exists, return -1.</div>
-                                <h4 id="35-stacks-q8-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q8-solution" title="Permanent link">#</a></h4>
+                                <h4 id="35-stacks-q8-solution" class="theory-subheading">Monotonic Decreasing Stack (Right-to-Left) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-stacks-q8-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -18021,7 +18021,7 @@ console.log(maxSlidingWindow(A2, B2)); // [7, 7, 7, 7]
                                 <p>Pre-order traversal is a depth-first traversal method where the nodes are visited in
                                     the following order:</p>
                                 <p>Node -&gt; Left Subtree -&gt; Right Subtree</p>
-                                <h4 id="37-trees-1-structure-traversal-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="37-trees-1-structure-traversal-q1-solution" class="theory-subheading">Recursive DFS (Root → Left → Right) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -18105,7 +18105,7 @@ preOrderTraversal(root); // 1 2 4 5 3 6 7
                                 <p>In-order traversal is a depth-first traversal method where the nodes are visited in
                                     the following order:</p>
                                 <p>Left Subtree -&gt; Node -&gt; Right Subtree</p>
-                                <h4 id="37-trees-1-structure-traversal-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="37-trees-1-structure-traversal-q2-solution" class="theory-subheading">Recursive DFS (Left → Root → Right) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -18188,7 +18188,7 @@ inOrderTraversal(root); // 4 2 5 1 6 3 7
                                 <p>Post-order traversal is a depth-first traversal method where the nodes are visited in
                                     the following order:</p>
                                 <p>Left Subtree -&gt; Right Subtree -&gt; Node</p>
-                                <h4 id="37-trees-1-structure-traversal-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="37-trees-1-structure-traversal-q3-solution" class="theory-subheading">Recursive DFS (Left → Right → Root) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#37-trees-1-structure-traversal-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -20165,7 +20165,7 @@ console.log(&quot;Tree after deleting 4:&quot;, JSON.stringify(deleteNode(rootDe
                                 <b>Question 6</b>
                                 <p class="worked-q">Construct a Balanced Binary Search Tree from Sorted Array</p>
                                 <div class="ascii">Given a sorted array, construct a balanced binary search tree (BST) from it and return the root of the BST.</div>
-                                <h4 id="38-trees-2-bst-q6-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(log N)</span><a class="headerlink" href="#38-trees-2-bst-q6-solution" title="Permanent link">#</a></h4>
+                                <h4 id="38-trees-2-bst-q6-solution" class="theory-subheading">Divide &amp; Conquer (Midpoint Root) <span class="sol-complexity">T(N), S(log N)</span><a class="headerlink" href="#38-trees-2-bst-q6-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -20347,7 +20347,7 @@ console.log(JSON.stringify(balancedBST)); // Balanced BST constructed from the s
                                 <p class="worked-q">Check if a Tree is a Binary Search Tree</p>
                                 <div class="ascii">Given the root of a binary tree, check if it is a binary search tree (BST).
 Property of a balanced BST: In-order traversal of the BST is always sorted.</div>
-                                <h4 id="38-trees-2-bst-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#38-trees-2-bst-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="38-trees-2-bst-q7-solution" class="theory-subheading">Recursive Range Bounds (Min/Max) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#38-trees-2-bst-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -21925,7 +21925,7 @@ Invalid Parentheses:
 )))(((
 (()()(
 ((()))]</div>
-                                <h4 id="40-backtracking-recursive-proactive-approach" class="theory-subheading">Backtracking — Recursive Proactive Approach <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
+                                <h4 id="40-backtracking-recursive-proactive-approach" class="theory-subheading">Recursive Proactive Approach | Backtracking <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
                                         href="#40-backtracking-recursive-proactive-approach"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -22078,7 +22078,7 @@ printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 </code></pre>
                                     </div>
                                 </div>
-                                <h4 id="40-backtracking-recursive-reactive-approach" class="theory-subheading">Backtracking — Recursive Reactive Approach <span class="sol-complexity">T(2^(2N) * N), S(N)</span><a class="headerlink"
+                                <h4 id="40-backtracking-recursive-reactive-approach" class="theory-subheading">Recursive Reactive Approach | Backtracking <span class="sol-complexity">T(2^(2N) * N), S(N)</span><a class="headerlink"
                                         href="#40-backtracking-recursive-reactive-approach" title="Permanent link">#</a>
                                 </h4>
                                 <div class="code-tabs">
@@ -22280,7 +22280,7 @@ SPACE COMPLEXITY: O(n)
 </code></pre>
                                     </div>
                                 </div>
-                                <h4 id="40-backtracking-iterative-approach-using-stack" class="theory-subheading">Backtracking — Iterative Approach using Stack <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
+                                <h4 id="40-backtracking-iterative-approach-using-stack" class="theory-subheading">Iterative Approach using Stack | Backtracking <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
                                         href="#40-backtracking-iterative-approach-using-stack"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -23459,7 +23459,7 @@ console.log(JSON.stringify(findMiddle(head2)));
                                 <b>Question 2</b>
                                 <p class="worked-q">Merge Two Sorted Lists</p>
                                 <div class="ascii">Given two sorted linked lists, merge them into a single sorted linked list.</div>
-                                <h4 id="41-linked-list-sorting-and-fast-slow-pointer-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N + M), S(1)</span><a class="headerlink" href="#41-linked-list-sorting-and-fast-slow-pointer-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="41-linked-list-sorting-and-fast-slow-pointer-q2-solution" class="theory-subheading">Two-Pointer Dummy-Node Merge <span class="sol-complexity">T(N + M), S(1)</span><a class="headerlink" href="#41-linked-list-sorting-and-fast-slow-pointer-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -24020,7 +24020,7 @@ console.log(isPalindrome(head3)); // false
                                 <b>Question 1</b>
                                 <p class="worked-q">Doubly Linked List</p>
                                 <div class="ascii">A doubly linked list is a type of linked list where each node contains a reference to both the next node and the previous node. This allows traversal in both directions (forward and backward).</div>
-                                <h4 id="42-doubly-linked-list-and-detecting-loop-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(1) append, S(N)</span><a class="headerlink" href="#42-doubly-linked-list-and-detecting-loop-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="42-doubly-linked-list-and-detecting-loop-q1-solution" class="theory-subheading">Doubly Linked List Node &amp; Operations <span class="sol-complexity">T(1) append, S(N)</span><a class="headerlink" href="#42-doubly-linked-list-and-detecting-loop-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -24391,7 +24391,7 @@ Capacity indicates the maximum number of unique keys it can hold at a time.
 
 Definition of “least recently used”: An access to an item is defined as a get or a set operation of the item. The “least recently used” item is the one with the oldest access time.</div>
                                 <h4 id="42-doubly-linked-list-and-detecting-loop-1-class-based-implementation"
-                                    class="theory-subheading">1. Doubly Linked List &amp; Hash Map (Class Based) <span class="sol-complexity">T(1) get/put, S(C)</span><a class="headerlink"
+                                    class="theory-subheading">1. Class Based Implementation | Doubly Linked List &amp; Hash Map <span class="sol-complexity">T(1) get/put, S(C)</span><a class="headerlink"
                                         href="#42-doubly-linked-list-and-detecting-loop-1-class-based-implementation"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -24680,7 +24680,7 @@ console.log(cache.get(4)); // Expected 40; cache order -&gt; 4,2,6,5
                                     </div>
                                 </div>
                                 <h4 id="42-doubly-linked-list-and-detecting-loop-2-functional-implementation"
-                                    class="theory-subheading">2. Doubly Linked List &amp; Hash Map (Functional) <span class="sol-complexity">T(1) get/put, S(C)</span><a class="headerlink"
+                                    class="theory-subheading">2. Functional Implementation | Doubly Linked List &amp; Hash Map <span class="sol-complexity">T(1) get/put, S(C)</span><a class="headerlink"
                                         href="#42-doubly-linked-list-and-detecting-loop-2-functional-implementation"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -25554,7 +25554,7 @@ console.log(modifiedHead); // Output: Linked list without cycle
                                 <b>Question 1</b>
                                 <p class="worked-q">Finding the kth Smallest Element in a Binary Search Tree</p>
                                 <div class="ascii">Given a binary search tree, and a positive integer k, find the kth smallest element in the BST.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q1-solution" class="theory-subheading">Inorder Traversal with Counter <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -26137,7 +26137,7 @@ console.log(morrisInorderTraversal(root)); // [10, 30, 40, 45, 50, 60, 65, 80, 9
                                 <b>Question 3</b>
                                 <p class="worked-q">Node to Root Path in a Binary Tree</p>
                                 <div class="ascii">Given a binary tree and a node B, find the path from the node B to the root of the tree.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q3-solution" class="theory-subheading">DFS + Backtracking Path Recording <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -26952,7 +26952,7 @@ test(bst, 10, 11, null); // both missing
                                 <div class="ascii">It is said that we all humans are related through some common ancestor at some point of time.
 Assume that a person can have 0, 1 or 2 children only.
 Given the Binary tree A representing the family tree, discover the earliest common family member who connects two given people B and C in a family tree.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q5-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q5-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q5-solution" class="theory-subheading">Post-Order DFS (Single Pass LCA) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -27566,7 +27566,7 @@ console.log(&#x27;After :&#x27;, inorderList(root)); // [1, 2, 3, 4]
                                 <b>Question 7</b>
                                 <p class="worked-q">Path Sum</p>
                                 <div class="ascii">Given a binary tree and a sum, determine if the tree has a root-to-leaf path such that adding up all the values along the path equals the given sum.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q7-solution" class="theory-subheading">Recursive Root-to-Leaf DFS <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -27849,7 +27849,7 @@ test(tree4, 5, 0); // no path sums to 5
                                 <b>Question 8</b>
                                 <p class="worked-q">Kth Smallest Element In BST</p>
                                 <div class="ascii">Given a binary search tree represented by root A, write a function to find the Bth smallest element in the tree.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q8-solution" class="theory-subheading">Solution <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q8-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q8-solution" class="theory-subheading">Recursive Inorder Traversal <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q8-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -32028,7 +32028,7 @@ console.log(mostVariedMealCombo([[3, 2, 2], [4, 3, 3], [1, 1, 1]])); // 1 // Res
                             <div class="worked">
                                 <b>Question 2</b>
                                 <p class="worked-q">Check Prime Numbers. Check if a number is prime using factor counting</p>
-                                <h4 id="45-maths-combinatorics-basics-prime-numbers-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#45-maths-combinatorics-basics-prime-numbers-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="45-maths-combinatorics-basics-prime-numbers-q2-solution" class="theory-subheading">Square-Root Factor Counting <span class="sol-complexity">T(sqrt(N)), S(1)</span><a class="headerlink" href="#45-maths-combinatorics-basics-prime-numbers-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -33115,7 +33115,7 @@ Invalid Parentheses:
 )))(((
 (()()(
 ((()))]</div>
-                                <h4 id="46-multiple-approaches-recursive-proactive-approach" class="theory-subheading">Backtracking — Recursive Proactive Approach <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
+                                <h4 id="46-multiple-approaches-recursive-proactive-approach" class="theory-subheading">Recursive Proactive Approach | Backtracking <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
                                         href="#46-multiple-approaches-recursive-proactive-approach"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -33261,7 +33261,7 @@ printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 </code></pre>
                                     </div>
                                 </div>
-                                <h4 id="46-multiple-approaches-recursive-reactive-approach" class="theory-subheading">Backtracking — Recursive Reactive Approach <span class="sol-complexity">T(2^(2N) * N), S(N)</span><a class="headerlink"
+                                <h4 id="46-multiple-approaches-recursive-reactive-approach" class="theory-subheading">Recursive Reactive Approach | Backtracking <span class="sol-complexity">T(2^(2N) * N), S(N)</span><a class="headerlink"
                                         href="#46-multiple-approaches-recursive-reactive-approach"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -33439,7 +33439,7 @@ SPACE COMPLEXITY: O(n)
                                     </div>
                                 </div>
                                 <h4 id="46-multiple-approaches-iterative-approach-using-stack"
-                                    class="theory-subheading">Backtracking — Iterative Approach using Stack <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
+                                    class="theory-subheading">Iterative Approach using Stack | Backtracking <span class="sol-complexity">T(4^N / sqrt(N)), S(N)</span><a class="headerlink"
                                         href="#46-multiple-approaches-iterative-approach-using-stack"
                                         title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
@@ -34512,7 +34512,7 @@ TC: O(log n) ⇒ Insertion in Heap is O(log n)</div>
   25(3)  12(4) 24(5)  22(6)
  /    \     \
 35(7) 94(8) 13(9)</div>
-                                <h4 id="47-heaps-introduction-q1-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q1-solution" title="Permanent link">#</a></h4>
+                                <h4 id="47-heaps-introduction-q1-solution" class="theory-subheading">Array Append + Bubble-Up (Heapify-Up) <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q1-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -34720,7 +34720,7 @@ TC: O(log n) ⇒ Removal in Heap is O(log n)</div>
    /    \     /    \
  11(3) 20(4) 7(5)  8(6)</div>
                                 <p>Now heap order is restored.</p>
-                                <h4 id="47-heaps-introduction-q2-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="47-heaps-introduction-q2-solution" class="theory-subheading">Root Swap + Bubble-Down (Heapify-Down) <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -34977,7 +34977,7 @@ console.log(&quot;Heap after removal:&quot;, heap);
                             <div class="worked">
                                 <b>Question 3</b>
                                 <p class="worked-q">Min-Heap Class Implementation</p>
-                                <h4 id="47-heaps-introduction-q3-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N) push/pop, S(N)</span><a class="headerlink" href="#47-heaps-introduction-q3-solution" title="Permanent link">#</a></h4>
+                                <h4 id="47-heaps-introduction-q3-solution" class="theory-subheading">Array-Backed Min-Heap Class <span class="sol-complexity">T(log N) push/pop, S(N)</span><a class="headerlink" href="#47-heaps-introduction-q3-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -35285,7 +35285,7 @@ console.log(minHeap.heap);         // Output: [10, 15, 20]
                             <div class="worked">
                                 <b>Question 4</b>
                                 <p class="worked-q">Max-Heap Class Implementation</p>
-                                <h4 id="47-heaps-introduction-q4-solution" class="theory-subheading">Solution <span class="sol-complexity">T(log N) push/pop, S(N)</span><a class="headerlink" href="#47-heaps-introduction-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="47-heaps-introduction-q4-solution" class="theory-subheading">Negated Min-Heap / Max-Heap Class <span class="sol-complexity">T(log N) push/pop, S(N)</span><a class="headerlink" href="#47-heaps-introduction-q4-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -36153,7 +36153,7 @@ console.log(minCostToConnectRopes([2, 2, 3, 3])); // 20
                                 <p class="worked-q">Build a Heap from Array</p>
                                 <div class="ascii">Given an array A of N integers, convert that array into a min heap and return the array.
 NOTE: A min heap is a binary tree where every node has a value less than or equal to its children.</div>
-                                <h4 id="47-heaps-introduction-q7-solution" class="theory-subheading">Solution <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q7-solution" title="Permanent link">#</a></h4>
+                                <h4 id="47-heaps-introduction-q7-solution" class="theory-subheading">Floyd's Bottom-Up Heapify <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#47-heaps-introduction-q7-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -38427,7 +38427,7 @@ Explanation: There are three ways to climb to the top.
   (Stair 0) &lt;-- Source</div>
                                 <p>To find total paths to stair 4, we add:</p>
                                 <p>(Total paths from source to stair 3) + (Total paths from source to stair 2)</p>
-                                <h4 id="49-dp-1-one-dimensional-1-space-optimized-bottom-up" class="theory-subheading">1. Dynamic Programming (Paths) — Space-Optimized Bottom-Up <span class="sol-complexity">T(N), S(1)</span><a class="headerlink"
+                                <h4 id="49-dp-1-one-dimensional-1-space-optimized-bottom-up" class="theory-subheading">1. Space-Optimized Bottom-Up | Dynamic Programming (Paths) <span class="sol-complexity">T(N), S(1)</span><a class="headerlink"
                                         href="#49-dp-1-one-dimensional-1-space-optimized-bottom-up"
                                         title="Permanent link">#</a></h4>
                                 <p>Since this problem is a variation of Fibonacci, the most efficient solution is the
