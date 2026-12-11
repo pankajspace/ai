@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechToday - HTML &amp; CSS Courses</title>
+    <meta name="description"
+        content="Complete HTML &amp; CSS course — Basic mental models and animations (rendering pipeline, semantic landmarks, responsive media, forms, cascade &amp; specificity, box model, fluid sizing, Flexbox, CSS Grid, media queries, transitions) through Advanced HTML5 parsing, WCAG accessibility tree, keyboard roving tabindex, Top-Layer dialog &amp; popover, inline SVG, @layer &amp; @scope, :has(), formatting &amp; stacking contexts, subgrid, container queries, anchor positioning, compositor FLIP &amp; Core Web Vitals, OKLCH color science, design tokens, Shadow DOM, forced-colors, security and DevTools diagnostics." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../style.css" />
+</head>
+
+<body>
+    <header>
+        <nav class="nav container">
+            <a href="../../index.html" class="brand">
+                <span class="logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="../../index.html" class="nav-back-link">&larr; Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="project-shell" id="top">
+            <div class="container">
+                <div class="app-header">
+                    <div class="brand-wrapper">
+                        <div class="brand-icon" aria-hidden="true">
+                            <svg class="html-css-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <filter id="htmlCssHeaderGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#f97316"
+                                            flood-opacity="0.45" />
+                                    </filter>
+                                </defs>
+                                <path d="M7.5 7L2.5 12L7.5 17" stroke="#f97316" stroke-width="2.2"
+                                    stroke-linecap="round" stroke-linejoin="round" filter="url(#htmlCssHeaderGlow)" />
+                                <path d="M14.5 4.5L9.5 19.5" stroke="#94a3b8" stroke-width="2"
+                                    stroke-linecap="round" />
+                                <path d="M16.5 7L21.5 12L16.5 17" stroke="#38bdf8" stroke-width="2.2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="brand-title">HTML &amp; CSS</h1>
+                            <p class="brand-tagline">Semantic document engineering, cascade &amp; layout solver internals,
+                                accessibility, compositor performance &amp; modern design systems</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="htmlCssCardGrad" x1="3" y1="3" x2="21" y2="21"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#2dd4bf" />
+                                            <stop offset="50%" stop-color="#38bdf8" />
+                                            <stop offset="100%" stop-color="#c084fc" />
+                                        </linearGradient>
+                                        <linearGradient id="htmlCssCardFill" x1="3" y1="3" x2="21" y2="21"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.2" />
+                                            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.08" />
+                                        </linearGradient>
+                                        <filter id="htmlCssCardGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#38bdf8"
+                                                flood-opacity="0.45" />
+                                        </filter>
+                                    </defs>
+                                    <rect x="3" y="3.5" width="18" height="17" rx="2.5" fill="url(#htmlCssCardFill)"
+                                        stroke="url(#htmlCssCardGrad)" stroke-width="1.5" filter="url(#htmlCssCardGlow)" />
+                                    <path d="M3 8H21M9.5 8V20.5" stroke="url(#htmlCssCardGrad)" stroke-width="1.3"
+                                        stroke-linecap="round" />
+                                    <path d="M13.5 12.2L11.8 14L13.5 15.8M17.2 12.2L18.9 14L17.2 15.8" stroke="#f97316"
+                                        stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            <h3>HTML &amp; CSS Course</h3>
+                        </div>
+                        <p>
+                            Basic (16 topics): browser rendering pipeline, document skeleton &amp; script loading,
+                            semantic landmarks &amp; heading hierarchy, responsive media &amp; accessible data tables,
+                            native forms &amp; validation, cascade &amp; specificity <code>(A, B, C)</code>, box model
+                            &amp; margin collapse, fluid <code>clamp()</code> &amp; <code>100dvh</code> units, colors
+                            &amp; elevation, typography, positioning, Flexbox, CSS Grid, media queries, and
+                            custom-property transitions. Advanced (32 topics): HTML5 parser error recovery, the
+                            Accessibility Tree &amp; WCAG, roving <code>tabindex</code> &amp; focus management,
+                            Top-Layer <code>&lt;dialog&gt;</code> &amp; Popover API, inline SVG <code>viewBox</code>
+                            &amp; <code>pathLength</code>, <code>@layer</code> &amp; <code>@scope</code>, relational
+                            <code>:has()</code>, BFC &amp; stacking contexts, intrinsic sizing &amp; logical properties,
+                            <code>subgrid</code>, <code>@container</code> queries, CSS Anchor Positioning, 3D
+                            transforms, <code>@starting-style</code> discrete transitions, scroll-driven animations
+                            &amp; View Transitions, FLIP &amp; Core Web Vitals (<code>content-visibility</code>),
+                            perceptual <code>oklch()</code> &amp; <code>color-mix()</code>, variable fonts,
+                            <code>@property</code> design tokens, Shadow DOM, <code>forced-colors</code> &amp;
+                            <code>@media print</code>, HTML/CSS security, DevTools diagnostics, and defensive CSS.
+                        </p>
+                        <a href="html-css-course.html">Start learning &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechToday.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
