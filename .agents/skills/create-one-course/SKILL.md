@@ -1,162 +1,174 @@
 ---
-description: "Use when: creating ONE course (not a crash + detailed pair) for a topic on the TechToday study site, split into a Basic level (fundamental, most-used concepts) and an Advanced level (everything about the topic in depth), with mental models, animated visualisations, code snippets whose outputs are shown as comments, a catalog page and a homepage hub tile"
+description: "Use when: creating ONE course (not a crash + detailed pair) for a topic on the TechToday study site, split into a Basic level (fundamental, most-used concepts) and an Advanced level (everything about the topic in depth), following the dsa-my-course UI, layout, 5-tier progressive-disclosure components, numbered-list theory, multi-approach collapsible solutions, animated visualisations, code snippets with outputs as comments, a catalog page and a homepage hub tile"
 name: "create-one-course"
 argument-hint: "One topic (e.g. 'Kubernetes', 'SQL', 'React')"
 ---
 
 For one topic, build **one course page** with two levels:
 
-1. **Basic**: the fundamental and most commonly used concepts, i.e. what a practitioner touches every week, taught with mental models and animations.
-2. **Advanced**: everything else about the topic in detail: internals, edge cases, performance, less common features, patterns and pitfalls.
+1. **Basic**: the fundamental and most commonly used concepts — what a practitioner touches every week — taught with crisp numbered rules, mental models, concrete examples, animations and worked questions.
+2. **Advanced**: everything else about the topic in depth — internals, edge cases, performance, concurrency, failure modes, less common features, multi-approach trade-offs, patterns and pitfalls.
 
-Also create a **catalog page** and a **hub tile** in `projects/techtoday/index.html`. Every concept is explained with a mental model, an animation or diagram where something moves, and **code snippets with their outputs written as comments**.
+Also create a **catalog page** and a **hub tile** in `projects/techtoday/index.html`. Every concept and question uses clean progressive disclosure (nothing expanded on load), animated visualisations where something moves, and **runnable code snippets with thorough explanations and exact outputs written as comments**.
 
-This skill replaces the two-course `create-course` flow for this request. Don't also produce a crash or detailed course.
+This skill builds a single unified course (`<slug>-course.md` + `<slug>-course.html`). Do not produce separate crash and detailed courses.
 
-Reference implementations (copy them; don't invent a new design system):
+**Mandatory companion reference:** Read [ui-components.md](ui-components.md) in this skill directory when scaffolding `<slug>-study.css` / `<slug>-study.js` (§5) and assembling the HTML components (§6). It holds the exact CSS and JavaScript blocks from `dsa-my-course.html`.
 
-| Reference | Path under `projects/techtoday/study/` | Take from it |
-|---|---|---|
-| Design Patterns | `design-patterns/` | Page shell, toolbar, unit dividers, collapsible topic accordions with Theory/Questions parts, the widget engine and diagram helpers. Everything is self-contained in `design-patterns-study.css/.js`. |
-| DSA | `dsa/` | Teaching style and animation quality (`dsa-crash-course.html`) |
-| Python My Course | `programming-languages/python/python-my-course.html` | A single course that runs from everyday essentials to advanced topics, with **outputs as trailing comments** in every snippet |
+Reference implementations (copy their architecture and visual polish; never invent a new design system):
+
+1. **DSA My Course (`dsa/dsa-my-course.md`, `projects/techtoday/study/dsa/dsa-my-course.md`, `projects/techtoday/study/dsa/dsa-my-course.html`, `projects/techtoday/study/dsa/dsa-my-viz.js`)**: Primary reference for UI, layout, atmospheric styling, 5-tier progressive-disclosure components (topic cards → de-boxed Theory/Questions rows → inline-header `.worked` question cards → `.question-desc` + amber-gold collapsible `.solution-title-toggle` / `.sol-complexity` / `.solution-body` & collapsible code blocks → collapsible `.viz` animations), clean numbered-list theory without bloated tables, rich commented code, and per-question multi-approach animations.
+2. **Design Patterns Course (`projects/techtoday/study/design-patterns/design-patterns-course.html`, `design-patterns-study.css`, `design-patterns-study.js`)**: Page shell, Basic (teal-emerald) vs Advanced (violet-purple) `.level-group` tracks, toolbar level jump pills, sidebar TOC level headers, `scene` diagram helper, and base study CSS/JS scaffold.
+3. **Python My Course (`projects/techtoday/study/programming-languages/python/python-my-course.html`)**: Single-page progression from everyday essentials to advanced internals with **exact outputs shown as trailing/following comments** in every runnable snippet.
 
 ---
 
-## 1. Layout and rules
+## 1. Layout and core rules
 
 ```
 projects/techtoday/study/<slug>/      ← <slug> = lowercase-hyphenated topic
 ├── <slug>-courses.html / .md         ← catalog page
 ├── <slug>-course.md / .html          ← THE course (Basic + Advanced on one page)
-├── <slug>-study.css                  ← copied from design-patterns-study.css (§5)
-└── <slug>-study.js                   ← copied from design-patterns-study.js, widgets stripped (§5)
+├── <slug>-study.css                  ← study stylesheet + ui-components.md CSS (§5)
+├── <slug>-study.js                   ← engine, highlighter, accordions & collapsible UI (§5)
+└── <slug>-viz.js                     ← optional separate widget bundle for 60+ animations (§5, §7)
 ```
 
-- **Markdown first, then HTML.** Every `.html` has a same-named `.md` beside it, and both change together.
-- **Incremental.** Write 3–5 sections per pass and append to the file. Never generate the whole course in one pass.
-- No frameworks, build step, CDN, web fonts or external images. The folder is self-contained except the shared `../../site-header.css`.
-- Catalog name: always `<slug>-courses.html`. Don't copy the legacy `programming-languages/programming-languages.html` name.
-- **The topic folder already exists** (for example, it already has crash/detailed courses): add `<slug>-course.*` beside them, reuse the existing `<slug>-study.css/.js` (only add the level-divider CSS from §6 and any new widgets), and add a card to the existing catalog instead of creating a new one.
-- **The topic belongs under a shared tile** (for example, a language under Programming): nest it as `study/<tile-slug>/<slug>/`, like `study/programming-languages/python/` or `study/devops/docker/`. Nested pages need an extra `../` (`../../../site-header.css`, `../../../logo.svg`), and the back link points to `../<tile-slug>-courses.html` (or `../programming-languages.html`).
+1. **Markdown first, then HTML.** Every `.html` has a same-named `.md` beside it, and both stay 1-to-1 in sync.
+2. **Avoid Markdown and HTML tables unless strictly necessary.** Following `dsa/dsa-my-course.md` and workspace rules, write lists of properties, complexity tiers, steps, comparisons, recaps, cheat sheets and playbooks as **numbered bullet-point lists (`1.`, `2.`, `3.` in `.md` ⇄ `ol.theory-ordered-list` in `.html`)** paired with `div.ascii` plain-text examples. Use a table only when genuinely two-dimensional matrix data would be illegible as a numbered list.
+3. **5-tier progressive disclosure — zero clutter on load.** Topics, Theory/Questions parts, worked questions, solution bodies / standalone code blocks, and `.viz` animations all start collapsed (`is-collapsed` / `hidden="until-found"`), expand smoothly on click or Enter/Space, auto-reveal on browser Find-in-Page (`beforematch`) and `#hash` deep links, and respond together to the toolbar **Expand All / Collapse All** buttons.
+4. **Incremental authoring.** Write 3–5 sections per pass and append to the file. Never generate an entire course in a single pass.
+5. **Zero external dependencies.** No frameworks, build step, CDN, web fonts or external images. The folder is 100% self-contained except the shared `../../site-header.css` and `../../logo.svg`.
+6. **Catalog naming.** Always `<slug>-courses.html` (never copy legacy names like `programming-languages/programming-languages.html`).
+7. **Existing topic folder.** If `study/<slug>/` already exists, add `<slug>-course.*` beside existing pages, upgrade `<slug>-study.css/.js` with any missing CSS/JS blocks from [ui-components.md](ui-components.md), and add a card to the existing catalog.
+8. **Nested topic under a shared hub tile** (e.g. a language under `programming-languages/`): nest as `study/<tile-slug>/<slug>/`, adjust relative asset paths by one extra `../` (`../../../site-header.css`, `../../../logo.svg`, `../../../index.html`), and link back to `../<tile-slug>-courses.html` (or `../programming-languages.html`).
 
 ---
 
 ## 2. Plan the syllabus first
 
-Write and confirm the full TOC before any content. Every anchor and HTML ID depends on it.
+Write and confirm the full Table of Contents with the user before authoring content. Every anchor and HTML ID depends on it.
 
-### Structure: Level → Unit → Section
+### Structure: Level → Unit → Topic Section → Theory & Questions Parts
 
 ```
-Basic       (level divider)
-  Unit 1 …  (unit divider)
-    1. …    (topic section)
+Basic          (level-group.level-basic + level-divider#basic)
+  Unit 1 …     (unit-divider#unit-1)
+    1. …       (topic-section#sec-1-… → Theory part + Questions part)
   Unit 2 …
-Advanced    (level divider)
-  Unit 3 …  ← unit numbers continue across levels
-    16. …   ← section numbers continue across levels: 1…N for the whole page
+Advanced       (level-group.level-advanced + level-divider#advanced)
+  Unit 3 …     ← unit numbers continue 1…U across the whole page
+    16. …      ← section numbers continue 1…N across the whole page
 ```
 
-- **Basic: 12–18 sections in 2–4 units.** Cover the fundamentals and what people use daily, in the order a newcomer needs them. A reader who stops after Basic should be productive. Open with the one prerequisite idea that makes the rest legible (DSA: Big-O; Git: the commit graph; Kubernetes: desired state and the control loop). Close Basic with a short **"Basic recap"** section: a one-screen summary table plus "you can now…" bullets.
-- **Advanced: 25–40 sections in 4–6 units.** Cover *everything else* in depth: how it works internally, the full API or feature surface, configuration, performance, concurrency, security, failure modes, debugging, testing, idioms and anti-patterns, ecosystem and tooling, and real-world patterns. Each section depends only on earlier ones (Basic included). Don't repeat Basic. Build on it: "In §4 you saw X. Here is how X actually works."
-- The **last Advanced unit** ends with a **cheat sheet**, a **pattern-recognition / decision playbook** ("when you see X, reach for Y"), and **"Where to go next"** (numbered links to the catalog and 2–3 external official resources).
-- A unit is a teaching arc, not a filing label (DSA: Linear Structures → Relational Structures → Core Algorithms; Design Patterns: Principles → Creational → Structural → Behavioural → In Practice). Order sections so each unit builds on the previous one.
-- IDs are `<n>-<kebab-title>`. The Markdown heading carries the number (`## 14. Sorting`). In HTML the number moves into the topic badge and the title stays clean.
-- Size guide: the HTML runs ~2,500–3,500 lines for Basic and ~6,000–9,000 for Advanced.
+1. **Basic: 12–18 sections in 2–4 units.** Cover fundamentals and high-frequency daily concepts in the order a newcomer needs them so a reader who stops after Basic is productive. Start with the foundational mental model that unlocks the rest (DSA: Time Complexity; Git: the commit DAG; Kubernetes: desired state & reconciliation). Close Basic with a **"Basic Recap"** section built with numbered takeaway lists (`ol.theory-ordered-list`) and "you can now…" bullets.
+2. **Advanced: 25–40 sections in 4–6 units.** Cover everything else in depth: internal mechanisms, full feature/API surface, memory/performance trade-offs, concurrency, security, failure modes, debugging, testing, idioms vs anti-patterns, ecosystem tooling, and production patterns. Build directly on Basic without repeating it.
+3. **Closing Advanced sections.** End the final Advanced unit with a **Cheat Sheet**, a **Pattern-Recognition / Decision Playbook** ("1. When you see X → reach for Y because Z"), and **"Where to Go Next"** (numbered links to the catalog and 2–3 official external docs). Use clean numbered lists rather than wide tables.
+4. **Units are teaching arcs, not filing labels.** Order sections so every section depends only on concepts introduced earlier.
+5. **Clean IDs.** Topic IDs are `<n>-<kebab-title>`. Markdown headings carry the number (`## 14. Boyer-Moore Voting Algorithm`); in HTML the number moves into `<span class="topic-badge">14</span>` and `<h2 id="14-boyer-moore-voting-algorithm" class="topic-title">` stays unnumbered.
 
-Present the TOC to the user (levels, units and numbered sections) and get it approved before writing.
+### Section rhythm (Theory + Questions)
 
-### Section rhythm
+Every topic section divides cleanly into a **Theory** part (`<id>-theory`) and, whenever the topic has worked problems/scenarios, a **Questions** part (`<id>-questions`):
 
-**Basic section** (practical, mental-model first):
+**Theory part (`#body-<id>-theory`)**:
 
-1. Meta-strip: the 2–4 facts or commands worth memorising.
-2. A plain-language definition paragraph: what it is and *why it exists*.
-3. Analogy: an everyday mental model (`.analogy`).
-4. An animation (preferred) or a diagram.
-5. Code with outputs as comments (§3): the idiomatic, everyday usage.
-6. Strength/weakness `card-grid`: the trade-off.
-7. A gotcha callout (`callout-warn`) for the mistake people actually make.
-8. Questions part: 1–2 worked questions (reasoning in prose, then code with outputs).
+1. Optional `.meta-strip` for 2–4 headline facts, complexities, or key guarantees worth memorising.
+2. Concise, plain-language definition and numbered core principles (`ol.theory-ordered-list`) explaining *what it is*, *why it exists*, and *the invariant that makes it work* — modelled on `dsa/dsa-my-course.md`.
+3. Subsections (`<h4 id="…" class="theory-subheading">`) for sub-concepts, variants, or proactive vs reactive comparisons, each with numbered lists (`ol.theory-ordered-list`), bullet lists (`ul.theory-list`), and `.ascii` concrete trace boxes (`Example 1: …`).
+4. An everyday mental model (`.analogy`) that makes the concept intuitive.
+5. A collapsible interactive animation (`<div class="viz" data-viz="…"></div>`) — or an offline SVG / `pre.mermaid` diagram for static taxonomies.
+6. Idiomatic runnable code (`<pre><code data-lang="…">`, automatically collapsible) with outputs as comments (§3).
+7. Trade-offs (`ul.card-grid` with `.is-good` Strengths / Best Practices and `.is-bad` Weaknesses / Anti-Patterns) and atmospheric callouts (`.callout-key`, `.callout-tip`, `.callout-warn` for real gotchas, `.callout-interview` for what interviewers probe).
 
-**Advanced section** (depth, mechanism, edge cases):
+**Questions part (`#body-<id>-questions`)**:
 
-1. Meta-strip.
-2. "How it really works": the mechanism or internals, with an animation that steps through it.
-3. A mental model that refines the Basic one ("the jar label was a simplification; really…").
-4. `h3` subsections for each sub-feature, each with code and outputs.
-5. Edge cases and failure modes, shown with code whose comments include the error output.
-6. Performance and complexity notes, plus a comparison table of alternatives.
-7. Best practices vs anti-patterns (`card-grid`), and a `callout-interview` for what interviewers probe.
-8. Questions part: 2–4 worked questions, harder than Basic (design, debugging, "what does this print and why").
-
-Always explain the *why* and the trade-off. Never write a section that is only a definition and a code block.
+1. **Basic sections:** 2–4 worked questions covering everyday usage and core patterns. **Advanced sections:** 3–6 worked questions covering multi-approach optimisation, design trade-offs, debugging, edge cases, and "what happens and why" scenarios.
+2. Each `.worked` card starts with `<b>Question N</b>` and `<p class="worked-q">Concise problem or scenario title</p>` (which CSS Grid places on a single compact header row alongside the `+`/`-` `.worked-arrow`).
+3. When a question needs problem context, constraints, input/output examples, or dry-run ASCII traces before the solutions, place them right after `.worked-q` (`div.ascii`, `<p>`, `<ul>`, `<ol>`); the page script automatically wraps them in `.question-desc` (a slate-blue left-accented problem-statement block).
+4. **Named collapsible solution approaches (`.solution-title-toggle` + `.solution-body`)**: Present one or more named approaches (for example, `1. Brute-Force / Baseline` → `2. Optimal Approach`, or `1. Proactive Backtracking` → `2. Reactive Backtracking` → `3. Iterative Stack`), each headed by `<h4 id="…" class="theory-subheading">Approach Name <span class="sol-complexity">T(…), S(…)</span><a class="headerlink" href="#…" title="Permanent link">#</a></h4>`. For non-DSA courses, use `<span class="sol-complexity">` for the key metric or trade-off pill (e.g. `O(1) locks`, `Zero-downtime`, `2 RTTs`, `Stateless`).
+5. Optional concise approach explanation prose right below the `<h4>`, followed by `.code-tabs` (multi-language or topic-language code with outputs as comments) and optional trailing trade-off bullets — all automatically grouped into one collapsible `.solution-body` under the `<h4>` toggle!
+6. **Per-question interactive animation**: Place `<div class="viz" data-viz="…"></div>` at the bottom of the `.worked` card (outside `.solution-body`) to animate the question's execution step by step. When a question has multiple solution approaches, give that widget an `options` dropdown with one variant per approach (just like `my-t40-q01` in `dsa-my-viz.js`).
 
 ---
 
-## 3. Code snippets with outputs as comments
+## 3. Code snippets: explanations, runnable tests, and outputs as comments
 
-This is a defining feature of this course. Follow `python-my-course.html`:
+Combine the rich pedagogical commenting of `dsa/dsa-my-course.md` with the exact output-comment discipline of `python-my-course.html`:
 
 ```python
-nums = [3, 1, 2]
-nums.sort()
-print(nums)              # [1, 2, 3]
-print(len(nums), nums[-1])  # 3 3
+# Approach: Two Pointers (Converging Inward)
+# Checks whether s[start_index..end_index] is a palindrome in O(N) time and O(1) space.
+def is_palindrome(s, start_index, end_index):
+    # Compare mirrored characters from both ends moving toward the center
+    while start_index < end_index:
+        if s[start_index] != s[end_index]:
+            return False
+        start_index += 1
+        end_index -= 1
+    return True
 
-for i, n in enumerate(nums):
-    print(i, n)
-# 0 1
-# 1 2
-# 2 3
 
-int("abc")               # ValueError: invalid literal for int() with base 10: 'abc'
+# Test cases
+print(is_palindrome("madam", 0, 4))   # True
+print(is_palindrome("apple", 0, 4))   # False
+
+# Time Complexity: O(N) - inspects at most N / 2 character pairs.
+# Space Complexity: O(1) - uses only two index pointers in place.
 ```
 
 ```javascript
-const user = { name: "Ana", tags: ["a", "b"] };
-const copy = structuredClone(user);
-copy.tags.push("c");
-console.log(user.tags);   // [ 'a', 'b' ]
-console.log(copy.tags);   // [ 'a', 'b', 'c' ]
-```
+function isPalindrome(str, startIndex, endIndex) {
+    while (startIndex < endIndex) {
+        if (str[startIndex] !== str[endIndex]) return false;
+        startIndex++;
+        endIndex--;
+    }
+    return true;
+}
 
-```bash
-git status --short
-# M  src/app.py
-# ?? notes.txt
+console.log(isPalindrome("madam", 0, 4));  // true
+console.log(isPalindrome("apple", 0, 4));  // false
+
+// Time Complexity: O(N) - visits at most N / 2 character pairs.
+// Space Complexity: O(1) - constant pointer variables.
 ```
 
 Rules:
 
-1. **Every line that produces output gets its exact output as a comment.** Single-line output goes in a trailing comment (`# …` for Python, bash, YAML and Ruby; `// …` for JS, TS, Java, Go, C and Rust; `-- …` for SQL), aligned in a column when several lines are close together. Multi-line output goes as comment lines directly below the statement.
-2. **Show errors the same way:** `# TypeError: …` / `// Uncaught TypeError: …` with the real first line of the message.
-3. **The outputs must be real.** Snippets are self-contained and run top to bottom. Execute each runnable snippet (`python3`, `node`, `bash`, `sqlite3`, …) and paste the actual output. Never guess it.
-4. **Make output deterministic.** Avoid printing memory addresses, timestamps, random values or unordered set/hash iteration. If you can't avoid it, write `# e.g. 0x7f3a…` or `# (order may vary)`.
-5. **Non-runnable snippets** (config files, manifests, Dockerfiles): follow the config with the command that uses it and that command's output as comments, or a separate `text` block labelled Output.
-6. Keep snippets short (5–25 lines), with one idea per snippet and meaningful names (`order_total`, not `x`). A comment *above* a line explains intent; a comment *after* it shows output. Don't mix the two.
-7. Language choice: use the topic's own language(s). For language-agnostic topics (DSA, design patterns, system design), use Python for Theory snippets and Python/JavaScript tabs for worked questions, with outputs as comments in both.
-8. In HTML, escape `<`, `>` and `&` inside code, including in output comments (`# <class 'int'>` becomes `# &lt;class 'int'&gt;`).
+1. **Explain the algorithm or mechanism clearly.** For multi-step question solutions, open with a short structured `# ALGORITHM EXPLANATION:` / `# Approach:` comment block (goal, steps, base/edge cases), annotate non-obvious lines with intent comments *above* the line, and close with `# Time Complexity:` / `# Space Complexity:` (or operational cost/trade-off comments for systems/DevOps/cloud courses). Keep Theory snippets shorter (8–25 lines) and focused on one idea.
+2. **Every output-producing line gets its exact output as a comment.** Single-line output goes in a trailing comment (`# …`, `// …`, `-- …`); multi-line output goes on comment lines immediately below the call. Show real error first-lines the same way (`# ValueError: …`).
+3. **Execute every runnable snippet.** Run snippets with `python3`, `node`, `bash`, `sqlite3`, etc., and paste real deterministic output. Never guess output, and avoid non-deterministic addresses, timestamps, or random seeds.
+4. **Non-runnable configs** (YAML manifests, Dockerfiles, Terraform HCL): follow with the CLI command that applies/queries it and its output as comments.
+5. **Language choice.** Use the topic's native language(s). For language-agnostic courses (DSA, design patterns, system design, LLD), provide **Python + JavaScript** tabs in `.code-tabs` for every worked question (with Python first).
+6. **HTML entity escaping.** Escape `&`, `<`, and `>` inside `<code>` (including inside comments, e.g. `# &lt;class 'int'&gt;`).
 
 ---
 
-## 4. Markdown course
+## 4. Markdown course (`<slug>-course.md`)
 
-Review the teaching here, while it's cheap to change. The HTML pass is then mechanical.
+Author and review `<slug>-course.md` first while edits are fast and cheap; HTML generation is then a strict 1-to-1 structural pass.
 
 ````markdown
 <!--
 Source: <slug>-course.html
 Title: <Topic> Course | TechToday
-Description: One sentence, specific, no marketing.
+Description: One specific sentence naming the actual Basic and Advanced topics covered.
+Theme-color: #0b0d10
+Stylesheets: <slug>-study.css, ../../site-header.css
+Scripts: <slug>-viz.js, <slug>-study.js
+Back-href: <slug>-courses.html
+Back-label: <Topic> Courses
+Footer: <Topic> Course
 -->
+
+Navigation: [TechToday](../../index.html) · [← <Topic> Courses](<slug>-courses.html)
 
 <a id="<slug>-course"></a>
 
 # <Topic>
 
-Two or three sentences on how to read the page: start with Basic, and move to Advanced once Basic feels natural.
+Two sentences on how to use the course: start with **Basic** for everyday mental models and core workflows, then continue to **Advanced** for internals, performance, edge cases and production patterns. Expand any topic, solution or animation to explore step by step.
 
 <a id="table-of-contents"></a>
 
@@ -164,11 +176,11 @@ Two or three sentences on how to read the page: start with Basic, and move to Ad
 
 **Basic**
 
-1. [The first idea](#1-the-first-idea)
+1. [First Topic](#1-first-topic)
 
 **Advanced**
 
-16. [How it really works](#16-how-it-really-works)
+16. [Internals Deep Dive](#16-internals-deep-dive)
 
 ---
 
@@ -176,7 +188,7 @@ Two or three sentences on how to read the page: start with Basic, and move to Ad
 
 ## Basic
 
-One sentence: what Basic covers and who can stop here.
+One sentence on what Basic covers and what a practitioner can build after finishing it.
 
 <a id="unit-1"></a>
 
@@ -184,79 +196,152 @@ One sentence: what Basic covers and who can stop here.
 
 One sentence on what this unit covers and why it comes first.
 
-<a id="1-the-first-idea"></a>
+---
 
-## 1. The first idea
+<a id="1-first-topic"></a>
 
-- **Access** `O(1)` <!-- great -->
+## 1. First Topic
 
-One paragraph of plain-language definition.
+### Theory
+
+- **Lookup** `O(1)` <!-- great -->
+- **Worst Case** `O(N)` <!-- bad -->
+
+Plain-language definition explaining what it is and why it exists.
+
+1. First core invariant or rule in numbered-list form (avoid tables).
+2. Second core rule or formula.
+
+#### Key Sub-Concept
+
+1. Point one with concrete detail.
+2. Point two contrasting edge behaviour.
+
+```text
+Example 1: Concrete trace or ASCII diagram
+Input:  [1, 2, 3]
+Output: [1, 3, 6]
+```
 
 > **Analogy** 🎬
 >
-> **Picture it — cinema seats**
+> **Picture it — everyday mental model**
 >
-> The everyday mental model.
+> Concise analogy tying physical intuition to the technical invariant.
 
-> **Interactive animation:** `cache-eviction` — rendered by the page script in the HTML version.
+> **Interactive animation:** `first-topic-flow`
 
 ```python
-seats = ["A1", "A2"]
-print(seats[0])   # A1
+nums = [1, 2, 3]
+print(nums[0], len(nums))  # 1 3
 ```
 
-- **Strength — …** …
-- **Weakness — …** …
+- **Strength — Fast random access.** Indexing jumps straight to `base + i * stride`.
+- **Weakness — Costly middle inserts.** Shifting trailing elements costs `O(N)`.
 
 > **Warning**
 >
-> The gotcha people actually hit.
+> The real-world gotcha practitioners hit.
 
-**Interview question**
+### Questions
 
-*The question.*
+1. Two-Sum in a Sorted Array | Two Pointers **T(N), S(1)**
 
-The reasoning, in prose, before any code.
+```text
+Given a sorted array of integers and a target sum, return 1-based indices of two elements that add up to target.
+Example: nums = [2, 7, 11, 15], target = 9 -> [1, 2]
+```
 
-**Answer — move zeroes in place**
+#### 1. Brute-Force Pair Scan | Nested Loops **T(N^2), S(1)**
+
+Checks every pair `(i, j)` without using sortedness.
 
 ```python
-…
-print(arr)   # [1, 3, 0, 0]
+def two_sum_brute(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i + 1, j + 1]
+    return []
+
+
+print(two_sum_brute([2, 7, 11, 15], 9))  # [1, 2]
+# Time Complexity: O(N^2), Space Complexity: O(1)
 ```
 
 ```javascript
-…
-console.log(arr);   // [ 1, 3, 0, 0 ]
+function twoSumBrute(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i + 1, j + 1];
+        }
+    }
+    return [];
+}
+
+console.log(twoSumBrute([2, 7, 11, 15], 9));  // [ 1, 2 ]
+// Time Complexity: O(N^2), Space Complexity: O(1)
 ```
 
-<a id="advanced"></a>
+#### 2. Converging Two Pointers **T(N), S(1)**
 
-## Advanced
+Uses sorted order to eliminate an entire row or column of pairs on every comparison.
 
-One sentence: what Advanced adds.
+```python
+def two_sum_sorted(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        cur = nums[left] + nums[right]
+        if cur == target:
+            return [left + 1, right + 1]
+        if cur < target:
+            left += 1
+        else:
+            right -= 1
+    return []
+
+
+print(two_sum_sorted([2, 7, 11, 15], 9))  # [1, 2]
+# Time Complexity: O(N), Space Complexity: O(1)
+```
+
+```javascript
+function twoSumSorted(nums, target) {
+    let left = 0, right = nums.length - 1;
+    while (left < right) {
+        const cur = nums[left] + nums[right];
+        if (cur === target) return [left + 1, right + 1];
+        if (cur < target) left++;
+        else right--;
+    }
+    return [];
+}
+
+console.log(twoSumSorted([2, 7, 11, 15], 9));  // [ 1, 2 ]
+// Time Complexity: O(N), Space Complexity: O(1)
+```
+
+> **Interactive animation:** `q-two-sum-sorted`
 ````
 
-Markdown ⇄ HTML mapping:
+### Markdown ⇄ HTML mapping
 
-1. `<a id="…"></a>` before a heading ⇄ `id` on `<h1>`–`<h4>` plus its `.headerlink`.
-2. `## Basic` / `## Advanced` plus their description paragraph ⇄ `.level-divider` (§6).
-3. `## Unit n — Title` plus its description paragraph ⇄ `.unit-divider` (§6).
-4. `> **Key idea** / **Tip** / **Warning** / **Interview**` ⇄ `.callout-key` / `-tip` / `-warn` / `-interview`.
-5. `> **Analogy** 🎬` plus a bold title ⇄ `.analogy` (`.analogy-icon`, `.analogy-body`).
-6. `**Term**` plus value bullets ⇄ `ul.meta-strip`, where a trailing `<!-- great | good | ok | bad -->` picks the `.big-o` colour. `**Strength — …**` / `**Weakness — …**` bullets ⇄ `ul.card-grid` (`is-good` / `is-bad`).
-7. `**Interview question**` plus an italic question and prose ⇄ `.worked` with `.worked-q`.
-8. Consecutive fenced blocks under a bold label ⇄ `.code-tabs[data-label]`, with one `.tab-pane` per language.
-9. A standalone fenced block ⇄ `<pre><code data-lang="<lang>">…</code></pre>`. Every fence declares its language.
-10. `> **Interactive animation:** \`name\`` ⇄ `<div class="viz" data-viz="name"></div>`. Pin a variant with `` `name` (variant `opt`) `` ⇄ `data-option="opt"`.
-11. Fenced `text` ⇄ `div.ascii` (diagrams) or `<pre><code data-lang="text">` (program output). An italic caption ⇄ `figcaption.viz-caption`. A table ⇄ `<table>`. A raw `<figure class="figure">` block passes through unchanged.
-12. Everything in a section except `.worked` blocks ⇄ the **Theory** part. Every `.worked` block ⇄ the **Questions** part. End a worked question at a heading, a blockquote or the next question, never mid-theory.
+1. `<a id="…"></a>` + heading ⇄ `id="…"` on the HTML heading plus `<a class="headerlink" href="#…" title="Permanent link">#</a>`.
+2. `## Basic` / `## Advanced` + description ⇄ `.level-group.level-basic` / `.level-group.level-advanced` opening with `.level-divider` (§6).
+3. `## Unit u — Title` + description ⇄ `.unit-divider` (§6).
+4. `## n. Topic Title` ⇄ `section.topic-section.is-collapsed#sec-<n>-<slug>` with `<span class="topic-badge">n</span>` and `<h2 id="<n>-<slug>" class="topic-title">Topic Title…</h2>`.
+5. `### Theory` ⇄ `.part-section.is-collapsed#<id>-theory` with `.ind-theory`; `### Questions` ⇄ `.part-section.is-collapsed#<id>-questions` with `.ind-questions` and `<span class="part-counter">K</span>`.
+6. Inside `### Theory`: numbered lists ⇄ `<ol class="theory-ordered-list">`; bullet lists ⇄ `<ul class="theory-list">`; `#### Subheading` ⇄ `<h4 id="<id>-<sub-slug>" class="theory-subheading">`; `- **Term** \`val\` <!-- great|good|ok|bad -->` ⇄ `ul.meta-strip`; `- **Strength — …**` / `- **Weakness — …**` ⇄ `ul.card-grid` (`li.is-good` / `li.is-bad`); `> **Analogy** 🎬` ⇄ `.analogy`; `> **Key idea** / **Tip** / **Warning** / **Interview**` ⇄ `.callout-key` / `-tip` / `-warn` / `-interview`.
+7. Fenced `text` diagram/example ⇄ `<div class="ascii">…</div>`; fenced `mermaid` ⇄ `<pre class="mermaid">…</pre>`; standalone code fence ⇄ `<pre><code data-lang="<lang>">…</code></pre>` (auto-upgraded to `pre.is-collapsible-code`).
+8. Inside `### Questions`: numbered question item `k. Title` ⇄ `<div class="worked"><b>Question k</b><p class="worked-q">Title</p>…</div>`. Any prose / `div.ascii` / bullets before the first solution are auto-wrapped in `.question-desc`.
+9. Inside a question: `#### m. Approach Name **Metric**` ⇄ `<h4 id="<id>-q<k>-<approach-slug>" class="theory-subheading">m. Approach Name <span class="sol-complexity">Metric</span><a class="headerlink" …>#</a></h4>`, followed by optional prose and consecutive language fences ⇄ `.code-tabs > .tab-pane[data-lang] > pre > code[data-lang]`. The JS upgrades the `<h4>` into `.solution-title-toggle` and wraps explanation + `.code-tabs` + trailing notes into `.solution-body`.
+10. `> **Interactive animation:** \`name\`` (optional `(variant \`opt\`)`) ⇄ `<div class="viz" data-viz="name" [data-option="opt"]></div>` (auto-upgraded to `.viz.is-collapsible-viz`).
 
-The Markdown must read as a complete course before the HTML starts. Producing the HTML with a throwaway converter script (kept in `/tmp`, never committed) is recommended. Make it fail loudly when TOC and section IDs disagree, when a `data-viz` has no `VIZ` key, or when a fence has no language.
+Using a throwaway converter script in `/tmp` (never committed) to generate `<slug>-course.html` from `<slug>-course.md` is recommended; make it fail loudly if any TOC link mismatches a section ID, any `data-viz` lacks a `VIZ` entry, or any code fence omits a language.
 
 ---
 
-## 5. Scaffold assets
+## 5. Scaffold assets (`<slug>-study.css`, `<slug>-study.js`, optional `<slug>-viz.js`)
 
 ```bash
 cd projects/techtoday/study && mkdir -p <slug>
@@ -264,52 +349,37 @@ cp design-patterns/design-patterns-study.css <slug>/<slug>-study.css
 cp design-patterns/design-patterns-study.js  <slug>/<slug>-study.js
 ```
 
-Always copy Design Patterns. It is the only study JS that has the full engine, the `scene` helper, the player, the accordion and the collapsible questions in one file. The others are missing pieces (for example, DSA keeps its accordion inline and `ai-study` has no player). Its highlighter only knows `python`, `javascript` and `typescript`, so **port the highlighter rules for any other language** (the keyword/builtin sets, the `LANG_SPEC` entry, the comment and string rules in `buildTokenizer`, and the `LANG_LABEL` entry) from a study JS that already has them:
+Read **[ui-components.md](ui-components.md)** and apply both asset upgrades:
 
-| Port from | Extra languages it highlights |
-|---|---|
-| `git/git-study.js` | bash, yaml, ini, json |
-| `devops/docker/docker-study.js` | bash, yaml, json, hcl |
-| `dsa/dsa-study.js` | java, bash, yaml, json |
-| `os/os-study.js` | c, bash |
-| `distributed-communication-patterns/distributed-communication-patterns-study.js` | bash, yaml, json, proto, graphql |
-| `ai-study/ai-study-study.js` | bash, sql, yaml, json, dockerfile, html |
-
-If no file has a language, add it yourself. Typed languages can reuse a parent's sets (TypeScript = JavaScript sets plus `interface implements private readonly …`). After porting, check that the comment syntax in `buildTokenizer` matches the language (`#`, `//` or `--`); otherwise the output comments won't be highlighted as comments.
-
-1. **CSS**: update the header comment and the eyebrow, `.study>h1:first-child::before { content: "<Topic> course"; }`. Delete the eyebrow rules for body classes you don't use (`is-crash`, `is-quick`, `is-advanced`). Append the level-divider CSS from §6.
-2. **JS**: update the header comment and set `const LANG_KEY = "tt-<slug>-lang";`. Delete the copied topic widgets (every `VIZ[...]` between the `Design pattern widgets` banner and the `viz player` marker, including the whole `Detailed-course widgets` section). Keep everything else:
-   - the engine helpers, including `bandHTML`/`pathHTML` and the `Extra render helpers`;
-   - the shared helpers that sit *just under* the banner, before the first `VIZ[...]` (`linkHTML`, `classHTML`, `scene`, `chipHTML`/`rowHTML`/`stackHTML`). Don't delete them along with the widgets;
-   - the player;
-   - the **collapsible questions** block (`/* ---------------- collapsible questions */`), which adds the `+`/`-` `.worked-arrow` toggle and wraps answers in `.worked-body` (`hidden="until-found"`);
-   - the accordion block;
-   - the **syntax highlighter** (`esc`, the keyword/builtin sets, `LANG_SPEC`, `buildTokenizer`, `highlight`, `dedent` and the `pre > code` loop).
-
-   Rename the banner to `<Topic> widgets`, then run `node --check <slug>-study.js`.
+1. **CSS (`<slug>-study.css`)**:
+   - Update the header comment and eyebrow: `.study > h1:first-child::before { content: "<Topic> course"; }`. Remove unused body-class eyebrow rules (`is-crash`, `is-quick`, `is-advanced`).
+   - Replace/append the course-layout and level-differentiation tail with **§1 and §2 of [ui-components.md](ui-components.md)** so `<slug>-study.css` contains all styles for `.level-group`, `.level-divider`, `.unit-divider`, `.topic-section`, de-boxed `.part-section`, inline-grid `.worked`, `.question-desc`, `.solution-title-toggle`, `.sol-complexity`, `.solution-body`, `pre.is-collapsible-code`, and `.viz.is-collapsible-viz`. Put zero `<style>` tags in `<slug>-course.html` — keep all styling cleanly in `<slug>-study.css`.
+2. **JS (`<slug>-study.js`)**:
+   - Update the header comment and set `const LANG_KEY = "tt-<slug>-lang";`.
+   - Delete the copied Design Patterns widgets (`VIZ[...]` entries between the `Design pattern widgets` banner and `/* ---- viz player */`), while **keeping** the shared render helpers directly above the first `VIZ[...]` (`linkHTML`, `classHTML`, `scene`, `chipHTML`, `rowHTML`, `stackHTML`, `codeHTML`, `panesHTML`, `seqHTML`, `timelineHTML`), the `viz player`, `collapsible questions`, `shared header behaviour`, `topic & part accordions`, and the syntax highlighter.
+   - If the course uses `pre.mermaid` flowcharts, port `renderMermaid` from `study/dsa/dsa-study.js` (see [ui-components.md](ui-components.md) §4).
+   - Port syntax-highlighter rules (`LANG_SPEC`, keyword/builtin sets, comment/string tokenizer rules in `buildTokenizer`, and `LANG_LABEL`) for any language beyond `python`, `javascript`, and `typescript` from an existing study JS:
+     1. `git/git-study.js`: `bash`, `yaml`, `ini`, `json`
+     2. `devops/devops-study.js`: `bash`, `yaml`, `json`, `hcl`, `dockerfile`
+     3. `dsa/dsa-study.js`: `java`, `bash`, `yaml`, `json`
+     4. `os/os-study.js`: `c`, `bash`
+     5. `distributed-communication-patterns/distributed-communication-patterns-study.js`: `bash`, `yaml`, `json`, `proto`, `graphql`
+     6. `ai-engineering/ai-engineering-study.js` or `ai-study/ai-study-study.js`: `bash`, `sql`, `yaml`, `json`, `dockerfile`, `html`
+   - Verify `buildTokenizer` comment syntax (`#`, `//`, or `--`) matches every registered language so trailing output comments highlight as comments.
+   - **Append §3 of [ui-components.md](ui-components.md)** (`/* ---- collapsible solutions, code snippets & animations */`) at the very bottom of `<slug>-study.js`.
+   - **Large widget sets (60+ widgets)**: Optionally expose `window.COURSE_VIZ_PLUGINS` before `mountViz` (modelled on `dsa/dsa-study.js` + `dsa/dsa-my-viz.js`, see [ui-components.md](ui-components.md) §4) and place widget definitions in `<slug>-viz.js`, loaded with `defer` right before `<slug>-study.js`.
+   - Run `node --check <slug>-study.js` (and `node --check <slug>-viz.js` if used).
 
 ---
 
-## 6. HTML page and components
+## 6. HTML page and 5-tier progressive-disclosure UI
 
-Convert the approved Markdown section by section. Headings, IDs, prose and code stay verbatim; only the wrappers are new. Copy the shell from `design-patterns/design-patterns-crash-course.html`: `header.tt-site-header` → `div.progress` → `main.study-layout > nav.topic-menu + script + article.study` → `footer.study-footer` → `button.back-to-top` → `<script src="<slug>-study.js">`. Then change:
+Follow the exact shell of `design-patterns/design-patterns-course.html` and the inner component structure of `dsa/dsa-my-course.html`:
 
-- `<title>`: `<Topic> Course | TechToday`
-- the meta description: one specific sentence naming the actual topics
-- the CSS/JS filenames
-- the `<body>` element: remove the `is-crash` class
-- the back link: `<slug>-courses.html`
-- the `<h1>` and the footer text
-
-Must-haves:
-
-- `<p class="lede">` after the `<h1>`. It says the page runs Basic → Advanced and tells the reader to press **Play** on animations.
-- Every `<h1>`–`<h4>` ends with `<a class="headerlink" href="#id" title="Permanent link">#</a>`.
-- Pre-render the sidebar: `<nav class="topic-menu" aria-label="Topics"><details class="topic-menu-panel"><summary>Topics</summary><ol class="table-of-contents table-of-contents-numbered">…</ol></details></nav>`, followed by the desktop auto-open `<script>` (copy both from the reference) directly inside `main.study-layout`, before `article.study`. Use one `<li><a href="#<id>">Title</a></li>` per section (title unnumbered, no unit entries). Place `<li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>` before section 1 and `<li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>` before the first Advanced section; because they contain no `<a>` and set `counter-increment: none`, scroll-spy and 1…N numbering stay intact while CSS sibling selectors tint each group's active/hover state.
-- The toolbar, then `<div class="level-group level-basic">` (containing the Basic level divider, its units and sections), then `<div class="level-group level-advanced">` (containing the Advanced level divider, its units and sections).
-- A `<!-- ============================================================ n -->` ruler before each section, and `<!-- ==== BASIC -->` / `<!-- ==== ADVANCED -->` rulers before each level group.
-
-### Toolbar
+1. **Document shell**: `header.tt-site-header` → `div.progress` → `main.study-layout > (nav.topic-menu + desktop auto-open inline <script> + article.study)` → `footer.study-footer` → `button.back-to-top` → `<script src="<slug>-viz.js" defer>` (if used) → `<script src="<slug>-study.js" defer>`.
+2. **Head & metadata**: `<meta name="theme-color" content="#0b0d10" />`, `<title><Topic> Course | TechToday</title>`, a specific `<meta name="description">`, `<link rel="icon" href="../../logo.svg" type="image/svg+xml" />`, `<link rel="stylesheet" href="<slug>-study.css" />`, and `<link rel="stylesheet" href="../../site-header.css" />`. Use `<body>` with no `is-crash` class.
+3. **Pre-rendered sidebar (`nav.topic-menu`)**: `<details class="topic-menu-panel"><summary>Topics</summary><ol class="table-of-contents table-of-contents-numbered">…</ol></details>`, immediately followed by `<script>if (window.matchMedia("(min-width: 961px)").matches) { const p = document.querySelector(".topic-menu-panel"); if (p) p.open = true; }</script>` to prevent desktop layout shift. Include `<li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>` before topic 1 and `<li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>` before the first Advanced topic, with one unnumbered `<li><a href="#<id>">Title</a></li>` per topic (no unit items).
+4. **Hero & Toolbar**: `<h1 id="<slug>-course"><Topic><a class="headerlink" href="#<slug>-course" title="Permanent link">#</a></h1>`, `<p class="lede">…</p>`, then `.course-toolbar` + `.course-toolbar-actions`:
 
 ```html
 <div class="course-toolbar">
@@ -318,18 +388,28 @@ Must-haves:
         <span class="dot">&bull;</span>
         <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 32 Topics</a>
         <span class="dot">&bull;</span>
-        <span>Mental Models, Interactive Animations &amp; Runnable Code</span>
+        <span>Theory, Animated Solutions &amp; Runnable Multi-Language Code</span>
     </div>
 </div>
 <div class="course-toolbar-actions">
-    <button type="button" class="action-btn" data-course-action="expand-all">…svg…<span>Expand All</span></button>
-    <button type="button" class="action-btn" data-course-action="collapse-all">…svg…<span>Collapse All</span></button>
+    <button type="button" class="action-btn" data-course-action="expand-all">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="7 13 12 18 17 13"></polyline>
+            <polyline points="7 6 12 11 17 6"></polyline>
+        </svg>
+        <span>Expand All</span>
+    </button>
+    <button type="button" class="action-btn" data-course-action="collapse-all">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 11 12 6 7 11"></polyline>
+            <polyline points="17 18 12 13 7 18"></polyline>
+        </svg>
+        <span>Collapse All</span>
+    </button>
 </div>
 ```
 
-### Level groups and dividers (Basic / Advanced)
-
-Wrap each level's divider, units and topic sections in `.level-group.level-basic` (teal-emerald palette) and `.level-group.level-advanced` (violet-purple palette) so Basic and Advanced remain visually distinct even when scrolled deep inside a unit:
+5. **Level groups & unit dividers**: Wrap Basic inside `<div class="level-group level-basic">` (starting with `<div class="level-divider level-basic" id="basic">`) and Advanced inside `<div class="level-group level-advanced">` (starting with `<div class="level-divider level-advanced" id="advanced">`). Place `.unit-divider` blocks between topic sections, numbered `Unit 1` … `Unit U` across both levels:
 
 ```html
 <!-- ==== BASIC -->
@@ -339,500 +419,227 @@ Wrap each level's divider, units and topic sections in `.level-group.level-basic
         <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
         <p class="level-divider-desc">One sentence from the Markdown.</p>
     </div>
-    <!-- Basic unit dividers & topic sections -->
-</div>
-```
 
-For Advanced, use `<div class="level-group level-advanced">`, `level-advanced`, `id="advanced"` and `Level 2 · Topics 16–47`. Append this CSS to `<slug>-study.css` (copy from `study/programming-languages/python/python-study.css` if already present). It styles the toolbar jump pills, sidebar TOC level headers and sibling hover/active tints, the left track rail, the elevated chapter banners (teal sheen for Basic, violet dot-grid for Advanced), and level-themed unit dividers and topic accordion cards:
-
-```css
-/* ------------------------------------------------------------------
-   Level Differentiation (Basic vs Advanced)
-   ------------------------------------------------------------------ */
-
-/* Toolbar level jump pills */
-.level-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-.level-pill::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-.level-pill-basic {
-    color: #2dd4bf;
-    background: rgba(45, 212, 191, 0.1);
-    border: 1px solid rgba(45, 212, 191, 0.3);
-}
-.level-pill-basic::before {
-    background: #2dd4bf;
-    box-shadow: 0 0 6px rgba(45, 212, 191, 0.8);
-}
-.level-pill-basic:hover,
-.level-pill-basic:focus-visible {
-    color: #5eead4;
-    background: rgba(45, 212, 191, 0.18);
-    border-color: rgba(45, 212, 191, 0.55);
-}
-.level-pill-advanced {
-    color: #c084fc;
-    background: rgba(192, 132, 252, 0.1);
-    border: 1px solid rgba(192, 132, 252, 0.32);
-}
-.level-pill-advanced::before {
-    background: #c084fc;
-    box-shadow: 0 0 6px rgba(192, 132, 252, 0.8);
-}
-.level-pill-advanced:hover,
-.level-pill-advanced:focus-visible {
-    color: #d8b4fe;
-    background: rgba(192, 132, 252, 0.18);
-    border-color: rgba(192, 132, 252, 0.58);
-}
-
-/* Sidebar TOC level group headers & level-tinted links */
-.table-of-contents-numbered li.toc-level-heading {
-    counter-increment: none;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin: 14px 0 6px;
-    padding: 4px 8px;
-    border-radius: 5px;
-    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    user-select: none;
-}
-.table-of-contents-numbered li.toc-level-heading:first-child { margin-top: 2px; }
-.table-of-contents-numbered li.toc-level-heading::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-.table-of-contents-numbered li.toc-level-basic {
-    color: #2dd4bf;
-    background: rgba(45, 212, 191, 0.08);
-    border: 1px solid rgba(45, 212, 191, 0.22);
-}
-.table-of-contents-numbered li.toc-level-basic::before { background: #2dd4bf; }
-.table-of-contents-numbered li.toc-level-advanced {
-    margin-top: 18px;
-    color: #c084fc;
-    background: rgba(192, 132, 252, 0.09);
-    border: 1px solid rgba(192, 132, 252, 0.25);
-}
-.table-of-contents-numbered li.toc-level-advanced::before {
-    background: #c084fc;
-    border-radius: 1px;
-    transform: rotate(45deg);
-}
-.topic-menu .table-of-contents .toc-level-basic ~ li a:hover,
-.topic-menu .table-of-contents .toc-level-basic ~ li a:focus-visible,
-.topic-menu .table-of-contents .toc-level-basic ~ li a.is-active {
-    color: #5eead4;
-    background: rgba(45, 212, 191, 0.09);
-    border-left-color: #2dd4bf;
-}
-.topic-menu .table-of-contents .toc-level-advanced ~ li a:hover,
-.topic-menu .table-of-contents .toc-level-advanced ~ li a:focus-visible,
-.topic-menu .table-of-contents .toc-level-advanced ~ li a.is-active {
-    color: #d8b4fe;
-    background: rgba(192, 132, 252, 0.1);
-    border-left-color: #c084fc;
-}
-
-/* Level group track wrapper */
-.level-group {
-    --lvl-accent: #2dd4bf;
-    --lvl-accent-soft: #5eead4;
-    --lvl-accent-rgb: 45, 212, 191;
-    --lvl-accent-2-rgb: 56, 189, 248;
-    --lvl-card-bg: #0f1317;
-    --lvl-card-open-bg: #10161c;
-    position: relative;
-    margin: 28px 0 36px;
-    padding-left: 18px;
-    border-left: 2px solid rgba(var(--lvl-accent-rgb), 0.28);
-}
-.level-group.level-basic {
-    --lvl-accent: #2dd4bf;
-    --lvl-accent-soft: #5eead4;
-    --lvl-accent-rgb: 45, 212, 191;
-    --lvl-accent-2-rgb: 56, 189, 248;
-    --lvl-card-bg: #0e1317;
-    --lvl-card-open-bg: #10171d;
-}
-.level-group.level-advanced {
-    --lvl-accent: #c084fc;
-    --lvl-accent-soft: #d8b4fe;
-    --lvl-accent-rgb: 192, 132, 252;
-    --lvl-accent-2-rgb: 244, 114, 182;
-    --lvl-card-bg: #11101a;
-    --lvl-card-open-bg: #151322;
-    margin-top: 52px;
-    padding-top: 6px;
-    border-left-color: rgba(192, 132, 252, 0.34);
-}
-
-/* Level divider banner */
-.level-divider {
-    position: relative;
-    overflow: hidden;
-    margin: 0 0 18px;
-    padding: 20px 22px 18px;
-    border: 1px solid rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.35);
-    border-radius: 14px;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(var(--lvl-accent-2-rgb, 56, 189, 248), 0.14) 0%, transparent 52%),
-        linear-gradient(135deg, rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.14) 0%, rgba(15, 18, 23, 0.85) 70%);
-    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
-    scroll-margin-top: 76px;
-}
-.level-divider::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--lvl-accent, #2dd4bf) 0%, rgba(var(--lvl-accent-2-rgb, 56, 189, 248), 0.85) 60%, transparent 100%);
-}
-.level-divider.level-advanced {
-    border-color: rgba(192, 132, 252, 0.42);
-    background:
-        radial-gradient(rgba(192, 132, 252, 0.12) 1px, transparent 1px),
-        radial-gradient(circle at 100% 0%, rgba(244, 114, 182, 0.14) 0%, transparent 50%),
-        linear-gradient(135deg, rgba(192, 132, 252, 0.16) 0%, rgba(17, 16, 26, 0.92) 72%);
-    background-size: 18px 18px, 100% 100%, 100% 100%;
-}
-.level-divider-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--lvl-accent, #2dd4bf);
-    background: rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.12);
-    border: 1px solid rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.32);
-}
-.level-divider-badge::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--lvl-accent, #2dd4bf);
-    box-shadow: 0 0 8px var(--lvl-accent, #2dd4bf);
-}
-.level-advanced .level-divider-badge {
-    color: #d8b4fe;
-    background: rgba(192, 132, 252, 0.14);
-    border-color: rgba(192, 132, 252, 0.38);
-}
-.level-advanced .level-divider-badge::before {
-    background: #c084fc;
-    border-radius: 1px;
-    transform: rotate(45deg);
-    box-shadow: 0 0 8px #c084fc;
-}
-.level-divider-title {
-    margin: 10px 0 6px !important;
-    padding: 0 !important;
-    border: none !important;
-    font-size: 26px !important;
-    font-weight: 800 !important;
-    color: #f8fafc !important;
-}
-.level-divider-desc {
-    margin: 0 !important;
-    font-size: 15.5px !important;
-    color: #cbd5e1 !important;
-    line-height: 1.55;
-}
-
-/* Level-themed unit dividers & topic accordion cards */
-.level-group .unit-divider {
-    background: linear-gradient(90deg, rgba(var(--lvl-accent-rgb), 0.1) 0%, rgba(var(--lvl-accent-rgb), 0.01) 100%);
-    border-left: 3px solid var(--lvl-accent);
-}
-.level-group .unit-divider-badge { color: var(--lvl-accent); }
-.level-group .topic-section {
-    background: var(--lvl-card-bg);
-    border-color: rgba(var(--lvl-accent-rgb), 0.12);
-}
-.level-group .topic-section:hover { border-color: rgba(var(--lvl-accent-rgb), 0.34); }
-.level-group .topic-section:not(.is-collapsed) {
-    background: var(--lvl-card-open-bg);
-    border-color: rgba(var(--lvl-accent-rgb), 0.42);
-    border-left: 3px solid var(--lvl-accent);
-}
-.level-group .topic-section:not(.is-collapsed) .topic-header {
-    background: linear-gradient(90deg, rgba(var(--lvl-accent-rgb), 0.09) 0%, rgba(20, 24, 33, 0.3) 100%);
-}
-.level-group .topic-header:focus-visible { outline-color: var(--lvl-accent); }
-.level-group .topic-badge,
-.level-group .topic-section:not(.is-collapsed) .topic-badge {
-    color: var(--lvl-accent);
-    background: rgba(var(--lvl-accent-rgb), 0.11);
-    border-color: rgba(var(--lvl-accent-rgb), 0.28);
-}
-.level-group.level-advanced .topic-badge {
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.12);
-}
-.level-group .topic-section:not(.is-collapsed) .topic-chevron {
-    background: rgba(var(--lvl-accent-rgb), 0.16);
-    border-color: rgba(var(--lvl-accent-rgb), 0.4);
-    color: var(--lvl-accent);
-}
-
-@media (max-width: 640px) {
-    .level-group { padding-left: 10px; border-left-width: 2px; }
-    .level-divider { padding: 16px 16px 14px; }
-}
-```
-
-### Unit divider
-
-A unit divider sits between sections, never inside one. Units are numbered 1…U across the whole page:
-
-```html
-<div class="unit-divider" id="unit-3">
-    <div class="unit-divider-badge">Unit 3</div>
-    <div class="unit-divider-text">
-        <h2 class="unit-divider-title">Internals<a class="headerlink" href="#unit-3" title="Permanent link">#</a></h2>
-        <p class="unit-divider-desc">One sentence from the Markdown.</p>
-    </div>
-</div>
-```
-
-### Topic accordion
-
-Every section is a collapsed card with a Theory part and, when it has worked questions, a Questions part. Nothing is expanded on load. Copy the chevron and arrow SVGs from the reference page:
-
-```html
-<section class="topic-section is-collapsed" id="sec-<id>" data-topic="<id>">
-    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-<id>">
-        <div class="topic-header-main">
-            <span class="topic-badge">3</span>
-            <h2 id="<id>" class="topic-title">Factories<a class="headerlink" href="#<id>" title="Permanent link">#</a></h2>
+    <div class="unit-divider" id="unit-1">
+        <div class="unit-divider-badge">Unit 1</div>
+        <div class="unit-divider-text">
+            <h2 class="unit-divider-title">Foundations<a class="headerlink" href="#unit-1" title="Permanent link">#</a></h2>
+            <p class="unit-divider-desc">One sentence from the Markdown.</p>
         </div>
-        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true">…svg…</span></div>
     </div>
-    <div class="topic-content" id="content-<id>">
-        <div class="part-section is-collapsed" id="<id>-theory">
-            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-<id>-theory">
+    <!-- topic sections 1..15 -->
+</div>
+```
+
+6. **5-tier progressive-disclosure topic & question markup** (follow IDs and classes verbatim from `dsa-my-course.html`):
+
+```html
+<!-- ====== 1: First Topic ====== -->
+<section class="topic-section is-collapsed" id="sec-1-first-topic" data-topic="1-first-topic">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-1-first-topic">
+        <div class="topic-header-main">
+            <span class="topic-badge">1</span>
+            <h2 id="1-first-topic" class="topic-title">First Topic<a class="headerlink" href="#1-first-topic" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta">
+            <span class="topic-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </span>
+        </div>
+    </div>
+    <div class="topic-content" id="content-1-first-topic">
+        <!-- Tier 2a: De-boxed Theory part -->
+        <div class="part-section is-collapsed" id="1-first-topic-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-1-first-topic-theory">
                 <div class="part-header-left">
                     <span class="part-indicator ind-theory"></span>
-                    <h3 class="part-heading">Theory<a class="headerlink" href="#<id>-theory" title="Permanent link">#</a></h3>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#1-first-topic-theory" title="Permanent link">#</a></h3>
                 </div>
-                <div class="part-header-right"><span class="part-arrow" aria-hidden="true">…svg…</span></div>
+                <div class="part-header-right">
+                    <span class="part-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </span>
+                </div>
             </div>
-            <div class="part-body" id="body-<id>-theory">…meta-strip, prose, analogy, viz, code, card-grid, h3 subsections, callouts…</div>
+            <div class="part-body" id="body-1-first-topic-theory">
+                <ul class="meta-strip">
+                    <li><b>Lookup</b> <code class="big-o o-great">O(1)</code></li>
+                </ul>
+                <p>Plain-language definition paragraph.</p>
+                <ol class="theory-ordered-list">
+                    <li>First core rule in numbered-list form.</li>
+                    <li>Second core rule.</li>
+                </ol>
+                <h4 id="1-first-topic-key-sub-concept" class="theory-subheading">Key Sub-Concept<a class="headerlink" href="#1-first-topic-key-sub-concept" title="Permanent link">#</a></h4>
+                <div class="ascii">Example 1: Concrete trace or diagram</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🎬</span>
+                    <div class="analogy-body"><b>Picture it &mdash; everyday mental model</b><p>…</p></div>
+                </div>
+                <div class="viz" data-viz="first-topic-flow"></div>
+                <pre><code data-lang="python">
+nums = [1, 2, 3]
+print(nums[0], len(nums))  # 1 3
+</code></pre>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Fast random access.</b> …</li>
+                    <li class="is-bad"><b>Weakness &mdash; Costly middle inserts.</b> …</li>
+                </ul>
+                <div class="callout callout-warn"><p>The gotcha people actually hit.</p></div>
+            </div>
         </div>
-        <div class="part-section is-collapsed" id="<id>-questions">
-            …the same header with ind-questions, "Questions", and <span class="part-counter">2</span> before the arrow…
-            <div class="part-body" id="body-<id>-questions">…every .worked block of the section…</div>
+
+        <!-- Tier 2b: De-boxed Questions part (omit only on recap / cheat-sheet / playbook sections with 0 questions) -->
+        <div class="part-section is-collapsed" id="1-first-topic-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-1-first-topic-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#1-first-topic-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right">
+                    <span class="part-counter">1</span>
+                    <span class="part-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            <div class="part-body" id="body-1-first-topic-questions">
+                <!-- Tier 3: Worked question card (inline 2-col header grid + auto .worked-arrow) -->
+                <div class="worked">
+                    <b>Question 1</b>
+                    <p class="worked-q">Two-Sum in a Sorted Array</p>
+                    <!-- Auto-wrapped into .question-desc by script -->
+                    <div class="ascii">Given a sorted array and target sum, return 1-based indices of two elements adding to target.</div>
+
+                    <!-- Tier 4: Named solution approaches (auto-upgraded to .solution-title-toggle + .solution-body) -->
+                    <h4 id="1-first-topic-q1-brute-force" class="theory-subheading">1. Brute-Force Pair Scan <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#1-first-topic-q1-brute-force" title="Permanent link">#</a></h4>
+                    <p>Checks every pair without exploiting sorted order.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+…
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+…
+</code></pre></div>
+                    </div>
+
+                    <h4 id="1-first-topic-q1-two-pointers" class="theory-subheading">2. Converging Two Pointers <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#1-first-topic-q1-two-pointers" title="Permanent link">#</a></h4>
+                    <p>Eliminates an entire row or column of pairs on each step.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+…
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+…
+</code></pre></div>
+                    </div>
+
+                    <!-- Tier 5: Collapsible question animation (placed after solutions inside .worked) -->
+                    <div class="viz" data-viz="q-two-sum-sorted"></div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 ```
 
-- Follow the ID pattern exactly (`sec-`, `content-`, `-theory`, `-questions`, `body-…`). The JS and deep links depend on it.
-- `part-counter` equals the number of `.worked` blocks. Omit the Questions part when a section has none (recap, cheat sheet, playbook, where-to-go-next).
-- Don't add inline scripts. The copied JS handles header click and Enter/Space toggles, TOC and `#hash` deep links (it opens the topic and part, then scrolls), Expand All / Collapse All for topics, parts and answers, the `+`/`-` toggles on `.worked` cards, code-tab labels and copy buttons.
+Component rules:
 
-### Components
-
-These are styled by the copied CSS. Never use ad-hoc inline styles:
-
-```html
-<div class="callout callout-key">…</div>   <!-- also callout-tip, callout-warn (gotcha), callout-interview -->
-
-<div class="analogy">
-    <span class="analogy-icon">🎬</span>
-    <div class="analogy-body"><b>Picture it — cinema seats</b><p>…</p></div>
-</div>
-
-<ul class="meta-strip">
-    <li><b>Access</b> <code class="big-o o-great">O(1)</code></li>   <!-- o-great, o-good, o-ok, o-bad -->
-</ul>
-
-<ul class="card-grid">
-    <li class="is-good"><b>Strength — …</b>…</li>
-    <li class="is-bad"><b>Weakness — …</b>…</li>
-</ul>
-
-<div class="ascii">plain-text diagram, preserved whitespace</div>
-
-<pre><code data-lang="python">
-total = sum([1, 2, 3])
-print(total)   # 6
-</code></pre>
-
-<div class="worked">
-    <b>Interview question</b>
-    <p class="worked-q">The question.</p>
-    <p>The reasoning, in prose, before any code.</p>
-    <div class="code-tabs" data-label="Answer — move zeroes in place">
-        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-…
-print(arr)   # [1, 3, 0, 0]
-</code></pre></div>
-        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-…
-console.log(arr);   // [ 1, 3, 0, 0 ]
-</code></pre></div>
-    </div>
-</div>
-```
-
-Code-block rules:
-
-1. Every `<pre><code>` has `data-lang="<lang>"`, and that language is registered in `LANG_SPEC`. Unregistered values (e.g. `js`, `py`, `sh`) render as plain text.
-2. In `.code-tabs`, each `.tab-pane` and its `<code>` share the same `data-lang`, and that language is in `LANG_LABEL`.
-3. Escape `<`, `>` and `&` inside `<code>`.
-4. Start code on the line after `<code data-lang="…">` and close it on its own line. `dedent()` strips the common indentation.
-5. `text` is not a code language. Use `bash` for shell, Dockerfiles, `.env` and `requirements.txt`; `yaml` for Compose, Kubernetes and CI files; `json`; and `ini` (where registered) for git config files. Reserve `data-lang="text"` for program output, logs, prompts, ASCII diagrams, folder trees and checklists.
-6. Tables need no wrapper (the JS adds `.table-wrap`).
+1. **Heading anchors everywhere.** Every `<h1>`–`<h4>` has an `id` and ends with `<a class="headerlink" href="#…" title="Permanent link">#</a>` (inside solution `<h4>` headings, place `<span class="sol-complexity">…</span>` *before* `.headerlink`).
+2. **Exact ID conventions.** Topic `<section>` is `sec-<id>`, content is `content-<id>`, parts are `<id>-theory` and `<id>-questions`, part bodies are `body-<id>-theory` and `body-<id>-questions`.
+3. **Accurate `part-counter`.** `<span class="part-counter">K</span>` equals the exact count of `.worked` blocks in that section.
+4. **Code block discipline.** Every `<pre><code>` has a registered `data-lang="<lang>"` (never shorthand like `js`, `py`, `sh`; never `text` for real code/configs). Start code on the newline after `<code data-lang="…">` and close `</code>` on its own line so `dedent()` trims cleanly.
 
 ---
 
-## 7. Animations: the part that matters most
+## 7. Animations: Theory mechanisms & Question walkthroughs
 
-Preference order: **animated widget → SVG/ASCII diagram → table → prose**. Any stepwise process (a request travelling, a rebase, a scheduler switch, an event loop tick, a query plan) is a widget, not a paragraph.
+Preference order: **animated `.viz` widget → offline SVG / `pre.mermaid` diagram → `.ascii` trace → numbered list → prose**.
 
-Targets: **every Basic section has a widget or diagram, and at least ~70% have a widget.** Advanced sections get a widget for every mechanism they explain ("how it really works"). Each Markdown animation marker becomes a widget of the same name.
+Targets (following `dsa-my-course.html`):
 
-```html
-<div class="viz" data-viz="linked-list"></div>
-<div class="viz" data-viz="sorting" data-option="merge"></div>   <!-- pins a variant; omit for the picker -->
-```
+1. **Theory parts:** Every Basic section has a widget or diagram, and at least ~75% have an interactive `.viz` widget. Every Advanced section explaining a mechanism ("how it really works") gets an interactive `.viz` widget.
+2. **Questions parts:** Include step-by-step `.viz` animations for worked questions wherever state evolves (pointers moving, trees/graphs exploring, packets/requests flowing, locks/transactions interleaving, containers/pods reconciling). When a question teaches multiple approaches, use `options` on a single `.viz` widget so the learner can switch between approaches on the same example!
 
-Register widgets in `<slug>-study.js`, above the `viz player` section:
-
-```js
-VIZ["cache-eviction"] = {
-    title: "LRU cache eviction",
-    legend: [["lg-act", "touched"], ["lg-out", "evicted"], ["lg-idle", "cold"]],
-    options: [{ value: "lru", label: "LRU" }, { value: "lfu", label: "LFU" }],  // optional
-    build(option) {
+```javascript
+VIZ["q-two-sum-sorted"] = {
+    title: "Two-Sum on [2, 7, 11, 15], target = 9",
+    legend: [["lg-act", "active pointers"], ["lg-done", "match"], ["lg-out", "eliminated"]],
+    options: [
+        { value: "two-ptr", label: "Converging Two Pointers O(N)" },
+        { value: "brute", label: "Brute-Force Pairs O(N^2)" },
+    ],
+    build(opt = "two-ptr") {
         const frames = [];
-        frames.push({ stage: cellsHTML(arr, marks, tags), note: "Explain <em>this</em> step." });
+        frames.push({ stage: cellsHTML([2, 7, 11, 15], { 0: "is-active", 3: "is-active" }, { 0: "L", 3: "R" }), note: "Start with <code>L=0</code> and <code>R=3</code>: sum is <code>2 + 15 = 17 &gt; 9</code>." });
+        // … 8–20 deterministic frames …
+        frames.push({ stage: cellsHTML([2, 7, 11, 15], { 0: "is-done", 1: "is-done" }, { 0: "L", 1: "R" }), note: "<b>Conclusion.</b> Sorted order lets each comparison discard an entire row/column in <code>O(N)</code> time and <code>O(1)</code> space." });
         return frames;
     },
 };
 ```
 
-- `build()` precomputes every frame as `[{ stage, note }]` HTML strings. The player only swaps `innerHTML`, so playback is deterministic, scrubbable and reversible. Never use `setTimeout` in a widget.
-- The player provides the controls, scrubber, speed, `step n / N`, autoplay on scroll-in (once, respecting `prefers-reduced-motion`) and auto-pause on scroll-out.
-- `note` is where the teaching happens: one sentence on what changed and why, with `<code>` for state (`lo=0`). Aim for 8–20 frames, never more than ~30.
-- Array and graph helpers: `cellsHTML(arr, marks, tags)`, `barsHTML(arr, marks)`, `gridHTML(rows, marks)`, `dataGridHTML(rows, marks)`, `svgHTML(w, h, body)`, `nodeHTML(x, y, label, state, r, sub)`, `edgeHTML(x1, y1, x2, y2, state)`, `esc()`, `clone()`.
-- Diagram helpers: `boxHTML`, `arrowHTML`, `capHTML`, `seqHTML` (sequence diagrams), `timelineHTML`, `codeHTML(lines, marks)` (steps through source lines, which suits "what does this print" walkthroughs), `panesHTML(panes)` (side-by-side stacks, queues, memory) and `chipHTML`/`rowHTML`/`stackHTML`.
-- `scene(W, H, nodes, edges, state)` is the workhorse for anything with boxes and arrows. Declare the layout once (`nodes = { id: { x, y, w, h, label, iface?, sub? } }`, `edges = [{ a, b, id?, label?, off?, dash? }]`). Each frame then passes only what changed: `{ n: { id: state }, e: { edgeId: state }, sub, label, elabel, caps }`. Arrows clip to box borders, `off` separates a request/response pair, and `iface: true` draws a dashed `«interface»` box.
+Widget rules:
 
-Valid state classes (anything else fails silently as an unstyled frame):
-
-1. `cellsHTML`: `is-active`, `is-cmp`, `is-done`, `is-out`, `is-window`, `is-dim`, `is-ghost`. Don't use `is-act` here.
-2. `barsHTML`: `is-cmp`, `is-act`, `is-done`, `is-out`, `is-aux`.
-3. `gridHTML` / `dataGridHTML` (keyed `"r,c"`): `is-head`, `is-act`, `is-cmp`, `is-done`, `is-empty`.
-4. `nodeHTML`, `boxHTML` and `scene` nodes: `n-idle`, `n-act`, `n-cmp`, `n-done`, `n-out`. `scene` also accepts `n-ghost` and `hide`.
-5. `edgeHTML`, `arrowHTML` and `scene` edges: `e-idle`, `e-act`, `e-done`. `scene` also accepts `hide`.
-6. `codeHTML` lines and `panesHTML` items: `is-act`, `is-cmp`, `is-done`, `is-out` (panes also accept `is-ghost`).
-7. Chips: `is-act`, `is-cmp`, `is-done`, `is-out`, `is-ghost`.
-8. `legend`: `lg-cmp`, `lg-act`, `lg-done`, `lg-out`, `lg-idle`.
-
-Widget design rules:
-
-1. **One idea per widget.** The title states it, and every frame serves it.
-2. **Set the scene, then move one thing per frame.** Frame 1 shows the layout with nothing active. Each later frame changes one or two states.
-3. **Finish on the lesson.** The last note starts with `<b>Conclusion.</b>` and names the trade-off.
-4. **Compare with variants.** Before/after or A vs B is one widget with `options` on the same layout. In Advanced, prefer variants that contrast the naive Basic approach with the advanced one.
-5. **Colour means something, the same thing on the whole page:** `n-act` running, `n-done` finished, `n-out` failed or must change, `n-cmp` being checked. Every colour used has a legend entry.
-6. **Labels fit.** Keep text inside its box, put long values in a `sub` line, and use `caps` counters for the number the widget is about.
-7. **Check widgets headlessly.** Build every widget and variant in Node (slice the JS from `const VIZ = {};` to the `viz player` marker) and assert the frame count, a closing conclusion, no `undefined`/`NaN`, and only the state classes above.
-
-Static pictures: inline `<svg role="img" aria-label="…">` inside `<figure class="figure">` with `<figcaption class="viz-caption">`, reusing the `n-*`/`e-*`/`vz-text` classes.
+1. **Pure precomputed frames.** `build(option)` returns `[{ stage, note }]` HTML strings (8–20 frames, max ~30). Never use `setTimeout` or `requestAnimationFrame` inside `build()`.
+2. **Built-in helpers.** Reuse `cellsHTML`, `barsHTML`, `gridHTML`, `dataGridHTML`, `svgHTML`, `nodeHTML`, `edgeHTML`, `boxHTML`, `arrowHTML`, `capHTML`, `seqHTML`, `timelineHTML`, `codeHTML`, `panesHTML`, `chipHTML`/`rowHTML`/`stackHTML`, and `scene(W, H, nodes, edges, state)`.
+3. **Valid state classes only** (invalid classes fail silently):
+   - `cellsHTML`: `is-active`, `is-cmp`, `is-done`, `is-out`, `is-window`, `is-dim`, `is-ghost` (never `is-act`).
+   - `barsHTML`: `is-cmp`, `is-act`, `is-done`, `is-out`, `is-aux`.
+   - `gridHTML` / `dataGridHTML` (`"r,c"`): `is-head`, `is-act`, `is-cmp`, `is-done`, `is-empty`.
+   - `nodeHTML`, `boxHTML`, `scene` nodes: `n-idle`, `n-act`, `n-cmp`, `n-done`, `n-out` (`scene` also supports `n-ghost`, `hide`).
+   - `edgeHTML`, `arrowHTML`, `scene` edges: `e-idle`, `e-act`, `e-done` (`scene` also supports `hide`).
+   - `codeHTML` & `panesHTML` & chips: `is-act`, `is-cmp`, `is-done`, `is-out` (panes/chips also `is-ghost`).
+   - `legend`: `lg-cmp`, `lg-act`, `lg-done`, `lg-out`, `lg-idle`.
+4. **Pedagogical pacing.** Frame 1 sets the initial scene; each frame advances one logical step with a concrete `note` using `<code>` for live state; the final frame starts with `<b>Conclusion.</b>` stating the takeaway and trade-off.
+5. **Headless validation.** Execute every widget and `options` variant in Node before finishing: assert >= 4 frames, a closing `<b>Conclusion.</b>`, zero `undefined`/`NaN` strings in `stage` or `note`, and only valid state classes.
 
 ---
 
-## 8. Catalog page
+## 8. Catalog page (`<slug>-courses.html` / `.md`)
 
-Copy `study/dsa/dsa-courses.html` (plus its `.md`), then change the title, description, favicon, hero copy and cards. It uses `../../style.css`, not the study CSS. For a single course, use one card in `.grid` (or `.grid.grid-2` if you add a second card, such as an external resources card). Each card is `.card > .card-header (span.icon + h3)`, a `<p>` that names the actual sections covered in Basic and Advanced (not adjectives), and `<a href="<slug>-course.html">Start learning &rarr;</a>`. If the catalog already exists, add the card beside the existing ones. The `.md` counterpart contains the title, the hero copy and one bullet per card with its link.
+Copy `study/dsa/dsa-courses.html` (and its `.md`), updating title, description, favicon path, hero copy, and `.card` items. Catalog pages use `../../style.css` (not `<slug>-study.css`). Each card uses `.card > .card-header (span.icon + h3)`, a `<p>` naming the concrete Basic and Advanced topics covered, and `<a href="<slug>-course.html">Start learning &rarr;</a>`. If the catalog already exists, add the course card beside existing cards. Keep `<slug>-courses.md` in sync using clean bullets (no tables).
 
 ---
 
-## 9. Homepage hub tile
+## 9. Homepage hub tile (`projects/techtoday/index.html`)
 
 Edit `.hub-grid` in `projects/techtoday/index.html`:
 
-- **The topic already has a live tile** (e.g. Python, DSA): add `<li><a href="study/<slug>/<slug>-course.html"><Topic> Course</a></li>` before the `Show All &rarr;` bullet.
-- **A WIP placeholder tile matches** (LLD, HLD, Databases, HTML & CSS, React Stack, MERN, Software Architecture, Software Projects, Web Performance, Web Security, …): convert it in place. Keep its position, `data-tile-id` and icon, change `hub-status wip`/`WIP` to `live`/`Live`, and replace `<p class="hub-tile-desc">…</p>` with the bullet list.
-- **Otherwise, append a new tile:**
-
-```html
-<!-- <Topic> Tile -->
-<div class="hub-tile is-collapsed" data-tile-id="<slug>">
-    <div class="hub-tile-header" role="button" tabindex="0" aria-expanded="false"
-        aria-label="Expand <Topic> tile">
-        <div class="hub-tile-title">
-            <span class="icon" aria-hidden="true"><svg …>…</svg></span>
-            <h2><Topic></h2>
-        </div>
-        <span class="hub-status live">Live</span>
-    </div>
-    <div class="hub-tile-body">
-        <ul class="hub-bullet-list">
-            <li><a href="study/<slug>/<slug>-course.html"><Topic> Course</a></li>
-            <li><a href="study/<slug>/<slug>-courses.html">Show All &rarr;</a></li>
-        </ul>
-    </div>
-</div>
-```
-
-- Keep `is-collapsed`, `data-tile-id` and the header's `role`/`tabindex`/`aria-*` attributes.
-- Icon: an inline 24×24 SVG with a gradient and a glow filter, like the other tiles. Give gradient and filter IDs a unique, topic-prefixed name (`k8sGrad`, `k8sGlow`), because every tile shares one document.
-- Live tiles have no `hub-tile-desc` and no `.hub-cta`. The last bullet is always `Show All &rarr;`.
+1. **Existing live tile** (e.g. DSA, Programming, DevOps, AWS): add `<li><a href="study/<slug>/<slug>-course.html"><Topic> Course</a></li>` before `Show All &rarr;`.
+2. **Matching WIP placeholder tile** (LLD, HLD, Databases, HTML & CSS, React Stack, MERN, Software Architecture, Web Performance, Web Security, …): convert in place — keep position, `data-tile-id` and SVG icon, change `hub-status wip`/`WIP` to `live`/`Live`, and replace `<p class="hub-tile-desc">…</p>` with `ul.hub-bullet-list` ending in `Show All &rarr;`.
+3. **New topic tile**: append `.hub-tile.is-collapsed[data-tile-id="<slug>"]` with accessible `role="button" tabindex="0" aria-expanded="false"`, a 24×24 inline SVG icon using topic-prefixed gradient/filter IDs (`<slug>Grad`, `<slug>Glow`), `<span class="hub-status live">Live</span>`, and `ul.hub-bullet-list` ending in `Show All &rarr;`.
 
 ---
 
 ## 10. Update the docs
 
-1. `projects/techtoday/README.md`: add the folder line under *Project Structure* (`├── <slug>/ ← <slug>-courses.html catalog + course (Basic + Advanced)`). Keep the tile counts in sync with `index.html`: the `index.html (N hub tiles)` comment in the tree, and *Design* item 3 (the total tiles, the category list and the "N are populated" count). Converting a WIP tile changes only the populated count. A new tile changes all three. Adding a course to an existing live tile changes none of them.
-2. Root `TODO.md`: if the topic is listed under *Software & AI Engineering Courses*, append ` // done`.
+1. `projects/techtoday/README.md`: add the `study/<slug>/` line under *Project Structure* and keep hub-tile total and populated counts in sync with `projects/techtoday/index.html`.
+2. Root `TODO.md`: if the topic appears under *Software & AI Engineering Courses*, append ` // done`.
 
 ---
 
 ## 11. Verification checklist
 
-- [ ] `<slug>-course.html` and `<slug>-course.md` have the same levels, units, sections, prose and code.
-- [ ] Basic (teal-emerald) and Advanced (violet-purple) are visually distinct across toolbar jump pills, sidebar TOC group headers/hover/active states, `.level-group` track rails, `.level-divider` banners, `.unit-divider` headers, and `.topic-section` cards. Units sit inside levels, and section numbers run 1…N and unit numbers run 1…U across both levels.
-- [ ] Basic has 12–18 sections and ends with the recap. Advanced has 25–40 sections and ends with the cheat sheet, the playbook and "Where to go next".
-- [ ] Every runnable snippet was executed and its output comments match the real output. Every output-producing line has an output comment.
-- [ ] Everything loads collapsed. Header click and Enter/Space toggle. Expand All / Collapse All drive topics, parts and answers. A `#<id>` URL and every sidebar link open and scroll to the right topic.
-- [ ] Every section with `.worked` blocks has a Questions part whose counter matches. Each card has the `+`/`-` toggle, and answers start hidden.
-- [ ] The sidebar renders, scroll-spy highlights the current topic, and at 390 px it collapses into the "Topics" drawer.
-- [ ] Every `data-viz` has a `VIZ` key: `grep -o 'data-viz="[a-z0-9-]*"' study/<slug>/<slug>-course.html | sort -u`. The headless widget check passes for every variant, and widgets play, scrub and reverse.
-- [ ] Every `<code>` has a registered `data-lang`, no code snippet is labelled `text`, and rendered non-`text` blocks contain `.tok-*` spans. Entities are escaped, copy buttons copy clean source, and tabs switch and persist.
-- [ ] `node --check <slug>-study.js` passes. The page makes no external network requests, and the browser console has no errors.
-- [ ] Course ↔ catalog ↔ homepage links resolve, including `../../index.html`.
-- [ ] The README tile counts match `grep -c 'class="hub-tile is-collapsed"' projects/techtoday/index.html`, and `TODO.md` is updated.
+- [ ] `<slug>-course.md` and `<slug>-course.html` match 1-to-1 across levels, units, topics, Theory, Questions, solution approaches, prose and code.
+- [ ] Numbered bullet-point lists (`1.`, `2.`, … / `ol.theory-ordered-list`) and `.ascii` blocks are used instead of Markdown/HTML tables unless tabular layout is strictly unavoidable.
+- [ ] Basic (teal-emerald) and Advanced (violet-purple) are visually distinct across toolbar `.level-pill` links, sidebar `.toc-level-heading` items and active states, `.level-group` left rails, `.level-divider` banners, `.unit-divider` headers and `.topic-section` cards. Unit numbers (`1…U`) and topic numbers (`1…N`) run continuously across the page.
+- [ ] Basic has 12–18 sections ending with a Basic Recap; Advanced has 25–40 sections ending with a Cheat Sheet, Decision Playbook and "Where to Go Next".
+- [ ] **All 5 progressive-disclosure tiers work cleanly:**
+  1. `.topic-section` cards load collapsed and toggle via click or Enter/Space.
+  2. `.part-section` (`Theory` with violet `.ind-theory`, `Questions` with sky-blue `.ind-questions` + exact `.part-counter`) are seamless de-boxed rows (no box-in-a-box border) and load collapsed.
+  3. `.worked` cards display `<b>Question N</b>` and `.worked-q` inline on one compact CSS Grid row with `.worked-arrow` (`+`/`-`) and load collapsed.
+  4. Problem statements before the first solution are wrapped in `.question-desc`; solution `<h4>` headings carry `.sol-complexity` badges and upgrade into `.solution-title-toggle` + `.solution-body` (collapsed on load); plain `.code-tabs` and standalone `pre.is-collapsible-code` blocks also load collapsed and toggle cleanly.
+  5. Every `.viz` widget upgrades into `.viz.is-collapsible-viz` (collapsed to `.viz-head` with `.viz-toggle` `+`/`-` on load, auto-pausing playback when collapsed).
+- [ ] Toolbar **Expand All / Collapse All** expands and collapses all 5 tiers together; `#<id>` URLs and sidebar TOC links open all ancestor tiers and scroll into view; browser Find-in-Page (`hidden="until-found"` + `beforematch`) reveals matches inside collapsed questions, solutions, code and animations.
+- [ ] Every runnable code snippet was executed, includes clear explanation and complexity/trade-off comments, and shows exact real outputs as comments.
+- [ ] Every `data-viz` key exists in `VIZ`, headless Node validation passes for every widget and `options` variant (closing `<b>Conclusion.</b>`, no `undefined`/`NaN`, valid state classes only), and widgets play, pause, scrub and reverse.
+- [ ] Every `<code>` uses a registered `data-lang` (never `text` for source code), entities (`&`, `<`, `>`) are escaped, `.tok-*` spans render, copy buttons copy clean source, and language tabs switch and persist via `localStorage`.
+- [ ] `node --check <slug>-study.js` (and `<slug>-viz.js` if present) passes, zero `<style>` hacks remain in `<slug>-course.html`, zero external network requests fire, and course ↔ catalog ↔ homepage links resolve.
+- [ ] `projects/techtoday/README.md` tile counts match `grep -c 'class="hub-tile is-collapsed"' projects/techtoday/index.html`, and `TODO.md` is updated.
