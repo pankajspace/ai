@@ -13147,7 +13147,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- T31-Q01: Search element K in sorted array ---- */
     VIZ["my-t31-q01"] = {
-        title: "Iterative binary search for element K in a sorted array",
+        title: "Binary search for element K in a sorted array (Iterative & Recursive)",
         legend: [
             ["lg-act", "mid probe"],
             ["lg-cmp", "active search window [low..high]"],
@@ -13155,12 +13155,108 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-idle", "discarded half"],
         ],
         options: [
-            { value: "hit", label: "Target present (k = 6)" },
-            { value: "miss", label: "Target absent (k = 8)" },
+            { value: "hit", label: "Iterative: Target present (k = 6)" },
+            { value: "miss", label: "Iterative: Target absent (k = 8)" },
+            { value: "rec", label: "Recursive: Call Stack O(log N) (k = 6)" },
         ],
         build(option = "hit") {
             const arr = [1, 2, 3, 4, 5, 6, 7];
             const k = option === "miss" ? 8 : 6;
+            const frames = [];
+
+            if (option === "rec") {
+                const recLines = [
+                    "def bs(arr, low, high, k):",
+                    "    if low > high: return -1",
+                    "    mid = low + (high - low) // 2",
+                    "    if arr[mid] == k: return mid",
+                    "    elif arr[mid] < k: return bs(arr, mid + 1, high, k)",
+                    "    else: return bs(arr, low, mid - 1, k)",
+                ];
+                const renderRec = (lo, hi, mid, foundIdx, callStack, cMarks, note) => {
+                    const marks = {};
+                    const tags = {};
+                    arr.forEach((_, i) => {
+                        if (foundIdx === i) marks[i] = "is-done";
+                        else if (i < lo || i > hi) marks[i] = "is-dim";
+                        else if (i === mid) marks[i] = "is-active";
+                        else marks[i] = "is-cmp";
+                    });
+                    if (lo <= hi && lo >= 0 && lo < arr.length) tags[lo] = "low";
+                    if (lo <= hi && hi >= 0 && hi < arr.length) {
+                        tags[hi] = tags[hi] ? `${tags[hi]}/high` : "high";
+                    }
+                    if (mid !== null) {
+                        tags[mid] = tags[mid] ? `${tags[mid]}/mid` : "mid";
+                    }
+                    if (foundIdx !== null) tags[foundIdx] = "found";
+                    const csMarks = {};
+                    if (callStack.length) {
+                        csMarks[callStack.length - 1] = foundIdx !== null ? "is-done" : "is-act";
+                    }
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("arr", cellsHTML(arr, marks, tags)),
+                            rowHTML("call stack", chipsHTML(callStack, csMarks)),
+                            codeHTML(recLines, cMarks)
+                        ),
+                        note,
+                    });
+                };
+
+                const stack = [];
+                const recurse = (lo, hi) => {
+                    stack.push(`bs(low=${lo}, high=${hi})`);
+                    renderRec(
+                        lo, hi, null, null, [...stack], { 0: "is-act", 1: "is-cmp" },
+                        `Push frame <code>bs(${lo}, ${hi})</code> onto the call stack (depth <code>${stack.length}</code>). Check base case <code>${lo} &gt; ${hi}</code> (false).`
+                    );
+                    const mid = lo + Math.floor((hi - lo) / 2);
+                    renderRec(
+                        lo, hi, mid, null, [...stack], { 2: "is-act" },
+                        `Inside <code>bs(${lo}, ${hi})</code>: compute <code>mid = ${mid}</code> → <code>arr[${mid}] = ${arr[mid]}</code> vs target <code>k = ${k}</code>.`
+                    );
+                    if (arr[mid] === k) {
+                        renderRec(
+                            lo, hi, mid, mid, [...stack], { 3: "is-done" },
+                            `<code>arr[${mid}] == ${k}</code>! Base match found — return index <code>${mid}</code> and begin unwinding ${stack.length} stack frame(s).`
+                        );
+                        return mid;
+                    } else if (arr[mid] < k) {
+                        renderRec(
+                            lo, hi, mid, null, [...stack], { 4: "is-act" },
+                            `<code>arr[${mid}] = ${arr[mid]} &lt; ${k}</code> → recurse right with <code>bs(${mid + 1}, ${hi})</code>.`
+                        );
+                        const res = recurse(mid + 1, hi);
+                        stack.pop();
+                        renderRec(
+                            lo, hi, null, res, [...stack], { 4: "is-done" },
+                            `Unwind frame back to <code>${stack[stack.length - 1]}</code>, propagating return value <code>${res}</code>.`
+                        );
+                        return res;
+                    } else {
+                        renderRec(
+                            lo, hi, mid, null, [...stack], { 5: "is-act" },
+                            `<code>arr[${mid}] = ${arr[mid]} &gt; ${k}</code> → recurse left with <code>bs(${lo}, ${mid - 1})</code>.`
+                        );
+                        const res = recurse(lo, mid - 1);
+                        stack.pop();
+                        renderRec(
+                            lo, hi, null, res, [...stack], { 5: "is-done" },
+                            `Unwind frame back to <code>${stack[stack.length - 1]}</code>, propagating return value <code>${res}</code>.`
+                        );
+                        return res;
+                    }
+                };
+
+                const ans = recurse(0, arr.length - 1);
+                renderRec(
+                    0, arr.length - 1, null, ans, [`return ${ans}`], { 3: "is-done" },
+                    `<b>Conclusion.</b> Recursive binary search returns index <code>${ans}</code> in <code>O(log N)</code> time, using <code>O(log N)</code> call-stack space (unlike iterative's <code>O(1)</code> space).`
+                );
+                return frames;
+            }
+
             const lines = [
                 "low, high = 0, len(arr) - 1",
                 "while low <= high:",
@@ -13170,7 +13266,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 "    else: high = mid - 1",
                 "return -1",
             ];
-            const frames = [];
 
             const render = (lo, hi, mid, foundIdx, cMarks, note) => {
                 const marks = {};
@@ -17369,13 +17464,128 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "evicted (expired / ≤ val)"],
         ],
         options: [
-            { value: "deque", label: "Monotonic Deque O(N)" },
+            { value: "twophase", label: "1. Monotonic Deque (Two-Phase Init) O(N)" },
+            { value: "deque", label: "2. Monotonic Deque (Single-Pass Loop) O(N)" },
             { value: "bf", label: "Brute Force Scan O(N·k)" },
         ],
-        build(option = "deque") {
+        build(option = "twophase") {
             const nums = [1, 3, -1, -3, 5, 3, 6, 7];
             const k = 3;
             const frames = [];
+
+            if (option === "twophase") {
+                const dq = [];
+                const res = [];
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("nums", cellsHTML(nums, {}, {})),
+                        rowHTML("dq (idx:val)", chipsHTML([])),
+                        rowHTML("result", chipsHTML([]))
+                    ),
+                    note: `<b>Two-Phase Monotonic Deque</b> on <code>nums = [1, 3, -1, -3, 5, 3, 6, 7]</code>, <code>window_size = ${k}</code>: <b>Phase 1</b> initializes the first window <code>[0..${k - 1}]</code>; <b>Phase 2</b> slides <code>window_start</code> &amp; <code>window_end</code> across the rest.`,
+                });
+
+                // Phase 1: initialize first window [0..k-1]
+                for (let i = 0; i < k; i++) {
+                    const val = nums[i];
+                    const popped = [];
+                    while (dq.length && nums[dq[dq.length - 1]] <= val) {
+                        popped.push(dq.pop());
+                    }
+                    dq.push(i);
+                    const marks = {};
+                    const tags = {};
+                    nums.forEach((_, idx) => {
+                        marks[idx] = idx <= i ? "is-window" : "is-dim";
+                    });
+                    popped.forEach((p) => {
+                        marks[p] = "is-out";
+                        tags[p] = "≤val";
+                    });
+                    marks[i] = "is-active";
+                    tags[i] = "i";
+                    const dqChips = dq.map((idx) => `${idx}:${nums[idx]}`);
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("nums", cellsHTML(nums, marks, tags)),
+                            rowHTML("dq (idx:val)", chipsHTML(dqChips, { [dqChips.length - 1]: "is-act" })),
+                            rowHTML("result", chipsHTML(res))
+                        ),
+                        note: `<b>Phase 1 (Init)</b> <code>i = ${i}</code> (<code>val = ${val}</code>): ${popped.length ? `pop back <code>[${popped.map((p) => `${p}:${nums[p]}`).join(", ")}]</code> ≤ <code>${val}</code>, then ` : ""}append <code>${i}:${val}</code>.`,
+                    });
+                }
+
+                res.push(nums[dq[0]]);
+                const initMarks = {};
+                const initTags = {};
+                nums.forEach((_, idx) => {
+                    initMarks[idx] = idx < k ? "is-window" : "is-dim";
+                });
+                initMarks[dq[0]] = "is-done";
+                initTags[dq[0]] = "dq[0] max";
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("nums", cellsHTML(nums, initMarks, initTags)),
+                        rowHTML("dq (idx:val)", chipsHTML(dq.map((idx) => `${idx}:${nums[idx]}`), { 0: "is-done" })),
+                        rowHTML("result", chipsHTML(res, { 0: "is-done" }))
+                    ),
+                    note: `<b>Phase 1 Complete:</b> First window <code>[0..2]</code> is initialized — record <code>result = [nums[dq[0]]] = [${res[0]}]</code>. Now start <b>Phase 2</b> with <code>window_start = 1</code>, <code>window_end = ${k}</code>.`,
+                });
+
+                // Phase 2: slide window [window_start..window_end]
+                for (let ws = 1, we = k; we < nums.length; ws++, we++) {
+                    const val = nums[we];
+                    let expired = null;
+                    if (dq.length && dq[0] < ws) {
+                        expired = dq.shift();
+                    }
+                    const popped = [];
+                    while (dq.length && nums[dq[dq.length - 1]] <= val) {
+                        popped.push(dq.pop());
+                    }
+                    dq.push(we);
+                    res.push(nums[dq[0]]);
+
+                    const marks = {};
+                    const tags = {};
+                    nums.forEach((_, idx) => {
+                        marks[idx] = idx < ws || idx > we ? "is-dim" : "is-window";
+                    });
+                    if (expired !== null) {
+                        marks[expired] = "is-out";
+                        tags[expired] = "<ws";
+                    }
+                    popped.forEach((p) => {
+                        if (p >= ws) marks[p] = "is-out";
+                        tags[p] = "≤val";
+                    });
+                    marks[we] = "is-active";
+                    tags[we] = "we";
+                    marks[dq[0]] = "is-done";
+                    tags[dq[0]] = dq[0] === we ? "we / max" : "dq[0] max";
+
+                    const dqChips = dq.map((idx) => `${idx}:${nums[idx]}`);
+                    const dqMarks = { 0: "is-done" };
+                    if (dqChips.length > 1) dqMarks[dqChips.length - 1] = "is-act";
+                    const acts = [];
+                    if (expired !== null) acts.push(`evict front <code>${expired} &lt; ws (${ws})</code>`);
+                    if (popped.length) acts.push(`pop back <code>[${popped.map((p) => `${p}:${nums[p]}`).join(", ")}]</code> ≤ <code>${val}</code>`);
+                    acts.push(`append <code>${we}:${val}</code>`);
+                    const isLast = we === nums.length - 1;
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("nums", cellsHTML(nums, marks, tags)),
+                            rowHTML("dq (idx:val)", chipsHTML(dqChips, dqMarks)),
+                            rowHTML("result", chipsHTML(res, { [res.length - 1]: "is-done" }))
+                        ),
+                        note: isLast
+                            ? `<b>Conclusion (Phase 2).</b> Window <code>[${ws}..${we}]</code>: ${acts.join("; ")}. Append <code>nums[dq[0]] = ${nums[dq[0]]}</code> → final result <code>[${res.join(", ")}]</code> in <code>O(N)</code> time and <code>O(K)</code> space.`
+                            : `<b>Phase 2</b> window <code>[${ws}..${we}]</code> (<code>val = ${val}</code>): ${acts.join("; ")}. Record max <code>${nums[dq[0]]}</code>.`,
+                    });
+                }
+
+                return frames;
+            }
 
             if (option === "bf") {
                 const res = [];
@@ -18408,7 +18618,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- T38 Q01: Searching in Binary Search Tree ---- */
     VIZ["my-t38-q01"] = {
-        title: "Iterative Search in a Binary Search Tree",
+        title: "Search in a Binary Search Tree (Iterative & Recursive)",
         legend: [
             ["lg-act", "curr node compared"],
             ["lg-cmp", "traversed search path"],
@@ -18416,8 +18626,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "pruned subtree"],
         ],
         options: [
-            { value: "hit", label: "Search val = 3 (Found → True)" },
-            { value: "miss", label: "Search val = 5 (Missing → False)" },
+            { value: "hit", label: "Iterative: Search val = 3 (Found → True)" },
+            { value: "miss", label: "Iterative: Search val = 5 (Missing → False)" },
+            { value: "rec", label: "Recursive: Search val = 3 (O(H) Call Stack)" },
         ],
         build(option = "hit") {
             const nodes = [
@@ -18428,6 +18639,58 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 { v: 3, x: 205, y: 174, l: null, r: null },
             ];
             const frames = [];
+
+            if (option === "rec") {
+                const snapRec = (states, subs, edgeStates, stackFrames, status, note) => {
+                    const csMarks = {};
+                    if (stackFrames.length) {
+                        csMarks[stackFrames.length - 1] = status.includes("True") ? "is-done" : "is-act";
+                    }
+                    frames.push({
+                        stage: stackHTML(
+                            treeSVG(nodes, { w: 500, h: 214, states, subs, edgeStates }),
+                            rowHTML("call stack", chipsHTML(stackFrames, csMarks)),
+                            rowHTML("status", chipsHTML([status], { 0: status.includes("True") ? "is-done" : "is-cmp" }))
+                        ),
+                        note,
+                    });
+                };
+
+                snapRec(
+                    { 0: "n-act" }, { 0: "root = 4" }, {},
+                    ["search(4, 3)"],
+                    "3 < 4 → recurse on root.left",
+                    "<b>Recursive Search</b> for <code>val = 3</code>: push <code>search(4, 3)</code> onto the call stack. Since <code>3 &lt; 4</code>, recurse into <code>4.left</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-act" }, { 1: "root = 2", 2: "pruned" }, { "0-1": "e-act" },
+                    ["search(4, 3)", "search(2, 3)"],
+                    "3 > 2 → recurse on root.right",
+                    "Push <code>search(2, 3)</code> (stack depth = 2). Since <code>3 &gt; 2</code>, prune <code>2.left</code> and recurse into <code>2.right</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-cmp", 3: "n-out", 4: "n-done" },
+                    { 3: "pruned", 4: "3 == 3!" }, { "0-1": "e-done", "1-4": "e-act" },
+                    ["search(4, 3)", "search(2, 3)", "search(3, 3)"],
+                    "Base case hit → return True",
+                    "Push <code>search(3, 3)</code> (stack depth = 3). <code>root.data == 3</code> matches! Return <code>True</code> to caller."
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-done", 3: "n-out", 4: "n-done" },
+                    { 1: "return True", 4: "found" }, { "0-1": "e-done", "1-4": "e-done" },
+                    ["search(4, 3)", "search(2, 3)"],
+                    "Unwinding: search(2, 3) returns True",
+                    "Frame <code>search(3, 3)</code> pops; <code>search(2, 3)</code> forwards <code>True</code> up to <code>search(4, 3)</code>."
+                );
+                snapRec(
+                    { 0: "n-done", 2: "n-out", 1: "n-done", 3: "n-out", 4: "n-done" },
+                    { 0: "return True", 4: "FOUND" }, { "0-1": "e-done", "1-4": "e-done" },
+                    ["return True"],
+                    "Final result: True",
+                    "<b>Conclusion.</b> Call stack unwinds completely and returns <code>True</code>. Recursive BST search runs in <code>O(H)</code> time and <code>O(H)</code> call-stack space."
+                );
+                return frames;
+            }
 
             const snap = (states, subs, edgeStates, cmpText, resText, note) => {
                 frames.push({
@@ -18723,11 +18986,59 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "ignored larger nodes"],
         ],
         options: [
-            { value: "leaf", label: "Case 1: Leftmost is a Leaf (min = 1)" },
-            { value: "rightchild", label: "Case 2: Leftmost has Right Child (min = 2)" },
+            { value: "leaf", label: "Iterative: Leftmost is a Leaf (min = 1)" },
+            { value: "rightchild", label: "Iterative: Leftmost has Right Child (min = 2)" },
+            { value: "rec", label: "Recursive: Left-Spine Call Stack O(H) (min = 1)" },
         ],
         build(option = "leaf") {
             const frames = [];
+
+            if (option === "rec") {
+                const nodes = [
+                    { v: 4, x: 250, y: 36, l: 1, r: 2 },
+                    { v: 2, x: 150, y: 106, l: 3, r: 4 },
+                    { v: 7, x: 350, y: 106, l: null, r: null },
+                    { v: 1, x: 95, y: 174, l: null, r: null },
+                    { v: 3, x: 205, y: 174, l: null, r: null },
+                ];
+                const snapRec = (states, subs, edgeStates, stackFrames, done, note) => {
+                    const csMarks = {};
+                    if (stackFrames.length) csMarks[stackFrames.length - 1] = done ? "is-done" : "is-act";
+                    frames.push({
+                        stage: stackHTML(
+                            treeSVG(nodes, { w: 500, h: 214, states, subs, edgeStates }),
+                            rowHTML("call stack", chipsHTML(stackFrames, csMarks))
+                        ),
+                        note,
+                    });
+                };
+                snapRec(
+                    { 0: "n-act", 2: "n-out" }, { 0: "4.left exists", 2: "ignored" }, {},
+                    ["find_min(4)"], false,
+                    "<b>Recursive Approach</b>: push <code>find_min(4)</code>. Since <code>4.left</code> is not <code>None</code>, recurse on <code>find_min(2)</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-act", 4: "n-out" }, { 1: "2.left exists", 4: "ignored" }, { "0-1": "e-act" },
+                    ["find_min(4)", "find_min(2)"], false,
+                    "Push <code>find_min(2)</code> (stack depth = 2). Since <code>2.left</code> is <code>Node(1)</code>, recurse on <code>find_min(1)</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-cmp", 4: "n-out", 3: "n-done" }, { 3: "1.left is None → return 1" }, { "0-1": "e-done", "1-3": "e-act" },
+                    ["find_min(4)", "find_min(2)", "find_min(1)"], true,
+                    "Push <code>find_min(1)</code> (stack depth = 3). Base case <code>not root.left</code> triggers → return <code>1</code>!"
+                );
+                snapRec(
+                    { 0: "n-cmp", 2: "n-out", 1: "n-done", 4: "n-out", 3: "n-done" }, { 1: "return 1", 3: "MIN = 1" }, { "0-1": "e-done", "1-3": "e-done" },
+                    ["find_min(4)", "find_min(2)"], true,
+                    "Unwind: <code>find_min(1)</code> returns <code>1</code> to <code>find_min(2)</code>, which returns <code>1</code> to <code>find_min(4)</code>."
+                );
+                snapRec(
+                    { 0: "n-done", 2: "n-out", 1: "n-done", 4: "n-out", 3: "n-done" }, { 0: "return 1", 3: "MIN = 1" }, { "0-1": "e-done", "1-3": "e-done" },
+                    ["return 1"], true,
+                    "<b>Conclusion.</b> Recursive <code>find_smallest_recursive</code> returns <code>1</code> in <code>O(H)</code> time and <code>O(H)</code> call-stack space."
+                );
+                return frames;
+            }
 
             if (option === "rightchild") {
                 const nodes = [
@@ -18838,11 +19149,61 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "ignored smaller nodes"],
         ],
         options: [
-            { value: "leaf", label: "Case 1: Rightmost is a Leaf (max = 9)" },
-            { value: "leftchild", label: "Case 2: Rightmost has Left Child (max = 7)" },
+            { value: "leaf", label: "Iterative: Rightmost is a Leaf (max = 9)" },
+            { value: "leftchild", label: "Iterative: Rightmost has Left Child (max = 7)" },
+            { value: "rec", label: "Recursive: Right-Spine Call Stack O(H) (max = 9)" },
         ],
         build(option = "leaf") {
             const frames = [];
+
+            if (option === "rec") {
+                const nodes = [
+                    { v: 4, x: 250, y: 36, l: 1, r: 2 },
+                    { v: 2, x: 140, y: 106, l: 3, r: 4 },
+                    { v: 7, x: 360, y: 106, l: 5, r: 6 },
+                    { v: 1, x: 85, y: 174, l: null, r: null },
+                    { v: 3, x: 195, y: 174, l: null, r: null },
+                    { v: 6, x: 305, y: 174, l: null, r: null },
+                    { v: 9, x: 415, y: 174, l: null, r: null },
+                ];
+                const snapRec = (states, subs, edgeStates, stackFrames, done, note) => {
+                    const csMarks = {};
+                    if (stackFrames.length) csMarks[stackFrames.length - 1] = done ? "is-done" : "is-act";
+                    frames.push({
+                        stage: stackHTML(
+                            treeSVG(nodes, { w: 500, h: 214, states, subs, edgeStates }),
+                            rowHTML("call stack", chipsHTML(stackFrames, csMarks))
+                        ),
+                        note,
+                    });
+                };
+                snapRec(
+                    { 0: "n-act", 1: "n-out", 3: "n-out", 4: "n-out" }, { 0: "4.right exists" }, {},
+                    ["find_max(4)"], false,
+                    "<b>Recursive Approach</b>: push <code>find_max(4)</code>. Since <code>4.right</code> is <code>Node(7)</code>, recurse into <code>find_max(7)</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-act", 5: "n-out" }, { 2: "7.right exists", 5: "6 < 7" }, { "0-2": "e-act" },
+                    ["find_max(4)", "find_max(7)"], false,
+                    "Push <code>find_max(7)</code> (stack depth = 2). Since <code>7.right</code> is <code>Node(9)</code>, recurse into <code>find_max(9)</code>."
+                );
+                snapRec(
+                    { 0: "n-cmp", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-cmp", 5: "n-out", 6: "n-done" }, { 6: "9.right is None → return 9" }, { "0-2": "e-done", "2-6": "e-act" },
+                    ["find_max(4)", "find_max(7)", "find_max(9)"], true,
+                    "Push <code>find_max(9)</code> (stack depth = 3). Base case <code>not root.right</code> triggers → return <code>9</code>!"
+                );
+                snapRec(
+                    { 0: "n-cmp", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-done", 5: "n-out", 6: "n-done" }, { 2: "return 9", 6: "MAX = 9" }, { "0-2": "e-done", "2-6": "e-done" },
+                    ["find_max(4)", "find_max(7)"], true,
+                    "Unwind: <code>find_max(9)</code> returns <code>9</code> to <code>find_max(7)</code>, which returns <code>9</code> to <code>find_max(4)</code>."
+                );
+                snapRec(
+                    { 0: "n-done", 1: "n-out", 3: "n-out", 4: "n-out", 2: "n-done", 5: "n-out", 6: "n-done" }, { 0: "return 9", 6: "MAX = 9" }, { "0-2": "e-done", "2-6": "e-done" },
+                    ["return 9"], true,
+                    "<b>Conclusion.</b> Recursive <code>find_largest_recursive</code> returns <code>9</code> in <code>O(H)</code> time and <code>O(H)</code> call-stack space."
+                );
+                return frames;
+            }
 
             if (option === "leftchild") {
                 const nodes = [
@@ -18953,9 +19314,10 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "node being removed"],
         ],
         options: [
-            { value: "succ", label: "2 Children: Inorder Successor (Min in Right)" },
-            { value: "pred", label: "2 Children: Inorder Predecessor (Max in Left)" },
-            { value: "cases", label: "Leaf (0 Children) & Single-Child Cases" },
+            { value: "succ", label: "Recursive (2 Children): Inorder Successor" },
+            { value: "pred", label: "Recursive (2 Children): Inorder Predecessor" },
+            { value: "cases", label: "Recursive: Leaf (0) & Single-Child (1) Cases" },
+            { value: "iter", label: "Iterative Approach (O(1) Space, Parent Pointers)" },
         ],
         build(option = "succ") {
             const frames = [];
@@ -18974,6 +19336,45 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 if (omitIdx !== null) raw[omitIdx] = null;
                 return raw;
             };
+
+            if (option === "iter") {
+                const pushI = (nds, states, subs, edgeStates, ptrChips, ptrMarks, note) => {
+                    frames.push({
+                        stage: stackHTML(
+                            treeSVG(nds, { w: 500, h: 214, states, subs, edgeStates }),
+                            rowHTML("pointers (O(1))", chipsHTML(ptrChips, ptrMarks))
+                        ),
+                        note,
+                    });
+                };
+
+                pushI(
+                    fullTree(4, null), { 0: "n-act" }, { 0: "curr = 4" }, {},
+                    ["prev = None", "curr = 4 (found!)", "2 children"], { 1: "is-act" },
+                    "<b>Iterative Deletion (O(1) space)</b>: locate <code>key = 4</code> with <code>prev = None</code>, <code>curr = 4</code>. Both <code>curr.left (2)</code> and <code>curr.right (7)</code> exist."
+                );
+                pushI(
+                    fullTree(4, null), { 0: "n-out", 2: "n-act" }, { 0: "curr (target)", 2: "temp = curr.right" }, { "0-2": "e-act" },
+                    ["curr = 4", "p = None", "temp = 7"], { 2: "is-act" },
+                    "Initialize successor search without recursion: set <code>p = None</code> and <code>temp = curr.right (7)</code>."
+                );
+                pushI(
+                    fullTree(4, null), { 0: "n-out", 2: "n-cmp", 5: "n-act" }, { 0: "curr", 2: "p = 7", 5: "temp = 6 (leftmost)" }, { "0-2": "e-done", "2-5": "e-act" },
+                    ["curr = 4", "p = 7", "temp = 6 (temp.left = None)"], { 1: "is-cmp", 2: "is-act" },
+                    "Loop <code>while temp.left: p = temp; temp = temp.left</code> stops at <code>temp = 6</code> with its parent tracked as <code>p = 7</code>."
+                );
+                pushI(
+                    fullTree(6, null), { 0: "n-act", 2: "n-cmp", 5: "n-out" }, { 0: "curr.data = 6", 2: "p = 7", 5: "temp = 6 (unlink)" }, { "0-2": "e-done", "2-5": "e-act" },
+                    ["curr.data = 6", "p.left = temp.right (None)"], { 0: "is-done", 1: "is-act" },
+                    "Overwrite <code>curr.data = temp.data (6)</code>. Since <code>p != None</code>, directly re-wire <code>p.left = temp.right</code> (<code>7.left = None</code>) — no recursive call needed!"
+                );
+                pushI(
+                    fullTree(6, 5), { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 6: "n-done" }, { 0: "new root 6", 2: "7.left = None" }, {},
+                    ["return root (6)", "Space: O(1)"], { 0: "is-done", 1: "is-done" },
+                    "<b>Conclusion.</b> Iterative deletion unlinks <code>temp</code> via parent pointer <code>p</code> in <code>O(H)</code> time and <code>O(1)</code> auxiliary space (zero recursion stack)."
+                );
+                return frames;
+            }
 
             if (option === "cases") {
                 const t0 = [
