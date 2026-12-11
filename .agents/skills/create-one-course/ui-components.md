@@ -980,6 +980,10 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.viz-controls {
+    margin: 0 0 10px;
+}
+
 .viz.is-collapsible-viz .viz-head {
     align-items: center;
     cursor: pointer;
@@ -1382,7 +1386,13 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
 
 ## 3. Collapsible Solutions, Question Descriptions, Code & Animations JS
 
-Append this block to the very bottom of `<slug>-study.js` (after `mountViz`, `collapsible questions`, and `topic & part accordions` have all executed). Update `LANG_NAMES` if the course registers extra languages:
+First, inside `mountViz(root)` in `<slug>-study.js`, ensure animation controls are mounted at the **top** of the animation (immediately below `.viz-head`, above `.viz-stage` and `.viz-note`) rather than at the bottom:
+
+```javascript
+root.append(head, controls, stage, note);
+```
+
+Then append this block to the very bottom of `<slug>-study.js` (after `mountViz`, `collapsible questions`, and `topic & part accordions` have all executed) so `.viz-body` wraps `[.viz-controls, .viz-stage, .viz-note, .viz-legend?]`. Update `LANG_NAMES` if the course registers extra languages:
 
 ```javascript
 /* ---------------- collapsible solutions, code snippets & animations */

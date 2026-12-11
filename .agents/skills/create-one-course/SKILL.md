@@ -353,10 +353,12 @@ Read **[ui-components.md](ui-components.md)** and apply both asset upgrades:
 
 1. **CSS (`<slug>-study.css`)**:
    - Update the header comment and eyebrow: `.study > h1:first-child::before { content: "<Topic> course"; }`. Remove unused body-class eyebrow rules (`is-crash`, `is-quick`, `is-advanced`).
+   - Set `.viz-controls` spacing to `margin: 0 0 10px;` (replacing any legacy `margin-top: 12px;` from bottom-mounted controls) so top-mounted animation controls sit cleanly above `.viz-stage`.
    - Replace/append the course-layout and level-differentiation tail with **§1 and §2 of [ui-components.md](ui-components.md)** so `<slug>-study.css` contains all styles for `.level-group`, `.level-divider`, `.unit-divider`, `.topic-section`, de-boxed `.part-section`, inline-grid `.worked`, `.question-desc`, `.solution-title-toggle`, `.sol-complexity`, `.solution-body`, `pre.is-collapsible-code`, and `.viz.is-collapsible-viz`. Put zero `<style>` tags in `<slug>-course.html` — keep all styling cleanly in `<slug>-study.css`.
 2. **JS (`<slug>-study.js`)**:
    - Update the header comment and set `const LANG_KEY = "tt-<slug>-lang";`.
    - Delete the copied Design Patterns widgets (`VIZ[...]` entries between the `Design pattern widgets` banner and `/* ---- viz player */`), while **keeping** the shared render helpers directly above the first `VIZ[...]` (`linkHTML`, `classHTML`, `scene`, `chipHTML`, `rowHTML`, `stackHTML`, `codeHTML`, `panesHTML`, `seqHTML`, `timelineHTML`), the `viz player`, `collapsible questions`, `shared header behaviour`, `topic & part accordions`, and the syntax highlighter.
+   - **Keep animation controls at the top of animations:** Inside `mountViz(root)`, ensure `.viz-controls` is appended right after `.viz-head` and above `.viz-stage` and `.viz-note` (`root.append(head, controls, stage, note);`, never `root.append(head, stage, note, controls);` at the bottom).
    - If the course uses `pre.mermaid` flowcharts, port `renderMermaid` from `study/dsa/dsa-study.js` (see [ui-components.md](ui-components.md) §4).
    - Port syntax-highlighter rules (`LANG_SPEC`, keyword/builtin sets, comment/string tokenizer rules in `buildTokenizer`, and `LANG_LABEL`) for any language beyond `python`, `javascript`, and `typescript` from an existing study JS:
      1. `git/git-study.js`: `bash`, `yaml`, `ini`, `json`
@@ -598,7 +600,8 @@ Widget rules:
    - `codeHTML` & `panesHTML` & chips: `is-act`, `is-cmp`, `is-done`, `is-out` (panes/chips also `is-ghost`).
    - `legend`: `lg-cmp`, `lg-act`, `lg-done`, `lg-out`, `lg-idle`.
 4. **Pedagogical pacing.** Frame 1 sets the initial scene; each frame advances one logical step with a concrete `note` using `<code>` for live state; the final frame starts with `<b>Conclusion.</b>` stating the takeaway and trade-off.
-5. **Headless validation.** Execute every widget and `options` variant in Node before finishing: assert >= 4 frames, a closing `<b>Conclusion.</b>`, zero `undefined`/`NaN` strings in `stage` or `note`, and only valid state classes.
+5. **Controls at the top.** Always mount `.viz-controls` (Restart, Prev, Play/Pause, Next, scrubber, Speed) at the **top** of the animation body — right below `.viz-head` and above `.viz-stage` and `.viz-note` (`root.append(head, controls, stage, note);` with `.viz-controls { margin: 0 0 10px; }`) — never at the bottom.
+6. **Headless validation.** Execute every widget and `options` variant in Node before finishing: assert >= 4 frames, a closing `<b>Conclusion.</b>`, zero `undefined`/`NaN` strings in `stage` or `note`, and only valid state classes.
 
 ---
 
@@ -636,7 +639,7 @@ Edit `.hub-grid` in `projects/techtoday/index.html`:
   2. `.part-section` (`Theory` with violet `.ind-theory`, `Questions` with sky-blue `.ind-questions` + exact `.part-counter`) are seamless de-boxed rows (no box-in-a-box border) and load collapsed.
   3. `.worked` cards display `<b>Question N</b>` and `.worked-q` inline on one compact CSS Grid row with `.worked-arrow` (`+`/`-`) and load collapsed.
   4. Problem statements before the first solution are wrapped in `.question-desc`; solution `<h4>` headings carry `.sol-complexity` badges and upgrade into `.solution-title-toggle` + `.solution-body` (collapsed on load); plain `.code-tabs` and standalone `pre.is-collapsible-code` blocks also load collapsed and toggle cleanly.
-  5. Every `.viz` widget upgrades into `.viz.is-collapsible-viz` (collapsed to `.viz-head` with `.viz-toggle` `+`/`-` on load, auto-pausing playback when collapsed).
+  5. Every `.viz` widget upgrades into `.viz.is-collapsible-viz` (collapsed to `.viz-head` with `.viz-toggle` `+`/`-` on load, auto-pausing playback when collapsed), with `.viz-controls` positioned at the **top** of `.viz-body` (immediately below `.viz-head`, above `.viz-stage` and `.viz-note`).
 - [ ] Toolbar **Expand All / Collapse All** expands and collapses all 5 tiers together; `#<id>` URLs and sidebar TOC links open all ancestor tiers and scroll into view; browser Find-in-Page (`hidden="until-found"` + `beforematch`) reveals matches inside collapsed questions, solutions, code and animations.
 - [ ] Every runnable code snippet was executed, includes clear explanation and complexity/trade-off comments, and shows exact real outputs as comments.
 - [ ] Every `data-viz` key exists in `VIZ`, headless Node validation passes for every widget and `options` variant (closing `<b>Conclusion.</b>`, no `undefined`/`NaN`, valid state classes only), and widgets play, pause, scrub and reverse.
