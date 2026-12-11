@@ -3535,7 +3535,7 @@ const mountViz = (root) => {
         head.append(picker);
     }
 
-    root.append(head, stage, note, controls);
+    root.append(head, controls, stage, note);
 
     if (spec.legend) {
         const legend = document.createElement("div");

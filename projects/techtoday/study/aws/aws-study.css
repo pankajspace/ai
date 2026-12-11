@@ -919,7 +919,7 @@ pre.mermaid {
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-top: 12px;
+    margin: 0 0 10px;
 }
 
 .viz-btn {
