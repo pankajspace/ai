@@ -113,9 +113,10 @@ if isinstance(user_age, int):
 
 *Given a mixed list of values containing numbers, numeric strings, and non-numeric strings, compute the sum of all valid integers.*
 
-Iterate over the list, try converting each value to an integer using `int()`, and add valid integers to a running total while ignoring invalid inputs.
+<details>
+<summary><strong>Answer — Sum Valid Integers</strong></summary>
 
-**Answer — Sum Valid Integers**
+<small>Iterate over the list, try converting each value to an integer using `int()`, and add valid integers to a running total while ignoring invalid inputs.</small>
 
 ```python
 def sum_valid_integers(items: list) -> int:
@@ -132,6 +133,8 @@ print(sum_valid_integers([10, "20", "abc", 5, None, "30"]))  # 65
 print(sum_valid_integers(["1", "2", "3"]))                    # 6
 print("Sum valid integers passed!")  # Sum valid integers passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -270,9 +273,10 @@ print(Node(1, Node(2)).next_node.value)  # 2
 
 *Write a type-annotated function `parse_record(raw: dict[str, Any]) -> tuple[str, int, float] | None` that safely validates and extracts a user's name (`str`), age (`int`), and account balance (`float`). If any key is missing or conversion fails, return `None`.*
 
-Access required dictionary keys inside a `try / except (KeyError, ValueError, TypeError)` block, cast each field to its expected type, and return the validated tuple. Return `None` if an exception occurs.
+<details>
+<summary><strong>Answer — Validate and Parse Record</strong></summary>
 
-**Answer — Validate and Parse Record**
+<small>Access required dictionary keys inside a `try / except (KeyError, ValueError, TypeError)` block, cast each field to its expected type, and return the validated tuple. Return `None` if an exception occurs.</small>
 
 ```python
 from typing import Any
@@ -298,6 +302,8 @@ empty_record = {}
 print(parse_record(empty_record))  # None
 print("Parse record with type hints passed!")  # Parse record with type hints passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -547,9 +553,10 @@ if (length := len(payload)) > 10:
 
 *Given an integer, return "Fizz" if it's divisible by 3, "Buzz" if divisible by 5, "FizzBuzz" if divisible by both, or the number as a string otherwise.*
 
-Check divisibility by both 3 and 5 first (using `% 15 == 0`), then check 3 and 5 individually.
+<details>
+<summary><strong>Answer — FizzBuzz</strong></summary>
 
-**Answer — FizzBuzz**
+<small>Check divisibility by both 3 and 5 first (using `% 15 == 0`), then check 3 and 5 individually.</small>
 
 ```python
 def fizz_buzz(n: int) -> str:
@@ -569,6 +576,8 @@ print(fizz_buzz(10))  # Buzz
 print(fizz_buzz(7))   # 7
 print("FizzBuzz passed!")  # FizzBuzz passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -720,9 +729,10 @@ print([m for m in reversed(messages)])  # ['fine', 'how are you?', 'hi']
 
 *Given a list of numbers, find the index of the first negative number, or return -1 if none exists.*
 
-Use `enumerate()` to inspect both index and number, and `return idx` as soon as a negative value is encountered. If the loop finishes without returning, return `-1`.
+<details>
+<summary><strong>Answer — Find First Negative Index</strong></summary>
 
-**Answer — Find First Negative Index**
+<small>Use `enumerate()` to inspect both index and number, and `return idx` as soon as a negative value is encountered. If the loop finishes without returning, return `-1`.</small>
 
 ```python
 def find_first_negative(numbers: list[int]) -> int:
@@ -737,6 +747,8 @@ print(find_first_negative([1, 2, 3]))       # -1
 print(find_first_negative([-10, 0, 10]))   # 0
 print("Find first negative passed!")  # Find first negative passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -871,9 +883,10 @@ print(build_prompt("What is RAG?").splitlines())
 
 *Write a function that normalizes a full name by removing extra spaces and capitalizing each word.*
 
-Use `s.split()` to automatically split words by any amount of consecutive whitespace, title-case each word with `.capitalize()`, and re-join with a single space.
+<details>
+<summary><strong>Answer — Normalize Name</strong></summary>
 
-**Answer — Normalize Name**
+<small>Use `s.split()` to automatically split words by any amount of consecutive whitespace, title-case each word with `.capitalize()`, and re-join with a single space.</small>
 
 ```python
 def normalize_name(raw_name: str) -> str:
@@ -889,6 +902,8 @@ print(repr(normalize_name("   ")))           # ''
 print(repr(normalize_name(None)))            # ''
 print("Normalize name passed!")  # Normalize name passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -958,9 +973,10 @@ if "buy groceries" in todos:
 
 *Given a list of numbers, return a new list with all duplicate values removed while preserving the original order of first appearance.*
 
-Keep a `seen` set to track items already added, and build a new list appending items only when they haven't been seen yet.
+<details>
+<summary><strong>Answer — Deduplicate While Preserving Order</strong></summary>
 
-**Answer — Deduplicate While Preserving Order**
+<small>Keep a `seen` set to track items already added, and build a new list appending items only when they haven't been seen yet.</small>
 
 ```python
 def deduplicate_preserve_order(items: list) -> list:
@@ -977,6 +993,8 @@ print(deduplicate_preserve_order([1, 2, 2, 3, 1, 4]))  # [1, 2, 3, 4]
 print(deduplicate_preserve_order(["a", "b", "a"]))      # ['a', 'b']
 print("Deduplicate passed!")  # Deduplicate passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1089,9 +1107,10 @@ print(defaults | {"temperature": 0.7})  # {'temperature': 0.7, 'max_tokens': 512
 
 *Given a list of words, count how many times each word appears and return a dictionary of word counts.*
 
-Iterate over the words and update a frequency count dictionary using `.get(word, 0) + 1`.
+<details>
+<summary><strong>Answer — Word Frequency Counter</strong></summary>
 
-**Answer — Word Frequency Counter**
+<small>Iterate over the words and update a frequency count dictionary using `.get(word, 0) + 1`.</small>
 
 ```python
 def count_word_frequencies(words: list[str]) -> dict[str, int]:
@@ -1107,13 +1126,16 @@ print(result)  # {'apple': 3, 'banana': 2, 'orange': 1}
 print("Word frequency passed!")  # Word frequency passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Given evaluation records as `(stage, latency_ms)` tuples, return `(stage, count, average_ms)` for each stage, ordered by count (highest first). Average to one decimal place.*
 
-Use `Counter` to count stages (its `.most_common()` gives the ordering) and a `defaultdict(int)` to accumulate total latency per stage, then compute averages in a list comprehension.
+<details>
+<summary><strong>Answer — Group & Aggregate with collections</strong></summary>
 
-**Answer — Group & Aggregate with collections**
+<small>Use `Counter` to count stages (its `.most_common()` gives the ordering) and a `defaultdict(int)` to accumulate total latency per stage, then compute averages in a list comprehension.</small>
 
 ```python
 from collections import Counter, defaultdict
@@ -1132,6 +1154,8 @@ print(summarize_latency(records))
 print(summarize_latency([]))  # []
 print("Summarize latency passed!")  # Summarize latency passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1203,9 +1227,10 @@ print(dev_team | ops_team)  # {'alice', 'bob', 'charlie', 'david'}
 
 *Given two lists of user IDs, return a list of all user IDs that appear in both lists.*
 
-Convert both lists to sets and take their intersection using the `&` operator.
+<details>
+<summary><strong>Answer — Find Common Users</strong></summary>
 
-**Answer — Find Common Users**
+<small>Convert both lists to sets and take their intersection using the `&` operator.</small>
 
 ```python
 def find_common_users(group_a: list[str], group_b: list[str]) -> list[str]:
@@ -1218,6 +1243,8 @@ common = find_common_users(users_1, users_2)
 print(sorted(common))  # ['alice', 'bob']
 print("Common users passed!")  # Common users passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1285,9 +1312,10 @@ print(active_settings)  # {'theme': 'dark', 'notifications': True, 'timeout': 60
 
 *Given a list of transaction records where each record is a tuple formatted as `(transaction_id, customer_name, (amount, currency), status)`, write a function `extract_successful_totals(transactions: list[tuple]) -> dict[str, float]` that uses destructuring to calculate the total amount spent per currency for all `"COMPLETED"` transactions.*
 
-Loop through transactions using nested destructuring `for _tx_id, _customer, (amount, currency), status in transactions:`. If status is `"COMPLETED"`, accumulate `amount` into the dictionary for that `currency`.
+<details>
+<summary><strong>Answer — Extract Successful Totals with Destructuring</strong></summary>
 
-**Answer — Extract Successful Totals with Destructuring**
+<small>Loop through transactions using nested destructuring `for _tx_id, _customer, (amount, currency), status in transactions:`. If status is `"COMPLETED"`, accumulate `amount` into the dictionary for that `currency`.</small>
 
 ```python
 def extract_successful_totals(transactions: list[tuple]) -> dict[str, float]:
@@ -1307,6 +1335,8 @@ records = [
 print(extract_successful_totals(records))  # {'USD': 200.75, 'EUR': 30.0}
 print("Extract successful totals passed!")  # Extract successful totals passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1391,9 +1421,10 @@ print(sum(len(doc) for doc in flat))  # 6
 
 *Given a list of file names, return a list containing only the `.csv` files converted to lowercase.*
 
-Use a list comprehension filtering with `.endswith(".csv")` and transforming with `.lower()`.
+<details>
+<summary><strong>Answer — Filter CSV Files</strong></summary>
 
-**Answer — Filter CSV Files**
+<small>Use a list comprehension filtering with `.endswith(".csv")` and transforming with `.lower()`.</small>
 
 ```python
 def get_csv_files(filenames: list[str]) -> list[str]:
@@ -1404,6 +1435,8 @@ files = ["data.CSV", "report.pdf", "users.csv", "image.png"]
 print(get_csv_files(files))  # ['data.csv', 'users.csv']
 print("Filter CSV files passed!")  # Filter CSV files passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1593,11 +1626,12 @@ print(f"Largest number arrangement: {largest_num}")
 
 *Given a list of positive integers, sort the list in ascending order by their number of factors. If two numbers have the same number of factors, break the tie by sorting them by their numeric value in ascending order. Also support descending order.*
 
-Count the divisors of each integer efficiently up to $\sqrt{n}$. In Python, this can be implemented in two ways:
-1. **Idiomatic Key Function (Recommended):** Return a tuple `(count_factors(x), x)` from `key`. Python compares tuples element by element: if factor counts tie, the numeric value breaks the tie.
-2. **Two-Argument Comparator:** Define a comparator function taking `(a, b)` that returns `-1`, `0`, or `1`, and convert it with `functools.cmp_to_key()`.
+<details>
+<summary><strong>Answer — Sort Numbers by Factors</strong></summary>
 
-**Answer — Sort Numbers by Factors**
+<small>Count the divisors of each integer efficiently up to $\sqrt{n}$. In Python, this can be implemented in two ways:</small>
+1. <small>**Idiomatic Key Function (Recommended):** Return a tuple `(count_factors(x), x)` from `key`. Python compares tuples element by element: if factor counts tie, the numeric value breaks the tie.</small>
+2. <small>**Two-Argument Comparator:** Define a comparator function taking `(a, b)` that returns `-1`, `0`, or `1`, and convert it with `functools.cmp_to_key()`.</small>
 
 ```python
 from functools import cmp_to_key
@@ -1651,6 +1685,8 @@ assert sort_by_factors_cmp(test_list, reverse=True) == desc_sorted
 print(sort_by_factors([2, 4, 6, 8, 1]))  # [1, 2, 4, 6, 8]
 print("Sorting by factors passed!")      # Sorting by factors passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1807,9 +1843,10 @@ print(add_good("b"))  # ['b']
 
 *Write a function that calculates a bill's tip amount based on bill total and a percentage, defaulting to 15% tip.*
 
-Define a function taking `bill: float` and `percentage: float = 15.0`, computing `bill * (percentage / 100)`.
+<details>
+<summary><strong>Answer — Calculate Tip</strong></summary>
 
-**Answer — Calculate Tip**
+<small>Define a function taking `bill: float` and `percentage: float = 15.0`, computing `bill * (percentage / 100)`.</small>
 
 ```python
 def calculate_tip(bill: float, percentage: float = 15.0) -> float:
@@ -1824,13 +1861,16 @@ print(calculate_tip(0.0))          # 0.0
 print("Calculate tip passed!")  # Calculate tip passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write a URL builder function `build_query_url(base_url, *paths, **params)` that accepts a base URL, any number of path segments via `*paths`, and query parameters via `**params`, returning a cleanly formatted URL.*
 
-Strip trailing slashes from `base_url`, join any non-empty `paths` with forward slashes, and format sorted `params` into a query string joined by `&` following a `?`.
+<details>
+<summary><strong>Answer — Build Query URL with *args and **kwargs</strong></summary>
 
-**Answer — Build Query URL with *args and **kwargs**
+<small>Strip trailing slashes from `base_url`, join any non-empty `paths` with forward slashes, and format sorted `params` into a query string joined by `&` following a `?`.</small>
 
 ```python
 def build_query_url(base_url: str, *paths: str, **params: str) -> str:
@@ -1851,6 +1891,8 @@ print(build_query_url("https://api.example.com/", "health"))
 # https://api.example.com/health
 print("Build query URL passed!")  # Build query URL passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -1981,9 +2023,10 @@ print(safe_tool("oops"))              # {"ok": false, "error": "Model returned i
 
 *Write a function that safely divides two numbers and returns None if division by zero occurs.*
 
-Wrap the division operation `a / b` inside a `try / except ZeroDivisionError` block.
+<details>
+<summary><strong>Answer — Safe Division</strong></summary>
 
-**Answer — Safe Division**
+<small>Wrap the division operation `a / b` inside a `try / except ZeroDivisionError` block.</small>
 
 ```python
 def safe_divide(a: float, b: float):
@@ -1999,13 +2042,16 @@ print(safe_divide(0, 5))   # 0.0
 print("Safe divide passed!")  # Safe divide passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write `parse_port(value: str) -> int` that raises a custom `ConfigError` when the value is not an integer (chained from the original `ValueError`) or is outside the range 1–65535.*
 
-Define `class ConfigError(Exception)`. Convert with `int()` inside `try`, and in `except ValueError as err:` use `raise ConfigError(...) from err`. Check the range after a successful conversion.
+<details>
+<summary><strong>Answer — Custom Exception with Chaining</strong></summary>
 
-**Answer — Custom Exception with Chaining**
+<small>Define `class ConfigError(Exception)`. Convert with `int()` inside `try`, and in `except ValueError as err:` use `raise ConfigError(...) from err`. Check the range after a successful conversion.</small>
 
 ```python
 class ConfigError(Exception):
@@ -2032,6 +2078,8 @@ for bad in ["http", "70000"]:
 # Port out of range: 70000 | caused by: None
 print("Parse port passed!")  # Parse port passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -2237,9 +2285,10 @@ print(getattr(emb, "dim", None), hasattr(emb, "usage"), getattr(emb, "usage", "n
 
 *Design an InventoryItem class that tracks product name, stock quantity, and price. Add methods to restock items, record sales (raising a ValueError if stock is insufficient), and calculate the total inventory valuation.*
 
-Define an `InventoryItem` class initialized with `name: str`, `quantity: int = 0`, and `unit_price: float = 0.0`. Validate that quantity and price are non-negative. Provide `.restock(amount)` to increase quantity, `.sell(amount)` to decrease quantity (raising `ValueError` when `amount > self.quantity`), and `.total_value()` returning `round(quantity * unit_price, 2)`. Add `__repr__` for clear debugging.
+<details>
+<summary><strong>Answer — Inventory Item Class</strong></summary>
 
-**Answer — Inventory Item Class**
+<small>Define an `InventoryItem` class initialized with `name: str`, `quantity: int = 0`, and `unit_price: float = 0.0`. Validate that quantity and price are non-negative. Provide `.restock(amount)` to increase quantity, `.sell(amount)` to decrease quantity (raising `ValueError` when `amount > self.quantity`), and `.total_value()` returning `round(quantity * unit_price, 2)`. Add `__repr__` for clear debugging.</small>
 
 ```python
 class InventoryItem:
@@ -2287,19 +2336,22 @@ except ValueError as e:
 print("Inventory item passed!")  # Inventory item passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Design a diamond inheritance hierarchy for a smart document workstation with a base class Device, intermediate classes Scanner and Printer, and a derived class Copier that inherits from both Scanner and Printer. Implement cooperative multiple inheritance using super() and **kwargs so that each class initializes its specific attributes properly, the root Device initializer executes exactly once without duplicate calls, and a cooperative diagnostics method delegates across the entire Method Resolution Order (MRO).*
 
-In Python multiple inheritance, when a derived class `Copier` inherits from both `Scanner` and `Printer`, and both inherit from `Device`, the inheritance hierarchy forms a diamond shape (`Copier -> Scanner, Printer -> Device`).
+<details>
+<summary><strong>Answer — Diamond Inheritance with Cooperative super()</strong></summary>
 
-To solve the diamond problem properly:
-1. **Linearize Ancestors with MRO:** Inspect `Copier.__mro__` to verify the resolution path: `Copier -> Scanner -> Printer -> Device -> object`.
-2. **Cooperative Initialization with `**kwargs`:** Each class accepts its own specific keyword arguments (`device_id` and `brand` in `Device`, `resolution_dpi` in `Scanner`, `print_speed_ppm` in `Printer`, and `has_duplex` in `Copier`). Each class extracts what it needs and forwards `**kwargs` via `super().__init__(**kwargs)`.
-3. **Avoid Explicit Class Calls:** Never invoke `Device.__init__(self, ...)` directly. Using `super().__init__(**kwargs)` guarantees that `Device.__init__` is reached exactly once at the end of the MRO.
-4. **Cooperative Method Delegation:** In `diagnostics() -> list[str]`, each class prepends its status and delegates to `super().diagnostics()`. When `Scanner` calls `super().diagnostics()`, MRO directs the call to sibling `Printer`, not `Device`, ensuring every subsystem is tested.
+<small>In Python multiple inheritance, when a derived class `Copier` inherits from both `Scanner` and `Printer`, and both inherit from `Device`, the inheritance hierarchy forms a diamond shape (`Copier -> Scanner, Printer -> Device`).</small>
 
-**Answer — Diamond Inheritance with Cooperative super()**
+<small>To solve the diamond problem properly:</small>
+1. <small>**Linearize Ancestors with MRO:** Inspect `Copier.__mro__` to verify the resolution path: `Copier -> Scanner -> Printer -> Device -> object`.</small>
+2. <small>**Cooperative Initialization with `**kwargs`:** Each class accepts its own specific keyword arguments (`device_id` and `brand` in `Device`, `resolution_dpi` in `Scanner`, `print_speed_ppm` in `Printer`, and `has_duplex` in `Copier`). Each class extracts what it needs and forwards `**kwargs` via `super().__init__(**kwargs)`.</small>
+3. <small>**Avoid Explicit Class Calls:** Never invoke `Device.__init__(self, ...)` directly. Using `super().__init__(**kwargs)` guarantees that `Device.__init__` is reached exactly once at the end of the MRO.</small>
+4. <small>**Cooperative Method Delegation:** In `diagnostics() -> list[str]`, each class prepends its status and delegates to `super().diagnostics()`. When `Scanner` calls `super().diagnostics()`, MRO directs the call to sibling `Printer`, not `Device`, ensuring every subsystem is tested.</small>
 
 ```python
 class Device:
@@ -2373,13 +2425,16 @@ for status in copier.diagnostics():
 print("Diamond problem solution passed!")  # Diamond problem solution passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Implement a `Temperature` class that stores Celsius, validates assignments through a property setter (nothing below absolute zero, -273.15 °C), exposes a read-only `fahrenheit` property, and provides a `from_fahrenheit` class-method constructor.*
 
-Store the value in `self._celsius`, assign through `self.celsius = ...` in `__init__` so the setter validates it, compute `fahrenheit` in a `@property` without a setter, and return `cls(...)` from the `@classmethod`.
+<details>
+<summary><strong>Answer — Properties & Class Methods</strong></summary>
 
-**Answer — Properties & Class Methods**
+<small>Store the value in `self._celsius`, assign through `self.celsius = ...` in `__init__` so the setter validates it, compute `fahrenheit` in a `@property` without a setter, and return `cls(...)` from the `@classmethod`.</small>
 
 ```python
 class Temperature:
@@ -2416,6 +2471,8 @@ except ValueError as err:
     print(err)  # Below absolute zero
 print("Temperature property passed!")  # Temperature property passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -2536,9 +2593,10 @@ def mean(values: list[float]) -> float:
 
 *Write a modular configuration loader function `load_config(raw_json: str, required_keys: list[str]) -> dict` that parses a JSON configuration string and verifies that all required keys are present. If the JSON is malformed or any required key is missing, raise a descriptive ValueError.*
 
-Use `json.loads()` to deserialize the input string inside a `try / except json.JSONDecodeError` block, verify the parsed object is a dictionary, and check that each required key exists in the parsed data.
+<details>
+<summary><strong>Answer — Load and Validate Config</strong></summary>
 
-**Answer — Load and Validate Config**
+<small>Use `json.loads()` to deserialize the input string inside a `try / except json.JSONDecodeError` block, verify the parsed object is a dictionary, and check that each required key exists in the parsed data.</small>
 
 ```python
 import json
@@ -2579,6 +2637,8 @@ except ValueError as e:
 
 print("Load config passed!")  # Load config passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -2658,9 +2718,10 @@ if req_file.exists():
 
 *Write a Python utility function `parse_requirements(requirements_content: str) -> dict[str, str]` that parses a standard `requirements.txt` file string and returns a dictionary mapping package names to their pinned version constraints (e.g. `{"fastapi": ">=0.110.0", "requests": "==2.31.0"}`). Ignore comments and empty lines.*
 
-Iterate over the lines, strip whitespace, ignore empty lines and comment lines starting with `#`, then parse package names and version specifiers (such as `==`, `>=`, `<=`, `~=`).
+<details>
+<summary><strong>Answer — Parse Requirements File</strong></summary>
 
-**Answer — Parse Requirements File**
+<small>Iterate over the lines, strip whitespace, ignore empty lines and comment lines starting with `#`, then parse package names and version specifiers (such as `==`, `>=`, `<=`, `~=`).</small>
 
 ```python
 import re
@@ -2699,6 +2760,8 @@ print(parsed["uvicorn"])       # ~=0.28.0
 print(repr(parsed["pytest"]))  # ''
 print("Parse requirements passed!")  # Parse requirements passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -2794,9 +2857,10 @@ print(child_env["LOG_LEVEL"], "LOG_LEVEL" in os.environ)  # DEBUG False
 
 *Write `load_settings(env)` that reads `OPENAI_API_KEY` (required), `MODEL_NAME` (default `"gpt-4o-mini"`), `TEMPERATURE` (float, default `0.2`, must be between 0 and 2), and `DEBUG` (true for `1/true/yes/on`). Collect every problem and raise a single `ValueError` listing them. Accept the environment as a mapping so the function is testable (pass `os.environ` in production).*
 
-Read each key with `env.get(key, default)`, append error messages to a list instead of raising immediately, convert `TEMPERATURE` inside `try / except ValueError`, and raise once at the end if the error list is non-empty.
+<details>
+<summary><strong>Answer — Validated Settings Loader</strong></summary>
 
-**Answer — Validated Settings Loader**
+<small>Read each key with `env.get(key, default)`, append error messages to a list instead of raising immediately, convert `TEMPERATURE` inside `try / except ValueError`, and raise once at the end if the error list is non-empty.</small>
 
 ```python
 from collections.abc import Mapping
@@ -2841,6 +2905,8 @@ except ValueError as err:
     print(err)  # TEMPERATURE must be between 0 and 2
 print("Load settings passed!")  # Load settings passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -2943,9 +3009,10 @@ logger.error("Vendor API returned %d", 503)  # goes to the console AND app.log
 
 *Write `setup_logging(name, level="INFO", stream=None) -> logging.Logger` that configures a named logger with a single stream handler and the format `LEVEL name: message`. Calling it twice must not duplicate output, and an unknown level name must raise `ValueError`.*
 
-Look the level up in `logging.getLevelNamesMapping()` (Python 3.11+). Remove any existing handlers before adding the new one, set `propagate = False` so the root logger does not print the line again, and test by passing an `io.StringIO` as the stream.
+<details>
+<summary><strong>Answer — Idempotent Logger Setup</strong></summary>
 
-**Answer — Idempotent Logger Setup**
+<small>Look the level up in `logging.getLevelNamesMapping()` (Python 3.11+). Remove any existing handlers before adding the new one, set `propagate = False` so the root logger does not print the line again, and test by passing an `io.StringIO` as the stream.</small>
 
 ```python
 import io
@@ -2988,13 +3055,16 @@ except ValueError as err:
 print("Setup logging passed!")  # Setup logging passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write a `logging.Filter` subclass `RedactSecrets(secrets)` that replaces every occurrence of the given secret values (API keys, passwords) with `***` before a log line is written, including values passed as `%s` arguments.*
 
-Override `filter(self, record)`: build the final text with `record.getMessage()`, replace each non-empty secret, store the result back in `record.msg` with `record.args = None`, and return `True` to keep the record. Attach the filter to the handler so it covers every logger that writes through it.
+<details>
+<summary><strong>Answer — Redact Secrets with a Logging Filter</strong></summary>
 
-**Answer — Redact Secrets with a Logging Filter**
+<small>Override `filter(self, record)`: build the final text with `record.getMessage()`, replace each non-empty secret, store the result back in `record.msg` with `record.args = None`, and return `True` to keep the record. Attach the filter to the handler so it covers every logger that writes through it.</small>
 
 ```python
 import io
@@ -3032,6 +3102,8 @@ print(buffer.getvalue(), end="")
 # INFO Tokens used: 512
 print("Redact secrets passed!")  # Redact secrets passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -3136,9 +3208,10 @@ print(config["model"])  # gpt-4o
 
 *Implement an `LRUCache(capacity)` class with `get(key)` (returning `None` when missing) and `put(key, value)`. When the cache is full, adding a new key must evict the least recently used entry. Both operations should be O(1).*
 
-Store entries in an `OrderedDict`. On every `get` hit and every `put`, call `move_to_end(key)` so the most recently used key sits at the end. After inserting, if `len` exceeds the capacity, evict the oldest with `popitem(last=False)`.
+<details>
+<summary><strong>Answer — LRU Cache with OrderedDict</strong></summary>
 
-**Answer — LRU Cache with OrderedDict**
+<small>Store entries in an `OrderedDict`. On every `get` hit and every `put`, call `move_to_end(key)` so the most recently used key sits at the end. After inserting, if `len` exceeds the capacity, evict the oldest with `popitem(last=False)`.</small>
 
 ```python
 from collections import OrderedDict
@@ -3173,13 +3246,16 @@ print(list(cache._data))  # ['q1', 'q3']
 print("LRU cache passed!")  # LRU cache passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write a `RateLimiter(max_calls, window)` class whose `allow(now)` method returns `True` if a call is allowed at timestamp `now` (at most `max_calls` within any `window` seconds), and `False` otherwise. This is the classic way to stay under an LLM provider's requests-per-minute limit.*
 
-Keep accepted timestamps in a `deque`, oldest on the left. On each call, `popleft()` every timestamp that has fallen outside the window, then allow the call (and `append(now)`) only if fewer than `max_calls` remain.
+<details>
+<summary><strong>Answer — Sliding-Window Rate Limiter with deque</strong></summary>
 
-**Answer — Sliding-Window Rate Limiter with deque**
+<small>Keep accepted timestamps in a `deque`, oldest on the left. On each call, `popleft()` every timestamp that has fallen outside the window, then allow the call (and `append(now)`) only if fewer than `max_calls` remain.</small>
 
 ```python
 from collections import deque
@@ -3205,6 +3281,8 @@ print(limiter.allow(1.05))  # True   (the call at 0.0 has expired)
 print(limiter.allow(1.06))  # False  (0.1, 0.2 and 1.05 are still inside the window)
 print("Rate limiter passed!")  # Rate limiter passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -3315,9 +3393,10 @@ print(sorted(MutableMapping.__abstractmethods__))
 
 *Implement `CaseInsensitiveDict`, a `MutableMapping` for HTTP headers: lookups, membership, updates, and deletes ignore key case, but iteration returns keys in the casing they were last set with. Support construction from a mapping and from keyword arguments.*
 
-Store entries in an internal dict keyed by `key.lower()`, holding `(original_key, value)` tuples. Implement the five abstract methods of `MutableMapping`; then `get`, `pop`, `update`, `in`, and `items()` all work automatically, and the constructor can simply call `self.update(...)`.
+<details>
+<summary><strong>Answer — Case-Insensitive Headers Dict</strong></summary>
 
-**Answer — Case-Insensitive Headers Dict**
+<small>Store entries in an internal dict keyed by `key.lower()`, holding `(original_key, value)` tuples. Implement the five abstract methods of `MutableMapping`; then `get`, `pop`, `update`, `in`, and `items()` all work automatically, and the constructor can simply call `self.update(...)`.</small>
 
 ```python
 from collections.abc import Iterator, Mapping, MutableMapping
@@ -3357,13 +3436,16 @@ print(headers.pop("authorization"), len(headers))  # Bearer x 1
 print("Case-insensitive dict passed!")  # Case-insensitive dict passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Implement `TextChunks(text, size, overlap=0)`, a read-only `Sequence` of overlapping text chunks for a RAG pipeline. Chunks are computed on demand, and the class must support `len()`, positive and negative indexing, slicing (returning a list), iteration, and `in`.*
 
-Each chunk starts `size - overlap` characters after the previous one. Compute the chunk count with ceiling division in `__len__`. In `__getitem__`, handle a `slice` with `range(*index.indices(len(self)))`, normalise negative indices, and raise `IndexError` when out of range, because iteration relies on that `IndexError` to stop.
+<details>
+<summary><strong>Answer — Lazy Overlapping Text Chunks</strong></summary>
 
-**Answer — Lazy Overlapping Text Chunks**
+<small>Each chunk starts `size - overlap` characters after the previous one. Compute the chunk count with ceiling division in `__len__`. In `__getitem__`, handle a `slice` with `range(*index.indices(len(self)))`, normalise negative indices, and raise `IndexError` when out of range, because iteration relies on that `IndexError` to stop.</small>
 
 ```python
 from collections.abc import Sequence
@@ -3397,6 +3479,8 @@ print(list(TextChunks("abcdefghijk", size=4, overlap=1)))  # ['abcd', 'defg', 'g
 print(len(TextChunks("", size=4)), "defg" in chunks)       # 0 True
 print("Text chunks passed!")  # Text chunks passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -3523,9 +3607,10 @@ print(Stack.__type_params__, Pair.__value__)  # (T,) tuple[T, T]
 
 *Implement a generic `Registry[T]` for an agent framework: `register(name, item)` stores an item (raising `ValueError` for duplicate names), `get(name)` returns it with its precise type (raising a `KeyError` that lists the available names), and `names()` returns the sorted names. Show it holding both tool functions and model prices.*
 
-Declare `class Registry[T]:` and store items in `self._items: dict[str, T]`. Annotate `register(self, name: str, item: T)` and `get(self, name: str) -> T`. Re-raise a missing key with `raise KeyError(...) from None` to hide the internal traceback, then create `Registry[Callable[[str], str]]` and `Registry[float]` instances.
+<details>
+<summary><strong>Answer — Generic Registry</strong></summary>
 
-**Answer — Generic Registry**
+<small>Declare `class Registry[T]:` and store items in `self._items: dict[str, T]`. Annotate `register(self, name: str, item: T)` and `get(self, name: str) -> T`. Re-raise a missing key with `raise KeyError(...) from None` to hide the internal traceback, then create `Registry[Callable[[str], str]]` and `Registry[float]` instances.</small>
 
 ```python
 from collections.abc import Callable
@@ -3572,13 +3657,16 @@ except ValueError as err:
 print("Registry passed!")  # Registry passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write a generic `top_k(items, k, key)` that returns the `k` items with the highest `key(item)` score, preserving the element type, for example to rank retrieved chunks. Do it without sorting the whole input.*
 
-Use the signature `def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -> list[T]` and delegate to `heapq.nlargest(k, items, key=key)`, which runs in O(n log k). Return `[]` when `k <= 0`.
+<details>
+<summary><strong>Answer — Generic Top-K with heapq</strong></summary>
 
-**Answer — Generic Top-K with heapq**
+<small>Use the signature `def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -> list[T]` and delegate to `heapq.nlargest(k, items, key=key)`, which runs in O(n log k). Return `[]` when `k <= 0`.</small>
 
 ```python
 import heapq
@@ -3597,6 +3685,8 @@ print(top_k(range(10), 3, key=lambda n: -abs(n - 4)))  # [4, 3, 5]
 print(top_k([], 3, key=float), top_k(hits, 0, key=lambda h: h[1]))  # [] []
 print("Top-k passed!")  # Top-k passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -3699,9 +3789,10 @@ print(list(non_empty(read_lines(raw))))  # ['alpha', 'beta', 'gamma']
 
 *Write a generator `read_jsonl(lines)` that yields parsed records from JSON Lines text (one JSON object per line), skipping blank and malformed lines. Use it to compute the average `total_ms` without loading all records into a list.*
 
-Loop over the lines, `strip()` each one, skip empty lines, and `yield json.loads(line)` inside a `try / except json.JSONDecodeError` block. Accumulate a running total and count while iterating.
+<details>
+<summary><strong>Answer — Stream JSON Lines</strong></summary>
 
-**Answer — Stream JSON Lines**
+<small>Loop over the lines, `strip()` each one, skip empty lines, and `yield json.loads(line)` inside a `try / except json.JSONDecodeError` block. Accumulate a running total and count while iterating.</small>
 
 ```python
 import json
@@ -3734,6 +3825,8 @@ print(next(read_jsonl(['{"ok": true}']), None))  # {'ok': True}
 print(next(read_jsonl([]), None))                # None
 print("Read JSONL generator passed!")  # Read JSONL generator passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -3863,9 +3956,10 @@ except TimeoutError as err:
 
 *Write a context manager `atomic_write(path)` that yields a file handle to a temporary file and only replaces the target file if the `with` block completes without errors, so a crash never leaves a half-written config file behind.*
 
-Write to a sibling `.tmp` file inside the `try` block, call `os.replace(tmp, path)` after the `yield` succeeds (an atomic rename on the same filesystem), and delete any leftover temp file in `finally`.
+<details>
+<summary><strong>Answer — Atomic File Write</strong></summary>
 
-**Answer — Atomic File Write**
+<small>Write to a sibling `.tmp` file inside the `try` block, call `os.replace(tmp, path)` after the `yield` succeeds (an atomic rename on the same filesystem), and delete any leftover temp file in `finally`.</small>
 
 ```python
 import os
@@ -3901,6 +3995,8 @@ with TemporaryDirectory() as tmp:
     print(sorted(p.name for p in Path(tmp).iterdir()))  # ['settings.json']
 print("Atomic write passed!")  # Atomic write passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -4025,9 +4121,10 @@ print(fetch_price.cache_info().hits)  # 1
 
 *Implement a `memoize` decorator (without using `lru_cache`) that caches results for both positional and keyword arguments, preserves the function name, and exposes the cache as `fn.cache`. Use it to compute `fib(50)` instantly.*
 
-Build a hashable key from `args` and `tuple(sorted(kwargs.items()))`, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with `@functools.wraps(fn)`.
+<details>
+<summary><strong>Answer — Memoize Decorator</strong></summary>
 
-**Answer — Memoize Decorator**
+<small>Build a hashable key from `args` and `tuple(sorted(kwargs.items()))`, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with `@functools.wraps(fn)`.</small>
 
 ```python
 import functools
@@ -4057,6 +4154,8 @@ print(fib.__name__)    # fib
 print(fib.__doc__)     # Return the nth Fibonacci number.
 print("Memoize decorator passed!")  # Memoize decorator passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -4134,9 +4233,10 @@ print(re.escape("price (USD)?"))                       # price\ \(USD\)\?
 
 *Write `extract_json(reply: str) -> dict | None` that extracts the first JSON object from an LLM reply. The JSON may be wrapped in a fenced code block (with or without a `json` language tag) or embedded directly in prose. Return `None` if nothing parseable is found.*
 
-Try a fenced-block pattern first (`re.I | re.S`, non-greedy `\{.*?\}`), then fall back to the widest brace span `\{.*\}`. Attempt `json.loads()` on each candidate and catch `json.JSONDecodeError`.
+<details>
+<summary><strong>Answer — Extract JSON from LLM Reply</strong></summary>
 
-**Answer — Extract JSON from LLM Reply**
+<small>Try a fenced-block pattern first (`re.I | re.S`, non-greedy `\{.*?\}`), then fall back to the widest brace span `\{.*\}`. Attempt `json.loads()` on each candidate and catch `json.JSONDecodeError`.</small>
 
 ```python
 import json
@@ -4166,6 +4266,8 @@ print(extract_json("No structured data here."))        # None
 print(extract_json('Broken: {"a": 1,,}'))               # None
 print("Extract JSON passed!")  # Extract JSON passed!
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -4314,9 +4416,10 @@ asyncio.run(main())
 
 *Write an asynchronous function `check_all_services(endpoints: list[tuple[str, float]]) -> dict[str, str]` that queries multiple service endpoints concurrently using `asyncio.gather()`. Simulate network latency using `asyncio.sleep()`, and return a dictionary mapping each service name to its health status.*
 
-Define a helper coroutine `ping_endpoint(name: str, delay: float) -> tuple[str, str]` that awaits `asyncio.sleep(delay)` and returns `(name, "healthy")`. In `check_all_services`, construct task coroutines for each endpoint, execute them concurrently with `await asyncio.gather(*tasks)`, and convert the returned list of tuples into a dictionary.
+<details>
+<summary><strong>Answer — Concurrent Service Health Checker</strong></summary>
 
-**Answer — Concurrent Service Health Checker**
+<small>Define a helper coroutine `ping_endpoint(name: str, delay: float) -> tuple[str, str]` that awaits `asyncio.sleep(delay)` and returns `(name, "healthy")`. In `check_all_services`, construct task coroutines for each endpoint, execute them concurrently with `await asyncio.gather(*tasks)`, and convert the returned list of tuples into a dictionary.</small>
 
 ```python
 import asyncio
@@ -4344,6 +4447,8 @@ async def run_tests():
 
 asyncio.run(run_tests())
 ```
+
+</details>
 
 > **Key idea**
 >
@@ -4472,9 +4577,10 @@ if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this
 
 *Write `fetch_all(urls, fetch, max_workers=5)` that calls a blocking `fetch(url)` function for every URL concurrently using a thread pool. Return two dictionaries, successful results and error messages, both keyed by URL, so that one failing URL never cancels the rest.*
 
-Submit each URL with `pool.submit(fetch, url)` and keep a `{future: url}` mapping. Iterate over `as_completed(...)`, call `future.result()` inside `try / except Exception`, and record either the result or `f"{type(err).__name__}: {err}"`.
+<details>
+<summary><strong>Answer — Concurrent Fetch with Error Collection</strong></summary>
 
-**Answer — Concurrent Fetch with Error Collection**
+<small>Submit each URL with `pool.submit(fetch, url)` and keep a `{future: url}` mapping. Iterate over `as_completed(...)`, call `future.result()` inside `try / except Exception`, and record either the result or `f"{type(err).__name__}: {err}"`.</small>
 
 ```python
 import time
@@ -4514,13 +4620,16 @@ print(f"{elapsed:.1f}s")  # 0.2s  (sequential would take 1.8s)
 print("Fetch all passed!")  # Fetch all passed!
 ```
 
+</details>
+
 **Interview question**
 
 *Write `count_primes_parallel(limit, workers=4)` that counts the primes below `limit` by splitting the range into chunks and processing them in parallel with a process pool. Check that it returns the same answer as a sequential count.*
 
-Write a top-level worker `count_range((start, stop))` (process pools can only pickle top-level functions), split `0..limit` into more chunks than workers so one slow chunk does not leave cores idle, then return `sum(pool.map(count_range, chunks))`. Put the test code under `if __name__ == "__main__":`.
+<details>
+<summary><strong>Answer — CPU-Bound Map-Reduce with ProcessPoolExecutor</strong></summary>
 
-**Answer — CPU-Bound Map-Reduce with ProcessPoolExecutor**
+<small>Write a top-level worker `count_range((start, stop))` (process pools can only pickle top-level functions), split `0..limit` into more chunks than workers so one slow chunk does not leave cores idle, then return `sum(pool.map(count_range, chunks))`. Put the test code under `if __name__ == "__main__":`.</small>
 
 ```python
 import math
@@ -4552,6 +4661,8 @@ if __name__ == "__main__":
     print(count_primes_parallel(1_000_000))  # 78498
     print("Parallel primes passed!")  # Parallel primes passed!
 ```
+
+</details>
 
 > **Key idea**
 >

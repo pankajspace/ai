@@ -1752,6 +1752,82 @@ document.querySelectorAll("[data-viz]").forEach(mountViz);
     window.addEventListener("hashchange", openHashTarget);
 })();
 
+/* ------------------------------------------- collapsible question solutions */
+
+(() => {
+    const TOGGLE_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line><line class="code-toggle-v" x1="12" y1="5" x2="12" y2="19"></line></svg>';
+
+    const solutions = [];
+
+    const setSolutionOpen = (entry, open) => {
+        entry.wrap.classList.toggle("is-solution-collapsed", !open);
+        entry.title.setAttribute("aria-expanded", String(open));
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide solution" : "Show solution";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) entry.body.removeAttribute("hidden");
+        else entry.body.setAttribute("hidden", "until-found");
+    };
+
+    document.querySelectorAll(".worked-solution").forEach((wrap, i) => {
+        const title = wrap.querySelector(":scope > .solution-title-toggle");
+        const body = wrap.querySelector(":scope > .solution-body");
+        if (!title || !body) return;
+
+        if (!body.id) body.id = `worked-solution-body-${i}`;
+        title.setAttribute("aria-controls", body.id);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "code-toggle";
+        btn.setAttribute("aria-controls", body.id);
+        btn.innerHTML = TOGGLE_SVG;
+        title.append(btn);
+
+        const entry = { wrap, title, body, btn };
+        body.addEventListener("beforematch", () => setSolutionOpen(entry, true));
+        setSolutionOpen(entry, false);
+        solutions.push(entry);
+
+        const toggle = () => setSolutionOpen(entry, wrap.classList.contains("is-solution-collapsed"));
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggle();
+        });
+
+        title.addEventListener("click", (e) => {
+            if (e.target.closest(".code-toggle") || e.target.closest("a")) return;
+            toggle();
+        });
+
+        title.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            if (e.target.closest(".code-toggle")) return;
+            e.preventDefault();
+            toggle();
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
+        if (action === "expand-all" || action === "collapse-all") {
+            solutions.forEach((entry) => setSolutionOpen(entry, action === "expand-all"));
+        }
+    });
+
+    const openHashSolution = () => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        const wrap = id && document.getElementById(id)?.closest(".worked-solution");
+        const entry = wrap && solutions.find((s) => s.wrap === wrap);
+        if (entry) setSolutionOpen(entry, true);
+    };
+    openHashSolution();
+    window.addEventListener("hashchange", openHashSolution);
+})();
+
 /* ------------------------------------------------- shared header behaviour */
 
 (() => {
