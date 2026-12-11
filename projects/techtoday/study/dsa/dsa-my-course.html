@@ -624,7 +624,120 @@
             background: rgba(224, 175, 104, 0.06);
             border-color: rgba(224, 175, 104, 0.22);
             border-left-color: #e0af68;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            margin-bottom: 0 !important;
             color: #f2c98a !important;
+        }
+
+        .worked .solution-body {
+            margin: 0 0 8px;
+            padding: 10px 12px 12px;
+            background: rgba(9, 12, 16, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 0;
+            border-left: 2px solid rgba(224, 175, 104, 0.28);
+            border-radius: 0 0 6px 6px;
+        }
+
+        .worked .solution-body[hidden] {
+            display: none;
+        }
+
+        .worked .solution-body > .code-tabs {
+            margin-top: 0;
+        }
+
+        .worked .solution-body > :not(.code-tabs) + .code-tabs {
+            margin-top: 10px;
+        }
+
+        .worked .solution-body > .code-tabs + :not(.code-tabs) {
+            margin-top: 10px;
+        }
+
+        /* Solution description / explanation inside collapsed solution body */
+        .worked .solution-body p,
+        .worked .solution-body ol,
+        .worked .solution-body ul,
+        .worked .solution-body li {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #cbbca3;
+            margin: 0 0 8px;
+        }
+
+        .worked .solution-body p strong,
+        .worked .solution-body li strong {
+            color: #e2d3ba;
+        }
+
+        .worked .solution-body ol,
+        .worked .solution-body ul {
+            padding-left: 18px;
+        }
+
+        .worked .solution-body li {
+            margin-bottom: 4px;
+        }
+
+        .worked .solution-body li:last-child,
+        .worked .solution-body > :last-child {
+            margin-bottom: 0;
+        }
+
+        .worked .solution-body code {
+            font-size: 12px;
+        }
+
+        .worked .solution-body .ascii {
+            font-size: 12px;
+            color: #cbbca3;
+        }
+
+        /* Question description before the first solution */
+        .worked .question-desc {
+            margin: 4px 0 10px;
+            padding: 2px 0 2px 10px;
+            border-left: 2px solid rgba(155, 180, 204, 0.3);
+        }
+
+        .worked .question-desc p,
+        .worked .question-desc ol,
+        .worked .question-desc ul,
+        .worked .question-desc li {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #9bb4cc;
+            margin: 0 0 8px;
+        }
+
+        .worked .question-desc p strong,
+        .worked .question-desc li strong {
+            color: #bfd3e6;
+        }
+
+        .worked .question-desc ol,
+        .worked .question-desc ul {
+            padding-left: 18px;
+        }
+
+        .worked .question-desc li {
+            margin-bottom: 4px;
+        }
+
+        .worked .question-desc li:last-child,
+        .worked .question-desc > :last-child {
+            margin-bottom: 0;
+        }
+
+        .worked .question-desc code {
+            font-size: 12px;
+        }
+
+        .worked .question-desc .ascii {
+            font-size: 12px;
+            color: #9bb4cc;
         }
 
         .worked .solution-title-toggle .code-toggle {
@@ -47954,8 +48067,43 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
                     titleEl.append(btn);
                     wrap.classList.add("has-solution-title");
 
-                    const entry = { el: titleEl, body: wrap, btn };
-                    wrap.addEventListener("beforematch", () => setCodeOpen(entry, true));
+                    // Group any description between titleEl and wrap, wrap itself,
+                    // and any trailing solution notes (e.g. Advantages/Disadvantages)
+                    // into a single collapsible .solution-body under titleEl.
+                    const solBody = document.createElement("div");
+                    solBody.className = "solution-body";
+
+                    const toMove = [];
+                    let cur = titleEl.nextElementSibling;
+                    while (cur && cur !== wrap) {
+                        toMove.push(cur);
+                        cur = cur.nextElementSibling;
+                    }
+                    toMove.push(wrap);
+
+                    let next = wrap.nextElementSibling;
+                    while (next) {
+                        if (
+                            next.classList.contains("viz") ||
+                            next.classList.contains("code-tabs") ||
+                            next.classList.contains("solution-title-toggle") ||
+                            next.classList.contains("solution-body")
+                        ) {
+                            break;
+                        }
+                        if (/^H[4-6]$/.test(next.tagName)) {
+                            const txt = next.textContent.replace(/#$/, "").trim().toLowerCase();
+                            if (!NON_SOLUTION_HEADINGS.has(txt)) break;
+                        }
+                        toMove.push(next);
+                        next = next.nextElementSibling;
+                    }
+
+                    titleEl.after(solBody);
+                    solBody.append(...toMove);
+
+                    const entry = { el: titleEl, body: solBody, btn };
+                    solBody.addEventListener("beforematch", () => setCodeOpen(entry, true));
                     setCodeOpen(entry, false);
                     codeBlocks.push(entry);
 
@@ -47996,6 +48144,35 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
                         }
                         setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
                     });
+                }
+            });
+
+            // Wrap question description elements that appear before the first solution/code
+            document.querySelectorAll(".worked").forEach((card) => {
+                const container = card.querySelector(":scope > .worked-body") || card;
+                const firstSol = container.querySelector(":scope > .solution-title-toggle, :scope > .code-tabs");
+                if (!firstSol) return;
+
+                const descNodes = [];
+                for (const child of [...container.children]) {
+                    if (child === firstSol) break;
+                    if (
+                        child.tagName === "B" ||
+                        child.classList.contains("worked-q") ||
+                        child.classList.contains("worked-arrow") ||
+                        child.classList.contains("viz") ||
+                        child.classList.contains("question-desc")
+                    ) {
+                        continue;
+                    }
+                    descNodes.push(child);
+                }
+
+                if (descNodes.length) {
+                    const descWrap = document.createElement("div");
+                    descWrap.className = "question-desc";
+                    firstSol.before(descWrap);
+                    descWrap.append(...descNodes);
                 }
             });
 

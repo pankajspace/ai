@@ -3516,8 +3516,13 @@ details.extra[open] {
 .worked .solution-explanation li {
     font-size: 13.5px;
     line-height: 1.55;
-    color: #a9b8c7;
+    color: #cbbca3;
     margin: 0 0 8px;
+}
+
+.worked .solution-explanation p strong,
+.worked .solution-explanation li strong {
+    color: #e2d3ba;
 }
 
 .worked .solution-explanation ol,
@@ -3543,4 +3548,28 @@ details.extra[open] {
 
 .worked .solution-body > .code-tabs {
     margin-top: 0;
+}
+
+/* Question description before the first solution */
+.worked-body:has(> .worked-solution) > p,
+.worked-body:has(> .worked-solution) > ul,
+.worked-body:has(> .worked-solution) > ol,
+.worked .question-desc p,
+.worked .question-desc ul,
+.worked .question-desc ol,
+.worked .question-desc li {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #9bb4cc;
+    margin: 0 0 8px;
+}
+
+.worked-body:has(> .worked-solution) > p strong,
+.worked .question-desc strong {
+    color: #bfd3e6;
+}
+
+.worked-body:has(> .worked-solution) > p code,
+.worked .question-desc code {
+    font-size: 12px;
 }
