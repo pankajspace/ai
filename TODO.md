@@ -9,7 +9,7 @@
 8. Git // done
 9. DevOps // done
 10. AWS // done
-11. Databases
+11. Databases // done
 12. HTML & CSS // done
 13. React Stack
 14. MERN
