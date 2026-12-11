@@ -36,15 +36,16 @@
 name: Deploy 08-ai-mcp-evals
 
 on:
-  push:
-    # Every branch deploys on push, so any branch can be tested live. All
-    # branches target the same EC2 host: the most recent deploy is what's live.
-    branches: ['**']
-    # Only run when this project's own files change, so unrelated commits
-    # don't trigger an unnecessary redeploy.
-    paths:
-      - 'projects/08-ai-mcp-evals/**'
-      - '.github/workflows/deploy-08-ai-mcp-evals.yml'
+  # Automatic push deploy disabled while EC2 (app.techtoday.click) is retired; uncomment to re-enable:
+  # push:
+  #   # Every branch deploys on push, so any branch can be tested live. All
+  #   # branches target the same EC2 host: the most recent deploy is what's live.
+  #   branches: ['**']
+  #   # Only run when this project's own files change, so unrelated commits
+  #   # don't trigger an unnecessary redeploy.
+  #   paths:
+  #     - 'projects/08-ai-mcp-evals/**'
+  #     - '.github/workflows/deploy-08-ai-mcp-evals.yml'
   workflow_dispatch:
 
 env:

@@ -36,15 +36,16 @@
 name: Deploy 07-ai-reliability
 
 on:
-  push:
-    # Every branch deploys on push, so any branch can be tested live. All
-    # branches target the same EC2 host: the most recent deploy is what's live.
-    branches: ['**']
-    # Only run when this project's own files change, so unrelated commits
-    # don't trigger an unnecessary redeploy.
-    paths:
-      - 'projects/07-ai-reliability/**'
-      - '.github/workflows/deploy-07-ai-reliability.yml'
+  # Automatic push deploy disabled while EC2 (app.techtoday.click) is retired; uncomment to re-enable:
+  # push:
+  #   # Every branch deploys on push, so any branch can be tested live. All
+  #   # branches target the same EC2 host: the most recent deploy is what's live.
+  #   branches: ['**']
+  #   # Only run when this project's own files change, so unrelated commits
+  #   # don't trigger an unnecessary redeploy.
+  #   paths:
+  #     - 'projects/07-ai-reliability/**'
+  #     - '.github/workflows/deploy-07-ai-reliability.yml'
   workflow_dispatch:
 
 env:
