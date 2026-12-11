@@ -20177,7 +20177,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
     };
 
     /* ======================================================================
-       Topic 40 — Backtracking (my-t40-q01 .. my-t40-q04)
+       Topic 40 — Backtracking (my-t40-q01 .. my-t40-q03)
        ====================================================================== */
 
     /* ---- my-t40-q01: Print Valid Parenthesis ---- */
@@ -20685,106 +20685,6 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     codeHTML(code, { 1: "is-done" })
                 ),
                 note: `<b>Conclusion.</b> Generated all <code>3! = 6</code> unique workout sequences in lexicographic input order! Time: <code>O(N · N!)</code>, Space: <code>O(N)</code> for <code>visited</code>, <code>current</code>, and recursion depth.`,
-            });
-            return frames;
-        },
-    };
-
-    /* ---- my-t40-q04: Permutations (In-Place Swapping Tree on [1, 2, 3]) ---- */
-    VIZ["my-t40-q04"] = {
-        title: "Permutations of [1, 2, 3] via In-Place Swapping",
-        legend: [
-            ["lg-act", "active swap / leaf"],
-            ["lg-cmp", "fixed prefix"],
-            ["lg-done", "collected permutation"],
-        ],
-        build() {
-            const gNodes = [
-                { id: 0, label: "1,2,3", x: 270, y: 24, sub: "first=0" },
-                { id: 1, label: "1|2,3", x: 95, y: 92, sub: "swap(0,0)" },
-                { id: 2, label: "2|1,3", x: 270, y: 92, sub: "swap(0,1)" },
-                { id: 3, label: "3|2,1", x: 445, y: 92, sub: "swap(0,2)" },
-                { id: 4, label: "1,2,3", x: 52, y: 168, sub: "leaf 1" },
-                { id: 5, label: "1,3,2", x: 138, y: 168, sub: "leaf 2" },
-                { id: 6, label: "2,1,3", x: 226, y: 168, sub: "leaf 3" },
-                { id: 7, label: "2,3,1", x: 314, y: 168, sub: "leaf 4" },
-                { id: 8, label: "3,2,1", x: 402, y: 168, sub: "leaf 5" },
-                { id: 9, label: "3,1,2", x: 488, y: 168, sub: "leaf 6" },
-            ];
-            const gEdges = [
-                [0, 1], [0, 2], [0, 3],
-                [1, 4], [1, 5],
-                [2, 6], [2, 7],
-                [3, 8], [3, 9],
-            ];
-            const frames = [];
-            const doneSet = new Set();
-            const res = [];
-
-            const snap = (actId, ancIds, nums, tags, marks, note) => {
-                const states = {};
-                doneSet.forEach((id) => { states[id] = "n-done"; });
-                ancIds.forEach((id) => { states[id] = "n-cmp"; });
-                if (actId !== null) states[actId] = "n-act";
-                const rMarks = {};
-                res.forEach((_, i) => { rMarks[i] = i === res.length - 1 ? "is-act" : "is-done"; });
-                frames.push({
-                    stage: stackHTML(
-                        graphSVG(gNodes, gEdges, { w: 540, h: 204, directed: true, states, radius: 19 }),
-                        rowHTML("nums", cellsHTML(nums, marks, tags)),
-                        rowHTML("result", chipsHTML(res, rMarks))
-                    ),
-                    note,
-                });
-            };
-
-            snap(0, [], [1, 2, 3], { 0: "first=0" }, { 0: "is-active" }, `Start <code>backtrack(first=0)</code> on <code>nums = [1, 2, 3]</code>. At depth <code>first</code>, every element in <code>nums[first..2]</code> gets a turn at index <code>first</code>.`);
-
-            snap(1, [0], [1, 2, 3], { 0: "fixed", 1: "first=1" }, { 0: "is-cmp", 1: "is-active" }, `<code>i = 0</code>: swap <code>nums[0] ↔ nums[0]</code> (keeps <code>1</code> at index <code>0</code>) and recurse <code>first = 1</code>.`);
-
-            res.push("[1,2,3]");
-            doneSet.add(4);
-            snap(4, [0, 1], [1, 2, 3], { 0: "fixed", 1: "fixed", 2: "fixed" }, { 0: "is-done", 1: "is-done", 2: "is-done" }, `<code>swap(1,1)</code> then <code>swap(2,2)</code> reaches <code>first == 3</code> → append copy <code>nums[:] = [1, 2, 3]</code>!`);
-
-            res.push("[1,3,2]");
-            doneSet.add(5);
-            doneSet.add(1);
-            snap(5, [0, 1], [1, 3, 2], { 0: "fixed", 1: "swap", 2: "swap" }, { 0: "is-cmp", 1: "is-active", 2: "is-active" }, `At <code>first = 1</code>, <code>i = 2</code> swaps <code>nums[1] ↔ nums[2]</code> → <code>[1, 3, 2]</code>, records leaf <code>[1, 3, 2]</code>, then unswaps back to <code>[1, 2, 3]</code>!`);
-
-            snap(2, [0], [2, 1, 3], { 0: "swap(0,1)", 1: "first=1" }, { 0: "is-active", 1: "is-active" }, `Back at <code>first = 0</code>, <code>i = 1</code> swaps <code>nums[0] ↔ nums[1]</code>, placing <code>2</code> at index <code>0</code>: <code>nums = [2, 1, 3]</code>.`);
-
-            res.push("[2,1,3]");
-            doneSet.add(6);
-            snap(6, [0, 2], [2, 1, 3], { 0: "fixed", 1: "fixed", 2: "fixed" }, { 0: "is-done", 1: "is-done", 2: "is-done" }, `Self-swaps on suffix <code>[1, 3]</code> reach leaf <code>[2, 1, 3]</code>.`);
-
-            res.push("[2,3,1]");
-            doneSet.add(7);
-            doneSet.add(2);
-            snap(7, [0, 2], [2, 3, 1], { 0: "fixed", 1: "swap", 2: "swap" }, { 0: "is-cmp", 1: "is-active", 2: "is-active" }, `Swap <code>nums[1] ↔ nums[2]</code> → record <code>[2, 3, 1]</code>, then unswap <code>(1,2)</code> and unswap <code>(0,1)</code> to restore <code>[1, 2, 3]</code>!`);
-
-            snap(3, [0], [3, 2, 1], { 0: "swap(0,2)", 2: "from 0" }, { 0: "is-active", 2: "is-active" }, `Back at <code>first = 0</code>, <code>i = 2</code> swaps <code>nums[0] ↔ nums[2]</code>, placing <code>3</code> at index <code>0</code>: <code>nums = [3, 2, 1]</code>.`);
-
-            res.push("[3,2,1]");
-            doneSet.add(8);
-            snap(8, [0, 3], [3, 2, 1], { 0: "fixed", 1: "fixed", 2: "fixed" }, { 0: "is-done", 1: "is-done", 2: "is-done" }, `Keep <code>2</code> at index <code>1</code> → record leaf <code>[3, 2, 1]</code>.`);
-
-            res.push("[3,1,2]");
-            doneSet.add(9);
-            doneSet.add(3);
-            snap(9, [0, 3], [3, 1, 2], { 0: "fixed", 1: "swap", 2: "swap" }, { 0: "is-cmp", 1: "is-active", 2: "is-active" }, `Swap <code>nums[1] ↔ nums[2]</code> → record <code>[3, 1, 2]</code>, then unswap both levels back to <code>[1, 2, 3]</code>.`);
-
-            doneSet.add(0);
-            const finalStates = {};
-            gNodes.forEach((nd) => { finalStates[nd.id] = "n-done"; });
-            const allDone = {};
-            res.forEach((_, i) => { allDone[i] = "is-done"; });
-            frames.push({
-                stage: stackHTML(
-                    graphSVG(gNodes, gEdges, { w: 540, h: 204, directed: true, states: finalStates, radius: 19 }),
-                    rowHTML("nums", cellsHTML([1, 2, 3], { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "restored" })),
-                    rowHTML("result", chipsHTML(res, allDone))
-                ),
-                note: `<b>Conclusion.</b> All <code>3! = 6</code> unique permutations collected using only swaps on <code>nums</code> (copying <code>nums[:]</code> only at leaves)! Time: <code>O(N · N!)</code>, Auxiliary Space: <code>O(N)</code> recursion stack.`,
             });
             return frames;
         },
