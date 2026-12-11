@@ -4182,3 +4182,336 @@ document.querySelectorAll("[data-viz]").forEach(mountViz);
     }
     window.addEventListener("hashchange", () => openAndScrollTo(window.location.hash));
 })();
+
+/* ---------------- collapsible solutions, code snippets & animations (managed pages) */
+(() => {
+    if (document.body.dataset.accordion !== "managed") return;
+
+    const LANG_NAMES = {
+        python: "Python",
+        javascript: "JavaScript",
+        typescript: "TypeScript",
+        java: "Java",
+        c: "C",
+        go: "Go",
+        rust: "Rust",
+        sql: "SQL",
+        bash: "Bash",
+        yaml: "YAML",
+        json: "JSON",
+        text: "Output",
+    };
+    const TOGGLE_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line><line class="code-toggle-v" x1="12" y1="5" x2="12" y2="19"></line></svg>';
+    const codeBlocks = [];
+
+    const makeToggleBtn = (extraClass = "") => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = extraClass ? `code-toggle ${extraClass}` : "code-toggle";
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Show code");
+        btn.title = "Show code";
+        btn.innerHTML = TOGGLE_SVG;
+        return btn;
+    };
+
+    const setCodeOpen = (entry, open) => {
+        entry.el.classList.toggle("is-code-collapsed", !open);
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide code" : "Show code";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    const NON_SOLUTION_HEADINGS = new Set([
+        "input / output",
+        "input/output",
+        "input/output examples",
+        "explanation",
+        "dry run",
+        "diagrams",
+        "theory",
+        "theory / observations",
+        "constraints",
+        "scenario-based question",
+    ]);
+
+    const findSolutionTitle = (wrap) => {
+        const worked = wrap.closest(".worked");
+        if (!worked) return null;
+        let prev = wrap.previousElementSibling;
+        while (prev) {
+            if (/^H[4-6]$/.test(prev.tagName)) {
+                const txt = prev.textContent.replace(/#$/, "").trim().toLowerCase();
+                if (NON_SOLUTION_HEADINGS.has(txt)) return null;
+                return prev.classList.contains("solution-title-toggle") ? null : prev;
+            }
+            if (
+                prev.classList.contains("code-tabs") ||
+                prev.classList.contains("worked-q") ||
+                prev.tagName === "B"
+            ) {
+                return null;
+            }
+            prev = prev.previousElementSibling;
+        }
+        return null;
+    };
+
+    // 1. All .code-tabs blocks (named solutions inside .worked, or plain .code-tabs)
+    document.querySelectorAll(".code-tabs").forEach((wrap) => {
+        let bar = wrap.querySelector(":scope > .tab-bar");
+        const panes = [...wrap.querySelectorAll(":scope > .tab-pane")];
+        if (!panes.length) return;
+
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.className = "tab-bar";
+            const lang = panes[0].dataset.lang || "text";
+            const tab = document.createElement("span");
+            tab.className = "tab";
+            tab.setAttribute("aria-selected", "true");
+            tab.textContent = LANG_NAMES[lang] || lang;
+            bar.append(tab);
+            wrap.prepend(bar);
+        }
+
+        const titleEl = findSolutionTitle(wrap);
+        const btn = makeToggleBtn();
+
+        if (titleEl) {
+            titleEl.classList.add("solution-title-toggle");
+            titleEl.append(btn);
+            wrap.classList.add("has-solution-title");
+
+            const solBody = document.createElement("div");
+            solBody.className = "solution-body";
+
+            const toMove = [];
+            let cur = titleEl.nextElementSibling;
+            while (cur && cur !== wrap) {
+                toMove.push(cur);
+                cur = cur.nextElementSibling;
+            }
+            toMove.push(wrap);
+
+            let next = wrap.nextElementSibling;
+            while (next) {
+                if (
+                    next.classList.contains("viz") ||
+                    next.classList.contains("code-tabs") ||
+                    next.classList.contains("solution-title-toggle") ||
+                    next.classList.contains("solution-body")
+                ) {
+                    break;
+                }
+                if (/^H[4-6]$/.test(next.tagName)) {
+                    const txt = next.textContent.replace(/#$/, "").trim().toLowerCase();
+                    if (!NON_SOLUTION_HEADINGS.has(txt)) break;
+                }
+                toMove.push(next);
+                next = next.nextElementSibling;
+            }
+
+            titleEl.after(solBody);
+            solBody.append(...toMove);
+
+            const entry = { el: titleEl, body: solBody, btn };
+            solBody.addEventListener("beforematch", () => setCodeOpen(entry, true));
+            setCodeOpen(entry, false);
+            codeBlocks.push(entry);
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setCodeOpen(entry, titleEl.classList.contains("is-code-collapsed"));
+            });
+
+            titleEl.addEventListener("click", (e) => {
+                if (e.target.closest(".code-toggle") || e.target.closest(".headerlink")) return;
+                setCodeOpen(entry, titleEl.classList.contains("is-code-collapsed"));
+            });
+        } else {
+            const body = document.createElement("div");
+            body.className = "code-body";
+            body.append(...panes);
+            wrap.append(body);
+
+            bar.append(btn);
+
+            const entry = { el: wrap, body, btn };
+            body.addEventListener("beforematch", () => setCodeOpen(entry, true));
+            setCodeOpen(entry, false);
+            codeBlocks.push(entry);
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+            });
+
+            bar.addEventListener("click", (e) => {
+                if (e.target.closest(".code-toggle")) return;
+                if (e.target.closest("button.tab")) {
+                    if (wrap.classList.contains("is-code-collapsed")) {
+                        setCodeOpen(entry, true);
+                    }
+                    return;
+                }
+                setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+            });
+        }
+    });
+
+    // 2. Wrap question description elements that appear before the first solution/code
+    document.querySelectorAll(".worked").forEach((card) => {
+        const container = card.querySelector(":scope > .worked-body") || card;
+        const firstSol = container.querySelector(":scope > .solution-title-toggle, :scope > .code-tabs");
+        if (!firstSol) return;
+
+        const descNodes = [];
+        for (const child of [...container.children]) {
+            if (child === firstSol) break;
+            if (
+                child.tagName === "B" ||
+                child.classList.contains("worked-q") ||
+                child.classList.contains("worked-arrow") ||
+                child.classList.contains("viz") ||
+                child.classList.contains("question-desc")
+            ) {
+                continue;
+            }
+            descNodes.push(child);
+        }
+
+        if (descNodes.length) {
+            const descWrap = document.createElement("div");
+            descWrap.className = "question-desc";
+            firstSol.before(descWrap);
+            descWrap.append(...descNodes);
+        }
+    });
+
+    // 3. Standalone <pre><code data-lang="..."> outside .code-tabs and .mermaid-fig
+    document.querySelectorAll("pre").forEach((pre) => {
+        if (pre.closest(".code-tabs") || pre.closest(".mermaid-fig")) return;
+        const code = pre.querySelector(":scope > code");
+        if (!code) return;
+
+        const lang = code.dataset.lang || "text";
+        const label = document.createElement("span");
+        label.className = "pre-code-label";
+        label.textContent = LANG_NAMES[lang] || lang;
+
+        const btn = makeToggleBtn("pre-code-toggle");
+        pre.classList.add("is-collapsible-code");
+        pre.prepend(label);
+        pre.append(btn);
+
+        const entry = { el: pre, body: code, btn };
+        code.addEventListener("beforematch", () => setCodeOpen(entry, true));
+        setCodeOpen(entry, false);
+        codeBlocks.push(entry);
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setCodeOpen(entry, pre.classList.contains("is-code-collapsed"));
+        });
+
+        pre.addEventListener("click", (e) => {
+            if (!pre.classList.contains("is-code-collapsed")) return;
+            if (e.target.closest(".code-toggle")) return;
+            setCodeOpen(entry, true);
+        });
+    });
+
+    // 4. Collapsible animations (.viz)
+    const vizBlocks = [];
+
+    const setVizOpen = (entry, open) => {
+        entry.el.classList.toggle("is-viz-collapsed", !open);
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide animation" : "Show animation";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            const playBtn = entry.body.querySelector(".viz-btn.is-primary");
+            if (playBtn && playBtn.textContent.trim() === "Pause") {
+                playBtn.click();
+            }
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    document.querySelectorAll(".viz").forEach((viz) => {
+        const head = viz.querySelector(":scope > .viz-head");
+        if (!head) return;
+        const rest = [...viz.children].filter((child) => child !== head);
+        if (!rest.length) return;
+
+        const body = document.createElement("div");
+        body.className = "viz-body";
+        body.append(...rest);
+        viz.append(body);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "viz-toggle";
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Show animation");
+        btn.title = "Show animation";
+        btn.innerHTML = TOGGLE_SVG;
+        head.append(btn);
+
+        viz.classList.add("is-collapsible-viz");
+        const entry = { el: viz, body, btn };
+        body.addEventListener("beforematch", () => setVizOpen(entry, true));
+        setVizOpen(entry, false);
+        vizBlocks.push(entry);
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+        });
+
+        head.addEventListener("click", (e) => {
+            if (e.target.closest(".viz-toggle") || e.target.closest("select")) return;
+            setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+        });
+    });
+
+    // 5. Sync with toolbar Expand All / Collapse All and #hash deep links
+    document.addEventListener("click", (e) => {
+        const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
+        if (action === "expand-all") {
+            codeBlocks.forEach((entry) => setCodeOpen(entry, true));
+            vizBlocks.forEach((entry) => setVizOpen(entry, true));
+        } else if (action === "collapse-all") {
+            codeBlocks.forEach((entry) => setCodeOpen(entry, false));
+            vizBlocks.forEach((entry) => setVizOpen(entry, false));
+        }
+    });
+
+    const openHashLeaf = () => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        const codeEntry = codeBlocks.find(
+            (entry) => entry.el === target || entry.el.contains(target) || entry.body.contains(target)
+        );
+        if (codeEntry) setCodeOpen(codeEntry, true);
+        const vizEntry = vizBlocks.find(
+            (entry) => entry.el === target || entry.body.contains(target)
+        );
+        if (vizEntry) setVizOpen(vizEntry, true);
+    };
+    openHashLeaf();
+    window.addEventListener("hashchange", openHashLeaf);
+})();

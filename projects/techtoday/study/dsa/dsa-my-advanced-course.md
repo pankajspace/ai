@@ -23,6 +23,8 @@ The complete Scaler DSA curriculum from first principles: comprehensive theory, 
 
 ## Table of Contents
 
+**Basic**
+
 1. [Problem Solving](#1-problem-solving)
 2. [Time Complexity](#2-time-complexity)
 3. [Arrays](#3-arrays)
@@ -35,6 +37,9 @@ The complete Scaler DSA curriculum from first principles: comprehensive theory, 
 10. [Strings](#10-strings)
 11. [Interview Problems](#11-interview-problems)
 12. [Contest Intermediate DSA](#12-contest-intermediate-dsa)
+
+**Advanced**
+
 13. [Arrays One Dimensional](#13-arrays-one-dimensional)
 14. [Arrays Two Dimensional](#14-arrays-two-dimensional)
 15. [Practice Session Arrays](#15-practice-session-arrays)
@@ -87,6 +92,14 @@ The complete Scaler DSA curriculum from first principles: comprehensive theory, 
 62. [Mandatory Skill Evaluation Test (MSET) DSA](#62-mandatory-skill-evaluation-test-mset-dsa)
 63. [DSA Certification Contest - Winter 2025](#63-dsa-certification-contest-winter-2025)
 
+---
+
+<a id="basic"></a>
+
+## Basic
+
+Core intermediate foundations: number properties, asymptotic complexity, 1D and 2D arrays, prefix sums, carry forward, sliding window, contribution technique, sorting basics, bit manipulation, and strings.
+
 <a id="unit-1"></a>
 
 ## Unit 1 — DSA 1 — Intermediate Problem Solving
@@ -112,7 +125,10 @@ Complexity, arrays, prefix sums, carry forward, sliding window, sorting basics, 
 
 ### Questions
 
-1. Q1. Count factors of a number
+1. Count factors of a number
+
+#### Square-Root Factor Pairing **T(sqrt(A)), S(1)**
+
 ```python
 
 # Input 1 : 5
@@ -188,7 +204,10 @@ function countFactors(A) {
 ```
 
 
-2. Q2. Prime Number Check, Prime Number is a number which has exactly 2 factors. 1 and the number itself.
+2. Prime Number Check, Prime Number is a number which has exactly 2 factors. 1 and the number itself.
+
+#### Factor Count Check (O(sqrt(N))) **T(sqrt(N)), S(1)**
+
 ```python
 
 # Input 1 : isPrime(5)
@@ -254,6 +273,9 @@ function isPrime(N) {
 ### Assignments
 
 1. Count factors of a number
+
+#### Square-Root Factor Pairing **T(sqrt(N)), S(1)**
+
 ```python
 
 # Input 1 : 5
@@ -356,6 +378,9 @@ function countFactors(N) {
 
 
 2. Prime Number Check, Prime Number is a number which has exactly 2 factors. 1 and the number itself.
+
+#### Factor Count Check (O(sqrt(N))) **T(sqrt(N)), S(1)**
+
 ```python
 
 # Input 1 : 5
@@ -419,6 +444,9 @@ function isPrime(N) {
 ### Problems
 
 1. Find Perfect Number, Perfect Number is a positive integer which is equal to the sum of its proper positive divisors.
+
+#### Solution — Is Perfect **T(A), S(1)**
+
 ```python
 
 # Input 1 : 6
@@ -520,6 +548,9 @@ function isPerfect(A) {
 
 
 2. Count Prime Numbers below given number
+
+#### Trial Division per Number **T(N * sqrt(N)), S(1)**
+
 ```python
 
 # Input 1 : 10
@@ -696,7 +727,10 @@ $O(1) < O(\log \log n) < O(\log n) < O(\sqrt{n}) < O(n) < O(n \log n) < O(n^2) <
 
 ### Questions
 
-1. Q1. Reversing an array involves swapping elements from the start and end.
+1. Reversing an array involves swapping elements from the start and end.
+
+#### In-Place Two-Pointer Swap **T(N), S(1)**
+
 ```python
 
 # Input 1 : reverse([1, 2, 3, 4, 5], 0, 4)
@@ -770,7 +804,10 @@ function reverse(Arr, start, end){
 ```
 
 
-2. Q2. Rotating an array involves reversing segments of the array.
+2. Rotating an array involves reversing segments of the array.
+
+#### Three-Step Array Reversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : rotateArray([1, 2, 3, 4, 5], 2)
@@ -863,7 +900,10 @@ function rotateArray(A, B) {
 
 ### Assignments
 
-1. Good Pair / Check if pair of elements have given sum exists in the array | Set
+1. Good Pair / Check if pair of elements have given sum exists in the array
+
+#### Set **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4], B = 7
@@ -941,6 +981,9 @@ function goodPair(A, B) {
 
 
 2. Reverse Array in a Range
+
+#### Solution — Reverse **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = 2, C = 4
@@ -1020,6 +1063,9 @@ function reverse(A, B, C) {
 
 
 3. Array Rotation
+
+#### Solution — Rotate **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = 2
@@ -1112,6 +1158,9 @@ function rotate(A, B) {
 
 
 4. Sum of Max & Min in an Array
+
+#### Solution — Sum Max Min **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -1195,6 +1244,9 @@ function sumMaxMin(A) {
 ### Problems
 
 1. Linear Search - Multiple Occurrences / Count of occurrences of an element in an array
+
+#### Solution — Count Occrrences **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5], B = 1
@@ -1264,6 +1316,9 @@ function countOccrrences(A, B) {
 
 
 2. Time to Equality. Find minimum time to make all elements equal by incrementing elements by 1
+
+#### Solution — Time To Equality **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -1345,6 +1400,9 @@ function timeToEquality(A) {
 
 
 3. Count of elements in an Array which have at least one element greater than itself
+
+#### Solution — Count Greater **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [3, 1, 2]
@@ -1426,6 +1484,9 @@ function countGreater(A) {
 
 
 4. Find Second Largest Element in an Array
+
+#### Solution — Find Second Largest **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -1527,7 +1588,10 @@ function findSecondLargest(A) {
 
 ### Questions
 
-1. Q1. Create a prefix sum array.
+1. Create a prefix sum array.
+
+#### Prefix Sum Construction **T(n), S(n)**
+
 ```python
 
 # Input 1 : createPrefixSumArray([2, 3, 1, 6, 4, 5])
@@ -1593,7 +1657,10 @@ function createPrefixSumArray(A) {
 ```
 
 
-2. Q2. Create a prefix sum array to calculate the sum of elements in a given range.
+2. Create a prefix sum array to calculate the sum of elements in a given range.
+
+#### Solution — Create Prefix Sum Array Alt **T(n), S(n)**
+
 ```python
 
 # Input 1 : createPrefixSumArray([2, 3, 1, 6, 4, 5])
@@ -1681,7 +1748,10 @@ function createPrefixSumArrayAlt(A) {
 ```
 
 
-3. Q3. Create a prefix sum array to calculate the sum of even indexed elements in a given range.
+3. Create a prefix sum array to calculate the sum of even indexed elements in a given range.
+
+#### Solution — Prefix Sum Even **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : "prefixSumEven", prefixSumEven([2, 3, 1, 6, 4, 5], [[1, 3], [2, 5], [0, 4], [3, 3]])
@@ -1768,7 +1838,10 @@ function prefixSumEven(A, Q) {
 ```
 
 
-4. Q4. Create a prefix sum array to calculate the sum of odd indexed elements in a given range.
+4. Create a prefix sum array to calculate the sum of odd indexed elements in a given range.
+
+#### Solution — Prefix Sum Odd **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : "prefixSumOdd", prefixSumOdd([2, 3, 1, 6, 4, 5], [[1, 3], [2, 5], [0, 4], [3, 3]])
@@ -1855,7 +1928,10 @@ function prefixSumOdd(A, Q) {
 ```
 
 
-5. Q5. Find the number of special indices in an array. Special indices are indices such that removing an element at that index makes the sum of even indexed elements equal to the sum of odd indexed elements.
+5. Find the number of special indices in an array. Special indices are indices such that removing an element at that index makes the sum of even indexed elements equal to the sum of odd indexed elements.
+
+#### Solution — Count Special Indices Optimized **T(n), S(n)**
+
 ```python
 
 # Input 1 : "specialIndex", specialIndex([4, 3, 2, 7, 6, -2])
@@ -2097,6 +2173,9 @@ function countSpecialIndicesOptimized(A) {
 ### Assignments
 
 1. Range Sum Query / Sum of elements in a given range.
+
+#### Solution — Prefix Sum **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = [[1, 3], [2, 4]]
@@ -2191,6 +2270,9 @@ function prefixSum(A, Q) {
 
 
 2. Find the number of special indices in an array. Special indices are indices such that removing an element at that index makes the sum of even indexed elements equal to the sum of odd indexed elements.
+
+#### Solution — Prefix Sum Even **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : "prefixSumEven", prefixSumEven([2, 3, 1, 6, 4, 5], [[1, 3], [2, 5], [0, 4], [3, 3]])
@@ -2278,6 +2360,9 @@ function prefixSumEven(A, Q) {
 
 
 3. In place prefix sum.
+
+#### In-Place Prefix Sum **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -2343,6 +2428,9 @@ function inPlacePrefixSum(A) {
 ### Problems
 
 1. Equilibrium index of an array. Sum of elements at lower indexes is equal to the sum of elements at higher indexes.
+
+#### Solution — Equilibrium Index Prefix Sum **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [-7, 1, 5, 2, -4, 3, 0]
@@ -2442,7 +2530,10 @@ Carry forward allows computing properties of subarrays or pairs in a single line
 
 ### Questions
 
-1. Q1. Count of pairs of two given characters in an array | Carry Forward technique.
+1. Count of pairs of two given characters in an array
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [b, a, a, g, d, c, a, g]
@@ -2519,7 +2610,10 @@ function countOfPairs(A) {
 ```
 
 
-2. Q2. Print elements of the subarray that starts from the start index and ends at the end index | Simple iteration
+2. Print elements of the subarray that starts from the start index and ends at the end index
+
+#### Simple iteration **T(N), S(1)**
+
 ```python
 
 # Input 1 : A[i]
@@ -2574,7 +2668,10 @@ printSubarray([1, 2, 3, 4, 5], 1, 3); // 2, 3, 4
 ```
 
 
-3. Q3. Print all possible subarrays of the array. No optimised solution available | Brute Force
+3. Print all possible subarrays of the array. No optimised solution available
+
+#### Brute Force **T(N^3), S(N^3)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -2650,7 +2747,10 @@ function printAllSubarrays(A) {
 ```
 
 
-4. Q4. Smallest subarray containing min and max elements | Carry Forward technique.
+4. Smallest subarray containing min and max elements
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 1, 3, 4, 6, 4, 6, 3]
@@ -2774,7 +2874,10 @@ function smallestSubarrayContainingMinMax(A) {
 ```
 
 
-5. Q5. Best Time to Buy and Sell Stocks 1 | Carry Forward technique.
+5. Best Time to Buy and Sell Stocks 1
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2]
@@ -2943,7 +3046,10 @@ function maxProfit(A) {
 
 ### Assignments
 
-1. Closest MinMax Subarray / Smallest subarray containing min and max elements | Carry Forward technique
+1. Closest MinMax Subarray / Smallest subarray containing min and max elements
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : [1, 3, 2]
@@ -3067,7 +3173,10 @@ function smallestSubarrayContainingMinMax(A) {
 ```
 
 
-2. Subarray in a given range | Simple iteration
+2. Subarray in a given range
+
+#### Simple iteration **T(N), S(1)**
+
 ```python
 
 # Input 1 : [1, 2, 3, 4, 5], B = 1, C = 3
@@ -3145,7 +3254,10 @@ function subarrayInRange(A, B, C) {
 ```
 
 
-3. Generate all subarrays | Brute Force
+3. Generate all subarrays
+
+#### Brute Force **T(N^3), S(N^3)**
+
 ```python
 
 # Input 1 : [1, 2, 3]
@@ -3221,7 +3333,10 @@ function printAllSubarrays(A) {
 ```
 
 
-4. Special Subsequence "AG" / Count of pairs of two given characters in an array | Carry Forward technique
+4. Special Subsequence "AG" / Count of pairs of two given characters in an array
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : ABCGAG
@@ -3297,7 +3412,10 @@ function countOfPairs(A) {
 
 ### Problems
 
-1. Pick from both sides in given no of operations, maximize the picked elements sum | Carry Forward (Prefix + Suffix) | Sliding window Fixed
+1. Pick from both sides in given no of operations, maximize the picked elements sum
+
+#### Carry Forward (Prefix + Suffix) | Sliding window Fixed **T(B), S(1)**
+
 ```python
 
 # Input 1 : A = [5, -2, 3, 1, 2], B = 3
@@ -3427,7 +3545,10 @@ const B2 = 4;
 ```
 
 
-2. Leaders in an array. An element is a leader if it is strictly greater than all the elements to its right side. | Carry Forward technique
+2. Leaders in an array. An element is a leader if it is strictly greater than all the elements to its right side
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : [16, 17, 4, 3, 5, 2]
@@ -3509,7 +3630,10 @@ function findLeaders(A) {
 ```
 
 
-3. Best Time to Buy and Sell Stocks 1 / Maximum profit | Carry Forward technique
+3. Best Time to Buy and Sell Stocks 1 / Maximum profit
+
+#### Carry Forward technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : [1, 4, 5, 2, 4]
@@ -3634,7 +3758,7 @@ A[2] = -1  ──> -1 * (2 + 1) * (3 - 2) = -1 * 3 * 1 =  -3
 
 ### Questions
 
-1. Q1. Print subarrays sums & total sum starting from given index | Carry Forward Technique: O(N), O(1)
+1. Print subarrays sums & total sum starting from given index
 ```text
 Carry Forward Subarray Sums from start index 3:
 Array A:
@@ -3650,6 +3774,9 @@ Subarray [3..5] : [7, -9, 4]            ──> Subarray Sum = -2 + 4 =  2  (Tot
 Subarray [3..6] : [7, -9, 4, 3]         ──> Subarray Sum = 2 + 3  =  5  (Total: 12)
 Subarray [3..7] : [7, -9, 4, 3, -2]     ──> Subarray Sum = 5 + -2 =  3  (Total: 15)
 ```
+
+#### Carry Forward Technique: O(N), O(1) **T(N), S(1)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -3722,7 +3849,7 @@ printSubarraysSumsFromIndex([1, 2, 3, 4], 0); // [1] [1, 2] [1, 2, 3] [1, 2, 3, 
 ```
 
 
-2. Q2. Find sum of all subarrays sums
+2. Find sum of all subarrays sums
    - Brute Force Approach: O(N^3), O(1)
    - Prefix Sum: O(N^2), O(N)
    - Carry Forward Technique: O(N^2), O(1)
@@ -3749,6 +3876,9 @@ A[2] = -1  ──> -1 * (2 + 1) * (3 - 2) = -1 * 3 * 1 =  -3
                                       ──────────────────
                                Total Sum of Subarrays =  47
 ```
+
+#### Solution — Sum Of All Subarrays **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : [1, 2, 3]
@@ -3814,7 +3944,10 @@ function sumOfAllSubarrays(A) {
 ```
 
 
-3. Q3. Print and Count all Subarrays of given length K | While Loop: O(N), O(1)
+3. Print and Count all Subarrays of given length K
+
+#### While Loop: O(N), O(1) **T(N), S(1)**
+
 ```python
 
 # Input 1 : `Start index: ${start}, End index: ${end}`
@@ -3898,10 +4031,13 @@ function countSubarraysOfLengthK(A, K) {
 ```
 
 
-4. Q4. Find maximum subarray sum of length K
+4. Find maximum subarray sum of length K
    - Brute Force Approach: O(N*K), O(1)
    - Prefix Sum: O(N), O(N)
    - Sliding Window Fixed: O(N), O(1)
+
+#### Fixed-Size Sliding Window **T(N), S(1)**
+
 ```python
 
 # Input 1 : [1, 2, 3, 4, 5], K = 3
@@ -3978,7 +4114,10 @@ function maxSubarraySum(A, K) {
 ```
 
 
-5. Count of subarrays with sum less than or equal to given sum. All numbers are positive. | Sliding Window Dynamic / Two Pointers: O(N), O(1)
+5. Count of subarrays with sum less than or equal to given sum. All numbers are positive
+
+#### Sliding Window Dynamic / Two Pointers: O(N), O(1) **T(N), S(1)**
+
 ```python
 
 # Input 1 : "Count of subarrays:", countSubarraysWithSum(arr1, target1)
@@ -4101,7 +4240,10 @@ const target2 = 10;
 
 ### Assignments
 
-1. Maximum Subarray Sum less than or equal to given sum  | Brute Force | Sliding Window Dynamic
+1. Maximum Subarray Sum less than or equal to given sum
+
+#### Brute Force | Sliding Window Dynamic **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 5
@@ -4220,7 +4362,7 @@ const arr2 = [2, 2, 2], targetSum2 = 1;
 ```
 
 
-2. Sum of All Subarrays | Contribution technique.
+2. Sum of All Subarrays
 ```text
 Optimal Solution — Contribution Technique:
 Array A = [ 6,   8,  -1 ]
@@ -4243,6 +4385,9 @@ A[2] = -1  ──> -1 * (2 + 1) * (3 - 2) = -1 * 3 * 1 =  -3
                                       ──────────────────
                                Total Sum of Subarrays =  47
 ```
+
+#### Contribution technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -4312,7 +4457,10 @@ function sumOfAllSubarraysSums(A) {
 ```
 
 
-3. Subarray with given sum and length | Sliding Window Fixed
+3. Subarray with given sum and length
+
+#### Sliding Window Fixed **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [4, 3, 2, 6, 1], B = 3, C = 11
@@ -4412,7 +4560,10 @@ function subarrayWithGivenSum(arr, subarrayLength, targetSum) {
 
 ### Problems
 
-1. Good Subarrays | Brute Force (Carry forward technique) | Fenwick Tree (BIT) + Coordinate Compression.
+1. Good Subarrays
+
+#### Brute Force (Carry forward technique) | Fenwick Tree (BIT) + Coordinate Compression **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = 4
@@ -4663,7 +4814,10 @@ const B4 = 65;
 ```
 
 
-2. Subarray with least average | Sliding Window Fixed.
+2. Subarray with least average
+
+#### Sliding Window Fixed **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [3, 7, 90, 20, 10, 50, 40], B = 3
@@ -4781,7 +4935,10 @@ function subarrayWithLeastAverage(A, B) {
 ```
 
 
-3. Counting Subarrays with Sum Less Than given Number | Brute Force (Carry forward technique) | Sliding Window Dynamic / Two Pointers.
+3. Counting Subarrays with Sum Less Than given Number
+
+#### Brute Force (Carry forward technique) | Sliding Window Dynamic / Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [2, 5, 6]
@@ -4955,7 +5112,7 @@ Sorted:    [ 10, 13, 14, 29, 37 ]
 
 ### Questions
 
-1. Q1. Minimize the cost to empty an array | Sorting & Contribution | Sorting & Prefix sum
+1. Minimize the cost to empty an array
 ```text
 Cost Breakdown for Emptying Array of 4 elements [a, b, c, d]:
 Remove 1st element 'a' : cost = a + b + c + d
@@ -4978,6 +5135,9 @@ Assign the largest values to the smallest multipliers!
   d (smallest) * 4
 => Strategy: Sort the array in DESCENDING order!
 ```
+
+#### Sorting & Contribution | Sorting & Prefix sum **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : [3, 1, 2, 4]
@@ -5041,7 +5201,10 @@ function minCostToEmptyArray(arr) {
 ```
 
 
-2. Q2. Find count of Noble Integers | Sorting
+2. Find count of Noble Integers
+
+#### Sorting **T(O(N log N) due to sorting), S(1) auxiliary space (or O(log N) / O(N) depending on sort implementation)**
+
 ```python
 
 # Input 1 : [-3, 0, 2, 5]
@@ -5105,7 +5268,10 @@ function countNobleIntegers(arr) {
 ```
 
 
-3. Q3. Find count of Nobel integers (Not Distinct) | Sorting
+3. Find count of Nobel integers (Not Distinct)
+
+#### Sorting **T(nlogn), S(n)**
+
 ```python
 
 # Input 1 : [0, 2, 2, 3, 3, 6]
@@ -5186,7 +5352,10 @@ function countNobleIntegers(arr) {
 ```
 
 
-4. Q4. Selection Sort
+4. Selection Sort
+
+#### Solution — Selection Sort **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : selectionSort([3, 1, 2, 4])
@@ -5279,7 +5448,10 @@ function selectionSort(arr) {
 ```
 
 
-5. Q5. Insertion Sort
+5. Insertion Sort
+
+#### Solution — Insertion Sort **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : insertionSort([3, 1, 2, 4])
@@ -5367,7 +5539,10 @@ function insertionSort(arr) {
 ```
 
 
-6. Q6. Bubble Sort
+6. Bubble Sort
+
+#### Solution — Bubble Sort **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : "Original array:", numbers
@@ -5475,7 +5650,7 @@ bubbleSort(numbers);
 
 ### Assignments
 
-1. Minimum cost to remove all elements | Sorting & contribution.
+1. Minimum cost to remove all elements
 ```text
 Cost Breakdown for Emptying Array of 4 elements [a, b, c, d]:
 Remove 1st element 'a' : cost = a + b + c + d
@@ -5498,6 +5673,9 @@ Assign the largest values to the smallest multipliers!
   d (smallest) * 4
 => Strategy: Sort the array in DESCENDING order!
 ```
+
+#### Sorting & contribution **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : [3, 1, 2, 4]
@@ -5561,7 +5739,10 @@ function minCostToEmptyArray(arr) {
 ```
 
 
-2. Nobel number in an array | Sorting.
+2. Nobel number in an array
+
+#### Sorting **T(nlogn), S(1)**
+
 ```python
 
 # Input 1 : [3, 2, 1, 3]
@@ -5639,7 +5820,10 @@ function nobelNumber(A) {
 ```
 
 
-3. Kth smallest element | Sorting.
+3. Kth smallest element
+
+#### Sorting **T(nlogn), S(n)**
+
 ```python
 
 # Input 1 : A = [2, 1, 4, 3, 2], B = 3
@@ -5693,7 +5877,10 @@ function kthSmallestElement(A, B) {
 
 ### Problems
 
-1. Check Arithmetic Progression | Sorting.
+1. Check Arithmetic Progression
+
+#### Sorting **T(nlogn), S(n)**
+
 ```python
 
 # Input 1 : [3, 5, 1]
@@ -5767,7 +5954,10 @@ function checkArithmeticProgression(A) {
 
 ### Questions
 
-1. Q1. Creating and printing a 2D Array
+1. Creating and printing a 2D Array
+
+#### Nested Loops Matrix Traversal **T(N*M), S(N*M)**
+
 ```python
 
 # Input 1 : str
@@ -5837,7 +6027,10 @@ for (let i = 0; i < rows; i++) {
 ```
 
 
-2. Q2. Given a matrix print row-wise sum
+2. Given a matrix print row-wise sum
+
+#### Row-Major Traversal **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : str
@@ -5912,7 +6105,10 @@ function rowWiseSum(arr) {
 ```
 
 
-3. Q3. Given a matrix print col-wise sum
+3. Given a matrix print col-wise sum
+
+#### Column-Major Traversal **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : str
@@ -5986,7 +6182,10 @@ function colWiseSum(arr) {
 ```
 
 
-4. Q4. Given a square matrix print principal diagonal
+4. Given a square matrix print principal diagonal
+
+#### Single-Loop Diagonal Traversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : printMainDiagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
@@ -6048,7 +6247,10 @@ function printMainDiagonal(arr){
 ```
 
 
-5. Q5. Given a square matrix print anti-diagonal
+5. Given a square matrix print anti-diagonal
+
+#### Two-Pointer Anti-Diagonal Traversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : str
@@ -6137,7 +6339,10 @@ const matrix = [
 ```
 
 
-6. Q6. Print all anti-diagonals in a rec matrix (right to left)
+6. Print all anti-diagonals in a rec matrix (right to left)
+
+#### Top-Row & Right-Column Anti-Diagonals **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : str
@@ -6258,7 +6463,10 @@ const matrix2 = [
 ```
 
 
-7. Q7. Transpose of a square matrix
+7. Transpose of a square matrix
+
+#### Solution — Transpose **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : transpose(matrix)
@@ -6350,7 +6558,10 @@ const matrix = [
 ```
 
 
-8. Q8. Rotate a matrix to 90 degree clockwise
+8. Rotate a matrix to 90 degree clockwise
+
+#### Solution — Rotate Matrix **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : rotateMatrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
@@ -6457,7 +6668,10 @@ const matrix = [
 ```
 
 
-9. Q9. Sum of main diagonal elements of a matrix
+9. Sum of main diagonal elements of a matrix
+
+#### Solution — Main Diagonal Sum **T(n), S(1)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -6533,6 +6747,9 @@ console.log(mainDiagonalSum([
 ### Assignments
 
 1. Column Sum
+
+#### Solution — Col Wise Sum **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6]]
@@ -6601,6 +6818,9 @@ function colWiseSum(arr) {
 
 
 2. Main Diagonal Sum
+
+#### Solution — Print Main Diagonal **T(N), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -6663,6 +6883,9 @@ function printMainDiagonal(arr){
 
 
 3. Anti Diagonals Array
+
+#### Solution — Print Anti Diagonals **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -6778,6 +7001,9 @@ const matrix2 = [
 
 
 4. Matrix Transpose Rectangular
+
+#### Solution — Transpose **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -6872,6 +7098,9 @@ const matrix = [
 
 
 5. Rotate Matrix
+
+#### Solution — Rotate Matrix **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -6978,6 +7207,9 @@ const matrix = [
 ### Problems
 
 1. Matrix Scalar Product
+
+#### Solution — Scalar Product **T(n*m), S(n*m)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6]], 2
@@ -7061,6 +7293,9 @@ console.log(scalarProduct(
 
 
 2. Add the matrices
+
+#### Solution — Sum Matrices **T(n*m), S(n*m)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6]], [[9, 8, 7], [6, 5, 4]]
@@ -7146,6 +7381,9 @@ console.log(sumMatrices(
 
 
 3. Minor Diagonal Sum
+
+#### Solution — Minor Diagonal Sum **T(n), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -7212,6 +7450,9 @@ function minorDiagonalSum(A) {
 
 
 4. Row Sum
+
+#### Solution — Row Wise Sum **T(N*M), S(1)**
+
 ```python
 
 # Input 1 : [[1, 2, 3], [4, 5, 6]]
@@ -7317,6 +7558,9 @@ a   b   a & b   a | b   a ^ b   ~a
 ### Questions
 
 1. Binary to Decimal Conversion
+
+#### Positional Base-2 Accumulation **T(log n), S(1)**
+
 ```python
 
 # Input 1 : decimalNumber
@@ -7391,6 +7635,9 @@ binaryToDecimal(1101) // 13
 
 
 2. Decimal to Binary Conversion
+
+#### Repeated Division by 2 **T(log n), S(1)**
+
 ```python
 
 # Input 1 : decimalNumber
@@ -7465,6 +7712,9 @@ binaryToDecimal(1101) // 13
 
 
 3. Addition of Decimal Numbers
+
+#### Solution — Add Decimal Numbers **T(log n), S(1)**
+
 ```python
 
 # Input 1 : sum
@@ -7551,6 +7801,9 @@ addDecimalNumbers(193, 456) // 649
 
 
 4. Addition of Binary Numbers
+
+#### Solution — Add Binary Numbers **T(log n), S(1)**
+
 ```python
 
 # Input 1 : sum
@@ -7638,6 +7891,9 @@ addBinaryNumbers(1011, 1101) // 11000
 ### Assignments
 
 1. Add Binary Strings
+
+#### Solution — Add Binary **T(O(max(n, m)), where n and m are the lengths of the input strings), S(max(n, m))**
+
 ```python
 
 # Input 1 : A = "11", B = "1
@@ -7753,7 +8009,10 @@ const ans2 = addBinary('1010110111001101101000', '1000011011000000111100110') //
 
 ### Questions
 
-1. Q1. Toggling case of a string | String data type.
+1. Toggling case of a string
+
+#### String data type **T(N), S(N)**
+
 ```python
 
 # Input 1 : toggleCaseString("Hello")
@@ -7840,7 +8099,10 @@ function toggleCaseString(str) {
 ```
 
 
-2. Q2. Toggling case of a string | Bit manipulation.
+2. Toggling case of a string
+
+#### Bit manipulation **T(N), S(N)**
+
 ```python
 
 # Input 1 : toggleCaseString("Hello")
@@ -7919,7 +8181,10 @@ function toggleCaseString(str) {
 ```
 
 
-3. Q3. Checking whether the given substring is palindrome or not | Two Pointers
+3. Checking whether the given substring is palindrome or not
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : isPalindrome("abccbad", 0, 6)
@@ -7991,7 +8256,10 @@ function isPalindrome(str, startIndex, endIndex) {
 ```
 
 
-4. Q4. Longest palindrome substring | Two Pointers
+4. Longest palindrome substring
+
+#### Two Pointers **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : longestPalindromeSubstring("abccbad")
@@ -8112,7 +8380,10 @@ function longestPalindromeSubstring(str) {
 ```
 
 
-5. Q5. Longest palindrome substring | Manacher's algorithm.
+5. Longest palindrome substring
+
+#### Manacher's algorithm **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : longestPalindromeSubstring("abccbad")
@@ -8252,7 +8523,10 @@ function longestPalindromeSubstring(str) {
 
 ### Assignments
 
-1. Toggling Case of each character in a string | Bit Manipulation
+1. Toggling Case of each character in a string
+
+#### Bit Manipulation **T(N), S(N)**
+
 ```python
 
 # Input 1 : / Output
@@ -8329,7 +8603,10 @@ function toggleCaseString(str) {
 ```
 
 
-2. Reverse the string | String Methods
+2. Reverse the string
+
+#### String Methods **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -8397,7 +8674,10 @@ function reverseString(str) {
 ```
 
 
-3. Reverse the sentence | String Methods
+3. Reverse the sentence
+
+#### String Methods **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -8465,7 +8745,10 @@ function reverseSentence(str) {
 ```
 
 
-4. Longest palindrome substring | Two Pointers
+4. Longest palindrome substring
+
+#### Two Pointers **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -8577,7 +8860,10 @@ function longestPalindromeSubstring(str) {
 
 ### Problems
 
-1. Longest common prefix in an array of strings | Simple Iteration
+1. Longest common prefix in an array of strings
+
+#### Simple Iteration **T(N * M), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -8657,7 +8943,10 @@ function longestCommonPrefix(strs) {
 ```
 
 
-2. Count occurrences of a given substring in a string | String Methods
+2. Count occurrences of a given substring in a string
+
+#### String Methods **T(N * M), S(M)**
+
 ```python
 
 # Input 1 : / Output
@@ -8748,7 +9037,10 @@ function countOccurrences(A, sub) {
 ```
 
 
-3. Count all the substrings of a string starting with a vowel | Set
+3. Count all the substrings of a string starting with a vowel
+
+#### Set **T(N), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -8833,7 +9125,10 @@ function countVowelSubstrings(A) {
 ```
 
 
-4. Check if the given string contains all alphanumeric characters | Simple Iteration
+4. Check if the given string contains all alphanumeric characters
+
+#### Simple Iteration **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -8917,7 +9212,10 @@ function isAlphanumeric(str) {
 
 ### Questions
 
-1. Q1. Length of longest consecutive 1's after replacement of 0 to 1 only once | Arrays Miscellaneous
+1. Length of longest consecutive 1's after replacement of 0 to 1 only once
+
+#### Arrays Miscellaneous **T(n), S(1)**
+
 ```python
 
 # Input 1 : longestConsecutiveOnesReplace([0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0])
@@ -9035,7 +9333,10 @@ function longestConsecutiveOnesReplace(arr) {
 ```
 
 
-2. Q2. Length of longest consecutive 1's after swapping 0 to 1 only once | Arrays Miscellaneous
+2. Length of longest consecutive 1's after swapping 0 to 1 only once
+
+#### Arrays Miscellaneous **T(n), S(1)**
+
 ```python
 
 # Input 1 : longestConsecutiveOnesSwap([0, 1, 1, 0, 1, 1, 0, 0])
@@ -9182,7 +9483,10 @@ function longestConsecutiveOnesSwap(arr) {
 ```
 
 
-3. Q3. Majority Element | Boyer-Moore Voting Algorithm
+3. Majority Element
+
+#### Boyer-Moore Voting Algorithm **T(N), S(1)**
+
 ```python
 
 # Input 1 : findMajorityElement([2, 2, 1, 1, 1, 2, 2])
@@ -9291,7 +9595,10 @@ function findMajorityElement(arr) {
 ```
 
 
-4. Q4. Matrix replace every row and column with 0 if any element is 0 | Matrix
+4. Matrix replace every row and column with 0 if any element is 0
+
+#### Matrix **T(n * m), S(1)**
+
 ```python
 
 # Input 1 : rowToColumnZero([[1, 1, 1], [1, 0, 1], [1, 1, 1]])
@@ -9420,7 +9727,10 @@ function rowToColumnZero(matrix) {
 
 ### Assignments
 
-1. Length of longest consecutive ones after swapping 0 to 1 only once | Arrays Miscellaneous
+1. Length of longest consecutive ones after swapping 0 to 1 only once
+
+#### Arrays Miscellaneous **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -9560,7 +9870,10 @@ function longestConsecutiveOnesSwap(A) {
 ```
 
 
-2. Majority Element | Boyer-Moore Voting Algorithm
+2. Majority Element
+
+#### Boyer-Moore Voting Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -9670,7 +9983,10 @@ function majorityElement(A) {
 ```
 
 
-3. Count Increasing Triplets | Arrays Miscellaneous
+3. Count Increasing Triplets
+
+#### Arrays Miscellaneous **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -9772,7 +10088,10 @@ function countIncreasingTriplets(A) {
 
 ### Problems
 
-1. N/3 Repeat Number | Boyer-Moore Voting Algorithm
+1. N/3 Repeat Number
+
+#### Boyer-Moore Voting Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -9903,7 +10222,10 @@ function repeatedNumber(A) {
 ```
 
 
-2. Check anagrams | Sorting
+2. Check anagrams
+
+#### Sorting **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -9987,7 +10309,10 @@ function checkAnagrams(A, B) {
 ```
 
 
-3. Colorful Number | Set
+3. Colorful Number
+
+#### Set **T(L^2), S(L^2)**
+
 ```python
 
 # Input 1 : / Output
@@ -10108,7 +10433,10 @@ function isColorful(A) {
 
 ### Questions
 
-1. Toggle String | Strings
+1. Toggle String
+
+#### Strings **T(N), S(N)**
+
 ```python
 
 # Input 1 : toggleString("Hello World")
@@ -10168,7 +10496,10 @@ function toggleString(str) {
 ```
 
 
-2. Prefix Sum of counter | Prefix Sums
+2. Prefix Sum of counter
+
+#### Prefix Sums **T(N + Q), S(N)**
+
 ```python
 from collections import Counter
 
@@ -10243,7 +10574,10 @@ function prefixSumCounter(A, B) {
 ```
 
 
-3. Range Sum Query of average | Sliding Window
+3. Range Sum Query of average
+
+#### Sliding Window **T(N), S(1)**
+
 ```python
 
 # Input 1 : rangeSumQueryAverage([1, 2, 3, 4, 5], 3, 2)
@@ -10325,7 +10659,10 @@ function rangeSumQueryAverage(A, B, C) {
 ```
 
 
-4. Reverse vowels in a string | Strings
+4. Reverse vowels in a string
+
+#### Strings **T(N), S(N)**
+
 ```python
 
 # Input 1 : reverseVowels("hello")
@@ -10414,7 +10751,10 @@ function reverseVowels(str) {
 ```
 
 
-5. Rotate a matrix by 90 degrees | 2D Arrays
+5. Rotate a matrix by 90 degrees
+
+#### 2D Arrays **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 2], [3, 4]]
@@ -10484,7 +10824,10 @@ function rotateMatrix(A) {
 ```
 
 
-6. Amazing Subarrays | Contribution Technique
+6. Amazing Subarrays
+
+#### Contribution Technique **T(N), S(1)**
+
 ```python
 
 # Input 1 : amazingSubstrings("aeiou")
@@ -10557,7 +10900,10 @@ function amazingSubstrings(S) {
 ```
 
 
-7. Jenny and Negative numbers / Longest negative subarray | Kadane's Algorithm
+7. Jenny and Negative numbers / Longest negative subarray
+
+#### Kadane's Algorithm **T(N), S(1)**
+
 ```python
 
 # Input 1 : longestNegativeSubarray([-1, -2, -3, 4, 5, -6, -7])
@@ -10636,7 +10982,10 @@ function longestNegativeSubarray(A) {
 ```
 
 
-8. Bob the Builder | Prefix Sum
+8. Bob the Builder
+
+#### Prefix Sum **T(N + Q), S(N)**
+
 ```python
 
 # Input 1 : bobTheBuilder([1, 101, 201, 3], [[1, 2], [1, 4]])
@@ -10773,6 +11122,14 @@ function bobTheBuilder(A, B) {
 
 *No additional homework problems for this session.*
 
+---
+
+<a id="advanced"></a>
+
+## Advanced
+
+In-depth data structures, algorithms, practice sessions, and contests: advanced arrays, bit manipulation, recursion, modular arithmetic, hashing internals, custom sorting, binary search on answer, linked lists, stacks, queues, binary trees, BSTs, Morris traversal, LCA, combinatorics, two pointers, backtracking, heaps, greedy, dynamic programming, and graphs.
+
 <a id="unit-2"></a>
 
 ## Unit 2 — DSA 2 — Advanced Arrays, Recursion & Sorting
@@ -10808,7 +11165,10 @@ Kadane's Algorithm finds the **optimal contiguous subarray** in $O(N)$ time and 
 
 ### Questions
 
-1. Q1. Find Maximum Subarray Sum i.e. The subarray with maximum sum | brute force.
+1. Find Maximum Subarray Sum i.e. The subarray with maximum sum
+
+#### brute force **T(n^3), S(1)**
+
 ```python
 
 # Input 1 : findMaximumSubarraySum([1, 2, 3, -9, 5])
@@ -10892,7 +11252,10 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-2. Q2. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Prefix Sum.
+2. Find Maximum Subarray Sum i.e. The subarray with maximum sum
+
+#### Prefix Sum **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : findMaximumSubarraySum([1, 2, 3, -9, 5])
@@ -10989,7 +11352,10 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-3. Q3. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Carry Forward.
+3. Find Maximum Subarray Sum i.e. The subarray with maximum sum
+
+#### Carry Forward **T(n^2), S(1)**
+
 ```python
 
 # Input 1 : findMaximumSubarraySum([1, 2, 3, -9, 5])
@@ -11068,7 +11434,7 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-4. Q4. Find Maximum Subarray Sum i.e. The subarray with maximum sum | Kadane's Algorithm.
+4. Find Maximum Subarray Sum i.e. The subarray with maximum sum
 ```text
 Kadane's Algorithm Local Extend vs. Restart Decision:
 At each index i:
@@ -11084,6 +11450,9 @@ maxSum:     -2     1     1     4     4     5     6     6     6
 
 Max contiguous subarray = [4, -1, 2, 1] with maximum sum = 6.
 ```
+
+#### Kadane's Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : findMaximumSubarraySum([1, 2, 3, -9, 5])
@@ -11179,7 +11548,7 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-5. Q5. Zero Based Queries I (Perform multiple Queries from i to last index) (Beggars Outside Temple) | Prefix Sum.
+5. Zero Based Queries I (Perform multiple Queries from i to last index) (Beggars Outside Temple)
 ```text
 Difference Array Technique (Range Update in O(1)):
 Initial array of size N = 5 (all zeros): [ 0, 0, 0, 0, 0 ]
@@ -11196,6 +11565,9 @@ P[3] = 10 + 0                     ──>  10  (Index 3 updated)
 P[4] = 10 + (-10)                 ──>   0  (Restored to 0!)
 Final Array: [ 0, 10, 10, 10, 0 ]
 ```
+
+#### Prefix Sum **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : arr
@@ -11290,7 +11662,10 @@ let queries2 = [[1, 2], [0, 3], [4, 5], [0, -6]];
 ```
 
 
-6. Q6. Zero Based Queries II (Perform multiple Queries from index i to j) (Beggars Outside Temple) | Prefix Sum.
+6. Zero Based Queries II (Perform multiple Queries from index i to j) (Beggars Outside Temple)
+
+#### Prefix Sum **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : arr
@@ -11379,7 +11754,7 @@ let queries = [[1, 3, 2], [5, 6, -1], [2, 5, 5], [0, 1, 4]];
 ```
 
 
-7. Q7. Merge Overlapping Intervals | Interval Technique.
+7. Merge Overlapping Intervals
 ```text
 Merge Overlapping Intervals:
 Sorted Intervals: [ [1, 3], [2, 6], [8, 10], [15, 18] ]
@@ -11401,6 +11776,9 @@ Trace:
 
 Final Merged Intervals: [ [1, 6], [8, 10], [15, 18] ]
 ```
+
+#### Interval Technique **T(nlogn), S(n)**
+
 ```python
 
 # Input 1 : mergeIntervals(intervals1)
@@ -11545,7 +11923,10 @@ let intervals3 = [[5, 6], [0, 3], [4, 7], [6, 9]];
 ```
 
 
-8. Q8. Find the maximum subarray sum as well as the subarray itself | Kadane's Algorithm.
+8. Find the maximum subarray sum as well as the subarray itself
+
+#### Kadane's Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : findMaximumSubarraySum([1, 2, 3, -9, 5])
@@ -11639,7 +12020,10 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-9. Q9. Zero Based Queries III (Perform multiple Queries from index i to j) (Beggars Outside Temple) | Prefix Sum when the initial array is non zero.
+9. Zero Based Queries III (Perform multiple Queries from index i to j) (Beggars Outside Temple)
+
+#### Prefix Sum when the initial array is non zero **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : performQueries([1, 2, 3, 4, 5], queries)
@@ -11731,7 +12115,10 @@ let queries = [[0, 2, 2], [1, 3, 3], [2, 4, 4]];
 
 ### Problems
 
-1. Add One To Number | Arrays Miscellaneous.
+1. Add One To Number
+
+#### Arrays Miscellaneous **T(N), S(1)**
+
 ```python
 
 # Input 1 : have 0's before the most significant digit? Or, in other words, is 0 1 2 3 a valid input?
@@ -11826,7 +12213,10 @@ function plusOne(digits) {
 ```
 
 
-2. Flip. Maximize 1s in Binary String. Return indices of flip. | Kadane's Algorithm.
+2. Flip. Maximize 1s in Binary String. Return indices of flip
+
+#### Kadane's Algorithm **T(N), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -11985,7 +12375,10 @@ Example for 2 x 3 Matrix:
 
 ### Questions
 
-1. Q1. Find element in rowwise and colwise sorted matrix | Staircase Search Technique.
+1. Find element in rowwise and colwise sorted matrix
+
+#### Staircase Search Technique **T(N+M), S(1)**
+
 ```python
 
 # Input 1 : findElement(mat, 5)
@@ -12103,7 +12496,10 @@ const mat = [
 ```
 
 
-2. Q2. Print Boundary Elements of a 2D Matrix in Clockwise Manner | Matrix Traversal.
+2. Print Boundary Elements of a 2D Matrix in Clockwise Manner
+
+#### Matrix Traversal **T(N * M), S(1)**
+
 ```python
 
 # Input 1 : i, j, result
@@ -12221,7 +12617,10 @@ const matrix = [
 ```
 
 
-3. Q3. Lawn Mowing Problem / Print whole matrix in a clockwise manner | Matrix Traversal.
+3. Lawn Mowing Problem / Print whole matrix in a clockwise manner
+
+#### Matrix Traversal **T(N * M), S(1)**
+
 ```python
 
 # Input 1 : output.trim()
@@ -12378,7 +12777,7 @@ printSpiral(mat2);
 ```
 
 
-4. Q4. Sum of all Submatrices Sum | Contribution Technique.
+4. Sum of all Submatrices Sum
 ```text
 2D Submatrix Contribution Technique:
 Matrix of size N x M. For any cell (i, j):
@@ -12414,6 +12813,9 @@ Example for 2 x 3 Matrix:
                                ───────────────
                        Total Submatrices Sum = 166
 ```
+
+#### Contribution Technique **T(n * m), S(1)**
+
 ```python
 
 # Input 1 : sumOfSubmatricesSums([[1, 2], [3, 4]])
@@ -12532,7 +12934,10 @@ function sumOfSubmatricesSums(matrix) {
 ```
 
 
-5. Q5. Find First Missing Natural Number if negative numbers may be present in the array | Arrays Miscellaneous.
+5. Find First Missing Natural Number if negative numbers may be present in the array
+
+#### Arrays Miscellaneous **T(N), S(1)**
+
 ```python
 
 # Input 1 : firstMissingPositive([1, 2, 0])
@@ -12653,7 +13058,10 @@ function firstMissingPositive(A) {
 
 ### Assignments
 
-1. First Missing Integer | Arrays Miscellaneous.
+1. First Missing Integer
+
+#### Arrays Miscellaneous **T(N), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -12773,7 +13181,7 @@ function firstMissingPositive(A) {
 ```
 
 
-2. Sum of all Submatrices | Contribution Technique.
+2. Sum of all Submatrices
 ```text
 2D Submatrix Contribution Technique:
 Matrix of size N x M. For any cell (i, j):
@@ -12809,6 +13217,9 @@ Example for 2 x 3 Matrix:
                                ───────────────
                        Total Submatrices Sum = 166
 ```
+
+#### Contribution Technique **T(n * m), S(1)**
+
 ```python
 
 # Input 1 : [[1, 1], [1, 1]]
@@ -12943,7 +13354,10 @@ function sumOfSubmatricesSums(matrix) {
 ```
 
 
-3. Search element in a row wise and column wise sorted matrix | Staircase Search Technique.
+3. Search element in a row wise and column wise sorted matrix
+
+#### Staircase Search Technique **T(N + M), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -13036,7 +13450,10 @@ function searchMatrix(A, B) {
 
 ### Problems
 
-1. Minimum Swaps. In given array bring all numbers less than or equal to given number together | Sliding Window Fixed.
+1. Minimum Swaps. In given array bring all numbers less than or equal to given number together
+
+#### Sliding Window Fixed **T(N), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -13275,7 +13692,10 @@ const k2 = 5;
 ```
 
 
-2. Row with maximum number of ones | Staircase Search Technique.
+2. Row with maximum number of ones
+
+#### Staircase Search Technique **T(N + M), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -13366,7 +13786,10 @@ function maxOnesRow(A) {
 
 ### Questions
 
-1. Q1. Print boundary elements of a 2D matrix | Boundary traversal technique.
+1. Print boundary elements of a 2D matrix
+
+#### Boundary traversal technique **T(n), S(1)**
+
 ```python
 
 # Input 1 : matrix[i][j]
@@ -13466,7 +13889,7 @@ function printBoundaryElements(matrix) {
 
 ### Assignments
 
-1. Trapping Rain Water. Calculate how much rain water can be trapped given an elevation map. | Two Pointer Technique or Prefix Sum Technique.
+1. Trapping Rain Water. Calculate how much rain water can be trapped given an elevation map
 ```text
 Trapping Rain Water Elevation Map:
 Array A = [ 5, 4, 1, 4, 3, 2, 7 ]
@@ -13492,6 +13915,9 @@ min(left, right)  :  5   5   5   5   5   5   7
 Trapped Water     :  0   1   4   1   2   3   0   ==> Total Trapped Water = 11 units
 (min(L,R) - A[i])
 ```
+
+#### Two Pointer Technique or Prefix Sum Technique **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -13590,7 +14016,10 @@ function trap(A) {
 ```
 
 
-2. 2D Matrix Spiral Traversal. Print the all the elements of a given 2D matrix in a clockwise manner. | Spiral traversal technique.
+2. 2D Matrix Spiral Traversal. Print the all the elements of a given 2D matrix in a clockwise manner
+
+#### Spiral traversal technique **T(n^2), S(n^2)**
+
 ```python
 
 # Input 1 : / Output
@@ -13737,7 +14166,10 @@ function generateMatrix(A) {
 ```
 
 
-3. Next Permutation. Find the next lexicographical permutation of a given array of numbers. | Arrays Miscellaneous.
+3. Next Permutation. Find the next lexicographical permutation of a given array of numbers
+
+#### Arrays Miscellaneous **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -13866,7 +14298,10 @@ function nextPermutation(A) {
 
 ### Problems
 
-1. Add One To Number. Increment a number represented as an array of digits by one, handling carry and leading zeros appropriately. | Arrays Miscellaneous.
+1. Add One To Number. Increment a number represented as an array of digits by one, handling carry and leading zeros appropriately
+
+#### Arrays Miscellaneous **T(n), S(1)**
+
 ```python
 
 # Input 1 : have 0's before the most significant digit. Or, in other words, is 0 1 2 3 a valid input?
@@ -13979,7 +14414,10 @@ function plusOne(A) {
 
 ### Questions
 
-1. Q1. Checking even/odd. Check if the last bit is 0, then number is even, else odd.
+1. Checking even/odd. Check if the last bit is 0, then number is even, else odd.
+
+#### Bitwise AND with 1 (LSB Check) **T(1), S(1)**
+
 ```python
 
 # Input 1 : isEven(0)
@@ -14039,11 +14477,14 @@ function isEven(num) {
 ```
 
 
-2. Q2. Power of Left Shift Operator
+2. Power of Left Shift Operator
    - Set ith bit
    - Toggle ith bit
    - Check ith bit
    - Unset ith bit
+
+#### Solution — Set Bit **T(N), S(1)**
+
 ```python
 
 # Input 1 : unsetBit(5, 0)
@@ -14105,7 +14546,10 @@ function setBit(n, i) {
 ```
 
 
-3. Q3. Check whether ith bit is set or not using left shift and AND operator.
+3. Check whether ith bit is set or not using left shift and AND operator.
+
+#### Solution — Is Ith Bit Set **T(1), S(1)**
+
 ```python
 
 # Input 1 : isIthBitSet(4, 1)
@@ -14164,7 +14608,10 @@ function isIthBitSet(num, i) {
 ```
 
 
-4. Q4. Single Number 1. Every element appears twice except one.
+4. Single Number 1. Every element appears twice except one.
+
+#### Bitwise XOR Cancellation **T(N), S(1)**
+
 ```python
 
 # Input 1 : singleNumber([4, 1, 2, 1, 2])
@@ -14232,7 +14679,10 @@ function singleNumber(nums) {
 ```
 
 
-5. Q5. Single Number 2. Every element appears thrice except one.
+5. Single Number 2. Every element appears thrice except one.
+
+#### 32-Bit Position Counting (mod 3) **T(N), S(1)**
+
 ```python
 
 # Input 1 : singleNumber([4, 1, 2, 1, 2], 2)
@@ -14363,7 +14813,10 @@ function singleNumber(nums, k) {
 ```
 
 
-6. Q6. Single Number 3. Every element appears twice except two.
+6. Single Number 3. Every element appears twice except two.
+
+#### XOR + Distinguishing Bit Partition **T(n), S(1)**
+
 ```python
 
 # Input 1 : singleNumber([1, 2, 3, 1, 2, 4])
@@ -14536,6 +14989,9 @@ function singleNumber(A) {
 ### Assignments
 
 1. Number of 1 Bits. Count the number of 1 bits in binary representation.
+
+#### Right-Shift LSB Counting **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14602,6 +15058,9 @@ function numSetBits(A) {
 
 
 2. Single Number I. Every element appear twice except one.
+
+#### Solution — Single Number **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14668,6 +15127,9 @@ function singleNumber(A) {
 
 
 3. Single Number III. Every element appear twice except two.
+
+#### Solution — Single Number **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14777,6 +15239,9 @@ function singleNumber(A) {
 
 
 4. Unset i-th bit.
+
+#### Solution — Unset Ith Bit **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14841,6 +15306,9 @@ function unsetIthBit(A, B) {
 
 
 5. Toggle i-th bit.
+
+#### Solution — Toggle Ith Bit **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14900,6 +15368,9 @@ function toggleIthBit(A, B) {
 
 
 6. Set Bits. Set the A-th bit and B-th bit in 0 and return output in decimal Number System.
+
+#### Solution — Set Bits **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -14964,6 +15435,9 @@ function setBits(A, B) {
 ### Problems
 
 1. Find n-th Magic Number. A magic number is defined as a number that can be expressed as a power of 5 or a sum of unique powers of 5.
+
+#### Solution — Nth Magic Number **T(log A), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15050,6 +15524,9 @@ function nthMagicNumber(A) {
 
 
 2. Help From Sam. Counts the number of set bits (1s) in the binary representation of A.
+
+#### Solution — Help From Sam **T(log A), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15127,6 +15604,9 @@ function helpFromSam(A) {
 
 
 3. Unset x bits from right.
+
+#### Solution — Unset Xbits From Right **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15218,7 +15698,10 @@ function unsetXBitsFromRight(A, B) {
 
 ### Questions
 
-1. Q1. Subarrays with OR 0. Count the number of subarrays where the bitwise OR of all elements in the subarray is 0 | Arrays Miscellaneous | Subarrays counting
+1. Subarrays with OR 0. Count the number of subarrays where the bitwise OR of all elements in the subarray is 0
+
+#### Arrays Miscellaneous | Subarrays counting **T(O(n), where n = A.length), S(O(1) — only a few variables regardless of input size)**
+
 ```python
 
 # Input 1 : subarraysWithOR0([0, 0, 1, 1, 0])
@@ -15315,6 +15798,9 @@ function subarraysWithOR0(A) {
 ### Assignments
 
 2. Number of 1 Bits. Count the number of 1 bits in the binary representation of a number.
+
+#### Solution — Num Set Bits **T(1), S(1)**
+
 ```python
 
 # Input 1 : 11
@@ -15381,6 +15867,9 @@ function numSetBits(A) {
 
 
 3. Single Number II. Every element appears thrice except for one, which occurs once.
+
+#### Solution — Single Number **T(32 * n), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 4, 3, 3, 2, 2, 3, 1, 1]
@@ -15465,6 +15954,9 @@ function singleNumber(A) {
 
 
 4. Finding Good Days. Count the number of set bits in the binary representation of a number.
+
+#### Solution — Find Good Days **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15533,7 +16025,10 @@ function findGoodDays(A) {
 ```
 
 
-5. Subarrays with OR 1. Count the number of subarrays where the bitwise OR of all elements in the subarray is 1 | Arrays Miscellaneous | Subarrays counting
+5. Subarrays with OR 1. Count the number of subarrays where the bitwise OR of all elements in the subarray is 1
+
+#### Arrays Miscellaneous | Subarrays counting **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15644,6 +16139,9 @@ function subarraysWithOR1(A) {
 ### Problems
 
 1. Min XOR value. Find the pair of integers in the array which have minimum XOR value.
+
+#### Solution — Find Min Xor **T(nlogn), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15721,6 +16219,9 @@ function findMinXor(A) {
 
 
 2. Strange Equality. Based on the fact that for two numbers M and N, M ^ N = M + N if and only if M & N = 0.
+
+#### Solution — Strange Equality **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15816,7 +16317,10 @@ function strangeEquality(A) {
 ```
 
 
-3. SUBARRAY OR. Calculate the sum of the bitwise OR of all subarrays of an array | Arrays Miscellaneous | Subarrays counting
+3. SUBARRAY OR. Calculate the sum of the bitwise OR of all subarrays of an array
+
+#### Arrays Miscellaneous | Subarrays counting **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -15938,7 +16442,10 @@ Every recursive problem can be solved iteratively using explicit data structures
 
 ### Questions
 
-1. Q1. Sum of n natural numbers
+1. Sum of n natural numbers
+
+#### Linear Recursion **T(n), S(n)**
+
 ```python
 
 # Input 1 : sum(5)
@@ -15993,7 +16500,10 @@ function sum(n) {
 ```
 
 
-2. Q2. Factorial of a number
+2. Factorial of a number
+
+#### Linear Recursion **T(n), S(n)**
+
 ```python
 
 # Input 1 : factorial(5)
@@ -16048,7 +16558,10 @@ function factorial(n) {
 ```
 
 
-3. Q3. Increasing order
+3. Increasing order
+
+#### Solution — Increasing **T(n), S(n)**
+
 ```python
 
 # Input 1 : n
@@ -16107,7 +16620,10 @@ increasing(5); // 1 2 3 4 5
 ```
 
 
-4. Q4. Decreasing order / Whirpool's countdown timer
+4. Decreasing order / Whirpool's countdown timer
+
+#### Solution — Decreasing **T(n), S(n)**
+
 ```python
 
 # Input 1 : n
@@ -16166,7 +16682,10 @@ decreasing(5); // 5 4 3 2 1
 ```
 
 
-5. Q5. Fibonacci series
+5. Fibonacci series
+
+#### Solution — Fibonacci **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : fibonacci(5)
@@ -16237,7 +16756,10 @@ function fibonacci(n) {
 ```
 
 
-6. Q6. Fibonacci series using Memoization
+6. Fibonacci series using Memoization
+
+#### Solution — Fibonacci **T(n), S(n)**
+
 ```python
 
 # Input 1 : fibonacci(5)
@@ -16316,7 +16838,10 @@ function fibonacci(n, memo = {}) {
 ```
 
 
-7. Q7. Fibonacci series using Tabulation
+7. Fibonacci series using Tabulation
+
+#### Solution — Fibonacci **T(n), S(n)**
+
 ```python
 
 # Input 1 : fibonacci(5)
@@ -16386,6 +16911,9 @@ function fibonacci(n) {
 ### Assignments
 
 1. Find Factorial!
+
+#### Solution — Factorial **T(n), S(n)**
+
 ```python
 
 # Input 1 : factorial(5)
@@ -16441,6 +16969,9 @@ function factorial(n) {
 
 
 2. Find Fibonacci - II. Find Nth Fibonacci number using recursion.
+
+#### Solution — Fibonacci **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -16510,6 +17041,9 @@ function fibonacci(n) {
 
 
 3. Print A to 1 function.
+
+#### Optimal Solution **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -16580,6 +17114,9 @@ solve(0);
 ### Problems
 
 1. Print 1 to A function.
+
+#### Optimal Solution **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -16649,6 +17186,9 @@ solve(0);
 
 
 2. Sum of Digits! Find the sum of digits of a given number using recursion.
+
+#### Recursive Digit Extraction (mod 10) **T(log n), S(log n)**
+
 ```python
 
 # Input 1 : / Output
@@ -16713,6 +17253,9 @@ function sumOfDigits(n) {
 
 
 3. Decreasing & Increasing in one function.
+
+#### Solution — Dec Inc **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -16789,7 +17332,10 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
 
 ### Questions
 
-1. Q1. Power function
+1. Power function
+
+#### Linear Recursion **T(n), S(n)**
+
 ```python
 
 # Input 1 : power(2, 3)
@@ -16852,7 +17398,10 @@ function power(base, exponent) {
 ```
 
 
-2. Q2. Fast Power function
+2. Fast Power function
+
+#### 1. Sub-optimal Recursive Approach (Two Recursive Calls) **T(n), S(log n)**
+
 ```python
 
 # Input 1 : fastPower(2, 3)
@@ -16931,7 +17480,10 @@ function fastPowerIncorrect(base, exponent) {
 ```
 
 
-3. Q3. Print array using recursion
+3. Print array using recursion
+
+#### Solution — Print Arr **T(n), S(n)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -16993,7 +17545,10 @@ printArr([1, 2, 3, 4, 5]); // 1 2 3 4 5
 ```
 
 
-4. Q4. Find all indices of an element in an array
+4. Find all indices of an element in an array
+
+#### Solution — Find All Indices **T(n), S(n)**
+
 ```python
 
 # Input 1 : solve([1, 2, 3, 4, 2], 2)
@@ -17135,7 +17690,10 @@ const letterIndices = findAllIndices(anotherArray, anotherTarget);
 ```
 
 
-5. Q5. Check palindrome using recursion
+5. Check palindrome using recursion
+
+#### Solution — Palindrome **T(n), S(n)**
+
 ```python
 
 # Input 1 : palindrome("abcba")
@@ -17218,6 +17776,9 @@ function palindrome(A) {
 ### Assignments
 
 1. Check Palindrome using Recursion
+
+#### Solution — Palindrome **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17297,6 +17858,9 @@ function palindrome(A) {
 
 
 2. Tower of Hanoi
+
+#### Solution — Tower Of Hanoi **T(2^n), S(2^n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17382,6 +17946,9 @@ function towerOfHanoi(A) {
 
 
 3. Find all indices of an element in an array
+
+#### Solution — Find All Indices **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17456,6 +18023,9 @@ function findAllIndices(arr, target, index = 0, acc = []) {
 
 
 4. Print array using Recursion
+
+#### Solution — Print Arr **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17516,6 +18086,9 @@ printArr([1, 2, 3, 4, 5]); // 1 2 3 4 5
 
 
 5. Fast Power function
+
+#### 1. Sub-optimal Recursive Approach (Two Recursive Calls) **T(log n), S(log n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17584,6 +18157,9 @@ function power(A, B) {
 ### Problems
 
 1. Is magic number check / Sum of digits till a single digit is 1 or not
+
+#### Solution — Is Magic Number **T(log n), S(log n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17703,6 +18279,9 @@ function isMagicNumber(A) {
 
 
 2. Get max element of an array using Recursion
+
+#### Solution — Get Max **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17775,6 +18354,9 @@ function getMax(A) {
 
 
 3. Get first index of an element in an array using Recursion
+
+#### Solution — First Index **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17853,6 +18435,9 @@ function firstIndex(A, B) {
 
 
 4. Get last index of an element in an array using Recursion
+
+#### Solution — Last Index **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -17949,7 +18534,10 @@ function lastIndex(A, B) {
 
 ### Questions
 
-1. Q1. Fast Power with mod using recursion
+1. Fast Power with mod using recursion
+
+#### Solution — Fast Power **T(log b), S(log b)**
+
 ```python
 
 # Input 1 : fastPower(2, 10, 1000_000_007)
@@ -18020,7 +18608,10 @@ function fastPower(a, b, m) {
 ```
 
 
-2. Q2. Count pairs whose sum is a multiple of m
+2. Count pairs whose sum is a multiple of m
+
+#### Solution — Count Pairs With Map **T(n), S(m)**
+
 ```python
 
 # Input 1 : countPairs([1, 2, 3, 4, 5], 3)
@@ -18160,7 +18751,10 @@ function countPairsWithMap(arr, m) {
 ```
 
 
-3. Q3. Function to find GCD
+3. Function to find GCD
+
+#### Solution — Gcd **T(O(log(min(a), S(1)**
+
 ```python
 
 # Input 1 : gcd(15, 25)
@@ -18235,7 +18829,10 @@ function gcd(a, b) {
 ```
 
 
-4. Q4. GCD of an array
+4. GCD of an array
+
+#### Solution — Gcd Array **T(n * log(max(arr))), S(1)**
+
 ```python
 
 # Input 1 : gcdArray([12, 15, 9])
@@ -18303,6 +18900,9 @@ function gcdArray(arr) {
 ### Assignments
 
 1. Implement Power Function
+
+#### Solution — Fast Power **T(log b), S(log b)**
+
 ```python
 
 # Input 1 : / Output
@@ -18443,6 +19043,9 @@ function fastPower(a, b, m) {
 
 
 2. Greatest Common Divisor
+
+#### Solution — Gcd **T(O(log(max(a), S(O(log(max(a)**
+
 ```python
 
 # Input 1 : / Output
@@ -18503,6 +19106,9 @@ function gcd(a, b) {
 
 
 3. Pair Sum divisible by B. Find and return the number of pairs in A whose sum is divisible by B.
+
+#### Solution — Count Divisible Pairs **T(n + B), S(B)**
+
 ```python
 
 # Input 1 : / Output
@@ -18607,6 +19213,9 @@ function countDivisiblePairs(A, B) {
 ### Problems
 
 1. Largest Coprime Divisor.
+
+#### Solution — Find Largest Coprime Divisor PF **T(sqrt(B) + log A), S(1)**
+
 ```python
 
 # Input 1 : A = 30, B = 12
@@ -18733,6 +19342,9 @@ function findLargestCoprimeDivisorPF(A, B) {
 
 
 2. Divisor game. Find the number of special integers less than or equal to A.
+
+#### Solution — Count Special **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -18836,6 +19448,9 @@ function countSpecial(A, B, C) {
 
 
 3. Mod Sum. Find the sum of A [i] % A [j] for all possible i, j pairs.
+
+#### Solution — Sum Mod All Pairs **T(M log M), S(M)**
+
 ```python
 
 # Input 1 : / Output
@@ -19006,6 +19621,9 @@ function sumModAllPairs(A) {
 
 
 4. A, B and Modulo. Find the greatest possible positive integer M, such that A % M = B % M.
+
+#### Solution — Greatest Common Modulus **T(1), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -19081,6 +19699,9 @@ function greatestCommonModulus(A, B) {
 
 
 5. Delete one. Delete one element such that the GCD of the remaining array is maximum.
+
+#### Solution — Max Gcd After One Deletion **T(N), S(N)**
+
 ```python
 
 # Input 1 : / Output
@@ -19242,7 +19863,10 @@ function maxGcdAfterOneDeletion(A) {
 
 ### Questions
 
-1. Q1. Frequency of given elements | Map
+1. Frequency of given elements
+
+#### Map **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : frequency([2, 6, 3, 8, 2, 8, 2, 8, 10, 6], [2, 8, 3, 5])
@@ -19319,7 +19943,10 @@ function frequency(arr, queries) {
 ```
 
 
-2. Q2. Count of Distinct Elements | Set
+2. Count of Distinct Elements
+
+#### Set **T(n), S(n)**
+
 ```python
 
 # Input 1 : countDistinct(arr)
@@ -19373,7 +20000,10 @@ const arr = [2, 6, 3, 8, 2, 8, 2, 8, 10, 6]
 ```
 
 
-3. Q3. Check if pair of Sum K exists | Set
+3. Check if pair of Sum K exists
+
+#### Set **T(n), S(n)**
+
 ```python
 
 # Input 1 : pairSumK([8, 9, 2, -2, 4, 5, 11, -6, 4], 9)
@@ -19482,7 +20112,10 @@ function subarraySumZero(arr) {
 ```
 
 
-4. Q4. Count no. of pairs with sum K | Map
+4. Count no. of pairs with sum K
+
+#### Map **T(n), S(n)**
+
 ```python
 
 # Input 1 : countPairsK([2, 5, 2, 5, 8, 5, 2, 8], 10)
@@ -19579,7 +20212,10 @@ function countPairsSum(arr, k) {
 
 ### Assignments
 
-1. Check Pair Sum K / Check whether pair with given sum exists | Set
+1. Check Pair Sum K / Check whether pair with given sum exists
+
+#### Set **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -19656,7 +20292,10 @@ function goodPair(arr, K) {
 ```
 
 
-2. Count of Distinct Elements | Set
+2. Count of Distinct Elements
+
+#### Set **T(n), S(n)**
+
 ```python
 
 # Input 1 : countDistinct(arr)
@@ -19710,7 +20349,10 @@ const arr = [2, 6, 3, 8, 2, 8, 2, 8, 10, 6]
 ```
 
 
-3. Count no of Pairs with given Sum | Map
+3. Count no of Pairs with given Sum
+
+#### Map **T(n), S(n)**
+
 ```python
 
 # Input 1 : countPairsK([2, 5, 2, 5, 8, 5, 2, 8], 10)
@@ -19806,7 +20448,10 @@ function countPairsK(arr, k) {
 ```
 
 
-4. Frequency of element query / Count frequence of elements in array | Map
+4. Frequency of element query / Count frequence of elements in array
+
+#### Map **T(n + q), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -19898,7 +20543,10 @@ function frequency(arr, queries) {
 
 ### Problems
 
-1. Find common elements in 2 arrays | Map
+1. Find common elements in 2 arrays
+
+#### Map **T(n + m), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -19999,7 +20647,10 @@ function commonElements(A, B) {
 ```
 
 
-2. Count unique elements in array | Set
+2. Count unique elements in array
+
+#### Set **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -20077,7 +20728,10 @@ function countUnique(A) {
 ```
 
 
-3. Count no of Pairs with given Difference | Map
+3. Count no of Pairs with given Difference
+
+#### Map **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 5, 1, 2], B = 4
@@ -20279,7 +20933,10 @@ function countPairDifferenceHashMap(A, B) {
 
 ### Questions
 
-1. Q1. Longest Substring Without Repeating Characters | Set & Two Pointers.
+1. Longest Substring Without Repeating Characters
+
+#### Set & Two Pointers **T(n), S(O(min(n, m)), where n is the length of the string and m is the size of the character set)**
+
 ```python
 
 # Input 1 : lengthOfLongestSubstring("cbaabcfedfgh")
@@ -20378,7 +21035,10 @@ function lengthOfLongestSubstring(s) {
 ```
 
 
-2. Q2. First non repeating element | Map.
+2. First non repeating element
+
+#### Map **T(n), S(n)**
+
 ```python
 
 # Input 1 : firstNonRepeating([1, 2, 3, 1, 2, 5])
@@ -20452,7 +21112,10 @@ function firstNonRepeating(arr) {
 ```
 
 
-3. Q3. Check if subarray sum 0 exists | Set & Prefix Sum.
+3. Check if subarray sum 0 exists
+
+#### Set & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : subarraySumZero([2, 2, 1, -3, 4, 3, 1, -2, -3, 2])
@@ -20553,7 +21216,10 @@ function subarraySumZero(arr) {
 ```
 
 
-4. Q4. Count subarrays with sum 0 | Map & Prefix Sum.
+4. Count subarrays with sum 0
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : countSubarraysWithSumZero([2, 2, 1, -3, 4, 3, 1, -2, -3, 2])
@@ -20658,7 +21324,10 @@ function countSubarraysWithSumZero(arr) {
 ```
 
 
-5. Q5. Check subarray with sum k exists | Map & Prefix Sum.
+5. Check subarray with sum k exists
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : subarraySumK([2, 3, 9, -4, 1, 5, 6, 2, 5], 11)
@@ -20752,7 +21421,10 @@ function subarraySumK(arr, k) {
 ```
 
 
-6. Q6. Count subarrays with sum k | Map & Prefix Sum.
+6. Count subarrays with sum k
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : `Found subarray with sum ${k} ending at current index ${i}. CurrentSum: ${currentSum}, TargetPrefixSum: ${targetPrefixSum}`
@@ -20861,7 +21533,10 @@ function countSubarraysWithSumK(arr, k) {
 ```
 
 
-7. Q7. Length of Longest Subarray with Sum K | Map & Prefix Sum.
+7. Length of Longest Subarray with Sum K
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : longestSubarrayWithSumK([10, 5, 2, 7, 1, 9], 15)
@@ -20969,7 +21644,10 @@ function longestSubarrayWithSumK(arr, k) {
 
 ### Assignments
 
-1. Longest Substring Without Repeating Characters | Set & Two Pointers.
+1. Longest Substring Without Repeating Characters
+
+#### Set & Two Pointers **T(n), S(min(n, m))**
+
 ```python
 
 # Input 1 : / Output
@@ -21052,7 +21730,10 @@ function lengthOfLongestSubstring(s) {
 ```
 
 
-2. Check Sub-array with 0 sum exists | Set & Prefix Sum.
+2. Check Sub-array with 0 sum exists
+
+#### Set & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21127,7 +21808,10 @@ function subarrayWithZeroSum(arr) {
 ```
 
 
-3. Count Subarrays with Sum Equals K | Map & Prefix Sum.
+3. Count Subarrays with Sum Equals K
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21213,7 +21897,10 @@ function subarraySumK(arr, k) {
 ```
 
 
-4. Find First Repeating element | Map.
+4. Find First Repeating element
+
+#### Map **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21304,7 +21991,10 @@ function firstRepeatingElement(arr) {
 
 ### Problems
 
-1. Find Distinct Numbers in Window | Map & Sliding Window.
+1. Find Distinct Numbers in Window
+
+#### Map & Sliding Window **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21416,7 +22106,10 @@ function distinctNumbersInWindow(arr, k) {
 ```
 
 
-2. Find First Subarray with given Sum | Map & Prefix Sum.
+2. Find First Subarray with given Sum
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21539,7 +22232,10 @@ function subarrWithSumK(arr, k) {
 ```
 
 
-3. Length of the Longest Subarray with Zero Sum | Map & Prefix Sum.
+3. Length of the Longest Subarray with Zero Sum
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21647,7 +22343,10 @@ function longestSubarrayWithZeroSum(arr) {
 ```
 
 
-4. Count Subarrays with Zero Sum | Map & Prefix Sum.
+4. Count Subarrays with Zero Sum
+
+#### Map & Prefix Sum **T(n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -21762,7 +22461,10 @@ const mid = lo + Math.floor((hi - lo) / 2);
 
 ### Questions
 
-1. Q1. Count sort of positive numbers | Count Sort.
+1. Count sort of positive numbers
+
+#### Count Sort **T(O(n + k) where n is the number of elements in the array and k is the range of the elements), S(O(k) for the frequency map)**
+
 ```python
 
 # Input 1 : countingSort([6, 3, 2, 1, 2, 6, 3, 1, 2, 6])
@@ -21869,7 +22571,10 @@ function countingSort(inputArray) {
 ```
 
 
-2. Q2. Count sort of negative numbers | Count Sort.
+2. Count sort of negative numbers
+
+#### Count Sort **T(O(n + k) where n is the number of elements in the array and k is the range of the elements), S(O(k) for the frequency map)**
+
 ```python
 
 # Input 1 : countSort([-2, 1, 4, 2, -2, 6, 1, -3, 4, -1])
@@ -21971,7 +22676,10 @@ function countSort(arr) {
 ```
 
 
-3. Q3. Merge two sorted arrays | Merge Sort.
+3. Merge two sorted arrays
+
+#### Merge Sort **T(n), S(n)**
+
 ```python
 
 # Input 1 : mergeSortedArrays([1, 5, 2, 4, 9, 6, 8])
@@ -22107,7 +22815,10 @@ function mergeTwoSortedArrays(even, odd) {
 ```
 
 
-4. Q4. Merge sort | Merge Sort.
+4. Merge sort
+
+#### Merge Sort **T(n log n), S(O(n) for the merged array)**
+
 ```python
 
 # Input 1 : mergeSort([6, 3, 2, 1, 2, 6, 3, 1, 2, 6])
@@ -22256,7 +22967,10 @@ function mergeSort(arr, lo = 0, hi = arr.length - 1) {
 
 ### Assignments
 
-1. Merge two sorted arrays | Merge Sort.
+1. Merge two sorted arrays
+
+#### Merge Sort **T(n + m), S(n + m)**
+
 ```python
 
 # Input 1 : / Output
@@ -22351,7 +23065,10 @@ function mergeSortedArrays(A, B) {
 ```
 
 
-2. Sort by color. Sort an array in such a way that same colored elements are adjacent. | Count Sort.
+2. Sort by color. Sort an array in such a way that same colored elements are adjacent
+
+#### Count Sort **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -22435,6 +23152,9 @@ function sortColors(arr) {
 
 
 3. Merge sort
+
+#### Merge Sort **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -22551,6 +23271,9 @@ function mergeTwoSortedArrays(left, right) {
 
 
 4. Count sort
+
+#### Solution — Count Sort **T(n + k), S(k)**
+
 ```python
 
 # Input 1 : / Output
@@ -22662,7 +23385,10 @@ function countSort(arr) {
 ```
 
 
-5. Smallest number. Find the smallest number that can be formed by rearranging the digits of a given number in an array. | Count Sort.
+5. Smallest number. Find the smallest number that can be formed by rearranging the digits of a given number in an array
+
+#### Count Sort **T(n + k), S(k)**
+
 ```python
 
 # Input 1 : / Output
@@ -22756,7 +23482,10 @@ function smallestNumber(arr) {
 
 ### Problems
 
-1. Max chunks to make sorted. Count the maximum number of chunks that can be formed such that sorting each chunk results in a sorted array. | Greedy Approach (Max So Far) | Cumulative Sum Approach
+1. Max chunks to make sorted. Count the maximum number of chunks that can be formed such that sorting each chunk results in a sorted array
+
+#### Greedy Approach (Max So Far) | Cumulative Sum Approach **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 0]
@@ -22845,7 +23574,10 @@ function solveMaxChunksSum(A) {
 ```
 
 
-2. Inversion count in an array. Count the total number of inversions in an array. if i < j and A[i] > A[j], then the pair (i, j) is called an inversion of A. | Modified Merge Sort
+2. Inversion count in an array. Count the total number of inversions in an array. if i < j and A[i] > A[j], then the pair (i, j) is called an inversion of A
+
+#### Modified Merge Sort **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 3, 2]
@@ -23014,7 +23746,10 @@ function countInversionsMergeSort(A) {
 ```
 
 
-3. Sort subarray with left and right index. | Merge Sort.
+3. Sort subarray with left and right index
+
+#### Merge Sort **T(O((C - B + 1) · log(C - B + 1)) for sorting the subarray. // Space Complexity: O(C - B + 1) additional space for the merge helpers), S(O(C - B + 1) additional space for the merge helpers)**
+
 ```python
 
 # Input 1 : / Output
@@ -23219,7 +23954,10 @@ function sortSubarray(A, B, C) {
 
 ### Questions
 
-1. Q1. Partition the array. All 0s on the left and all 1s on the right. | Partitioning Algorithm **O(N), O(1)**
+1. Partition the array. All 0s on the left and all 1s on the right
+
+#### Partitioning Algorithm O(N), O(1) **T(n), S(1)**
+
 ```python
 
 # Input 1 : partition([1, 0, 1, 1, 0, 0, 1, 0, 1, 0])
@@ -23286,7 +24024,10 @@ function partition(arr) {
 ```
 
 
-2. Q2. Partition the integer array with pivot. All elements less than pivot on the left and all elements greater than pivot on the right. | Quick Sort. **O(N), O(N)**
+2. Partition the integer array with pivot. All elements less than pivot on the left and all elements greater than pivot on the right
+
+#### Quick Sort. O(N), O(N) **T(n), S(1)**
+
 ```python
 
 # Input 1 : partitionArray([20, 55, 44, 31, 77, 17, 93, 26, 54])
@@ -23362,7 +24103,10 @@ function partitionArray(arr) {
 ```
 
 
-3. Q3. Quick Sort. | Quick Sort. **O(N), O(N)**
+3. Quick Sort
+
+#### Quick Sort. O(N), O(N) **T(n log n), S(log n)**
+
 ```python
 
 # Input 1 : arr
@@ -23503,7 +24247,10 @@ quickSort(arr);
 ```
 
 
-4. Q4. Randomised QuickSort. | Quick Sort. **O(N), O(N)**
+4. Randomised QuickSort
+
+#### Quick Sort. O(N), O(N) **T(O(n log n) on average), S(log n)**
+
 ```python
 
 # Input 1 : arr
@@ -23610,7 +24357,10 @@ quickSort(arr);
 ```
 
 
-5. Q5. Sorting based on factors of the elements. | Custom Comparator **O(N log N), O(1)**
+5. Sorting based on factors of the elements
+
+#### Custom Comparator O(N log N), O(1) **T(N), S(1)**
+
 ```python
 import math
 
@@ -23713,7 +24463,10 @@ function sortByFactors(arr) {
 ```
 
 
-6. Q6. Largest Number. Sort the array to form the largest number. | Custom Comparator **O(N log N), O(1)**
+6. Largest Number. Sort the array to form the largest number
+
+#### Custom Comparator O(N log N), O(1) **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : largestNumber([989, 9, 767, 11, 1, 0])
@@ -23810,7 +24563,10 @@ function largestNumber(arr) {
 
 ### Assignments
 
-1. Largest Number. Sort the array to form the largest number. | Custom Comparator **O(N log N), O(1)**
+1. Largest Number. Sort the array to form the largest number
+
+#### Custom Comparator O(N log N), O(1) **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : / Output
@@ -23875,7 +24631,10 @@ function largestNumber(arr) {
 ```
 
 
-2. Factors sort. Sort the array based on the number of factors of each element. | Custom Comparator **O(N log N), O(1)**
+2. Factors sort. Sort the array based on the number of factors of each element
+
+#### Custom Comparator O(N log N), O(1) **T(n log n), S(n)**
+
 ```python
 import math
 
@@ -23966,7 +24725,10 @@ function sortByFactors(arr) {
 ```
 
 
-3. Quick Sort. | Quick Sort. **O(N), O(N)**
+3. Quick Sort
+
+#### Quick Sort. O(N), O(N) **T(n log n), S(log n)**
+
 ```python
 
 # Input 1 : / Output
@@ -24079,7 +24841,10 @@ quickSort(arr2);
 ```
 
 
-4. Partition Index. Find the partition index of the array based on the last element as pivot. | Quick Sort. **O(N), O(N)**
+4. Partition Index. Find the partition index of the array based on the last element as pivot
+
+#### Quick Sort. O(N), O(N) **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -24154,7 +24919,10 @@ function getPivoteIndex(arr, start = 0, end = arr.length - 1) {
 
 ### Problems
 
-1. Wave Array. Sort the array in a wave-like pattern | Sorting & Swapping alternate elements. **O(N log N), O(N)**
+1. Wave Array. Sort the array in a wave-like pattern
+
+#### Sorting & Swapping alternate elements. O(N log N), O(N) **T(n log n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -24221,7 +24989,10 @@ function waveArray(arr) {
 ```
 
 
-2. B Closest Points to Origin. Sort the points based on their distance from the origin | Custom Comparator **O(N log N), O(N)** | Max Heap **O(N log B), O(B)** | QuickSelect (Quick Sort based approach) **O(N), O(N)**
+2. B Closest Points to Origin. Sort the points based on their distance from the origin
+
+#### Custom Comparator O(N log N), O(N) | Max Heap O(N log B), O(B) | QuickSelect (Quick Sort based approach) O(N), O(N) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 3], [-2, 2]], B = 1
@@ -24367,7 +25138,10 @@ const k3 = 1;
 ```
 
 
-3. Tens Digit Sorting. Sort the array based on the tens digit of each element. | Custom Comparator **O(N log N), O(1)**
+3. Tens Digit Sorting. Sort the array based on the tens digit of each element
+
+#### Custom Comparator O(N log N), O(1) **T(n log n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -24443,7 +25217,10 @@ function tensDigitSorting(arr) {
 ```
 
 
-4. Sort 01. Arrange the array of 0s and 1s in sorted order. | Partitioning Algorithm **O(N), O(1)**
+4. Sort 01. Arrange the array of 0s and 1s in sorted order
+
+#### Partitioning Algorithm O(N), O(1) **T(n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -24529,7 +25306,10 @@ function sort01(arr) {
 
 ### Questions
 
-1. Count Intersection | Arrays | Interval Technique
+1. Count Intersection
+
+#### Arrays | Interval Technique **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 1, 2], [2, 2, 3], [3, 2, 4]]
@@ -24627,7 +25407,10 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-2. Count Intersection | Arrays | Interval Technique
+2. Count Intersection
+
+#### Arrays | Interval Technique **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 1, 2], [2, 2, 3], [3, 2, 4]]
@@ -24714,7 +25497,10 @@ function countIntersection(A) {
 ```
 
 
-3. Benjamin and XOR | Bit Manipulation & Math
+3. Benjamin and XOR
+
+#### Bit Manipulation & Math **T(N * 32 + Q), S(32)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3] B = [0, 1]
@@ -24806,7 +25592,10 @@ function countPairs(A, B) {
 ```
 
 
-4. Decreasing dishes | Arrays | Kadane's Algorithm
+4. Decreasing dishes
+
+#### Arrays | Kadane's Algorithm **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [3, 2, 1]
@@ -24897,7 +25686,7 @@ function maxDecreasingSum(A) {
 ```
 
 
-5. Rain Water Trapped | Arrays One Dimensional | Prefix Sum | Two Pointers Technique
+5. Rain Water Trapped
 ```text
 Trapping Rain Water Elevation Map:
 Array A = [ 5, 4, 1, 4, 3, 2, 7 ]
@@ -24923,6 +25712,9 @@ min(left, right)  :  5   5   5   5   5   5   7
 Trapped Water     :  0   1   4   1   2   3   0   ==> Total Trapped Water = 11 units
 (min(L,R) - A[i])
 ```
+
+#### Arrays One Dimensional | Prefix Sum | Two Pointers Technique **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]
@@ -25046,7 +25838,10 @@ function trap(heights) {
 ```
 
 
-6. Highest Product | Greedy Algorithm | Arrays Miscellaneous
+6. Highest Product
+
+#### Greedy Algorithm | Arrays Miscellaneous **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [0, -1, 3, 100, 70, 50]
@@ -25152,7 +25947,10 @@ function maxProductOfThree(A) {
 ```
 
 
-7. Search in a row wise and column wise sorted matrix | 2D Arrays
+7. Search in a row wise and column wise sorted matrix
+
+#### 2D Arrays **T(N^2) // Space Complexity: O(1), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 1], [1, 1]]
@@ -25256,7 +26054,10 @@ const A2 = [[2]];
 ```
 
 
-8. Rice | Bit Manipulation
+8. Rice
+
+#### Bit Manipulation **T(log A), S(1)**
+
 ```python
 
 # Input 1 : A = 12, B = [1, 1, 1, 1]
@@ -25353,7 +26154,10 @@ function minCost(A, B) {
 ```
 
 
-9. Chef and Cooking | Arrays | Kadane's Algorithm
+9. Chef and Cooking
+
+#### Arrays | Kadane's Algorithm **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -25444,6 +26248,9 @@ function maxIncreasingSubarraySum(A) {
 
 
 10. Sum of all Submatrices: Matrix
+
+#### Solution — Sum Of All Submatrices **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 1], [1, 1]]
@@ -25524,7 +26331,10 @@ function sumOfAllSubmatrices(A) {
 ```
 
 
-11. Mega Sale | Arrays Miscellaneous
+11. Mega Sale
+
+#### Arrays Miscellaneous **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = 2, B = [5, 6, 1, 7, 8]
@@ -25604,7 +26414,10 @@ function minCostToBuyChocolates(A, B) {
 ```
 
 
-12. Find All Pair | Hashing
+12. Find All Pair
+
+#### Hashing **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2], B = [2, 1], C = [2, 2]
@@ -25700,7 +26513,10 @@ function findAllPairs(A, B, C) {
 ```
 
 
-13. More letters | Arrays | Prefix Sums
+13. More letters
+
+#### Arrays | Prefix Sums **T(N + Q), S(N)**
+
 ```python
 
 # Input 1 : A = "developer", B = [[0, 3], [2, 5], [1, 3]]
@@ -25795,7 +26611,10 @@ function moreLetters(A, B) {
 ```
 
 
-14. Smallest Value | Array | Arrays Miscellaneous | Sieving
+14. Smallest Value
+
+#### Array | Arrays Miscellaneous | Sieving **T(A log A), S(A)**
+
 ```python
 
 # Input 1 : A = 4
@@ -26022,7 +26841,10 @@ function constructValidArray(A) {
 ```
 
 
-15. MathLand and Sum | Matrix | Contribution Technique
+15. MathLand and Sum
+
+#### Matrix | Contribution Technique **T(N^2) // Space Complexity: O(1), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 1], [1, 1]]
@@ -26126,7 +26948,10 @@ const A2 = [[2]];
 ```
 
 
-16. First Missing Integer | Arrays Two Dimensional
+16. First Missing Integer
+
+#### Arrays Two Dimensional **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [3, 4, -1, 1]
@@ -26201,7 +27026,10 @@ function firstMissingPositive(A) {
 ```
 
 
-17. Wave Array | Quick Sort & Comparator
+17. Wave Array
+
+#### Quick Sort & Comparator **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4]
@@ -26263,7 +27091,10 @@ function wave(A) {
 ```
 
 
-18. Continuous Sum Query | Prefix Sum & Difference Array
+18. Continuous Sum Query
+
+#### Prefix Sum & Difference Array **T(A + B.length), S(A)**
+
 ```python
 
 # Input 1 : A = 5
@@ -26364,7 +27195,10 @@ const B = [[1, 2, 10], [2, 3, 20], [2, 5, 25]];
 ```
 
 
-19. Bit Differences | Bit Manipulation
+19. Bit Differences
+
+#### Bit Manipulation **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [2, 4, 6]
@@ -26460,7 +27294,10 @@ function getTotalBitDifferences(A) {
 ```
 
 
-20. Sum of All x Length Subarrays | Sliding Window | Prefix Sum
+20. Sum of All x Length Subarrays
+
+#### Sliding Window | Prefix Sum **T(N), S(N)**
+
 ```python
 import math
 
@@ -26579,7 +27416,10 @@ Binary search on arrays and answers, linked lists, stacks, queues, binary trees 
 
 ### Questions
 
-1. Q1. Search element K.
+1. Search element K.
+
+#### Solution — Binary Search Recursive **T(log n), S(log n)**
+
 ```python
 
 # Input 1 : binarySearchRecursive([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 9)
@@ -26660,7 +27500,10 @@ function binarySearchRecursive(arr, k, low = 0, hign = arr.length - 1) {
 ```
 
 
-2. Q2. Find first occurrence.
+2. Find first occurrence.
+
+#### Solution — Find First Occurrence **T(log n), S(1)**
+
 ```python
 
 # Input 1 : findFirstOccurrence([3, 6, 9, 9, 9, 19, 20, 23, 27, 27], 9)
@@ -26748,7 +27591,10 @@ function findFirstOccurrence(arr, k) {
 ```
 
 
-3. Q3. Identify 2024's First Email.
+3. Identify 2024's First Email.
+
+#### Solution — Find First Email **T(log n), S(1)**
+
 ```python
 
 # Input 1 : findFirstEmail([2018, 2019, 2019, 2020, 2020, 2020, 2020, 2020, 2020, 2020, 2022, 2023, 2024, 2024], 2020)
@@ -26836,7 +27682,10 @@ function findFirstEmail(emails, target) {
 ```
 
 
-4. Q4. Local Minima in an Array.
+4. Local Minima in an Array.
+
+#### Solution — Find Local Minima **T(log n), S(1)**
+
 ```python
 
 # Input 1 : findLocalMinima([5, 9, 15, 16, 20, 21])
@@ -26963,7 +27812,10 @@ function findLocalMinima(arr) {
 ```
 
 
-5. Q5. Finding the square root of a number.
+5. Finding the square root of a number.
+
+#### Binary Search on Answer **T(log n), S(1)**
+
 ```python
 
 # Input 1 : `low: ${low}, high: ${high}, mid: ${mid}`
@@ -27079,6 +27931,9 @@ function findSquareRoot(n) {
 ### Assignments
 
 1. Search for a Range / Find First and Last Position of Element in Sorted Array.
+
+#### Solution — Search Range **T(log n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -27200,7 +28055,10 @@ function searchRange(arr, target) {
 ```
 
 
-2. Square Root of an Integer | Binary Search on Answer.
+2. Square Root of an Integer
+
+#### Binary Search on Answer **T(log n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -27289,6 +28147,9 @@ function sqrt(A) {
 
 
 3. Sorted Insert Position.
+
+#### Solution — Search Insert **T(log n), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -27376,6 +28237,9 @@ function searchInsert(arr, target) {
 
 
 4. Find a peak element.
+
+#### Binary Search on Array **T(log n), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -27591,6 +28455,9 @@ function findPeakWithDuplicates(A) {
 ### Problems
 
 1. Matrix Search
+
+#### Solution — Search Matrix **T(log(n * m)), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -27711,7 +28578,10 @@ function searchMatrix(matrix, target) {
 ```
 
 
-2. Maximum height of staircase | Mathematical | Binary Search on Answer.
+2. Maximum height of staircase
+
+#### Mathematical | Binary Search on Answer **T(log A), S(1)**
+
 ```python
 
 # Input 1 : A = 10
@@ -27817,7 +28687,10 @@ function solveStaircaseBinarySearch(A) {
 
 ### Questions
 
-1. Q1. Painter's Partition. Find minimum largest workload.
+1. Painter's Partition. Find minimum largest workload.
+
+#### Binary Search on Answer **T(N * log(sum - max)), S(1)**
+
 ```python
 
 # Input 1 : `isFeasible([${boards}], ${timePerUnit}, ${paintersAvailable}, ${maxTimeAllowed}) : ${flag}`
@@ -27974,7 +28847,10 @@ function minTime(A, T, K) {
 ```
 
 
-2. Q2. Email Response Handlers. Find minimum largest workload.
+2. Email Response Handlers. Find minimum largest workload.
+
+#### Binary Search on Answer **T(N * log(S)), S(1)**
+
 ```python
 
 # Input 1 : minMaxSum([1, 2, 3, 4], 2)
@@ -28134,7 +29010,10 @@ function minMaxSum(A, k) {
 ```
 
 
-3. Q3. Aggresive Cows. Find largest minimum distance.
+3. Aggresive Cows. Find largest minimum distance.
+
+#### Binary Search on Answer **T(N * log(Range)), S(1)**
+
 ```python
 
 # Input 1 : largestMinDistance([0, 3, 4, 7, 9, 10], 4)
@@ -28297,7 +29176,10 @@ function largestMinDistance(A, k) {
 ```
 
 
-4. Q4. Least Capacity to Ship Packages A Within B Days. Find minimum ship capacity.
+4. Least Capacity to Ship Packages A Within B Days. Find minimum ship capacity.
+
+#### Binary Search on Answer **T(N * log(Sum - Max)), S(1)**
+
 ```python
 
 # Input 1 : leastCapacityToShip([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)
@@ -28441,6 +29323,9 @@ function leastCapacityToShip(A, B) {
 ### Assignments
 
 1. Painter's Partition. Find minimum largest workload.
+
+#### Binary Search on Answer **T(Nlog(high-low)), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -28555,6 +29440,9 @@ function minTime(A, T, k) {
 
 
 2. Aggresive Cows. Find largest minimum distance.
+
+#### Binary Search on Answer **T(Nlog(high-low)), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -28670,6 +29558,9 @@ function largestMinDistance(A, k) {
 ### Problems
 
 1. Allocate Books. Find minimum largest workload.
+
+#### Binary Search on Answer **T(Nlog(high-low)), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -28787,7 +29678,10 @@ function allocateBooks(A, k) {
 ```
 
 
-2. Special Integer | Binary Search on Answer + Sliding Window Technique
+2. Special Integer
+
+#### Binary Search on Answer + Sliding Window Technique **T(Nlog(high-low)), S(1)**
+
 ```python
 
 # Input 1 : / Output
@@ -28907,7 +29801,10 @@ function maxK(A, B) {
 ```
 
 
-3. ADD OR NOT | Binary Search on Answer + Prefix Sum Technique + Sliding Window Technique
+3. ADD OR NOT
+
+#### Binary Search on Answer + Prefix Sum Technique + Sliding Window Technique **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : / Output
@@ -29074,7 +29971,10 @@ function maxOccurrences(A, B) {
 
 ### Questions
 
-1. Q1. Find the unique element in an array where every element appears twice except for one. | Binary Search on Array
+1. Find the unique element in an array where every element appears twice except for one
+
+#### Binary Search on Array **T(log n), S(1)**
+
 ```python
 
 # Input 1 : findUnique([8, 8, 5, 5, 6, 2, 2])
@@ -29195,7 +30095,10 @@ function findUnique(arr) {
 ```
 
 
-2. Q2. Search for a target element in a rotated sorted array. | Binary Search on Array
+2. Search for a target element in a rotated sorted array
+
+#### Binary Search on Array **T(log n), S(1)**
+
 ```python
 
 # Input 1 : searchInRotatedSortedArray([40, 50, 60, 70, 80, 90, 10, 20, 30], 20)
@@ -29300,7 +30203,10 @@ function searchInRotatedSortedArray(arr, target) {
 ```
 
 
-3. Q3. Find the median of two sorted arrays. | Binary Search on Array
+3. Find the median of two sorted arrays
+
+#### Binary Search on Array **T(O(log(min(m), S(1)**
+
 ```python
 
 # Input 1 : findMedianSortedArrays([10, 20, 30, 50, 90], [6, 19, 24, 37, 100])
@@ -29454,7 +30360,10 @@ function findMedianSortedArrays(A, B) {
 
 ### Assignments
 
-1. Rotated Sorted Array Search | Binary Search on Array
+1. Rotated Sorted Array Search
+
+#### Binary Search on Array **T(log N), S(1)**
+
 ```python
 
 # Input 1 : A = [4, 5, 6, 7, 0, 1, 2], B = 4
@@ -29556,7 +30465,10 @@ function searchInRotatedSortedArray(A, B) {
 ```
 
 
-2. Single Element in Sorted Array | Binary Search on Array
+2. Single Element in Sorted Array
+
+#### Binary Search on Array **T(log N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 1, 7]
@@ -29674,7 +30586,10 @@ function findFirst(arr, mid) {
 ```
 
 
-3. Median of Two Sorted Arrays | Binary Search on Array
+3. Median of Two Sorted Arrays
+
+#### Binary Search on Array **T(O(log(min(m), S(1)**
+
 ```python
 
 # Input 1 : A = [5, 7], B = [6]
@@ -29807,7 +30722,10 @@ function findMedianSortedArrays(A, B) {
 
 ### Problems
 
-1. Matrix Median | Binary Search on Answer
+1. Matrix Median
+
+#### Binary Search on Answer **T(N * log(max-min)), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]
@@ -29977,7 +30895,10 @@ function upperBound(arr, target) {
 ```
 
 
-2. Minimum Difference | Binary Search on Array
+2. Minimum Difference
+
+#### Binary Search on Array **T(A * B * log B), S(1)**
+
 ```python
 
 # Input 1 : A = 2, B = 2, C = [[8, 4], [6, 8]]
@@ -30135,7 +31056,10 @@ function minAdjacentCost(C) {
 ```
 
 
-3. Ath Magical Number | Binary Search on Answer
+3. Ath Magical Number
+
+#### Binary Search on Answer **T(O(log(A * min(B), S(1)**
+
 ```python
 
 # Input 1 : A = 1, B = 2, C = 3
@@ -30291,7 +31215,10 @@ function findAthMagicalNumber(A, B, C) {
 ```
 
 
-4. Find Smallest Again | Binary Search on Answer
+4. Find Smallest Again
+
+#### Binary Search on Answer **T(N log N + N^2 log(max-min)), S(N)**
+
 ```python
 
 # Input 1 : A = [2, 4, 3, 2], B = 3
@@ -30499,7 +31426,10 @@ class ListNode {
 
 ### Questions
 
-1. Q1. Given the head of a linked list, return the kth element.
+1. Given the head of a linked list, return the kth element.
+
+#### Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : getKthElement(head, 2)
@@ -30562,6 +31492,9 @@ const head = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next:
 ### Assignments
 
 1. Print Linked List
+
+#### Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3
@@ -30691,6 +31624,9 @@ list.printList(); // 1 2 3 4
 
 
 2. kth Node in a List
+
+#### Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 3 -> 5 -> 7 -> 9, k = 2
@@ -30829,7 +31765,10 @@ list.append(9);
 
 ### Questions
 
-1. Q1. Simple linked list implementation.
+1. Simple linked list implementation.
+
+#### Singly Linked List Class **T(N), S(1)**
+
 ```python
 
 # Input 1 : JSON.stringify(list.head)
@@ -30950,7 +31889,10 @@ list.display(); // 1 -> 2 -> 3
 ```
 
 
-2. Q2. Check if value K is present in the linked list or not.
+2. Check if value K is present in the linked list or not.
+
+#### Linear Traversal Search **T(N), S(1)**
+
 ```python
 
 # Input 1 : isValuePresent(head, 3)
@@ -31025,7 +31967,10 @@ const head = { data: 1, next: { data: 5, next: { data: 3, next: null } } };
 ```
 
 
-3. Q3. Insert a new node with data V at position P in the linked list.
+3. Insert a new node with data V at position P in the linked list.
+
+#### Solution — Insert At Position **T(N), S(1)**
+
 ```python
 
 # Input 1 : head
@@ -31132,7 +32077,10 @@ const newHead = insertAtPosition(head, V, P); // Insert the new node
 ```
 
 
-4. Q4. Size of the linked list.
+4. Size of the linked list.
+
+#### Linear Traversal Counter **T(N), S(1)**
+
 ```python
 
 # Input 1 : getSize(head)
@@ -31196,7 +32144,10 @@ const head = { data: 1, next: { data: 2, next: { data: 3, next: null } } }; // C
 ```
 
 
-5. Q5. Deletion in the linked list.
+5. Deletion in the linked list.
+
+#### Solution — Delete Node **T(N), S(1)**
+
 ```python
 
 # Input 1 : head
@@ -31289,7 +32240,10 @@ const newHead = deleteNode(head, X); // Delete the node with value X
 ```
 
 
-6. Q6. Reverse the linked list given the head of the linked list.
+6. Reverse the linked list given the head of the linked list.
+
+#### Iterative Three-Pointer Reversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : head
@@ -31372,7 +32326,10 @@ const newHead = reverseLinkedList(head); // Reverse the linked list
 ```
 
 
-7. Q7. Deep copy of a doubly linked list.
+7. Deep copy of a doubly linked list.
+
+#### Optimal Solution **T(N), S(1)**
+
 ```python
 
 # Input 1 : out + 'null'
@@ -31680,6 +32637,9 @@ list1.print(head1.head); // Print the connected list
 ### Assignments
 
 1. Reverse Linked List
+
+#### Solution — Reverse Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4 -> 5 -> NULL
@@ -31767,6 +32727,9 @@ const newHead2 = reverseLinkedList(head2); // Reverse the single node linked lis
 
 
 2. Copy List with Random Pointer
+
+#### Optimal Solution **T(N), S(1)**
+
 ```python
 
 # Input 1 : out + 'null'
@@ -32073,6 +33036,9 @@ list1.print(head1.head); // Print the connected list
 
 
 3. Insert in Linked List
+
+#### Solution — Append To Tail **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2, B = 3, C = 0
@@ -32209,6 +33175,9 @@ const newHead2 = insertAtPosition(head2, B2, C2); // Insert the new node
 
 
 4. Delete in Linked List
+
+#### Optimal Solution **T(N), S(1)**
+
 ```python
 
 # Input 1 : JSON.stringify(list.head)
@@ -32331,6 +33300,9 @@ list.display(); // 1 -> 2 -> 3
 ### Problems
 
 1. Remove Duplicates from Sorted List
+
+#### Solution — Remove Duplicates **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 1 -> 2
@@ -32421,6 +33393,9 @@ const newHead2 = removeDuplicates(head2); // Remove duplicates from the list
 
 
 2. Remove Nth Node from List End
+
+#### Solution — Remove Nth From End **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4 -> 5, B = 2
@@ -32552,6 +33527,9 @@ const newHead2 = removeNthFromEnd(head2, B2); // Remove the nth node from the en
 
 
 3. Reverse Link List II
+
+#### Solution — Reverse Between **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4 -> 5, B = 2, C = 4
@@ -32724,6 +33702,9 @@ const newHead2 = reverseBetween(head2, B2, C2); // Reverse the entire list
 
 
 4. K Reverse Linked List
+
+#### Solution — Reverse Kgroup **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4 -> 5 -> 6, B = 2
@@ -32912,7 +33893,10 @@ const newHead2 = reverseKGroup(head2, B2); // Reverse the linked list in groups 
 
 ### Questions
 
-1. Q1. Implementation of Stack using static array
+1. Implementation of Stack using static array
+
+#### Fixed-Capacity Array Stack **T(N), S(1)**
+
 ```python
 
 # Input 1 : stack.size()
@@ -33082,7 +34066,10 @@ stack.display(); // 10 20 30 40
 ```
 
 
-2. Q2. Implementation of Stack using dynamic array
+2. Implementation of Stack using dynamic array
+
+#### Dynamic Array Stack **T(N), S(1)**
+
 ```python
 
 # Input 1 : this.array.join(" ")
@@ -33238,7 +34225,10 @@ stack.display(); // 10 20 30 40
 ```
 
 
-3. Q3. Balanced Parenthesis
+3. Balanced Parenthesis
+
+#### Stack Matching (LIFO) **T(n), S(n)**
+
 ```python
 
 # Input 1 : isBalanced("(){}[]")
@@ -33376,7 +34366,10 @@ function isValidParentheses(s) {
 ```
 
 
-4. Q4. Evaluate Postfix Expression
+4. Evaluate Postfix Expression
+
+#### Operand Stack Evaluation (RPN) **T(n), S(n)**
+
 ```python
 
 # Input 1 : evaluatePostfix("7 3 5 * +")
@@ -33489,7 +34482,10 @@ function evaluatePostfix(expression) {
 ```
 
 
-5. Q5. Nearest Smaller Element Index on Left
+5. Nearest Smaller Element Index on Left
+
+#### Monotonic Increasing Stack (Left-to-Right) **T(n), S(n)**
+
 ```python
 
 # Input 1 : stack, i
@@ -33579,7 +34575,10 @@ function nextSmallerIndexOnLeft(arr) {
 ```
 
 
-6. Q6. Nearest Greater Element Index on Left
+6. Nearest Greater Element Index on Left
+
+#### Monotonic Decreasing Stack (Left-to-Right) **T(n), S(n)**
+
 ```python
 
 # Input 1 : nextGreaterIndexOnLeft([10, 16, 5, 9, 12, 8, 25, 7, 13])
@@ -33667,7 +34666,10 @@ function nextGreaterIndexOnLeft(arr) {
 ```
 
 
-7. Q7. Nearest Smaller Element Index on Right
+7. Nearest Smaller Element Index on Right
+
+#### Monotonic Increasing Stack (Right-to-Left) **T(n), S(n)**
+
 ```python
 
 # Input 1 : stack, i
@@ -33746,7 +34748,10 @@ function nextSmallerIndexOnRight(arr) {
 ```
 
 
-8. Q8. Nearest Greater Element Index on Right
+8. Nearest Greater Element Index on Right
+
+#### Monotonic Decreasing Stack (Right-to-Left) **T(n), S(n)**
+
 ```python
 
 # Input 1 : nextGreaterIndexOnRight([10, 16, 5, 9, 12, 8, 25, 7, 13])
@@ -33825,7 +34830,10 @@ function nextGreaterIndexOnRight(arr) {
 ```
 
 
-9. Q9. Restaurant Hunt: Variation of Nearest Greater Element
+9. Restaurant Hunt: Variation of Nearest Greater Element
+
+#### Solution — Nearest Greater Restaurant On Right **T(n), S(n)**
+
 ```python
 
 # Input 1 : nearestGreaterRestaurantOnRight([4, 5, 2, 10, 8, 2])
@@ -33906,6 +34914,9 @@ function nearestGreaterRestaurantOnRight(ratings) {
 ### Assignments
 
 1. Evaluate Expression
+
+#### Solution — Evaluate Expression **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = ["2", "1", "+", "3", "*"]
@@ -34015,6 +35026,9 @@ function evaluateExpression(A) {
 
 
 2. Nearest Smaller Element
+
+#### Solution — Nearest Smaller Element **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [4, 5, 2, 10, 8]
@@ -34094,6 +35108,9 @@ function nearestSmallerElement(A) {
 
 
 3. Balanced Parenthesis
+
+#### Stack Matching (LIFO) **T(n), S(n)**
+
 ```python
 
 # Input 1 : isBalanced("(){}[]")
@@ -34232,6 +35249,9 @@ function isValidParentheses(s) {
 
 
 4. Passing Game
+
+#### Solution — Passing Game **T(A), S(A)**
+
 ```python
 
 # Input 1 : A = 10, B = 23, C = [86, 63, 60, 0, 47, 0, 99, 9, 0, 0]
@@ -34313,6 +35333,9 @@ function passingGame(A, B, C) {
 ### Problems
 
 1. Min Stack
+
+#### Optimal Solution **T(1), S(n)**
+
 ```python
 
 # Input 1 : push(1)
@@ -34464,6 +35487,9 @@ minStack.pop();        // No-op (empty)
 
 
 2. Next Greater Element
+
+#### Solution — Next Greater Element **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [4, 5, 2, 10]
@@ -34543,6 +35569,9 @@ function nextGreaterElement(A) {
 
 
 3. Redundant Braces
+
+#### Solution — Has Redundant Braces **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = "((a + b))
@@ -34637,6 +35666,9 @@ function hasRedundantBraces(A) {
 
 
 4. Infix to Postfix
+
+#### Solution — Infix To Postfix **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = "x^y/(a*z)+b
@@ -34783,7 +35815,10 @@ function infixToPostfix(A) {
 
 ### Questions
 
-1. Q1. Implementation of Stack using Linked List.
+1. Implementation of Stack using Linked List.
+
+#### Optimal Solution **T(1), S(n)**
+
 ```python
 
 # Input 1 : stack.peek()
@@ -34924,7 +35959,10 @@ stack.push(20);              // Stack: [20 -> 10]
 ```
 
 
-2. Q2. Remove equal pair of consecutive elements till possible.
+2. Remove equal pair of consecutive elements till possible.
+
+#### Solution — Remove Consecutive Pairs **T(n), S(n)**
+
 ```python
 
 # Input 1 : removeConsecutivePairs("abbcbbcacxx")
@@ -35035,7 +36073,7 @@ function removeConsecutivePairs(s) {
 ```
 
 
-3. Q3. Largest Rectangle in Histogram.
+3. Largest Rectangle in Histogram.
 ```text
 Largest Rectangle in Histogram:
 Heights = [ 8, 6, 2, 5, 6, 5, 7, 4 ]
@@ -35065,6 +36103,9 @@ Index i | Height A[i] | Left Smaller (LSI) | Right Smaller (RSI) | Width (R-L-1)
    6    |      7      |         5          |          7          |   7 - 5 - 1 =1|   7
    7    |      4      |         2          |          8          |   8 - 2 - 1 =5|  20  <-- MAX AREA
 ```
+
+#### Solution — Largest Rectangle Area **T(n), S(n)**
+
 ```python
 
 # Input 1 : largestRectangleArea([8, 6, 2, 5, 6, 5, 7, 4])
@@ -35230,7 +36271,10 @@ function largestRectangleArea(heights) {
 ```
 
 
-4. Q4. Sum of (Max-Min) of all subarrays.
+4. Sum of (Max-Min) of all subarrays.
+
+#### Solution — Sum Of Max Min Subarrays **T(n), S(n)**
+
 ```python
 
 # Input 1 : sumOfMaxMinSubarrays([2, 5, 3, 4])
@@ -35503,6 +36547,9 @@ function sumOfMaxMinSubarrays(arr) {
 ### Assignments
 
 1. Largest Rectangle in Histogram: Efficiently calculates the largest rectangle area in a histogram using stacks.
+
+#### Solution — Largest Rectangle Area **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [2, 1, 5, 6, 2, 3]
@@ -35638,6 +36685,9 @@ function largestRectangleArea(heights) {
 
 
 2. Double Character Trouble: Removes consecutive pairs of characters from a string using a stack.
+
+#### Solution — Remove Consecutive Pairs **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = "abccbc
@@ -35726,7 +36776,10 @@ function removeConsecutivePairs(s) {
 ```
 
 
-3. MAX and MIN: Computes the sum of (Max-Min) for all subarrays using stacks to find next smaller and greater indices. | Stack + Contribution Technique.
+3. MAX and MIN: Computes the sum of (Max-Min) for all subarrays using stacks to find next smaller and greater indices
+
+#### Stack + Contribution Technique **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [1]
@@ -35933,6 +36986,9 @@ function sumOfMaxMinSubarrays(arr) {
 ### Problems
 
 1. Max Rectangle in Binary Matrix: Finds the largest rectangle of 1s in a binary matrix using histogram techniques.
+
+#### Solution — Right Smaller Index **T(n * m), S(m)**
+
 ```python
 
 # Input 1 : A = [[1, 1, 1], [0, 1, 1], [1, 0, 0]]
@@ -36132,6 +37188,9 @@ function rightSmallerIndex(arr) {
 
 
 2. Check two bracket expressions: Normalizes expressions with brackets and checks if they are equivalent using a map.
+
+#### Solution — Are Expressions Equivalent **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = "-(a+b+c)" B = "-a-b-c
@@ -36293,6 +37352,9 @@ function areExpressionsEquivalent(A, B) {
 
 
 3. Sort stack using another stack: Sorts a stack using an auxiliary stack, maintaining order with O(n^2) complexity in the worst case.
+
+#### Solution — Sort Stack **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : A = [5, 4, 3, 2, 1]
@@ -36414,7 +37476,10 @@ function sortStack(input) {
 
 ### Questions
 
-1. Q1. Implementation of queue | JavaScript Dynamic Array
+1. Implementation of queue
+
+#### JavaScript Dynamic Array **T(N), S(1)**
+
 ```python
 
 # Input 1 : queue.size()
@@ -36545,7 +37610,10 @@ queue.enqueue(2);
 ```
 
 
-2. Q2. Implementation of queue | Singly Linked List using tail pointer
+2. Implementation of queue
+
+#### Singly Linked List using tail pointer **T(N), S(1)**
+
 ```python
 
 # Input 1 : `Queue size: ${q.size()}`
@@ -36777,7 +37845,10 @@ while (!q.isEmpty()) {
 ```
 
 
-3. Q3. Implementation of queue | Stack (push efficient approach)
+3. Implementation of queue
+
+#### Stack (push efficient approach) **T(1), S(1)**
+
 ```python
 
 # Input 1 : q.front()
@@ -36962,7 +38033,10 @@ q.enqueue(30); // stackIn: [10, 20, 30], stackOut: []
 ```
 
 
-4. Q4. Implementation of queue | Stack (pop efficient approach)
+4. Implementation of queue
+
+#### Stack (pop efficient approach) **T(N), S(1)**
+
 ```python
 
 # Input 1 : q.front()
@@ -37133,7 +38207,10 @@ q.enqueue(3); // Stack becomes [3, 2, 1] (1 is at top/front)
 ```
 
 
-5. Q5. Doubly Ended Queue | Doubly Linked List
+5. Doubly Ended Queue
+
+#### Doubly Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : dq.front()
@@ -37401,7 +38478,10 @@ dq.enqueueRear(15); // List: 5 <-> 10 <-> 15
 ```
 
 
-6. Q6. Sliding Window Maximum | Sliding Window Technique & Double Ended Queue (Deque)
+6. Sliding Window Maximum
+
+#### Sliding Window Technique & Double Ended Queue (Deque) **T(N), S(K)**
+
 ```python
 
 # Input 1 : maxSlidingWindowDeque([1, 3, -1, -3, 5, 3, 6, 7], 3)
@@ -37535,7 +38615,10 @@ function maxSlidingWindowDeque(nums, k) {
 ```
 
 
-7. Q7. Real-Time Stock Trading Alerts | Sliding Window Maximum
+7. Real-Time Stock Trading Alerts
+
+#### Sliding Window Maximum **T(N), S(K)**
+
 ```python
 
 # Input 1 : maxSlidingWindowDeque([1, 3, -1, -3, 5, 3, 6, 7], 3)
@@ -37671,6 +38754,9 @@ function maxSlidingWindowDeque(nums, k) {
 ### Assignments
 
 1. Queue using Stacks
+
+#### Optimal Solution **T(1), S(1)**
+
 ```python
 
 # Input 1 : UserQueue()
@@ -37825,6 +38911,9 @@ class UserQueue {
 
 
 2. Parking Ice Cream Truck
+
+#### Sliding Window Maximum Problem **T(n), S(B)**
+
 ```python
 
 # Input 1 : A = [1, 3, -1, -3, 5, 3, 6, 7] B = 3
@@ -37981,6 +39070,9 @@ const B2 = 6;
 ### Problems
 
 1. N integers containing only 1, 2 & 3
+
+#### Solution — Solve Using Pointers **T(A), S(A)**
+
 ```python
 
 # Input 1 : A = 3
@@ -38113,6 +39205,9 @@ const val = 10; // Define the target size of the sequence.
 
 
 2. Unique Letter
+
+#### Solution — First Unique Letter **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = "abadbc
@@ -38266,6 +39361,9 @@ function firstUniqueLetter(A) {
 
 
 3. Sum of min and max of all sub-arrays of given size
+
+#### Solution — Sum Of Min And Max **T(N), S(B)**
+
 ```python
 
 # Input 1 : A = [2, 5, -1, 7, -3, -1, -2] B = 4
@@ -38497,7 +39595,10 @@ graph TD
 
 ### Questions
 
-1. Q1. Pre-order traversal
+1. Pre-order traversal
+
+#### Recursive DFS (Root → Left → Right) **T(N), S(1)**
+
 ```python
 
 # Input 1 : node.data
@@ -38551,7 +39652,10 @@ function preOrderTraversal(node) {
 ```
 
 
-2. Q2. In-order traversal
+2. In-order traversal
+
+#### Recursive DFS (Left → Root → Right) **T(N), S(1)**
+
 ```python
 
 # Input 1 : node.data
@@ -38631,7 +39735,10 @@ inOrderTraversal(root); // 4 2 5 1 6 3 7
 ```
 
 
-3. Q3. Post-order traversal
+3. Post-order traversal
+
+#### Recursive DFS (Left → Right → Root) **T(N), S(1)**
+
 ```python
 
 # Input 1 : node.data
@@ -38711,7 +39818,10 @@ postOrderTraversal(root); // 4 5 2 6 7 3 1
 ```
 
 
-4. Q4. Iterative in-order traversal | Stack
+4. Iterative in-order traversal
+
+#### Stack **T(n), S(n)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -38870,7 +39980,10 @@ iterativeInOrderTraversal(root); // 4 2 5 1 6 3 7
 ```
 
 
-5. Q5. Iterative level-order traversal | Queue
+5. Iterative level-order traversal
+
+#### Queue **T(n), S(n)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -39000,7 +40113,10 @@ levelOrderTraversal(root); // 1 2 3 4 5 6 7
 ```
 
 
-6. Q6. Left view and right view of a binary tree
+6. Left view and right view of a binary tree
+
+#### Deque **T(n), S(n)**
+
 ```python
 
 # Input 1 : "Left View:", leftView.join(" ")
@@ -39156,7 +40272,10 @@ leftRightView(root);
 
 ### Assignments
 
-1. Level Order | Deque
+1. Level Order
+
+#### Deque **T(n), S(n)**
+
 ```python
 
 # Input 1 : 3
@@ -39300,6 +40419,9 @@ root2.right.left = new Node(3);
 
 
 2. Inorder Traversal
+
+#### Solution — Inorder Traversal **T(n), S(n)**
+
 ```python
 
 # Input 1 : 1
@@ -39423,6 +40545,9 @@ root2.right.left = new Node(3);
 
 
 3. Preorder Traversal
+
+#### Solution — Preorder Traversal **T(n), S(n)**
+
 ```python
 
 # Input 1 : 1
@@ -39544,7 +40669,10 @@ root2.right.left = new Node(3);
 ```
 
 
-4. Right View of Binary Tree | Deque
+4. Right View of Binary Tree
+
+#### Deque **T(n), S(n)**
+
 ```python
 
 # Input 1 : 1
@@ -39703,6 +40831,9 @@ root2.left.right.right = new Node(5);
 ### Problems
 
 1. Postorder Traversal
+
+#### Solution — Postorder Traversal **T(n), S(n)**
+
 ```python
 
 # Input 1 : 1
@@ -39828,6 +40959,9 @@ root2.right.left = new Node(3);
 
 
 2. Sum Binary Tree or Not
+
+#### Solution — Build Tree Preorder **T(N), S(H)**
+
 ```python
 
 # Input 1 : 26
@@ -40081,7 +41215,10 @@ root2.right.right = new Node(4);
 ```
 
 
-3. Serialize Binary Tree | Deque
+3. Serialize Binary Tree
+
+#### Deque **T(N), S(N)**
+
 ```python
 
 # Input 1 : 1
@@ -40262,7 +41399,10 @@ root2.right.right = new Node(6);
 ```
 
 
-4. Deserialize Binary Tree | Deque
+4. Deserialize Binary Tree
+
+#### Deque **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5, -1, -1, -1, -1, -1, -1]
@@ -40442,7 +41582,10 @@ const root2 = deserialize(arr2);
 
 ### Questions
 
-1. Q1. Searching in Binary Search Tree
+1. Searching in Binary Search Tree
+
+#### 1. Iterative Approach **T(h), S(1)**
+
 ```python
 
 # Input 1 : searchInBSTRecursive(rootRecursive, 2)
@@ -40537,7 +41680,10 @@ const rootRecursive = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeN
 ```
 
 
-2. Q2. Insertion in Binary Search Tree
+2. Insertion in Binary Search Tree
+
+#### 1. Recursive Approach **T(h), S(1)**
+
 ```python
 
 # Input 1 : JSON.stringify(rootInsert)
@@ -40656,7 +41802,10 @@ insertIntoBSTIterative(rootInsert, 5);
 ```
 
 
-3. Q3. Find Smallest in Binary Search Tree
+3. Find Smallest in Binary Search Tree
+
+#### 1. Iterative Approach **T(h), S(h)**
+
 ```python
 
 # Input 1 : findSmallestInBSTRecursive(rootSmallest)
@@ -40759,7 +41908,10 @@ const rootSmallest2 = new TreeNode(4, null, new TreeNode(7));
 ```
 
 
-4. Q4. Find Largest in Binary Search Tree
+4. Find Largest in Binary Search Tree
+
+#### 1. Iterative Approach **T(h), S(h)**
+
 ```python
 
 # Input 1 : findLargestInBSTRecursive(rootLargest)
@@ -40843,7 +41995,10 @@ const rootLargest = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNod
 ```
 
 
-5. Q5. Deletion in Binary Search Tree
+5. Deletion in Binary Search Tree
+
+#### 1. Recursive Approach **T(h), S(h)**
+
 ```python
 
 # Input 1 : "Original Tree:", JSON.stringify(rootDelete)
@@ -41046,7 +42201,10 @@ const rootDelete = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode
 ```
 
 
-6. Q6. Construct a Balanced Binary Search Tree from Sorted Array
+6. Construct a Balanced Binary Search Tree from Sorted Array
+
+#### Divide & Conquer (Midpoint Root) **T(N), S(N)**
+
 ```python
 
 # Input 1 : JSON.stringify(balancedBST)
@@ -41197,7 +42355,10 @@ const balancedBST = constructBST(sortedArray);
 ```
 
 
-7. Q7. Check if a Tree is a Binary Search Tree
+7. Check if a Tree is a Binary Search Tree
+
+#### Recursive Range Bounds (Min/Max) **T(n), S(h)**
+
 ```python
 
 # Input 1 : isBST
@@ -41341,6 +42502,9 @@ SPACE COMPLEXITY: O(h)
 ### Assignments
 
 1. Valid Binary Search Tree
+
+#### Solution — Is Valid BST **T(n), S(h)**
+
 ```python
 
 # Input 1 : 1
@@ -41474,6 +42638,9 @@ root2.right = new Node(3);
 
 
 2. Sorted Array To Balanced BST
+
+#### Solution — Sorted Array To BST **T(n), S(n)**
+
 ```python
 
 # Input 1 : [1, 2, 3]
@@ -41595,6 +42762,9 @@ let bst2 = sortedArrayToBST(arr2);
 
 
 3. Delete a node in BST
+
+#### Solution — Delete Node **T(h), S(h)**
+
 ```python
 
 # Input 1 : 15
@@ -41734,6 +42904,9 @@ const kDeleteAssg2 = 6;
 
 
 4. Search in BST
+
+#### Solution — Search BST **T(h), S(1)**
+
 ```python
 
 # Input 1 : 15
@@ -41834,6 +43007,9 @@ const kSearchNotFound = 9;
 ### Problems
 
 1. Two Sum BST
+
+#### Solution — Two Sum BST **T(N), S(N)**
+
 ```python
 
 # Input 1 : 10
@@ -42022,6 +43198,9 @@ const rootTwoSum = new TreeNode(10, new TreeNode(9), new TreeNode(20));
 
 
 2. Check for BST with One Child
+
+#### Solution — Check One Child Preorder **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [4, 10, 5, 8]
@@ -42179,6 +43358,9 @@ function checkOneChildPreorder(A) {
 
 
 3. BST nodes in a range
+
+#### Solution — Count Nodes In Range **T(n), S(h)**
+
 ```python
 
 # Input 1 : 15
@@ -42339,7 +43521,10 @@ const CCountAssg = 20; // Upper bound
 
 ### Questions
 
-1. Q1. Equal Tree Partition: Check if a binary tree can be partitioned into two subtrees with equal sums.
+1. Equal Tree Partition: Check if a binary tree can be partitioned into two subtrees with equal sums.
+
+#### Solution — Is Partition Possible **T(n), S(h)**
+
 ```python
 
 # Input 1 : isPartitionPossible(root)
@@ -42524,7 +43709,10 @@ SPACE COMPLEXITY ANALYSIS:
 ```
 
 
-2. Q2. Path Sum: Determine if a binary tree has a root-to-leaf path with a given sum.
+2. Path Sum: Determine if a binary tree has a root-to-leaf path with a given sum.
+
+#### Solution — Has Path Sum **T(n), S(h)**
+
 ```python
 
 # Input 1 : hasPathSum(root, 22)
@@ -42690,7 +43878,10 @@ root.right.right.right = new TreeNode(1);
 ```
 
 
-3. Q3. Check Height Balanced Tree: Verify if a binary tree is height-balanced.
+3. Check Height Balanced Tree: Verify if a binary tree is height-balanced.
+
+#### Solution — Is Height Balanced **T(n), S(h)**
+
 ```python
 
 # Input 1 : isHeightBalanced(root)
@@ -42859,7 +44050,10 @@ Space Complexity: O(h)
 ```
 
 
-4. Q4. Construct Binary Tree from Inorder and Postorder Traversal: Build a binary tree from given inorder and postorder traversals.
+4. Construct Binary Tree from Inorder and Postorder Traversal: Build a binary tree from given inorder and postorder traversals.
+
+#### Solution — Construct Binary Tree **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : JSON.stringify(root)
@@ -43039,6 +44233,9 @@ SPACE COMPLEXITY ANALYSIS:
 ### Assignments
 
 1. Balanced Binary Tree
+
+#### Solution — Is Balanced **T(n), S(h)**
+
 ```python
 
 # Input 1 : 1
@@ -43164,6 +44361,9 @@ unbalancedRoot.left.left = new TreeNode(3);
 
 
 2. Path Sum
+
+#### Recursive Root-to-Leaf DFS **T(n), S(h)**
+
 ```python
 
 # Input 1 : 5
@@ -43308,6 +44508,9 @@ root2.right.right = new TreeNode(4);
 
 
 3. Equal Tree Partition
+
+#### Solution — Is Partition Possible **T(n), S(h)**
+
 ```python
 
 # Input 1 : isPartitionPossible(root)
@@ -43494,6 +44697,9 @@ SPACE COMPLEXITY ANALYSIS:
 ### Problems
 
 1. Construct Binary Tree from Inorder and Postorder Traversal
+
+#### Solution — Construct Binary Tree **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -43699,7 +44905,10 @@ const root2 = constructBinaryTree(preorder2, inorder2); // Construct the tree
 
 ### Questions
 
-1. Warmer Temperature | Stack
+1. Warmer Temperature
+
+#### Stack **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [73, 74, 75, 76, 77, 78, 79, 80]
@@ -43784,7 +44993,10 @@ function dailyTemperatures(A) {
 ```
 
 
-2. Least Capacity to Ship | Binary Search
+2. Least Capacity to Ship
+
+#### Binary Search **T(N * log(sum(A) - max(A))), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] B = 5
@@ -43890,7 +45102,10 @@ function leastCapacityToShip(A, B) {
 ```
 
 
-3. Balanced Binary Tree | Binary Tree
+3. Balanced Binary Tree
+
+#### Binary Tree **T(N), S(N)**
+
 ```python
 
 # Input 1 : 1
@@ -43992,7 +45207,10 @@ function maxFreqStack(ops) {
 ```
 
 
-4. Perfect Line | Heap
+4. Perfect Line
+
+#### Heap **T(B log B), S(N)**
+
 ```python
 import math
 
@@ -44153,7 +45371,10 @@ function isPerfectLine(A, B) {
 ```
 
 
-5. Level Order | Binary Tree
+5. Level Order
+
+#### Binary Tree **T(n), S(n)**
+
 ```python
 
 # Input 1 : 3
@@ -44294,7 +45515,10 @@ root2.right.left = new Node(3);
 ```
 
 
-6. Lower Temperature | Stack
+6. Lower Temperature
+
+#### Stack **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [73, 72, 75, 71, 77, 70, 79, 80]
@@ -44379,7 +45603,10 @@ function dailyLowerTemperatures(A) {
 ```
 
 
-7. Serialize Binary Tree | Binary Tree
+7. Serialize Binary Tree
+
+#### Binary Tree **T(N), S(N)**
+
 ```python
 
 # Input 1 : 1
@@ -44481,7 +45708,10 @@ function maxFreqStack(ops) {
 ```
 
 
-8. Checking Assignments | Binary Search + Queue
+8. Checking Assignments
+
+#### Binary Search + Queue **T(B), S(N)**
+
 ```python
 
 # Input 1 : A = [4, 4, 5]
@@ -44565,7 +45795,10 @@ function queueAfterBAssignments(A, B) {
 ```
 
 
-9. Sort List | Linked List
+9. Sort List
+
+#### Linked List **T(n log n), S(log n)**
+
 ```python
 
 # Input 1 : A = [3, 4, 2, 8]
@@ -44756,7 +45989,10 @@ const head = {  data: 4, next: { data: 2, next: { data: 3, next: { data: 1, next
 ```
 
 
-10. Next Greater | Stack
+10. Next Greater
+
+#### Stack **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [4, 5, 2, 10]
@@ -44835,7 +46071,10 @@ function nextGreaterElement(A) {
 ```
 
 
-11. Alice the Shooter | Stack
+11. Alice the Shooter
+
+#### Stack **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 2, 1, 4]
@@ -44956,7 +46195,10 @@ function aliceShooter(A) {
 ```
 
 
-12. Wrestling | Binary Search
+12. Wrestling
+
+#### Binary Search **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 1
@@ -45152,7 +46394,10 @@ function minTrainingHours(A, B, C, D, E, F, G, H, I) {
 ```
 
 
-13. Maximum Unsorted Subarray | Comparison with Sorted Array | Linear Scan (Two Pointers / Max-Min)
+13. Maximum Unsorted Subarray
+
+#### Comparison with Sorted Array | Linear Scan (Two Pointers / Max-Min) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 3, 2, 4, 5]
@@ -45269,7 +46514,10 @@ function subUnsortLinear(A) {
 ```
 
 
-14. Dance Class | Greedy Approach with Sorting and Two Pointers
+14. Dance Class
+
+#### Greedy Approach with Sorting and Two Pointers **T(N log N + M log M), S(1)**
+
 ```python
 
 # Input 1 : A = [4, 2, 7, 6, 11]
@@ -45405,7 +46653,10 @@ const C = 3;
 ```
 
 
-15. Banana Eating Competition | Binary Search on Answer
+15. Banana Eating Competition
+
+#### Binary Search on Answer **T(N * log(max(A))), S(1)**
+
 ```python
 import math
 
@@ -45547,7 +46798,10 @@ const inputB2 = 5;
 ```
 
 
-16. Kill the Enemy | Greedy Approach with Linear Scan (Optimized) | Greedy Approach with Sorting
+16. Kill the Enemy
+
+#### Greedy Approach with Linear Scan (Optimized) | Greedy Approach with Sorting **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [3, 7]
@@ -45651,7 +46905,10 @@ function minMovesSorted(weapons, enemyHealth) {
 ```
 
 
-17. Maximum Unsorted Subarray | Two-Pointer with Min-Max Range Expansion | Sorting Comparison
+17. Maximum Unsorted Subarray
+
+#### Two-Pointer with Min-Max Range Expansion | Sorting Comparison **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 3, 2, 4, 5]
@@ -45768,7 +47025,10 @@ function subUnsortLinear(A) {
 ```
 
 
-18. Dance Class | Greedy Approach with Sorting and Two Pointers
+18. Dance Class
+
+#### Greedy Approach with Sorting and Two Pointers **T(N log N + M log M), S(1)**
+
 ```python
 
 # Input 1 : A = [4, 2, 7, 6, 11]
@@ -46016,7 +47276,10 @@ For example, if we have 5 distinct characters A, B, C, D, and E, and we want to 
 
 ### Questions
 
-1. Q1. Most Varied Meal Combo. Find restaurant with maximum unique meal combinations. | Multiplication Rule (AND)
+1. Most Varied Meal Combo. Find restaurant with maximum unique meal combinations
+
+#### Multiplication Rule (AND) **T(n), S(1)**
+
 ```python
 
 # Input 1 : mostVariedMealCombo([[3, 2, 2], [4, 3, 3], [1, 1, 1]])
@@ -46083,7 +47346,10 @@ function mostVariedMealCombo(restaurants) {
 ```
 
 
-2. Q2. Check Prime Numbers. Check if a number is prime using factor counting.
+2. Check Prime Numbers. Check if a number is prime using factor counting.
+
+#### Square-Root Factor Counting **T(sqrt(n)), S(1)**
+
 ```python
 
 # Input 1 : isPrime(7)
@@ -46170,7 +47436,10 @@ function isPrime(n) {
 ```
 
 
-3. Q3. Primes from 1 to N | Sieve of Eratosthenes
+3. Primes from 1 to N
+
+#### Sieve of Eratosthenes **T(n * log(log(n))), S(n)**
+
 ```python
 
 # Input 1 : sieveOfEratosthenes(30)
@@ -46312,7 +47581,10 @@ function sieveOfEratosthenes(n) {
 
 ### Assignments
 
-1. Compute nCr % m | Prime Factorization + Sieve of Eratosthenes | Space Optimized Dynamic Programming OR Pascal's Identity DP OR Pascal's Triangle Method
+1. Compute nCr % m
+
+#### Prime Factorization + Sieve of Eratosthenes | Space Optimized Dynamic Programming OR Pascal's Identity DP OR Pascal's Triangle Method **T(A * B), S(B)**
+
 ```python
 
 # Input 1 : A = 5, B = 2, C = 13
@@ -46415,7 +47687,10 @@ function solution(A, B, C) {
 ```
 
 
-2. Find All Primes | Sieve of Eratosthenes
+2. Find All Primes
+
+#### Sieve of Eratosthenes **T(n * log(log(n))), S(n)**
+
 ```python
 
 # Input 1 : A = 7
@@ -46542,7 +47817,10 @@ function findAllPrimes(n) {
 
 ### Problems
 
-1. Prime Sum | Sieve of Eratosthenes | Trial Division
+1. Prime Sum
+
+#### Sieve of Eratosthenes | Trial Division **T(N * sqrt(N)), S(1)**
+
 ```python
 
 # Input 1 : A = 4
@@ -46656,7 +47934,10 @@ const input4 = 16777214; // Large even number
 ```
 
 
-2. Number of Digit One | Iterative Mathematical Approach | Recursive Digit DP
+2. Number of Digit One
+
+#### Iterative Mathematical Approach | Recursive Digit DP **T(log A), S(log A)**
+
 ```python
 
 # Input 1 : A = 10
@@ -46797,7 +48078,10 @@ function countDigitOneDP(A) {
 ```
 
 
-3. Consecutive Numbers Sum | Mathematical Iteration on Sequence Length | Counting Odd Divisors (Number Theory) | Sieve of Eratosthenes + Prime Factorization
+3. Consecutive Numbers Sum
+
+#### Mathematical Iteration on Sequence Length | Counting Odd Divisors (Number Theory) | Sieve of Eratosthenes + Prime Factorization **T(sqrt(A)), S(1)**
+
 ```python
 import math
 
@@ -47017,9 +48301,12 @@ function solution(A) {
 
 ### Questions
 
-1. Q1. Print Pascal Triangle (nCr % M) | 2D Arrays | nCr formula
+1. Print Pascal Triangle (nCr % M)
    1. Using 2D Arrays T(n^2), S(n^2)
    2. Using nCr formula T(n^2), S(1)
+
+#### 2D Arrays | nCr formula **T(n^2), S(n^2)**
+
 ```python
 
 # Input 1 : `(currentVal: ${currentVal}, line: ${line}, i: ${i})`
@@ -47136,7 +48423,10 @@ printPascalOptimized(5);
 ```
 
 
-2. Q2. Count of Divisors | Divisor Sieve
+2. Count of Divisors
+
+#### Divisor Sieve **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : solution(6)
@@ -47230,11 +48520,14 @@ function solution(n) {
 ```
 
 
-3. Q3. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+3. Check pair with given sum exists in a sorted array having distinct elements
     1. Using Brute Force T(n^2), S(1)
     2. Using Binary Search T(n log n), S(1)
     3. Using Hash Set T(n), S(n)
     4. Using Two Pointers T(n), S(1)
+
+#### Brute Force | Binary Search | Hash Set | Two Pointers **T(n), S(1)**
+
 ```python
 
 # Input 1 : hasPairWithSum([1, 2, 3, 4, 5], 6)
@@ -47377,7 +48670,10 @@ function hasPairWithSum(arr, k) {
 ```
 
 
-4. Q4. Count Pairs with Sum K if array is sorted and has distinct elements | Two Pointers
+4. Count Pairs with Sum K if array is sorted and has distinct elements
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : countPairsWithSum([1, 2, 3, 4, 5], 6)
@@ -47498,7 +48794,10 @@ function countPairsWithSum(arr, k) {
 ```
 
 
-5. Q5. Count Pairs with Sum K if array is sorted and has duplicates | Two Pointers
+5. Count Pairs with Sum K if array is sorted and has duplicates
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : countPairsWithSumDuplicates([1, 2, 2, 3, 4, 5], 6)
@@ -47694,7 +48993,10 @@ function countPairsWithSumDuplicates(arr, k) {
 ```
 
 
-6. Q6. Check if there exists a pair with difference K in a sorted array | Two Pointers
+6. Check if there exists a pair with difference K in a sorted array
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : hasPairWithDifference([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)
@@ -47830,7 +49132,10 @@ function hasPairWithDifference(arr, k) {
 ```
 
 
-7. Q7. Count Pairs with Difference K in a sorted array if array has distinct elements | Two Pointers
+7. Count Pairs with Difference K in a sorted array if array has distinct elements
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : countPairsWithDifference([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)
@@ -47957,7 +49262,10 @@ function countPairsWithDifference(arr, k) {
 ```
 
 
-8. Q8. Count Pairs with Difference K in a sorted array if array has duplicates | Two Pointers
+8. Count Pairs with Difference K in a sorted array if array has duplicates
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : countPairsWithDifferenceDuplicates([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)
@@ -48202,7 +49510,10 @@ function countPairsWithDifferenceDuplicates(arr, k) {
 
 ### Assignments
 
-1. Pascal Triangle | nCr % M
+1. Pascal Triangle
+
+#### nCr % M **T(A^2), S(A^2)**
+
 ```python
 
 # Input 1 : A = 3
@@ -48277,7 +49588,10 @@ function printPascalTriangle(A) {
 ```
 
 
-2. Count of Divisors | Divisor Sieve
+2. Count of Divisors
+
+#### Divisor Sieve **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : A = [2, 3, 4, 5]
@@ -48348,7 +49662,10 @@ function countDivisors(A) {
 ```
 
 
-3. Pairs with given sum II | Two Pointers
+3. Pairs with given sum II
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 1, 1]
@@ -48545,7 +49862,10 @@ function countPairsWithGivenSum(A, B) {
 ```
 
 
-4. Pairs with Given Difference | Two Pointers
+4. Pairs with Given Difference
+
+#### Two Pointers **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 5, 3, 4, 2], B = 3
@@ -48711,7 +50031,10 @@ const arr = [8,5,1,10,5,9,9,3,5,6,6,2,8,2,2,6,3,8,7,2,5,3,4,3,3,2,7,9,6,8,7,2,9,
 ```
 
 
-5. Check Pair Sum | Two Pointers
+5. Check Pair Sum
+
+#### Two Pointers **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = 8, B = [3, 5, 1, 2, 1, 2]
@@ -48787,7 +50110,10 @@ function hasPairWithSum(B, A) {
 
 ### Problems
 
-1. 3 Sum | Two Pointers
+1. 3 Sum
+
+#### Two Pointers **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : A = [-1, 2, 1, -4], B = 1
@@ -48945,7 +50271,10 @@ function threeSumClosest(A, B) {
 ```
 
 
-2. Lucky Numbers | Sieve
+2. Lucky Numbers
+
+#### Sieve **T(A * log(log(A))), S(A)**
+
 ```python
 
 # Input 1 : A = 8
@@ -49092,7 +50421,10 @@ function countLuckyNumbers(A) {
 ```
 
 
-3. Another Count Rectangles | Two Pointers
+3. Another Count Rectangles
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2], B = 5
@@ -49287,7 +50619,10 @@ const A = Array.from({length:100000}, (_,i)=>i+1);
 ```
 
 
-4. Closest pair from sorted arrays | Two Pointers
+4. Closest pair from sorted arrays
+
+#### Two Pointers **T(N + M), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = [2, 4, 6, 8], C = 9
@@ -49462,7 +50797,10 @@ console.log(findClosestPair([5, 10, 20], [1, 2, 30], 13)); // [10, 2]
 
 ### Questions
 
-1. Q1. Finding N-th column title | Modulus & Division
+1. Finding N-th column title
+
+#### Modulus & Division **T(log_26 n), S(log_26 n)**
+
 ```python
 
 # Input 1 : findColumnTitle(1)
@@ -49548,7 +50886,10 @@ function findColumnTitle(n) {
 ```
 
 
-2. Q2. Sorted Permutation Rank | Permutation & Factorial
+2. Sorted Permutation Rank
+
+#### Permutation & Factorial **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : findRank("ABC")
@@ -49716,7 +51057,10 @@ function findRank(A) {
 ```
 
 
-3. Q3. Check subarray with sum k | Two Pointers
+3. Check subarray with sum k
+
+#### Two Pointers **T(n), S(1)**
+
 ```python
 
 # Input 1 : subarrayWithSumK([1, 3, 15, 10, 20, 3, 23, 33, 43], 33)
@@ -49864,7 +51208,10 @@ function subarrayWithSumK(arr, k) {
 ```
 
 
-4. Q4. Container with most Water | Two Pointer
+4. Container with most Water
+
+#### Two Pointer **T(n), S(1)**
+
 ```python
 
 # Input 1 : maxArea([3, 5, 4, 7, 3, 6, 4, 1, 2])
@@ -49992,7 +51339,10 @@ function maxArea(A) {
 
 ### Assignments
 
-1. Excel Column Title | Modulus & Division
+1. Excel Column Title
+
+#### Modulus & Division **T(log A), S(1)**
+
 ```python
 
 # Input 1 : A = 3
@@ -50073,7 +51423,10 @@ function excelColumnTitle(A) {
 ```
 
 
-2. Container With Most Water | Two Pointer
+2. Container With Most Water
+
+#### Two Pointer **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 5, 4, 3]
@@ -50167,7 +51520,10 @@ function maxContainerArea(A) {
 ```
 
 
-3. Sorted Permutation Rank | Permutation & Factorial
+3. Sorted Permutation Rank
+
+#### Permutation & Factorial **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : A = "acb
@@ -50260,7 +51616,10 @@ function sortedPermRank(A) {
 ```
 
 
-4. Subarray with given sum | Two Pointers
+4. Subarray with given sum
+
+#### Two Pointers **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = 5
@@ -50357,7 +51716,10 @@ function subarrayWithSum(A, B) {
 
 ### Problems
 
-1. Excel Column Number | Modulus & Division
+1. Excel Column Number
+
+#### Modulus & Division **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = "AB
@@ -50429,7 +51791,10 @@ function excelColumnNumber(A) {
 ```
 
 
-2. Array 3 Pointers | Three Pointers
+2. Array 3 Pointers
+
+#### Three Pointers **T(N_A + N_B + N_C), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 4, 10], B = [2, 15, 20], C = [10, 12]
@@ -50583,7 +51948,10 @@ function minMaxAbsDiff(A, B, C) {
 ```
 
 
-3. Max Continuous Series of 1s | Two Pointers
+3. Max Continuous Series of 1s
+
+#### Two Pointers **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 1, 0, 1, 1, 0, 0, 1, 1, 1], B = 1
@@ -50765,11 +52133,14 @@ console.log(maxOnesAfterFlips(
 
 ### Questions
 
-1. Q1. Print Valid Parenthesis | Backtracking
+1. Print Valid Parenthesis
    1. Recursive Proactive Approach
    2. Recursive Reactive Approach
    3. Iterative Approach using Stack
    4. Dynamic Programming
+
+#### Backtracking **T(4^n / sqrt(n)), S(n)**
+
 ```python
 
 # Input 1 : str)
@@ -50910,7 +52281,10 @@ printValidParenthesisDP(3); // ()()(), ()(()), (())(), (()()), ((()))
 ```
 
 
-2. Q2. Subsets | Backtracking
+2. Subsets
+
+#### Backtracking **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : currentSubset
@@ -50988,7 +52362,10 @@ subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 
 ```
 
 
-3. Q3. Fitness Meets Variety / Print all possible permutations | Backtracking + Visited Array (DFS) | Backtracking + Swapping
+3. Fitness Meets Variety / Print all possible permutations
+
+#### Backtracking + Visited Array (DFS) | Backtracking + Swapping **T(N * N!), S(N)**
+
 ```python
 
 # Input 1 : solution("ABC")
@@ -51139,7 +52516,10 @@ function solution(input) {
 
 ### Assignments
 
-1. Permutations | Backtracking
+1. Permutations
+
+#### Backtracking **T(n!), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -51228,7 +52608,10 @@ const input = [1, 2, 3];
 ```
 
 
-2. Generate all Parentheses II | Backtracking
+2. Generate all Parentheses II
+
+#### Backtracking **T(4^n / sqrt(n)), S(n)**
+
 ```python
 
 # Input 1 : A = 3
@@ -51311,7 +52694,10 @@ function generateParentheses(A) {
 ```
 
 
-3. Generate Subsets | Backtracking
+3. Generate Subsets
+
+#### Backtracking **T(O(2^n) - Each element can either be included or excluded, leading to 2^n subsets), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -51388,7 +52774,7 @@ function subsets(A) {
 
 ### Problems
 
-1. Letter Phone | Backtracking
+1. Letter Phone
 ```text
 Telephone Keypad Mapping:
 ┌───────────┬───────────┬───────────┐
@@ -51410,6 +52796,9 @@ Example: Input "23"
   Digit '3' -> ['d', 'e', 'f']
 Combinations: "ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf" (Total 3 * 3 = 9)
 ```
+
+#### Backtracking **T(4^N * N), S(N)**
+
 ```python
 
 # Input 1 : A = "23
@@ -51576,7 +52965,10 @@ function letterCombinations(A) {
 ```
 
 
-2. Kth Symbol | Backtracking
+2. Kth Symbol
+
+#### Backtracking **T(A), S(A)**
+
 ```python
 
 # Input 1 : A = 3, B = 0
@@ -51720,9 +53112,12 @@ function kthSymbol(A, B) {
 
 ### Questions
 
-1. Q1. Print paths in Staircase | Backtracking
+1. Print paths in Staircase
    1. Using Top-Down Approach
    2. Using Bottom-Up Approach
+
+#### Backtracking **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : `Distinct ways to climb ${n} steps (Top-Down):`, topDownResult
@@ -51943,7 +53338,10 @@ generateStaircasePaths(3);
 ```
 
 
-2. Q2. Print all paths from source to destination | Backtracking
+2. Print all paths from source to destination
+
+#### Backtracking **T(2^(a+b)), S(a + b)**
+
 ```python
 
 # Input 1 : `All paths from (1,1) to (${a},${b}):`, result
@@ -52101,7 +53499,10 @@ printPaths(3, 3); // [ 'DDRR', 'DRDR', 'DRRD', 'RDDR', 'RDRD', 'RRDD' ]
 ```
 
 
-3. Q3. Shortest path in a Binary Maze with Hurdles | Backtracking | BFS
+3. Shortest path in a Binary Maze with Hurdles
+
+#### Backtracking | BFS **T(3^(M*N)), S(M*N)**
+
 ```python
 
 # Input 1 : shortestPathBFS(gridBFS, sourceBFS, destBFS)
@@ -52302,7 +53703,10 @@ const destBFS = { x: 3, y: 4 };
 
 ### Assignments
 
-1. Print paths in Staircase | Backtracking
+1. Print paths in Staircase
+
+#### Backtracking **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : A = 2
@@ -52409,7 +53813,10 @@ function climbStairsPaths(n) {
 ```
 
 
-2. Shortest path in a Binary Maze with Hurdles | Backtracking
+2. Shortest path in a Binary Maze with Hurdles
+
+#### Backtracking **T(4^(M*N)), S(M*N)**
+
 ```python
 
 # Input 1 : First Argument is a 2-D Integer Array denotes the matrix A, of size MxN.
@@ -52582,7 +53989,10 @@ const A3 = [
 ```
 
 
-3. Print All Maze Paths | Backtracking
+3. Print All Maze Paths
+
+#### Backtracking **T(2^(A+B)), S(A+B)**
+
 ```python
 
 # Input 1 : A = 3, B = 2
@@ -52695,7 +54105,10 @@ function printMazePaths(A, B) {
 
 ### Problems
 
-1. Kth Symbol - Hard | Backtracking + Bit Manipulation
+1. Kth Symbol - Hard
+
+#### Backtracking + Bit Manipulation **T(A), S(1)**
+
 ```python
 
 # Input 1 : A = 3, B = 0
@@ -52852,7 +54265,10 @@ function kthSymbolBig(A, B) {
 ```
 
 
-2. Subset Sum equal to K | Backtracking
+2. Subset Sum equal to K
+
+#### Backtracking **T(2^N), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 34, -3, 12, 5, 2], B = 9
@@ -53031,7 +54447,10 @@ function subsetSum(A, B) {
 
 ### Questions
 
-1. Q1. Find the middle element | Slow and Fast Pointer Technique
+1. Find the middle element
+
+#### Slow and Fast Pointer Technique **T(n), S(1)**
+
 ```python
 
 # Input 1 : JSON.stringify(findMiddle(head))
@@ -53149,7 +54568,10 @@ const head2 = { data: 8, next: { data: 4, next: { data: 6, next: { data: 10, nex
 ```
 
 
-2. Q2. Merge Two Sorted Lists
+2. Merge Two Sorted Lists
+
+#### Two-Pointer Dummy-Node Merge **T(n + m), S(1)**
+
 ```python
 
 # Input 1 : JSON.stringify(mergeTwoLists(l1, l2))
@@ -53282,7 +54704,10 @@ const l2 = { data: 2, next: { data: 5, next: { data: 6, next: null } } };
 ```
 
 
-3. Q3. Sort a Linked List | Merge Sort
+3. Sort a Linked List
+
+#### Merge Sort **T(n log n), S(log n)**
+
 ```python
 
 # Input 1 : JSON.stringify(mergeSort(head))
@@ -53469,7 +54894,10 @@ const head = {  data: 4, next: { data: 2, next: { data: 3, next: { data: 1, next
 ```
 
 
-4. Q4. Check Palindrome Linked List | Singly Linked List
+4. Check Palindrome Linked List
+
+#### Singly Linked List **T(n), S(1)**
+
 ```python
 
 # Input 1 : isPalindrome(head)
@@ -53637,7 +55065,10 @@ const head3 = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next
 ```
 
 
-5. Q5. Real Life Application - Spotify's Music Manager | Doubly Linked List
+5. Real Life Application - Spotify's Music Manager
+
+#### Doubly Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : mgr.currentSong()
@@ -53833,7 +55264,10 @@ mgr.addSong(44);
 
 ### Assignments
 
-1. Sort List | Merge Sort
+1. Sort List
+
+#### Merge Sort **T(n log n), S(log n)**
+
 ```python
 
 # Input 1 : A = [3, 4, 2, 8]
@@ -53970,6 +55404,9 @@ const head2 = { data: 1, next: null };
 
 
 2. Merge Two Sorted Lists
+
+#### Two-Pointer Dummy-Node Merge **T(n + m), S(1)**
+
 ```python
 
 # Input 1 : A = 5 -> 8 -> 20, B = 4 -> 11 -> 15
@@ -54072,7 +55509,10 @@ const listD = null;
 ```
 
 
-3. Palindrome List | Singly Linked List
+3. Palindrome List
+
+#### Singly Linked List **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 2 -> 1
@@ -54204,7 +55644,10 @@ const head2 = { data: 1, next: { data: 3, next: { data: 2, next: null } } };
 ```
 
 
-4. Middle element of linked list | Slow and Fast Pointer Technique
+4. Middle element of linked list
+
+#### Slow and Fast Pointer Technique **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4 -> 5
@@ -54293,6 +55736,9 @@ const head2 = { data: 1, next: { data: 5, next: { data: 6, next: { data: 2, next
 ### Problems
 
 1. Swap List Nodes in pairs
+
+#### Solution — To Array **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = 1 -> 2 -> 3 -> 4
@@ -54447,6 +55893,9 @@ const list2 = buildList([7, 2, 1]);
 
 
 2. Add Two Numbers as Lists
+
+#### Solution — To Array **T(max(n, m)), S(max(n, m))**
+
 ```python
 
 # Input 1 : A = [2, 4, 3], B = [5, 6, 4]
@@ -54618,6 +56067,9 @@ const B2 = buildList([1]);
 
 
 3. Longest Palindromic List
+
+#### Solution — Build List **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : 2 -> 3 -> 3 -> 3
@@ -54861,7 +56313,10 @@ const list2 = buildList([2, 1, 2, 1, 2, 2, 1, 3, 2, 2]);
 
 ### Questions
 
-1. Q1. Insert node just before tail in a dll | Doubly Linked List
+1. Insert node just before tail in a dll
+
+#### Doubly Linked List **T(1), S(1)**
+
 ```python
 
 # Input 1 : "Original List Head:", head
@@ -54982,7 +56437,10 @@ const updatedHead = insertNodeBeforeTail(head, tail, newNode);
 ```
 
 
-2. Q2. Delete a node from a dll | Doubly Linked List
+2. Delete a node from a dll
+
+#### Doubly Linked List **T(O(1) - The operation requires a constant number of pointer updates regardless of list size), S(1)**
+
 ```python
 
 # Input 1 : head
@@ -55110,9 +56568,12 @@ deleteNode(nodeToDelete);
 ```
 
 
-3. Q3. Implement an LRU Cache | Doubly Linked List & Hash Map
+3. Implement an LRU Cache
    1. Class Based Implementation
    2. Functional Implementation
+
+#### Doubly Linked List & Hash Map **T(1), S(N)**
+
 ```python
 
 # Input 1 : `✅ ${desc}`
@@ -55403,7 +56864,10 @@ function assertEqual(actual, expected, desc) {
 ```
 
 
-4. Q4. Detect Cycle in a Linked List | Floyd’s Cycle Detection Algorithm
+4. Detect Cycle in a Linked List
+
+#### Floyd’s Cycle Detection Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : hasCycle(head)
@@ -55483,7 +56947,10 @@ tail.next = head; // Creating a cycle
 ```
 
 
-5. Q5. Find the starting point of the cycle | Floyd’s Cycle Detection Algorithm
+5. Find the starting point of the cycle
+
+#### Floyd’s Cycle Detection Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : findCycleStart(head)
@@ -55616,7 +57083,10 @@ tail.next = head.next; // Creating a cycle at node with value 2
 ```
 
 
-6. Q6. Remove the cycle | Floyd’s Cycle Detection Algorithm
+6. Remove the cycle
+
+#### Floyd’s Cycle Detection Algorithm **T(n), S(1)**
+
 ```python
 
 # Input 1 : modifiedHead
@@ -55773,7 +57243,10 @@ const modifiedHead = removeCycle(head);
 
 ### Assignments
 
-1. Intersection of Linked Lists | Singly Linked Lists
+1. Intersection of Linked Lists
+
+#### Singly Linked Lists **T(n + m), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5], B = [6, 3, 4, 5]
@@ -56062,7 +57535,10 @@ function assert(desc, condition) {
 ```
 
 
-2. LRU Cache | Doubly Linked List & Hash Map
+2. LRU Cache
+
+#### Doubly Linked List & Hash Map **T(1), S(capacity)**
+
 ```python
 
 # Input 1 : cache.get(5)
@@ -56208,7 +57684,10 @@ cache.set(6, 14);            // This pushes out key = 5 as LRU is full.
 ```
 
 
-3. Remove Loop from Linked List | Floyd’s Cycle Detection Algorithm
+3. Remove Loop from Linked List
+
+#### Floyd’s Cycle Detection Algorithm **T(O(n) for detecting and removing the loop), S(1)**
+
 ```python
 
 # Input 1 : The first of the input contains a LinkedList, where the first number is the number of nodes N, and the next N nodes are the node value of the linked list.
@@ -56438,7 +57917,10 @@ const result = toArray(newHead).join(' ');
 
 ### Problems
 
-1. Reorder List | Singly Linked List
+1. Reorder List
+
+#### Singly Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -56665,7 +58147,10 @@ function toArr(h) {
 ```
 
 
-2. Partition List | Singly Linked List
+2. Partition List
+
+#### Singly Linked List **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 4, 3, 2, 5, 2], B = 3
@@ -56877,7 +58362,10 @@ let result2 = partitionList(head2, 2);
 ```
 
 
-3. Flatten a linked list | Doubly Linked List
+3. Flatten a linked list
+
+#### Doubly Linked List **T(N * K), S(N)**
+
 ```python
 
 # Input 1 : 3 -> 4 -> 20 -> 20 ->30
@@ -57202,7 +58690,10 @@ Space Complexity: O(1) auxiliary (tree is restored to its exact original state u
 
 ### Questions
 
-1. Q1. Finding the kth Smallest Element in a Binary Search Tree.
+1. Finding the kth Smallest Element in a Binary Search Tree.
+
+#### Inorder Traversal with Counter **T(N), S(H)**
+
 ```python
 
 # Input 1 : kthSmallest(root, k)
@@ -57400,7 +58891,7 @@ const k = 8;
 ```
 
 
-2. Q2. Morris Inorder Traversal | Iterative Inorder Traversal without Stack
+2. Morris Inorder Traversal
 ```text
 Morris Inorder Traversal — Threading Mechanism:
 Original Binary Tree with temporary predecessor threads (dotted lines):
@@ -57435,6 +58926,9 @@ Inorder Traversal Output:
 [ 40, 20, 70, 50, 80, 10, 30, 90, 60 ]
 Space Complexity: O(1) auxiliary (tree is restored to its exact original state upon completion)
 ```
+
+#### Iterative Inorder Traversal without Stack **T(N), S(1) auxiliary (tree is restored to its exact original state upon completion)**
+
 ```python
 
 # Input 1 : morrisInorderTraversal(root)
@@ -57653,7 +59147,10 @@ const root = {
 ```
 
 
-3. Q3. Node to Root Path in a Binary Tree.
+3. Node to Root Path in a Binary Tree.
+
+#### DFS + Backtracking Path Recording **T(N), S(H)**
+
 ```python
 
 # Input 1 : nodeToRootPath(root, B)
@@ -57815,7 +59312,10 @@ const B = 40;
 ```
 
 
-4. Q4. Lowest Common Ancestor (LCA) in a Binary Search Tree(BST).
+4. Lowest Common Ancestor (LCA) in a Binary Search Tree(BST).
+
+#### 1. Path Tracing **T(H), S(1)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -58040,7 +59540,10 @@ test(bst, 10, 11, null); // both missing
 ```
 
 
-5. Q5. We are all connected / Lowest Common Ancestor in a Binary Tree / Earliest Common Ancestor
+5. We are all connected / Lowest Common Ancestor in a Binary Tree / Earliest Common Ancestor
+
+#### Post-Order DFS (Single Pass LCA) **T(N), S(H)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -58296,7 +59799,10 @@ testLCA(40, 999, null); // 999 not in tree
 ```
 
 
-6. Q6. Recover Binary Search Tree (BST) by Swapping Two Nodes | Morris Traversal
+6. Recover Binary Search Tree (BST) by Swapping Two Nodes
+
+#### Morris Traversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : 'Before:', inorderList(root)
@@ -58597,6 +60103,9 @@ recoverTree(root);
 ### Assignments
 
 1. Least Common Ancestor
+
+#### Solution — Test **T(N), S(H)**
+
 ```python
 
 # Input 1 : A=
@@ -58867,6 +60376,9 @@ test(single, 7, 7, -1);   // Both missing
 
 
 2. Path Sum
+
+#### Recursive Root-to-Leaf DFS **T(N), S(H)**
+
 ```python
 
 # Input 1 : A =
@@ -59116,6 +60628,9 @@ test(tree4, 5, 0); // no path sums to 5
 
 
 3. Kth Smallest Element In BST
+
+#### Recursive Inorder Traversal **T(H + B), S(H)**
+
 ```python
 
 # Input 1 : A =
@@ -59286,6 +60801,9 @@ test(bst3, 2, null); // out of range
 
 
 4. LCA in BST
+
+#### Solution — Test **T(H), S(1)**
+
 ```python
 
 # Input 1 : 15
@@ -59543,6 +61061,9 @@ Inorder Traversal Output:
 [ 40, 20, 70, 50, 80, 10, 30, 90, 60 ]
 Space Complexity: O(1) auxiliary (tree is restored to its exact original state upon completion)
 ```
+
+#### Iterative Inorder Traversal without Stack **T(N), S(1) auxiliary (tree is restored to its exact original state upon completion)**
+
 ```python
 
 # Input 1 : A =
@@ -59697,7 +61218,10 @@ const tree2 = new TreeNode(
 
 ### Problems
 
-1. Recover Binary Search Tree | Morris Traversal
+1. Recover Binary Search Tree
+
+#### Morris Traversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : A =
@@ -59878,6 +61402,9 @@ let root2 = new TreeNode(2, new TreeNode(3), new TreeNode(1));
 
 
 2. Common Nodes in Two BST
+
+#### Solution — Sum Common BST **T(N + M), S(H1 + H2)**
+
 ```python
 
 # Input 1 : Tree A:
@@ -60100,6 +61627,9 @@ let B = new TreeNode(7, new TreeNode(1, null, new TreeNode(2)), new TreeNode(10,
 
 
 3. Distance between Nodes of BST
+
+#### Solution — Distance Between Nodes **T(H), S(1)**
+
 ```python
 
 # Input 1 : 5
@@ -60319,7 +61849,10 @@ let root = new TreeNode(
 
 ### Questions
 
-1. Q1. Height of Binary Tree in terms of Edges | Recursion
+1. Height of Binary Tree in terms of Edges
+
+#### Recursion **T(O(N) where N is the number of nodes in the tree), S(H)**
+
 ```python
 
 # Input 1 : "Height of Binary Tree in terms of Edges:", height
@@ -60408,7 +61941,10 @@ const height = heightOfBinaryTreeInEdges(root);
 ```
 
 
-2. Q2. Height of Binary Tree in terms of Nodes | Recursion
+2. Height of Binary Tree in terms of Nodes
+
+#### Recursion **T(O(N) where N is the number of nodes in the tree), S(H)**
+
 ```python
 
 # Input 1 : "Height of Binary Tree in terms of Nodes:", height
@@ -60496,7 +62032,10 @@ const height = heightOfBinaryTreeInNodes(root);
 ```
 
 
-3. Q3. Diameter of Binary Tree / Height of Binary Tree in terms of Edges | Height of Binary Tree
+3. Diameter of Binary Tree / Height of Binary Tree in terms of Edges
+
+#### Height of Binary Tree **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : `Test: ${testName}`
@@ -60774,7 +62313,10 @@ runTest("Diameter not passing through root", tree4, 4);
 ```
 
 
-4. Q4. Level Order Traversal of Binary Tree | Deque
+4. Level Order Traversal of Binary Tree
+
+#### Deque **T(N), S(N)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -60958,7 +62500,10 @@ console.log("Mixed shape:",
 ```
 
 
-5. Q5. Next Pointer Binary Tree | Level Order Traversal + Deque | Iterative Level-Order Threading
+5. Next Pointer Binary Tree
+
+#### Level Order Traversal + Deque | Iterative Level-Order Threading **T(N), S(N)**
+
 ```python
 
 # Input 1 : output
@@ -61219,7 +62764,7 @@ printLevels(root);
 ```
 
 
-6. Q6. Vertical Order Traversal of Binary Tree | HashMap & Level Order Traversal
+6. Vertical Order Traversal of Binary Tree
 ```text
 Vertical Order Traversal Coordinate System:
 Assign (row, col) coordinates to each node. Root is at (0, 0).
@@ -61250,6 +62795,9 @@ Traversal Outputs:
 - Top View       : [ 2, 3, 6, 7, 9 ]   (first node seen in each column)
 - Bottom View    : [ 2, 3, 5, 7, 9 ]   (last node seen in each column)
 ```
+
+#### HashMap & Level Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : "Test 1 – Empty:", verticalOrder1D(null)
@@ -61464,7 +63012,10 @@ const complex = build(
 ```
 
 
-7. Q7. Top View of Binary Tree | Vertical Order Traversal
+7. Top View of Binary Tree
+
+#### Vertical Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : "Test 1 – Empty:", topView(null)
@@ -61703,7 +63254,10 @@ const complex = build(
 ```
 
 
-8. Q8. Bottom View of Binary Tree | Vertical Order Traversal
+8. Bottom View of Binary Tree
+
+#### Vertical Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : "Test 1 – Empty:", bottomView(null)
@@ -61936,7 +63490,10 @@ const complex = build(
 ```
 
 
-9. Q9. Invert the Binary Tree | Level Order Traversal
+9. Invert the Binary Tree
+
+#### Level Order Traversal **T(N), S(H)**
+
 ```python
 
 # Input 1 : "Test 1 – Empty:", levelOrder(invertBinaryTree(null))
@@ -62157,7 +63714,10 @@ invertBinaryTree(mixed);
 
 ### Assignments
 
-1. Next Pointer Binary Tree | Level Order Traversal
+1. Next Pointer Binary Tree
+
+#### Level Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : 1
@@ -62435,7 +63995,7 @@ printNextPointers(imp);
 ```
 
 
-2. Vertical Order Traversal of Binary Tree | HashMap & Level Order Traversal
+2. Vertical Order Traversal of Binary Tree
 ```text
 Vertical Order Traversal Coordinate System:
 Assign (row, col) coordinates to each node. Root is at (0, 0).
@@ -62466,6 +64026,9 @@ Traversal Outputs:
 - Top View       : [ 2, 3, 6, 7, 9 ]   (first node seen in each column)
 - Bottom View    : [ 2, 3, 5, 7, 9 ]   (last node seen in each column)
 ```
+
+#### HashMap & Level Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : 6
@@ -62676,7 +64239,10 @@ const complex = build(
 ```
 
 
-3. Top View of Binary Tree | Vertical Order Traversal
+3. Top View of Binary Tree
+
+#### Vertical Order Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : 1
@@ -62899,7 +64465,10 @@ const skewedRight = build(1, null, build(2, null, build(3)));
 ```
 
 
-4. Diameter of Binary Tree | Height of Binary Tree
+4. Diameter of Binary Tree
+
+#### Height of Binary Tree **T(N), S(H)**
+
 ```python
 
 # Input 1 : 1
@@ -63089,7 +64658,10 @@ const unbalanced = build(
 
 ### Problems
 
-1. Identical Binary Trees | Recursion
+1. Identical Binary Trees
+
+#### Recursion **T(N), S(H)**
+
 ```python
 
 # Input 1 : 1 1
@@ -63270,7 +64842,10 @@ const largeB = build(1, build(2, build(4), build(5)), build(3, build(6), build(7
 ```
 
 
-2. Invert the Binary Tree | Level Order Traversal
+2. Invert the Binary Tree
+
+#### Level Order Traversal **T(N), S(H)**
+
 ```python
 
 # Input 1 : 1
@@ -63496,7 +65071,10 @@ const t3 = build(42);
 
 ### Questions
 
-1. Q1. Check if given element exists in Q queries | DAT (Direct Address Table)
+1. Check if given element exists in Q queries
+
+#### DAT (Direct Address Table) **T(N + Q), S(M)**
+
 ```python
 
 # Input 1 : `${q} -> false`
@@ -63666,7 +65244,10 @@ for (let i = 0; i < queries.length; i++) {
 ```
 
 
-2. Q2. Implement hash map | Array of Linked lists
+2. Implement hash map
+
+#### Array of Linked lists **T(* Let n be the number of entries and N be the number of buckets), S(n + N)**
+
 ```python
 
 # Input 1 : "get('name'):", map.get("name")
@@ -64143,7 +65724,10 @@ for (const [key, val] of map) {
 
 ### Assignments
 
-1. Longest Consecutive Sequence | Set
+1. Longest Consecutive Sequence
+
+#### Set **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [100, 4, 200, 1, 3, 2]
@@ -64276,7 +65860,10 @@ function longestConsecutiveSequence(A) {
 ```
 
 
-2. Longest Subarray Zero Sum | Map + Prefix Sum
+2. Longest Subarray Zero Sum
+
+#### Map + Prefix Sum **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, -2, 1, 2]
@@ -64395,7 +65982,10 @@ function longestSubarrayZeroSum(A) {
 
 ### Problems
 
-1. Colorful Number | Set
+1. Colorful Number
+
+#### Set **T(D^2), S(D^2)**
+
 ```python
 
 # Input 1 : A = 23
@@ -64527,7 +66117,10 @@ function colorful(A) {
 ```
 
 
-2. Count Subarrays | Map + Sliding Window
+2. Count Subarrays
+
+#### Map + Sliding Window **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 1, 3]
@@ -64657,7 +66250,10 @@ function countUniqueSubarrays(A) {
 ```
 
 
-3. Sort Array in given Order | Map
+3. Sort Array in given Order
+
+#### Map **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5, 4]
@@ -64820,6 +66416,9 @@ function sortArrayInOrder(A, B) {
 ### Questions
 
 1. Children and Rides
+
+#### Solution — Minimum Rides **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -64913,6 +66512,9 @@ function minimumRides(weights, capacityLimit) {
 
 
 2. Permutations
+
+#### Backtracking **T(N! * N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -65066,6 +66668,9 @@ function generatePermutations(numbers) {
 
 
 3. Flatten Binary Tree to Linked List
+
+#### Solution — Collect Right Spine Values **T(n), S(1)**
+
 ```python
 
 # Input 1 : 1
@@ -65236,6 +66841,9 @@ flattenToLinkedList(ex2);
 
 
 4. Special Prime Numbers
+
+#### Solution — Count Special Primes **T(A log log A), S(A)**
+
 ```python
 import math
 
@@ -65380,7 +66988,10 @@ function countSpecialPrimes(A) {
 ```
 
 
-5. Closest pair from sorted arrays | Two Pointers
+5. Closest pair from sorted arrays
+
+#### Two Pointers **T(n + m), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -65508,7 +67119,10 @@ function closestPairFromSortedArrays(A, B, C) {
 ```
 
 
-6. Diameter of binary tree | Binary Tree
+6. Diameter of binary tree
+
+#### Binary Tree **T(n), S(h)**
+
 ```python
 
 # Input 1 : 1
@@ -65635,7 +67249,10 @@ const root2 = new TreeNode(1,
 ```
 
 
-7. Minimum Distance | Two Pointers
+7. Minimum Distance
+
+#### Two Pointers **T(n + m), S(1)**
+
 ```python
 
 # Input 1 : A = [-2, 3, 8]
@@ -65734,7 +67351,10 @@ function minimumDistance(A, B) {
 ```
 
 
-8. Equal Ribbon Lengths | Math
+8. Equal Ribbon Lengths
+
+#### Math **T(O(log(min(A), S(1)**
+
 ```python
 
 # Input 1 : A = 5, B = 15
@@ -65835,7 +67455,10 @@ function longestEqualRibbonPiece(A, B) {
 ```
 
 
-9. Equal Tree Partition | Binary Tree | Postorder Traversal + Subtree Sums
+9. Equal Tree Partition
+
+#### Binary Tree | Postorder Traversal + Subtree Sums **T(n), S(n)**
+
 ```python
 
 # Input 1 : 5
@@ -66050,7 +67673,10 @@ const ex2 =
 ```
 
 
-10. Tree Inversion | Binary Tree | DFS (Recursion)
+10. Tree Inversion
+
+#### Binary Tree | DFS (Recursion) **T(n), S(h)**
+
 ```python
 
 # Input 1 : A = [1, 3, -1, -1, 2, -1, -1]
@@ -66185,7 +67811,10 @@ const ex2 =
 ```
 
 
-11. Maximum Chocolates | Sliding Window (≤ C non-majority in window)
+11. Maximum Chocolates
+
+#### Sliding Window (≤ C non-majority in window) **T(N), S(B)**
+
 ```python
 
 # Input 1 : A = [1, 2, 1, 1, 2, 1, 2, 2, 2]
@@ -66348,7 +67977,10 @@ console.log(maxSameTypeChocolatesAfterEating([1, 2, 1, 1, 2], 2, 2)
 ```
 
 
-12. Count Primes Excluding Specific Digit | Sieve of Eratosthenes + Digit Check
+12. Count Primes Excluding Specific Digit
+
+#### Sieve of Eratosthenes + Digit Check **T(B log log B), S(B)**
+
 ```python
 
 # Input 1 : A = 1
@@ -66505,7 +68137,10 @@ function countPrimesExcludingDigit(A, B, C) {
 ```
 
 
-13. Remove Nth Node from List End | Linked List
+13. Remove Nth Node from List End
+
+#### Linked List **T(L), S(1)**
+
 ```python
 
 # Input 1 : A = 1->2->3->4->5
@@ -66639,7 +68274,10 @@ printList(result4); // Expected output: 2 -> 3 -> 4 -> 5
 ```
 
 
-14. Number Line Confusion | Two Pointers
+14. Number Line Confusion
+
+#### Two Pointers **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [-3, 5, -7]
@@ -66794,7 +68432,7 @@ const B2 = [3, 6];
 ```
 
 
-15. Longest Possible Route in a Matrix with Hurdles | Backtracking
+15. Longest Possible Route in a Matrix with Hurdles
 ```text
 Grid 1 (3 x 3 Matrix without hurdles):
 Source A = (0, 0), Destination B = (2, 2)
@@ -66828,6 +68466,9 @@ R 2  │    ▼                          │       │
 Optimal Longest Path: (1,1) -> (0,1) -> (0,0) -> (1,0) -> (2,0) -> (2,1) -> (2,2) -> (2,3) -> (1,3) -> (0,3)
 Total Steps = 9
 ```
+
+#### Backtracking **T(3^(N*M)), S(N*M)**
+
 ```python
 
 # Input 1 : A = [0, 0]
@@ -67043,7 +68684,10 @@ const C3 = [
 ```
 
 
-16. Print paths in Staircase | Backtracking
+16. Print paths in Staircase
+
+#### Backtracking **T(2^A), S(K * A)**
+
 ```python
 
 # Input 1 : A = 2
@@ -67173,7 +68817,10 @@ const A2 = 3;
 ```
 
 
-17. Largest Rectangle in Histogram | Monotonic Stack
+17. Largest Rectangle in Histogram
+
+#### Monotonic Stack **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [2, 1, 5, 6, 2, 3]
@@ -67267,7 +68914,10 @@ function largestRectangleArea(A) {
 ```
 
 
-18. Coding Mentor | Monotonic Stack
+18. Coding Mentor
+
+#### Monotonic Stack **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 4, 2]
@@ -67369,7 +69019,10 @@ function findMentors(A) {
 ```
 
 
-19. Increasing Order words | Stable Sorting | Bucket Sort
+19. Increasing Order words
+
+#### Stable Sorting | Bucket Sort **T(N + K), S(N)**
+
 ```python
 
 # Input 1 : A = ["hi", "hello", "he"]
@@ -67468,7 +69121,10 @@ function solve(A) {
 ```
 
 
-20. Remove Nth Node from List End | Two-Pointer Technique | Iterative Length Calculation
+20. Remove Nth Node from List End
+
+#### Two-Pointer Technique | Iterative Length Calculation **T(L), S(1)**
+
 ```python
 
 # Input 1 : A = 1->2->3->4->5
@@ -67602,7 +69258,10 @@ printList(result4); // Expected output: 2 -> 3 -> 4 -> 5
 ```
 
 
-21. Largest Number | Custom Sorting
+21. Largest Number
+
+#### Custom Sorting **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [2, 1, 5, 6, 2, 3]
@@ -67696,7 +69355,10 @@ function largestRectangleArea(A) {
 ```
 
 
-22. Compiler Error (Minimum Bracket Reversals) | Stack
+22. Compiler Error (Minimum Bracket Reversals)
+
+#### Stack **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = "[]][]]
@@ -67842,7 +69504,10 @@ For 0-indexed array representation:
 
 ### Questions
 
-1. Q1. Insertion in min-heap | Up-Heapify-Min
+1. Insertion in min-heap
+
+#### Up-Heapify-Min **T(log N), S(N)**
+
 ```python
 
 # Input 1 : heap
@@ -68000,7 +69665,10 @@ insert(10); // Causes swaps to bubble up from the bottom to index 1.
 ```
 
 
-2. Q2. Extraction in min-heap | Down-Heapify-Min
+2. Extraction in min-heap
+
+#### Down-Heapify-Min **T(log N), S(1)**
+
 ```python
 
 # Input 1 : "Removed min:", remove()
@@ -68224,7 +69892,10 @@ heap.push(2, 4, 5, 11, 6, 7, 8, 20);
 ```
 
 
-3. Q3. Min-Heap Class Implementation
+3. Min-Heap Class Implementation
+
+#### Array-Backed Min-Heap Class **T(log n), S(n)**
+
 ```python
 
 # Input 1 : minHeap.peek()
@@ -68452,7 +70123,10 @@ minHeap.insert(15);
 ```
 
 
-4. Q4. Max-Heap Class Implementation
+4. Max-Heap Class Implementation
+
+#### Negated Min-Heap / Max-Heap Class **T(log n), S(n)**
+
 ```python
 
 # Input 1 : maxHeap.peek()
@@ -68688,7 +70362,10 @@ maxHeap.insert(15);
 ```
 
 
-5. Q5. Priority Queue Implementation | Min-Heap
+5. Priority Queue Implementation
+
+#### Min-Heap **T(log n), S(n)**
+
 ```python
 
 # Input 1 : pq.peek()
@@ -68851,7 +70528,10 @@ pq.add(7);
 ```
 
 
-6. Q6. Connecting the ropes | Priority Queue
+6. Connecting the ropes
+
+#### Priority Queue **T(N^2), S(1)**
+
 ```python
 
 # Input 1 : minCostToConnectRopes([])
@@ -69107,7 +70787,10 @@ function minCostToConnectRopes(lengths) {
 
 ### Assignments
 
-1. Connect ropes | Priority Queue
+1. Connect ropes
+
+#### Priority Queue **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -69249,6 +70932,9 @@ function minCostToConnectRopes(A) {
 
 
 2. Build a Heap from Array
+
+#### Floyd's Bottom-Up Heapify **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [5, 13, -2, 11, 27, 31, 0, 19]
@@ -69418,7 +71104,10 @@ const A = [5, 13, -2, 11, 27, 31, 0, 19];
 ```
 
 
-3. Heap Queries | Min-Heap
+3. Heap Queries
+
+#### Min-Heap **T(M * log N), S(N + M)**
+
 ```python
 
 # Input 1 : A = [[1, -1], [2, 2], [2, 1], [1, -1]]
@@ -69626,7 +71315,10 @@ function heapQueries(A) {
 
 ### Problems
 
-1. Minimum largest element | Min-Heap + Greedy | Binary Search on Answer
+1. Minimum largest element
+
+#### Min-Heap + Greedy | Binary Search on Answer **T(N * log(M)), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4], B = 3
@@ -69772,7 +71464,10 @@ const B2 = 5;
 ```
 
 
-2. Misha and Candies | Min-Heap
+2. Misha and Candies
+
+#### Min-Heap **T((N + K) log N), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 2, 3], B = 2
@@ -69982,7 +71677,10 @@ function mishaAndCandies(A, B) {
 ```
 
 
-3. Maximum array sum after B negations | Greedy Algorithm | Count Bucket Sort (Optimized)
+3. Maximum array sum after B negations
+
+#### Greedy Algorithm | Count Bucket Sort (Optimized) **T(N + K), S(K)**
+
 ```python
 
 # Input 1 : A = [24, -68, -29, -9, 84], B = 4
@@ -70125,7 +71823,10 @@ function solution(A, B) {
 
 ### Questions
 
-1. Q1. Build a min-heap from an array | Down-Heapify-Min
+1. Build a min-heap from an array
+
+#### Down-Heapify-Min **T(n), S(1)**
+
 ```python
 
 # Input 1 : "MIN-HEAP (array):", minHeapArr
@@ -70325,7 +72026,10 @@ buildMinHeap(minHeapArr); // Transform array into min-heap in-place
 ```
 
 
-2. Q2. Build a max-heap from an array | Down-Heapify-Max
+2. Build a max-heap from an array
+
+#### Down-Heapify-Max **T(n), S(1)**
+
 ```python
 
 # Input 1 : "MAX-HEAP (array):", maxHeapArr
@@ -70499,7 +72203,10 @@ buildMaxHeap(maxHeapArr); // Transform array into max-heap in-place
 ```
 
 
-3. Q3. Sort an Array | Heap Sort
+3. Sort an Array
+
+#### Heap Sort **T(n²), S(1)**
+
 ```python
 
 # Input 1 : `[${arr.join(", ")}]\n`
@@ -70730,7 +72437,10 @@ heapSort(arr);
 ```
 
 
-4. Q4. Median of a Stream | Max-Heap & Min-Heap
+4. Median of a Stream
+
+#### Max-Heap & Min-Heap **T(log N), S(N)**
+
 ```python
 
 # Input 1 : `Added ${x}, Median:`, mf.findMedian()
@@ -70977,7 +72687,10 @@ let mf = new MedianFinder();
 ```
 
 
-5. Q5. Activity Selection Problem / Finish Maximum Jobs | Greedy Algorithm + Sorting
+5. Activity Selection Problem / Finish Maximum Jobs
+
+#### Greedy Algorithm + Sorting **T(n log n), S(1)**
+
 ```python
 
 # Input 1 : "Selected Activities:", activitySelection(activities)
@@ -71087,7 +72800,10 @@ const activities = [
 
 ### Assignments
 
-1. Running Median | Max-Heap & Min-Heap
+1. Running Median
+
+#### Max-Heap & Min-Heap **T(N), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2, 5, 4, 3]
@@ -71271,7 +72987,10 @@ function runningMedianLower(A) {
 ```
 
 
-2. Finish Maximum Jobs | Greedy Algorithm + Sorting
+2. Finish Maximum Jobs
+
+#### Greedy Algorithm + Sorting **T((1), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 5, 7, 1]
@@ -71422,7 +73141,10 @@ const r = finishMaximumJobsWithList([1, 5, 7, 1], [7, 8, 8, 8]);
 
 ### Problems
 
-1. Seats | Greedy Algorithm + Median
+1. Seats
+
+#### Greedy Algorithm + Median **T(N), S(k)**
+
 ```python
 
 # Input 1 : A = "....x..xx...x..
@@ -71585,7 +73307,10 @@ function seats(A) {
 ```
 
 
-2. Assign Mice to Holes | Greedy Algorithm + Sorting
+2. Assign Mice to Holes
+
+#### Greedy Algorithm + Sorting **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [-4, 2, 3]
@@ -71736,7 +73461,10 @@ function assignMiceToHoles(A, B) {
 ```
 
 
-3. Ways to form Max-Heap | Dynamic Programming
+3. Ways to form Max-Heap
+
+#### Dynamic Programming **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = 4
@@ -71991,7 +73719,10 @@ const A2 = 10;
 ```
 
 
-4. Another Coin Problem | Greedy Algorithm
+4. Another Coin Problem
+
+#### Greedy Algorithm **T(log_5 A), S(1)**
+
 ```python
 
 # Input 1 : A = 47
@@ -72142,7 +73873,10 @@ function minCoinsPowersOf5Greedy(A) {
 
 ### Questions
 
-1. Q1. Distribute Candy | Greedy Algorithm
+1. Distribute Candy
+
+#### Greedy Algorithm **T(n), S(n)**
+
 ```python
 
 # Input 1 : A = [1, 2]
@@ -72252,7 +73986,10 @@ function distributeCandies(ratings) {
 ```
 
 
-2. Q2. Merge K Sorted Lists | Min-Heap
+2. Merge K Sorted Lists
+
+#### Min-Heap **T(n log k), S(k)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -72456,7 +74193,10 @@ while (cursor) {                                     // Iterate until end of lis
 ```
 
 
-3. Q3. Job Scheduling | Min-Heap
+3. Job Scheduling
+
+#### Min-Heap **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : maximizeProfitWithinDeadlines(sampleJobs)
@@ -72635,7 +74375,10 @@ const sampleJobs = [
 ```
 
 
-4. Q4. Flipkart's Challenge in Effective Inventory Management / Job Sequencing with Deadlines (Expiry) and Profits | Min-Heap
+4. Flipkart's Challenge in Effective Inventory Management / Job Sequencing with Deadlines (Expiry) and Profits
+
+#### Min-Heap **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : maximizeProfitWithinDeadlines(sampleJobs)
@@ -72819,7 +74562,10 @@ const sampleJobs = [
 
 ### Problems
 
-1. Product of 3 | Min-Heap
+1. Product of 3
+
+#### Min-Heap **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5]
@@ -72991,7 +74737,10 @@ function productOfTopThreeForEachPrefix(A) {
 ```
 
 
-2. Kth Smallest Element in a Sorted Matrix | Binary Search + Counting
+2. Kth Smallest Element in a Sorted Matrix
+
+#### Binary Search + Counting **T((N + M) * log(ValueRange)), S(1)**
+
 ```python
 
 # Input 1 : A = [ [9, 11, 15], [10, 15, 17] ]
@@ -73143,7 +74892,10 @@ console.log(kthSmallestInSortedMatrix(
 
 ### Questions
 
-1. Q1. Minimum Meeting Rooms (Max Overlap of Meetings) | Two Pointers + Sorting
+1. Minimum Meeting Rooms (Max Overlap of Meetings)
+
+#### Two Pointers + Sorting **T(n log n), S(1)**
+
 ```python
 
 # Input 1 : minMeetingRooms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000])
@@ -73248,7 +75000,10 @@ function minMeetingRooms(startTimes, endTimes) {
 ```
 
 
-2. Q2. Sort a K-Sorted (Nearly Sorted) Array | Min-Heap (Priority Queue)
+2. Sort a K-Sorted (Nearly Sorted) Array
+
+#### Min-Heap (Priority Queue) **T(n log k), S(k)**
+
 ```python
 
 # Input 1 : is exhausted, drain the heap.
@@ -73418,7 +75173,10 @@ function sortKSortedArray(arr, k) {
 ```
 
 
-3. Q3. Minimum Distance Between Equal Elements | Hash Map (Last-Seen Index)
+3. Minimum Distance Between Equal Elements
+
+#### Hash Map (Last-Seen Index) **T(n), S(n)**
+
 ```python
 
 # Input 1 : minDistanceBetweenEqualElements([7, 1, 3, 4, 1, 7])
@@ -73503,7 +75261,10 @@ function minDistanceBetweenEqualElements(arr) {
 ```
 
 
-4. Q4. Minimum Window Substring | Sliding Window + Frequency Maps
+4. Minimum Window Substring
+
+#### Sliding Window + Frequency Maps **T(|s| + |t|), S(Σ)**
+
 ```python
 
 # Input 1 : minWindowSubstring("ADOBECODEBANC", "ABC")
@@ -73640,7 +75401,10 @@ function minWindowSubstring(s, t) {
 
 ### Assignments
 
-1. Shaggy and distances | Hash Map (last-seen index) + Single Pass
+1. Shaggy and distances
+
+#### Hash Map (last-seen index) + Single Pass **T(n), S(u)**
+
 ```python
 
 # Input 1 : A = [7, 1, 3, 4, 1, 7]
@@ -73758,7 +75522,10 @@ function minDistanceBetweenEqualElements(arrayA) {
 ```
 
 
-2. K Places Apart | Min-Heap of size (B+1)
+2. K Places Apart
+
+#### Min-Heap of size (B+1) **T(N log (B+1)), S(B)**
+
 ```python
 
 # Input 1 : A = [1, 40, 2, 3]
@@ -74023,7 +75790,10 @@ function sortKSortedArray(priorities, k) {
 ```
 
 
-3. Meeting Rooms II | Two-Pointer Sweep over Sorted Start/End Times
+3. Meeting Rooms II
+
+#### Two-Pointer Sweep over Sorted Start/End Times **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = 3
@@ -74208,7 +75978,10 @@ function minMeetingRooms(A, intervals) {
 ```
 
 
-4. Minimum Window Substring | Sliding Window + Frequency Counts
+4. Minimum Window Substring
+
+#### Sliding Window + Frequency Counts **T(m + n), S(Σ)**
+
 ```python
 
 # Input 1 : A = "ADOBECODEBANC
@@ -74444,7 +76217,10 @@ function minimumWindowSubstring(text, pattern) {
 
 ### Questions
 
-1. Q1. Fibonacci Numbers | Dynamic Programming (Top-Down/Memoization | Bottom-Up/Tabulation | Bottom-Up/Space-Optimized)
+1. Fibonacci Numbers
+
+#### Dynamic Programming (Top-Down/Memoization | Bottom-Up/Tabulation | Bottom-Up/Space-Optimized) **T(n), S(n)**
+
 ```python
 
 # Input 1 : fibonacciOptimized(8)
@@ -74533,7 +76309,10 @@ function fibonacciOptimized(n) {
 ```
 
 
-2. Q2. Count Ways to Climb Stairs | Dynamic Programming (Bottom-Up/Space-Optimized)
+2. Count Ways to Climb Stairs
+
+#### Dynamic Programming (Bottom-Up/Space-Optimized) **T(n), S(1)**
+
 ```python
 
 # Input 1 : n = 2
@@ -74675,7 +76454,10 @@ function climbStairs(n) {
 ```
 
 
-3. Q3. Minimum Perfect Squares to Sum to n | Dynamic Programming (Top-Down/Memoization | Bottom-Up/Tabulation)
+3. Minimum Perfect Squares to Sum to n
+
+#### Dynamic Programming (Top-Down/Memoization | Bottom-Up/Tabulation) **T(n * sqrt(n)), S(n)**
+
 ```python
 
 # Input 1 : N = 12
@@ -74821,7 +76603,10 @@ function minSquaresTabulated(n) {
 
 ### Assignments
 
-1. Stairs | Dynamic Programming (Tabulation, Space-Optimized)
+1. Stairs
+
+#### Dynamic Programming (Tabulation, Space-Optimized) **T(A), S(1)**
+
 ```python
 
 # Input 1 : A = 2
@@ -74926,7 +76711,10 @@ function countStaircaseWays(steps) {
 ```
 
 
-2. Minimum Number of Squares | Dynamic Programming (Tabulation, Unbounded)
+2. Minimum Number of Squares
+
+#### Dynamic Programming (Tabulation, Unbounded) **T(A * sqrt(A)), S(A)**
+
 ```python
 
 # Input 1 : A = 6
@@ -75033,7 +76821,10 @@ function minSquaresCount(A) {
 ```
 
 
-3. Fibonacci Number | Dynamic Programming (Tabulation, Space-Optimized)
+3. Fibonacci Number
+
+#### Dynamic Programming (Tabulation, Space-Optimized) **T(A), S(1)**
+
 ```python
 
 # Input 1 : A = 4
@@ -75146,7 +76937,10 @@ const nums = input.map(Number);
 
 ### Problems
 
-1. Max Product Subarray | Dynamic Programming (Kadane-Style with Min/Max Tracking)
+1. Max Product Subarray
+
+#### Dynamic Programming (Kadane-Style with Min/Max Tracking) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [4, 2, -5, 1]
@@ -75306,7 +77100,10 @@ function maxProductSubarray(nums) {
 ```
 
 
-2. Maximum Sum Value | Dynamic Programming (1D Prefix DP)
+2. Maximum Sum Value
+
+#### Dynamic Programming (1D Prefix DP) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 5, -3, 4, -2]
@@ -75445,7 +77242,10 @@ function maximumSumValue(arr, B, C, D) {
 
 ### Questions
 
-1. Q1. House Robber | 1D DP (Tabulation) | 1D DP (Space Optimized)
+1. House Robber
+
+#### 1D DP (Tabulation) | 1D DP (Space Optimized) **T(N), S(1)**
+
 ```python
 
 # Input 1 : nums = [2, 7, 9, 3, 1]
@@ -75562,7 +77362,10 @@ const houses4 = [10, 9, 7, 100];
 ```
 
 
-2. Q2. Unique Paths in a Grid | Memoization | 2D DP (Tabulation)
+2. Unique Paths in a Grid
+
+#### Memoization | 2D DP (Tabulation) **T(n * m), S(n * m)**
+
 ```python
 
 # Input 1 : n = 3, m = 3
@@ -75646,7 +77449,10 @@ function uniquePathsTabulation(n, m) {
 ```
 
 
-3. Q3. Count A-Digit Numbers with Digit Sum B | Recursion with Memoization (Top-Down 2D DP) | Iterative 1D DP with Space Optimization (Bottom-Up)
+3. Count A-Digit Numbers with Digit Sum B
+
+#### Recursion with Memoization (Top-Down 2D DP) | Iterative 1D DP with Space Optimization (Bottom-Up) **T(A * B), S(B)**
+
 ```python
 
 # Input 1 : A = 2, B = 4
@@ -75752,7 +77558,10 @@ function solution(A, B) {
 ```
 
 
-4. Q4. Catalan Numbers | 1D DP / Combinatorics
+4. Catalan Numbers
+
+#### 1D DP / Combinatorics **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : getCatalanNumber(0)
@@ -75887,7 +77696,10 @@ function getCatalanNumber(n) {
 ```
 
 
-5. Q5. Count of Unique BSTs | 1D DP (Catalan Numbers)
+5. Count of Unique BSTs
+
+#### 1D DP (Catalan Numbers) **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : N = 3
@@ -75984,7 +77796,10 @@ function countUniqueBsts(n) {
 
 ### Assignments
 
-1. Unique Paths in a Grid | Dynamic Programming (1D Tabulation)
+1. Unique Paths in a Grid
+
+#### Dynamic Programming (1D Tabulation) **T(n * m), S(m)**
+
 ```python
 
 # Input 1 : A = [ [0, 0, 0], [0, 1, 0], [0, 0, 0] ]
@@ -76123,7 +77938,10 @@ const example2 = [
 ```
 
 
-2. Unique Binary Search Trees II | Dynamic Programming (Catalan Numbers)
+2. Unique Binary Search Trees II
+
+#### Dynamic Programming (Catalan Numbers) **T(n^2), S(n)**
+
 ```python
 
 # Input 1 : 1
@@ -76232,7 +78050,10 @@ function countUniqueBSTs(n) {
 ```
 
 
-3. Max Sum Without Adjacent Elements | Dynamic Programming (House Robber on Column Max)
+3. Max Sum Without Adjacent Elements
+
+#### Dynamic Programming (House Robber on Column Max) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [ [1], [2] ]
@@ -76412,7 +78233,10 @@ const grid2 = [
 ```
 
 
-4. N digit numbers | Dynamic Programming with Prefix Sums (Digit DP)
+4. N digit numbers
+
+#### Dynamic Programming with Prefix Sums (Digit DP) **T(A * B), S(B)**
+
 ```python
 
 # Input 1 : A = 2
@@ -76591,7 +78415,10 @@ function countNDigitNumbersWithSum(totalDigits, targetSum) {
 
 ### Problems
 
-1. Max Rectangle in Binary Matrix | Monotonic Stack on Histogram (Row-wise DP)
+1. Max Rectangle in Binary Matrix
+
+#### Monotonic Stack on Histogram (Row-wise DP) **T(N * M), S(M)**
+
 ```python
 
 # Input 1 : A = [ [1, 1, 1], [0, 1, 1], [1, 0, 0] ]
@@ -76803,7 +78630,10 @@ const A2 = [
 ```
 
 
-2. Min Sum Path in Matrix | Dynamic Programming (1D Space Optimization)
+2. Min Sum Path in Matrix
+
+#### Dynamic Programming (1D Space Optimization) **T(M * N), S(N)**
+
 ```python
 
 # Input 1 : A = [ [1, 3, 2], [4, 3, 1], [5, 6, 1] ]
@@ -76950,7 +78780,10 @@ const A2 = [
 ```
 
 
-3. Min Sum Path in Triangle | Dynamic Programming (Bottom-Up, O(n) Space)
+3. Min Sum Path in Triangle
+
+#### Dynamic Programming (Bottom-Up, O(n) Space) **T(R^2), S(R)**
+
 ```python
 
 # Input 1 : A = [ [2], [3, 4], [6, 5, 7], [4, 1, 8, 3] ]
@@ -77079,7 +78912,10 @@ const tri2 = [[1]];
 ```
 
 
-4. Intersecting Chords in a Circle | Dynamic Programming (Catalan Numbers mod 1e9+7)
+4. Intersecting Chords in a Circle
+
+#### Dynamic Programming (Catalan Numbers mod 1e9+7) **T(A^2), S(A)**
+
 ```python
 
 # Input 1 : 1
@@ -77211,7 +79047,10 @@ function countNonIntersectingChords(A) {
 
 ### Questions
 
-1. Target Sum / Subset Sum Problem | Recursion (Brute Force) | 2D DP (Tabulation) | 1D DP (Space Optimization)
+1. Target Sum / Subset Sum Problem
+
+#### Recursion (Brute Force) | 2D DP (Tabulation) | 1D DP (Space Optimization) **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : arr = [3, 34, 12, 4, 5, 2]
@@ -77306,7 +79145,10 @@ const target7 = 30;
 ```
 
 
-2. Customized Shopping Recommendations | 0-1 Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation)
+2. Customized Shopping Recommendations
+
+#### 0-1 Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : Budget = 200
@@ -77410,7 +79252,10 @@ const budget3 = 200;
 ```
 
 
-3. Fractional Knapsack | Greedy Algorithm
+3. Fractional Knapsack
+
+#### Greedy Algorithm **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : Capacity = 70
@@ -77551,7 +79396,10 @@ The calculation in the PDF seems to arrive at the same result.
 ```
 
 
-4. Flipkart's Upcoming Special Promotional Event | 0-1 Knapsack
+4. Flipkart's Upcoming Special Promotional Event
+
+#### 0-1 Knapsack **T(2^n), S(n)**
+
 ```python
 
 # Input 1 : Budget = 200
@@ -77655,7 +79503,10 @@ const budget3 = 200;
 ```
 
 
-5. 0-1 Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) | No Greedy Solution
+5. 0-1 Knapsack
+
+#### Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) | No Greedy Solution **T(n log n), S(n)**
+
 ```python
 
 # Input 1 : Capacity = 70
@@ -77796,7 +79647,10 @@ The calculation in the PDF seems to arrive at the same result.
 ```
 
 
-6. Unbounded Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation)
+6. Unbounded Knapsack
+
+#### Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) **T(n * capacity), S(n * capacity)**
+
 ```python
 
 # Input 1 : Capacity = 8 kg
@@ -77917,7 +79771,10 @@ const capacity4 = 8;
 
 ### Assignments
 
-1. 0-1 Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) | 1D DP (Space Optimization)
+1. 0-1 Knapsack
+
+#### Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) | 1D DP (Space Optimization) **T(N * C), S(C)**
+
 ```python
 
 # Input 1 : A = [60, 100, 120]
@@ -78040,7 +79897,10 @@ const C2 = 10;
 ```
 
 
-2. Unbounded Knapsack | Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation)
+2. Unbounded Knapsack
+
+#### Recursion (Brute Force) | 2D DP (Memoization) | 2D DP (Tabulation) **T(N * C), S(C)**
+
 ```python
 
 # Input 1 : A = 10
@@ -78168,7 +80028,10 @@ const C2 = [5, 5];
 ```
 
 
-3. Fractional Knapsack | Greedy Algorithm
+3. Fractional Knapsack
+
+#### Greedy Algorithm **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [60, 100, 120]
@@ -78312,7 +80175,10 @@ const C2 = 10;
 
 ### Problems
 
-1. Tushar's Birthday Party | Unbounded Knapsack
+1. Tushar's Birthday Party
+
+#### Unbounded Knapsack **T(N + M * W_max), S(W_max)**
+
 ```python
 
 # Input 1 : A = [2, 4, 6]
@@ -78443,7 +80309,10 @@ function solveBirthdayParty(friendCapacities, dishCapacities, dishCosts) {
 ```
 
 
-2. Ways to send the signal | 1D DP (Space Optimized)
+2. Ways to send the signal
+
+#### 1D DP (Space Optimized) **T(A), S(1)**
+
 ```python
 
 # Input 1 : A = 2
@@ -78558,7 +80427,10 @@ function solution(A) {
 ```
 
 
-3. Buying Candies | Unbounded Knapsack
+3. Buying Candies
+
+#### Unbounded Knapsack **T(N * D), S(D)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -78706,7 +80578,10 @@ const D2 = 99;
 
 ### Questions
 
-1. Q1. Cut the Rod for maximum profit | Unbounded Knapsack | 1D DP (Tabulation)
+1. Cut the Rod for maximum profit
+
+#### Unbounded Knapsack | 1D DP (Tabulation) **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : `Max profit for a rod of length ${N} is: ${solveRodCutting(N, priceList)}`
@@ -78803,7 +80678,10 @@ const priceList = [1, 4, 2, 5, 6];
 ```
 
 
-2. Q2. Count the number of ways using coins (Ordered Selection) | Unbounded Knapsack (Permutations) | 1D DP (Tabulation)
+2. Count the number of ways using coins (Ordered Selection)
+
+#### Unbounded Knapsack (Permutations) | 1D DP (Tabulation) **T(targetSum * coins.length), S(targetSum)**
+
 ```python
 
 # Input 1 : `Number of ordered ways for sum ${target1}: ${countOrderedCoinCombinations(target1, coinSet1)}`
@@ -78894,7 +80772,10 @@ const coinSet1 = [1, 3, 4];
 ```
 
 
-3. Q3. Count the number of ways using coins (Un-ordered Selection) | Unbounded Knapsack (Combinations) | 1D DP (Tabulation)
+3. Count the number of ways using coins (Un-ordered Selection)
+
+#### Unbounded Knapsack (Combinations) | 1D DP (Tabulation) **T(targetSum * coins.length), S(targetSum)**
+
 ```python
 
 # Input 1 : `Number of un-ordered ways for sum ${target2}: ${countUnorderedCoinCombinations(target2, coinSet2)}`
@@ -78983,7 +80864,10 @@ const coinSet2 = [1, 2, 4];
 ```
 
 
-4. Q4. Extended 0-1 Knapsack Problem | 1D DP (Tabulation)
+4. Extended 0-1 Knapsack Problem
+
+#### 1D DP (Tabulation) **T(N * Sum of Values), S(Sum of Values)**
+
 ```python
 
 # Input 1 : `Max happiness for capacity ${capacityW} is: ${solveExtendedKnapsack(capacityW, weightsArr, valuesArr)}`
@@ -79119,7 +81003,10 @@ const valuesArr = items.map(i => i.v);
 
 ### Assignments
 
-1. Coin Sum Infinite | 1D DP (Tabulation)
+1. Coin Sum Infinite
+
+#### 1D DP (Tabulation) **T(N * B), S(B)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -79232,7 +81119,10 @@ const sum2 = 10;
 ```
 
 
-2. Cutting a Rod | Unbounded Knapsack | 1D DP (Tabulation)
+2. Cutting a Rod
+
+#### Unbounded Knapsack | 1D DP (Tabulation) **T(N^2), S(N)**
+
 ```python
 
 # Input 1 : A = [3, 4, 1, 6, 2]
@@ -79356,7 +81246,10 @@ const prices4 = [1, 5, 2, 5, 6];
 ```
 
 
-3. 0-1 Knapsack Problem | 1D DP (Tabulation)
+3. 0-1 Knapsack Problem
+
+#### 1D DP (Tabulation) **T(N * V_sum), S(V_sum)**
+
 ```python
 
 # Input 1 : A = [6, 10, 12]
@@ -79511,7 +81404,10 @@ const C2 = 10;
 
 ### Problems
 
-1. Distinct Subsequences | 2D DP (Tabulation) | 1D DP (Space Optimization)
+1. Distinct Subsequences
+
+#### 2D DP (Tabulation) | 1D DP (Space Optimization) **T(m * n), S(n)**
+
 ```python
 
 # Input 1 : A = "abc
@@ -79631,7 +81527,10 @@ function countDistinctSubsequences1D(A, B) {
 ```
 
 
-2. Let's Party | 1D DP (Tabulation) | Space-Optimized DP
+2. Let's Party
+
+#### 1D DP (Tabulation) | Space-Optimized DP **T(A), S(1)**
+
 ```python
 
 # Input 1 : A = 3
@@ -79733,7 +81632,10 @@ function countPartyWaysOptimized(A) {
 ```
 
 
-3. Length of Longest Fibonacci Subsequence | 2D DP with Hashing | Brute Force with Set
+3. Length of Longest Fibonacci Subsequence
+
+#### 2D DP with Hashing | Brute Force with Set **T(N^2 * log(M)), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -79870,7 +81772,10 @@ function findLongestFibonacciSubsequenceSet(A) {
 
 ### Questions
 
-1. Q1. Storing a Graph | Adjacency Matrix
+1. Storing a Graph
+
+#### Adjacency Matrix **T(E), S(V^2)**
+
 ```python
 
 # Input 1 : createGraphAdjacencyMatrix(edges, n)
@@ -79955,7 +81860,10 @@ const n = 6;
 ```
 
 
-2. Q2. Storing a Graph | Adjacency List
+2. Storing a Graph
+
+#### Adjacency List **T(V + E), S(V + 2E)**
+
 ```python
 
 # Input 1 : JSON.stringify(adjList)
@@ -80061,7 +81969,10 @@ const adjList = createGraphAdjacencyList(weightedEdges, numNodes);
 ```
 
 
-3. Q3. Traversal in UD Graph | Depth First Search (Recursive)
+3. Traversal in UD Graph
+
+#### Depth First Search (Recursive) **T(V + 2E), S(V)**
+
 ```python
 
 # Input 1 : Sample input arguments
@@ -80194,7 +82105,10 @@ traverseGraph(dfsGraph, dfsNumVertices);
 ```
 
 
-4. Q4. Detect Cycle in a directed graph
+4. Detect Cycle in a directed graph
+
+#### 1. Brute-force Backtracking **T(V + E), S(V)**
+
 ```python
 
 # Input 1 : Graph 1:
@@ -80342,7 +82256,10 @@ const acyclicEdges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 3]];
 
 ### Assignments
 
-1. Cycle in Directed Graph | BFS | DFS Kahn's Algorithm
+1. Cycle in Directed Graph
+
+#### BFS | DFS Kahn's Algorithm **T(A + M), S(A + M)**
+
 ```python
 
 # Input 1 : A = 5
@@ -80489,7 +82406,10 @@ const B4 = [ [1, 2], [2, 3], [3, 4], [4, 5] ];
 ```
 
 
-2. Path in Directed Graph | BFS | DFS
+2. Path in Directed Graph
+
+#### BFS | DFS **T(A + M), S(A + M)**
+
 ```python
 
 # Input 1 : A = 5
@@ -80611,7 +82531,10 @@ function findPathDFS(A, B) {
 
 ### Problems
 
-1. First Depth First Search | Ancestor Path Traversal
+1. First Depth First Search
+
+#### Ancestor Path Traversal **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 1, 2]
@@ -80736,7 +82659,10 @@ const C2 = 1;
 ```
 
 
-2. Maximum Depth | Pre-computation with BFS and Binary Search
+2. Maximum Depth
+
+#### Pre-computation with BFS and Binary Search **T(A * log(A) + Q * log(A)), S(A)**
+
 ```python
 
 # Input 1 : A = 5
@@ -81006,7 +82932,10 @@ const F2 = [29, 6, 26];
 
 ### Questions
 
-1. Q1. Breadth First Search (BFS) Traversal
+1. Breadth First Search (BFS) Traversal
+
+#### Theory / Observations# BFS explores the graph layer by layer, moving radially outwards from the source node. This property makes it ideal for finding the shortest path in an unweighted graph, where the "shortest path" is defined by the minimum number of edges. Steps for BFS: Create a Queue to store nodes to visit. Create a visited array (or set) to keep track of visited nodes to avoid cycles and redundant processing. Add the source node to the queue and mark it as visited. While the queue is not empty: Remove a node from the front of the queue. Work: Process the node (e.g., print it, check if it's the destination). Add Neighbors: For the removed node, iterate through its neighbors. If a neighbor has not been visited, mark it as visited and add it to the queue. Diagrams# A sample graph with 8 vertices (0 to 7). 0 -------- 4 / / | / / | 1 --------- 3--5--6 \ / | \ / | ---- 2 7 Dry Run# Let's trace BFS on the graph above. Scenario 1: Source = 3 BFS Traversal State Trace: Initial: Queue [3], Visited [F,F,F,T,F,F,F,F], Distance: 3 -> 0 Remove 3, Add 1, 4, 5, 2: Queue [1,4,5,2], Output: 3, Distance: 1,4,5,2 -> 1 Remove 1, Add 0: Queue [4,5,2,0], Output: 1, Distance: 0 -> 2 Remove 4: Queue [5,2,0], Output: 4 Remove 5, Add 6, 7: Queue [2,0,6,7], Output: 5, Distance: 6,7 -> 2 Remove 2: Queue [0,6,7], Output: 2 Remove 0: Queue [6,7], Output: 0 Remove 6: Queue [7], Output: 6 Remove 7: Queue [], Output: 7 Final Traversal Order: 3, 1, 4, 5, 2, 0, 6, 7 1. Using Queue **T(V + E), S(V)**
+
 ```python
 
 # Input 1 : `Vertex: ${currentVertex}, Distance from source: ${currentDistance}`
@@ -81147,7 +83076,10 @@ breadthFirstSearch(adjList, 3);
 ```
 
 
-2. Q2. Multisource BFS
+2. Multisource BFS
+
+#### Explanation# Brute-force Approach: Run a standard BFS starting from each source node one by one. For three sources, this means traversing the graph three times and taking the minimum of the three resulting distances. This is inefficient. Optimized Approach (Multisource BFS): Instead of running BFS multiple times, we can run it just once. The idea is to treat all source nodes as being at level 0. Create a queue and a visited array. Add all source nodes to the queue initially, with a distance of 0, and mark them all as visited. Run the standard BFS loop. When the algorithm reaches the destination node, the distance associated with it will be the shortest distance from the *closest* source. This works because BFS naturally explores level by level, so the first time we reach the destination, it must be via the shortest path from one of the initial sources. Diagrams# 12 -- 10(S1) -- 11 | 8 -- 1(S2) -- 2 -- 9(dst) | | 7 -- 6 -- 5(S3)-- 4 -- 3 1. Optimized Multisource BFS **T(V + E), S(V)**
+
 ```python
 
 # Input 1 : `Shortest distance to destination ${destination + 1} is: ${shortestDist}`
@@ -81337,7 +83269,10 @@ const shortestDist = multiSourceBfs(multiSourceGraph, sources, destination);
 ```
 
 
-3. Q3. Rotten Oranges / Minimum Time Required to Rot All Oranges | Multisource BFS
+3. Rotten Oranges / Minimum Time Required to Rot All Oranges
+
+#### Multisource BFS **T(m * n), S(m * n)**
+
 ```python
 
 # Input 1 : `Time to rot all oranges: ${orangesRotting(grid1)}`
@@ -81494,7 +83429,10 @@ const grid1 = [[2,1,1],[1,1,0],[0,1,1]];
 ```
 
 
-4. Q4. Cost of Construction of Bridges / Flipkart's Logistics Challenge | Minimum Spanning Tree (MST) | Prim's Algorithm + Priority Queue | Kruskal's Algorithm
+4. Cost of Construction of Bridges / Flipkart's Logistics Challenge
+
+#### Minimum Spanning Tree (MST) | Prim's Algorithm + Priority Queue | Kruskal's Algorithm **T(M log M + M * α(N)), S(N + M)**
+
 ```python
 
 # Input 1 : `Minimum cost to construct the bridges: ${minCost}`
@@ -81694,7 +83632,10 @@ const minCost = findMinConstructionCost(centersGraph);
 
 ### Assignments
 
-1. Commutable Islands | Kruskal's Algorithm | Prims's Algorithm
+1. Commutable Islands
+
+#### Kruskal's Algorithm | Prims's Algorithm **T(M log A), S(A + M)**
+
 ```python
 
 # Input 1 : A = 4
@@ -81949,7 +83890,10 @@ function solveCommutableIslandsPrim(A, B) {
 ```
 
 
-2. Rotten Oranges | Multisource BFS
+2. Rotten Oranges
+
+#### Multisource BFS **T(N * M), S(N * M)**
+
 ```python
 
 # Input 1 : A = [ [2, 1, 1], [1, 1, 0], [0, 1, 1] ]
@@ -82113,7 +84057,10 @@ const grid2 = [[2, 1, 1], [0, 1, 1], [1, 0, 1]];
 ```
 
 
-3. Construction Cost | Prim's Algorithm + Priority Queue | Kruskal's Algorithm
+3. Construction Cost
+
+#### Prim's Algorithm + Priority Queue | Kruskal's Algorithm **T(C log C), S(A)**
+
 ```python
 
 # Input 1 : A = 3
@@ -82331,7 +84278,10 @@ const B2 = [ [1, 2, 20], [2, 3, 17] ];
 
 ### Problems
 
-1. Capture Regions on Board | Reverse Thinking & Depth-First Search (DFS)
+1. Capture Regions on Board
+
+#### Reverse Thinking & Depth-First Search (DFS) **T(N * M), S(N * M)**
+
 ```python
 
 # Input 1 : A = [ [X, X, X, X], [X, O, O, X], [X, X, O, X], [X, O, X, X] ]
@@ -82533,7 +84483,10 @@ O O O
 ```
 
 
-2. Black Shapes | Depth-First Search (DFS)
+2. Black Shapes
+
+#### Depth-First Search (DFS) **T(N * M), S(N * M)**
+
 ```python
 
 # Input 1 : `Number of shapes in Example 1: ${black(board1)}`
@@ -82667,7 +84620,10 @@ const board2 = [ "XO", "OX" ];
 ```
 
 
-3. Knight On Chess Board | Breadth-First Search (BFS)
+3. Knight On Chess Board
+
+#### Breadth-First Search (BFS) **T(A * B), S(A * B)**
+
 ```python
 
 # Input 1 : `Minimum moves for (1,1) to (8,8) on an 8x8 board: ${knight(8, 8, 1, 1, 8, 8)}`
@@ -82807,7 +84763,10 @@ function knight(A, B, C, D, E, F) {
 ```
 
 
-4. Damaged Roads | Greedy with Sorting
+4. Damaged Roads
+
+#### Greedy with Sorting **T(N log N + M log M), S(1)**
+
 ```python
 
 # Input 1 : `Minimum cost for Example 1: ${solve(A1, B1)}`
@@ -82956,7 +84915,10 @@ const B2 = [4, 5, 6];
 ```
 
 
-5. Edge in MST | Modified Kruskal's Algorithm (Grouping by Weight)
+5. Edge in MST
+
+#### Modified Kruskal's Algorithm (Grouping by Weight) **T(M log M + M * α(N)), S(N + M)**
+
 ```python
 
 # Input 1 : A = 3
@@ -83187,6 +85149,9 @@ const B = [
 ### Questions
 
 1. Another BFS
+
+#### Theory / Observations# When we need to find the shortest path in an unweighted graph (or a graph where all edge weights are equal), a standard Breadth-First Search (BFS) is the perfect algorithm. BFS explores the graph layer by layer, guaranteeing that we find the path with the fewest edges. The challenge here is that the edge weights are not uniform; they can be 1 or 2. A standard BFS won't work directly because a path with more edges might have a smaller total weight (e.g., three edges of weight 1 are better than one edge of weight 2 and one of weight 1). The key observation is that we can transform the graph to make all edge weights uniform (equal to 1). We can then apply a standard BFS. Transformation Strategy: If an edge has a weight of 1, we can consider it a standard edge. If an edge between vertices u and v has a weight of 2, we can conceptually split this edge by introducing a new, temporary (or dummy) vertex, let's call it d. We replace the single edge (u, v) of weight 2 with two new edges: (u, d) of weight 1 and (d, v) of weight 1. The total weight to travel from u to v through d is 1 + 1 = 2, which is the original weight. After applying this transformation to all edges with weight 2, the entire graph will only have edges of weight 1. Now, running a standard BFS on this modified graph will give us the shortest path in terms of the number of edges, which directly corresponds to the minimum total weight in the original graph. Diagrams# Original Graph (Example) (1) --1-- (2) --1-- (3) | \ | | 1 2 1 1 | \ | | (4) --1-- (5) ----- (3) is already connected | 2 | (5) --- (4) is already connected *Simplified representation from image:* 1 / \ / \ 1 2 / \ 2----1----3 | \ /| | | \/ | | 1 /\ 1 1 | / \ | | 4----1----5 \ / 2 . (This edge from 4 to 5 with weight 2 seems redundant as there's one with weight 1) Transformed Graph Let's transform the edges with weight 2. The edge (1, 4) with weight 2 becomes (1) --1-- (6) --1-- (4). The edge (4, 5) with weight 2 becomes (4) --1-- (7) --1-- (5). Let's assume the edge between 3 and 4 (via a blue dot in the image) is weight 2. It becomes (3) --1-- (8) --1-- (4). The new graph would look like this (with new dummy nodes 6, 7, 8): (1) --1-- (2) --1-- (3) / | | / | / 1 1 / 1 / | | / | (6) (5)---1---(4) (8) (5) | / \ | \ | 1 / 1 1 \ 1 | / \ | \ (1)------(4) (7)--(3) Now, all edges have weight 1, and we can run BFS. Graph Transformation + BFS **T(N + E), S(N + E)**
+
 ```python
 
 # Input 1 : `Shortest path from ${source} to ${destination}:`, findShortestPathWithWeights12(n_vertices, adjusted_edges, source - 1, destination - 1)
@@ -83388,6 +85353,9 @@ const adjusted_edges = edge_list.map(([u,v,w]) => [u-1, v-1, w]);
 
 
 2. Dijkstra's Algorithm
+
+#### Theory / Observations# Dijkstra's algorithm is a classic greedy algorithm used to find the shortest paths from a single source vertex to all other vertices in a weighted graph with non-negative edge weights. It works by maintaining a set of visited vertices and a data structure (typically a min-priority queue) that stores vertices to visit, prioritized by their current known shortest distance from the source. Algorithm Steps: Initialize a distance array dist for all vertices. Set dist[source] = 0 and dist[all_other_vertices] = infinity. Create a min-priority queue and add the source vertex to it with a priority (distance) of 0. While the priority queue is not empty: a. Extract the vertex u with the smallest distance from the priority queue. b. If u has already been visited, skip it. (This handles cases where we've found a shorter path to a vertex already in the queue). c. Mark u as visited. d. For each neighbor v of u: i. Calculate the new potential distance to v through u: newDist = dist[u] + weight(u, v). ii. If newDist is less than the current known distance dist[v], update dist[v] = newDist and add v to the priority queue with priority newDist. After the loop finishes, the dist array will contain the shortest path distances from the source to all other vertices. The difference between Dijkstra's and Prim's algorithm for Minimum Spanning Trees (MST) is subtle but important. Prim's algorithm also uses a priority queue but prioritizes the minimum edge weight to an unvisited vertex, aiming to connect all vertices with minimum total edge cost. Dijkstra's prioritizes the minimum total path weight from the source, aiming to find the shortest path from the source. Diagrams# Example Graph: City 0 --40-- City 3 --2-- City 4 | | | \ 10 10 3 8 | | | \ City 1 --10-- City 2 City 5 --3-- City 6 Dry Run# Let source = City 0. dist = [0, inf, inf, inf, inf, inf, inf] pq = [{v: 0, dist: 0}] Dijkstra Algorithm State Trace: Step 1: Remove {v: 0, d: 0}, Visited {0}, dist [0, 10, inf, 40, inf, inf, inf], PQ: [{v: 1, d: 10}, {v: 3, d: 40}] Step 2: Remove {v: 1, d: 10}, Visited {0, 1}, dist [0, 10, 20, 40, inf, inf, inf], PQ: [{v: 2, d: 20}, {v: 3, d: 40}] Step 3: Remove {v: 2, d: 20}, Visited {0, 1, 2}, dist [0, 10, 20, 30, inf, inf, inf], PQ: [{v: 3, d: 30}, {v: 3, d: 40}] Step 4: Remove {v: 3, d: 30}, Visited {0, 1, 2, 3}, dist [0, 10, 20, 30, 32, inf, inf], PQ: [{v: 4, d: 32}, {v: 3, d: 40}] Step 5: Remove {v: 4, d: 32}, Visited {0, 1, 2, 3, 4}, dist [0, 10, 20, 30, 32, 35, 40], PQ: [{v: 5, d: 35}, {v: 3, d: 40}, {v: 6, d: 40}] Step 6: Remove {v: 5, d: 35}, Visited {0..5}, dist [0, 10, 20, 30, 32, 35, 38], PQ: [{v: 6, d: 38}, {v: 3, d: 40}, {v: 6, d: 40}] Step 7: Remove {v: 6, d: 38}, Visited {0..6}, dist [0, 10, 20, 30, 32, 35, 38], PQ: [{v: 3, d: 40}, {v: 6, d: 40}] Step 8: Remove {v: 3, d: 40}, Skipped (node 3 already visited) Step 9: Remove {v: 6, d: 40}, Skipped (node 6 already visited), PQ empty *Note: In step 3, dist[3] is updated from 40 to 30 (path 0->1->2->3). A new entry {v: 3, d: 30} is added to the PQ. The old entry {v: 3, d: 40} remains but will be ignored later since 3 will be marked visited when we process the entry with distance 30.* Final distances from source 0: [0, 10, 20, 30, 32, 35, 38] Dijkstra's Algorithm with Min-Priority Queue **T(E log V), S(V + E)**
+
 ```python
 
 # Input 1 : "Shortest distances from city 0:", shortestDistances
@@ -83566,6 +85534,9 @@ const shortestDistances = dijkstra(numCities, cityConnections, startCity);
 
 
 3. Topological Sort / Possible to finish all courses
+
+#### Theory / Observations# This problem can be modeled as a directed graph where courses are vertices and prerequisites are directed edges. If course u is a prerequisite for course v, we draw a directed edge u -> v. It is possible to finish all courses if and only if the graph of dependencies is a Directed Acyclic Graph (DAG). If there is a cycle (e.g., A -> B -> C -> A), it represents a deadlock where you can never satisfy the prerequisites for the courses in the cycle. A Topological Sort or Topological Ordering of a DAG is a linear ordering of its vertices such that for every directed edge from vertex u to vertex v, u comes before v in the ordering. This ordering represents a valid sequence in which the courses can be taken. There are two main algorithms for finding a topological sort: Kahn's Algorithm (BFS-based): This is the one detailed in the notes. It uses the concept of in-degree (the number of incoming edges) for each vertex. DFS-based Algorithm: This approach uses Depth First Search and a stack. Kahn's Algorithm# Steps: Compute In-degrees: Create an array inDegree and calculate the in-degree for every vertex by iterating through all the edges. Initialize Queue: Create a queue and add all vertices with an in-degree of 0. These are the courses with no prerequisites. Process Queue: a. Initialize a list or array result to store the topological order and a count of visited nodes to 0. b. While the queue is not empty: i. Dequeue a vertex u. ii. Add u to the result list and increment count. iii. For each neighbor v of u: \- Decrement the in-degree of v (since we have "completed" course u). \- If the in-degree of v becomes 0, enqueue v. Check for Cycle: After the loop, if count is equal to the total number of vertices, it means we have successfully ordered all courses, and the result list is a valid topological sort. If count is less than the number of vertices, it means there was a cycle in the graph, and it's impossible to finish all courses. Diagrams# Cyclic Graph (Impossible to finish) 1 -> 2, 1 -> 3, 2 -> 3, 2 -> 5, 3 -> 4, 4 -> 2 The cycle is 2 -> 3 -> 4 -> 2. (1) -----> (3) -----> (4) | ^ | | / | V / V (2) -----> (5) (2) \____________________/ Acyclic Graph (DAG - Possible to finish) 1 -> 2, 1 -> 3, 2 -> 4, 2 -> 5, 3 -> 4 (1) -----> (2) -----> (5) \ / \ / V V (3) ->(4) Possible topological sorts: [1, 2, 3, 5, 4], [1, 3, 2, 4, 5], etc. Scenario-based Question# Which of the following is a correct topological order for this graph? Diagram: (TD) ----> (TA) ----> (TC) | | ^ | | / V V / (TA) ----> (TB) <----/ Redrawing for clarity: TD -> TA TA -> TB TA -> TC TC -> TB Analysis: TD has an in-degree of 0. It must come first. After TD is done, TA's prerequisite is met. So TA comes after TD. After TA is done, TB and TC's prerequisites are met. TC is a prerequisite for TB. So TC must come before TB. Therefore, a valid order is TD -\> TA -\> TC -\> TB. 1. Kahn's Algorithm (BFS-based) **T(V + E), S(V + E)**
+
 ```python
 
 # Input 1 : "Topological Order (DFS):", topologicalSortDFS(numCourses, prereqs)
@@ -83709,7 +85680,10 @@ function topologicalSortDFS(n, prerequisites) {
 
 ### Assignments
 
-1. Possibility of Finishing | BFS (Khan's Algorithm) | DFS (Cycle Detection)
+1. Possibility of Finishing
+
+#### BFS (Khan's Algorithm) | DFS (Cycle Detection) **T(A + E), S(A + E)**
+
 ```python
 
 # Input 1 : A = 3
@@ -83867,7 +85841,10 @@ const A2_dfs = 2, B2_dfs = [1, 2], C2_dfs = [2, 1];
 ```
 
 
-2. Dijkstra's Algorithm | Min-Heap
+2. Dijkstra's Algorithm
+
+#### Min-Heap **T(E log V), S(V + E)**
+
 ```python
 
 # Input 1 : "Shortest distances from city 0:", shortestDistances
@@ -84045,7 +86022,10 @@ const shortestDistances = dijkstra(numCities, cityConnections, startCity);
 ```
 
 
-3. Another BFS | Graph Transformation + BFS
+3. Another BFS
+
+#### Graph Transformation + BFS **T(A + M), S(A + M)**
+
 ```python
 
 # Input 1 : A = 6
@@ -84225,7 +86205,10 @@ function solution(A, B, C, D) {
 ```
 
 
-4. Topological Sort | Kahn's Algorithm with Min-Heap
+4. Topological Sort
+
+#### Kahn's Algorithm with Min-Heap **T((A + M) * log A), S(A + M)**
+
 ```python
 
 # Input 1 : A = 6
@@ -84466,7 +86449,10 @@ const B2 = [ [1, 2], [2, 3], [3, 1] ];
 
 ### Problems
 
-1. Ways to Decode | Dynamic Programming | Dynamic Programming with Space Optimization
+1. Ways to Decode
+
+#### Dynamic Programming | Dynamic Programming with Space Optimization **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = "12
@@ -84609,7 +86595,10 @@ const input5 = "301";
 ```
 
 
-2. Largest Distance between nodes of a Tree | Two BFS Traversals | Single DFS Traversal
+2. Largest Distance between nodes of a Tree
+
+#### Two BFS Traversals | Single DFS Traversal **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [-1, 0]
@@ -84758,7 +86747,10 @@ const input4 = [-1, 0, 0, 1, 1];
 ```
 
 
-3. Flip Array | Dynamic Programming (Space Optimized) | Dynamic Programming (2D Array)
+3. Flip Array
+
+#### Dynamic Programming (Space Optimized) | Dynamic Programming (2D Array) **T(N * S), S(N * S)**
+
 ```python
 
 # Input 1 : A = [15, 10, 6]
@@ -84891,7 +86883,10 @@ const A2 = [14, 10, 4];
 ```
 
 
-4. Perfect Numbers | Breadth-First Search (Queue-based Generation)
+4. Perfect Numbers
+
+#### Breadth-First Search (Queue-based Generation) **T(A * log(A)), S(A * log(A))**
+
 ```python
 
 # Input 1 : A = 2
@@ -84995,7 +86990,10 @@ function findAthPerfectNumber(A) {
 
 ### Questions
 
-1. Q1. Number of Islands | DFS | BFS
+1. Number of Islands
+
+#### DFS | BFS **T(M*N), S(min(M,N))**
+
 ```python
 
 # Input 1 : grid = [ ["1","1","0","1","0"], ["1","1","0","1","0"], ["1","1","0","0","0"], ["0","0","0","1","1"] ]
@@ -85131,7 +87129,10 @@ const grid2 = [
 ```
 
 
-2. Q2. Shortest Distance in a Maze | BFS (Dijkstra's on unweighted graph)
+2. Shortest Distance in a Maze
+
+#### BFS (Dijkstra's on unweighted graph) **T(R*C * max(R,C)), S(R*C)**
+
 ```python
 
 # Input 1 : shortestDistanceInMaze(maze, startPos, destPos)
@@ -85308,7 +87309,10 @@ const destPos2 = [3, 2];
 ```
 
 
-3. Q3. Minimum Jumps to Reach End | Dynamic Programming | Greedy (Optimized)
+3. Minimum Jumps to Reach End
+
+#### Dynamic Programming | Greedy (Optimized) **T(N), S(1)**
+
 ```python
 
 # Input 1 : arr = [2, 3, 1, 1, 4]
@@ -85418,7 +87422,10 @@ const arr3 = [2, 3, 0, 1, 4];
 ```
 
 
-4. Q4. Maximum Profit from Stock Prices | Peak Valley Approach | Single One Pass
+4. Maximum Profit from Stock Prices
+
+#### Peak Valley Approach | Single One Pass **T(N), S(1)**
+
 ```python
 
 # Input 1 : maxProfitSimple(prices2)
@@ -85517,7 +87524,10 @@ const prices3 = [1, 2, 3, 4, 5];
 ```
 
 
-5. Q5. Stock Buy Sell-I (One Transaction)
+5. Stock Buy Sell-I (One Transaction)
+
+#### Solution — Max Profit One Transaction **T(N), S(1)**
+
 ```python
 
 # Input 1 : "One Transaction:", maxProfitOneTransaction([7, 1, 5, 3, 6, 4])
@@ -85585,7 +87595,10 @@ function maxProfitOneTransaction(prices) {
 ```
 
 
-6. Q6. Stock Buy Sell-II (Multiple Transactions)
+6. Stock Buy Sell-II (Multiple Transactions)
+
+#### Solution — Max Profit Infinite Transactions **T(N), S(1)**
+
 ```python
 
 # Input 1 : "Infinite Transactions:", maxProfitInfiniteTransactions([7, 1, 5, 3, 6, 4])
@@ -85645,7 +87658,10 @@ function maxProfitInfiniteTransactions(prices) {
 ```
 
 
-7. Q7. Stock Buy Sell-III (At Most Two Transactions)
+7. Stock Buy Sell-III (At Most Two Transactions)
+
+#### Solution — Max Profit Two Transactions **T(N), S(1)**
+
 ```python
 
 # Input 1 : "Two Transactions:", maxProfitTwoTransactions([3,3,5,0,0,3,1,4])
@@ -85712,7 +87728,10 @@ function maxProfitTwoTransactions(prices) {
 ```
 
 
-8. Q8. Stock Buy Sell-IV (At Most K Transactions)
+8. Stock Buy Sell-IV (At Most K Transactions)
+
+#### Solution — Max Profit Ktransactions **T(N), S(1)**
+
 ```python
 
 # Input 1 : "K Transactions:", maxProfitKTransactions(2, [2,4,1])
@@ -85790,7 +87809,10 @@ function maxProfitKTransactions(k, prices) {
 
 ### Assignments
 
-1. Best Time to Buy and Sell Stock | Greedy Approach (Peak Valley) | Dynamic Programming
+1. Best Time to Buy and Sell Stock
+
+#### Greedy Approach (Peak Valley) | Dynamic Programming **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -85908,7 +87930,10 @@ const pricesC = [7, 1, 5, 3, 6, 4];
 ```
 
 
-2. Shortest Distance in a Maze | Dijkstra's Algorithm
+2. Shortest Distance in a Maze
+
+#### Dijkstra's Algorithm **T(N * M * max(N, M)), S(N * M)**
+
 ```python
 
 # Input 1 : A = [ [0, 0], [0, 0] ]
@@ -86161,7 +88186,10 @@ const C2 = [1, 1];
 ```
 
 
-3. Number of Islands | DFS | BFS
+3. Number of Islands
+
+#### DFS | BFS **T(M*N), S(min(M,N))**
+
 ```python
 
 # Input 1 : grid = [ ["1","1","0","1","0"], ["1","1","0","1","0"], ["1","1","0","0","0"], ["0","0","0","1","1"] ]
@@ -86297,7 +88325,10 @@ const grid2 = [
 ```
 
 
-4. Jump Game 2 | Dynamic Programming | Greedy Approach
+4. Jump Game 2
+
+#### Dynamic Programming | Greedy Approach **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [2, 3, 1, 1, 4]
@@ -86429,7 +88460,10 @@ function findMinimumJumpsGreedy(A) {
 
 ### Problems
 
-1. Valid Path | BFS with On-the-Fly Check | BFS with Pre-computed Obstacle Grid
+1. Valid Path
+
+#### BFS with On-the-Fly Check | BFS with Pre-computed Obstacle Grid **T(x * y * N), S(x * y)**
+
 ```python
 
 # Input 1 : x = 2
@@ -86603,7 +88637,10 @@ function findValidPathBFSWithPrecomputation(x, y, N, R, circleXCoords, circleYCo
 
 ### Questions
 
-1. Maximize Sweetness | Dynamic Programming (2D Array) | Dynamic Programming (1D Array - Space Optimized)
+1. Maximize Sweetness
+
+#### Dynamic Programming (2D Array) | Dynamic Programming (1D Array - Space Optimized) **T(N * C), S(C)**
+
 ```python
 
 # Input 1 : C = 10
@@ -86728,7 +88765,10 @@ B2 = [1, 2, 3];
 ```
 
 
-2. Minimum Number of Squares | Dynamic Programming (Bottom-Up) | Breadth-First Search (BFS)
+2. Minimum Number of Squares
+
+#### Dynamic Programming (Bottom-Up) | Breadth-First Search (BFS) **T(A * sqrt(A)), S(A)**
+
 ```python
 
 # Input 1 : A = 6
@@ -86847,7 +88887,10 @@ function countMinSquares(A) {
 ```
 
 
-3. Strengthen It | Greedy Approach with Disjoint Set Union (DSU)
+3. Strengthen It
+
+#### Greedy Approach with Disjoint Set Union (DSU) **T(|B|*α(A) + k*log(k)), S(A)**
+
 ```python
 
 # Input 1 : A = 7
@@ -87089,7 +89132,10 @@ const C2 = 10000;
 ```
 
 
-4. Magical Bridge | Breadth-First Search (BFS)
+4. Magical Bridge
+
+#### Breadth-First Search (BFS) **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = [2, 3, 1, 1]
@@ -87192,7 +89238,10 @@ const A2 = [1, 2, 3];
 ```
 
 
-5. Rat Vaccine | Disjoint Set Union (DSU) | Graph Traversal (DFS)
+5. Rat Vaccine
+
+#### Disjoint Set Union (DSU) | Graph Traversal (DFS) **T(N + M), S(N + M)**
+
 ```python
 
 # Input 1 : A = [[1 2] [2 3] [3 1]]
@@ -87361,7 +89410,10 @@ const B2_dfs = [1, 2, 3, 4, 5, 6, 7, 8];
 ```
 
 
-6. Racing cars | Greedy Simulation
+6. Racing cars
+
+#### Greedy Simulation **T(A + B), S(1)**
+
 ```python
 
 # Input 1 : A = 3
@@ -87488,7 +89540,10 @@ const A2 = 1, B2 = 2;
 ```
 
 
-7. Make Equal | Greedy Approach (Histogram Leveling)
+7. Make Equal
+
+#### Greedy Approach (Histogram Leveling) **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [2, 3, 5, 4]
@@ -87616,7 +89671,10 @@ const A2 = [3, 1, 3, 2];
 ```
 
 
-8. Fractional Knapsack | Greedy Approach based on Value-to-Weight Ratio
+8. Fractional Knapsack
+
+#### Greedy Approach based on Value-to-Weight Ratio **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [60, 100, 120]
@@ -87768,7 +89826,10 @@ const C2 = 10;
 ```
 
 
-9. Minimum Largest Element | Min-Heap Greedy Approach | Binary Search on Answer
+9. Minimum Largest Element
+
+#### Min-Heap Greedy Approach | Binary Search on Answer **T(N * log(Range)), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4], B = 3
@@ -87881,7 +89942,10 @@ function check(A, B, mid) {
 ```
 
 
-10. Reverse Level Order | Queue and Stack (BFS Approach) | Level-by-Level Grouping (Iterative BFS)
+10. Reverse Level Order
+
+#### Queue and Stack (BFS Approach) | Level-by-Level Grouping (Iterative BFS) **T(N), S(N)**
+
 ```python
 
 # Input 1 : 3
@@ -87995,7 +90059,10 @@ function solve(root) {
 ```
 
 
-11. Minimize Total | Max-Heap (Priority Queue) | Counting Sort / Frequency Array (Optimization) | BigInt Max-Heap | Binary Search + Math (For Massive B and A[i])
+11. Minimize Total
+
+#### Max-Heap (Priority Queue) | Counting Sort / Frequency Array (Optimization) | BigInt Max-Heap | Binary Search + Math (For Massive B and A[i]) **T(N * log(MaxVal) * log(MaxVal)), S(N)**
+
 ```python
 
 # Input 1 : A = [2, 5, 6], B = 3
@@ -88185,6 +90252,9 @@ function solveMassive(A, B) {
 ### Questions
 
 1. City Shuttle Service
+
+#### Solution — City Shuttle Service **T(N + M), S(M)**
+
 ```python
 
 # Input 1 : A = [[2, 1, 5], [3, 3, 7]]
@@ -88313,6 +90383,9 @@ const B2 = 5;
 
 
 2. Deepest Tunnel Level
+
+#### Solution — Find Deepest Tunnel Level **T(N), S(1)**
+
 ```python
 
 # Input 1 : ((1+2*3)+((8)/4))+1
@@ -88404,6 +90477,9 @@ function findDeepestTunnelLevel(tunnelPath) {
 
 
 3. Longest Increasing Subsequence
+
+#### Solution — Find Longest Increasing Subsequence With Binary Search **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : A = [1, 2, 1, 5]
@@ -88526,6 +90602,9 @@ const input4 = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 
 
 4. Window String
+
+#### Optimal Solution **T(|A| + |B|), S(K)**
+
 ```python
 
 # Input 1 : A = "ADOBECODEBANC
@@ -88715,7 +90794,10 @@ let B2 = "ab";
 ```
 
 
-5. Merge Two Sorted Arrays | Two-Pointer Approach
+5. Merge Two Sorted Arrays
+
+#### Two-Pointer Approach **T(N + M), S(N + M)**
+
 ```python
 
 # Input 1 : A = [4, 7, 9]
@@ -88857,7 +90939,10 @@ const B2 = [2];
 ```
 
 
-6. Zigzag String | Simulation using an Array of Rows | Direct Calculation using a Formula
+6. Zigzag String
+
+#### Simulation using an Array of Rows | Direct Calculation using a Formula **T(N), S(N)**
+
 ```python
 
 # Input 1 : A = "SCALERACADEMY
@@ -88975,7 +91060,10 @@ function zigzagString(A, B) {
 ```
 
 
-7. Word Ladder II | BFS for finding distances + DFS for path reconstruction | Single Pass Level-by-Level BFS
+7. Word Ladder II
+
+#### BFS for finding distances + DFS for path reconstruction | Single Pass Level-by-Level BFS **T(N * L^2 + K * P), S(N * L)**
+
 ```python
 
 # Input 1 : start = "hit
@@ -89149,7 +91237,10 @@ const dict2 = ["hot", "dot", "dog", "lot", "log"];
 ```
 
 
-8. Course Schedule | Kahn's Algorithm (BFS-based Topological Sort) | DFS-based Topological Sort
+8. Course Schedule
+
+#### Kahn's Algorithm (BFS-based Topological Sort) | DFS-based Topological Sort **T(N + M), S(N + M)**
+
 ```python
 
 # Input 1 : 2 1
@@ -89327,7 +91418,10 @@ const input6 = "2 2\n1 2\n2 1";
 ```
 
 
-9. Largest Number | Custom Sorting with Concatenation Comparison | Optimized Custom Sorting (In-Place / Concise)
+9. Largest Number
+
+#### Custom Sorting with Concatenation Comparison | Optimized Custom Sorting (In-Place / Concise) **T(N log N * K), S(N * K)**
+
 ```python
 
 # Input 1 : A = [3, 30, 34, 5, 9]
@@ -89405,7 +91499,10 @@ function largestNumberConcise(A) {
 ```
 
 
-10. Power of 2 | String Division | BigInt Bitwise Operations
+10. Power of 2
+
+#### String Division | BigInt Bitwise Operations **T(N), S(N)**
+
 ```python
 
 # Input 1 : 128
@@ -89497,7 +91594,10 @@ function isPowerOfTwoBigInt(numberString) {
 ```
 
 
-11. Longest Substring with At Most K Distinct Characters | Sliding Window (Two Pointers) using a Hash Map | Optimized Sliding Window using Fixed-size Array
+11. Longest Substring with At Most K Distinct Characters
+
+#### Sliding Window (Two Pointers) using a Hash Map | Optimized Sliding Window using Fixed-size Array **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = "acbaab", B = 2
@@ -89611,7 +91711,10 @@ function lengthOfLongestSubstringKDistinctArray(A, B) {
 ```
 
 
-12. Find the Duplicate Number | Floyd's Cycle-Finding Algorithm (Tortoise and Hare) | Binary Search on Value Range
+12. Find the Duplicate Number
+
+#### Floyd's Cycle-Finding Algorithm (Tortoise and Hare) | Binary Search on Value Range **T(N log N), S(1)**
+
 ```python
 
 # Input 1 : A = [1,3,4,2,2]
@@ -89717,6 +91820,9 @@ function findDuplicateBinarySearch(nums) {
 
 
 13. Single Number II
+
+#### Optimal Solution **T(N), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 4, 3, 3, 2, 2, 3, 1, 1]
@@ -89813,7 +91919,10 @@ function solve(A) {
 ```
 
 
-14. Coin Sum Infinite | Dynamic Programming (Space Optimized) | 2D Dynamic Programming (Concept Explanation)
+14. Coin Sum Infinite
+
+#### Dynamic Programming (Space Optimized) | 2D Dynamic Programming (Concept Explanation) **T(N * B), S(N * B)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3]
@@ -89907,7 +92016,10 @@ function coinSumInfinite2D(A, B) {
 ```
 
 
-15. Search in a row wise and column wise sorted matrix | Staircase Search Algorithm | Binary Search on Each Row (Alternative)
+15. Search in a row wise and column wise sorted matrix
+
+#### Staircase Search Algorithm | Binary Search on Each Row (Alternative) **T(N * log M), S(1)**
+
 ```python
 
 # Input 1 : A = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -90019,7 +92131,10 @@ function solveWithBinarySearch(A, B) {
 ```
 
 
-16. Find Minimum Element in Rotated Sorted Array | Binary Search (Iterative) | Binary Search (Recursive)
+16. Find Minimum Element in Rotated Sorted Array
+
+#### Binary Search (Iterative) | Binary Search (Recursive) **T(log n), S(log n)**
+
 ```python
 
 # Input 1 : A = [3,4,5,1,2]
@@ -90131,6 +92246,9 @@ function findMinRecursive(A) {
 ### Questions
 
 1. Max Sum Contiguous Subarray
+
+#### Solution — Find Maximum Subarray Sum **T(n), S(1)**
+
 ```python
 
 # Input 1 : A = [1, 2, 3, 4, -10]
@@ -90218,7 +92336,10 @@ function findMaximumSubarraySum(arr) {
 ```
 
 
-2. Number of islands | Graph Data Structure & Algorithms
+2. Number of islands
+
+#### Graph Data Structure & Algorithms **T(R * C), S(R * C)**
+
 ```python
 
 # Input 1 : grid = [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]
@@ -90309,7 +92430,10 @@ function numIslands(grid) {
 ```
 
 
-3. Subarray Sum Equals K | Hashing
+3. Subarray Sum Equals K
+
+#### Hashing **T(N), S(N)**
+
 ```python
 
 # Input 1 : nums = [1, 1, 1], k = 2
@@ -90382,7 +92506,10 @@ function subarraySum(nums, k) {
 ```
 
 
-4. Meeting Rooms II | Greedy Algorithm
+4. Meeting Rooms II
+
+#### Greedy Algorithm **T(N log N), S(N)**
+
 ```python
 
 # Input 1 : intervals = [[0, 30], [5, 10], [15, 20]]

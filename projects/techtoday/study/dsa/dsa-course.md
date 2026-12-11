@@ -155,13 +155,13 @@ index: 0 1 2 3 4
                 [ 10 | 20 | 25 | 30 | 40 | 50 ] ← 30, 40, 50 all had to move right
 ```
 
-**Question**
+**Question 1**
 
 *How do fundamental array operations work?*
 
+#### Arrays **T(1)**
 Review indexing, appending to the end in amortized `O(1)` time, inserting or deleting in the middle requiring `O(n)` element shifts, and allocating multi-dimensional grid structures.
 
-**Arrays**
 
 ```python
 seats = [10, 20, 30, 40, 50]
@@ -220,13 +220,13 @@ Arrays.fill(wrong, new int[4]);      // wrong: 3 references to the same row
 
 A fixed block of memory cannot grow, so how is `append` `O(1)`? The array quietly reserves spare capacity. When it fills up, the language allocates a block **twice the size** and copies everything across — an `O(n)` operation. Because the size doubles, that copy happens exponentially rarely: across `n` appends the total copying is less than `2n`. Spread over all of them that is `O(1)` each, which is what **amortised** means — a long run is fast, not that every single call is.
 
-**Top Interview Question 1**
+**Question 2**
 
 *Move every zero in an array to the end, keeping the order of the other numbers, and do it in place. `[0, 3, 0, 5, 9, 0, 2]` becomes `[3, 5, 9, 2, 0, 0, 0]`.*
 
+#### Move zeroes in place **T(n), S(1)**
 Building a new array is easy but not "in place". Instead use **two pointers**: one reads every element, the other marks where the next non-zero belongs. Swapping them pushes zeroes rightward automatically, and because the reader only ever moves forward this is a single `O(n)` pass with no extra memory.
 
-**Answer — move zeroes in place**
 
 ```python
 def move_zeroes(nums):
@@ -276,13 +276,13 @@ moveZeroes(data);
 System.out.println(Arrays.toString(data)); // [3, 5, 9, 2, 0, 0, 0]
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *You are given an array where `prices[i]` is the stock price on day `i`. You may complete only one transaction — buy on one day, sell on a later day. Return the maximum profit, or `0` if none is possible.*
 
+#### Best time to buy and sell stock **T(n), S(1)**
 A brute-force pair check is `O(n²)`. Instead track the **cheapest price seen so far** in a single pass: on any day, the best possible profit if you sold today is today's price minus that running minimum, so keep the largest such value as you go.
 
-**Answer — best time to buy and sell stock**
 
 ```python
 def max_profit(prices):
@@ -325,13 +325,13 @@ public static int maxProfit(int[] prices) { // O(n) time, O(1) space
 System.out.println(maxProfit(new int[]{7, 1, 5, 3, 6, 4})); // 5 (buy at 1, sell at 6)
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given a sorted array, remove the duplicates in place so every unique value appears once, keeping the relative order, and return the count of unique values. `[0,0,1,1,1,2,2,3,3,4]` becomes `[0,1,2,3,4,...]` with count `5`.*
 
+#### Remove duplicates from a sorted array **T(n), S(1)**
 Two pointers again: a slow `write` pointer marks the last unique value placed, a fast `read` pointer scans ahead. Because the array is sorted, duplicates are always adjacent, so a value is genuinely new exactly when it differs from the one already at `write`.
 
-**Answer — remove duplicates from a sorted array**
 
 ```python
 def remove_duplicates(nums):
@@ -408,13 +408,13 @@ A string is an array of characters with one extra rule that changes everything: 
 - **Strength — cheap to share** — Because nothing can modify a string, it is safe to pass around, use as a dictionary key, and cache.
 - **Weakness — every edit copies** — Need to change characters in a loop? Convert to a list of characters, edit, then join back once.
 
-**Question**
+**Question 1**
 
 *How do you build and edit strings without going quadratic?*
 
+#### Strings, done right
 Collect the pieces and join them once, and reach for a mutable character list whenever you genuinely need to overwrite positions. The rest is the everyday toolkit — splitting, searching, reversing and counting characters, which is the single highest-value habit for string problems.
 
-**Strings, done right**
 
 ```python
 s = "Hello, World"
@@ -503,15 +503,15 @@ for (char ch : "mississippi".toCharArray()) {
 >
 > **Characters are not bytes.** JavaScript strings are UTF-16, so an emoji takes two slots and `"😀".length === 2`. Reversing with `s.split("")` corrupts it; `[...s]` walks whole code points and is safe.
 
-**Top Interview Question 1**
+**Question 2**
 
 *Decide whether a string is a palindrome, counting only letters and digits and ignoring case. `"A man, a plan, a canal: Panama"` is one.*
 
+#### Valid palindrome with two pointers **T(n), S(1)**
 Stripping the punctuation into a cleaned copy and comparing it with its reverse works, but allocates two more strings — and on an immutable type that is the expensive thing.
 
 Walk **two pointers** inwards from both ends instead, skipping anything that is not alphanumeric as you go. Nothing is copied, so it is `O(n)` time and `O(1)` space.
 
-**Answer — valid palindrome with two pointers**
 
 ```python
 def is_palindrome(s):
@@ -571,13 +571,13 @@ System.out.println(isPalindrome("A man, a plan, a canal: Panama")); // true
 System.out.println(isPalindrome("race a car"));                     // false
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Given two strings, decide whether the second is an anagram of the first — the same letters, the same number of times, in any order. `"anagram"` and `"nagaram"` are; `"rat"` and `"car"` are not.*
 
+#### Valid anagram by letter counts **T(n), S(1)**
 If the lengths differ they cannot match. Otherwise count the letters of one string and compare against the counts of the other — identical multisets of letters mean an anagram, regardless of order.
 
-**Answer — valid anagram by letter counts**
 
 ```python
 from collections import Counter
@@ -627,13 +627,13 @@ System.out.println(isAnagram("anagram", "nagaram")); // true
 System.out.println(isAnagram("rat", "car"));         // false
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Find the index of the first character in a string that does not repeat anywhere else in it. Return `-1` if every character repeats. `"leetcode"` → `0` (the `l`); `"loveleetcode"` → `2` (the `v`).*
 
+#### First unique character by counting **T(n), S(1)**
 Count every character in one pass, then walk the string again in order and return the first character whose count is exactly `1`. The counting pass makes each lookup `O(1)` instead of rescanning the remainder for every candidate.
 
-**Answer — first unique character by counting**
 
 ```python
 from collections import Counter
@@ -710,13 +710,13 @@ Linked lists fix the array's shifting problem by giving up contiguity. Data is s
 2. **Doubly linked** — a two-way street; each node points forward *and* back. Costs an extra pointer, buys backward iteration and `O(1)` deletion given just the node.
 3. **Circular** — the last node points back to the first, forming a loop. Think *repeat mode* in a music player, or a round-robin scheduler.
 
-**Question**
+**Question 1**
 
 *How do you construct and traverse a singly linked list?*
 
+#### Defining a node and walking the chain
 Define a self-referential node holding a value and a reference pointer, wire consecutive nodes together into a chain, and walk from head to tail using a temporary pointer until reaching null.
 
-**Defining a node and walking the chain**
 
 ```python
 class Node:
@@ -771,13 +771,13 @@ public static void walk(Node head) {
 }
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you reverse a singly linked list in place?*
 
+#### Reversing a list in place **T(n), S(1)**
 Reversing a list is the single most asked linked-list question. Given the head of a list, flip every node's next pointer backwards in `O(n)` time and `O(1)` memory using three pointers (`prev`, `curr`, and `next`) so you don't lose the remaining chain during reassignment.
 
-**Reversing a list in place**
 
 ```python
 def reverse(head):
@@ -825,13 +825,13 @@ public static Node reverse(Node head) {     // O(n) time, O(1) space
 }
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Merge two already-sorted linked lists into one sorted list by splicing their existing nodes together — no new nodes are created.*
 
+#### Merge two sorted lists **T(n + m), S(1)**
 Use a dummy head so the first real node needs no special case. Repeatedly compare the two current nodes and attach whichever is smaller, advancing only that list's pointer. When one list runs out, attach the remainder of the other whole — it is already sorted.
 
-**Answer — merge two sorted lists**
 
 ```python
 class Node:
@@ -924,13 +924,13 @@ while (result != null) {
 System.out.println(out);                    // [1, 2, 3, 4, 5, 6]
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given the head of a linked list, determine whether it contains a cycle — some node's `next` pointer loops back to an earlier node instead of eventually reaching `None`.*
 
+#### Detect a cycle with two pointers **T(n), S(1)**
 Use Floyd's tortoise and hare: a slow pointer moves one node at a time, a fast pointer moves two. If there is no cycle the fast pointer reaches the end first; if there is one, the fast pointer eventually laps the slow pointer and they meet — no visited set needed.
 
-**Answer — detect a cycle with two pointers**
 
 ```python
 class Node:
@@ -1030,13 +1030,13 @@ That restriction sounds limiting until you notice it is the exact shape of **nes
 3. The computer's own **call stack** — one frame per active function call.
 4. Depth-first search, and checking balanced brackets.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you determine if brackets and parentheses are balanced?*
 
+#### Balanced brackets — the classic stack problem **T(n)**
 Given a string containing brackets like `()[]{}`, verify that every opening bracket has an identically matching closing bracket in the proper nesting order by pushing opening tokens onto a stack and popping to validate pairs upon encountering closing tokens in `O(n)` time.
 
-**Balanced brackets — the classic stack problem**
 
 ```python
 def is_balanced(s):
@@ -1098,13 +1098,13 @@ System.out.println(isBalanced("{[()]}"));   // true
 System.out.println(isBalanced("{[(])}"));   // false - right count, wrong nesting
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *You are keeping a running record of a baseball game from a list of operations: an integer is a new score, `"+"` records the sum of the previous two scores, `"D"` records double the previous score, and `"C"` invalidates and removes the previous score. Return the sum of the scores left on the record.*
 
+#### Baseball game score with a stack **T(n), S(n)**
 A stack is the natural fit because every operation only ever looks at what was recorded most recently. Push new scores, and for `+`/`D`/`C` peek or pop the top one or two entries instead of scanning the whole history.
 
-**Answer — baseball game score with a stack**
 
 ```python
 def cal_points(ops):
@@ -1163,13 +1163,13 @@ public static int calPoints(String[] ops) { // O(n) time, O(n) space
 System.out.println(calPoints(new String[]{"5", "2", "C", "D", "+"})); // 30
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Repeatedly remove any two adjacent, identical letters from a string until none remain, then return the result. `"abbaca"` becomes `"ca"`.*
 
+#### Cancel adjacent duplicates with a stack **T(n), S(n)**
 Scan left to right, pushing each character onto a stack. If it matches the character already on top, that is an adjacent duplicate pair, so pop instead of pushing — removing a pair can expose a new pair right behind it, which the stack handles for free.
 
-**Answer — cancel adjacent duplicates with a stack**
 
 ```python
 def remove_duplicates(s):
@@ -1246,13 +1246,13 @@ Both a stack and a queue accept the same items — only the *exit rule* differs.
 >
 > In JavaScript, never use `array.shift()` as a queue. It re-indexes the entire array, so it is `O(n)` and quietly turns an `O(V + E)` breadth-first search into `O(V²)`. Keep a head index instead, as in the code below.
 
-**Question**
+**Question 1**
 
 *How do you implement an efficient queue in practice?*
 
+#### Queues, done right
 Use Python's built-in doubly linked `collections.deque` for guaranteed `O(1)` appends and pops on both ends, and in JavaScript implement a head-pointer offset over an array to avoid catastrophic `O(n)` element shifts during dequeuing.
 
-**Queues, done right**
 
 ```python
 from collections import deque
@@ -1471,13 +1471,13 @@ System.out.println(tasks.poll().name());    // "fix outage"
 System.out.println(topK(new int[]{7, 2, 9, 4, 1, 8}, 3)); // [9, 8, 7]
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Implement a FIFO queue using only two stacks. You may only use push, pop, peek and "is empty".*
 
+#### Queue from two stacks
 Push incoming items directly onto an `in` stack. When dequeuing, pull from an `out` stack; if `out` is empty, transfer all elements from `in` to `out`, reversing their order to achieve FIFO. The trick is to refill `out` **only when it is empty**. Each element is moved between stacks at most once, so although a single `dequeue` may cost `O(n)`, the average over many calls is `O(1)` — amortised, exactly like the array doubling from earlier.
 
-**Answer — queue from two stacks**
 
 ```python
 class QueueFromStacks:
@@ -1575,13 +1575,13 @@ q.enqueue(1); q.enqueue(2); q.enqueue(3);
 System.out.println(q.dequeue() + " " + q.dequeue() + " " + q.dequeue()); // 1 2 3 - FIFO preserved
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Implement a LIFO stack using only queue operations (enqueue, dequeue, peek at the front, is-empty).*
 
+#### Stack from one queue
 Keep a single queue. After enqueuing a new element, rotate the queue by dequeuing and re-enqueuing every earlier element behind it — that puts the newest element back at the front, so the queue's own front always doubles as the stack's top. Push costs `O(n)`; pop and top are `O(1)`.
 
-**Answer — stack from one queue**
 
 ```python
 from collections import deque
@@ -1671,13 +1671,13 @@ s.push(1); s.push(2); s.push(3);
 System.out.println(s.pop() + " " + s.pop() + " " + s.pop()); // 3 2 1 - LIFO preserved
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Implement a counter where each call `ping(t)` (with a strictly increasing timestamp `t` in milliseconds) returns how many calls, including this one, occurred in the trailing window `[t - 3000, t]`.*
 
+#### Recent request counter
 Keep a queue of timestamps in arrival order. Every call appends the new timestamp, then pops any timestamps from the front that have fallen out of the trailing window. Because timestamps only increase, the front is always the oldest — exactly the enqueue/dequeue pattern a queue is built for.
 
-**Answer — recent request counter**
 
 ```python
 from collections import deque
@@ -1770,13 +1770,13 @@ A **set** is the same machinery with the values thrown away — it stores only u
 >
 > The single highest-value habit in this whole course: whenever you catch yourself writing a nested loop to ask *"have I seen this before?"* or *"does the matching item exist?"*, a hash set turns `O(n²)` into `O(n)`. That one substitution solves a startling share of interview problems.
 
-**Question**
+**Question 1**
 
 *How do you eliminate nested loops using a hash table?*
 
+#### The O(n²) → O(n) rewrite **T(1)**
 Solve the classic Two Sum problem — finding two numbers in an unsorted array that add up to a target sum — by querying an auxiliary hash map for the required complement (`target - x`) in average `O(1)` time instead of scanning the remainder with an inner loop.
 
-**The O(n²) → O(n) rewrite**
 
 ```python
 # Dictionaries and sets
@@ -1848,13 +1848,13 @@ public static int[] twoSum(int[] nums, int target) {
 System.out.println(Arrays.toString(twoSum(new int[]{2, 7, 11, 15}, 9))); // [0, 1]
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Given two strings `ransom_note` and `magazine`, decide whether the note can be built from the magazine's letters, using each magazine letter at most once. `"aa"` from `"aab"` works; `"aa"` from `"ab"` does not.*
 
+#### Ransom note with a letter count **T(n + m)**
 Searching the magazine for every letter of the note is `O(n·m)`. Use the key-value side of a hash table instead: count every magazine letter once into a dictionary, then walk the note and spend one copy per letter. The moment a count hits zero, the note is impossible. One pass over each string, `O(n + m)`.
 
-**Answer — ransom note with a letter count**
 
 ```python
 from collections import Counter
@@ -1908,13 +1908,13 @@ System.out.println(canConstruct("aa", "aab")); // true
 System.out.println(canConstruct("aa", "ab"));  // false
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Given an array of integers, determine whether any value appears at least twice.*
 
+#### Contains duplicate with a set **T(n), S(n)**
 Comparing every pair is `O(n²)`. A hash set turns "have I seen this before?" into an `O(1)` average lookup: walk the array once, and if a value is already in the set the answer is immediate; otherwise add it and continue.
 
-**Answer — contains duplicate with a set**
 
 ```python
 def contains_duplicate(nums):
@@ -1959,13 +1959,13 @@ System.out.println(containsDuplicate(new int[]{1, 2, 3, 1})); // true
 System.out.println(containsDuplicate(new int[]{1, 2, 3, 4})); // false
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given two integer arrays, return the unique values that appear in both, in any order.*
 
+#### Intersection of two arrays with sets **T(n + m)**
 Convert the first array into a set for `O(1)` membership checks, then walk the second array once and keep whichever values are present in that set, collecting the results in a set of their own so duplicates in the second array don't produce repeats.
 
-**Answer — intersection of two arrays with sets**
 
 ```python
 def intersection(nums1, nums2):
@@ -2674,15 +2674,15 @@ System.out.println(trie.countPrefix("car"));    // 3
 System.out.println(trie.autocomplete("car", 10)); // [car, card, care]
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *Find the maximum depth of a binary tree — the number of nodes on the longest path from the root down to a leaf.*
 
+#### Maximum depth of a binary tree **T(n)**
 This is the tree pattern in its purest form, and it is worth memorising because almost every tree question is a variation of it: **solve the left subtree, solve the right subtree, combine.**
 
 The base case is an empty tree, which has depth `0`. Anything else is one (for the current node) plus whichever child subtree runs deeper. You never write a loop — the recursion visits each node exactly once, so it is `O(n)`.
 
-**Answer — maximum depth of a binary tree**
 
 ```python
 class TreeNode:
@@ -2749,13 +2749,13 @@ TreeNode tree = new TreeNode(3,
 System.out.println(maxDepth(tree));         // 3
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *Given the root of a binary tree, invert it — every node's left and right children are swapped, all the way down.*
 
+#### Invert a binary tree **T(n)**
 Same recursive shape as maximum depth: invert the left subtree, invert the right subtree, then swap the two (already inverted) results onto the current node. There is no separate combining step beyond the swap itself.
 
-**Answer — invert a binary tree**
 
 ```python
 class TreeNode:
@@ -2835,13 +2835,13 @@ invertTree(tree);
 System.out.println(tree.left.value + " " + tree.right.value); // 7 2
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Given the root of a binary tree, check whether it is a mirror of itself — the left and right subtrees are reflections of each other.*
 
+#### Symmetric tree by mirrored recursion **T(n)**
 Write a helper that compares two nodes at a time: their values must match, the left of one must mirror the right of the other, and vice versa. Recursing on those diagonal pairs is what makes the whole comparison work in one pass.
 
-**Answer — symmetric tree by mirrored recursion**
 
 ```python
 class TreeNode:
@@ -3171,13 +3171,13 @@ Graphs are the most general structure there is: **vertices** (the data points) j
 3. **Weighted** — each edge carries a cost or distance. *Google Maps, in kilometres or minutes.*
 4. **Unweighted** — connections with no value attached. *Plain social circles.*
 
-**Question**
+**Question 1**
 
 *How do you represent and build a graph?*
 
+#### Building a graph **T(V + E)**
 You almost always store a graph as an **adjacency list** — a map from each vertex to its list of neighbours. It costs `O(V + E)` space and makes "who is next to me?" instant, which is exactly what every traversal asks.
 
-**Building a graph**
 
 ```python
 from collections import defaultdict
@@ -3241,15 +3241,15 @@ System.out.println(friends.get("ada"));      // [alan, grace]
 int[][] DIRECTIONS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Given a grid of `1` (land) and `0` (water) containing exactly one island — land connected horizontally or vertically — return the island's perimeter.*
 
+#### Island perimeter by counting edges **T(rows * cols)**
 The insight that unlocks a whole family of problems: **a grid is a graph**. Every cell is a vertex, and its up/down/left/right neighbours are its edges — nobody has to hand you an adjacency list.
 
 Here you only need to look at those edges. Every land cell brings 4 sides; wherever two land cells touch, the shared side disappears from both of them. So count land cells and shared sides — checking only up and left counts each shared side exactly once — and the answer is `4 × land − 2 × shared`.
 
-**Answer — island perimeter by counting edges**
 
 ```python
 def island_perimeter(grid):
@@ -3316,13 +3316,13 @@ int[][] grid = {
 System.out.println(islandPerimeter(grid));  // 16
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Given a starting pixel in a grid of colours, change that pixel and every pixel connected to it (up, down, left, right) that shares the starting colour, to a new colour.*
 
+#### Flood fill by connected-component DFS **T(rows * cols)**
 This time you actually walk from cell to connected cell — a connected-component DFS — repainting each cell as you visit it. The repainting doubles as the visited check, since a neighbour is only worth visiting if it still has the old colour.
 
-**Answer — flood fill by connected-component DFS**
 
 ```python
 def flood_fill(grid, sr, sc, new_color):
@@ -3393,13 +3393,13 @@ floodFill(canvas, 1, 1, 2);
 for (int[] row : canvas) System.out.println(Arrays.toString(row));
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given an undirected graph as a list of edges, and two vertices `source` and `destination`, decide whether a path exists between them.*
 
+#### Reachability with breadth-first search **T(V + E)**
 Build an adjacency list, then run a plain reachability search from `source`, marking each vertex visited exactly once. If `destination` is ever reached, a path exists. No shortest distance is needed — only "can I get there at all".
 
-**Answer — reachability with breadth-first search**
 
 ```python
 from collections import deque, defaultdict
@@ -3507,15 +3507,14 @@ Once data sits in a graph, you need a systematic way to explore its vertices and
 >
 > The one thing you must not forget on a graph — as opposed to a tree — is the **visited set**. Graphs contain cycles, and without it your traversal loops forever.
 
-**Question**
+**Question 5**
 
 *How do you traverse a graph layer-by-layer using breadth-first search (BFS)?*
 
+#### Breadth-first search **T(V + E)**
 Initialize a FIFO queue with the starting node and track visited vertices in a set; repeatedly dequeue the oldest node, process it, and enqueue all unvisited neighbors, exploring vertices in order of increasing distance in `O(V + E)` time.
 
-> **Interactive animation:** `graph-traversal` (option=bfs) — rendered by the page script in the HTML version.
 
-**Breadth-first search**
 
 ```python
 from collections import deque
@@ -3588,15 +3587,16 @@ Map<String, List<String>> network = Map.of(
 System.out.println(bfs(network, "A"));      // [A, B, C, D, E]
 ```
 
-**Question**
+> **Interactive animation:** `graph-traversal` (option=bfs) — rendered by the page script in the HTML version.
+
+**Question 6**
 
 *How do you traverse deep into a graph iteratively using a stack (DFS)?*
 
+#### Depth-first search (iterative) **T(V + E)**
 Swap the BFS queue for a LIFO stack. By taking the *newest* item instead of the oldest, the same loop dives down a single branch instead of spreading in rings. Pushing neighbours in reverse ensures they pop in identical order to the recursive walk.
 
-> **Interactive animation:** `graph-traversal` (option=dfs) — rendered by the page script in the HTML version.
 
-**Depth-first search (iterative)**
 
 ```python
 def dfs_iterative(graph, start):
@@ -3670,6 +3670,8 @@ Map<String, List<String>> treeNet = Map.of(
 );
 System.out.println(dfsIterative(treeNet, "A")); // [A, B, D, E, C, F]
 ```
+
+> **Interactive animation:** `graph-traversal` (option=dfs) — rendered by the page script in the HTML version.
 
 <a id="dijkstra"></a>
 
@@ -3857,13 +3859,13 @@ Structures hold the data. Algorithms are the disciplined, step-by-step methods f
 
 > **Interactive animation:** `binary-search` — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *How do you implement binary search iteratively on a sorted array?*
 
+#### Binary search **T(log n), S(1)**
 Given a sorted array and a target value, repeatedly compare the target against the middle element; adjust the low or high pointer to halve the remaining search space on every iteration, achieving `O(log n)` time with `O(1)` auxiliary space.
 
-**Binary search**
 
 ```python
 def binary_search(nums, target):
@@ -3915,13 +3917,13 @@ System.out.println(binarySearch(new int[]{-1, 0, 3, 5, 9, 12}, 9)); // 4
 System.out.println(binarySearch(new int[]{-1, 0, 3, 5, 9, 12}, 2)); // -1
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Given a sorted list of lowercase letters and a `target` letter, return the smallest letter in the list that is strictly greater than `target`. If there is none, wrap around and return the first letter. `["c", "f", "j"]` with `"c"` → `"f"`; with `"j"` → `"c"`.*
 
+#### Next greatest letter by binary search **T(log n)**
 A linear scan works but ignores the sorting. Binary search for the **first position whose letter is greater than the target**: whenever `letters[mid] <= target`, the answer lies strictly right of `mid`; otherwise `mid` itself might be it, so keep it in range. If `lo` runs off the end, nothing was larger, and `lo % len(letters)` wraps back to index `0`.
 
-**Answer — next greatest letter by binary search**
 
 ```python
 def next_greatest_letter(letters, target):
@@ -3974,13 +3976,13 @@ System.out.println(nextGreatestLetter(new char[]{'c', 'f', 'j'}, 'a')); // 'c'
 System.out.println(nextGreatestLetter(new char[]{'c', 'f', 'j'}, 'c')); // 'f'
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Given a sorted array of distinct integers and a target, return the index if the target is found; otherwise return the index where it would be inserted to keep the array sorted.*
 
+#### Search insert position **T(log n)**
 Plain binary search with one twist: instead of returning `-1` on failure, `lo` converges, by the time the loop ends, on exactly the first position where the target could be inserted without breaking the order — every value skipped on the left was smaller.
 
-**Answer — search insert position**
 
 ```python
 def search_insert(nums, target):
@@ -4033,13 +4035,13 @@ System.out.println(searchInsert(new int[]{1, 3, 5, 6}, 2)); // 1
 System.out.println(searchInsert(new int[]{1, 3, 5, 6}, 7)); // 4
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *You call a remote `is_bad_version(version)` check that returns whether a given version is bad. Every version after the first bad one is bad too. Find the first bad version while calling the check as few times as possible.*
 
+#### First bad version by binary search on the answer **T(log n)**
 Binary search over the **answer space** rather than an array — the results are monotonic (good, good, …, bad, bad), so halving the range of candidate versions each time still eliminates half the remaining possibilities, converging in `O(log n)` calls instead of checking every version.
 
-**Answer — first bad version by binary search on the answer**
 
 ```python
 def first_bad_version(n, is_bad_version):
@@ -4510,13 +4512,13 @@ Two words get used constantly when comparing sorts. A sort is **stable** if item
 >
 > Python's `sort()` and JavaScript's `Array.prototype.sort()` are both **Timsort** — stable, `O(n log n)`, and `O(n)` on already-sorted input. Use them. One trap: JavaScript's `sort()` with no comparator sorts *as strings*, so `[10, 9, 1].sort()` gives `[1, 10, 9]`. Always pass `(a, b) => a - b`.
 
-**Top Interview Question 1**
+**Question 1**
 
 *Move all the even numbers in an array to the front, followed by all the odd numbers, in place. Any order within each group is fine. `[3, 1, 2, 4]` can become `[2, 4, 3, 1]`.*
 
+#### Sort array by parity with one partition pass **T(n), S(1)**
 Calling `sort()` with a parity key works in `O(n log n)`, but there are only **two** categories, so a full sort is overkill. This is exactly the **partition** step at the heart of quicksort: keep a `write` pointer marking where the next even number belongs, scan with `i`, and swap every even value you find down to `write`. One pass, `O(n)`, no extra memory.
 
-**Answer — sort array by parity with one partition pass**
 
 ```python
 def sort_array_by_parity(nums):
@@ -4565,13 +4567,13 @@ sortArrayByParity(nums);
 System.out.println(Arrays.toString(nums));  // [2, 4, 3, 1]
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *`nums1` has length `m + n`, with the first `m` slots holding sorted values and the last `n` slots empty (zero-filled). Merge `nums2`'s `n` sorted values into `nums1` in place so the whole array ends up sorted.*
 
+#### Merge sorted array from the back **T(m + n), S(1)**
 Merging from the front would require shifting elements every time. Instead fill from the back: compare the largest remaining candidates in each array and place the bigger one in the last open slot, working backwards so nothing already placed is ever overwritten.
 
-**Answer — merge sorted array from the back**
 
 ```python
 def merge(nums1, m, nums2, n):
@@ -4620,13 +4622,13 @@ merge(nums1, 3, new int[]{2, 5, 6}, 3);
 System.out.println(Arrays.toString(nums1)); // [1, 2, 2, 3, 5, 6]
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Given an array sorted in non-decreasing order that may contain negative numbers, return an array of the squares of each number, also sorted in non-decreasing order.*
 
+#### Squares of a sorted array with two pointers **T(n), S(n)**
 Squaring can flip the order — the most negative numbers become the largest squares — but the biggest square is always at one of the two ends of the original array. Walk two pointers inward from both ends, compare the squares, and place the larger one at the back of the result, filling it in already sorted.
 
-**Answer — squares of a sorted array with two pointers**
 
 ```python
 def sorted_squares(nums):
@@ -4706,13 +4708,13 @@ Almost every algorithm is built on one of four mindsets. Recognising which one a
 >
 > Greedy fails *silently*, which makes it dangerous. With coins {25, 10, 1}, making 30 greedily takes 25 + five 1s = **six coins**, but the best answer is three 10s. Always test your greedy rule against a small adversarial case before trusting it — if you can break it, you need dynamic programming.
 
-**Top Interview Question 1**
+**Question 1**
 
 *You load boxes onto a truck that holds at most `truck_size` boxes. `box_types[i] = [count, units_per_box]` means there are `count` boxes that each hold `units_per_box` units. Return the maximum total units you can load. `[[1, 3], [2, 2], [3, 1]]` with room for 4 boxes → `8`.*
 
+#### Maximum units on a truck, richest boxes first **T(n log n)**
 Every box takes exactly one slot, so the only difference between boxes is how many units they carry. That makes the greedy rule safe: sort the box types by units per box, richest first, and keep loading until the truck is full. Swapping any loaded box for a poorer one could only lower the total.
 
-**Answer — maximum units on a truck, richest boxes first**
 
 ```python
 def maximum_units(box_types, truck_size):
@@ -4764,13 +4766,13 @@ System.out.println(maximumUnits(new int[][]{{1, 3}, {2, 2}, {3, 1}}, 4)); // 8
 System.out.println(maximumUnits(new int[][]{{5, 10}, {2, 5}, {4, 7}, {3, 9}}, 10)); // 91
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *Each child `i` has a greed factor `g[i]` — the minimum cookie size that will content them. Each cookie `j` has a size `s[j]`. Each child gets at most one cookie. Maximise the number of content children.*
 
+#### Assign cookies greedily **T(n log n)**
 Sort both children and cookies, then walk both with two pointers: try to satisfy the least-greedy remaining child with the smallest remaining cookie. If the current cookie is too small for the current child, it is too small for every greedier child too, so discard it; otherwise both are used up and both pointers advance.
 
-**Answer — assign cookies greedily**
 
 ```python
 def find_content_children(g, s):
@@ -4821,13 +4823,13 @@ System.out.println(findContentChildren(new int[]{1, 2, 3}, new int[]{1, 1}));   
 System.out.println(findContentChildren(new int[]{1, 2}, new int[]{1, 2, 3}));    // 2
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Lemonade costs $5. Customers pay with a $5, $10, or $20 bill, one at a time, and you must give correct change from what you're holding. Starting with no change, decide whether you can serve every customer.*
 
+#### Lemonade change greedily **T(n), S(1)**
 Only $5 and $10 bills are ever useful as change — nobody hands back a $20 — so the only state worth tracking is how many of each you hold. For a $20 payment, prefer breaking a $10 plus a $5 over three $5s: a $5 works as change for anything, but a $10 only works for a $10, so keeping $5s in reserve is strictly more flexible.
 
-**Answer — lemonade change greedily**
 
 ```python
 def lemonade_change(bills):
@@ -4919,13 +4921,13 @@ All of it runs on **recursion** — a function that calls itself on a smaller in
 >
 > Miss the base case, or fail to shrink the input, and the recursion never stops. Each call occupies a real frame on the **call stack**, so it does not hang — it crashes with `RecursionError` in Python (default limit ~1000 frames) or `Maximum call stack size exceeded` in JavaScript. Neither language optimises tail calls, so genuinely deep recursion must be rewritten as a loop with an explicit stack.
 
-**Top Interview Question 1**
+**Question 1**
 
 *Given an array sorted in ascending order, build a height-balanced binary search tree from it — one where the two subtrees of every node differ in height by at most one.*
 
+#### Sorted array to balanced BST **T(n)**
 Divide and conquer in its purest form. The **middle** element must be the root: everything to its left is smaller and becomes the left subtree, everything to its right is larger and becomes the right subtree, and the two halves are the same size so the tree stays balanced. Build each half by the same method; the base case is an empty range, which is an empty tree. Every element becomes a node exactly once, so it is `O(n)`.
 
-**Answer — sorted array to balanced BST**
 
 ```python
 class TreeNode:
@@ -5008,13 +5010,13 @@ TreeNode bst = sortedArrayToBST(new int[]{-10, -3, 0, 5, 9});
 System.out.println(bst.value);              // 0
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *Given an array of size `n`, find the element that appears more than `⌊n / 2⌋` times. It is guaranteed to exist.*
 
+#### Majority element by divide and conquer **T(n log n)**
 Split the array in half, recursively find the majority element of each half, and combine: if the two halves agree, that is the answer for the whole array. If they disagree, count how many times each candidate actually appears across the combined range and keep whichever wins — a majority element of the whole array must be a majority element of at least one half.
 
-**Answer — majority element by divide and conquer**
 
 ```python
 def majority_element(nums):
@@ -5083,13 +5085,13 @@ private static int go(int[] nums, int lo, int hi) {
 System.out.println(majorityElement(new int[]{2, 2, 1, 1, 1, 2, 2})); // 2
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Given a non-negative integer `x`, return the integer square root — the largest integer `r` such that `r * r <= x` — without using a built-in power or sqrt function.*
 
+#### Integer square root by binary search **T(log x)**
 Rather than testing every candidate from `0` upward, binary-search the answer itself: the integers whose square is `<= x` form a contiguous run starting at `0`, so halving the search range each time — the same halving trick as merge sort's split, applied to a range of candidate answers instead of an array — finds the boundary in `O(log x)` time.
 
-**Answer — integer square root by binary search**
 
 ```python
 def my_sqrt(x):
@@ -5161,13 +5163,13 @@ Fibonacci is the standard demonstration. Naive recursion recomputes the same val
 
 > **Interactive animation:** `recursion` — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *Why is naive recursive Fibonacci calculation inefficient?*
 
+#### The naive version — exponential **T(2^n)**
 Evaluate the recurrence `fib(n) = fib(n-1) + fib(n-2)` directly without memoization; because identical subproblems are recomputed repeatedly across branching recursive calls, the time complexity balloons exponentially to `O(2ⁿ)`.
 
-**The naive version — exponential**
 
 ```python
 def fib_slow(n):
@@ -5194,13 +5196,13 @@ System.out.println(fibSlow(10));            // 55
 // fibSlow(50) would run for years
 ```
 
-**Question**
+**Question 2**
 
 *How does top-down memoization optimize recursive overlapping subproblems?*
 
+#### With memoisation — linear **T(n), S(n)**
 Add a lookup table or hash map cache to record subproblem results as they are computed; whenever `fib(n)` is requested again, retrieve the cached value in `O(1)` time, collapsing the entire recursion tree from `O(2ⁿ)` down to linear `O(n)` time.
 
-**With memoisation — linear**
 
 ```python
 from functools import lru_cache
@@ -5245,13 +5247,13 @@ private static long fibMemo(int n, Map<Integer, Long> memo) {
 System.out.println(fibMemo(50));            // 12586269025L
 ```
 
-**Question**
+**Question 3**
 
 *How do you convert top-down recursion into space-optimized bottom-up dynamic programming?*
 
+#### Bottom-up — linear time, constant space **T(n), S(1)**
 Once you see that each answer depends only on the two before it, you can drop the recursion entirely and sweep forward with two variables — same result, no stack frames, constant memory.
 
-**Bottom-up — linear time, constant space**
 
 ```python
 def fib_iterative(n):
@@ -5289,13 +5291,13 @@ public static long fibIterative(int n) { // O(n) time, O(1) space - no recursion
 System.out.println(fibIterative(90));       // 2880067194370816120L
 ```
 
-**Top Interview Question 1**
+**Question 4**
 
 *You climb a staircase of `n` steps, taking 1 or 2 steps at a time. How many distinct ways are there to reach the top?*
 
+#### Climbing stairs **T(n), S(1)**
 To arrive at step `n` you must have come from `n - 1` or `n - 2`, so `ways(n) = ways(n - 1) + ways(n - 2)` — Fibonacci in disguise. Since only the last two values are ever needed, the table collapses into two variables: `O(n)` time, `O(1)` space.
 
-**Answer — climbing stairs**
 
 ```python
 def climb_stairs(n):
@@ -5334,13 +5336,13 @@ public static int climbStairs(int n) { // O(n) time, O(1) space
 System.out.println(climbStairs(5));         // 8
 ```
 
-**Top Interview Question 2**
+**Question 5**
 
 *Generate the first `numRows` rows of Pascal's triangle, where each number is the sum of the two numbers directly above it, and each row starts and ends with `1`.*
 
+#### Pascal's triangle by tabulation **T(numRows^2)**
 This is dynamic programming in its most visual form — a 2D table where each cell's answer is built directly from two already-solved cells in the previous row, exactly like the diary analogy: nothing above the current row is ever recomputed.
 
-**Answer — Pascal's triangle by tabulation**
 
 ```python
 def generate(num_rows):
@@ -5407,13 +5409,13 @@ for (List<Integer> row : generate(5)) {
 // [1, 4, 6, 4, 1]
 ```
 
-**Top Interview Question 3**
+**Question 6**
 
 *Each step `i` of a staircase has a cost `cost[i]`. From step `i` you may climb 1 or 2 steps, paying `cost[i]` each time you leave a step. You may start at step 0 or step 1. Find the minimum cost to reach just past the top.*
 
+#### Min cost climbing stairs **T(n), S(1)**
 The same recurrence as climbing stairs, with a cost attached: the cheapest way to reach step `i` is the cheaper of arriving from `i - 1` or `i - 2`, plus whichever of those steps you actually paid to leave. Only the previous two answers are ever needed, so it collapses to two variables just like before.
 
-**Answer — min cost climbing stairs**
 
 ```python
 def min_cost_climbing_stairs(cost):
@@ -5481,13 +5483,13 @@ def backtrack(state):
                 state.pop() # 3. un-choose
 ```
 
-**Question**
+**Question 1**
 
 *How do you generate all possible subsets (the power set) of a collection using backtracking?*
 
+#### Backtracking: every subset of a list **T(2ⁿ)**
 At each element index, branch into two decisions: include the element or exclude it; recursively explore down each choice branch, record the accumulated state upon reaching each leaf, and un-choose the element to restore state for sibling branches in `O(2ⁿ)` time.
 
-**Backtracking: every subset of a list**
 
 ```python
 def subsets(nums):
@@ -5559,13 +5561,13 @@ System.out.println(subsets(new int[]{1, 2, 3}));
 // [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Given the root of a binary tree, return every root-to-leaf path as a string, such as `"1->2->5"`.*
 
+#### Binary tree paths by backtracking **T(n)**
 This is the choose / explore / un-choose skeleton on a tree. Push the current node onto a shared `path` (choose), recurse into its children (explore), then pop it off before returning (un-choose) so the sibling branch starts from a clean path. Whenever the node is a leaf, the path is complete — record it. Each node is visited once, `O(n)` calls.
 
-**Answer — binary tree paths by backtracking**
 
 ```python
 class TreeNode:
@@ -5671,13 +5673,13 @@ TreeNode tree = new TreeNode(1,
 System.out.println(binaryTreePaths(tree));  // ["1->2->5", "1->3"]
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *A binary watch has 4 LEDs for hours (0–11) and 6 LEDs for minutes (0–59). Given a number of LEDs that are lit, return every possible time the watch could be showing.*
 
+#### Binary watch by backtracking over LEDs
 Choose which of the 10 LED positions are lit, exactly like generating subsets — for each LED, decide to light it or not, tracking the running hour and minute totals. Whenever exactly the target number of LEDs are lit and the totals form a valid time, record it, then un-choose and try the next possibility.
 
-**Answer — binary watch by backtracking over LEDs**
 
 ```python
 def read_binary_watch(turned_on):
@@ -5757,13 +5759,13 @@ private static void backtrack(int idx, int h, int m, int count, int[] hours, int
 System.out.println(readBinaryWatch(1)); // [0:01, 0:02, 0:04, 0:08, 0:16, 0:32, 1:00, 2:00, 4:00, 8:00]
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *For an array, the XOR total of a subset is the XOR of all its elements (`0` for the empty subset). Return the sum of the XOR totals of every possible subset.*
 
+#### Subset XOR sum by backtracking **T(2^n)**
 The exact same choose/explore shape as generating the power set, except instead of collecting each subset you fold its running XOR into a total the moment a leaf is reached. The XOR is passed by value rather than mutated in a shared list, so there is no separate un-choose step to write.
 
-**Answer — subset XOR sum by backtracking**
 
 ```python
 def subset_xor_sum(nums):
@@ -5935,13 +5937,13 @@ The material is arranged so that each section only depends on the ones before it
 
 ### A note on the two languages
 
-**Question**
+**Question 1**
 
 *How do language ergonomics and standard collections differ between Python and JavaScript?*
 
+#### The same idea, two languages
 Python and JavaScript were chosen because they are the two languages most people already have. They are also instructive together: Python hands you `list`, `dict`, `set`, `heapq` and `deque` out of the box, while JavaScript gives you `Array`, `Map` and `Set` but *no* heap and no real deque. Where a language lacks a structure, this course implements it, which is the best possible way to learn how it works.
 
-**The same idea, two languages**
 
 ```python
 # Python gives you a lot for free.
@@ -6023,13 +6025,13 @@ You should also separate **best / average / worst** case from these notations �
 4. **A loop that divides the counter** (`i //= 2`, `i *= 2`) is `O(log n)`.
 5. **Recursion**: multiply the number of calls by the work per call, or use the Master Theorem below.
 
-**Question**
+**Question 1**
 
 *How do you calculate the Big-O time complexity of various loop structures?*
 
+#### Counting practice **T(n), S(n)**
 Analyze single loops, nested iterations, independent sequential passes, and halving step counters to count precise operation bounds.
 
-**Counting practice**
 
 ```python
 def example(nums):                      # n = len(nums)
@@ -6139,13 +6141,13 @@ The CPU does not fetch one byte at a time. It fetches a **cache line** — typic
 1. The **call stack** holds one frame per active function call: parameters, locals, and the return address. It grows and shrinks like a stack (hence the name) and is tiny — typically 1–8 MB. Runaway recursion exhausts it and you get `RecursionError` in Python or `RangeError: Maximum call stack size exceeded` in JavaScript.
 2. The **heap** is the large pool where objects, lists and dictionaries live. It is managed by the garbage collector in both our languages, and allocation there is much more expensive than pushing a stack frame.
 
-**Question**
+**Question 1**
 
 *What causes a stack overflow in recursive execution?*
 
+#### Watching the stack limit
 Observe recursion depth limits by invoking self-calling functions until the process call stack exhausts its frame capacity.
 
-**Watching the stack limit**
 
 ```python
 import sys
@@ -6214,13 +6216,13 @@ The cost is rigidity. Inserting into the middle means every later element must s
 
 ### The operations that cost
 
-**Question**
+**Question 1**
 
 *How do dynamic array operations behave in Python and JavaScript?*
 
+#### Array fundamentals
 Examine random indexing, appending, shifting insertions, element removals, and multi-dimensional array initialization traps.
 
-**Array fundamentals**
 
 ```python
 nums = [10, 20, 30, 40, 50]
@@ -6287,13 +6289,13 @@ original [1, 2, 3, 4, 5, 6, 7] k = 3
                 reverse [k,n) [5, 6, 7, | 1, 2, 3, 4] ← rotated right by 3
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you rotate an array by k positions in O(1) extra space?*
 
+#### Rotate right by k in O(1) space **T(n), S(1)**
 Reverse the entire array, reverse the first `k` elements, and reverse the remaining elements to cyclically shift all values in `O(n)` time without auxiliary memory.
 
-**Rotate right by k in O(1) space**
 
 ```python
 def rotate(nums, k):
@@ -6350,13 +6352,13 @@ console.log(data);     // [5, 6, 7, 1, 2, 3, 4]
 3. You care about **speed constants** — nothing beats a contiguous scan.
 4. You are about to sort, binary search, or apply two pointers / sliding window — all of which require random access.
 
-**Top Interview Question 2**
+**Question 3**
 
 *Return an array where each position holds the product of every *other* element. `[1, 2, 3, 4]` becomes `[24, 12, 8, 6]`. Division is banned, and it must run in `O(n)`.*
 
+#### Product of array except self **T(n), S(1)**
 Division would be a one-liner — until a single zero appears and the whole thing collapses. The division-free answer is two sweeps: one left-to-right accumulating the product of everything *before* each index, one right-to-left folding in everything *after*. The output array doubles as the scratch space, so the extra memory is `O(1)`.
 
-**Answer — product of array except self**
 
 ```python
 def product_except_self(nums):
@@ -6402,13 +6404,13 @@ console.log(productExceptSelf([1, 2, 3, 4]));   // [24, 12, 8, 6]
 console.log(productExceptSelf([0, 4, 0]));      // [0, 0, 0]
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given daily stock prices, return the largest profit from a single buy followed by a later sell, or `0` if no trade is profitable.*
 
+#### Best time to buy and sell stock **T(n), S(1)**
 The pairwise scan is `O(n²)`. Note that the best sale on any given day depends only on the **cheapest price seen so far** — a running minimum. That turns the problem into one pass over the array with two scalars, `O(n)` time and `O(1)` space.
 
-**Answer — best time to buy and sell stock**
 
 ```python
 def max_profit(prices):
@@ -6447,13 +6449,13 @@ console.log(maxProfit([7, 6, 4, 3, 1]));      // 0 - never profitable
 - **Naive search** `O(n·m)`
 - **Immutable** in both languages
 
-**Question**
+**Question 1**
 
 *Why is repeated string concatenation expensive?*
 
+#### The quadratic concatenation trap
 A string is an array of characters with one crucial extra property in both Python and JavaScript: **it is immutable**. You cannot change a character in place; every "modification" builds a whole new string. That single property is responsible for the most common accidental `O(n²)` in beginner code.
 
-**The quadratic concatenation trap**
 
 ```python
 # BAD: each += allocates a new string and copies everything so far.
@@ -6514,13 +6516,13 @@ Both languages index strings by code unit, not by "what a human calls a characte
 
 ### The workhorse: frequency counting
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you verify if two strings are anagrams?*
 
+#### Anagrams by frequency count **T(n), S(k)**
 A very large share of string problems — anagrams, permutations, "can we rearrange…", "longest substring with…" — reduce to counting characters. Learn this pattern once and it pays for itself repeatedly.
 
-**Anagrams by frequency count**
 
 ```python
 from collections import Counter
@@ -6582,13 +6584,13 @@ console.log(groupAnagrams(["eat", "tea", "tan", "ate"])); // [['eat','tea','ate'
 >
 > When a string problem mentions *lowercase English letters*, you can replace the hash map with a fixed 26-slot array indexed by `ord(ch) - ord('a')`. Same complexity, much smaller constant, and it makes comparing two counts a single array equality check.
 
-**Top Interview Question 2**
+**Question 3**
 
 *Decide whether a string is a palindrome, considering only letters and digits and ignoring case. `"A man, a plan, a canal: Panama"` is one.*
 
+#### Valid palindrome with two pointers **T(n), S(1)**
 Building a cleaned copy and comparing it with its reverse is correct but allocates two extra strings. Two pointers walking inwards from both ends — skipping anything that is not alphanumeric — settles it in `O(n)` time and `O(1)` space.
 
-**Answer — valid palindrome with two pointers**
 
 ```python
 def is_palindrome(s):
@@ -6625,13 +6627,13 @@ console.log(isPalindrome("A man, a plan, a canal: Panama"));   // true
 console.log(isPalindrome("race a car"));                       // false
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Find the longest common prefix shared by an array of strings. `["flower", "flow", "flight"]` gives `"fl"`.*
 
+#### Longest common prefix **T(total characters)**
 The prefix can never be longer than the shortest word, and it can only shrink. Walk the characters of the first word column by column and stop the instant one string disagrees — worst case `O(total characters)`, and in practice it exits almost immediately.
 
-**Answer — longest common prefix**
 
 ```python
 def longest_common_prefix(words):
@@ -6685,13 +6687,13 @@ Two pointers is the first genuine *technique* rather than a structure. The insig
 2. **Same-direction (fast/slow)** — both start at the left; the fast one scans, the slow one marks where the next kept element goes. Removing duplicates, moving zeroes, partitioning.
 3. **Two sequences** — one pointer per array, advancing whichever is behind. Merging sorted lists, intersection of sorted arrays, the merge step of merge sort.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do two pointers locate a target pair in a sorted array?*
 
+#### Converging: two-sum on a sorted array **T(n), S(1)**
 Place pointers at opposite boundaries; if their sum is too small, advance the left pointer, and if too large, decrement the right pointer to find the target in `O(n)` time and `O(1)` space.
 
-**Converging: two-sum on a sorted array**
 
 ```python
 def two_sum_sorted(nums, target):
@@ -6756,13 +6758,13 @@ console.log(twoSumSorted([1, 4, 7, 11, 15, 19, 24], 26));   // [2, 5]
 console.log(isPalindrome("A man, a plan, a canal: Panama")); // true
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you remove duplicates from a sorted array in place?*
 
+#### Fast/slow: remove duplicates in place **T(n), S(1)**
 Advance a fast reading pointer across every position while maintaining a slow writing pointer that only increments when discovering a novel value, preserving unique elements in `O(n)` time.
 
-**Fast/slow: remove duplicates in place**
 
 ```python
 def dedupe_sorted(nums):
@@ -6824,13 +6826,13 @@ console.log(z);                          // [3, 5, 9, 2, 0, 0, 0]
 >
 > **Recognition signal:** the problem says *sorted*, or asks for a pair/triplet, or demands `O(1)` extra space while rearranging an array. If the array is not sorted but order does not matter, sorting first for `O(n log n)` and then using two pointers is often the intended solution — that is how 3Sum works.
 
-**Top Interview Question 3**
+**Question 3**
 
 *Each entry of an array is the height of a vertical line. Pick two lines that, with the x-axis, hold the most water. `[1, 8, 6, 2, 5, 4, 8, 3, 7]` holds `49`.*
 
+#### Container with most water **T(n), S(1)**
 Every pair is `O(n²)`. Start with the widest possible container — one pointer at each end — and move the pointer at the **shorter** line inwards. Moving the taller one can only lose area (the width shrinks and the height is still capped by the short line), so nothing better is ever skipped. `O(n)`.
 
-**Answer — container with most water**
 
 ```python
 def max_area(heights):
@@ -6882,13 +6884,13 @@ Sliding window is two pointers specialised for **contiguous** ranges. Instead of
 1. **Fixed size `k`** — the window always holds exactly `k` items. Slide it one step at a time. Maximum average, all anagrams of a pattern.
 2. **Variable size** — grow the right edge greedily; whenever the window becomes invalid, shrink from the left until it is valid again. Longest substring without repeating characters, smallest subarray with sum ≥ target, longest substring with at most `k` distinct characters.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you find the longest substring without repeating characters using a sliding window?*
 
+#### Variable window: longest substring without repeats **T(n), S(k)**
 The variable form looks like a nested loop but is still `O(n)`: each index enters the window exactly once and leaves at most once, so the inner `while` runs `n` times in total across the whole outer loop — a classic amortised argument.
 
-**Variable window: longest substring without repeats**
 
 ```python
 def longest_unique(s: str) -> int:
@@ -6964,13 +6966,13 @@ console.log(minSubarraySum([2, 3, 1, 2, 4, 3], 7));   // 2
 >
 > Sliding window assumes that **growing the window never helps once it is invalid**. With negative numbers that assumption breaks — adding a negative value can bring a too-large sum back into range. For arrays containing negatives, use prefix sums with a hash map instead (next section).
 
-**Top Interview Question 2**
+**Question 2**
 
 *Given strings `s` and `t`, find the shortest substring of `s` that contains every character of `t` including duplicates. `("ADOBECODEBANC", "ABC")` gives `"BANC"`.*
 
+#### Minimum window substring **T(n + m)**
 This is the hardest shape of the pattern, and the trick is the bookkeeping. Keep a count of what is still *missing* and a single `have` counter of how many distinct requirements are already satisfied. Expand the right edge until the window is valid, then shrink the left edge as far as it stays valid. Each index enters and leaves once: `O(n + m)`.
 
-**Answer — minimum window substring**
 
 ```python
 from collections import Counter
@@ -7030,13 +7032,13 @@ function minWindow(s, t) {                  // O(n + m) time
 console.log(minWindow("ADOBECODEBANC", "ABC"));   // "BANC"
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Given an array of positive integers and a target, find the length of the shortest contiguous subarray whose sum is at least the target, or `0` if none exists. `([2, 3, 1, 2, 4, 3], 7)` gives `2` (the run `[4, 3]`).*
 
+#### Minimum size subarray sum **T(n), S(1)**
 This is the canonical *variable* window. Grow the right edge until the sum qualifies, then shrink the left edge for as long as it still qualifies, recording the best length each time. Because all values are positive, growing only ever increases the sum and shrinking only ever decreases it — that monotonicity is exactly what makes the two-pointer sweep valid, and each index enters and leaves once for `O(n)`.
 
-**Answer — minimum size subarray sum**
 
 ```python
 def min_subarray_len(target, nums):
@@ -7094,13 +7096,13 @@ nums = [ 3, 1, 4, 1, 5, 9, 2 ]
                 sum(nums[2..5]) = prefix[6] - prefix[2] = 23 - 4 = 19 one subtraction, O(1)
 ```
 
-**Question**
+**Question 1**
 
 *How do prefix sums allow O(1) range sum queries?*
 
+#### 1-D prefix sums
 Precompute running totals where each entry stores the cumulative sum up to that index; any range sum `sum(nums[i..j])` is computed instantly via `prefix[j+1] - prefix[i]`.
 
-**1-D prefix sums**
 
 ```python
 from itertools import accumulate
@@ -7131,13 +7133,13 @@ const rangeSum = (i, j) => prefix[j + 1] - prefix[i];   // inclusive
 console.log(rangeSum(2, 5));              // 19
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you count subarrays that sum to k when numbers can be negative?*
 
+#### Counting subarrays with a given sum **T(n)**
 Pairing prefix sums with a hash map answers a harder question: *how many* subarrays sum to exactly `k`. Because it never assumes the running total only grows, this one works with negative numbers — which is precisely where a sliding window fails.
 
-**Counting subarrays with a given sum**
 
 ```python
 def subarrays_summing_to(nums, k):
@@ -7171,13 +7173,13 @@ function subarraysSummingTo(nums, k) {    // handles negatives, O(n)
 console.log(subarraysSummingTo([1, 2, -1, 2, 1], 3));   // 3
 ```
 
-**Question**
+**Question 3**
 
 *How do you compute sub-matrix region sums in O(1) time?*
 
+#### 2-D prefix sums **T(1)**
 The same idea lifts to two dimensions. Each cell stores the sum of the rectangle from the origin to it, built by **inclusion-exclusion** — add the cell above and the cell to the left, then subtract the corner you just counted twice. Any sub-rectangle then costs four lookups.
 
-**2-D prefix sums**
 
 ```python
 def build_prefix_2d(grid):
@@ -7205,13 +7207,13 @@ function buildPrefix2D(grid) {
 }
 ```
 
-**Top Interview Question 2**
+**Question 4**
 
 *Find the index where the sum of everything to its left equals the sum of everything to its right. `[1, 7, 3, 6, 5, 6]` gives `3`.*
 
+#### Find the pivot index **T(n), S(1)**
 Recomputing both sides at every index is `O(n²)`. One total plus a running left sum is enough: the right side is always `total − left − nums[i]`. A single pass, `O(n)` time and `O(1)` space.
 
-**Answer — find the pivot index**
 
 ```python
 def pivot_index(nums):
@@ -7243,13 +7245,13 @@ console.log(pivotIndex([1, 7, 3, 6, 5, 6]));   // 3
 console.log(pivotIndex([1, 2, 3]));            // -1
 ```
 
-**Top Interview Question 3**
+**Question 5**
 
 *In a binary array, find the longest subarray containing an equal number of `0`s and `1`s. `[0, 1, 0, 0, 1, 1, 0]` gives `6`.*
 
+#### Contiguous array of equal 0s and 1s **T(n)**
 Rewrite every `0` as `−1`. An equal-count subarray is now a subarray summing to zero, which means the running total is the *same* at both ends. Store the first index at which each running total appears and the answer falls out in one pass, `O(n)`.
 
-**Answer — contiguous array of equal 0s and 1s**
 
 ```python
 def find_max_length(nums):
@@ -7286,13 +7288,13 @@ console.log(findMaxLength([0, 1, 0, 0, 1, 1, 0]));   // 6
 
 ### Difference arrays: the mirror image
 
-**Question**
+**Question 6**
 
 *How do you perform multiple range updates efficiently using a difference array?*
 
+#### Range updates in O(1) each
 Prefix sums make range *queries* cheap on static data. A difference array makes range *updates* cheap when you only need the final state. To add `v` to every element in `[i, j]`, record `+v` at `i` and `−v` at `j+1`; after all updates, one prefix-sum pass materialises the result. Each update is `O(1)` instead of `O(j − i)`.
 
-**Range updates in O(1) each**
 
 ```python
 def apply_ranges(n, updates):
@@ -7370,13 +7372,13 @@ Both schemes rely on the **load factor** (items ÷ buckets) staying low. When it
 
 ### What can be a key
 
-**Question**
+**Question 1**
 
 *What types can serve as hash table keys and how are maps and sets used?*
 
+#### Maps and sets in practice **T(n), S(n)**
 A key must be **hashable**, which in practice means immutable — if a key mutates after insertion, its hash changes and the entry becomes unreachable. In Python that rules out `list`, `set` and `dict` as keys (use `tuple` or `frozenset`). JavaScript's plain objects stringify every key, so `obj[1]` and `obj["1"]` collide; `Map` does not do this and should be your default.
 
-**Maps and sets in practice**
 
 ```python
 from collections import defaultdict, Counter
@@ -7462,13 +7464,13 @@ function tally(items) {
 
 ### Building one from scratch
 
-**Question**
+**Question 2**
 
 *How do you implement a hash map from scratch using separate chaining?*
 
+#### A hash map with separate chaining
 Implementing a hash map with chaining takes about thirty lines and removes all the mystery: hash each key into a bucket index, store key-value pairs in buckets, and rehash into a larger table when the load factor exceeds a threshold.
 
-**A hash map with separate chaining**
 
 ```python
 class HashMap:
@@ -7572,13 +7574,13 @@ class HashMap {
 >
 > **Recognition signal:** any time you catch yourself writing a nested loop to ask "have I seen this before?" or "does the complement exist?", a hash set or map turns `O(n²)` into `O(n)`. That single substitution solves a startling fraction of interview questions.
 
-**Top Interview Question 1**
+**Question 3**
 
 *Return the indices of the two numbers in an unsorted array that add up to a target. Exactly one answer exists.*
 
+#### Two sum in one pass **T(n), S(n)**
 The nested-loop answer is `O(n²)`. Instead ask a different question at each element: *have I already seen my complement?* A dictionary from value to index answers that in `O(1)`, so one pass is enough — and the map is filled *after* the lookup so an element never pairs with itself.
 
-**Answer — two sum in one pass**
 
 ```python
 def two_sum(nums, target):
@@ -7609,13 +7611,13 @@ console.log(twoSum([2, 7, 11, 15], 9)); // [0, 1]
 console.log(twoSum([3, 3], 6));         // [0, 1]
 ```
 
-**Top Interview Question 2**
+**Question 4**
 
 *Group a list of words so that anagrams land in the same bucket: `["eat", "tea", "tan", "ate", "nat", "bat"]` becomes `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]`.*
 
+#### Group anagrams **T(n * L)**
 Comparing every word against every other is `O(n²·L)`. Build a **canonical key** that all anagrams of a word share and use it as a dictionary key. Sorting the letters is the easy key at `O(L log L)`; a 26-slot letter count is `O(L)` and worth mentioning as the follow-up.
 
-**Answer — group anagrams**
 
 ```python
 from collections import defaultdict
@@ -7651,13 +7653,13 @@ console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));
 // [['eat','tea','ate'], ['tan','nat'], ['bat']]
 ```
 
-**Top Interview Question 3**
+**Question 5**
 
 *Find the length of the longest run of consecutive integers in an unsorted array, in `O(n)` — so sorting is off the table. `[100, 4, 200, 1, 3, 2]` gives `4`.*
 
+#### Longest consecutive sequence **T(n), S(n)**
 Drop everything into a set for `O(1)` membership tests. The linear bound comes from one guard: only begin counting at a value whose predecessor is absent, i.e. the true start of a run. Every run is then walked exactly once, so the inner loop costs `O(n)` across the whole array, not per element.
 
-**Answer — longest consecutive sequence**
 
 ```python
 def longest_consecutive(nums):
@@ -7720,13 +7722,13 @@ A linked list gives up contiguity. Each node stores a value and the address of t
 2. **Doubly linked** — `next` and `prev`. Costs one extra pointer per node but allows `O(1)` deletion given only the node itself, and backwards iteration. This is what an LRU cache is built from.
 3. **Circular** — the tail points back to the head. Round-robin schedulers, ring buffers, the Josephus problem.
 
-**Question**
+**Question 1**
 
 *How do you define a linked list node and build a chain?*
 
+#### Node type, and building a list **T(n)**
 Construct a node holding a value and reference link, and populate nodes in reverse order so each points forward to its subsequent neighbor in `O(n)` time.
 
-**Node type, and building a list**
 
 ```python
 class Node:
@@ -7772,13 +7774,13 @@ function toArray(head) {
 }
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you reverse a linked list in place?*
 
+#### Reversing in place **T(n), S(1)**
 Reversal is the canonical linked-list question. The whole trick is that you need three references live at once — save `next` before overwriting it, or the rest of the list becomes unreachable.
 
-**Reversing in place**
 
 ```python
 def reverse(head):
@@ -7811,13 +7813,13 @@ function reverse(head) {              // O(n) time, O(1) space
 console.log(toArray(reverse(fromArray([1, 2, 3, 4, 5]))));  // [5,4,3,2,1]
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *How do fast and slow pointers detect cycles and locate midpoints?*
 
+#### Fast and slow pointers: cycle detection and midpoint **T(n), S(1)**
 These two belong together: both run a slow pointer at one step and a fast pointer at two, and differ only in what they do with the result. One detects a loop, the other lands on the midpoint — the same mechanism answering two questions in a single pass with constant memory.
 
-**Fast and slow pointers: cycle detection and midpoint**
 
 ```python
 def has_cycle(head):
@@ -7869,13 +7871,13 @@ function middle(head) {
 
 ### Where doubly linked lists earn their keep: an LRU cache
 
-**Top Interview Question 3**
+**Question 4**
 
 *How do you design a Least Recently Used (LRU) Cache with O(1) operations?*
 
+#### LRU cache in O(1) **T(1)**
 An LRU cache needs `O(1)` lookup *and* `O(1)` "move this item to most recently used". A hash map alone gives the first; a doubly linked list alone gives the second. Combining them — map from key to node, list maintaining recency order — is the classic answer, and it is exactly how `OrderedDict` and JavaScript's `Map` are implemented internally.
 
-**LRU cache in O(1)**
 
 ```python
 class LRUCache:
@@ -8014,13 +8016,13 @@ A stack is any collection where you only add and remove at one end. That restric
 
 > **Interactive animation:** `stack-queue` — rendered by the page script in the HTML version.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you validate balanced brackets using a stack?*
 
+#### Balanced brackets - the canonical stack problem **T(n), S(n)**
 Push opening symbols onto a LIFO stack; when encountering a closing symbol, pop the top element to verify that they form a matching pair in `O(n)` time.
 
-**Balanced brackets - the canonical stack problem**
 
 ```python
 def is_balanced(s: str) -> bool:
@@ -8084,13 +8086,13 @@ temps = [73, 74, 75, 71, 69, 72, 76, 73]
                 i=7 73 < 76 push 7 stack [6,7] -> both keep answer 0
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How does a monotonic stack find the next greater element in O(n) time?*
 
+#### Monotonic stack: next greater element **T(n)**
 Maintain a stack of indices with decreasing values; pop and record answers for all elements smaller than the current value before pushing the new index.
 
-**Monotonic stack: next greater element**
 
 ```python
 def days_until_warmer(temps):
@@ -8161,13 +8163,13 @@ console.log(daysUntilWarmer([73, 74, 75, 71, 69, 72, 76, 73]));
 console.log(largestRectangle([2, 1, 5, 6, 2, 3]));   // 10
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Design a stack with `push`, `pop`, `top` and `get_min`, every one of them `O(1)`.*
 
+#### Min stack
 Caching a single minimum breaks as soon as it is popped — you would have to rescan. The fix is to notice that the history of minima is itself a stack: push the running minimum alongside every value so the two structures rise and fall together. `O(1)` everywhere, `O(n)` extra memory.
 
-**Answer — min stack**
 
 ```python
 class MinStack:
@@ -8268,13 +8270,13 @@ capacity 6, head=4, tail=1, size=3 (tail is the next free slot)
                 empty when size == 0 is ambiguous otherwise
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you implement a fixed-capacity circular queue using modular arithmetic?*
 
+#### Circular queue in fixed memory **T(1)**
 Use modulo math `(head + size) % capacity` to wrap around array indices so enqueue and dequeue operations run in `O(1)` without memory growth.
 
-**Circular queue in fixed memory**
 
 ```python
 class CircularQueue:
@@ -8346,13 +8348,13 @@ q.enqueue("d");                       // reuses slot 0, no growth
 >
 > Track `size` explicitly rather than inferring emptiness from the indices. With only `head` and `tail`, the condition `head == tail` means *both* completely empty and completely full, and the two are indistinguishable. The usual alternatives are a separate counter, as above, or deliberately wasting one slot so the two states can never coincide.
 
-**Question**
+**Question 2**
 
 *How do you implement an efficient queue in Python and JavaScript?*
 
+#### Queues, done correctly
 In Python, use `collections.deque` for `O(1)` operations at both ends; in JavaScript, use an array with a tracked head index to avoid expensive re-indexing.
 
-**Queues, done correctly**
 
 ```python
 from collections import deque
@@ -8418,13 +8420,13 @@ console.log(q.dequeue(), q.size);       // 'a' 1
 
 ### Sliding window maximum with a monotonic deque
 
-**Top Interview Question 2**
+**Question 3**
 
 *How do you find the sliding window maximum in linear time?*
 
+#### Sliding window maximum in O(n) **T(n), S(k)**
 Finding the maximum of every window of size `k` naively costs `O(n·k)`. Keep a deque of indices whose values are decreasing: the front is always the current maximum, and any element smaller than the one arriving can never be the maximum again, so it is discarded immediately. Each index is pushed and popped once, giving `O(n)`.
 
-**Sliding window maximum in O(n)**
 
 ```python
 from collections import deque
@@ -8470,13 +8472,13 @@ console.log(windowMax([1, 3, -1, -3, 5, 3, 6, 7], 3));
 // [3, 3, 5, 5, 6, 7]
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *A grid holds empty cells (`0`), fresh oranges (`1`) and rotten ones (`2`). Every minute a rotten orange rots its four neighbours. Return the minutes until nothing fresh is left, or `-1` if that never happens.*
 
+#### Rotting oranges (multi-source BFS) **T(rows * cols)**
 Rot spreads from many sources at once, so a per-orange BFS would recount the same cells. Seed the queue with *every* rotten orange, then drain it **one level at a time** — each drained level is one minute. This multi-source BFS is the standard way to answer "how long until everything is reached" questions, in `O(rows × cols)`.
 
-**Answer — rotting oranges (multi-source BFS)**
 
 ```python
 from collections import deque
@@ -8572,13 +8574,13 @@ Every recursive function needs exactly three things:
 
 > **Interactive animation:** `recursion` — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *Why is naive recursion inefficient for overlapping subproblems?*
 
+#### Naive recursion — exponential **T(2^n)**
 Computing `fib(n) = fib(n-1) + fib(n-2)` naively recomputes identical subtrees an exponential number of times, causing `O(2ⁿ)` runtime.
 
-**Naive recursion — exponential**
 
 ```python
 def fib_naive(n):
@@ -8597,13 +8599,13 @@ function fibNaive(n) {                  // O(2^n)
 }
 ```
 
-**Question**
+**Question 2**
 
 *How does memoization convert exponential recursion into linear time?*
 
+#### Memoised recursion — linear **T(n), S(n)**
 The logic above is already correct — it is just wasteful, recomputing identical subtrees. Caching each result the first time it is produced collapses `O(2ⁿ)` to `O(n)` without changing a single line of the recurrence.
 
-**Memoised recursion — linear**
 
 ```python
 from functools import lru_cache
@@ -8635,13 +8637,13 @@ const memoize = (fn, cache = new Map()) => (x) =>
 console.log(fibMemo(90));               // 2880067194370816000 (float precision!)
 ```
 
-**Question**
+**Question 3**
 
 *How do you eliminate recursion using bottom-up iteration?*
 
+#### Bottom-up iteration — constant space **T(n), S(1)**
 Once you notice each value depends only on the previous two, the recursion is unnecessary. Sweeping forward with two variables gives the same answer in constant space and with no stack frames at all.
 
-**Bottom-up iteration — constant space**
 
 ```python
 def fib_iterative(n):
@@ -8668,13 +8670,13 @@ console.log(fibIterative(90));          // use BigInt beyond 2^53 - 1
 
 ### Turning recursion into iteration
 
-**Question**
+**Question 4**
 
 *How do you convert recursion into iteration using an explicit stack?*
 
+#### Explicit stack instead of the call stack
 Any recursion can be rewritten with an explicit stack, which is what the runtime was doing for you. Do this when the depth could exceed the stack limit — deep trees, long linked lists, large graphs.
 
-**Explicit stack instead of the call stack**
 
 ```python
 def dfs_recursive(node, visit):
@@ -8720,13 +8722,13 @@ function dfsIterative(root, visit) {    // our stack lives on the heap
 >
 > When a recursion feels confusing, draw the **recursion tree**: one node per call, children for the calls it makes. The number of nodes is your time complexity and the depth is your space complexity. If the same label appears on more than one node, memoisation will help — and that observation is literally the definition of dynamic programming.
 
-**Top Interview Question 1**
+**Question 5**
 
 *Move a tower of `n` discs from peg A to peg C using peg B, never placing a larger disc on a smaller one. Print the moves.*
 
+#### Towers of Hanoi
 The recursive statement is almost the whole solution: move the top `n − 1` discs out of the way, move the biggest disc across, then move the `n − 1` back on top. Each disc doubles the work, so the move count is `2ⁿ − 1` — the canonical demonstration that a tidy recurrence can still be exponential.
 
-**Answer — towers of Hanoi**
 
 ```python
 def hanoi(n, source="A", target="C", spare="B"):
@@ -8754,13 +8756,13 @@ function hanoi(n, source = "A", target = "C", spare = "B") {   // 2^n - 1 moves
 hanoi(3);                                   // 7 moves = 2^3 - 1
 ```
 
-**Top Interview Question 2**
+**Question 6**
 
 *Flatten an arbitrarily nested array of integers into a flat list: `[1, [2, [3, [4]], 5]]` becomes `[1, 2, 3, 4, 5]`.*
 
+#### Flatten a nested list **T(total elements)**
 This is the shape recursion exists for — the structure is defined in terms of itself, so the code should be too. Each element is either a value (emit it) or another list (recurse). Work is `O(total elements)` and the stack depth equals the nesting depth, which is worth saying out loud in an interview.
 
-**Answer — flatten a nested list**
 
 ```python
 def flatten(items):
@@ -8791,13 +8793,13 @@ console.log(flatten([1, [2, [3, [4]], 5]]));   // [1, 2, 3, 4, 5]
 // The built-in equivalent: [1, [2, [3, [4]], 5]].flat(Infinity)
 ```
 
-**Top Interview Question 3**
+**Question 7**
 
 *Reverse a singly linked list recursively, and say what it costs compared with the iterative version.*
 
+#### Recursive list reversal **T(n), S(1)**
 Recurse to the tail first, then on the way back out make the next node point *backwards* and sever the old link. It is elegant, but honesty matters here: the stack grows to `O(n)`, so for a million-node list the iterative version is the one that survives. Interviewers usually want both, plus that trade-off stated.
 
-**Answer — recursive list reversal**
 
 ```python
 def reverse_recursive(node):
@@ -8853,15 +8855,14 @@ An algorithm that only compares elements is walking a decision tree: each compar
 
 ### The implementations
 
-**Question**
+**Question 1**
 
 *How does bubble sort repeatedly swap adjacent elements to sort an array?*
 
+#### Bubble sort
 Compare adjacent elements in pairwise passes, swapping out-of-order pairs so the largest remaining value bubbles to the end of the array after each pass. If a full pass makes zero swaps, early termination sorts in linear time.
 
-> **Interactive animation:** `sorting` (option=bubble) — rendered by the page script in the HTML version.
 
-**Bubble sort**
 
 ```python
 def bubble_sort(nums):
@@ -8900,15 +8901,16 @@ function bubbleSort(nums) {             // O(n^2) worst, O(n) best, stable
 console.log(bubbleSort([38, 12, 47, 5, 29]));      // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=bubble) — rendered by the page script in the HTML version.
+
+**Question 2**
 
 *How does selection sort minimise write operations?*
 
+#### Selection sort
 Scan the unsorted portion of the array for its minimum value and perform exactly one swap to place it at the boundary of the sorted prefix. With only n - 1 swaps total, it makes the fewest writes of any comparison sort.
 
-> **Interactive animation:** `sorting` (option=selection) — rendered by the page script in the HTML version.
 
-**Selection sort**
 
 ```python
 def selection_sort(nums):
@@ -8942,15 +8944,16 @@ function selectionSort(nums) {          // O(n^2) comparisons, O(n) swaps
 console.log(selectionSort([38, 12, 47, 5, 29]));   // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=selection) — rendered by the page script in the HTML version.
+
+**Question 3**
 
 *How does insertion sort achieve linear time on nearly-sorted data?*
 
+#### Insertion sort **T(n)**
 Maintain a sorted prefix and slide each subsequent element leftward into its correct slot. When data is already near its final place, inner while-loops exit almost immediately, running in O(n) time with very small constant factors.
 
-> **Interactive animation:** `sorting` (option=insertion) — rendered by the page script in the HTML version.
 
-**Insertion sort**
 
 ```python
 def insertion_sort(nums):
@@ -8984,15 +8987,16 @@ function insertionSort(nums) {          // O(n^2) worst, O(n) on sorted, stable
 console.log(insertionSort([38, 12, 47, 5, 29]));   // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=insertion) — rendered by the page script in the HTML version.
+
+**Question 4**
 
 *How does merge sort guarantee O(n log n) stable sorting?*
 
+#### Merge sort
 Recursively divide the input in half until single items remain, then merge sorted halves back together in linear time using two pointers.
 
-> **Interactive animation:** `sorting` (option=merge) — rendered by the page script in the HTML version.
 
-**Merge sort**
 
 ```python
 def merge_sort(nums):
@@ -9044,15 +9048,16 @@ function merge(left, right) {           // O(n + m) two-pointer merge
 console.log(mergeSort([38, 12, 47, 5, 29]));       // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=merge) — rendered by the page script in the HTML version.
+
+**Question 5**
 
 *How does quicksort partition in place without extra space?*
 
+#### Quicksort with Lomuto partitioning
 Quicksort does its work while *splitting* rather than while merging, which is why it needs no second array. Two details make this version production-grade: a median-of-three pivot to avoid the `O(n²)` worst case on sorted input, and recursing into the smaller partition while looping on the larger, which caps stack depth at `O(log n)`.
 
-> **Interactive animation:** `sorting` (option=quick) — rendered by the page script in the HTML version.
 
-**Quicksort with Lomuto partitioning**
 
 ```python
 def quicksort(nums, lo=0, hi=None):
@@ -9128,15 +9133,16 @@ function partition(nums, lo, hi) {      // Lomuto, median-of-three pivot
 console.log(quicksort([38, 12, 47, 5, 29]));       // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=quick) — rendered by the page script in the HTML version.
+
+**Question 6**
 
 *How does heapsort achieve guaranteed O(n log n) sorting in place?*
 
+#### Heapsort **T(n), S(1)**
 Build a max-heap in place using bottom-up sift-down in O(n) time, then repeatedly swap the root maximum to the end of the array and restore the heap invariant in O(log n) time per element.
 
-> **Interactive animation:** `sorting` (option=heap) — rendered by the page script in the HTML version.
 
-**Heapsort**
 
 ```python
 def heapsort(nums):
@@ -9190,13 +9196,15 @@ function heapSort(nums) {               // O(n log n) always, O(1) space
 console.log(heapSort([38, 12, 47, 5, 29]));        // [5, 12, 29, 38, 47]
 ```
 
-**Question**
+> **Interactive animation:** `sorting` (option=heap) — rendered by the page script in the HTML version.
+
+**Question 7**
 
 *How does counting sort achieve O(n + k) time without comparing elements?*
 
+#### Counting sort **T(n + k)**
 Both of the above compare elements, so both are stuck behind the `n log n` barrier. Counting sort escapes it by not comparing at all — it uses the values themselves as array indices.
 
-**Counting sort**
 
 ```python
 def counting_sort(nums, max_value):
@@ -9234,13 +9242,13 @@ console.log(countingSort([4, 1, 3, 1, 4, 0], 4));  // [0, 1, 1, 3, 4, 4]
 2. **Radix sort** `O(d·(n + b))` — counting-sort by each digit, least significant first, using a stable sort so earlier passes survive. Sorts integers and fixed-length strings in effectively linear time.
 3. **Bucket sort** `O(n)` average — scatter values into buckets by range, sort each bucket, concatenate. Excellent when the input is uniformly distributed.
 
-**Question**
+**Question 8**
 
 *How does radix sort achieve linear time on fixed-width integers?*
 
+#### Radix sort (LSD) **T(d · (n + b))**
 Sort numbers digit by digit from least significant digit (LSD) to most significant digit using a stable counting sort on each digit. Earlier digit orderings are preserved by stability, sorting in `O(d · (n + b))` time where `d` is digit count and `b` is base (10).
 
-**Radix sort (LSD)**
 
 ```python
 def radix_sort(nums):
@@ -9294,13 +9302,13 @@ function radixSort(nums) {              // O(d * (n + b)), LSD stable
 console.log(radixSort([170, 45, 75, 90, 802, 24, 2, 66]));
 ```
 
-**Question**
+**Question 9**
 
 *How does bucket sort distribute and sort uniformly distributed data in linear average time?*
 
+#### Bucket sort **T(n)**
 Divide the value interval `[0, 1)` into `n` equal sub-buckets. Distribute elements into their corresponding bucket, sort each bucket (typically with insertion sort), and concatenate the buckets into a final sorted array in `O(n)` average time.
 
-**Bucket sort**
 
 ```python
 def bucket_sort(nums):
@@ -9340,13 +9348,13 @@ console.log(bucketSort([0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12, 0.23, 0.
 
 ### What the built-ins actually do
 
-**Question**
+**Question 10**
 
 *How do you sort complex objects by custom keys idiomatically?*
 
+#### Sorting by keys the idiomatic way
 Python's `sort` is **Timsort**: it finds naturally sorted runs, extends short ones with insertion sort, and merges them. It is stable, `O(n)` on already-sorted input, and `O(n log n)` otherwise. V8's `Array.prototype.sort` has been Timsort since 2018 and is also stable. Both are better than anything you will write by hand — the reason to know the alternatives is to recognise when the *problem* wants a different structure entirely.
 
-**Sorting by keys the idiomatic way**
 
 ```python
 people = [("ada", 36), ("alan", 41), ("grace", 36)]
@@ -9377,13 +9385,13 @@ console.log([10, 9, 1].sort());                // [1, 10, 9]  - wrong
 console.log([10, 9, 1].sort((a, b) => a - b)); // [1, 9, 10]  - right
 ```
 
-**Top Interview Question 1**
+**Question 11**
 
 *An array holds only `0`, `1` and `2`. Sort it in a single pass with constant extra space — no counting pass, no library sort.*
 
+#### Sort colours (Dutch national flag) **T(n), S(1)**
 Counting each value and rewriting the array takes two passes. The **Dutch national flag** partition does it in one: three pointers carve the array into *done-zeros*, *done-ones*, *unexamined* and *done-twos*. The subtlety is that swapping a `2` in from the back brings an unexamined value, so the cursor must not advance.
 
-**Answer — sort colours (Dutch national flag)**
 
 ```python
 def sort_colors(nums):
@@ -9422,13 +9430,13 @@ sortColors(data);
 console.log(data);                      // [0, 0, 1, 1, 2, 2]
 ```
 
-**Top Interview Question 2**
+**Question 12**
 
 *Merge a sorted array `b` into a sorted array `a` that already has enough trailing space. Do it in place.*
 
+#### Merge sorted array in place **T(n + m), S(1)**
 Merging forwards means shifting elements out of the way, which is `O(n·m)`. Fill **from the back** instead: the largest remaining value goes into the last free slot, and that slot is always beyond anything still unread. One reverse pass, `O(n + m)`.
 
-**Answer — merge sorted array in place**
 
 ```python
 def merge_in_place(a, m, b, n):
@@ -9462,13 +9470,13 @@ mergeInPlace(a, 3, [2, 5, 6], 3);
 console.log(a);                         // [1, 2, 2, 3, 5, 6]
 ```
 
-**Top Interview Question 3**
+**Question 13**
 
 *Arrange a list of non-negative integers so that concatenating them forms the largest possible number. `[3, 30, 34, 5, 9]` gives `"9534330"`.*
 
+#### Largest number via a custom comparator **T(n log n)**
 Sorting descending numerically is wrong: `30` beats `3` numerically, yet `"330" > "303"`. The right comparator asks which *concatenation* is larger, `a + b` versus `b + a`. This is the classic reminder that a custom comparator must define a consistent total order, and the leading-zero case still needs handling.
 
-**Answer — largest number via a custom comparator**
 
 ```python
 from functools import cmp_to_key
@@ -9519,13 +9527,13 @@ Binary search is the most valuable twenty lines of code in this course, and the 
 2. **Compute the midpoint safely** as `lo + (hi - lo) // 2`. In Python integers never overflow, but the habit matters everywhere else.
 3. **Guarantee progress.** Every branch must shrink the range, otherwise you loop forever.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you implement exact-match binary search iteratively?*
 
+#### Exact-match binary search **T(log n), S(1)**
 Maintain an inclusive range `[lo, hi]` and compare target with mid; adjust boundaries to discard halves while guaranteeing progress until the target is found or bounds cross in `O(log n)` time.
 
-**Exact-match binary search**
 
 ```python
 def binary_search(nums, target):
@@ -9560,13 +9568,13 @@ function binarySearch(nums, target) {   // O(log n) time, O(1) space
 console.log(binarySearch([1, 3, 3, 3, 7, 9], 7));      // 4
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you find the first and last boundary indices of duplicate values?*
 
+#### Lower and upper bound **T(log n)**
 Exact match is rarely what you actually want. With duplicates you need *boundaries*: the first index not below the target, and the first index above it. These two are mirror images — the only difference is `<` versus `<=` — so they belong side by side. Note they use the half-open range `[lo, hi)`, which is why the loop condition changes to `lo < hi`.
 
-**Lower and upper bound**
 
 ```python
 def lower_bound(nums, target):
@@ -9629,13 +9637,13 @@ console.log(lowerBound(data, 3), upperBound(data, 3)); // 1 4
 
 ### Binary search on the answer
 
-**Question**
+**Question 3**
 
 *How do you apply binary search to find the minimum feasible answer over a predicate?*
 
+#### Binary search over a monotonic predicate
 The real power move: you do not need an array at all. If you can write a predicate `feasible(x)` that is **false, false, …, false, true, true, …, true** as `x` increases, you can binary search the answer space directly. Minimum capacity to ship packages in `d` days, minimum eating speed, smallest largest-subarray-sum — all the same template.
 
-**Binary search over a monotonic predicate**
 
 ```python
 def min_ship_capacity(weights, days):
@@ -9697,13 +9705,13 @@ console.log(minShipCapacity([1,2,3,4,5,6,7,8,9,10], 5));   // 15
 >
 > **Recognition signal:** the phrase "minimise the maximum" or "maximise the minimum", or a sorted input with a `O(log n)` requirement. If the answer lives in a numeric range and you can cheaply check a candidate, binary search the range.
 
-**Top Interview Question 3**
+**Question 4**
 
 *A sorted array of distinct values was rotated at an unknown pivot — `[4, 5, 6, 7, 0, 1, 2]` — and you must find a target in `O(log n)`.*
 
+#### Search in a rotated sorted array
 Scanning is `O(n)` and throws the sortedness away. The key observation: cut anywhere and **at least one half is still perfectly sorted**. Work out which half that is by comparing the ends, check whether the target lies inside it, and discard the other half. Same `O(log n)`, one extra branch.
 
-**Answer — search in a rotated sorted array**
 
 ```python
 def search_rotated(nums, target):
@@ -9813,13 +9821,13 @@ Visits both subtrees before visiting the current node. Essential for bottom-up c
 
 > **Interactive animation:** `traversal` (option=postorder) — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *How do you implement a binary tree node and the three depth-first traversals (pre-order, in-order, and post-order)?*
 
+#### The node, and the three depth-first orders
 Pre-order visits the current node before its subtrees, in-order yields elements in sorted order on a BST, and post-order processes both subtrees before the current node.
 
-**The node, and the three depth-first orders**
 
 ```python
 class TreeNode:
@@ -9888,15 +9896,14 @@ function postorder(node, out = []) {    // left, right, node
 }
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you traverse a binary tree level by level using breadth-first search?*
 
+#### Level-order (BFS)
 Level-order is the odd one out: it is not depth-first at all, so it uses a queue rather than the call stack. Snapshotting the queue length at the top of each round is what lets you emit one list per level instead of one flat sequence.
 
-> **Interactive animation:** `traversal` (option=level) — rendered by the page script in the HTML version.
 
-**Level-order (BFS)**
 
 ```python
 from collections import deque
@@ -9937,13 +9944,15 @@ function levelOrder(root) {             // BFS, one array per level
 }
 ```
 
-**Question**
+> **Interactive animation:** `traversal` (option=level) — rendered by the page script in the HTML version.
+
+**Question 3**
 
 *How do you perform an in-order tree traversal iteratively using an explicit stack?*
 
+#### In-order without recursion
 Finally, the same in-order walk with the recursion removed. Worth knowing because it is what you reach for when a tree is deep enough to overflow the call stack.
 
-**In-order without recursion**
 
 ```python
 def inorder_iterative(root):
@@ -9977,13 +9986,13 @@ function inorderIterative(root) {       // explicit stack, no recursion
 }
 ```
 
-**Question**
+**Question 4**
 
 *How do you perform pre-order and post-order tree traversals iteratively using an explicit stack?*
 
+#### Pre-order and post-order without recursion
 Iterative pre-order visits the current node and pushes children (right child first so left pops first). Iterative post-order pops each node, records its value, pushes its left then right child, and returns the reversed output (or uses two stacks) to produce the exact `Left → Right → Root` sequence without recursion.
 
-**Pre-order and post-order without recursion**
 
 ```python
 def preorder_iterative(root):
@@ -10047,13 +10056,13 @@ function postorderIterative(root) {     // Left, Right, Root
 
 ### The tree recursion template
 
-**Top Interview Question 2**
+**Question 5**
 
 *How do you compute the height, balance, and diameter of a binary tree?*
 
+#### Depth, balance and diameter from one pattern **T(n)**
 Almost every tree question fits one shape: solve the left subtree, solve the right subtree, combine. Get comfortable with it and depth, diameter, balance checking and path sums all become five-line functions.
 
-**Depth, balance and diameter from one pattern**
 
 ```python
 def height(node):
@@ -10143,13 +10152,13 @@ function lowestCommonAncestor(node, a, b) {
 }
 ```
 
-**Top Interview Question 3**
+**Question 6**
 
 *Given two nodes `p` and `q` in a binary tree (no parent pointers, not a search tree), find their lowest common ancestor — the deepest node that has both of them below it.*
 
+#### Lowest common ancestor of a binary tree **T(n)**
 Collecting the root-to-node path for each and comparing them works but needs two traversals and extra memory. The recursive answer is four lines: ask each subtree *"did you find either node?"*. A node whose two children both report a find **is** the answer; otherwise pass up whichever side reported one. Single `O(n)` pass, `O(h)` stack.
 
-**Answer — lowest common ancestor of a binary tree**
 
 ```python
 def lowest_common_ancestor(root, p, q):
@@ -10198,13 +10207,13 @@ A BST adds one rule to a binary tree: for every node, all values in the left sub
 
 > **Interactive animation:** `bst-search` — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *How do you implement a Binary Search Tree (BST) supporting insertion, search, and node deletion?*
 
+#### A complete BST, including deletion
 The BST's advantage over a hash map is **order**. A hash map answers "is `x` present?" faster, but a BST also answers "what is the smallest value greater than `x`?", "give me everything between 10 and 50", and "iterate in sorted order" — none of which a hash map can do at all.
 
-**A complete BST, including deletion**
 
 ```python
 class BST:
@@ -10348,15 +10357,15 @@ for (const v of [8, 3, 10, 1, 6, 14, 4, 7, 13]) tree.insert(v);
 console.log([...tree.inOrder()]);       // [1,3,4,6,7,8,10,13,14]
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *Given a binary tree, decide whether it is a valid binary search tree.*
 
+#### Validate a BST in O(n) **T(n)**
 The tempting answer — check that each node sits between its own two children — is **wrong**. The BST rule is not local: *every* value in the left subtree must be smaller, not just the immediate child. A tree like `[10, 5, 15, null, null, 6, 20]` passes the naive check but is invalid, because `6` sits in `10`'s right subtree while being smaller than `10`.
 
 The fix is to carry the permitted range down as you descend. Each step narrows one side of the window, so a node is valid only if it falls inside the interval it inherited.
 
-**Answer — validate a BST in O(n)**
 
 ```python
 def is_valid_bst(root):
@@ -10401,13 +10410,13 @@ function isValidBST(root) {             // O(n) time, O(h) stack
 >
 > **The BST's fatal flaw:** insert `1, 2, 3, 4, 5` in order and every node becomes a right child. You now have a linked list wearing a tree costume, and every operation is `O(n)`. Sorted input is not rare — it is the *normal* case for timestamps, IDs and imported data. This is the entire reason for the next section.
 
-**Top Interview Question 2**
+**Question 3**
 
 *Return the `k`-th smallest value in a binary search tree.*
 
+#### Kth smallest element in a BST **T(h + k), S(h)**
 Flattening the whole tree into a sorted list is `O(n)` time *and* `O(n)` memory. The BST property means an in-order walk already emits values in sorted order, so an explicit stack lets you stop the moment the `k`-th value pops out: `O(h + k)`. If the question becomes "and now handle frequent updates", the follow-up answer is to augment each node with its subtree size.
 
-**Answer — kth smallest element in a BST**
 
 ```python
 def kth_smallest(root, k):
@@ -10439,13 +10448,13 @@ function kthSmallest(root, k) {         // O(h + k) time, O(h) space
 }
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Find the lowest common ancestor of two nodes in a *binary search tree*. How is this easier than the same question on a plain binary tree?*
 
+#### Lowest common ancestor of a BST **T(h), S(1)**
 On a plain tree you must search both subtrees. In a BST the ordering tells you where to go without looking: if both values sit below the current node, walk left; if both sit above, walk right. The first node that lands *between* them is the split point, and therefore the answer. No recursion needed — `O(h)` time and `O(1)` space.
 
-**Answer — lowest common ancestor of a BST**
 
 ```python
 def lca_bst(root, p, q):
@@ -10525,13 +10534,13 @@ You rarely build an AVL or red-black tree by hand. Every major language wraps on
 
 > **Rule of thumb:** if the problem says "find the nearest", "next greater", "previous smaller", "range of values", or "k-th smallest in a stream" — think `TreeSet` / `TreeMap`.
 
-**Worked example — TreeSet / TreeMap in action**
+**Question 1**
 
 *Given a stream of integers, support two operations: `add(val)` inserts a value, and `find_closest(target)` returns the element in the set nearest to `target` (break ties by returning the smaller one). Both operations must be `O(log n)`.*
 
+#### Nearest value using a sorted set
 A `HashSet` cannot answer "nearest" without scanning all elements. A `TreeSet` (or `SortedList` in Python) answers it instantly with `floor` and `ceiling`: look one step below and one step above, then pick the closer one.
 
-**Answer — nearest value using a sorted set**
 
 ```python
 from sortedcontainers import SortedList          # pip install sortedcontainers
@@ -10637,13 +10646,13 @@ B+ tree, branching factor 4 (real ones are ~500)
                 so a RANGE SCAN is one descent plus a linear walk
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do AVL tree rotations maintain O(log n) height during insertions?*
 
+#### AVL insertion with rotations **T(1)**
 Check the balance factor after standard BST insertion; perform single or double rotations (left or right) in `O(1)` time to restore balance whenever a subtree height difference exceeds one.
 
-**AVL insertion with rotations**
 
 ```python
 class AVLNode:
@@ -10768,15 +10777,15 @@ for (const v of [10, 20, 30, 40, 50]) root = avlInsert(root, v);
 console.log(root.value, root.height);   // 20 3
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *Convert a sorted array into a height-balanced binary search tree.*
 
+#### Sorted array to a balanced BST **T(n)**
 Inserting the sorted values one by one is exactly the disaster described above — you get a right-leaning chain of height `n`. Balance has to be built in from the start.
 
 Since the array is already sorted, its **middle element** is the median, so making it the root splits the remaining values evenly in two. Recurse on each half and the halving guarantees a height of `⌈log n⌉` — no rotations required, because you never create the imbalance in the first place.
 
-**Answer — sorted array to a balanced BST**
 
 ```python
 def sorted_array_to_bst(nums):
@@ -10816,13 +10825,13 @@ const tree = sortedArrayToBST([1, 2, 3, 4, 5, 6, 7]);
 console.log(tree.value);            // 4 - the median becomes the root
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Convert a balanced binary search tree into a sorted, circular doubly linked list **in place** — reuse `left` as `previous` and `right` as `next`, allocating no new nodes.*
 
+#### BST to sorted circular doubly linked list **T(n)**
 This is the question that checks whether you really understand in-order traversal. Walking the tree in order visits the values in exactly the sequence the list needs, so all that is left is to stitch each visited node to the previously visited one. Keep a `previous` pointer across the recursion, then close the ring between head and tail at the end: `O(n)` time, `O(h)` stack, zero allocations.
 
-**Answer — BST to sorted circular doubly linked list**
 
 ```python
 def tree_to_doubly_list(root):
@@ -10891,13 +10900,13 @@ The elegant part is that a heap needs no pointers at all. Store the complete bin
 
 > **Interactive animation:** `heap` — rendered by the page script in the HTML version.
 
-**Question**
+**Question 1**
 
 *How do binary heap operations (heapify, push, and pop) maintain heap order?*
 
+#### Using and building a heap **T(n log k), S(k)**
 Map a complete binary tree into a flat array using index arithmetic `2i+1` and `2i+2`, restoring heap invariants via sift-up and sift-down in `O(log n)` time.
 
-**Using and building a heap**
 
 ```python
 import heapq
@@ -11024,15 +11033,15 @@ console.log(topK([7, 2, 9, 4, 1, 8], 3));       // [9, 8, 7]
 
 Sifting down from the bottom up, half the nodes are leaves and need zero work, a quarter need at most one swap, an eighth need two, and so on. The total is `n × Σ(k / 2^k) = 2n = O(n)`. Pushing elements one at a time instead gives `O(n log n)`, so always `heapify` an existing array rather than looping over pushes.
 
-**Top Interview Question 1**
+**Question 2**
 
 *Merge `k` sorted linked lists into one sorted list.*
 
+#### Merge k sorted lists in O(N log k) **T(N log k), S(k)**
 Concatenating everything and sorting is `O(N log N)` over all `N` elements and throws away the fact that each list is *already* sorted. The smallest unused value can only ever be at the head of one of the `k` lists — so you only ever need the minimum of `k` candidates, which is exactly what a heap gives you.
 
 Hold one entry per list in a min-heap. Pop the smallest, append it, then push that list's next node. The heap never exceeds `k` items, giving `O(N log k)` — a real improvement when `k` is much smaller than `N`.
 
-**Answer — merge k sorted lists in O(N log k)**
 
 ```python
 import heapq
@@ -11086,13 +11095,13 @@ function mergeKLists(lists) {           // O(N log k) time, O(k) space
 >
 > **Recognition signal:** "top `k`", "`k`-th largest", "median of a stream", "merge `k` sorted lists", "schedule by priority", or Dijkstra/Prim. Note that for top-`k` largest you keep a *min*-heap of size `k` — the counterintuitive direction is the whole trick.
 
-**Top Interview Question 2**
+**Question 3**
 
 *Numbers arrive one at a time. After each arrival you may be asked for the median of everything seen so far. Design a structure that keeps both operations fast.*
 
+#### Find median from a data stream
 Re-sorting on every query is `O(n log n)` per call. Split the data at the median instead: a **max-heap** for the lower half and a **min-heap** for the upper half. The two roots straddle the middle, so the median is either one root or the average of both. Keep the sizes within one of each other and insertion is `O(log n)` while the query is `O(1)`.
 
-**Answer — find median from a data stream**
 
 ```python
 import heapq
@@ -11145,13 +11154,13 @@ class MedianFinder {                    // add: O(log n), median: O(1)
 }
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *Given points on a plane, return the `k` closest to the origin.*
 
+#### K closest points to origin **T(n log k), S(k)**
 Sorting everything is `O(n log n)` when only `k` results are wanted. Keep a **max-heap of size k**: push each point and evict the worst whenever the heap overflows, so it always holds the best `k` seen so far. That is `O(n log k)` time and `O(k)` memory — and it works on a stream, where sorting cannot. Comparing squared distances avoids a pointless square root.
 
-**Answer — k closest points to origin**
 
 ```python
 import heapq
@@ -11196,13 +11205,13 @@ The headline property is that lookup time depends on the **length of the key**, 
 
 > **Interactive animation:** `trie` — rendered by the page script in the HTML version.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How does a trie perform prefix matching and autocomplete in O(L) time?*
 
+#### A trie with autocomplete **T(L)**
 Store characters along tree edges where descendant nodes share common prefix paths, enabling `O(L)` word lookups and recursive subtree traversals for prefix autocomplete.
 
-**A trie with autocomplete**
 
 ```python
 class Trie:
@@ -11339,13 +11348,13 @@ console.log(trie.autocomplete("car"));  // ['car','card','care']
 >
 > Tries trade memory for speed aggressively. If space matters, a **radix tree** (compressed trie) collapses every chain of single-child nodes into one edge holding a whole substring — this is what IP routing tables and Git's object store use.
 
-**Top Interview Question 2**
+**Question 2**
 
 *Given a dictionary of roots and a sentence, replace every word that has a root as its prefix with the *shortest* such root. For roots `["cat", "bat", "rat"]` and the sentence `"the cattle was rattled by the battery"`, the answer is `"the cat was rat by the bat"`.*
 
+#### Replace words with their roots
 Checking every word against every root is `O(words × roots × length)`. A trie collapses that: walk the word's characters down the trie and stop at the first node flagged as end-of-word. Because you stop at the first flag, you automatically get the shortest root — no comparison needed.
 
-**Answer — replace words with their roots**
 
 ```python
 def replace_words(roots, sentence):
@@ -11394,13 +11403,13 @@ console.log(replaceWords(["cat", "bat", "rat"],
 // 'the cat was rat by the bat'
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Design a dictionary supporting `add_word` and `search`, where a search string may contain `.` as a wildcard matching any single character.*
 
+#### Design add and search words
 Adding is an ordinary trie insert. The wildcard is what makes it interesting: at a `.` the walk is no longer a single path, so the search has to branch into *every* child and succeed if any branch does — a depth-first search over the trie. A concrete word costs `O(L)`; a query that is all wildcards degrades to `O(26^L)`, which is worth stating out loud.
 
-**Answer — design add and search words**
 
 ```python
 class WordDictionary:
@@ -11495,13 +11504,13 @@ A `HashMap` with string keys gives `O(L)` average-case lookup (hashing the key c
 
 > **Rule of thumb:** if the keys are strings and the problem involves prefixes, autocomplete, wildcard matching, or longest-prefix routing — use a TrieMap / TrieSet. For arbitrary key types or pure key-value lookup, stick to `HashMap`.
 
-**Worked example — TrieMap in action**
+**Question 4**
 
 *Build a `TrieMap` that maps string keys to integer values. Support `put(key, value)`, `get(key)`, and `keys_with_prefix(prefix)` — return all key-value pairs whose key starts with `prefix`.*
 
+#### TrieMap with prefix lookup
 This extends the basic trie from above: each end-of-word node stores a value instead of just a boolean flag. The prefix-collection walk is unchanged — DFS the subtree and collect nodes that carry a value.
 
-**Answer — TrieMap with prefix lookup**
 
 ```python
 class TrieMap:
@@ -11626,13 +11635,13 @@ Two optimisations turn a potentially `O(n)` structure into an effectively consta
 
 > **Interactive animation:** `dsu` — rendered by the page script in the HTML version.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do path compression and union by rank optimize disjoint-set operations?*
 
+#### Union-Find, fully optimised **T(α(n))**
 Maintain parent pointers representing sets; during `find`, compress paths directly to the root, and during `union`, attach shallower trees beneath deeper ones to achieve near-constant `O(α(n))` amortized time.
 
-**Union-Find, fully optimised**
 
 ```python
 class UnionFind:
@@ -11729,15 +11738,15 @@ uf.union(1, 3);
 console.log(uf.connected(0, 3), uf.count);   // true 4
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *You are given an `n × n` matrix where `grid[i][j] = 1` means city `i` and city `j` are directly connected. A province is a group of cities connected directly or indirectly. How many provinces are there?*
 
+#### Count provinces
 This is Union-Find's home territory: you are told about connections one at a time and asked how many groups survive. Union every connected pair, and the answer is simply how many groups remain — which the structure already tracks in `count`.
 
 Only the upper triangle needs scanning, since the matrix is symmetric and `union` is order-independent.
 
-**Answer — count provinces**
 
 ```python
 def count_provinces(grid):
@@ -11779,13 +11788,13 @@ console.log(countProvinces([[1, 1, 0],
 >
 > **Recognition signal:** connectivity, grouping, "number of provinces/islands/components", detecting a cycle while adding edges, accounts merge, or Kruskal's MST. Union-Find is the right answer whenever edges arrive incrementally and you only ever *merge* groups — it cannot split them again.
 
-**Top Interview Question 3**
+**Question 3**
 
 *A tree of `n` nodes had one extra edge added, creating exactly one cycle. Given the edge list, return the edge that can be removed — the last one in the input if several qualify.*
 
+#### Redundant connection
 A DFS after every insertion re-walks the graph and lands at `O(n²)`. Union-find answers it in one pass: process edges in order and union each pair. The first edge whose two endpoints are **already in the same set** is the one that closed the cycle, so it is the answer. With path compression and union by rank the whole scan is effectively `O(n)`.
 
-**Answer — redundant connection**
 
 ```python
 def find_redundant_connection(edges):
@@ -11841,13 +11850,13 @@ A graph is just vertices and edges — the most general structure there is. Tree
 
 *Use an adjacency list unless the graph is dense or you need constant-time edge existence checks.*
 
-**Question**
+**Question 1**
 
 *How do you construct and represent an adjacency list for unweighted and weighted graphs?*
 
+#### Adjacency list — unweighted and weighted **T(V + E)**
 An adjacency list associates each vertex with an array of its neighbors (and edge weights for weighted graphs), providing efficient \(O(V + E)\) space complexity and fast neighbor lookups.
 
-**Adjacency list — unweighted and weighted**
 
 ```python
 from collections import defaultdict
@@ -11897,13 +11906,13 @@ function buildWeighted(edges) {         // edges: [a, b, weight]
 }
 ```
 
-**Question**
+**Question 2**
 
 *How do you represent a graph using an adjacency matrix?*
 
+#### Adjacency matrix **T(V^2)**
 The matrix representation trades memory for a constant-time "is there an edge?" test. It is the right choice only when the graph is dense, or when an algorithm indexes edges directly — Floyd-Warshall being the obvious case.
 
-**Adjacency matrix**
 
 ```python
 def build_matrix(n, edges):
@@ -11925,13 +11934,13 @@ function buildMatrix(n, edges) {        // O(V^2)
 }
 ```
 
-**Question**
+**Question 3**
 
 *How do you model and traverse a 2D grid as an implicit graph?*
 
+#### A grid as an implicit graph
 Grids need no builder at all. Each cell is a vertex and its edges are implicit in the four compass offsets — which is why so many "matrix" problems are really graph traversals in disguise.
 
-**A grid as an implicit graph**
 
 ```python
 # A grid IS a graph: each cell is a vertex with up to four edges.
@@ -11959,15 +11968,15 @@ function* gridNeighbours(grid, r, c) {
 }
 ```
 
-**Top Interview Question 1**
+**Question 4**
 
 *Given a reference to a node in a connected undirected graph, return a deep copy of the whole graph. Every node holds a value and a list of neighbours.*
 
+#### Clone an undirected graph **T(V + E)**
 The difficulty is not the traversal — it is the **cycles**. Copying naively recurses forever, because `A`'s neighbour is `B` and `B`'s neighbour is `A`.
 
 The fix is a map from *original node* to *its copy*. It does double duty: it is the visited set that stops the recursion, and it is how you find the already-made copy to wire up as a neighbour. Create the copy and record it in the map **before** recursing, or you loop.
 
-**Answer — clone an undirected graph**
 
 ```python
 def clone_graph(node):
@@ -12007,13 +12016,13 @@ function cloneGraph(node) {         // O(V + E)
 }
 ```
 
-**Top Interview Question 2**
+**Question 5**
 
 *A grid of `"1"` (land) and `"0"` (water) is given. Count the islands — groups of land connected horizontally or vertically.*
 
+#### Number of islands **T(rows * cols)**
 This is the question that turns a grid into a graph: every cell is a vertex and its four neighbours are its edges. Scan for an unvisited land cell, then flood the whole island with DFS or BFS so it is never counted twice; the number of times you had to start a flood is the number of islands. Sinking each visited cell to `"0"` avoids a separate visited set. `O(rows × cols)`.
 
-**Answer — number of islands**
 
 ```python
 def num_islands(grid):
@@ -12064,13 +12073,13 @@ function numIslands(grid) {             // O(rows * cols)
 // reach rows * cols deep and overflow.
 ```
 
-**Top Interview Question 3**
+**Question 6**
 
 *In a board of `"X"` and `"O"`, flip every region of `"O"`s that is completely surrounded by `"X"`s. A region touching the border is not surrounded and must survive.*
 
+#### Surrounded regions **T(rows * cols)**
 Testing each region for "does it touch the border?" repeats work. Invert the problem: start from the border `"O"`s only and mark everything reachable from them as **safe**. Whatever is still `"O"` afterwards must be enclosed, so flip it. Two sweeps and one flood, `O(rows × cols)`. Working from the guaranteed-safe boundary inwards is a pattern that reappears in many grid questions.
 
-**Answer — surrounded regions**
 
 ```python
 def solve_surrounded(board):
@@ -12149,15 +12158,14 @@ The single thing you must not forget on a graph — as opposed to a tree — is 
 1. **BFS** — shortest path in an *unweighted* graph, level-by-level processing, "minimum number of steps/moves", finding the nearest match, word ladders, flood fill from multiple sources.
 2. **DFS** — does a path exist, connected components, cycle detection, topological sort, strongly connected components, and anything where you need to explore a full branch before backtracking.
 
-**Question**
+**Question 1**
 
 *How do you traverse an unweighted graph level-by-level using Breadth-First Search (BFS)?*
 
+#### Breadth-first search
 Starting from a given node, enqueue it, mark it visited immediately upon enqueueing to avoid duplicates, and process each node's unvisited neighbors in FIFO order.
 
-> **Interactive animation:** `graph-traversal` (option=bfs) — rendered by the page script in the HTML version.
 
-**Breadth-first search**
 
 ```python
 from collections import deque
@@ -12203,13 +12211,15 @@ function bfs(graph, start) {            // O(V + E)
 }
 ```
 
-**Question**
+> **Interactive animation:** `graph-traversal` (option=bfs) — rendered by the page script in the HTML version.
+
+**Question 2**
 
 *How do you traverse deep into a graph recursively using Depth-First Search (DFS)?*
 
+#### Depth-first search (recursive) **T(V + E), S(V)**
 DFS dives along each branch until it hits a dead end or an already-visited vertex before backtracking. By relying on the call stack, each recursive call visits an unvisited neighbour. A `visited` set is mandatory on graphs to prevent infinite loops in cycles.
 
-**Depth-first search (recursive)**
 
 ```python
 def dfs_recursive(graph, start):
@@ -12260,15 +12270,14 @@ const graph = new Map([
 console.log(dfsRecursive(graph, "A"));  // ['A', 'B', 'D', 'C']
 ```
 
-**Question**
+**Question 3**
 
 *How do you traverse deep into a graph iteratively using a stack (DFS)?*
 
+#### Depth-first search (iterative) **T(V + E)**
 Swap the queue for a stack and the identical loop becomes depth-first. Note the `reversed` push order: pushing neighbours in reverse means they *pop* in the original order, so the walk matches the recursive version.
 
-> **Interactive animation:** `graph-traversal` (option=dfs) — rendered by the page script in the HTML version.
 
-**Depth-first search (iterative)**
 
 ```python
 def dfs_iterative(graph, start):
@@ -12310,13 +12319,15 @@ function dfsIterative(graph, start) {   // O(V + E)
 }
 ```
 
-**Question**
+> **Interactive animation:** `graph-traversal` (option=dfs) — rendered by the page script in the HTML version.
+
+**Question 4**
 
 *How do you reconstruct the shortest path between two nodes in an unweighted graph?*
 
+#### Shortest path reconstruction (unweighted)
 Recording a **parent pointer** as each node is discovered turns BFS into a shortest-path finder. Because BFS reaches every node by the fewest edges, the first time you see the goal you already have the optimal route — just walk the parents backwards.
 
-**Shortest path reconstruction (unweighted)**
 
 ```python
 from collections import deque
@@ -12368,13 +12379,13 @@ function shortestPath(graph, start, goal) {   // unweighted only
 }
 ```
 
-**Question**
+**Question 5**
 
 *How do you find all connected components in an undirected graph?*
 
+#### Connected components
 Start a fresh traversal from every unvisited node. Each new start is one more disconnected piece, and the flood fill claims everything reachable from it.
 
-**Connected components**
 
 ```python
 def connected_components(graph, nodes):
@@ -12418,13 +12429,13 @@ function connectedComponents(graph, nodes) {
 
 ### Cycle detection
 
-**Top Interview Question 1**
+**Question 6**
 
 *How do you detect a cycle in an undirected graph using DFS?*
 
+#### Cycle detection in an undirected graph **T(V + E), S(V)**
 In an undirected graph, every edge is bidirectional. As DFS explores from `node` to `neighbour`, if `neighbour` has already been visited and is **not the parent** we just came from, an alternative path connects them — proving a **cycle exists**.
 
-**Cycle detection in an undirected graph**
 
 ```python
 def has_cycle_undirected(graph, nodes):
@@ -12478,13 +12489,13 @@ function hasCycleUndirected(graph, nodes) {  // O(V + E) time, O(V) space
 }
 ```
 
-**Top Interview Question 2**
+**Question 7**
 
 *How do you detect a cycle in a directed graph using DFS (three-state / recursion stack)?*
 
+#### Cycle detection in a directed graph **T(V + E), S(V)**
 In a directed graph, visiting an already-visited vertex does *not* imply a cycle (it could be a cross edge or forward edge). A cycle exists if and only if DFS encounters a node that is currently on the **active recursion stack** (a back edge). We track 3 states: `0 = unvisited` (WHITE), `1 = visiting` / on call stack (GREY), and `2 = visited` / completely explored (BLACK).
 
-**Cycle detection in a directed graph**
 
 ```python
 def has_cycle_directed(graph, nodes):
@@ -12541,13 +12552,13 @@ function hasCycleDirected(graph, nodes) {  // O(V + E) time, O(V) space
 
 ### Bipartite graph verification
 
-**Top Interview Question 3**
+**Question 8**
 
 *How do you determine if a graph is bipartite (2-colorable) using traversal?*
 
+#### Bipartite graph verification (2-coloring) **T(V + E), S(V)**
 A graph is **bipartite** if vertices can be split into two sets such that no two adjacent nodes share the same set — which is mathematically equivalent to the graph having **no odd-length cycles**. We 2-color the graph during BFS: assign color 0 to the source, and for every neighbour, assign color `1 - color[u]`. If an adjacent neighbour already has the *same* color, the graph cannot be bipartite.
 
-**Bipartite graph verification (2-coloring)**
 
 ```python
 from collections import deque
@@ -12610,13 +12621,13 @@ function isBipartite(graph, nodes) {    // O(V + E) time, O(V) space
 
 ### All paths from source to target
 
-**Top Interview Question 4**
+**Question 9**
 
 *How do you find all simple paths between two nodes using DFS with backtracking?*
 
+#### All paths from source to target (backtracking) **T(2^V * V)**
 Standard graph traversal marks a vertex as visited permanently. To find **all distinct paths** from source to target, we use **backtracking**: add the node to the current path, mark it visited, recursively explore all unvisited neighbours, and upon return, *unmark* (backtrack) the node so alternative routes can traverse through it.
 
-**All paths from source to target (backtracking)**
 
 ```python
 def all_paths_source_target(graph, source, target):
@@ -12684,13 +12695,13 @@ console.log(allPathsSourceTarget(graph, 0, 3));  // [[0, 1, 3], [0, 2, 3]]
 
 ### Multi-source BFS
 
-**Question**
+**Question 10**
 
 *How do you simulate simultaneous multi-source wave propagation using BFS?*
 
+#### Multi-source BFS on a grid **T(V + E)**
 Seed the queue with *several* starting nodes at distance 0 and BFS normally. Every node then learns its distance to the *nearest* source in a single `O(V + E)` pass, rather than one BFS per source. Rotting oranges, nearest exit from a maze, and "distance to the closest 0 in a matrix" are all solved this way.
 
-**Multi-source BFS on a grid**
 
 ```python
 from collections import deque
@@ -12785,13 +12796,13 @@ edges: shirt → tie → jacket socks → shoes pants → shoes, pants →
                 valid order: shirt, socks, pants, tie, shoes, belt, jacket (not unique!)
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you find a topological ordering of a Directed Acyclic Graph (DAG) using Kahn's algorithm or DFS?*
 
+#### Kahn's algorithm and the DFS variant **T(V + E)**
 Kahn's algorithm iteratively removes nodes with zero in-degree using a queue, while the DFS variant performs a post-order traversal and reverses the resulting list, also detecting cycles via three-color recursion tracking.
 
-**Kahn's algorithm and the DFS variant**
 
 ```python
 from collections import deque, defaultdict
@@ -12908,15 +12919,15 @@ console.log(topoSortKahn(2, [[0, 1], [1, 0]]));                  // null
 >
 > The three-colour DFS is the general way to **detect a cycle in a directed graph**. Grey means "currently on the recursion stack", so reaching a grey node means you have looped back on yourself. In an *undirected* graph the test is different: a visited neighbour that is not your parent indicates a cycle, or simply use Union-Find.
 
-**Top Interview Question 2**
+**Question 2**
 
 *There are `n` courses labelled `0…n-1` and a list of pairs `[a, b]` meaning "you must take `b` before `a`". Return any valid order in which to take all the courses, or an empty list if it is impossible.*
 
+#### Course schedule ordering **T(V + E)**
 "Must come before" is a directed edge, so this is a topological sort with one extra requirement: the impossible case. Kahn's algorithm reports it for free — if the queue empties before every course is placed, the leftovers are stuck waiting on each other, which is a cycle.
 
 Watch the edge direction: the pair `[a, b]` reads "b before a", so the edge runs `b → a` and it is `a`'s in-degree that increases. Reversing this is the most common mistake in the problem.
 
-**Answer — course schedule ordering**
 
 ```python
 from collections import deque
@@ -12979,13 +12990,13 @@ console.log(findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // [0,1,2,3]
 console.log(findOrder(2, [[1, 0], [0, 1]]));                  // [] - circular
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *You are given a list of words sorted according to an unknown alphabet. Recover an ordering of the letters consistent with that dictionary, or report that the input is contradictory.*
 
+#### Alien dictionary letter order **T(total characters)**
 The hard half is realising this *is* a topological sort: comparing two adjacent words, the first position where they differ yields one ordering constraint — an edge. Build the graph from those edges and run Kahn's algorithm; a leftover node count means a cycle, i.e. no valid alphabet. Watch the trap case `["abc", "ab"]`: a prefix appearing *after* its own extension is invalid, and no edge would catch it.
 
-**Answer — alien dictionary letter order**
 
 ```python
 from collections import deque
@@ -13088,13 +13099,13 @@ Always finalise the unvisited node with the smallest tentative distance. Because
 
 > **Interactive animation:** `dijkstra` — rendered by the page script in the HTML version.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How does Dijkstra's algorithm find single-source shortest paths on non-negative weighted graphs?*
 
+#### Dijkstra with a priority queue **T(E log V)**
 By repeatedly extracting the unvisited vertex with the minimum tentative distance using a priority queue and relaxing its neighbors, Dijkstra computes shortest paths in \(O((V + E) \log V)\) time.
 
-**Dijkstra with a priority queue**
 
 ```python
 import heapq
@@ -13208,13 +13219,13 @@ console.log(rebuildPath(prev, "A", "F"));       // ['A','C','B','D','F']
 3. **0-1 BFS** `O(V + E)` — when weights are only 0 or 1, a deque replaces the heap: push weight-0 edges to the front, weight-1 edges to the back.
 4. **A*** — Dijkstra plus a heuristic estimate of the remaining distance. If the heuristic never overestimates, the result is still optimal but far fewer nodes are explored. This is what routing and game pathfinding use.
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you compute shortest paths when edge weights can be negative, or between all pairs of vertices?*
 
+#### Bellman-Ford and Floyd-Warshall
 Bellman-Ford relaxes all edges \(V-1\) times to handle negative weights and detect negative cycles in \(O(V \cdot E)\), while Floyd-Warshall computes all-pairs shortest paths via dynamic programming across intermediate vertices in \(O(V^3)\).
 
-**Bellman-Ford and Floyd-Warshall**
 
 ```python
 def bellman_ford(n, edges, start):
@@ -13295,15 +13306,15 @@ function floydWarshall(matrix) {        // O(V^3) all pairs
 }
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *A network has `n` nodes labelled `1…n`. Given travel times as directed edges `[from, to, time]`, a signal is sent from node `k`. How long until *every* node receives it, or `-1` if some node never does?*
 
+#### Network delay time
 "Time for all to receive" is the **maximum** of the shortest paths from `k` to every node — the last arrival sets the answer. Weights are positive travel times, so Dijkstra applies directly; run it once from `k` and take the largest finalised distance.
 
 The unreachable case falls out naturally: if any distance is still infinite when the queue drains, that node has no route from `k`.
 
-**Answer — network delay time**
 
 ```python
 import heapq
@@ -13379,13 +13390,13 @@ Note the difference from shortest paths: an MST minimises the *total* weight of 
 1. **Kruskal** — sort all edges by weight, then add each one unless it would create a cycle. Union-Find is the cycle test, which is precisely why the two topics sit next to each other. Better on sparse graphs.
 2. **Prim** — grow a single tree from an arbitrary vertex, always adding the cheapest edge that reaches a new vertex. Structurally identical to Dijkstra with a different relaxation rule. Better on dense graphs.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you construct a Minimum Spanning Tree (MST) using Kruskal's or Prim's algorithm?*
 
+#### Kruskal and Prim
 Both are greedy, and both are provably optimal because of the **cut property**: for any way of splitting the vertices into two groups, the lightest edge crossing the split is in some MST.
 
-**Kruskal and Prim**
 
 ```python
 import heapq
@@ -13470,15 +13481,15 @@ console.log(kruskal(4, [[4, 0, 1], [2, 0, 2], [1, 1, 2], [5, 1, 3], [8, 2, 3]]))
 // { mst: [[1,2,1],[0,2,2],[1,3,5]], total: 8 }
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *Given points on a plane, the cost of connecting two of them is their Manhattan distance `|x1-x2| + |y1-y2|`. Find the minimum total cost to connect all points so that there is exactly one path between any two.*
 
+#### Minimum cost to connect all points **T(n^2 log n)**
 "Connect everything for the least total cost, exactly one path between any pair" is the definition of a minimum spanning tree. The only twist is that no edge list is given — every pair is implicitly an edge, so you generate all `n(n-1)/2` of them and run Kruskal.
 
 Note this is *not* a shortest-path problem. The MST minimises the total wiring, not the distance between any particular pair — the route between two points in the result may well be a detour.
 
-**Answer — minimum cost to connect all points**
 
 ```python
 def min_cost_connect(points):
@@ -13535,13 +13546,13 @@ function minCostConnect(points) {       // O(n^2 log n), uses UnionFind
 console.log(minCostConnect([[0,0],[2,2],[3,10],[5,2],[7,0]]));   // 20
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Each of `n` houses can get water either by digging its own well at a cost, or by laying a pipe to another house at a cost. Supply every house for the least total cost.*
 
+#### Optimize water distribution **T(E log E)**
 Wells and pipes look like two different problems, which is what makes this a good MST question. The trick is a **virtual node 0** representing the water source: digging a well at house `i` becomes an edge `0 — i` priced at the well cost. Now every option is just an edge, and the cheapest way to connect all `n + 1` nodes is a plain minimum spanning tree — Kruskal over the combined edge list, `O(E log E)`.
 
-**Answer — optimize water distribution**
 
 ```python
 def min_cost_to_supply_water(n, wells, pipes):
@@ -13602,13 +13613,13 @@ Two properties must hold:
 >
 > **The classic counterexample.** Making change for 30 with coins {25, 10, 1}: greedy takes 25, then five 1s — six coins. The optimal answer is three 10s. With US-style coin systems greedy happens to work; with arbitrary denominations it does not, and you need DP. Always test your greedy rule against a small adversarial case before trusting it.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you find the maximum number of mutually compatible, non-overlapping intervals?*
 
+#### Interval scheduling — sort by end time **T(n log n)**
 Sort intervals by their finish times and greedily select the interval that ends earliest; finishing earliest leaves maximal remaining time for subsequent intervals.
 
-**Interval scheduling — sort by end time**
 
 ```python
 def max_meetings(intervals):
@@ -13642,13 +13653,13 @@ function maxMeetings(intervals) {       // sort by END time, O(n log n)
 console.log(maxMeetings([[1, 3], [2, 5], [4, 7], [6, 8]]));   // 2
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you determine if you can reach the last index of an array (Jump Game)?*
 
+#### Jump game — can you reach the end? **T(n)**
 Track the furthest index reachable so far. If the scan ever passes that frontier, no earlier jump could have bridged the gap and the answer is settled.
 
-**Jump game — can you reach the end?**
 
 ```python
 def can_jump(nums):
@@ -13677,13 +13688,13 @@ function canJump(nums) {                // O(n)
 console.log(canJump([2, 3, 1, 1, 4]), canJump([3, 2, 1, 0, 4])); // true false
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you calculate the minimum number of platforms needed for a train schedule?*
 
+#### Minimum platforms — two-pointer greedy
 Sort arrivals and departures into two independent lists and walk them with two pointers — the same sweep-line counting used for intervals, expressed without building an event list.
 
-**Minimum platforms — two-pointer greedy**
 
 ```python
 def min_platforms(arrivals, departures):
@@ -13736,13 +13747,13 @@ console.log(minPlatforms([900, 940, 950], [910, 1200, 1120]));   // 2
 
 Break the problem into independent subproblems of the same type, solve them recursively, and combine the answers. The subproblems being *independent* is what distinguishes this from dynamic programming, where subproblems overlap and are therefore cached.
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you find the k-th smallest element in an unsorted array in O(n) average time using Quickselect?*
 
+#### Quickselect — k-th smallest in O(n)
 Like quicksort, partition the array around a pivot, but recurse only into the one partition that can contain the k-th element, turning \(O(n \log n)\) sorting into \(O(n)\) average selection.
 
-**Quickselect — k-th smallest in O(n)**
 
 ```python
 import random
@@ -13802,13 +13813,13 @@ function quickselect(input, k) {        // k-th smallest, O(n) average
 console.log(quickselect([7, 2, 9, 4, 1, 8], 2));    // 4
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you compute powers in O(log n) time using binary exponentiation?*
 
+#### Binary exponentiation **T(log n)**
 Rather than multiplying `base` by itself `n` times, square repeatedly and peel off a factor whenever the exponent is odd — turning `O(n)` multiplications into `O(log n)`.
 
-**Binary exponentiation**
 
 ```python
 def power(base, exponent):
@@ -13840,13 +13851,13 @@ function power(base, exponent) {        // O(log n) multiplications
 console.log(power(2, 30).toString());               // 1073741824
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you count inversions in an array in O(n log n) time?*
 
+#### Counting inversions during a merge sort **T(n log n)**
 Counting inversions is divide and conquer hiding inside a sort. The pairs that are out of order are counted for free during the merge: whenever a value is taken from the right run, every element still left in the left run forms an inversion with it — so a whole batch is counted in one addition.
 
-**Counting inversions during a merge sort**
 
 ```python
 def count_inversions(nums):
@@ -13927,13 +13938,13 @@ def backtrack(state):
                 state.pop() # 3. un-choose (the "backtrack")
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you generate all possible subsets (the power set) of an array using backtracking?*
 
+#### Subsets — take it or skip it
 At each index, branch into two decisions: skip the element or include it, explore recursively, and backtrack by popping the chosen element.
 
-**Subsets — take it or skip it**
 
 ```python
 def subsets(nums):
@@ -13976,13 +13987,13 @@ function subsets(nums) {                // 2^n subsets
 console.log(subsets([1, 2, 3]).length); // 8
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you generate all permutations of an array in place using backtracking?*
 
+#### Permutations — swap into place
 Instead of taking or skipping, swap each remaining candidate into the current slot. Swapping in place avoids building a "used" set.
 
-**Permutations — swap into place**
 
 ```python
 def permutations(nums):
@@ -14026,13 +14037,13 @@ function permutations(nums) {           // n! orderings
 console.log(permutations([1, 2, 3]).length);  // 6
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you generate combinations of k numbers with optimal search pruning?*
 
+#### Combinations — with pruning
 If there are not enough numbers left to ever reach length `k`, the loop stops rather than exploring a branch that cannot succeed.
 
-**Combinations — with pruning**
 
 ```python
 def combinations(n, k):
@@ -14078,13 +14089,13 @@ function combinations(n, k) {           // C(n, k), with pruning
 console.log(combinations(5, 3).length);  // 10
 ```
 
-**Top Interview Question 4**
+**Question 4**
 
 *How do you solve the N-Queens puzzle with constant-time conflict checking?*
 
+#### N-Queens — pruning with constant-time conflict checks
 The three sets make each conflict check `O(1)`, using the fact that cells on a `\` diagonal share `row - col` and cells on a `/` diagonal share `row + col`.
 
-**N-Queens — pruning with constant-time conflict checks**
 
 ```python
 def solve_n_queens(n):
@@ -14182,13 +14193,13 @@ Two conditions must hold. **Optimal substructure**: the best solution is built f
 
 ### One-dimensional DP
 
-**Top Interview Question 1**
+**Question 1**
 
 *How many distinct ways can you climb a staircase of n steps taking 1 or 2 steps at a time?*
 
+#### Climbing stairs — Fibonacci in disguise **T(n), S(1)**
 Notice that this is Fibonacci in disguise: the number of ways to reach step \(n\) is \(dp[n] = dp[n-1] + dp[n-2]\), which can be computed iteratively in \(O(n)\) time and \(O(1)\) space.
 
-**Climbing stairs — Fibonacci in disguise**
 
 ```python
 def climb_stairs(n):
@@ -14211,13 +14222,13 @@ function climbStairs(n) {               // O(n) time, O(1) space
 console.log(climbStairs(10));                  // 89
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you find the maximum loot you can rob without alerting police by robbing adjacent houses?*
 
+#### House robber — no two adjacent **T(n), S(1)**
 House robber adds a constraint to the same linear shape: you may not take two adjacent items. That turns one running value into two — the best if you take the current house, and the best if you skip it.
 
-**House robber — no two adjacent**
 
 ```python
 def rob(houses):
@@ -14244,13 +14255,13 @@ function rob(houses) {                  // no two adjacent, O(n)/O(1)
 console.log(rob([2, 7, 9, 3, 1]));             // 12
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you find the fewest coins needed to make up a given amount?*
 
+#### Coin change — fewest coins **T(amount * coins)**
 Coin change needs a real table rather than two variables, because the answer for an amount can depend on any smaller amount, not just the previous one or two.
 
-**Coin change — fewest coins**
 
 ```python
 def coin_change(coins, amount):
@@ -14281,13 +14292,13 @@ function coinChange(coins, amount) {    // O(amount * coins)
 console.log(coinChange([1, 5, 10, 25], 30));   // 2
 ```
 
-**Top Interview Question 4**
+**Question 4**
 
 *How do you find the length of the Longest Increasing Subsequence (LIS) in O(n log n) time?*
 
+#### Longest increasing subsequence — patience sorting **T(n log n)**
 Longest increasing subsequence has an obvious `O(n²)` DP, but the version below is the one worth knowing: it keeps an array of smallest possible tails and binary searches it, giving `O(n log n)`.
 
-**Longest increasing subsequence — patience sorting**
 
 ```python
 def longest_increasing_subsequence(nums):
@@ -14335,13 +14346,13 @@ When the state needs two indices — two strings, or items plus remaining capaci
 
 > **Interactive animation:** `knapsack` — rendered by the page script in the HTML version.
 
-**Top Interview Question 5**
+**Question 5**
 
 *How do you find the length of the Longest Common Subsequence (LCS) between two strings?*
 
+#### Longest common subsequence **T(n*m), S(min(n,m))**
 Use a 2D table where \(dp[i][j]\) is the LCS of prefixes \(a[:i]\) and \(b[:j]\). If characters match, \(dp[i][j] = dp[i-1][j-1] + 1\); otherwise take \(\max(dp[i-1][j], dp[i][j-1])\).
 
-**Longest common subsequence**
 
 ```python
 def lcs_length(a, b):
@@ -14379,13 +14390,13 @@ function lcsLength(a, b) {              // O(n*m) time, O(m) space
 console.log(lcsLength("ABCBDAB", "BDCABA"));               // 4
 ```
 
-**Top Interview Question 6**
+**Question 6**
 
 *How do you compute the minimum edit distance (Levenshtein distance) between two strings?*
 
+#### Edit distance (Levenshtein) **T(n*m)**
 Edit distance uses the same two-string grid but three choices instead of two, one per allowed edit. Matching characters cost nothing and move diagonally; otherwise you pay 1 and take the cheapest of delete, insert or replace.
 
-**Edit distance (Levenshtein)**
 
 ```python
 def edit_distance(a, b):
@@ -14434,13 +14445,13 @@ function editDistance(a, b) {           // Levenshtein, O(n*m)
 console.log(editDistance("kitten", "sitting"));            // 3
 ```
 
-**Top Interview Question 7**
+**Question 7**
 
 *How do you solve the 0/1 Knapsack problem using a space-optimized 1D array?*
 
+#### 0/1 knapsack, space-optimised **T(n*W), S(W)**
 Knapsack shows the space optimisation that applies to most 2-D DP: since each row only ever reads the row above, one array suffices. The direction of the inner loop is the whole trick — iterate capacity **downwards** or an item can be picked twice.
 
-**0/1 knapsack, space-optimised**
 
 ```python
 def knapsack(weights, values, capacity):
@@ -14509,13 +14520,13 @@ Bit manipulation trades readability for speed and compactness. Its real value in
 4. `~x` — NOT, flips every bit.
 5. `x << k` — shift left, multiply by `2^k`. `x >> k` — shift right, integer-divide by `2^k`.
 
-**Question**
+**Question 1**
 
 *What are the essential bit manipulation idioms for single-bit and whole-value operations?*
 
+#### The bit idioms worth memorising
 The most frequent bitwise patterns include setting, clearing, toggling, and reading individual bits, as well as clearing the lowest set bit (\(x \ \& \ (x - 1)\)) and isolating it (\(x \ \& \ -x\)).
 
-**The bit idioms worth memorising**
 
 ```python
 x = 0b1011      # 11
@@ -14550,13 +14561,13 @@ x & -x;                 // isolate the lowest set bit
 Math.clz32(x);          // count leading zeros -> highest set bit position
 ```
 
-**Top Interview Question 1**
+**Question 2**
 
 *How do you find the single unique number in an array where every other number appears twice?*
 
+#### XOR to find the single number
 Exploiting the property that XOR is its own inverse (\(a \oplus a = 0\) and \(a \oplus 0 = a\)), XORing all elements together cancels out duplicate pairs, leaving the unique number in \(O(n)\) time and \(O(1)\) auxiliary memory.
 
-**XOR to find the single number**
 
 ```python
 def single_number(nums):
@@ -14579,13 +14590,13 @@ function singleNumber(nums) {           // XOR cancels pairs, O(n)/O(1)
 console.log(singleNumber([4, 1, 2, 1, 2]));   // 4
 ```
 
-**Top Interview Question 2**
+**Question 3**
 
 *How do you count the number of set bits (population count / Hamming weight) in an integer?*
 
+#### Population count (Brian Kernighan)
 Counting set bits naively tests all 32 or 64 positions. Brian Kernighan's trick instead clears the lowest set bit each round, so the loop runs once per *set* bit — far fewer iterations on sparse values.
 
-**Population count (Brian Kernighan)**
 
 ```python
 def count_bits(x):
@@ -14612,13 +14623,13 @@ function countBits(x) {                 // Brian Kernighan
 console.log(countBits(0b1011));         // 3
 ```
 
-**Question**
+**Question 4**
 
 *How do you generate all subsets of a collection using bitmask enumeration?*
 
+#### Enumerating subsets with a bitmask
 Finally, the bridge to bitmask DP: an `n`-bit integer *is* a subset of `n` items. Counting from `0` to `2ⁿ - 1` therefore enumerates every subset exactly once.
 
-**Enumerating subsets with a bitmask**
 
 ```python
 def all_subsets(items):
@@ -14646,15 +14657,15 @@ console.log([...allSubsets(["a", "b"])]);     // [[], ['a'], ['b'], ['a','b']]
 >
 > JavaScript's bitwise operators coerce to **signed 32-bit** integers, so `1 << 31` is negative and `1 << 32` is 1. Use `>>>` for unsigned right shift, and `BigInt` beyond 32 bits. Python integers are arbitrary precision and negative numbers behave as if they had infinite leading 1s.
 
-**Top Interview Question 3**
+**Question 5**
 
 *For every number from `0` to `n`, count how many `1` bits it has. Return the counts as an array, and do it in `O(n)` total.*
 
+#### Counting bits for 0..n **T(n), S(n)**
 Calling a popcount on each number independently is `O(n log n)`. The linear solution is a small piece of dynamic programming over bits: every number `i` is some previously-seen number with one bit removed.
 
 Use dynamic programming over bits: since `i & (i - 1)` clears the lowest set bit and is therefore strictly smaller than `i` — its answer is already computed, making each entry one lookup plus one addition.
 
-**Answer — counting bits for 0..n**
 
 ```python
 def count_bits(n):
@@ -14696,13 +14707,13 @@ console.log(countBits(8));      // [0, 1, 1, 2, 1, 2, 2, 3, 1]
 - **Sieve** `O(n log log n)`
 - **Modular power** `O(log e)`
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you compute the Greatest Common Divisor (GCD) and Least Common Multiple (LCM) of two integers?*
 
+#### GCD and LCM
 Euclid's algorithm computes the GCD in \(O(\log \min(a, b))\) by repeatedly taking remainders (\(a, b = b, a \pmod b\)). LCM is then derived via \((a \cdot b) / \gcd(a, b)\), dividing first to avoid integer overflow.
 
-**GCD and LCM**
 
 ```python
 from math import gcd
@@ -14731,13 +14742,13 @@ const lcm = (a, b) => (a / gcd(a, b)) * b;   // divide first
 console.log(gcd(48, 18), lcm(4, 6));    // 6 12
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you find all prime numbers up to n using the Sieve of Eratosthenes?*
 
+#### Sieve of Eratosthenes **T(n log log n), S(n)**
 The sieve generates *every* prime below `n` at once. Crossing out starts at `p*p` rather than `2p`, because any smaller multiple of `p` already has a smaller prime factor and was struck out on an earlier pass.
 
-**Sieve of Eratosthenes**
 
 ```python
 from math import isqrt
@@ -14770,13 +14781,13 @@ function sieve(n) {                     // O(n log log n)
 console.log(sieve(30));                            // [2,3,...,29]
 ```
 
-**Question**
+**Question 3**
 
 *How do you find all prime factors of an integer using trial division?*
 
+#### Prime factorisation
 Trial division only has to reach `√n`, because at most one prime factor can exceed it — whatever remains at the end is itself prime.
 
-**Prime factorisation**
 
 ```python
 def prime_factors(n):
@@ -14811,13 +14822,13 @@ function primeFactors(n) {              // O(sqrt(n))
 console.log(primeFactors(360));                    // [2,2,2,3,3,5]
 ```
 
-**Top Interview Question 3**
+**Question 4**
 
 *How do you compute (base ^ exponent) % mod efficiently without integer overflow?*
 
+#### Modular exponentiation
 Modular exponentiation is binary exponentiation with a `% mod` after every step, so the numbers never grow. It underpins RSA, hashing and every "answer modulo 10⁹+7" problem.
 
-**Modular exponentiation**
 
 ```python
 def mod_pow(base, exponent, mod):
@@ -14884,13 +14895,13 @@ index: 1 2 3 4 5 6 7 8
                 update(5) touches tree[5], tree[6], tree[8] 5 -> 6 -> 8 -> ... (3 steps)
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you implement a Fenwick Tree (Binary Indexed Tree) for dynamic prefix sums and point updates?*
 
+#### Fenwick tree
 Store cumulative sums where node \(i\) covers \(i \ \& \ -i\) elements ending at \(i\), enabling prefix sum queries and point updates in \(O(\log n)\) time using bitwise jumps.
 
-**Fenwick tree**
 
 ```python
 class Fenwick:
@@ -14960,13 +14971,13 @@ console.log(fw.rangeSum(2, 5));         // 29
 
 ### Segment tree
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you implement an iterative Segment Tree supporting arbitrary associative range queries and point updates?*
 
+#### Iterative segment tree, any associative operation
 More code than a Fenwick tree, but far more general: it works for *any* associative combine function — minimum, maximum, GCD, sum, bitwise OR — and supports range assignment with lazy propagation. The iterative bottom-up version below is short enough to memorise.
 
-**Iterative segment tree, any associative operation**
 
 ```python
 class SegmentTree:
@@ -15056,15 +15067,15 @@ const sums = new SegmentTree([5, 2, 8, 1], (a, b) => a + b, 0);
 console.log(sums.query(0, 4));          // 16
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *Design a structure over an integer array supporting two operations, both efficient and interleaved arbitrarily: `update(i, value)` sets one element, and `sumRange(i, j)` returns the sum of an inclusive range.*
 
+#### Mutable range sum
 The trap is picking one extreme. A plain array makes `update` `O(1)` but `sumRange` `O(n)`; a prefix-sum array flips it — `O(1)` queries but an `O(n)` rebuild on every write. If the question interleaves both, either choice is `O(n)` per operation overall.
 
 A Fenwick tree balances them at `O(log n)` each. One wrinkle: it stores *deltas*, so to *set* a value you must add the difference from the current one — which means keeping the plain array alongside it.
 
-**Answer — mutable range sum**
 
 ```python
 class NumArray:
@@ -15142,13 +15153,13 @@ pattern: A B A B C
                 the text pointer NEVER goes backwards.
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How does the Knuth-Morris-Pratt (KMP) algorithm achieve O(n + m) substring search?*
 
+#### KMP — failure table and search
 Precompute the longest proper prefix that is also a suffix (LPS table) for each prefix of the pattern. On a mismatch, use the LPS value to shift the pattern without ever decrementing the text pointer.
 
-**KMP — failure table and search**
 
 ```python
 def build_lps(pattern):
@@ -15230,13 +15241,13 @@ console.log(kmpSearch("ABABDABACDABABCABAB", "ABABCABAB"));  // [10]
 
 A completely different escape from the same waste. Instead of being clever about mismatches, compare a cheap **hash** of each window against the pattern's hash. The trick is that the hash rolls in `O(1)`: drop the leftmost character's contribution, shift, add the new one — no need to re-read the window.
 
-**Top Interview Question 2**
+**Question 2**
 
 *How does the Rabin-Karp algorithm use rolling hashes for substring search?*
 
+#### Rabin-Karp substring search
 Hashes can collide, so a hit must always be verified against the real substring. That keeps it correct, and with a decent modulus collisions are rare enough that the expected cost stays `O(n + m)`.
 
-**Rabin-Karp substring search**
 
 ```python
 def rabin_karp(text, pattern, base=256, mod=1_000_000_007):
@@ -15301,13 +15312,13 @@ console.log(rabinKarp("abracadabra", "abra"));               // [0, 7]
 
 ### Palindromes: expand around centres
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you find the longest palindromic substring by expanding around centers?*
 
+#### Longest palindromic substring **T(n^2), S(1)**
 Every palindrome has a centre — either a character (odd length) or a gap between two characters (even length). There are `2n − 1` centres, and expanding each is `O(n)`, giving a simple `O(n²)` that beats the `O(n³)` brute force. Manacher's algorithm reaches `O(n)` but is rarely required.
 
-**Longest palindromic substring**
 
 ```python
 def longest_palindrome(s):
@@ -15385,13 +15396,13 @@ intervals: [1,3] [2,6] [8,10] [15,18]
                 result: [1,6] [8,10] [15,18]
 ```
 
-**Top Interview Question 1**
+**Question 1**
 
 *How do you merge overlapping intervals?*
 
+#### Merging overlapping intervals **T(n log n)**
 Sort intervals by start time. Iterate through them, merging the current interval with the previous one if its start is \(\le\) the previous interval's end, or appending a new interval if there is a gap.
 
-**Merging overlapping intervals**
 
 ```python
 def merge_intervals(intervals):
@@ -15431,13 +15442,13 @@ console.log(mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]]));
 // [[1,6],[8,10],[15,18]]
 ```
 
-**Top Interview Question 2**
+**Question 2**
 
 *How do you insert an interval into an already sorted list of non-overlapping intervals in O(n) time?*
 
+#### Inserting into a sorted interval list **T(n)**
 If the list is *already* sorted and non-overlapping, inserting one new interval does not need a re-sort at all — a single `O(n)` pass in three phases: copy everything that ends before the new one starts, absorb everything that touches it, then copy the rest.
 
-**Inserting into a sorted interval list**
 
 ```python
 def insert_interval(intervals, new):
@@ -15478,13 +15489,13 @@ function insertInterval(intervals, [start, end]) {   // O(n)
 console.log(insertInterval([[1, 3], [6, 9]], [2, 5]));   // [[1,5],[6,9]]
 ```
 
-**Top Interview Question 3**
+**Question 3**
 
 *How do you find the maximum number of concurrent intervals using a sweep-line algorithm (Meeting Rooms II)?*
 
+#### Sweep line — peak concurrency **T(n log n)**
 Rather than manipulating intervals as objects, split each into a `+1` arrival and a `−1` departure, sort all the events, and run a counter along the timeline.
 
-**Sweep line — peak concurrency**
 
 ```python
 def max_concurrent(intervals):

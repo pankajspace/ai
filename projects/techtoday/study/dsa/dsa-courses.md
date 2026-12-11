@@ -25,7 +25,7 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 ### DSA My Advanced Course
 
-The patterns that replace brute force: contribution counting, prefix sums and sliding windows, Kadane, two pointers, backtracking, hashing, binary search on answers, linked-list tricks, Morris traversal, heaps, DP and graphs.
+Complete Scaler Basic & Advanced curriculum (63 topics, 5 units): theory, questions, assignments & problems across prefix sums, sliding windows, recursion, modular math, hashing, binary search on answers, linked lists, trees, Morris traversal, backtracking, heaps, DP & graphs.
 
 [Start learning →](dsa-my-advanced-course.html)
 
