@@ -22790,76 +22790,72 @@ subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 
                             </div>
                             <div class="worked">
                                 <b>Question 3</b>
-                                <p class="worked-q">Fitness Meets Variety / Print all possible permutations</p>
-                                <div class="ascii">A popular Fitness app FitBit, is looking to make workouts more exciting for its users.
-The app has noticed that people get bored when the same exercises are shown in the same order every time they work out.
-To mix things up, FitBit wants to show all the different ways the exercises can be arranged so that each workout feels new.
-Your challenge is to write a program for FitBit that takes a string A as input, where each character in the string represents a different exercise.
-Your program should then find and display all possible arrangements of these exercises.</div>
-                                <h4 id="40-backtracking-permutations-visited-array" class="theory-subheading">1. Backtracking with Visited Array (DFS) <span class="sol-complexity">T(N! * N), S(N)</span><a class="headerlink" href="#40-backtracking-permutations-visited-array" title="Permanent link">#</a></h4>
+                                <p class="worked-q">Print all possible permutations</p>
+                                <div class="ascii">Given a string A of distinct characters, find and print all possible permutations of the characters in the string.</div>
+                                <h4 id="40-backtracking-permutations-visited-array" class="theory-subheading">Backtracking with Visited Array (DFS) <span class="sol-complexity">T(N! * N), S(N)</span><a class="headerlink" href="#40-backtracking-permutations-visited-array" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
-# ALGORITHM EXPLANATION (Backtracking with Visited List / DFS):
-# -------------------------------------------------------------
-# Generates all permutations of a list of activities using a boolean `visited`
-# list to track which elements are already placed in the current permutation.
+# ALGORITHM EXPLANATION (Backtracking with Visited Array / DFS):
+# --------------------------------------------------------------
+# Generates and prints all permutations of a given string using backtracking
+# and a boolean `visited` array to track which characters are already used.
 #
 # Core Steps:
-# 1. Maintain `visited` (booleans of length len(activities)) to avoid reusing items.
-# 2. Base Case: When `len(current) == len(activities)`, all items are placed;
-#    append a copy of `current` to `result` and return.
+# 1. Maintain `visited` (booleans of length len(s)) to avoid reusing characters.
+# 2. Base Case: When `len(current) == len(s)`, all characters are placed;
+#    print `current` and return.
 # 3. Recursive Step: Loop through every index `i`:
 #    - If `not visited[i]`:
-#      a. Choose: mark `visited[i] = True` and append `activities[i]` to `current`.
-#      b. Explore: call `backtrack(current)` to fill the next position.
-#      c. Backtrack: pop from `current` and reset `visited[i] = False` so the
-#         activity can be placed in other positions on sibling branches.
+#      a. Choose: mark `visited[i] = True`.
+#      b. Explore: recurse with `current + s[i]` to fill the next position.
+#      c. Backtrack: reset `visited[i] = False` so the character can be placed
+#         in other positions on sibling branches.
 
-# Generate all possible orderings (permutations) of the given activities
-def fitness_meets_variety(activities):
-    # Stores all complete activity permutations
-    result = []
-    # Tracks which indices in `activities` are currently used in `current`
-    visited = [False] * len(activities)
+def print_all_permutations(s):
+    # Store the length of the input string
+    n = len(s)
+    # Tracks which indices in `s` are currently used in `current`
+    visited = [False] * n
 
-    # Recursive DFS helper to build permutations one activity at a time
+    # Recursive DFS helper to build permutations one character at a time
     def backtrack(current):
-        # Base case: current permutation contains all activities
-        if len(current) == len(activities):
-            # Store a copy of `current` before backtracking mutates it
-            result.append(list(current))
+        # Base case: current permutation contains all characters
+        if len(current) == n:
+            print(current)
             return
 
-        # Try placing each unused activity in the next slot
-        for i in range(len(activities)):
-            # Skip activities already included in this recursion path
+        # Try placing each unused character in the next slot
+        for i in range(n):
+            # Skip characters already included in this recursion path
             if not visited[i]:
-                # Choose: mark index i as used and add its activity to `current`
+                # Choose: mark index i as used
                 visited[i] = True
-                current.append(activities[i])
-                # Explore: recurse to choose the remaining activities
-                backtrack(current)
-                # Backtrack: undo the choice so index i is available for other paths
-                current.pop()
+                # Explore: recurse with the chosen character appended
+                backtrack(current + s[i])
+                # Backtrack: unmark index i so it is available for other paths
                 visited[i] = False
 
-    # Begin backtracking with an empty permutation
-    backtrack([])
-    return result
+    # Begin backtracking with an empty string
+    backtrack(&quot;&quot;)
 
 
-# Test case: 3 activities produce 3! = 6 permutations
-# [['Run', 'Swim', 'Gym'], ['Run', 'Gym', 'Swim'], ['Swim', 'Run', 'Gym'], ...]
-print(fitness_meets_variety(["Run", "Swim", "Gym"]))
+print_all_permutations(&quot;abc&quot;)
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
 
 # COMPLEXITY ANALYSIS:
 # --------------------
 # Time Complexity: O(N! * N)
-# - There are N! permutations, and copying `current` at each leaf takes O(N) time.
+# - There are N! permutations, and building/printing each string takes O(N) time.
 # Space Complexity: O(N)
-# - Auxiliary space is O(N) for the `visited` list, `current` list, and recursion depth
-#   (excluding the O(N! * N) space used to store `result`).
+# - O(N) for the recursion stack depth.
+# - O(N) for the `visited` array.
+# - O(N) for the string stored across stack frames.
 </code></pre>
                                     </div>
                                     <div class="tab-pane" data-lang="javascript">
@@ -22867,402 +22863,74 @@ print(fitness_meets_variety(["Run", "Swim", "Gym"]))
 /**
  * Algorithm: Backtracking with Visited Array (DFS approach).
  * ---------------------------------------------------------------------------------------------------
- * This algorithm generates all permutations of a given string using backtracking and a visited array to track used characters.
+ * This algorithm generates and prints all permutations of a given string using backtracking
+ * and a visited array to track used characters.
  * 1. Define a &#x27;visited&#x27; array to track used characters.
  * 2. Define a recursive helper function that builds the string.
  * 3. Loop through input characters:
- * - If character is unused:
- * a. Mark as used (visited[i] = true).
- * b. Recurse with new string (current + char).
- * c. Backtrack: Mark as unused (visited[i] = false) to explore other paths.
- * 4. Base case: If current string length == input length, print and return.
+ *    - If character is unused:
+ *      a. Mark as used (visited[i] = true).
+ *      b. Recurse with new string (current + char).
+ *      c. Backtrack: Mark as unused (visited[i] = false) to explore other paths.
+ * 4. Base case: If current string length === input length, print and return.
  */
 
-function permuteExercises(exercises) {
+function printAllPermutations(str) {
     // Store the length of the input string for easy access
-    const n = exercises.length;
+    const n = str.length;
 
     // Create a boolean array initialized to &#x27;false&#x27; to track which characters
     // are currently in use in the specific recursion stack
     const visited = Array(n).fill(false);
 
     // Helper function to perform the recursive backtracking
-    // parameters:
-    // - exercises: source string
-    // - index: current depth (not strictly used here but good for tracking)
-    // - visited: reference to the tracking array
-    // - current: the permutation string being built
-    function printPermutations(exercises, current) {
-
+    function backtrack(current) {
         // Base Case: Check if the current permutation is complete
-        if (current.length === exercises.length) {
+        if (current.length === n) {
             console.log(current); // Print the valid permutation
             return; // Exit this recursive branch
         }
 
-        // Iterate through each exercise and try to include it in the current permutation
+        // Iterate through each character and try to include it in the current permutation
         // if it hasn&#x27;t been visited yet.
-        // If it has been visited, skip it.
-        for (let i = 0; i &lt; exercises.length; i++) {
-
+        for (let i = 0; i &lt; n; i++) {
             // Check if the character at index &#x27;i&#x27; has already been used in this path
-            if (visited[i] == false) {
+            if (!visited[i]) {
+                // Choose: mark the character as visited so it isn&#x27;t reused in this branch
+                visited[i] = true;
 
-                visited[i] = true; // Mark the exercise as visited so it isn&#x27;t reused in this branch
+                // Explore: call function again, appending the chosen character
+                backtrack(current + str[i]);
 
-                // Recursive Step: Call function again, appending the chosen character
-                printPermutations(exercises, current + exercises[i]);
-
-                visited[i] = false; // Backtrack: unmark the exercise as visited so it can be used in the next loop iteration
+                // Backtrack: unmark the character as visited so it can be used in other branches
+                visited[i] = false;
             }
         }
     }
 
     // Initial call to start the recursion with an empty string
-    printPermutations(exercises, &quot;&quot;);
+    backtrack(&quot;&quot;);
 }
 
-permuteExercises(&#x27;abc&#x27;);
-// &#x27;abc&#x27;
-// &#x27;acb&#x27;
-// &#x27;bac&#x27;
-// &#x27;bca&#x27;
-// &#x27;cab&#x27;
-// &#x27;cba&#x27;
+printAllPermutations(&quot;abc&quot;);
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
 
 /*
-  Time Complexity: O(N * N!)
+  Time Complexity: O(N! * N)
   - There are N! (N factorial) permutations.
-  - Printing each permutation takes O(N) time (string creation/output).
-  - Therefore, total time is proportional to N * N!.
+  - Building and printing each permutation takes O(N) time.
+  - Therefore, total time is proportional to N! * N.
 
   Space Complexity: O(N)
   - O(N) for the recursion stack depth.
   - O(N) for the &#x27;visited&#x27; array.
   - O(N) for the string storage in the stack frames.
 */
-</code></pre>
-                                    </div>
-                                </div>
-                                <h4 id="40-backtracking-permutations-seen-set" class="theory-subheading">2. Backtracking with Seen Set (DFS) <span class="sol-complexity">T(N! * N), S(N)</span><a class="headerlink" href="#40-backtracking-permutations-seen-set" title="Permanent link">#</a></h4>
-                                <div class="code-tabs">
-                                    <div class="tab-pane" data-lang="python">
-                                        <pre><code data-lang="python">
-# ALGORITHM EXPLANATION (Backtracking with a Seen Set / DFS):
-# -----------------------------------------------------------
-# Generates all permutations of a list of distinct elements (`nums`) using a
-# Depth-First Search (Choose, Explore, Un-choose) strategy with a `set` for
-# O(1) average-time membership checks.
-#
-# Core Logic:
-# 1. State: `current` holds the permutation being built; `seen` tracks values
-#    already used in `current`. (Assumes elements in `nums` are distinct.)
-# 2. Base Case: When `len(current) == len(nums)`, a full permutation is formed,
-#    so a copy of `current` is added to `result`.
-# 3. Recursion:
-#    - Iterate through each `num` in `nums`.
-#    - If `num` is not in `seen`:
-#      a. Choose: add `num` to `seen` and append it to `current`.
-#      b. Explore: recurse to fill the next position.
-#      c. Un-choose (Backtrack): pop `num` from `current` and remove it from `seen`.
-
-# Generate all permutations of `nums` using a set to track used elements
-def permutations_set(nums):
-    # Accumulates all valid permutations
-    result = []
-
-    # Recursive DFS helper maintaining the partial list `current` and `seen` set
-    def backtrack(current, seen):
-        # Base case: all elements from `nums` have been placed
-        if len(current) == len(nums):
-            # Append a copy of `current` to prevent later mutations from altering it
-            result.append(list(current))
-            return
-
-        # Try every number in `nums` as the next candidate
-        for num in nums:
-            # Only pick numbers not already present in the current path
-            if num not in seen:
-                # Choose: mark `num` as used and append to `current`
-                seen.add(num)
-                current.append(num)
-                # Explore: recurse to fill the remaining positions
-                backtrack(current, seen)
-                # Un-choose (Backtrack): restore `current` and `seen` for next iteration
-                current.pop()
-                seen.remove(num)
-
-    # Start DFS with an empty path and an empty set
-    backtrack([], set())
-    return result
-
-
-# Test case: [1, 2, 3] produces all 3! = 6 permutations
-# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
-print(permutations_set([1, 2, 3]))
-
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(N! * N)
-# - There are N! permutations; each completed permutation requires O(N) time to copy.
-# - Membership checks (`num not in seen`) run in O(1) average time using a Python set.
-# Space Complexity: O(N)
-# - Auxiliary space is O(N) for the recursion stack, `current`, and `seen`
-#   (or O(N! * N) total when including `result`).
-</code></pre>
-                                    </div>
-                                    <div class="tab-pane" data-lang="javascript">
-                                        <pre><code data-lang="javascript">
-/**
- * Algorithm: Backtracking with Visited Array (DFS approach).
- * --------------------------------------------------------------------------------------------------
- * Explanation:
- * This algorithm generates all possible permutations of a given string.
- * It uses a Depth-First Search (DFS) strategy to explore the state space tree.
- *
- * Core Logic (Choose, Explore, Un-choose):
- * 1. State: We maintain a `currentPath` (characters currently selected) and a `used` array (booleans).
- * 2. Base Case: When `currentPath` length equals the input length, a complete permutation is found.
- * 3. Recursion:
- * - Iterate through all characters in the input string.
- * - If a character is not yet used in the current path:
- * a. Mark it as used.
- * b. Add it to the current path.
- * c. Recursively call the function to fill the next position.
- * d. Backtrack: Remove the character and mark it as unused to allow it to be used in other positions.
- *
- * This guarantees that every unique arrangement of characters is visited exactly once.
- */
-function solution(input) {
-  // Initialize an array to store all completed permutations
-  const result = [];
-
-  // Store the length of the input string for easy access
-  const n = input.length;
-
-  // Sort input to ensure permutations are generated in lexicographical order (optional)
-  // Split the string into an array of characters to allow indexing
-  const characters = input.split(&#x27;&#x27;).sort();
-
-  // Boolean array to keep track of used characters in the current path
-  // initialized to false (no characters used yet)
-  const used = new Array(n).fill(false);
-
-  /**
-   * Recursive DFS helper
-   * @param {Array} currentPath - The permutation currently being built
-   */
-  function backtrack(currentPath) {
-    // Base Case: If the path length equals input length, add to results
-    // We join the array back into a string before pushing
-    if (currentPath.length === n) {
-      result.push(currentPath.join(&#x27;&#x27;));
-      return; // Return to the previous stack frame
-    }
-
-    // Try to add every unused character to the current path
-    for (let i = 0; i &lt; n; i++) {
-      // If character is already used in this path, skip it
-      if (used[i]) continue;
-
-      // Choose: Mark as used and add to path
-      used[i] = true;
-      currentPath.push(characters[i]);
-
-      // Explore: Recurse further to fill the next slot in the permutation
-      backtrack(currentPath);
-
-      // Un-choose (Backtrack): Remove from path and mark as unused
-      // This resets the state for the next iteration of the loop
-      currentPath.pop();
-      used[i] = false;
-    }
-  }
-
-  // Start recursion with an empty path
-  backtrack([]);
-
-  // Return the array containing all permutations
-  return result;
-}
-
-console.log(solution(&quot;ABC&quot;));
-// Expected Output: [ &#x27;ABC&#x27;, &#x27;ACB&#x27;, &#x27;BAC&#x27;, &#x27;BCA&#x27;, &#x27;CAB&#x27;, &#x27;CBA&#x27; ]
-
-/**
- * Time Complexity Analysis:
- * O(N * N!)
- * - There are N! (factorial) permutations.
- * - For every permutation, we perform O(N) work to join the array into a string and copy it to the result.
- *
- * Space Complexity Analysis:
- * O(N) (Auxiliary Space)
- * - The recursion stack depth goes up to N.
- * - The &#x27;used&#x27; array and &#x27;currentPath&#x27; array take O(N) space.
- * - Note: If including the space to hold the result, it would be O(N * N!).
- */
-</code></pre>
-                                    </div>
-                                </div>
-                                <h4 id="40-backtracking-permutations-swapping" class="theory-subheading">3. Backtracking with In-Place Swapping <span class="sol-complexity">T(N! * N), S(N)</span><a class="headerlink" href="#40-backtracking-permutations-swapping" title="Permanent link">#</a></h4>
-                                <div class="code-tabs">
-                                    <div class="tab-pane" data-lang="python">
-                                        <pre><code data-lang="python">
-# ALGORITHM EXPLANATION (In-Place Swapping Backtracking):
-# -------------------------------------------------------
-# Generates all permutations of `nums` without needing a separate `visited`
-# list or `seen` set by swapping elements in place.
-#
-# How It Works:
-# 1. Position Fixing: `index` represents the slot we are currently deciding.
-#    Elements at positions `0 .. index - 1` are already fixed; elements at
-#    positions `index .. len(nums) - 1` are remaining candidates.
-# 2. Base Case: When `index == len(nums)`, every position has been fixed, so
-#    `list(nums)` is a complete permutation and is appended to `result`.
-# 3. Iteration &amp; Swapping:
-#    - Loop `i` from `index` to `len(nums) - 1`.
-#    - Swap `nums[index]` and `nums[i]` to place candidate `nums[i]` at `index`.
-#    - Recurse on `index + 1` to fix the remaining positions.
-#    - Backtrack by swapping `nums[index]` and `nums[i]` back to restore `nums`
-#      for the next loop iteration.
-
-# Generate all permutations of `nums` via in-place element swapping
-def permute_swapping(nums):
-    # Stores all generated permutations
-    result = []
-
-    # Recursive helper that fixes the element at position `index`
-    def backtrack(index):
-        # Base case: all positions 0..len(nums)-1 are fixed
-        if index == len(nums):
-            # Copy `nums` because subsequent swaps mutate it in place
-            result.append(list(nums))
-            return
-
-        # Try placing each candidate from `index` to the end into position `index`
-        for i in range(index, len(nums)):
-            # Swap to fix nums[i] at position `index`
-            nums[index], nums[i] = nums[i], nums[index]
-            # Recurse to fix the remaining positions starting at index + 1
-            backtrack(index + 1)
-            # Backtrack: swap back to restore the original list order
-            nums[index], nums[i] = nums[i], nums[index]
-
-    # Begin fixing positions starting from index 0
-    backtrack(0)
-    return result
-
-
-# Test case: 3 elements produce all 3! = 6 permutations
-# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 2, 1], [3, 1, 2]]
-print(permute_swapping([1, 2, 3]))
-
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(N! * N)
-# - There are N! permutations, and copying `nums` via `list(nums)` at each leaf takes O(N).
-# Space Complexity: O(N)
-# - Auxiliary space is O(N) for the recursion stack depth (no extra visited structure needed);
-#   total space including `result` is O(N! * N).
-</code></pre>
-                                    </div>
-                                    <div class="tab-pane" data-lang="javascript">
-                                        <pre><code data-lang="javascript">
-/**
- * Swapping Approach for Generating Permutations. Without using a visited array.
- * --------------------------------------------------------------------------------------------------
- * Algorithm Explanation:
- * 1. Initialization: Create an empty array `result` to store the permutations. Convert the input string
- * into a character array because strings in JavaScript are immutable, but we need to swap characters.
- * * 2. Recursive Backtracking (`generate` function):
- * - The function receives the current character array and an `index` pointer.
- * - The `index` represents the position we are currently &quot;fixing&quot; or deciding.
- * * 3. Base Case:
- * - If `index` equals the length of the array (`n`), it means we have successfully fixed a character
- * at every position. We join the array back into a string and push it to the `result` list.
- * * 4. Iteration and Swapping:
- * - We loop from the current `index` to the end of the array (`i` from `index` to `n-1`).
- * - Swap: We swap the element at `index` with the element at `i`. This essentially places the
- * character currently at `i` into the &quot;fixed&quot; position `index`.
- * * 5. Recursion:
- * - Call `generate` with `index + 1`. This moves the focus to the next position in the array.
- * * 6. Backtracking:
- * - After the recursive call returns, we swap the elements back (undo the swap). This restores the
- * array to its previous state so that the next iteration of the loop can try a different character
- * at the current `index`.
- * * 7. Execution: Start the recursion from index 0 and return the final `result`.
- */
-
-function solution(input) {
-  // Initialize an array to hold the final list of permutations
-  const result = [];
-
-  // Convert string to array for mutability (swapping)
-  // Strings are immutable in JS, so we work with an array of characters
-  const characters = input.split(&#x27;&#x27;);
-
-  // Store the length of the array to avoid recalculating it
-  const n = characters.length;
-
-  /**
-   * Recursive helper function to generate permutations
-   * @param {Array} arr - The current array of characters
-   * @param {number} index - The current index we are fixing
-   */
-  function generate(arr, index) {
-    // Base Case: If the current index reaches the end, we have a complete permutation
-    // This implies all positions 0 to n-1 are fixed
-    if (index === n) {
-      // Join the array back into a string and add to results
-      result.push(arr.join(&#x27;&#x27;));
-      // Return to the previous stack frame
-      return;
-    }
-
-    // Iterate through the array starting from &#x27;index&#x27;
-    // This loop tries every character from &#x27;index&#x27; to end as the character for the current position
-    for (let i = index; i &lt; n; i++) {
-      // Swap the current element with the element at &#x27;index&#x27;
-      // This places the character arr[i] into the fixed position &#x27;index&#x27;
-      [arr[index], arr[i]] = [arr[i], arr[index]];
-
-      // Recurse for the next index
-      // Move to the next position (index + 1) to fix the remaining characters
-      generate(arr, index + 1);
-
-      // Backtrack: Swap back to restore the original array state
-      // This is crucial to ensure the next iteration starts from a clean state
-      // This undoes the change made before the recursive call
-      [arr[index], arr[i]] = [arr[i], arr[index]];
-    }
-  }
-
-  // Start the recursion from index 0
-  // Begins the process of fixing the first character
-  generate(characters, 0);
-
-  // Return the array containing all generated permutations
-  return result;
-}
-
-// Execute the solution with a test string
-console.log(solution(&quot;ABC&quot;));
-// Expected Output: [ &#x27;ABC&#x27;, &#x27;ACB&#x27;, &#x27;BAC&#x27;, &#x27;BCA&#x27;, &#x27;CBA&#x27;, &#x27;CAB&#x27; ]
-// (Note: Order may vary slightly depending on swap implementation details, but all permutations will be present)
-
-// Time Complexity: O(N * N!) - We generate N! permutations.
-// Space Complexity: O(N) - Recursion stack depth is N. (Excluding result storage)
-
-/**
- * Additional Complexity Analysis:
- * * Time Complexity: O(N * N!)
- * - There are N! (N factorial) permutations.
- * - For each permutation, we perform a .join(&#x27;&#x27;) operation and a push to the array, which takes O(N) time.
- * - Therefore, total time is O(N * N!).
- * * Space Complexity: O(N) (Auxiliary) / O(N * N!) (Total)
- * - Auxiliary Space: O(N) due to the recursion stack depth (maximum depth is the length of the string).
- * - Total Space: O(N * N!) if we count the space required to store the result array containing all permutations.
- */
 </code></pre>
                                     </div>
                                 </div>
