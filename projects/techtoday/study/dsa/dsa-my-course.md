@@ -12850,7 +12850,7 @@ console.log(queue.size()); // 0
 
 > **Interactive animation:** `my-t36-q01`
 
-2. Implementation of Queue using Singly Linked List (with tail pointer). **T(1) per op, S(N)**
+2. Implementation of Queue using Singly Linked List with tail pointer (JS) / deque (Python). **T(1) per op, S(N)**
 
 ```text
 Implent a Queue using Singly Linked List.
