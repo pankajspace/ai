@@ -927,6 +927,8 @@ The primary data structures used every day: ordered lists, fast key-value dictio
 
 A `list` is Python's standard ordered, mutable array. You can store any types of items in a list. You can access items by index (starting at `0` for the first item, or `-1` for the last item). Slicing allows you to extract sub-portions of a list.
 
+The same slice syntax works on strings: `text[start:stop:step]` extracts a substring. The start index is included, while the stop index is excluded; slicing returns a new string.
+
 > **Analogy** 🎬
 >
 > **Picture it — A Train of Storage Wagons**
@@ -960,6 +962,13 @@ print(numbers[:2])    # [10, 20]
 print(numbers[-2:])   # [40, 50] (last 2 items)
 print(numbers[-1])    # 50 (last item)
 print(numbers[::-1])  # [50, 40, 30, 20, 10] (reversed)
+
+# String slicing (the stop index is excluded)
+text = "Python slicing"
+print(text[0:6])   # Python
+print(text[7:])    # slicing
+print(text[-7:])   # slicing
+print(text[::-1])  # gnicils nohtyP
 
 # Membership check
 if "buy groceries" in todos:
