@@ -1196,7 +1196,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Does the LLM itself execute the Python code inside a <code>@tool</code>-decorated function?</p>
@@ -1212,7 +1212,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What three pieces of information does LangChain&#x27;s <code>@tool</code> decorator extract from a Python function to build the &quot;menu card&quot; sent to the LLM?</p>
@@ -1228,7 +1228,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why might a single <code>AIMessage</code> in an agent trace contain multiple tool calls at the exact same step?</p>
@@ -1244,7 +1244,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is an official vendor tool like <code>langchain_tavily.TavilySearch()</code> usually preferable to a hand-written <code>search(query: str)</code> wrapper?</p>
@@ -1260,7 +1260,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How do <code>ProviderStrategy</code> and <code>ToolStrategy</code> differ when enforcing <code>response_format</code> on an agent?</p>
@@ -1276,7 +1276,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When <code>response_format=AgentAnswer</code> is passed to <code>create_agent(...)</code>, where should downstream application code read the validated Pydantic object?</p>
@@ -1292,7 +1292,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What is the standard 4-message trajectory stored in <code>result[&quot;messages&quot;]</code> for an agent run that makes one tool call and then answers?</p>
@@ -1308,7 +1308,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In <code>agent_trace_printer.py</code>, why does <code>print_agent_trace()</code> pass tool payloads through <code>_one_line(text, limit=160)</code>?</p>
@@ -1324,7 +1324,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-num">Q9</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Your agent answers a live-weather question using outdated training knowledge instead of invoking your <code>@tool</code> search function. What is the most likely root cause?</p>
@@ -1340,7 +1340,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-num">Q10</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does Script 01 (<code>01_agent_with_placeholder_tool.py</code>) start with a hardcoded fake weather tool before integrating Tavily in Script 02?</p>
@@ -1356,7 +1356,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-num">Q11</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Script 02, the custom <code>search</code> tool returns Tavily&#x27;s Python <code>dict</code> containing <code>title</code>, <code>url</code>, <code>content</code>, and <code>score</code>. How does the LLM consume this dictionary?</p>
@@ -1372,7 +1372,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-num">Q12</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In which scenario should you still write a custom <code>@tool</code> wrapper instead of adopting an official vendor tool?</p>
@@ -1388,7 +1388,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-num">Q13</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When defining <code>Source</code> and <code>AgentAnswer</code> as Pydantic models for <code>response_format</code>, why do class docstrings and <code>Field(description=...)</code> annotations matter?</p>
@@ -1404,7 +1404,7 @@ sources (3):
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-num">Q14</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Once you retrieve the validated Pydantic instance via <code>ans = result[&quot;structured_response&quot;]</code>, how do you convert it into a plain Python dictionary if a downstream API requires one?</p>

@@ -1643,7 +1643,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is the persistent volume (Docker <code>db_data</code> locally or AWS EFS in the cloud) mounted at <code>/app/data</code> instead of <code>/app/db</code> inside the backend container?</p>
@@ -1659,7 +1659,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does the ECS Fargate backend task definition use two distinct IAM roles (<code>TaskExecutionRole</code> and <code>TaskRole</code>)?</p>
@@ -1675,7 +1675,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">If the FastAPI backend is private inside the VPC and has no public ALB listener, why does it still enforce <code>X-API-Key</code> on <code>/chat</code> and <code>/inventory</code>?</p>
@@ -1691,7 +1691,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why are the ECS Fargate tasks in <code>infra/inventory-stack.yaml</code> placed in public subnets with <code>AssignPublicIp: ENABLED</code> instead of private subnets?</p>
@@ -1707,7 +1707,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does pausing the ECS services (<code>--desired-count 0</code>) compare to deleting the CloudFormation stack (<code>delete-stack</code>)?</p>
@@ -1723,7 +1723,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does <code>.github/workflows/deploy.yml</code> tag and deploy Docker images with the 7-character commit SHA (<code>${GITHUB_SHA::7}</code>) instead of reusing <code>:v1</code>?</p>
@@ -1739,7 +1739,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When tearing down the entire AWS setup, why must you run <code>destroy.yml</code> before deleting the <code>github-oidc-inventory-agent</code> CloudFormation stack?</p>
@@ -1755,7 +1755,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How is conversation memory handled between the Gradio frontend (<code>frontend/app.py</code>) and the FastAPI backend (<code>backend/api.py</code>)?</p>
@@ -1771,7 +1771,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-num">Q9</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">For <code>SKU001</code> (<code>current_inventory=45</code>, <code>avg_demand=12.0</code> units/day, <code>lead_time=5</code> days, <code>safety_stock=20</code>), how does the deterministic <code>calculate_reorder</code> tool evaluate whether to reorder?</p>
@@ -1787,7 +1787,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-num">Q10</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">A developer builds the backend image on an Apple Silicon Mac without extra flags and pushes it to ECR, causing the ECS Fargate (<code>X86_64</code>) task to crash on startup with <code>exec format error</code>. What fixes this?</p>
@@ -1803,7 +1803,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-num">Q11</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In the zero-trust chained Security Group architecture of <code>infra/inventory-stack.yaml</code>, which inbound rule is configured on <code>BackendSecurityGroup</code>?</p>
@@ -1819,7 +1819,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-num">Q12</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is the public Application Load Balancer configured with a <strong>120-second idle timeout</strong> and **<code>lb_cookie</code> stickiness** on <code>FrontendTargetGroup</code>?</p>
@@ -1835,7 +1835,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-num">Q13</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What is the primary production limitation of running SQLite on AWS EFS when scaling the backend service to multiple concurrent ECS tasks?</p>
@@ -1851,7 +1851,7 @@ frontend-1  | * Running on local URL:  http://0.0.0.0:7860
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-num">Q14</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does <code>.github/workflows/deploy.yml</code> adjust CloudFormation rollback behavior between a brand-new stack creation and an update to an already-healthy stack?</p>

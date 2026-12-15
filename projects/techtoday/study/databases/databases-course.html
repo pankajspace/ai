@@ -206,7 +206,7 @@ print(row)  # ('Linus', 8200)
                             </div>
                             <div class="part-body" id="body-1-how-a-database-engine-actually-works-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Replacing an Unsafe Flat-File Ledger with an Atomic Database Transaction</p>
 <div class="ascii">Scenario: Two concurrent checkout workers debit $40 and $35 from user `u1`'s starting $100 wallet balance.
 Constraint: Final balance must deterministically equal $25, never go negative, and never lose either debit.
@@ -279,7 +279,7 @@ console.log(atomicSerialDebits(100, [40, 35])); // 25
 <div class="viz" data-viz="q01-file-vs-db"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Modeling the Buffer Pool Cliff When Working Set Outgrows RAM</p>
 <div class="ascii">Scenario: A dashboard query touches 1,000 data pages (8 MB).
   - Buffer Pool RAM hit costs 0.1 µs per page.
@@ -416,7 +416,7 @@ SELECT id, email FROM customers WHERE coupon_code IS NOT 'VIP';
                             </div>
                             <div class="part-body" id="body-2-the-relational-model-keys-and-constraints-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Enforcing Non-Negative Balances and Referential Integrity Against Concurrent App Bugs</p>
 <div class="ascii">Scenario: An order service inserts orders for customers. Bugs or race conditions occasionally pass:
   1. A non-existent `customer_id = 999` (orphan order).
@@ -511,7 +511,7 @@ for label, sql in [
 <div class="viz" data-viz="q02-schema-constraints"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Fixing Missing Rows Caused by <code>NULL</code> Three-Valued Logic</p>
 <div class="ascii">Scenario: Marketing wants all customers who are NOT on the `'VIP'` coupon tier so they can send a promo email.
 Rows: (1, 'ada@db.io', 'VIP'), (2, 'bob@db.io', 'SAVE10'), (3, 'cat@db.io', NULL).
@@ -641,7 +641,7 @@ RETURNING sku, qty;
                             </div>
                             <div class="part-body" id="body-3-core-sql-and-logical-query-execution-order-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Atomic Idempotent Stock Upsert Without Check-Then-Act Race Conditions</p>
 <div class="ascii">Scenario: Warehouse scanners emit `(sku, delta_qty)` events concurrently.
   - If `sku` is new, insert `(sku, delta_qty)`.
@@ -720,7 +720,7 @@ print(upsert_atomic("NVME-2TB", 4))   # ('NVME-2TB', 16)
 <div class="viz" data-viz="q03-atomic-upsert"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Filtering by a Computed Expression Without Breaking Logical Execution Order</p>
 <div class="ascii">Scenario: Each product has `(name, revenue_cents, cost_cents)`. You need products whose `margin_pct`
   `ROUND((revenue_cents - cost_cents) * 100.0 / revenue_cents, 1)` is at least `40.0`, sorted descending.
@@ -866,7 +866,7 @@ ORDER BY u.id;
                             </div>
                             <div class="part-body" id="body-4-joins-subqueries-and-set-operations-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Finding Customers With Zero Purchases (<code>NOT IN</code> NULL Trap vs <code>NOT EXISTS</code> Anti-Join)</p>
 <div class="ascii">Scenario: Find all registered users who have never made a purchase.
 Data: `users` = [(1, 'Ada'), (2, 'Bob'), (3, 'Cleo')];
@@ -928,7 +928,7 @@ print([r[0] for r in fixed])  # ['Bob', 'Cleo']
 <div class="viz" data-viz="q04-anti-join-null-trap"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Preserving Zero-Count Left Rows When Filtering a <code>LEFT JOIN</code></p>
 <div class="ascii">Scenario: Produce an April activity report showing EVERY user and their order count since `2026-04-01`
 (including `0` for users with no April orders).
@@ -993,7 +993,7 @@ ORDER BY u.id
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Combining Disjoint Active and Archived Partitions (<code>UNION</code> vs <code>UNION ALL</code>)</p>
 <div class="ascii">Scenario: Audit logs older than 90 days move to `archived_events` (`id &lt;= 101`), while current logs live
 in `active_events` (`id &gt;= 102`). Stream all events for user timeline display.
@@ -1125,7 +1125,7 @@ ORDER BY dept, salary DESC, name;
                             </div>
                             <div class="part-body" id="body-5-aggregations-ctes-and-window-functions-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Top-2 Highest-Paid Employees Per Department</p>
 <div class="ascii">Scenario: Return at most 2 highest-paid employees per `dept` (breaking salary ties alphabetically by `name`).
 Compare a correlated `COUNT(*)` subquery against `ROW_NUMBER() OVER (PARTITION BY dept ...)`.</div>
@@ -1208,7 +1208,7 @@ print(rows)  # [('Core', 'Ada', 190), ('Core', 'Bob', 175), ('Infra', 'Eve', 185
 <div class="viz" data-viz="q05-top-n-per-group"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Exact Row-by-Row Running Total When Timestamps Have Ties (<code>RANGE</code> vs <code>ROWS</code>)</p>
 <div class="ascii">Scenario: Ledger events arrive as `(ts, val)` = `[(1, 10), (2, 20), (2, 30), (3, 40)]`.
 Two events share `ts = 2`. Compute a monotonically advancing row-by-row running sum: `10, 30, 60, 100`.</div>
@@ -1266,7 +1266,7 @@ FROM metrics
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Computing Multi-Status Dashboard Counts in a Single Table Scan</p>
 <div class="ascii">Scenario: Given `jobs(id, state)` with states `'ok'`, `'err'`, and `'queued'`, return all three counts
 in one row without scanning `jobs` three separate times.</div>
@@ -1401,7 +1401,7 @@ WHERE pt.tag = 'sql';
                             </div>
                             <div class="part-body" id="body-6-schema-design-and-normalization-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Fixing <code>1NF</code> Comma-Separated Tag Lists (<code>LIKE '%sql%'</code> Bug vs Junction Table)</p>
 <div class="ascii">Scenario: Blog posts have tags. Post 1 has `'sql,postgres'`; Post 2 has `'nosql,redis'`.
 Query all posts tagged with `'sql'`.
@@ -1463,7 +1463,7 @@ print(plan[0][3])  # SEARCH post_tags USING PRIMARY KEY (tag=?)
 <div class="viz" data-viz="q06-1nf-junction"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Separating Mutable Reference Data (<code>3NF</code>) From Immutable Invoice Snapshots</p>
 <div class="ascii">Scenario:
   1. Customer tier discounts (`GOLD -&gt; 10%`) change when marketing updates tier perks (`GOLD -&gt; 15%`).
@@ -1647,7 +1647,7 @@ ORDER BY created_at DESC;
                             </div>
                             <div class="part-body" id="body-7-indexes-and-why-b-trees-win-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Ordering Composite Index Columns Using the <code>ESR</code> (Equality-Sort-Range) Rule</p>
 <div class="ascii">Scenario: Multi-tenant ticketing runs `WHERE tenant_id = 42 AND status = 'open' AND created_at &gt;= '2026-04-01' ORDER BY created_at DESC`.
 Compare indexing `(created_at, tenant_id, status)` against `(tenant_id, status, created_at)`.</div>
@@ -1710,7 +1710,7 @@ print(plan[0][3])  # SEARCH events USING COVERING INDEX idx_good_order (tenant_i
 <div class="viz" data-viz="q07-composite-column-order"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating Random Heap Fetches With a Covering Index</p>
 <div class="ascii">Scenario: Billing runs `SELECT SUM(payload_bytes) FROM events WHERE tenant_id = 42 AND status = 'open'` thousands of times per minute.
 Compare a 2-column index `(tenant_id, status)` against a covering index including `payload_bytes`.</div>
@@ -1754,7 +1754,7 @@ print(plan[0][3])  # SEARCH events USING COVERING INDEX idx_covering (tenant_id=
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Indexing Only Active Queue Rows With a Partial Index</p>
 <div class="ascii">Scenario: Workers poll `SELECT id FROM events WHERE status = 'open' AND created_at &gt;= ?` every second.
 `99.5%` of table rows have `status = 'closed'` and are never polled by workers.
@@ -1881,7 +1881,7 @@ WHERE created_at &gt;= '2026-01-01' AND created_at &lt; '2027-01-01';
                             </div>
                             <div class="part-body" id="body-8-reading-query-plans-with-explain-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Rewriting Non-SARGable Date &amp; Case-Insensitive Filters for <code>O(log N)</code> B-Tree Seeks</p>
 <div class="ascii">Scenario: `audit_logs(id, email, created_at)` has `idx_audit_created(created_at)`.
   Query A: Find all 2026 logs (currently `WHERE SUBSTR(created_at, 1, 4) = '2026'`).
@@ -1947,7 +1947,7 @@ print(p2[0][3])  # SEARCH audit_logs USING COVERING INDEX idx_audit_lower_email 
 <div class="viz" data-viz="q08-sargable-rewrite"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating Temp Sort B-Trees (<code>USE TEMP B-TREE FOR ORDER BY</code>)</p>
 <div class="ascii">Scenario: Product listing runs `SELECT id, price_cents FROM items WHERE category = 'gpu' ORDER BY price_cents ASC LIMIT 10`.
 With only `idx_cat(category)`, `EXPLAIN QUERY PLAN` warns `USE TEMP B-TREE FOR ORDER BY` (sorting all 80,000 GPUs!).
@@ -2078,7 +2078,7 @@ SELECT id, cents FROM accounts ORDER BY id;
                             </div>
                             <div class="part-body" id="body-9-acid-transactions-and-atomic-commits-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Atomic Funds Transfer With Non-Fatal Optional Bonus Logging (<code>SAVEPOINT</code>)</p>
 <div class="ascii">Scenario: Transfer `3000` cents from `'ada'` (`10000`) to `'bob'` (`2000`). Inside the same workflow,
 attempt an optional `bonus_log` insert; if the bonus insert fails, roll back ONLY the bonus step and still
@@ -2151,7 +2151,7 @@ print(con.execute("SELECT id, cents FROM accounts ORDER BY id").fetchall())
 <div class="viz" data-viz="q09-atomic-transfer"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Quantifying Why External HTTP Calls Must Stay Outside Database Transactions</p>
 <div class="ascii">Scenario: Every checkout updates a hot merchant summary row.
   - Approach 1 calls a 400 ms payment gateway INSIDE `BEGIN ... COMMIT` (holding the row lock for 400 ms).
@@ -2277,7 +2277,7 @@ RETURNING seat_no, holder;
                             </div>
                             <div class="part-body" id="body-10-concurrency-locks-and-isolation-basics-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Preventing Double-Booking of the Final Seat With Atomic Compare-And-Swap</p>
 <div class="ascii">Scenario: Seat `'A1'` starts `'free'`. Buyers `'ada'` and `'bob'` submit booking requests simultaneously.
 Guarantee at most ONE buyer receives confirmation without holding locks across user think-time.</div>
@@ -2344,7 +2344,7 @@ print(try_book("A1", "bob"))  # None
 <div class="viz" data-viz="q10-seat-booking-cas"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating AB/BA Transfer Deadlocks via Canonical Lock Ordering</p>
 <div class="ascii">Scenario: Tx1 transfers from `acc_9` -&gt; `acc_2` while Tx2 simultaneously transfers from `acc_2` -&gt; `acc_9`.
 Show why locking in `(sender, receiver)` order deadlocks and how canonical ID ordering eliminates the cycle.</div>
@@ -2387,7 +2387,7 @@ console.log(lockPairOrdered("acc_2", "acc_9")); // [ 'acc_2', 'acc_9' ]
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Atomic Non-Colliding Job Queue Claiming Across Workers</p>
 <div class="ascii">Scenario: Workers `w1` and `w2` poll `job_queue(id, payload, state, worker)` where jobs 1 and 2 are `'ready'`.
 Claim one distinct job per worker atomically.</div>
@@ -2533,7 +2533,7 @@ LIMIT 2;
                             </div>
                             <div class="part-body" id="body-11-pagination-batching-and-query-patterns-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Tie-Safe Keyset Cursor Pagination vs <code>OFFSET</code></p>
 <div class="ascii">Scenario: Paginate `feed(id, created_at, title)` 2 rows at a time in reverse chronological order,
 where posts `2` and `3` share the exact same `created_at = '2026-04-02'`.
@@ -2597,7 +2597,7 @@ print([r[0] for r in p1], [r[0] for r in p2])  # [5, 4] [3, 2]  &lt;-- Zero dupl
 <div class="viz" data-viz="q11-keyset-cursor"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Fixing an <code>N + 1</code> Query Loop With Batched <code>WHERE user_id IN (...)</code></p>
 <div class="ascii">Scenario: Render `(user_name, total_order_cents)` for a page of `N` users.
 Compare querying `orders` inside a per-user loop (`1 + N` queries) against a 2-query batched `IN` lookup.</div>
@@ -2666,7 +2666,7 @@ print(2, [(name, totals[uid]) for uid, name in users])
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Batching Bulk Inserts to Amortize <code>fsync</code> Commit Latency</p>
 <div class="ascii">Scenario: Ingest `10,000` telemetry rows where each transaction `COMMIT` costs `1.5 ms` for WAL `fsync`
 and per-row CPU parsing/B-Tree insert costs `0.005 ms`.
@@ -2779,7 +2779,7 @@ SELECT id, email FROM users WHERE email = ''' OR ''1''=''1';
                             </div>
                             <div class="part-body" id="body-12-drivers-connection-pooling-and-prepared-statements-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Eliminating SQL Injection With Parameterized Queries</p>
 <div class="ascii">Scenario: Login endpoint searches `users` by `email`. An attacker submits `email = "' OR '1'='1"`.
 Compare f-string SQL interpolation against driver parameter binding (`?`).</div>
@@ -2834,7 +2834,7 @@ console.log(JSON.stringify(buildParameterizedQuery("' OR '1'='1")));
 <div class="viz" data-viz="q12-sql-injection-defense"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Budgeting Per-Pod Connection Pools Across Autoscaling Kubernetes Replicas</p>
 <div class="ascii">Scenario: Your primary PostgreSQL instance has `max_connections = 200`, with `20` connections reserved for
 migrations, monitoring, and superuser emergency access. Your API scales up to `30` Kubernetes pods.
@@ -2947,7 +2947,7 @@ SELECT version, name, checksum FROM schema_migrations;
                             </div>
                             <div class="part-body" id="body-13-schema-migrations-and-backups-basics-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Building an Idempotent Checksum-Verified Migration Runner</p>
 <div class="ascii">Scenario: Build `apply_migration(con, version, name, ddl)` that:
   1. Applies `ddl` and records `(version, name, sha256_prefix)` atomically on first run (`'v1:applied'`).
@@ -3011,7 +3011,7 @@ print(apply_migration(con, 1, "init_invoices", ddl1))  # v1:skipped
 <div class="viz" data-viz="q13-migration-ledger"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Quantifying <code>RPO</code> and <code>RTO</code>: Nightly Logical Dump vs Physical Snapshot + Continuous WAL Archiving</p>
 <div class="ascii">Scenario: A 50 GB database suffers an accidental `DROP TABLE` 18 hours after midnight's backup.
   - Physical snapshot restores at 512 MB/s; 400 MB of uncheckpointed WAL replays at 80 MB/s; WAL ships every 5 s.
@@ -3130,7 +3130,7 @@ WHERE json_extract(doc, '$.plan') = 'pro';
                             </div>
                             <div class="part-body" id="body-14-beyond-relational-key-value-document-and-cache-patterns-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Cache-Aside Write Invalidation vs Out-of-Order Dual-Write Race</p>
 <div class="ascii">Scenario: Writers A (`200`) and B (`300`) concurrently update user `u1` in the database (`200` commits,
 then `300` commits), while Writer A's cache network packet arrives *after* Writer B's.
@@ -3206,7 +3206,7 @@ console.log(safeWriteInvalidate()); // [ 300, 300 ]
 <div class="viz" data-viz="q14-cache-invalidation"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Indexing Hot JSON Attributes Inside a Relational Table</p>
 <div class="ascii">Scenario: `events_json(id, doc)` stores JSON payloads like `'{"user":"ada","plan":"pro"}'`.
 Accelerate `WHERE json_extract(doc, '$.plan') = 'pro'` from `O(N)` full-table JSON parsing to `O(log N)`.</div>
@@ -3249,7 +3249,7 @@ print(con.execute("EXPLAIN QUERY PLAN SELECT id FROM events_json WHERE json_extr
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Spreading Cache Expirations With Jittered TTLs to Prevent Thundering-Herd Stampedes</p>
 <div class="ascii">Scenario: A deploy warms `10,000` feed keys at `t = 0`. If every key uses fixed `TTL = 3600s`, all `10,000`
 expire simultaneously at `t = 3600s`. Spread expirations across `[3600, 4200)` deterministically/uniformly.</div>
@@ -3357,7 +3357,7 @@ print(rows_cached_per_gib(128))              # 8388608
                             </div>
                             <div class="part-body" id="body-15-choosing-the-right-database-workload-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Sizing Buffer Pool Residency: In-Row <code>5 MiB</code> PDF Blobs vs Object-Storage Metadata Pointers</p>
 <div class="ascii">Scenario: Your invoice table has `1,000,000` rows and a `1 GiB` RAM Buffer Pool budget.
 Compare how many invoice rows stay cached in RAM when storing `5 MiB` PDFs inline vs storing `128-byte` S3 pointer rows.</div>
@@ -3394,7 +3394,7 @@ console.log(bufferRowsPerGib(128)); // 8388608
 <div class="viz" data-viz="q15-blob-vs-object-store"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Comparing Bytes Scanned: 40-Column Row Store vs Compressed Columnar Store on Analytics</p>
 <div class="ascii">Scenario: An executive dashboard runs `SELECT region, SUM(revenue_cents) FROM events GROUP BY region`
 over `50,000,000` rows.
@@ -3572,7 +3572,7 @@ print(s0, s1, page.slots)  # 0 1 [(125, 3), (120, 5)]
                             </div>
                             <div class="part-body" id="body-17-slotted-pages-heap-files-and-tuple-layout-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Implementing Slotted-Page Delete and Compaction Without Invalidating External <code>slot_id</code>s</p>
 <div class="ascii">Scenario: Insert `'ada'` (`slot 0`), `'temporary_long_row'` (`slot 1`), and `'grace'` (`slot 2`) into a
 `128-byte` slotted page (`8-byte` page header, `4-byte` slots). Delete `slot 1`, compact surviving tuples
@@ -3693,7 +3693,7 @@ console.log(s2, p.read(s2), p.compact()); // 2 grace 100
 <div class="viz" data-viz="q17-slotted-page-compaction"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating Alignment Padding Waste via Descending Alignment Column Ordering ("Column Tetris")</p>
 <div class="ascii">Scenario: A billion-row telemetry table has 4 fixed-width columns:
   `is_bot (1B, align 1)`, `user_id (8B, align 8)`, `is_vip (1B, align 1)`, `ts_ns (8B, align 8)`.
@@ -3760,7 +3760,7 @@ console.log(alignedTupleBytes([[8, 8], [8, 8], [1, 1], [1, 1]])); // 24
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Modeling TOAST Compression &amp; Out-of-Line <code>2,000-Byte</code> Chunk Slicing</p>
 <div class="ascii">Scenario: An `18,000-byte` JSON payload compresses to `35%` via LZ4 (`6,300 bytes`), which still exceeds
 PostgreSQL's `~2,000-byte` inline tuple threshold. Compute `(compressed_bytes, toast_chunks, inline_ptr_bytes)`.</div>
@@ -3865,7 +3865,7 @@ print(clock_sweep_victim(pool, 0))  # (30, 0)
                             </div>
                             <div class="part-body" id="body-18-buffer-pool-internals-and-replacement-policies-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Defeating Sequential-Scan Pollution: Plain <code>LRU</code> vs <code>LRU-2</code></p>
 <div class="ascii">Scenario: A 4-frame buffer pool warms hot index pages `[1, 2, 3]` twice (`1, 2, 3, 1, 2, 3`),
 followed by a 4-page one-time sequential scan `10, 11, 12, 13`.
@@ -3950,7 +3950,7 @@ console.log(simLru2(4, [1, 2, 3, 1, 2, 3, 10, 11, 12, 13])); // [ 1, 2, 3, 13 ]
 <div class="viz" data-viz="q18-lru-vs-lru2"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Enforcing the WAL-Before-Data Invariant During Dirty-Victim Eviction</p>
 <div class="ascii">Scenario: The buffer manager picks a dirty victim page with `page_lsn = 950`, while the WAL on disk is only
 `fsync`-ed up to `flushed_wal_lsn = 900`. Determine when a synchronous WAL flush MUST occur before writing
@@ -4066,7 +4066,7 @@ print(split_bplus_leaf([10, 20, 40, 50], 30, 4))  # ([10, 20], [30, 40, 50], 30)
                             </div>
                             <div class="part-body" id="body-19-b-plus-tree-internals-splits-merges-and-latch-crabbing-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Determining Held Write Latches Under Pessimistic B+Tree Latch Crabbing</p>
 <div class="ascii">Scenario: An `INSERT` descends a 3-level B+Tree (`max_keys = 4`).
   - Case A: `[("root", 4), ("internal_7", 2), ("leaf_42", 4)]` (`internal_7` has room: `2 &lt; 4`).
@@ -4124,7 +4124,7 @@ console.log(latchesHeldAtLeaf([["root", 4], ["internal_7", 4], ["leaf_42", 4]], 
 <div class="viz" data-viz="q19-bplustree-leaf-split"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Quantifying Random <code>UUIDv4</code> vs Sequential <code>UUIDv7</code> B+Tree Leaf Page Churn</p>
 <div class="ascii">Scenario: Insert `10,000` new rows into a large existing table spanning `50,000` B+Tree leaf pages
 (`250` entries/page). Compare distinct leaf pages dirtied by random `UUIDv4` hashes vs sequential `UUIDv7`.</div>
@@ -4251,7 +4251,7 @@ print(lsm_get("u1", {"u2": "v3"}, [{"u1": TOMBSTONE}, {"u1": "stale_v1"}]))  # N
                             </div>
                             <div class="part-body" id="body-20-lsm-trees-memtables-sstables-bloom-filters-and-compaction-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Preventing "Zombie Data" Resurrection During Multi-Level LSM Point Lookups</p>
 <div class="ascii">Scenario: Key `'u1'` was written as `'old_v1'` in `L1`, then deleted (`'__DEL__'` tombstone in `L0`).
 Key `'u2'` was updated to `'v3'` in `MemTable` (overriding `'v1'` in `L1`), and `'u3'` sits in `L1`.
@@ -4325,7 +4325,7 @@ console.log(lsmGet("u1", mem, [l0, l1]), lsmGet("u2", mem, [l0, l1]), lsmGet("u3
 <div class="viz" data-viz="q20-lsm-read-tombstone"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Building a 64-Bit <code>2-Hash</code> SSTable Bloom Filter to Eliminate Disk Misses</p>
 <div class="ascii">Scenario: Insert SSTable keys `("k:10", "k:20", "k:30")` into a compact 64-bit Bloom filter bitmask
 using two deterministic hash functions. Verify `might_contain("k:20")` is `True` and `might_contain("k:99")`
@@ -4399,7 +4399,7 @@ console.log(bf.mightContain("k:20"), bf.mightContain("k:99")); // true false
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Sizing Disk Headroom: Size-Tiered (<code>2.0x</code>) vs Leveled Compaction (<code>1.1x</code>)</p>
 <div class="ascii">Scenario: A node stores `500 GB` of live SSTable data on a `750 GB` NVMe volume.
 Determine whether major compaction fits on disk under Size-Tiered Compaction (`STCS`) vs Leveled Compaction (`LCS`).</div>
@@ -4507,7 +4507,7 @@ SELECT rowid, title FROM docs_fts WHERE docs_fts MATCH 'wal AND recovery';
                             </div>
                             <div class="part-body" id="body-21-specialized-indexes-hash-gin-gist-and-brin-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Intersecting Sorted <code>GIN</code> Posting Lists in Linear Two-Pointer Time</p>
 <div class="ascii">Scenario: Token `'wal'` maps to sorted TID posting list `[2, 7, 14, 29, 42]` and token `'recovery'` maps
 to `[7, 19, 29, 88]`. Intersect both lists to answer `WHERE doc CONTAINS ('wal' AND 'recovery')`.</div>
@@ -4571,7 +4571,7 @@ console.log(intersectPostings([2, 7, 14, 29, 42], [7, 19, 29, 88])); // [ 7, 29 
 <div class="viz" data-viz="q21-gin-posting-intersection"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Evaluating <code>BRIN</code> Block-Range Pruning on Correlated vs Shuffled Physical Pages</p>
 <div class="ascii">Scenario: A 4-range table summarizes `(min_ts, max_ts)` per block range. Query window is `[220, 260]`.
   - Append-ordered table ranges: `[(1, 100), (101, 200), (201, 300), (301, 400)]`.
@@ -4678,7 +4678,7 @@ print(rle_count_matching({"DE": 0, "US": 1, "IN": 2}, runs, "US"))  # 2000
                             </div>
                             <div class="part-body" id="body-22-columnar-storage-encodings-and-zone-maps-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Direct Predicate Evaluation Over Dictionary + <code>RLE</code> Compressed Runs</p>
 <div class="ascii">Scenario: A `2,700`-row column chunk encodes `country` with dictionary `{'DE': 0, 'US': 1, 'IN': 2}`
 and 4 RLE runs `[(0, 400), (1, 1200), (2, 300), (1, 800)]`.
@@ -4734,7 +4734,7 @@ console.log(rleDirectCount({ DE: 0, US: 1, IN: 2 }, [[0, 400], [1, 1200], [2, 30
 <div class="viz" data-viz="q22-rle-direct-query"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Frame-of-Reference (<code>FOR</code>) Bit-Packing Size Calculator</p>
 <div class="ascii">Scenario: A column block holds `1,000` `int64` sensor readings spanning `[1000..1014]` (`max - min = 14`,
 fitting in `4 bits` per value + `8-byte` base + `1-byte` bit-width header).
@@ -4844,7 +4844,7 @@ print(vector_ram_gib(10_000_000, 1536, "pq96"))  # 0.89
                             </div>
                             <div class="part-body" id="body-23-vector-indexes-hnsw-ivf-and-hybrid-filtering-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Fixing Missing Multi-Tenant Results in Hybrid Vector + Metadata Search</p>
 <div class="ascii">Scenario: Corpus has 5 documents: Docs `1, 2, 3` belong to large `tenant = 1` (`score &gt;= 0.95`),
 while Docs `4, 5` belong to `tenant = 42` (`score 0.91, 0.85`). Query top `k = 2` for `tenant = 42`.
@@ -4910,7 +4910,7 @@ console.log(filteredTopk(docs, [1.0, 0.0], 42, 2)); // [ 4, 5 ]
 <div class="viz" data-viz="q23-hybrid-vector-filter"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Quantifying <code>float32</code> vs <code>float16</code> vs Product-Quantized (<code>PQ-96</code>) RAM Budgets</p>
 <div class="ascii">Scenario: Capacity-plan an in-memory vector tier for `10,000,000` embeddings of dimension `1,536`.
 Compare raw `float32` (`4 B/dim`) against `float16` (`2 B/dim`) and `96`-subspace `8-bit PQ` (`96 B/vec`).</div>
@@ -5033,7 +5033,7 @@ print(pushed_bytes(10000, 0.02, 1, 0.5, 16, 8))      # 2400
                             </div>
                             <div class="part-body" id="body-24-relational-algebra-and-logical-query-rewriting-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Calculating Intermediate Join Memory Saved by Selection &amp; Projection Pushdown</p>
 <div class="ascii">Scenario: `R` (`10,000` rows, `300 B` wide) joins 1-to-1 with `S` (`200 B` wide).
 `σ_R` keeps `2%` of `R` (`16 B` projected); `σ_S` keeps `50%` of matches (`8 B` projected).
@@ -5075,7 +5075,7 @@ console.log(pushedJoinBytes(10000, 0.02, 1, 0.5, 16, 8)); // 2400
 <div class="viz" data-viz="q24-pushdown-rewrite"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Unnesting a Correlated <code>EXISTS</code> Subquery Into a Hash Semi-Join</p>
 <div class="ascii">Scenario: Outer table `users` has `N = 5,000` rows; unindexed temp table `flagged_events` has `M = 5,000` rows.
 Compare operation count of naive correlated subquery evaluation against unnested Hash Semi-Join.</div>
@@ -5177,7 +5177,7 @@ print(index_only_heap_fetches(tids, {10: True, 11: True, 12: False}))    # 2
                             </div>
                             <div class="part-body" id="body-25-scan-paths-index-only-scans-and-visibility-maps-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Diagnosing <code>Index Only Scan</code> Heap-Fetch Inflation Before vs After <code>VACUUM</code></p>
 <div class="ascii">Scenario: Covering index scan matches 5 TIDs `[(10, 1), (10, 4), (11, 2), (12, 0), (12, 5)]`.
   - Before `VACUUM`, pages `10, 11, 12` all have `all_visible = False`.
@@ -5220,7 +5220,7 @@ console.log(heapFetches(tids, { 10: true, 11: true, 12: false })); // 2
 <div class="viz" data-viz="q25-index-only-vm"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Intersecting Two Single-Column Indexes via <code>BitmapAnd</code> &amp; Deduplicated Ascending Page Order</p>
 <div class="ascii">Scenario: `idx_city` yields TIDs `[(40, 2), (12, 1), (40, 5), (7, 3)]` and `idx_role` yields
 `[(40, 5), (7, 3), (99, 0), (40, 2)]`. Note two matching tuples live on `page 40`!
@@ -5331,7 +5331,7 @@ print(best_join_plan(2500, 200000, 50000))  # ('HashJoin', 602500, 52500)
                             </div>
                             <div class="part-body" id="body-26-join-algorithms-nested-loop-hash-and-sort-merge-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Selecting Between Index Nested Loop Join (<code>INLJ</code>) and Hash Join Across Cardinality Regimes</p>
 <div class="ascii">Scenario: Inner table `S` spans `50,000` pages and has a 3-page-hop B+Tree index.
 Compare `INLJ` vs `HashJoin` page reads when outer `R` has `(2 pages, 15 rows)` vs `(2500 pages, 200000 rows)`.</div>
@@ -5375,7 +5375,7 @@ console.log(bestJoinPlan(2500, 200000, 50000)); // [ 'HashJoin', 602500, 52500 ]
 <div class="viz" data-viz="q26-join-crossover"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Implementing Duplicate-Safe Sort-Merge Join (<code>M:N</code> Peer Group Cross-Product)</p>
 <div class="ascii">Scenario: Join pre-sorted `left = [(1, 'A1'), (1, 'A2'), (3, 'A3')]` with
 `right = [(1, 'B1'), (1, 'B2'), (2, 'B3')]` on key `1`. Both sides have duplicate `key = 1` rows,
@@ -5541,7 +5541,7 @@ print(external_sort_cost(100000, 512))  # (2, 400000)    &lt;-- 511-way merge (8
                             </div>
                             <div class="part-body" id="body-27-external-merge-sort-hashing-and-disk-spill-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Comparing <code>2</code>-Way (<code>B = 3</code>) vs <code>511</code>-Way (<code>B = 512</code>) External Merge-Sort Disk I/O</p>
 <div class="ascii">Scenario: Sort `N = 100,000` pages (`800 MB`).
 Compare `(total_passes, total_page_ios)` between minimal `B = 3` (`2`-way merge) and `B = 512` (`511`-way merge).</div>
@@ -5596,7 +5596,7 @@ console.log(externalSortCost(100000, 512)); // [ 2, 400000 ]
 <div class="viz" data-viz="q27-kway-merge-passes"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Streaming <code>ORDER BY score DESC LIMIT 3</code> With an <code>O(K)</code> Top-<code>N</code> Min-Heap</p>
 <div class="ascii">Scenario: Stream `[42, 99, 17, 88, 99, 63, 105, 5]` and return the top `k = 3` highest scores descending
 holding at most `3` elements in memory at any instant.</div>
@@ -5715,7 +5715,7 @@ print(est_dependent(1_000_000, 0.10, 0.98))    # 98000  (exact!)
                             </div>
                             <div class="part-body" id="body-28-cost-based-optimizer-statistics-and-join-ordering-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Fixing Correlated-Predicate Cardinality Underestimation With Dependency Statistics</p>
 <div class="ascii">Scenario: Among `1,000,000` orders, `P(country='DE') = 0.10`, `P(currency='EUR') = 0.10`, and
 `P(currency='EUR' | country='DE') = 0.98`.
@@ -5753,7 +5753,7 @@ console.log(estDependent(1_000_000, 0.10, 0.98)); // 98000
 <div class="viz" data-viz="q28-correlated-selectivity"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Selecting Optimal 3-Table Join Order by Intermediate Cardinality</p>
 <div class="ascii">Scenario: `VIPUsers` (`100` rows out of `100,000` total users), `Orders` (`200,000` rows = `2`/user),
 `LineItems` (`1,000,000` rows = `5`/order).
@@ -5855,7 +5855,7 @@ print(dispatch_calls(10_000_000, 4, 2048))  # 19532     (Vectorized 2048-row bat
                             </div>
                             <div class="part-body" id="body-29-execution-engines-volcano-vectorized-and-jit-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Quantifying Virtual Function Dispatch Reduction With <code>2,048</code>-Row Vectorized Batches</p>
 <div class="ascii">Scenario: A 4-operator pipeline (`Scan -&gt; Filter -&gt; Project -&gt; Aggregate`) processes `10,000,000` rows.
 Compare total virtual dispatch calls between Volcano (`batch_size = 1`) and Vectorized (`batch_size = 2048`).</div>
@@ -5898,7 +5898,7 @@ console.log(dispatchCalls(10_000_000, 4, 2048)); // 19532
 <div class="viz" data-viz="q29-batch-dispatch-amortization"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Gating LLVM <code>JIT</code> Compilation With a Cost Crossover Threshold</p>
 <div class="ascii">Scenario: LLVM compilation takes a fixed `45.0 ms` and speeds up expression/tuple CPU execution by `3.5x`.
 Compare total elapsed latency with `JIT` ON vs OFF for:
@@ -6016,7 +6016,7 @@ print(redo_start_lsn(500, [420, 480, 510]))               # 420
                             </div>
                             <div class="part-body" id="body-30-write-ahead-logging-steal-no-force-and-checkpoints-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Scaling Write Commit Throughput Past the Physical <code>fsync</code> Barrier via Group Commit</p>
 <div class="ascii">Scenario: An NVMe drive completes one durable `fsync()` in `1.25 ms`.
 Compare maximum committed transactions/sec (`TPS`) between single-threaded serial commits (`batch = 1`)
@@ -6054,7 +6054,7 @@ console.log(groupCommitTps(1.25, 24)); // 19200
 <div class="viz" data-viz="q30-group-commit"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Computing Safe WAL Redo Start <code>LSN</code> From a Fuzzy Checkpoint's Dirty Page Table (<code>DPT</code>)</p>
 <div class="ascii">Scenario: Latest fuzzy checkpoint sits at `checkpoint_lsn = 500`, and its Dirty Page Table lists
 unflushed pages with `recLSN` values `[420, 480, 510]`. Compute the earliest `LSN` crash Redo must scan from.</div>
@@ -6178,7 +6178,7 @@ print(aries_recover(wal, {"P1": (0, 100), "P2": (20, 999)}))  # (['T2'], {'P1': 
                             </div>
                             <div class="part-body" id="body-31-aries-crash-recovery-analysis-redo-and-undo-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Restoring Exact ACID State Across <code>NO-FORCE</code> Unflushed Winners and <code>STEAL</code> Flushed Losers</p>
 <div class="ascii">Scenario:
   - `LSN 10`: `T1` updates `P1` (`100 -&gt; 150`), then commits at `LSN 30` (`P1` still sits at `(lsn=0, val=100)` on disk).
@@ -6252,7 +6252,7 @@ console.log(JSON.stringify(ariesRecover(wal, { P1: [0, 100], P2: [20, 999] })));
 <div class="viz" data-viz="q31-aries-recovery-sim"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Following <code>CLR.undoNextLSN</code> Pointers After a Second Crash Mid-Recovery</p>
 <div class="ascii">Scenario: Loser `T2` wrote updates at `LSN 10 -&gt; 20 -&gt; 30`. During first recovery, `30` and `20` were undone
 and `CLR` at `LSN 40` recorded `undo_next = 10` right before a second blackout hit!
@@ -6402,7 +6402,7 @@ print(serializable_detects_conflict(r, ["doc_ada"], r, ["doc_bob"]))  # True   (
                             </div>
                             <div class="part-body" id="body-32-concurrency-anomalies-and-isolation-phenomena-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Catching Disjoint-Row Write Skew: Snapshot Isolation vs Read/Write Conflict Serialization</p>
 <div class="ascii">Scenario: `T1` and `T2` both read `["doc_ada", "doc_bob"]`; `T1` writes `["doc_ada"]` and `T2` writes `["doc_bob"]`.
 Compare whether Snapshot Isolation's write-set intersection detects the anomaly vs Serializable read-write conflict detection.</div>
@@ -6444,7 +6444,7 @@ console.log(serializableConflict(r, ["doc_ada"], r, ["doc_bob"])); // true
 <div class="viz" data-viz="q32-write-skew-doctors"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating Mid-Transfer Read Skew on Multi-Statement Financial Audits</p>
 <div class="ascii">Scenario: Accounts `A` and `B` start at `(100, 100)` (`total = 200`). Auditor `T_audit` reads `A`, then
 `T_xfer` moves `50` from `A -&gt; B` (`(50, 150)`) and commits, then `T_audit` reads `B`.
@@ -6570,7 +6570,7 @@ print(pick_deadlock_victim([("T1", "T2"), ("T2", "T3"), ("T3", "T1")], {"T1": 50
                             </div>
                             <div class="part-body" id="body-33-two-phase-locking-gap-locks-and-deadlock-graphs-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Detecting Cycles and Picking the Minimum-Undo-Weight Victim in a Wait-For Graph</p>
 <div class="ascii">Scenario: Lock wait edges are `[("T1", "T2"), ("T2", "T3"), ("T3", "T1")]` with undo log weights
 `{"T1": 500, "T2": 12, "T3": 180}`. Identify the cycle and return the lowest-cost victim to abort.</div>
@@ -6663,7 +6663,7 @@ console.log(pickDeadlockVictim([["T1", "T2"], ["T2", "T3"], ["T3", "T1"]], { T1:
 <div class="viz" data-viz="q33-deadlock-wfg"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Testing Phantom-Insert Blocking Against Next-Key Half-Open Intervals</p>
 <div class="ascii">Scenario: Range lock holds Next-Key intervals `[(10, 20), (20, 30)]` (representing `(10, 20]` and `(20, 30]`).
 Verify whether concurrent `INSERT`s of `key = 15` and `key = 35` are blocked (`True`) or permitted (`False`).</div>
@@ -6766,7 +6766,7 @@ print(mvcc_is_visible(101, 0, *snap), mvcc_is_visible(102, 0, *snap), mvcc_is_vi
                             </div>
                             <div class="part-body" id="body-34-mvcc-internals-snapshots-visibility-and-vacuum-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Implementing Exact MVCC Snapshot Visibility (<code>xmin</code>, <code>xmax</code>, <code>active_xids</code>)</p>
 <div class="ascii">Scenario: Reader `my_xid = 105` takes snapshot `(xmax_horizon = 105, active = {102}, committed = {100, 101, 103, 104, 106})`.
 Evaluate visibility of 4 tuples: `(101, 0)`, `(102, 0)`, `(106, 0)`, and `(100, 102)`.
@@ -6823,7 +6823,7 @@ console.log([[101, 0], [102, 0], [106, 0], [100, 102]].map(([a, b]) =&gt; mvccIs
 <div class="viz" data-viz="q34-mvcc-snapshot-rule"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Demonstrating How One Leaked Old Snapshot (<code>xmin = 105</code>) Blocks <code>VACUUM</code> Reclamation</p>
 <div class="ascii">Scenario: Dead tuples were deleted at `xmax` values `[110, 125, 140, 155]`.
   - While an idle session holds snapshot `xmin = 105` alongside current traffic (`160`), which dead tuples can `VACUUM` reclaim?
@@ -6932,7 +6932,7 @@ print(ssi_dangerous_pivots([("T1", "T2"), ("T2", "T1")]))  # ['T1', 'T2']
                             </div>
                             <div class="part-body" id="body-35-serializable-isolation-ssi-occ-and-deterministic-execution-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Detecting <code>SSI</code> Pivot Transactions From <code>rw-Antidependency</code> Edges</p>
 <div class="ascii">Scenario: Given recorded `rw-antidependency` edges `(reader_tx, writer_tx)`, return all pivot transactions
 exhibiting Cahill's dangerous `in-rw` + `out-rw` structure.
@@ -6976,7 +6976,7 @@ console.log(ssiDangerousPivots([["T1", "T2"]]));               // []
 <div class="viz" data-viz="q35-ssi-pivot-detector"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Implementing a Whole-Transaction <code>SQLSTATE 40001</code> Serialization Retry Wrapper</p>
 <div class="ascii">Scenario: Wrap a transactional unit-of-work closure `tx_fn(attempt)` so transient `SerializationError` (`40001`)
 aborts on attempts `1` and `2` cleanly re-run the entire closure from scratch and succeed on attempt `3`.</div>
@@ -7126,7 +7126,7 @@ print(pick_read_target(950, replicas))  # primary
                             </div>
                             <div class="part-body" id="body-36-single-leader-replication-slots-and-failover-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Routing Reads by Session <code>min_lsn</code> to Guarantee Read-Your-Writes Consistency</p>
 <div class="ascii">Scenario: Replicas report `[("rep_1", 890), ("rep_2", 925)]`.
 Route a user read after write `LSN = 920`, and another immediately after write `LSN = 950`.</div>
@@ -7169,7 +7169,7 @@ console.log(pickReadTarget(920, reps), pickReadTarget(950, reps)); // rep_2 prim
 <div class="viz" data-viz="q36-read-your-writes-lsn"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Rejecting Split-Brain Zombie Leader Writes With Monotonic Fencing Tokens</p>
 <div class="ascii">Scenario: Node `n1` holds lease token `1` and freezes in a long pause. Failover elects `n2` with token `2`,
 which writes `"n2"`. `n1` unfreezes and sends a delayed write `"zombie_n1"` carrying old token `1`.
@@ -7292,7 +7292,7 @@ print(quorum_read_and_repair([("n1", 4, "paid"), ("n2", 3, "pending")], 3, 2, 2)
                             </div>
                             <div class="part-body" id="body-37-multi-leader-leaderless-quorums-and-anti-entropy-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Resolving Quorum Reads and Triggering Targeted Read Repair</p>
 <div class="ascii">Scenario: On an `N = 3` cluster, compare `(W = 1, R = 1)` against `(W = 2, R = 2)` when `R = 2` responses
 return `[("n1", 4, "paid"), ("n2", 3, "pending")]`. Return `(strict_overlap, resolved_value, repair_nodes)`.</div>
@@ -7343,7 +7343,7 @@ console.log(quorumRead([["n1", 4, "paid"], ["n2", 3, "pending"]], 3, 2, 2));
 <div class="viz" data-viz="q37-quorum-read-repair"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Pinpointing Divergent Key Buckets in <code>O(log B)</code> Using an Anti-Entropy Merkle Tree</p>
 <div class="ascii">Scenario: Replicas `A` and `B` hash 4 key-range buckets: `A = [111, 222, 333, 444]`, `B = [111, 222, 999, 444]`.
 Build a binary Merkle tree (`indices 1..7`) and find the divergent bucket index `[2]` while pruning identical left subtree `2`!</div>
@@ -7481,7 +7481,7 @@ print(compare_version_vectors({"A": 2, "B": 1}, {"A": 1, "B": 2}))  # concurrent
                             </div>
                             <div class="part-body" id="body-38-conflict-resolution-version-vectors-and-crdts-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Distinguishing Causal Updates From Concurrent Sibling Conflicts With Version Vectors</p>
 <div class="ascii">Scenario: Compare `({"A": 1, "B": 1}, {"A": 1, "B": 2})` and `({"A": 2, "B": 1}, {"A": 1, "B": 2})`.
 Contrast wall-clock `LWW` under `+50 ms` clock skew against exact Version Vector partial ordering.</div>
@@ -7541,7 +7541,7 @@ console.log(compareVersionVectors({ A: 2, B: 1 }, { A: 1, B: 2 })); // concurren
 <div class="viz" data-viz="q38-version-vector-compare"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Merging Replicated <code>PN-Counter</code> CRDT States Idempotently</p>
 <div class="ascii">Scenario: Replica 1 holds `(P = {"A": 10, "B": 3}, N = {"A": 2})` and Replica 2 holds
 `(P = {"A": 8, "B": 7}, N = {"A": 2, "B": 1})`. Compute the converged counter value (`10 + 7 - 2 - 1 = 14`),
@@ -7674,7 +7674,7 @@ print(round(sum(r4.owner(k) != r5.owner(k) for k in keys) * 100 / 2000, 1))  # 2
                             </div>
                             <div class="part-body" id="body-39-partitioning-sharding-consistent-hashing-and-rebalancing-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Comparing Rebalance Key Churn (<code>4 → 5</code> Nodes): Modulo Hashing vs Consistent Hashing Ring</p>
 <div class="ascii">Scenario: Measure the percentage of `2,000` keys (`"user:0" .. "user:1999"`) that change shard ownership
 when scaling from `4` nodes to `5` nodes under `fnv1a_32(k) % N` vs a `64`-vnode `ConsistentRing`.</div>
@@ -7752,7 +7752,7 @@ console.log(Number(((ringMoved * 100) / keys.length).toFixed(1))); // 21.6
 <div class="viz" data-viz="q39-modulo-vs-consistent-hash"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Splitting Celebrity Write Hotspots Across Sub-Keys via Write Salting</p>
 <div class="ascii">Scenario: `80,000` concurrent users increment reaction counters on `"viral_post"`.
 Split writes across `4` salted sub-keys `"viral_post#0" .. "viral_post#3"` and aggregate total reactions on read.</div>
@@ -7880,7 +7880,7 @@ print(run_saga(workflow))
                             </div>
                             <div class="part-body" id="body-40-distributed-transactions-2pc-sagas-and-outbox-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Implementing a LIFO Compensating Saga Orchestrator</p>
 <div class="ascii">Scenario: Checkout Saga runs `reserve_stock` (succeeds) -&gt; `charge_card` (succeeds) -&gt; `ship_label` (fails!).
 Compare uncompensated sequential calls against LIFO reverse compensation (`undo:refund_card`, `undo:release_stock`).</div>
@@ -7943,7 +7943,7 @@ console.log(JSON.stringify(runSaga(steps)));
 <div class="viz" data-viz="q40-saga-compensation"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Atomic Transactional Outbox + Idempotent Consumer Deduplication</p>
 <div class="ascii">Scenario: Persist order `501` (`4900` cents) and outbox event `'evt_501'` atomically, then consume `'evt_501'`
 twice (simulating an at-least-once relay retry) ensuring the second delivery returns `'duplicate_ignored'`.</div>
@@ -8076,7 +8076,7 @@ print(raft_grant_vote(4, 3, 6, 3, 3, 6))  # True
                             </div>
                             <div class="part-body" id="body-41-consensus-raft-leases-and-linearizability-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Enforcing Raft Election Safety With Lexicographic <code>(lastLogTerm, lastLogIndex)</code> Comparison</p>
 <div class="ascii">Scenario: In `term 4`, Candidate A presents `(last_log_term = 2, last_log_idx = 9)` to a voter holding
 `(voter_term = 3, last_log_term = 3, last_log_idx = 6)`. Next, Candidate B presents `(3, 6)`.
@@ -8120,7 +8120,7 @@ console.log(raftGrantVote(4, 3, 6, 3, 3, 6)); // true
 <div class="viz" data-viz="q41-raft-vote-safety"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Guarding Linearizable Reads Against Deposed Partitioned Leaders (<code>ReadIndex</code>)</p>
 <div class="ascii">Scenario: A 5-node Raft group splits `(2 | 3)`: old leader `n1` sits in the `2`-node minority (`acked = 2`),
 while the `3`-node majority elects `n4` (`acked = 3`) and updates balance to `"fresh_balance"`.
@@ -8236,7 +8236,7 @@ print(traditional_ebs_network_bytes(), disaggregated_wal_network_bytes())  # 331
                             </div>
                             <div class="part-body" id="body-42-distributed-sql-and-cloud-native-storage-disaggregation-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Quantifying Network Write Amplification: Mirrored Block Storage vs Log-Disaggregated Storage</p>
 <div class="ascii">Scenario: One `200-byte` row update after a checkpoint triggers WAL (`200 B`), a Full-Page Image (`8192 B`),
 and a later dirty-page flush (`8192 B`) across `2` mirrored EBS volumes. Compare against shipping only `200 B`
@@ -8274,7 +8274,7 @@ console.log(disaggregatedNetBytes()); // 1200
 <div class="viz" data-viz="q42-log-is-the-database"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Detecting Hybrid Logical Clock (<code>HLC</code>) Uncertainty-Window Read Restarts</p>
 <div class="ascii">Scenario: A Distributed SQL reader starts at `read_ts = 1000` on a cluster with `max_clock_offset = 50`.
 Determine whether encountering a tuple committed at `ts = 1020` vs `ts = 980` triggers an HLC Read Restart.</div>
@@ -8388,7 +8388,7 @@ print(sync_cdc([("u", 1, "paid"), ("d", 2, None)], {1: "open", 2: "cancelled"}))
                             </div>
                             <div class="part-body" id="body-43-olap-warehouses-lakehouses-and-cdc-pipelines-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Eliminating Ghost Deleted Rows in Analytical Mirrors: <code>updated_at</code> Polling vs WAL <code>CDC</code></p>
 <div class="ascii">Scenario: Warehouse mirror currently holds `{1: 'open', 2: 'cancelled'}` synced at `ts = 10`.
 In OLTP, Row `1` updates to `'paid'` (`ts = 20`) and Row `2` is **hard-deleted** (`DELETE FROM orders WHERE id = 2`).
@@ -8449,7 +8449,7 @@ console.log(syncViaCdc([["u", 1, "paid"], ["d", 2, null]], { 1: "open", 2: "canc
 <div class="viz" data-viz="q43-cdc-vs-polling"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Resolving Lakehouse <code>FOR SYSTEM_TIME AS OF</code> Time-Travel Snapshots</p>
 <div class="ascii">Scenario: Iceberg metadata records snapshots `[(100, ['p1.parquet']), (200, ['p1.parquet', 'p2.parquet']), (300, ['p3_compacted.parquet'])]`.
 Resolve the exact Parquet file manifest for a reproducible ML audit query at `AS OF ts = 250` vs latest `ts = 300`.</div>
@@ -8576,7 +8576,7 @@ SELECT id, cents FROM invoices;
                             </div>
                             <div class="part-body" id="body-44-database-security-rls-encryption-and-auditing-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Enforcing Automatic Tenant Scoping When Application Code Omits <code>WHERE tenant_id</code></p>
 <div class="ascii">Scenario: `invoices_raw` holds `[(1, 42, 5000), (2, 99, 88000), (3, 42, 1200)]`. Active session belongs
 to `tenant_id = 42`. Compare an unprotected table read against a kernel/view-enforced tenant policy when
@@ -8624,7 +8624,7 @@ print(con.execute("SELECT id, cents FROM invoices").fetchall())
 <div class="viz" data-viz="q44-rls-policy"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Generating Keyed <code>HMAC-SHA256</code> Blind Indexes for <code>O(log N)</code> Lookups Over Encrypted PII</p>
 <div class="ascii">Scenario: Normalize `"123-45-6789"` and `"123456789"` and compute a `16-hex-char` keyed `HMAC-SHA256`
 blind-index token using secret pepper `b"kms-pepper-v1"` so equality lookups hit a B+Tree without storing plaintext.</div>
@@ -8750,7 +8750,7 @@ print(batches, con.execute("SELECT COUNT(*) FROM users WHERE tier = 'free'").fet
                             </div>
                             <div class="part-body" id="body-45-zero-downtime-migrations-expand-contract-and-online-ddl-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Preventing API Outages From DDL Lock-Queue Starvation With <code>lock_timeout</code></p>
 <div class="ascii">Scenario: A `12-second` report holds `ACCESS SHARE` on `orders` while traffic arrives at `500 QPS`.
 Compare requests stalled behind `ALTER TABLE` with `lock_timeout = None` vs `lock_timeout = 2` seconds.</div>
@@ -8797,7 +8797,7 @@ console.log(ddlQueueImpact(12, 2, 500)); // [ 0, 'ABORTED_DDL_SAFELY_FOR_RETRY' 
 <div class="viz" data-viz="q45-ddl-lock-queue"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Keyset-Bounded Chunked Backfill Without Long Row Locks</p>
 <div class="ascii">Scenario: Backfill `tier = 'free'` across `7` `NULL` user rows in bounded transactions of `batch_size = 3`
 advancing strictly by primary key `id &gt; last_id` (`O(log N)` seek per chunk, never rescanning from row 1!).</div>
@@ -8921,7 +8921,7 @@ query_wait_timeout = 5
                             </div>
                             <div class="part-body" id="body-46-connection-multiplexing-ha-topologies-and-pitr-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Sizing PgBouncer <code>Transaction</code>-Mode Server Pool From Request Duty Cycle</p>
 <div class="ascii">Scenario: `2,000` concurrent web requests each take `100.0 ms` end-to-end, spending only `2.0 ms` inside
 active database transactions (`2%` DB duty cycle). With `1.25x` burst headroom, compare required Postgres
@@ -8963,7 +8963,7 @@ console.log(txModeServerConns(2000, 2.0, 100.0, 1.25)); // 50
 <div class="viz" data-viz="q46-pgbouncer-multiplex"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Eliminating Cross-Request Session State Leaks Under Transaction Pooling (<code>SET</code> vs <code>SET LOCAL</code>)</p>
 <div class="ascii">Scenario: Request 1 sets `tenant_id = 42`, commits, and returns the backend connection to PgBouncer's
 transaction pool. Request 2 checks out that recycled connection before setting a tenant context.
@@ -9081,7 +9081,7 @@ print(find_root_blockers(edges))  # [88]
                             </div>
                             <div class="part-body" id="body-47-production-incident-and-performance-debugging-questions">
 <div class="worked">
-<b>Question 1</b>
+<b>Q1</b>
 <p class="worked-q">Isolating the Root Blocker <code>PID</code> From a Multi-Hop Lock Dependency Tree</p>
 <div class="ascii">Scenario: `pg_blocking_pids` reports directed `(waiter_pid, holder_pid)` edges
 `[(201, 105), (202, 105), (203, 201), (105, 88)]`.
@@ -9120,7 +9120,7 @@ console.log(findRootBlockers([[201, 105], [202, 105], [203, 201], [105, 88]])); 
 <div class="viz" data-viz="q47-root-blocker-finder"></div>
 </div>
 <div class="worked">
-<b>Question 2</b>
+<b>Q2</b>
 <p class="worked-q">Triage Prioritization: <code>mean_exec_time</code> vs <code>total_exec_time</code> (<code>calls * mean_ms</code>)</p>
 <div class="ascii">Scenario: `pg_stat_statements` over 1 minute shows:
   - `("nightly_export", 1, 1500)` (`1` call/min at `1,500 ms`)
@@ -9159,7 +9159,7 @@ console.log(topCpuOffender([["nightly_export", 1, 1500], ["check_session", 25000
 </code></pre></div></div>
 </div>
 <div class="worked">
-<b>Question 3</b>
+<b>Q3</b>
 <p class="worked-q">Tuning <code>autovacuum</code> Dead-Tuple Thresholds on <code>100,000,000</code>-Row Tables</p>
 <div class="ascii">Scenario: Formula for autovacuum trigger is `base_threshold (50) + int(table_rows * scale_factor)`.
 Compare dead tuples accumulated before vacuum starts on a `100,000,000`-row table at default `0.20` vs tuned `0.005`.</div>

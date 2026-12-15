@@ -677,7 +677,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does <code>s4_code_generation.py</code> call <code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code> instead of <code>anthropic.claude-haiku-4-5-20251001-v1:0</code>?</p>
@@ -693,7 +693,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does <code>generate_code_using_bedrock()</code> iterate over <code>response[&quot;output&quot;][&quot;message&quot;][&quot;content&quot;]</code> checking <code>if &quot;text&quot; in block</code> instead of reading <code>content[0][&quot;text&quot;]</code> directly?</p>
@@ -709,7 +709,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What happens if you deploy <code>s4_code_generation.py</code> to a brand-new AWS Lambda function without changing its default General Configuration?</p>
@@ -725,7 +725,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why are <code>bedrock = boto3.client(...)</code> and <code>s3 = boto3.client(&quot;s3&quot;)</code> initialized at module level outside <code>lambda_handler(event, context)</code>?</p>
@@ -741,7 +741,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does <code>test_event.json</code> encode <code>body</code> as a string (<code>&quot;{\&quot;key\&quot;: \&quot;python\&quot;, ...}&quot;</code>) rather than a nested JSON object?</p>
@@ -757,7 +757,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Even though the prompt instructs Claude <em>&quot;Reply with only the code... No markdown fences&quot;</em>, why does the handler still check <code>if code.startswith(&quot;\</code>\<code>\</code>&quot;)`?</p>
@@ -773,7 +773,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When packaging a custom Python Lambda Layer zip (<code>boto3_layer.zip</code>), what top-level folder structure is required inside the archive?</p>
@@ -789,7 +789,7 @@ aws lambda publish-layer-version \
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What advantage does <code>bedrock.converse()</code> offer over <code>bedrock.invoke_model()</code> when building chat or text-generation pipelines?</p>

@@ -203,7 +203,7 @@ console.log(estimateFrameMs(["style", "composite"])); // 2.7
                         </div>
                         <div class="part-body" id="body-1-how-browsers-turn-markup-into-pixels-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Smooth Off-Canvas Drawer Animation Without Main-Thread Jank</p>
     <div class="ascii">Scenario: A 280px sidebar drawer slides open on mobile when `.is-open` is toggled.
 Constraint: Keep per-frame main-thread cost well under the 8.33ms (120Hz) budget on mid-range phones.
@@ -265,7 +265,7 @@ Compare animating `left: -280px -&gt; 0` versus `transform: translateX(-100%) -&
     <div class="viz" data-viz="q01-drawer-pipeline"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Choosing Between <code>display: none</code>, <code>visibility: hidden</code>, and <code>opacity: 0</code></p>
     <div class="ascii">Scenario: You have three UI states inside a toolbar:
   1. An admin-only "Delete Tenant" button that non-admins must not see, tab to, or reserve space for.
@@ -413,7 +413,7 @@ console.log(JSON.stringify(scriptOrder(queue)));
                         </div>
                         <div class="part-body" id="body-2-html-document-skeleton-and-metadata-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Production-Ready <code>&lt;head&gt;</code> That Avoids Quirks Mode, Double Font Fetches, and Blocking Scripts</p>
     <div class="ascii">Scenario: Audit and fix a broken page header that:
   1. Omits &lt;!DOCTYPE html&gt; and lang.
@@ -493,7 +493,7 @@ body {
     <div class="viz" data-viz="q02-head-audit"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Social Preview &amp; Canonical URL Metadata (<code>og:*</code> and <code>rel="canonical"</code>)</p>
     <div class="ascii">Scenario: Your article is reachable via both `/posts/css-grid` and `/posts/css-grid?utm_source=newsletter`.
 Requirements:
@@ -641,7 +641,7 @@ console.log(JSON.stringify(findHeadingSkips([1, 2, 3, 2, 3]))); // []
                         </div>
                         <div class="part-body" id="body-3-semantic-landmarks-and-content-hierarchy-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Refactor "Div-Soup" Blog Layout into Navigable Landmarks &amp; Sequential Headings</p>
     <div class="ascii">Scenario: A documentation page is built entirely from &lt;div class="top-bar"&gt;, &lt;div class="nav"&gt;, &lt;div class="content"&gt;, &lt;div class="h1"&gt;, and jumps straight to &lt;h4&gt; for small uppercase eyebrows.
 Goal: Restore a clean landmark rotor (banner, labeled navigations, main, article, complementary, contentinfo) and zero heading-level skips while keeping the small eyebrow visual style.</div>
@@ -722,7 +722,7 @@ Goal: Restore a clean landmark rotor (banner, labeled navigations, main, article
     <div class="viz" data-viz="q03-div-soup-refactor"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Button vs Link (<code>&lt;button&gt;</code> vs <code>&lt;a href&gt;</code>) Semantic Contract</p>
     <div class="ascii">Scenario: Developers often write `&lt;div onclick="save()"&gt;Save&lt;/div&gt;` or `&lt;a href="#" onclick="openModal()"&gt;Settings&lt;/a&gt;`.
 Identify what breaks for keyboard users, middle-click tabs, right-click "Copy Link", and screen readers, and write the exact rule + markup for navigation vs in-page action.</div>
@@ -853,7 +853,7 @@ console.log(JSON.stringify(pickSrcset(candidates, 720, 2))); // {"src":"hero-160
                         </div>
                         <div class="part-body" id="body-4-links-lists-tables-and-media-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Zero-CLS Responsive Hero Image with AVIF/WebP Fallback and Fast LCP</p>
     <div class="ascii">Scenario: A marketing landing page serves a single 2.4 MB `hero.png` with no dimensions and `loading="lazy"`.
 Metrics today: LCP = 4.1s, CLS = 0.28 on mobile.
@@ -913,7 +913,7 @@ Design the optimal &lt;picture&gt; + CSS rules for an above-the-fold hero banner
     <div class="viz" data-viz="q04-cls-hero-fix"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Accessible Financial Data Table with Responsive Horizontal Scroll Container</p>
     <div class="ascii">Scenario: Render a quarterly latency SLA matrix (Service vs P50, P95, P99, Error Rate) that:
   1. Announces column and row headers accurately in VoiceOver/NVDA.
@@ -1069,7 +1069,7 @@ console.log(JSON.stringify(serializeControls(fields))); // ["email=ada@example.c
                         </div>
                         <div class="part-body" id="body-5-forms-inputs-and-native-validation-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Accessible Payment &amp; OTP Form Without <code>type="number"</code> Pitfalls or Missing Labels</p>
     <div class="ascii">Scenario: Build a 6-digit verification code and billing cycle form that:
   1. Preserves leading zeros (e.g. "004819") while opening the numeric keypad on iOS/Android and enabling SMS autofill.
@@ -1157,7 +1157,7 @@ input {
     <div class="viz" data-viz="q05-otp-form"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Instant Validation UX Without Premature Red Errors on Untouched Empty Fields</p>
     <div class="ascii">Scenario: Styling `input:invalid { border-color: red; }` makes every `required` input glow angry red the millisecond the page loads, before the user has even clicked a field!
 Fix the CSS selector so error styling appears only AFTER the user has interacted with the field.</div>
@@ -1292,7 +1292,7 @@ console.log(compareSpecificity([0, 1, 1], [0, 1, 1]));  // tie -&gt; later sourc
                         </div>
                         <div class="part-body" id="body-6-selectors-cascade-specificity-and-inheritance-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a Specificity Escalation Bug Without <code>!important</code></p>
     <div class="ascii">Scenario: A legacy stylesheet wrote `#header nav ul li a.nav-link { color: #94a3b8; }` — specificity (1, 1, 4).
 When you add `.is-active { color: #2dd4bf; }` — specificity (0, 1, 0) — to the active link, it stays grey!
@@ -1355,7 +1355,7 @@ Refactor the base and modifier selectors so `.is-active` wins cleanly with zero 
     <div class="viz" data-viz="q06-specificity-fix"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Why <code>&lt;button&gt;</code> Ignores <code>body { font-family: ... }</code> and How <code>inherit</code> vs <code>revert</code> Differ</p>
     <div class="ascii">Scenario: You declare `body { font-family: "Inter", sans-serif; color: #e2e8f0; }`.
 Every `&lt;p&gt;` and `&lt;h2&gt;` renders in Inter `#e2e8f0`, yet `&lt;button&gt;` renders in 13.3px system Arial with black text!
@@ -1480,7 +1480,7 @@ console.log(collapsedMargin(24, 40), collapsedMargin(32, -12), collapsedMargin(-
                         </div>
                         <div class="part-body" id="body-7-the-box-model-and-sizing-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a Leaking Child <code>margin-top</code> That Pushes a Hero Banner Away From the Viewport Top</p>
     <div class="ascii">Scenario: `&lt;section class="hero"&gt;` has `background: #111827` and no top padding/border. Inside it sits `&lt;h1&gt;Welcome&lt;/h1&gt;` with default User-Agent `margin-top: 21.44px`.
 Mystery bug: Instead of 21.44px of dark background above "Welcome", a white 21.44px gap appears ABOVE the entire `.hero` section!
@@ -1538,7 +1538,7 @@ Compare the old `overflow: hidden` hack vs modern `display: flow-root` (or expli
     <div class="viz" data-viz="q07-margin-collapse-leak"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Hover/Focus Ring Without <code>2px</code> Button Jitter</p>
     <div class="ascii">Scenario: Adding `border: 2px solid #38bdf8` only on `.btn:focus-visible` shifts neighboring buttons by 4px (`content-box`) or squeezes inner text by 4px (`border-box`).
 Eliminate all layout jitter on focus and active states.</div>
@@ -1657,7 +1657,7 @@ console.log([320, 750, 1200].map((vw) =&gt; evalClampPx(16, 2, 10, 28, vw))); //
                         </div>
                         <div class="part-body" id="body-8-sizing-units-and-fluid-values-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Mobile Chat Composer Clipped Behind iOS/Android Address Bar (<code>100vh</code> vs <code>100dvh</code>)</p>
     <div class="ascii">Scenario: A mobile support chat uses `height: 100vh` with a sticky bottom message input.
 Bug on iOS Safari &amp; Chrome Android: On initial page load while the browser URL toolbar is visible (~68px tall), the "Send" input bar at the bottom is pushed off-screen behind the browser UI!
@@ -1719,7 +1719,7 @@ Fix the full-height shell with progressive fallback for older browsers.</div>
     <div class="viz" data-viz="q08-viewport-dvh"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Accessible Fluid Heading Scale That Passes WCAG 1.4.4 <code>200%</code> Text Zoom</p>
     <div class="ascii">Scenario: A designer asks for `h1` to scale smoothly from `28px` (`1.75rem`) at `360px` viewport width up to `52px` (`3.25rem`) at `1320px` viewport width.
 Compare `font-size: 4vw` against an accessible `rem + vw` `clamp()` formula when a user zooms text to 200%.</div>
@@ -1835,7 +1835,7 @@ console.log(contrastRatio([71, 85, 105], [15, 23, 42]));   // 2.36
                         </div>
                         <div class="part-body" id="body-9-colors-backgrounds-borders-and-shadows-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Concentric Card with <code>currentColor</code> Icon Badge and WCAG-Compliant Dark Elevation</p>
     <div class="ascii">Scenario: Fix a dark-mode feature card that suffers from:
   1. Pinched corners (both outer card and inner screenshot use `border-radius: 16px` with `12px` padding).
@@ -1927,7 +1927,7 @@ console.log(contrastRatio([71, 85, 105], [15, 23, 42]));   // 2.36
     <div class="viz" data-viz="q09-concentric-elevation"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Pure-CSS Progress Ring Using <code>conic-gradient()</code></p>
     <div class="ascii">Scenario: Render a lightweight 75% quota-usage donut ring (`64x64px`) without loading a charting library or writing JavaScript canvas code.</div>
     <h4 id="9-colors-backgrounds-borders-and-shadows-q2-1-baseline-heavy-js-canvas-external-chart-library" class="theory-subheading">1. Baseline: Heavy JS Canvas / External Chart Library <span class="sol-complexity">Unnecessary JS Bundle</span><a class="headerlink" href="#9-colors-backgrounds-borders-and-shadows-q2-1-baseline-heavy-js-canvas-external-chart-library" title="Permanent link">#</a></h4>
@@ -2051,7 +2051,7 @@ console.log(childLineBoxPx(16, "1.5", 36));  // 54
                         </div>
                         <div class="part-body" id="body-10-typography-and-text-layout-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Overlapping Heading Lines, 140-Character Wide Paragraphs, and Orphaned Title Words</p>
     <div class="ascii">Scenario: On a `1440px` desktop screen, an article page sets `body { line-height: 22px; }` with no max-width on prose.
 Defects:
@@ -2114,7 +2114,7 @@ body {
     <div class="viz" data-viz="q10-typography-fix"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Two-Line Card Title Clamping Without Breaking Fixed-Height Trap</p>
     <div class="ascii">Scenario: Product cards show user-authored titles ranging from 3 words to 35 words. Clamp titles visually at 2 lines with an ellipsis while reserving natural flexible card growth when font sizes zoom.</div>
     <h4 id="10-typography-and-text-layout-q2-1-baseline-fixed-height-40px-overflow-hidden" class="theory-subheading">1. Baseline: Fixed <code>height: 40px; overflow: hidden</code> <span class="sol-complexity">Clips Mid-Glyph on Text Zoom</span><a class="headerlink" href="#10-typography-and-text-layout-q2-1-baseline-fixed-height-40px-overflow-hidden" title="Permanent link">#</a></h4>
@@ -2235,7 +2235,7 @@ console.log(findContainingBlock(chain).name); // article.card
                         </div>
                         <div class="part-body" id="body-11-normal-flow-display-and-positioning-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a Broken <code>position: sticky</code> Table-of-Contents Sidebar Inside a Two-Column Grid</p>
     <div class="ascii">Scenario: A documentation layout has `.layout` (2-column Grid) containing `&lt;aside class="toc"&gt;` with `position: sticky; top: 24px;` and `&lt;main&gt;` (3000px tall). Wrapper `.page-shell` has `overflow: hidden` to clip a decorative background glow.
 Bug: `.toc` scrolls right off the screen and never sticks! Both culprits (`overflow: hidden` on `.page-shell` and Grid `align-self: stretch` on `.toc`) are active. Fix both cleanly.</div>
@@ -2301,7 +2301,7 @@ Bug: `.toc` scrolls right off the screen and never sticks! Both culprits (`overf
     <div class="viz" data-viz="q11-sticky-debug"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Corner Notification Dot Anchored to an Avatar Without Floating Into the Page Header</p>
     <div class="ascii">Scenario: Place a `12x12px` live presence dot (`online`) on the bottom-right corner of a `40x40px` user avatar button, ensuring a `2px` dark cutout ring separates it from the image and assistive tech gets a clear accessible label.</div>
     <h4 id="11-normal-flow-display-and-positioning-q2-1-baseline-missing-position-relative-on-parent" class="theory-subheading">1. Baseline: Missing <code>position: relative</code> on Parent <span class="sol-complexity">Dot Escapes to Page Corner</span><a class="headerlink" href="#11-normal-flow-display-and-positioning-q2-1-baseline-missing-position-relative-on-parent" title="Permanent link">#</a></h4>
@@ -2448,7 +2448,7 @@ console.log(JSON.stringify(flexDistribute(300, [
                         </div>
                         <div class="part-body" id="body-12-flexbox-one-dimensional-layout-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix the Classic Flexbox Ellipsis Blowout Bug in a File-Attachment Row</p>
     <div class="ascii">Scenario: A 320px chat message card shows `[20px SVG Icon] [Long Filename with ellipsis] [Download Button]`.
 Bug: Long filename `"production-heap-snapshot-2026-12-11-eu-west-1a.heapsnapshot"` refuses to truncate with `...`, crushes the SVG icon to 4px wide, and pushes the Download button off the card!
@@ -2531,7 +2531,7 @@ Fix both defects cleanly.</div>
     <div class="viz" data-viz="q12-flex-min-width-zero"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Card Footer Pinned to Bottom Across Unequal-Height Flex Cards (<code>margin-block-start: auto</code>)</p>
     <div class="ascii">Scenario: Three pricing cards sit side by side in a row. Card 1 has 2 bullet features, Card 2 has 6 bullet features, Card 3 has 3.
 Requirement: All three cards must stretch to match the tallest card's height, AND every card's "Subscribe" button must align flush along the bottom edge.</div>
@@ -2651,7 +2651,7 @@ console.log(JSON.stringify(solveAutoGrid(960, 16, 220, 2, "auto-fit")));  // {"c
                         </div>
                         <div class="part-body" id="body-13-css-grid-two-dimensional-layout-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Intrinsic Zero-Media-Query Card Grid Safe Down to <code>240px</code> Viewports</p>
     <div class="ascii">Scenario: Build a responsive dashboard metric grid where cards are at least `240px` wide, expand to fill rows evenly, and NEVER cause horizontal overflow even on a `260px` split-screen or `200%` zoomed mobile viewport (`240px + 32px padding &gt; 260px`!).</div>
     <h4 id="13-css-grid-two-dimensional-layout-q1-1-baseline-raw-minmax-240px-1fr" class="theory-subheading">1. Baseline: Raw <code>minmax(240px, 1fr)</code> <span class="sol-complexity">Overflows Narrow <code>&lt; 272px</code> Screens</span><a class="headerlink" href="#13-css-grid-two-dimensional-layout-q1-1-baseline-raw-minmax-240px-1fr" title="Permanent link">#</a></h4>
@@ -2695,7 +2695,7 @@ console.log(JSON.stringify(solveAutoGrid(960, 16, 220, 2, "auto-fit")));  // {"c
     <div class="viz" data-viz="q13-intrinsic-grid"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix a Sidebar + <code>&lt;pre&gt;</code> Code Column Layout Blowing Past <code>100%</code> Width (<code>1fr</code> vs <code>minmax(0, 1fr)</code>)</p>
     <div class="ascii">Scenario: A documentation page uses `grid-template-columns: 260px 1fr`. Inside `&lt;main&gt;` sits a `&lt;pre&gt;` with a 140-character log line and `overflow-x: auto`.
 Bug: Instead of `&lt;pre&gt;` scrolling internally, `&lt;main&gt;` expands to `1180px` wide and pushes the whole page horizontally! Fix the Grid track definition.</div>
@@ -2818,7 +2818,7 @@ console.log(matchesMinRem(800, 48, 20)); // false (20px large text -&gt; 960px t
                         </div>
                         <div class="part-body" id="body-14-responsive-design-and-media-queries-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Mobile-First App Shell Refactor Eliminating Fractional-Pixel Dead Zones and Hover Traps</p>
     <div class="ascii">Scenario: Refactor a desktop-first card bar that:
   1. Uses `max-width: 767px` and `min-width: 768px` (breaking at `767.5px` on 125%-scaled Windows laptops).
@@ -2889,7 +2889,7 @@ console.log(matchesMinRem(800, 48, 20)); // false (20px large text -&gt; 960px t
     <div class="viz" data-viz="q14-responsive-hover-gate"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Motion-First Opt-In (<code>prefers-reduced-motion: no-preference</code>) Pattern</p>
     <div class="ascii">Scenario: Write a toast slide-in rule that defaults to a calm instant opacity fade for reduced-motion users, and upgrades to a springy `translateY` slide ONLY when the user has not requested reduced motion.</div>
     <h4 id="14-responsive-design-and-media-queries-q2-1-baseline-unconditional-translatey-24px-slide" class="theory-subheading">1. Baseline: Unconditional <code>translateY(24px)</code> Slide <span class="sol-complexity">Triggers Vestibular Discomfort</span><a class="headerlink" href="#14-responsive-design-and-media-queries-q2-1-baseline-unconditional-translatey-24px-slide" title="Permanent link">#</a></h4>
@@ -3013,7 +3013,7 @@ console.log(resolveCssVar([{}, {}], "--accent", "#2dd4bf"));
                         </div>
                         <div class="part-body" id="body-15-custom-properties-transitions-and-states-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Scoped Multi-Theme Button &amp; Search Bar Using Custom Properties, <code>:focus-visible</code>, and <code>:focus-within</code></p>
     <div class="ascii">Scenario: Build a composite search pill (`&lt;form&gt;` containing an SVG search icon, borderless `&lt;input&gt;`, and "Run" `&lt;button&gt;`) that:
   1. Highlights the entire outer pill border when the inner input is focused (`:focus-within`).
@@ -3115,7 +3115,7 @@ console.log(resolveCssVar([{}, {}], "--accent", "#2dd4bf"));
     <div class="viz" data-viz="q15-focus-within-tokens"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Space-Toggle Trick vs Explicit Token Fallbacks in Component Variants</p>
     <div class="ascii">Scenario: A component author sets `--card-pad: var(--density-pad);` expecting `padding: var(--card-pad, 24px)` to fall back to `24px` when `--density-pad` is undefined. Verify what `padding` actually resolves to and write the clean two-tier token fallback pattern.</div>
     <h4 id="15-custom-properties-transitions-and-states-q2-1-baseline-unbound-intermediate-variable-without-default" class="theory-subheading">1. Baseline: Unbound Intermediate Variable Without Default <span class="sol-complexity">Resolves to Empty / Fallback Chain Trap</span><a class="headerlink" href="#15-custom-properties-transitions-and-states-q2-1-baseline-unbound-intermediate-variable-without-default" title="Permanent link">#</a></h4>
@@ -3303,7 +3303,7 @@ console.log(JSON.stringify(simulateParagraphParse(["&lt;p&gt;", "&lt;div&gt;", "
                         </div>
                         <div class="part-body" id="body-17-html-parsing-and-content-models-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix an SSR Hydration Crash &amp; Broken CSS Selector Caused by Block-in-<code>&lt;p&gt;</code> Auto-Closing</p>
     <div class="ascii">Scenario: A tooltip component renders `&lt;div class="tooltip-box"&gt;` inside a rich-text `&lt;p&gt;` wrapper: `&lt;p class="lead"&gt; Hover &lt;span class="trigger"&gt;SLA&lt;div class="tooltip-box"&gt;99.99%&lt;/div&gt;&lt;/span&gt; for details. &lt;/p&gt;`.
 Bug: Browser splits `&lt;p class="lead"&gt;` right before `&lt;div class="tooltip-box"&gt;`, leaving `" for details. "` outside `.lead` in a plain unstyled text node followed by an empty `&lt;p&gt;&lt;/p&gt;`! Fix the markup so content models stay 100% valid.</div>
@@ -3366,7 +3366,7 @@ Bug: Browser splits `&lt;p class="lead"&gt;` right before `&lt;div class="toolti
     <div class="viz" data-viz="q17-parser-autoclose"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Card With Both Primary Link Navigation and Secondary "Bookmark" Button (No Nested Interactive Elements!)</p>
     <div class="ascii">Scenario: An article card should navigate to `/posts/subgrid` when clicked anywhere on the card, AND contain an independent `&lt;button&gt;` in the corner to bookmark the post.
 Trap: Wrapping `&lt;a href="/posts/subgrid"&gt;...&lt;button&gt;Bookmark&lt;/button&gt;&lt;/a&gt;` violates HTML5's "no interactive content inside &lt;a&gt;" rule and confuses screen readers &amp; click bubbling!
@@ -3428,7 +3428,7 @@ Solve this with valid sibling markup and the stretched-link (`::after`) CSS patt
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Prevent Inline <code>&lt;script type="application/json"&gt;</code> State Payload XSS Ejection</p>
     <div class="ascii">Scenario: Server-side HTML embeds initial JSON state inside `&lt;script id="boot-data" type="application/json"&gt;`. A user sets their display name to `"&lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt;"`.
 Show why raw `JSON.stringify()` gets hijacked by the HTML5 raw-text tokenizer and write the exact serializer fix.</div>
@@ -3542,7 +3542,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-18-accessibility-tree-aria-and-wcag-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Three Fatal Accessibility Bugs: Icon-Only Close Button, Focusable <code>aria-hidden</code>, and Silent Toast</p>
     <div class="ascii">Scenario: Audit a notification drawer with three production WCAG failures:
   1. `&lt;button class="icon-btn"&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;/button&gt;` announces as *"button"* with zero name!
@@ -3597,7 +3597,7 @@ console.log(
     <div class="viz" data-viz="q18-a11y-audit-fixes"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Visually-Hidden (<code>sr-only</code>) Utility Class vs <code>display: none</code></p>
     <div class="ascii">Scenario: A "Skip to main content" link or screen-reader table column header must be invisible visually until focused, yet remain readable in the Accessibility Tree. Explain why `display: none` and `width: 0; height: 0` fail, and write the standard 1x1 clip-path `.sr-only` utility with `:focus-visible` reveal.</div>
     <h4 id="18-accessibility-tree-aria-and-wcag-q2-1-baseline-display-none-or-0x0-box" class="theory-subheading">1. Baseline: <code>display: none</code> or <code>0x0</code> Box <span class="sol-complexity">Stripped From Screen Readers</span><a class="headerlink" href="#18-accessibility-tree-aria-and-wcag-q2-1-baseline-display-none-or-0x0-box" title="Permanent link">#</a></h4>
@@ -3653,7 +3653,7 @@ console.log(
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">WCAG 2.5.3 Label-in-Name Mismatch Bug That Breaks Speech-Recognition Users</p>
     <div class="ascii">Scenario: Five product cards each display a visible `"Buy"` button. To differentiate them for screen readers, a developer adds `aria-label="Purchase Enterprise Plan"` to a button whose visible text says `"Buy"`.
 Explain why speech-control users saying *"Click Buy"* suddenly get stuck, and fix the accessible name so BOTH Voice Control and Screen Readers succeed!</div>
@@ -3762,7 +3762,7 @@ console.log(nextRovingIndex(1, 4, "End"));        // 3
                         </div>
                         <div class="part-body" id="body-19-keyboard-navigation-and-focus-management-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Implement a WAI-ARIA Compliant Roving-<code>tabindex</code> Tablist</p>
     <div class="ascii">Scenario: A 3-tab panel ("Overview", "Metrics", "Logs") currently renders three plain `&lt;button&gt;` tabs that all stay in the `Tab` order and ignore `ArrowLeft`/`ArrowRight`/`Home`/`End`.
 Upgrade it to the full WAI-ARIA `tablist` + roving `tabindex` pattern.</div>
@@ -3854,7 +3854,7 @@ console.log(JSON.stringify(computeTabStates(["overview", "metrics", "logs"], 0, 
     <div class="viz" data-viz="q19-tablist-roving"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Focus Loss to <code>document.body</code> When Deleting an Item From a List</p>
     <div class="ascii">Scenario: Users manage API keys in a list where each row has a "Revoke" button. Pressing `Enter` on "Revoke" removes that `&lt;li&gt;` from the DOM.
 Bug: Immediately after deletion, `document.activeElement` resets to `&lt;body&gt;`, forcing keyboard users to press `Tab` 25 times from the top header to reach the next API key!
@@ -3898,7 +3898,7 @@ console.log(pickPostDeleteFocus([], 0, "keys-heading")); // keys-heading
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Prevent Fixed Sticky Header From Covering Focused Anchors (<code>scroll-margin-top</code> / <code>scroll-padding-top</code>)</p>
     <div class="ascii">Scenario: Your site has a `position: fixed; height: 64px` top navbar. When a keyboard user tabs to an off-screen button or clicks `&lt;a href="#billing"&gt;`, the browser scrolls `#billing` to `y = 0` — hiding it directly underneath the opaque `64px` navbar!
 Fix both anchor jumps and keyboard Tab auto-scrolling in pure CSS.</div>
@@ -4029,7 +4029,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-20-native-dialog-popover-and-details-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Build a Destructive-Action Confirmation Modal With <code>&lt;dialog&gt;</code> + <code>&lt;form method="dialog"&gt;</code> (Avoiding the <code>display: flex</code> Trap!)</p>
     <div class="ascii">Scenario: Replace a 200-line custom React/JS portal modal (which suffers from background Tab leaks and clipped `overflow: hidden` parents) with a native `&lt;dialog&gt;` confirmation modal that returns `"confirm"` or `"cancel"`, dims the screen via `::backdrop`, and stays hidden when closed.</div>
     <h4 id="20-native-dialog-popover-and-details-q1-1-baseline-unscoped-dialog-display-flex-or-custom-z-index-div" class="theory-subheading">1. Baseline: Unscoped <code>dialog { display: flex }</code> or Custom <code>z-index</code> Div <span class="sol-complexity">Closed Dialog Visible / Focus Leak</span><a class="headerlink" href="#20-native-dialog-popover-and-details-q1-1-baseline-unscoped-dialog-display-flex-or-custom-z-index-div" title="Permanent link">#</a></h4>
@@ -4094,7 +4094,7 @@ console.log(
     <div class="viz" data-viz="q20-dialog-top-layer"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Zero-JavaScript Light-Dismiss User Menu Inside an <code>overflow: hidden</code> Table Row (<code>popover</code>)</p>
     <div class="ascii">Scenario: Inside a data table row clipped by `overflow: hidden`, each row has a `"•••"` actions trigger opening a menu that must:
   1. Escape the container's `overflow: hidden` without JS portals.
@@ -4150,7 +4150,7 @@ console.log(
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Exclusive Zero-JS FAQ Accordion That Reveals Automatically on Browser <code>Ctrl+F</code> (<code>&lt;details name="..."&gt;</code>)</p>
     <div class="ascii">Scenario: Build a 3-item FAQ accordion where opening one question automatically closes any currently open question, keyboard `Enter`/`Space` works natively, and browser Find-in-Page (`Cmd/Ctrl + F`) expands hidden answers automatically when matching text sits inside.</div>
     <h4 id="20-native-dialog-popover-and-details-q3-1-baseline-custom-js-accordion-with-display-none-answer-panels" class="theory-subheading">1. Baseline: Custom JS Accordion With <code>display: none</code> Answer Panels <span class="sol-complexity">Breaks <code>Ctrl+F</code> Find-in-Page</span><a class="headerlink" href="#20-native-dialog-popover-and-details-q3-1-baseline-custom-js-accordion-with-display-none-answer-panels" title="Permanent link">#</a></h4>
@@ -4285,7 +4285,7 @@ console.log(JSON.stringify(checkValidityState("abc", { required: true, minLength
                         </div>
                         <div class="part-body" id="body-21-advanced-forms-and-validation-lifecycle-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix the <code>setCustomValidity</code> Permanent-Lockout Bug in a Password-Confirmation Form</p>
     <div class="ascii">Scenario: On a signup form (`new-password`), a developer validates matching passwords by calling `confirmInput.setCustomValidity("Passwords do not match")` on mismatch, but forgets to reset it when the user fixes the typo!
 Result: Even when both fields match identically, `form.checkValidity()` returns `false` forever! Write the complete password + passkey-friendly markup and pure validation logic.</div>
@@ -4360,7 +4360,7 @@ console.log(JSON.stringify(syncConfirmValidity("correct-horse-99", "correct-hors
     <div class="viz" data-viz="q21-custom-validity"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Multi-Action Form With <code>"Save Draft"</code> Bypassing Validation (<code>formnovalidate</code>) and <code>"Publish"</code> Enforcing It</p>
     <div class="ascii">Scenario: A CMS article editor has required fields (`title`, `slug`, `summary`). Clicking `"Publish"` must validate every required field; clicking `"Save Draft"` inside the SAME `&lt;form&gt;` must submit partial unfinished work to `/articles/draft` without failing validation or needing JavaScript hacks.</div>
     <h4 id="21-advanced-forms-and-validation-lifecycle-q2-1-baseline-two-separate-forms-or-js-cloned-hidden-inputs" class="theory-subheading">1. Baseline: Two Separate Forms or JS-Cloned Hidden Inputs <span class="sol-complexity">Duplicated State Bug</span><a class="headerlink" href="#21-advanced-forms-and-validation-lifecycle-q2-1-baseline-two-separate-forms-or-js-cloned-hidden-inputs" title="Permanent link">#</a></h4>
@@ -4410,7 +4410,7 @@ form {
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Double-Submit Prevention Without Dropping Keyboard Focus (<code>aria-disabled</code> vs <code>disabled</code>)</p>
     <div class="ascii">Scenario: When a user presses `Enter` on `"Pay $49.00"`, setting `btn.disabled = true` prevents double-charging — BUT immediately blurs the button, dropping screen-reader &amp; keyboard focus to `document.body`!
 Keep focus anchored on the submitting button while blocking duplicate submissions.</div>
@@ -4536,7 +4536,7 @@ console.log(JSON.stringify(ringDashOffset(40, 75))); // {"circumference":251.33,
                         </div>
                         <div class="part-body" id="body-22-inline-svg-viewbox-and-styling-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Pure-CSS Animated Gauge / Sparkline Path Using <code>pathLength="100"</code> (Zero JS <code>getTotalLength()</code>)</p>
     <div class="ascii">Scenario: Animate a curved telemetry latency line drawing itself smoothly from `0%` to `100%` and drive a circular health meter to `82%` purely via CSS `--score: 82`, without running client JS to measure `path.getTotalLength()`.</div>
     <h4 id="22-inline-svg-viewbox-and-styling-q1-1-baseline-hardcoded-pixel-stroke-dasharray-guessing" class="theory-subheading">1. Baseline: Hardcoded Pixel <code>stroke-dasharray</code> Guessing <span class="sol-complexity">Over-Draws or Under-Draws Curve</span><a class="headerlink" href="#22-inline-svg-viewbox-and-styling-q1-1-baseline-hardcoded-pixel-stroke-dasharray-guessing" title="Permanent link">#</a></h4>
@@ -4601,7 +4601,7 @@ console.log(JSON.stringify(ringDashOffset(40, 75))); // {"circumference":251.33,
     <div class="viz" data-viz="q22-svg-pathlength"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Disappearing Gradient Icons Caused by Duplicate Inline SVG <code>&lt;defs&gt;</code> IDs + <code>display: none</code> Tabs</p>
     <div class="ascii">Scenario: Two dashboard widgets inline the same designer-exported SVG containing `&lt;linearGradient id="a"&gt;` and `fill="url(#a)"`. Widget 1 sits inside a collapsed `display: none` mobile drawer; Widget 2 sits visible on the main header.
 Mystery bug: On mobile, Widget 2's icon disappears completely! Explain the exact DOM `url(#a)` resolution failure and fix it.</div>
@@ -4656,7 +4656,7 @@ header svg {
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Fix Wobbling Off-Center Rotation on an SVG Gear Sub-Group (<code>transform-box: fill-box</code>)</p>
     <div class="ascii">Scenario: Inside a `240x120` architecture diagram `&lt;svg viewBox="0 0 240 120"&gt;`, a gear `&lt;g class="gear"&gt;` sits at `(180, 60)`. Applying `.gear { transform: rotate(45deg); transform-origin: center; }` flings the gear off-canvas instead of spinning it in place around `(180, 60)`! Fix the CSS transform reference box.</div>
     <h4 id="22-inline-svg-viewbox-and-styling-q3-1-baseline-default-svg-transform-box-view-box" class="theory-subheading">1. Baseline: Default SVG <code>transform-box: view-box</code> <span class="sol-complexity">Rotates Around <code>(120, 60)</code> Canvas Center!</span><a class="headerlink" href="#22-inline-svg-viewbox-and-styling-q3-1-baseline-default-svg-transform-box-view-box" title="Permanent link">#</a></h4>
@@ -4804,7 +4804,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-23-cascade-layers-and-scope-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Tame a High-Specificity Third-Party Widget Stylesheet Without <code>!important</code> (<code>@layer</code>)</p>
     <div class="ascii">Scenario: You integrate a third-party calendar stylesheet containing `#dp-root table.dp-grid td.dp-cell.is-today { background: #ff0055; }` — specificity `(1, 3, 2)`.
 Design a layered entry stylesheet where your single-class design-system override `.dp-today-brand { background: #2dd4bf; }` `(0, 1, 0)` wins cleanly without IDs or `!important`.</div>
@@ -4865,7 +4865,7 @@ Design a layered entry stylesheet where your single-class design-system override
     <div class="viz" data-viz="q23-layer-architecture"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Nested Light-Inside-Dark-Inside-Light Theme Bleeding Using <code>@scope</code> Proximity</p>
     <div class="ascii">Scenario: A page nests `&lt;div class="theme-light"&gt;` -&gt; `&lt;div class="theme-dark"&gt;` -&gt; `&lt;div class="theme-light"&gt;` -&gt; `&lt;p&gt;Caption&lt;/p&gt;`.
 Bug with traditional CSS: Because `.theme-dark p` appears *later* in the stylesheet than `.theme-light p` and both tie at specificity `(0, 1, 1)`, the innermost `.theme-light` card's `&lt;p&gt;` still renders light-on-light unreadable text from the outer `.theme-dark p` rule!
@@ -4911,7 +4911,7 @@ Solve this cleanly with `@scope` proximity (and compare with CSS custom property
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Donut Scoping (<code>@scope (.accordion-panel) to (.embedded-preview)</code>) Preventing Typography Bleed Into Live Sandboxes</p>
     <div class="ascii">Scenario: A documentation `.prose` container styles `p`, `ul`, and `table` with generous article margins. Inside `.prose`, live UI demo boxes `.demo-stage` get corrupted by `.prose ul` and `.prose table` rules! Stop `.prose` styles at the `.demo-stage` boundary without writing reset overrides for every tag.</div>
     <h4 id="23-cascade-layers-and-scope-q3-1-baseline-prose-ul-descendant-bleed-manual-demo-stage-ul-undoing" class="theory-subheading">1. Baseline: <code>.prose ul</code> Descendant Bleed + Manual <code>.demo-stage ul</code> Undoing <span class="sol-complexity">Fragile Whack-a-Mole Resets</span><a class="headerlink" href="#23-cascade-layers-and-scope-q3-1-baseline-prose-ul-descendant-bleed-manual-demo-stage-ul-undoing" title="Permanent link">#</a></h4>
@@ -5040,7 +5040,7 @@ console.log(JSON.stringify(matchNthOfSelector(tableRows, (r) =&gt; r.visible, 2,
                         </div>
                         <div class="part-body" id="body-24-relational-selectors-has-and-pseudo-elements-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Self-Adapting Card &amp; Form Field Architecture With <code>:has()</code> (Zero Prop-Drilling Classes)</p>
     <div class="ascii">Scenario: Build a `.feature-card` and `.form-row` that automatically:
   1. Switch `.feature-card` into a 2-column horizontal split (`200px 1fr`) ONLY when a `&lt;figure&gt;` child is present.
@@ -5116,7 +5116,7 @@ console.log(JSON.stringify(matchNthOfSelector(tableRows, (r) =&gt; r.visible, 2,
     <div class="viz" data-viz="q24-has-adaptive-card"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Broken Zebra-Table Striping When Client-Side Search Hides Rows (<code>:nth-child(even of :not([hidden]))</code>)</p>
     <div class="ascii">Scenario: A log viewer table uses `tbody tr:nth-child(even) { background: #171c22; }` and hides non-matching rows by toggling the HTML `hidden` attribute.
 Bug: When rows 2, 4, and 6 are `hidden`, remaining visible rows 1, 3, 5, and 7 are ALL odd — so zebra striping vanishes completely! Fix it in one pure-CSS selector.</div>
@@ -5159,7 +5159,7 @@ tbody tr:nth-child(even of :not([hidden])) {
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Screen-Reader-Safe Decorative Pseudo-Element Badges &amp; Safari <code>list-style: none</code> Preservation</p>
     <div class="ascii">Scenario: Fix two accessibility regressions introduced by CSS styling:
   1. `.external-link::after { content: " ↗"; }` makes VoiceOver announce *"Docs north-east arrow, link"* on every external link!
@@ -5276,7 +5276,7 @@ console.log(compareStackingOrder([0, 99999], [1])); // B paints on top
                         </div>
                         <div class="part-body" id="body-25-formatting-contexts-and-stacking-contexts-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a <code>z-index: -1</code> Decorative Highlight Pill Disappearing Behind the Page Background (<code>isolation: isolate</code>)</p>
     <div class="ascii">Scenario: You style an accented heading `.highlight-heading` with a skewed teal `::before` bar behind the letters using `z-index: -1`.
 Bug: Inside an opaque `#11151a` `.feature-panel`, setting `z-index: -1` on `::before` pushes the teal bar BEHIND `.feature-panel`'s dark background so it vanishes completely!
@@ -5341,7 +5341,7 @@ Fix it cleanly in one dedicated CSS property without inventing fake `z-index: 1`
     <div class="viz" data-viz="q25-isolation-stacking"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Diagnose &amp; Untrap a Dropdown Menu Covered by the Next Card Despite <code>z-index: 9999</code></p>
     <div class="ascii">Scenario: In a vertical list of `.metric-row` cards, every `.metric-row` had `animation: fadeIn 200ms forwards` finishing at `transform: translateY(0)`. Opening Row 1's `.autocomplete-menu` (`z-index: 9999`) renders UNDERNEATH Row 2!
 Identify the invisible culprit and show two clean fixes.</div>
@@ -5414,7 +5414,7 @@ Identify the invisible culprit and show two clean fixes.</div>
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Eliminate the Mysterious <code>4px</code> Phantom Bottom Gap Inside Image Thumbnail Wrappers (IFC Baseline)</p>
     <div class="ascii">Scenario: `&lt;figure class="avatar-frame"&gt;&lt;img src="ada.avif" width="64" height="64" alt="Ada" /&gt;&lt;/figure&gt;` has `border: 1px solid #28303a`. Instead of measuring `66px` tall (`64 + 2`), `.avatar-frame` renders `70px` tall with a `4px` empty strip below the image! Explain why IFC causes this and fix it.</div>
     <h4 id="25-formatting-contexts-and-stacking-contexts-q3-1-baseline-default-img-display-inline-aligned-to-text-baseline" class="theory-subheading">1. Baseline: Default <code>img { display: inline }</code> Aligned to Text Baseline <span class="sol-complexity"><code>+4px</code> Descender Gap</span><a class="headerlink" href="#25-formatting-contexts-and-stacking-contexts-q3-1-baseline-default-img-display-inline-aligned-to-text-baseline" title="Permanent link">#</a></h4>
@@ -5522,7 +5522,7 @@ console.log(solveFitContent(90, 420, 60));  // 90  (floors at min-content)
                         </div>
                         <div class="part-body" id="body-26-intrinsic-sizing-and-logical-properties-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Internationalize an English-Only Callout &amp; Icon Button Bar for RTL (<code>dir="rtl"</code>) With Zero Duplicate Rules</p>
     <div class="ascii">Scenario: An existing callout uses `border-left: 3px solid #2dd4bf; padding-left: 16px; text-align: left;` and a `"Next →"` button uses `margin-left: auto;` with a right-pointing SVG arrow.
 Bug when `&lt;html lang="ar" dir="rtl"&gt;` renders: the accent stripe stays stuck on the left (at the end of Arabic lines instead of the start!), `"Next"` stays pinned to the wrong side, and the arrow points backward! Refactor to pure logical properties + `:dir(rtl)`.</div>
@@ -5589,7 +5589,7 @@ Bug when `&lt;html lang="ar" dir="rtl"&gt;` renders: the accent stripe stays stu
     <div class="viz" data-viz="q26-logical-rtl"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Auto-Wrap <code>&lt;figcaption&gt;</code> Strictly to Unknown Variable Image Width (<code>min-content</code> Trick)</p>
     <div class="ascii">Scenario: Authors upload diagrams of varying widths (`280px`, `440px`, `520px`) inside `&lt;figure&gt;&lt;img&gt;&lt;figcaption&gt;Long 3-sentence caption...&lt;/figcaption&gt;&lt;/figure&gt;`.
 Goal: Without hardcoding pixel widths per figure, force `&lt;figcaption&gt;` to wrap to the exact width of its sibling `&lt;img&gt;` (while never overflowing narrow mobile screens).</div>
@@ -5640,7 +5640,7 @@ Goal: Without hardcoding pixel widths per figure, force `&lt;figcaption&gt;` to 
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Shrink-Wrapped Centered Chat Bubble That Wraps Cleanly Past <code>75%</code> Width (<code>fit-content</code>)</p>
     <div class="ascii">Scenario: A chat message bubble saying `"Got it!"` should shrink-wrap tightly to `~72px` wide, whereas a 40-word reply should grow up to `min(75%, 36rem)` and wrap cleanly onto multiple lines.</div>
     <h4 id="26-intrinsic-sizing-and-logical-properties-q3-1-baseline-fixed-width-75-or-unbounded-max-content" class="theory-subheading">1. Baseline: Fixed <code>width: 75%</code> or Unbounded <code>max-content</code> <span class="sol-complexity">Giant Empty Short Bubble or Overflow</span><a class="headerlink" href="#26-intrinsic-sizing-and-logical-properties-q3-1-baseline-fixed-width-75-or-unbounded-max-content" title="Permanent link">#</a></h4>
@@ -5758,7 +5758,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-27-advanced-grid-subgrid-and-named-lines-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Align Card Headers, Badges, Descriptions, and Price Footers Horizontally Across a Responsive Grid (<code>subgrid</code>)</p>
     <div class="ascii">Scenario: Build a responsive `auto-fit` pricing card grid where each `&lt;article class="tier-card"&gt;` has `&lt;header&gt;`, `&lt;div class="tier-body"&gt;`, and `&lt;footer&gt;`. Regardless of whether cards wrap into 3 columns on desktop, 2 columns on tablet, or 1 column on mobile, every card on the same horizontal row must align its `&lt;header&gt;`, `.tier-body`, and `&lt;footer&gt;` tracks!</div>
     <h4 id="27-advanced-grid-subgrid-and-named-lines-q1-1-baseline-independent-flex-column-cards" class="theory-subheading">1. Baseline: Independent Flex Column Cards <span class="sol-complexity">Titles &amp; Dividers Misaligned Across Siblings</span><a class="headerlink" href="#27-advanced-grid-subgrid-and-named-lines-q1-1-baseline-independent-flex-column-cards" title="Permanent link">#</a></h4>
@@ -5838,7 +5838,7 @@ console.log(
     <div class="viz" data-viz="q27-subgrid-cards"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Replace <code>100vw</code> Negative-Margin Full-Bleed Hack With Named-Line Breakout Article Grid</p>
     <div class="ascii">Scenario: Long-form blog posts need `65ch` centered prose, slightly wider `85ch` code blocks (`.popout`), and edge-to-edge full-bleed callout banners (`.full-bleed`) — WITHOUT the `width: 100vw; margin-left: calc(50% - 50vw)` bug that creates a `15px` horizontal scrollbar on Windows/Linux desktops!</div>
     <h4 id="27-advanced-grid-subgrid-and-named-lines-q2-1-baseline-width-100vw-margin-left-calc-50-50vw" class="theory-subheading">1. Baseline: <code>width: 100vw; margin-left: calc(50% - 50vw)</code> <span class="sol-complexity">15px Horizontal Scrollbar Bug!</span><a class="headerlink" href="#27-advanced-grid-subgrid-and-named-lines-q2-1-baseline-width-100vw-margin-left-calc-50-50vw" title="Permanent link">#</a></h4>
@@ -5899,7 +5899,7 @@ console.log(
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Why <code>grid-auto-flow: dense</code> Fails WCAG 2.4.3 on Interactive Dashboards (and Safe Visual Alternatives)</p>
     <div class="ascii">Scenario: A dashboard renders 6 focusable widget cards where Card #3 spans 2 columns, leaving a 1-column hole on Row 1. Enabling `grid-auto-flow: dense` pulls Card #4 visually up into Row 1 BEFORE Card #3.
 Show what happens when a keyboard user presses `Tab` through Cards 1 -&gt; 2 -&gt; 3 -&gt; 4 and how to fix layout density without scrambling focus order.</div>
@@ -6023,7 +6023,7 @@ console.log(resolveCardLayout(1440, 300, "container")); // compact-stack (FITS 3
                         </div>
                         <div class="part-body" id="body-28-container-queries-size-and-style-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Build a Drop-Anywhere <code>&lt;EpisodeCard&gt;</code> That Adapts Across Sidebar (<code>260px</code>), Grid (<code>440px</code>), and Hero (<code>760px</code>) Slots</p>
     <div class="ascii">Scenario: One `&lt;EpisodeCard&gt;` HTML markup appears in three places simultaneously on a `1440px` desktop page: a `260px` sidebar, a `440px` 2-column grid, and a `760px` featured slot.
 Requirements:
@@ -6111,7 +6111,7 @@ Requirements:
     <div class="viz" data-viz="q28-container-card"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix a Flex Item Collapsing to <code>0px</code> Wide When <code>container-type: inline-size</code> Is Added</p>
     <div class="ascii">Scenario: Inside `&lt;div style="display: flex"&gt;`, a developer adds `container-type: inline-size` directly to `&lt;div class="main-col"&gt;` without `flex: 1` or `width`. Suddenly `.main-col` collapses to `0px` wide! Explain why size containment causes this and fix it.</div>
     <h4 id="28-container-queries-size-and-style-q2-1-baseline-unflexed-flex-item-with-container-type-inline-size" class="theory-subheading">1. Baseline: Unflexed Flex Item With <code>container-type: inline-size</code> <span class="sol-complexity">Collapses to <code>0px</code> Width!</span><a class="headerlink" href="#28-container-queries-size-and-style-q2-1-baseline-unflexed-flex-item-with-container-type-inline-size" title="Permanent link">#</a></h4>
@@ -6163,7 +6163,7 @@ Requirements:
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Semantic Token-Driven Alerts Using Container Style Queries (<code>@container style(--status: critical)</code>)</p>
     <div class="ascii">Scenario: Allow consumers to write `&lt;aside class="status-banner" style="--status: critical"&gt;` and have inner `.banner-icon`, `.banner-badge`, and border accents reconfigure from one custom-property declaration.</div>
     <h4 id="28-container-queries-size-and-style-q3-1-baseline-scattering-multiple-modifier-classes-across-children" class="theory-subheading">1. Baseline: Scattering Multiple Modifier Classes Across Children <span class="sol-complexity">Verbose Coupling</span><a class="headerlink" href="#28-container-queries-size-and-style-q3-1-baseline-scattering-multiple-modifier-classes-across-children" title="Permanent link">#</a></h4>
@@ -6288,7 +6288,7 @@ console.log(JSON.stringify(pickAnchorPlacement({ top: 700, bottom: 740 }, 160, 8
                         </div>
                         <div class="part-body" id="body-29-anchor-positioning-and-overlays-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Zero-JS Top-Layer Combobox Menu Matching Trigger Width &amp; Auto-Flipping Near Viewport Bottom</p>
     <div class="ascii">Scenario: Attach a `[popover]` listbox to a `"Select Region"` trigger button so that:
   1. It escapes any ancestor `overflow: hidden` container (Top Layer).
@@ -6355,7 +6355,7 @@ console.log(JSON.stringify(pickAnchorPlacement({ top: 700, bottom: 740 }, 160, 8
     <div class="viz" data-viz="q29-anchor-flip"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix the Top-Layer <code>[popover]</code> <code>margin: auto</code> Centering Conflict With Anchor Positioning</p>
     <div class="ascii">Scenario: You set `position-anchor: --btn; position-area: block-end;` on a `&lt;div popover&gt;` tooltip, yet in Chrome/Safari the tooltip sits awkwardly centered or stretched instead of hugging `--btn`!
 Identify the User-Agent stylesheet property on `[popover]` causing this and fix it.</div>
@@ -6398,7 +6398,7 @@ Identify the User-Agent stylesheet property on `[popover]` causing this and fix 
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Scope Duplicate <code>--item-anchor</code> Names Inside Reusable List Cards (<code>anchor-scope</code>)</p>
     <div class="ascii">Scenario: Ten `&lt;UserRow&gt;` components on the same page each set `.avatar { anchor-name: --row-avatar; }` and `.hover-card { position-anchor: --row-avatar; }`.
 Bug: Because `--row-avatar` collides across all 10 rows, every row's `.hover-card` tethers to the **last** (10th) row's avatar! Scope `--row-avatar` locally per row in one CSS property without generating random JS UUIDs.</div>
@@ -6540,7 +6540,7 @@ console.log(JSON.stringify(applyTransform2D([0, 0], [{ type: "rotateDeg", deg: 9
                         </div>
                         <div class="part-body" id="body-30-transforms-and-3d-perspective-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Hover <code>scale</code> Wiping Out Centered <code>translate</code> Positioning Using Individual Transform Properties</p>
     <div class="ascii">Scenario: A floating `"Play Demo"` pill button sits dead-center over a video thumbnail via `position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);`.
 Bug: Adding `.play-btn:hover { transform: scale(1.08); }` makes the button jump violently down-and-right by `50%` of its size on hover! Fix it cleanly.</div>
@@ -6601,7 +6601,7 @@ Bug: Adding `.play-btn:hover { transform: scale(1.08); }` makes the button jump 
     <div class="viz" data-viz="q30-transform-order-3d"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Accessible Two-Sided 3D Flipping Study Flashcard (Avoiding the <code>overflow: hidden</code> Flattening Bug!)</p>
     <div class="ascii">Scenario: Build a 3D study flashcard with a Front question and Back answer that flips `180deg` along the Y-axis when toggled (and falls back to an opacity swap under `prefers-reduced-motion: reduce`). Avoid the spec trap where `overflow: hidden` on the `preserve-3d` wrapper flattens 3D space!</div>
     <h4 id="30-transforms-and-3d-perspective-q2-1-baseline-overflow-hidden-placed-directly-on-preserve-3d-wrapper" class="theory-subheading">1. Baseline: <code>overflow: hidden</code> Placed Directly on <code>preserve-3d</code> Wrapper <span class="sol-complexity">Cancels 3D &amp; Shows Reversed Text!</span><a class="headerlink" href="#30-transforms-and-3d-perspective-q2-1-baseline-overflow-hidden-placed-directly-on-preserve-3d-wrapper" title="Permanent link">#</a></h4>
@@ -6678,7 +6678,7 @@ Bug: Adding `.play-btn:hover { transform: scale(1.08); }` makes the button jump 
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Scale-Origin Animated Underline Sweep (<code>transform-origin: left</code> → <code>right</code>)</p>
     <div class="ascii">Scenario: Create a 60fps compositor-driven link underline that sweeps in from left-to-right on `:hover` and sweeps out toward the right edge on mouse leave — using ONLY `scaleX()` and `transform-origin` (zero `width: 0 -&gt; 100%` layout reflows!).</div>
     <h4 id="30-transforms-and-3d-perspective-q3-1-baseline-animating-width-0-to-width-100" class="theory-subheading">1. Baseline: Animating <code>width: 0%</code> to <code>width: 100%</code> <span class="sol-complexity">Main-Thread Layout Every Frame</span><a class="headerlink" href="#30-transforms-and-3d-perspective-q3-1-baseline-animating-width-0-to-width-100" title="Permanent link">#</a></h4>
@@ -6806,7 +6806,7 @@ console.log([0, 0.24, 0.25, 0.5, 0.99, 1].map((t) =&gt; evalStepsEnd(t, 4)));
                         </div>
                         <div class="part-body" id="body-31-keyframe-animations-and-starting-style-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Pure-CSS Enter + Exit Transition on Native <code>&lt;dialog&gt;</code> &amp; <code>::backdrop</code> (<code>@starting-style</code> + <code>overlay</code> + <code>allow-discrete</code>)</p>
     <div class="ascii">Scenario: Animate a native `&lt;dialog&gt;` and its `::backdrop` smoothly in AND out over `200ms` without writing any JavaScript `closing` class timers — avoiding both the source-order trap on `@starting-style` and the missing `overlay` Top-Layer drop trap!</div>
     <h4 id="31-keyframe-animations-and-starting-style-q1-1-baseline-naive-transition-opacity-200ms-on-dialog" class="theory-subheading">1. Baseline: Naive <code>transition: opacity 200ms</code> on <code>&lt;dialog&gt;</code> <span class="sol-complexity">Snaps Open &amp; Vanishes Instantly on Close</span><a class="headerlink" href="#31-keyframe-animations-and-starting-style-q1-1-baseline-naive-transition-opacity-200ms-on-dialog" title="Permanent link">#</a></h4>
@@ -6882,7 +6882,7 @@ console.log([0, 0.24, 0.25, 0.5, 0.99, 1].map((t) =&gt; evalStepsEnd(t, 4)));
     <div class="viz" data-viz="q31-dialog-discrete-anim"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Staggered Card Entrance Flash Caused by Missing <code>animation-fill-mode: backwards</code></p>
     <div class="ascii">Scenario: Four dashboard cards stagger in using `--i: 0..3` and `animation: cardRise 320ms ease calc(var(--i) * 80ms)`.
 Bug: Cards 1, 2, and 3 sit visibly at `opacity: 1` for `80ms–240ms`, suddenly vanish to `opacity: 0`, and then animate up! Fix the flash without trapping permanent stacking contexts after completion.</div>
@@ -6934,7 +6934,7 @@ Bug: Cards 1, 2, and 3 sit visibly at `opacity: 1` for `80ms–240ms`, suddenly 
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Smooth Loading Skeleton Shimmer Without Main-Thread Repaints (<code>translateX</code> Over <code>background-position</code>)</p>
     <div class="ascii">Scenario: 24 skeleton placeholder cards animate a shimmer highlight while data loads. Compare animating `background-position` (paint on every frame × 24 cards) against a composited `::after` `translateX` sheen.</div>
     <h4 id="31-keyframe-animations-and-starting-style-q3-1-baseline-animating-background-position-200-0-200-0" class="theory-subheading">1. Baseline: Animating <code>background-position: -200% 0 -&gt; 200% 0</code> <span class="sol-complexity">Continuous Main-Thread Repaint</span><a class="headerlink" href="#31-keyframe-animations-and-starting-style-q3-1-baseline-animating-background-position-200-0-200-0" title="Permanent link">#</a></h4>
@@ -7057,7 +7057,7 @@ console.log(viewCoverProgress(-200, 200, 800)); // 1    (bottom edge just cleare
                         </div>
                         <div class="part-body" id="body-32-scroll-driven-animations-and-view-transitions-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Replace a Main-Thread JS Scroll-Progress Listener With a 6-Line Compositor <code>scroll(root)</code> Bar</p>
     <div class="ascii">Scenario: A documentation reader currently runs `window.addEventListener("scroll", () =&gt; { bar.style.width = ... })` on every scroll event, triggering main-thread style + layout work.
 Rewrite it as an off-main-thread GPU `scaleX` scroll-driven animation with `@supports` progressive enhancement and `prefers-reduced-motion` safety.</div>
@@ -7111,7 +7111,7 @@ Rewrite it as an off-main-thread GPU `scaleX` scroll-driven animation with `@sup
     <div class="viz" data-viz="q32-scroll-view-morph"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix an Aborted View Transition Caused by Duplicate <code>view-transition-name</code> Across a Card Grid</p>
     <div class="ascii">Scenario: A developer writes `.album-thumb { view-transition-name: album-art; }` on a grid of 12 visible album cards so clicking any card morphs into `/albums/42`'s `.album-hero { view-transition-name: album-art; }`.
 Bug: Clicking any card does NOTHING (transition aborts silently with `InvalidStateError: Duplicate view-transition-name: album-art`)! Fix both the MPA `@view-transition` rule and unique/active naming.</div>
@@ -7161,7 +7161,7 @@ Bug: Clicking any card does NOTHING (transition aborts silently with `InvalidSta
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Scroll-Triggered Card Reveal Using <code>animation-timeline: view()</code> + <code>entry</code> Range (Zero <code>IntersectionObserver</code>)</p>
     <div class="ascii">Scenario: Fade and lift feature cards cleanly into view as they enter the bottom `25%` of the viewport (`entry 10% entry 90%`) without shipping a JavaScript `IntersectionObserver`, while guaranteeing cards remain 100% visible on browsers without `view()` or when reduced motion is enabled.</div>
     <h4 id="32-scroll-driven-animations-and-view-transitions-q3-1-baseline-defaulting-card-opacity-0-waiting-for-js-intersectionobserver" class="theory-subheading">1. Baseline: Defaulting <code>.card { opacity: 0 }</code> Waiting for JS <code>IntersectionObserver</code> <span class="sol-complexity">Blank Page When JS Fails!</span><a class="headerlink" href="#32-scroll-driven-animations-and-view-transitions-q3-1-baseline-defaulting-card-opacity-0-waiting-for-js-intersectionobserver" title="Permanent link">#</a></h4>
@@ -7283,7 +7283,7 @@ console.log(JSON.stringify(computeObjectFitCover(1600, 900, 300, 300)));
                         </div>
                         <div class="part-body" id="body-33-filters-blend-modes-clipping-and-masking-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Cast a True Contour Shadow Around a <code>clip-path</code> Chamfered Badge Without Clipping Its Own Shadow</p>
     <div class="ascii">Scenario: A sci-fi status card uses `clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)` to bevel its top-right corner, and needs a soft dark shadow hugging that beveled diagonal edge.
 Fix the missing-shadow bug caused by putting `box-shadow` on the clipped element itself.</div>
@@ -7325,7 +7325,7 @@ Fix the missing-shadow bug caused by putting `box-shadow` on the clipped element
     <div class="viz" data-viz="q33-clip-drop-shadow"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Theme-Agnostic Feathered Edge Fade on a Horizontal Tag Strip (<code>mask-image</code> vs Solid Color Overlay)</p>
     <div class="ascii">Scenario: A horizontally scrollable filter-pill strip sits over a multi-color hero gradient. Adding a `::after` `linear-gradient(to right, transparent, #0b0d10)` draws an ugly dark rectangle smudge over the gradient and breaks light mode! Replace it with a true alpha `mask-image`.</div>
     <h4 id="33-filters-blend-modes-clipping-and-masking-q2-1-baseline-hardcoded-background-color-after-scrim" class="theory-subheading">1. Baseline: Hardcoded Background-Color <code>::after</code> Scrim <span class="sol-complexity">Draws Ugly Opaque Smudge Over Gradients</span><a class="headerlink" href="#33-filters-blend-modes-clipping-and-masking-q2-1-baseline-hardcoded-background-color-after-scrim" title="Permanent link">#</a></h4>
@@ -7367,7 +7367,7 @@ Fix the missing-shadow bug caused by putting `box-shadow` on the clipped element
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Fix Broken <code>clip-path: polygon()</code> Transition That Snaps Instantly Instead of Morphing</p>
     <div class="ascii">Scenario: Transitioning `.panel` from a 3-vertex triangle `polygon(50% 0%, 100% 100%, 0% 100%)` to a 4-vertex full rectangle `polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)` snaps abruptly at `50%` duration instead of morphing smoothly! Fix the vertex topology.</div>
     <h4 id="33-filters-blend-modes-clipping-and-masking-q3-1-baseline-mismatched-3-vertex-vs-4-vertex-polygons" class="theory-subheading">1. Baseline: Mismatched <code>3</code>-Vertex vs <code>4</code>-Vertex Polygons <span class="sol-complexity">Discrete Snap Fallback</span><a class="headerlink" href="#33-filters-blend-modes-clipping-and-masking-q3-1-baseline-mismatched-3-vertex-vs-4-vertex-polygons" title="Permanent link">#</a></h4>
@@ -7488,7 +7488,7 @@ console.log(estimateLayerVramMB(400, 300, 2, 200));
                         </div>
                         <div class="part-body" id="body-34-rendering-pipeline-reflow-repaint-and-compositor-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Eliminate <code>180ms</code> Main-Thread Freeze Caused by Interleaved DOM Reads and Writes (Layout Thrashing)</p>
     <div class="ascii">Scenario: A Masonry-like equalizer function loops over 150 `.row-pair` elements, measuring `row.firstElementChild.offsetHeight` and writing `row.lastElementChild.style.minHeight = h + "px"` inside the same loop!
 DevTools Performance flamechart shows 150 purple **"Forced reflow"** warning triangles totaling `180ms`. Refactor to batch reads before writes (and note the pure-CSS Grid replacement!).</div>
@@ -7555,7 +7555,7 @@ console.log(JSON.stringify(simulateBatchedPasses([48, 64, 52, 80, 44])));
     <div class="viz" data-viz="q34-layout-thrash-flip"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Animate a Task Card Moving Between Kanban Columns Using Pure-Compositor FLIP</p>
     <div class="ascii">Scenario: When a user clicks `"Move to Done"`, `doneList.append(taskCard)` teleports the DOM node instantaneously from `(x: 24, y: 120)` to `(x: 364, y: 80)`. Implement the exact FLIP (`First -&gt; Last -&gt; Invert -&gt; Play`) calculation to glide the card smoothly across columns on the GPU compositor with zero mid-flight reflows.</div>
     <h4 id="34-rendering-pipeline-reflow-repaint-and-compositor-q2-1-baseline-instant-dom-append-teleportation" class="theory-subheading">1. Baseline: Instant DOM <code>.append()</code> Teleportation <span class="sol-complexity">Jarring Eye-Tracking Jump</span><a class="headerlink" href="#34-rendering-pipeline-reflow-repaint-and-compositor-q2-1-baseline-instant-dom-append-teleportation" title="Permanent link">#</a></h4>
@@ -7595,7 +7595,7 @@ console.log(JSON.stringify(buildFlipKeyframes({ x: 24, y: 120 }, { x: 364, y: 80
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Fix Mobile Safari GPU Tab Crash Caused by <code>will-change</code> Over-Promotion &amp; Implicit Overlap Layers</p>
     <div class="ascii">Scenario: A photo feed sets `.photo-card { will-change: transform, opacity; }` across 300 high-DPR cards, and puts a permanent `z-index: 1` animated background orb behind the entire feed (forcing implicit promotion of every overlapping card above it!).
 Reduce resting GPU VRAM consumption by 98% without losing smooth interaction.</div>
@@ -7718,7 +7718,7 @@ console.log(computeClsShift(800, 500, 60, 260)); // 0.2188
                         </div>
                         <div class="part-body" id="body-35-css-containment-and-core-web-vitals-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Cut Initial Render Time on a 50-Chapter Documentation Page by 80% While Preserving <code>Ctrl+F</code> (<code>content-visibility: auto</code>)</p>
     <div class="ascii">Scenario: A single-page API reference renders 50 `&lt;section class="api-chapter"&gt;` blocks (18,000 DOM nodes), taking `390ms` of initial Layout + Paint blocking INP on load. Virtualizing in JS broke `Cmd+F` Find-in-Page and `#hash` anchor jumps!
 Fix initial render cost in 3 lines of CSS while keeping `Cmd+F` and `#hash` links 100% functional.</div>
@@ -7758,7 +7758,7 @@ Fix initial render cost in 3 lines of CSS while keeping `Cmd+F` and `#hash` link
     <div class="viz" data-viz="q35-cwv-containment"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix Three Core Web Vitals Regressions: <code>@import</code> CSS Waterfall, Late <code>background-image</code> Hero LCP, and Async Ad Slot CLS</p>
     <div class="ascii">Scenario: Audit a news article failing Core Web Vitals (`LCP = 3.8s`, `CLS = 0.24`):
   1. `app.css` starts with `@import url("/fonts-and-tokens.css");`.
@@ -7835,7 +7835,7 @@ Fix all three in HTML + CSS.</div>
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Metric-Matched Fallback <code>@font-face</code> (<code>size-adjust</code> + <code>ascent-override</code>) Eliminating Web-Font Swap CLS</p>
     <div class="ascii">Scenario: `font-display: swap` prevents invisible text (FOIT), but when your custom geometric sans-serif swaps in over wider/shorter `Arial` at `400ms`, a 10-line article reflows onto 11 lines, shifting headings downward (`CLS = 0.09`). Match fallback metrics in pure CSS `@font-face` descriptors!</div>
     <h4 id="35-css-containment-and-core-web-vitals-q3-1-baseline-raw-arial-fallback-with-unmatched-x-height-advance-width" class="theory-subheading">1. Baseline: Raw <code>Arial</code> Fallback With Unmatched x-Height &amp; Advance Width <span class="sol-complexity">Paragraph Line-Count Jump on Swap</span><a class="headerlink" href="#35-css-containment-and-core-web-vitals-q3-1-baseline-raw-arial-fallback-with-unmatched-x-height-advance-width" title="Permanent link">#</a></h4>
@@ -7957,7 +7957,7 @@ console.log(lumYellow, lumBlue, Number((lumYellow / lumBlue).toFixed(1)));
                         </div>
                         <div class="part-body" id="body-36-perceptual-color-spaces-and-color-mix-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Generate an Accessible Multi-Hue Status Pill System From One <code>--hue</code> Token (<code>oklch</code> + <code>color-mix</code>)</p>
     <div class="ascii">Scenario: Build `.status-pill` variants (`success`, `warning`, `info`, `purple`) where changing ONLY `--hue` (`155`, `80`, `240`, `305`) automatically computes:
   1. High-contrast foreground text (`L = 0.80` in dark mode, `L = 0.34` in light mode via `light-dark()`).
@@ -8014,7 +8014,7 @@ console.log(lumYellow, lumBlue, Number((lumYellow / lumBlue).toFixed(1)));
     <div class="viz" data-viz="q36-oklch-palette"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Eliminate the Muddy Grey Midpoint in a Cyan-to-Coral Hero Gradient (<code>in oklch</code>)</p>
     <div class="ascii">Scenario: `linear-gradient(90deg, #06b6d4, #f43f5e)` mixes complementary cyan and rose straight across the center of the sRGB cube, producing a dull, washed-out brownish-grey dead zone in the middle `40%–60%` of the banner! Fix the interpolation space in 2 words of CSS.</div>
     <h4 id="36-perceptual-color-spaces-and-color-mix-q2-1-baseline-default-srgb-rectangular-interpolation" class="theory-subheading">1. Baseline: Default sRGB Rectangular Interpolation <span class="sol-complexity">Washed-Out Grey Center</span><a class="headerlink" href="#36-perceptual-color-spaces-and-color-mix-q2-1-baseline-default-srgb-rectangular-interpolation" title="Permanent link">#</a></h4>
@@ -8048,7 +8048,7 @@ console.log(lumYellow, lumBlue, Number((lumYellow / lumBlue).toFixed(1)));
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Replace Legacy <code>--accent-rgb: 45, 212, 191</code> Triplet Hacks With Relative Color Syntax &amp; <code>color-mix()</code></p>
     <div class="ascii">Scenario: A legacy design system forces consumers to define BOTH `--brand: #2dd4bf;` AND `--brand-rgb: 45, 212, 191;` just to render `rgba(var(--brand-rgb), 0.2)` focus rings and hover states. Refactor so consumers pass ANY single `--brand` CSS color (`#hex`, `oklch(...)`, `rebeccapurple`) and get hover, active, and `20%` ring colors automatically!</div>
     <h4 id="36-perceptual-color-spaces-and-color-mix-q3-1-baseline-split-brand-brand-rgb-variables" class="theory-subheading">1. Baseline: Split <code>--brand</code> + <code>--brand-rgb</code> Variables <span class="sol-complexity">Breaks When Consumer Passes One Hex Token</span><a class="headerlink" href="#36-perceptual-color-spaces-and-color-mix-q3-1-baseline-split-brand-brand-rgb-variables" title="Permanent link">#</a></h4>
@@ -8163,7 +8163,7 @@ console.log([0, 1, 2, 3].map((s) =&gt; modularScaleStepRem(1.125, 1.333, s)));
                         </div>
                         <div class="part-body" id="body-37-variable-fonts-and-fluid-typography-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Faux-Bold Smearing on a Variable Font &amp; Eliminate Horizontal Nav Jitter on Active Bold Tabs</p>
     <div class="ascii">Scenario: A site loads `Inter-Variable.woff2`, yet `&lt;h2&gt;` headings look blurry/smeared (faux bold!), AND toggling `font-weight: 700` on active horizontal `.nav-tab` items pushes neighboring tabs sideways by `6px`!
 Fix `@font-face` range declarations and eliminate horizontal tab-width shift.</div>
@@ -8231,7 +8231,7 @@ Fix `@font-face` range declarations and eliminate horizontal tab-width shift.</d
     <div class="viz" data-viz="q37-var-font-axes"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">OpenType Numeric Alignment for Live Financial Order-Book &amp; Hash Columns (<code>tabular-nums</code> + <code>slashed-zero</code>)</p>
     <div class="ascii">Scenario: A real-time trading order book updates prices 10 times per second alongside commit hashes (`0x0O80...`). Proportional digits make every price tick vibrate horizontally, and `0` looks identical to `O`. Fix both via OpenType CSS properties.</div>
     <h4 id="37-variable-fonts-and-fluid-typography-q2-1-baseline-default-proportional-numerals" class="theory-subheading">1. Baseline: Default Proportional Numerals <span class="sol-complexity">Digits Jitter Sideways on Every Tick</span><a class="headerlink" href="#37-variable-fonts-and-fluid-typography-q2-1-baseline-default-proportional-numerals" title="Permanent link">#</a></h4>
@@ -8272,7 +8272,7 @@ Fix `@font-face` range declarations and eliminate horizontal tab-width shift.</d
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Cut Initial Font Download by 85% With <code>unicode-range</code> Shard Splitting</p>
     <div class="ascii">Scenario: A global site ships one `195 KB` multi-script WOFF2 covering Latin, Greek, and Cyrillic even though 92% of pages render pure English ASCII. Split into `unicode-range` shards so English readers download only `24 KB` while mixed-language pages fetch extra shards on demand automatically.</div>
     <h4 id="37-variable-fonts-and-fluid-typography-q3-1-baseline-monolithic-195-kb-all-script-woff2" class="theory-subheading">1. Baseline: Monolithic <code>195 KB</code> All-Script WOFF2 <span class="sol-complexity">171 KB Wasted Critical-Path Bytes</span><a class="headerlink" href="#37-variable-fonts-and-fluid-typography-q3-1-baseline-monolithic-195-kb-all-script-woff2" title="Permanent link">#</a></h4>
@@ -8390,7 +8390,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-38-typed-custom-properties-and-design-tokens-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Smoothly Animated Rotating Gradient Border Card Using <code>@property --border-angle</code></p>
     <div class="ascii">Scenario: Animate a sleek `1px` rotating `conic-gradient` highlight border around an AI status card in pure CSS.
 Explain why `@keyframes spin { to { --border-angle: 360deg; } }` fails completely without `@property` (snapping from `0deg` to `360deg` instantaneously at `50%`) and implement the typed `@property` solution with `inherits: false`.</div>
@@ -8452,7 +8452,7 @@ Explain why `@keyframes spin { to { --border-angle: 360deg; } }` fails completel
     <div class="viz" data-viz="q38-typed-gradient-spin"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Refactor Leaky Primitive-Coupled Components Into a 3-Tier Design Token System</p>
     <div class="ascii">Scenario: Component files across a repository reference `--gray-900` and `--teal-300` directly (`background: var(--gray-900); color: var(--teal-300);`). When leadership asks for a Light Mode and an Enterprise Warm-Slate theme, 140 component files break! Refactor into Tier 1 Primitive → Tier 2 Semantic → Tier 3 Component tokens.</div>
     <h4 id="38-typed-custom-properties-and-design-tokens-q2-1-baseline-components-referencing-tier-1-primitives-directly" class="theory-subheading">1. Baseline: Components Referencing Tier-1 Primitives Directly <span class="sol-complexity">140 Files Locked to Dark Theme</span><a class="headerlink" href="#38-typed-custom-properties-and-design-tokens-q2-1-baseline-components-referencing-tier-1-primitives-directly" title="Permanent link">#</a></h4>
@@ -8512,7 +8512,7 @@ Explain why `@keyframes spin { to { --border-angle: 360deg; } }` fails completel
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Pure-CSS Animated Integer Percentage Counter Using <code>@property</code> + <code>counter-reset</code></p>
     <div class="ascii">Scenario: Smoothly count a score badge visually from `0%` up to `98%` over `800ms` using pure CSS (`&lt;integer&gt;` `@property` + CSS `counter()`), with zero JavaScript `requestAnimationFrame` text mutations!</div>
     <h4 id="38-typed-custom-properties-and-design-tokens-q3-1-baseline-js-requestanimationframe-mutating-el-textcontent-60-times-sec" class="theory-subheading">1. Baseline: JS <code>requestAnimationFrame</code> Mutating <code>el.textContent</code> 60 Times/Sec <span class="sol-complexity">60 DOM Text Mutations</span><a class="headerlink" href="#38-typed-custom-properties-and-design-tokens-q3-1-baseline-js-requestanimationframe-mutating-el-textcontent-60-times-sec" title="Permanent link">#</a></h4>
@@ -8629,7 +8629,7 @@ console.log([
                         </div>
                         <div class="part-body" id="body-39-css-architecture-at-scale-and-shadow-dom-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a Custom Element <code>&lt;acme-alert hidden&gt;</code> Remaining Visible &amp; Expose Clean Consumer Theme Hooks (<code>:host([hidden])</code> + <code>::part</code>)</p>
     <div class="ascii">Scenario: A design-system Web Component `&lt;acme-alert&gt;` sets `:host { display: flex; gap: 12px; }` inside its Shadow DOM.
 Two production bugs surface:
@@ -8693,7 +8693,7 @@ Fix both inside the Shadow DOM contract.</div>
     <div class="viz" data-viz="q39-shadow-encapsulation"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Flatten Deeply Nested BEM Anti-Pattern (<code>.card__header__meta__author</code>) Into Maintainable <code>(0, 1, 0)</code> Selectors</p>
     <div class="ascii">Scenario: Developers mirrored every HTML nesting level into BEM class names (`.card .card__header .card__header__meta .card__header__meta__author`), creating specificity `(0, 4, 0)` and breaking CSS whenever `&lt;div class="card__header__meta"&gt;` is unwrapped during a layout refactor! Fix both the naming and selector specificity.</div>
     <h4 id="39-css-architecture-at-scale-and-shadow-dom-q2-1-baseline-mirroring-dom-depth-in-bem-block-el1-el2-el3-chained-selectors" class="theory-subheading">1. Baseline: Mirroring DOM Depth in BEM (<code>block__el1__el2__el3</code>) + Chained Selectors <span class="sol-complexity"><code>(0, 4, 0)</code> Coupled to DOM Tree</span><a class="headerlink" href="#39-css-architecture-at-scale-and-shadow-dom-q2-1-baseline-mirroring-dom-depth-in-bem-block-el1-el2-el3-chained-selectors" title="Permanent link">#</a></h4>
@@ -8741,7 +8741,7 @@ Fix both inside the Shadow DOM contract.</div>
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Replace Runtime Style-Tag Injection Per Mouse Frame With Zero-Runtime Static CSS + Inline <code>--vars</code></p>
     <div class="ascii">Scenario: A spotlight card generates a new `&lt;style&gt;.card-8821 { background: radial-gradient(circle at 142px 88px, ...) }&lt;/style&gt;` rule in JS on every `pointermove` event — parsing 120 CSS rules per second on the main thread! Refactor to zero-runtime static CSS driven by 2 non-inheriting custom properties.</div>
     <h4 id="39-css-architecture-at-scale-and-shadow-dom-q3-1-baseline-runtime-css-rule-generation-on-pointermove" class="theory-subheading">1. Baseline: Runtime CSS Rule Generation on <code>pointermove</code> <span class="sol-complexity">120 CSSOM Parse + Recalc Spikes/Sec</span><a class="headerlink" href="#39-css-architecture-at-scale-and-shadow-dom-q3-1-baseline-runtime-css-rule-generation-on-pointermove" title="Permanent link">#</a></h4>
@@ -8850,7 +8850,7 @@ console.log(survivesForcedColors({ outlineStyle: "solid", borderWidthPx: 1, boxS
                         </div>
                         <div class="part-body" id="body-40-print-stylesheets-and-forced-colors-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix Disappearing Custom Toggle Switch &amp; Focus Ring in Windows High Contrast Mode (<code>forced-colors</code>)</p>
     <div class="ascii">Scenario: A custom checkbox toggle switch hides `&lt;input type="checkbox"&gt;` visually, draws `.track { background: #334155 }` (`#2dd4bf` when checked) with `.thumb { background: #fff }`, and uses `outline: none; box-shadow: 0 0 0 3px #2dd4bf` on focus.
 Bug in Windows Contrast Themes (`forced-colors: active`): `.track`, `.thumb`, checked state, AND focus ring ALL turn into invisible black-on-black `Canvas`! Fix all four cleanly.</div>
@@ -8942,7 +8942,7 @@ Bug in Windows Contrast Themes (`forced-colors: active`): `.track`, `.thumb`, ch
     <div class="viz" data-viz="q40-forced-colors-switch"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix a <code>100dvh</code> Dashboard Report That Prints Only Page 1 and Cuts Tables in Half (<code>@media print</code>)</p>
     <div class="ascii">Scenario: Clicking `"Print Incident Postmortem"` on a dark `#0b0d10` dashboard (`height: 100dvh; overflow: hidden` with scrolling `&lt;main&gt;`) prints a single truncated 1-page black sheet with sticky nav covering paragraph 1 and `&lt;pre&gt;` blocks sliced mid-line across page breaks! Write the complete `@media print` &amp; `@page` stylesheet.</div>
     <h4 id="40-print-stylesheets-and-forced-colors-q2-1-baseline-unadapted-100dvh-overflow-app-shell" class="theory-subheading">1. Baseline: Unadapted <code>100dvh</code> Overflow App Shell <span class="sol-complexity">Truncates Pages 2–10 on Print!</span><a class="headerlink" href="#40-print-stylesheets-and-forced-colors-q2-1-baseline-unadapted-100dvh-overflow-app-shell" title="Permanent link">#</a></h4>
@@ -9018,7 +9018,7 @@ Bug in Windows Contrast Themes (`forced-colors: active`): `.track`, `.thumb`, ch
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Preserve Actual Product Color Swatches Inside <code>forced-colors: active</code> (<code>forced-color-adjust: none</code>)</p>
     <div class="ascii">Scenario: On an apparel checkout page, three color-picker radio swatches ("Navy", "Emerald", "Crimson") get flattened to uniform `Canvas` by Windows High Contrast Mode, making all three look identical visually! Opt ONLY the literal color chip out of forced-colors flattening while keeping accessible labels and checked rings intact.</div>
     <h4 id="40-print-stylesheets-and-forced-colors-q3-1-baseline-unadjusted-color-swatch-divs" class="theory-subheading">1. Baseline: Unadjusted Color Swatch Divs <span class="sol-complexity">All Three Swatches Flatten to Identical Black!</span><a class="headerlink" href="#40-print-stylesheets-and-forced-colors-q3-1-baseline-unadjusted-color-swatch-divs" title="Permanent link">#</a></h4>
@@ -9136,7 +9136,7 @@ console.log(isSafeHref("https://techtoday.example/docs")); // true
                         </div>
                         <div class="part-body" id="body-41-html-and-css-security-and-privacy-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fix a Bypassable <code>href</code> Blacklist &amp; Unsandboxed User-Bio Preview Iframe</p>
     <div class="ascii">Scenario: A developer profile page renders a user's `websiteUrl` after checking `!url.startsWith("javascript:")` and embeds a user-authored HTML README inside `&lt;iframe src="/preview/readme" sandbox="allow-scripts allow-same-origin"&gt;`.
 Identify BOTH critical vulnerabilities and replace them with safe allowlist + isolated sandbox patterns.</div>
@@ -9186,7 +9186,7 @@ console.log(sanitizeExternalUrl("https://ada.example/cv")); // "https://ada.exam
     <div class="viz" data-viz="q41-security-defences"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Diagnose Why <code>a:visited { opacity: 0.5; background-image: url(check.svg); }</code> Fails Silently in Every Browser</p>
     <div class="ascii">Scenario: A documentation checklist tries to dim visited lesson links with `a:visited { opacity: 0.55; }` and show a checkmark via `a:visited::after { background-image: url("/check.svg"); }`, plus verify visited state in JS with `getComputedStyle(link).opacity`.
 Explain why ALL THREE fail intentionally and build a privacy-compliant `:visited` visual indicator (or explicit `localStorage` completion tracker).</div>
@@ -9223,7 +9223,7 @@ Explain why ALL THREE fail intentionally and build a privacy-compliant `:visited
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Why <code>&lt;meta http-equiv="Content-Security-Policy" content="frame-ancestors 'none'"&gt;</code> Leaves Clickjacking Wide Open</p>
     <div class="ascii">Scenario: A security audit flags your `/settings/delete-org` route as vulnerable to Clickjacking (`opacity: 0` iframe overlay) even though `&lt;meta http-equiv="Content-Security-Policy" content="frame-ancestors 'none'"&gt;` is present in `&lt;head&gt;`. Fix the delivery layer.</div>
     <h4 id="41-html-and-css-security-and-privacy-q3-1-baseline-frame-ancestors-inside-html-meta-tag" class="theory-subheading">1. Baseline: <code>frame-ancestors</code> Inside HTML <code>&lt;meta&gt;</code> Tag <span class="sol-complexity">Browser Prints Console Warning &amp; Ignores It!</span><a class="headerlink" href="#41-html-and-css-security-and-privacy-q3-1-baseline-frame-ancestors-inside-html-meta-tag" title="Permanent link">#</a></h4>
@@ -9348,7 +9348,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-42-devtools-mastery-for-html-and-css-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Hunt Down a Ghost <code>52px</code> Horizontal Scrollbar on Mobile Without Mutating Box Widths</p>
     <div class="ascii">Scenario: On a `390px` mobile screen, your landing page scrolls horizontally to `442px`, leaving a `52px` blank strip down the entire right side of the site. Some teammate suggests `* { border: 1px solid red }` to find it, which suddenly shifts every grid column and creates 14 new wrapping bugs!
 Write the zero-reflow diagnostic snippet + non-invasive CSS outline rule, and fix the decorative `.hero-glow-orb` culprit.</div>
@@ -9398,7 +9398,7 @@ console.log(
     <div class="viz" data-viz="q42-devtools-triage"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Diagnose Inactive CSS Declarations Flagged by DevTools <code>ⓘ</code> Spec-Invariant Warnings</p>
     <div class="ascii">Scenario: A junior developer reports three "browser bugs" where valid-looking CSS properties do nothing at all:
   1. `span.badge { width: 120px; margin-top: 16px; }` -&gt; stays 42px wide with 0px top margin!
@@ -9447,7 +9447,7 @@ span.badge {
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Verify Compositor-Only Motion vs Main-Thread Paint Regressions via DevTools Paint Flashing</p>
     <div class="ascii">Scenario: Your team animated a active-tab pill indicator using `border-bottom-color` + `left`, and battery drain spiked on laptops. Explain what DevTools Rendering -&gt; **Paint flashing** &amp; **Layers** panels show before vs after migrating to a single sliding `transform: translateX()` indicator bar.</div>
     <h4 id="42-devtools-mastery-for-html-and-css-q3-1-baseline-animating-left-on-active-tab-indicator" class="theory-subheading">1. Baseline: Animating <code>left</code> on Active Tab Indicator <span class="sol-complexity">Continuous Green Paint Flashing</span><a class="headerlink" href="#42-devtools-mastery-for-html-and-css-q3-1-baseline-animating-left-on-active-tab-indicator" title="Permanent link">#</a></h4>
@@ -9559,7 +9559,7 @@ console.log(computeHeaderReadability(false, "coupled"));   // legible-opaque-fal
                         </div>
                         <div class="part-body" id="body-43-visual-regression-a11y-auditing-and-supports-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Build a Coupled <code>@supports</code> + <code>prefers-reduced-transparency</code> Frosted Sticky Navbar That Never Renders Illegible Text</p>
     <div class="ascii">Scenario: A sticky top navbar uses `background: rgb(15 23 42 / 0.55); backdrop-filter: blur(14px)`. When `backdrop-filter` is unsupported or a user enables macOS "Reduce Transparency", white navbar links collide directly over white scrolling article text (`1.1:1` contrast)!
 Refactor using coupled positive `@supports` + `prefers-reduced-transparency`.</div>
@@ -9609,7 +9609,7 @@ Refactor using coupled positive `@supports` + `prefers-reduced-transparency`.</d
     <div class="viz" data-viz="q43-supports-progressive"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Catch 3 Severe Accessibility Bugs That Score <code>100 / 100</code> in Automated <code>axe-core</code> / Lighthouse</p>
     <div class="ascii">Scenario: A PR passes automated `axe-core` CI with **0 violations (100/100 Lighthouse)** on this card:
   `&lt;div class="card"&gt;&lt;img src="chart.png" alt="chart.png" /&gt;&lt;div class="cta" onclick="buy()"&gt;Upgrade Plan&lt;/div&gt;&lt;/div&gt;`
@@ -9663,7 +9663,7 @@ Identify the 3 severe human/WCAG failures that fooled the automated scanner and 
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Flake-Free Visual Regression Test Harness Waiting on Fonts &amp; Freezing Animations</p>
     <div class="ascii">Scenario: Playwright `expect(page).toHaveScreenshot()` fails randomly on 1 out of 5 CI runs because web fonts swap 40ms late or a CSS spinner sits at a random rotation angle. Write the deterministic CSS/JS test-stabilization setup.</div>
     <h4 id="43-visual-regression-a11y-auditing-and-supports-q3-1-baseline-immediate-screenshot-after-page-goto" class="theory-subheading">1. Baseline: Immediate Screenshot After <code>page.goto()</code> <span class="sol-complexity">20% Flaky Pixel Diffs in CI</span><a class="headerlink" href="#43-visual-regression-a11y-auditing-and-supports-q3-1-baseline-immediate-screenshot-after-page-goto" title="Permanent link">#</a></h4>
@@ -9783,7 +9783,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-44-defensive-css-and-anti-patterns-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Harden a Fragile Profile Header Against German Localization, 90-Char Webhook URLs, and 404 Avatars</p>
     <div class="ascii">Scenario: Harden `.profile-header` against four real-world edge cases happening simultaneously:
   1. Display name is a 75-character unbroken string `" Maximilian_von_der_Vogelweide_Production_Service_Account_eu_central_1 "`.
@@ -9856,7 +9856,7 @@ console.log(
     <div class="viz" data-viz="q44-defensive-stress-test"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Stop Sidebar Scroll Chaining Into the Main Feed &amp; Stop Tab-Switch <code>15px</code> Scrollbar Jitter</p>
     <div class="ascii">Scenario: Fix two everyday desktop polish bugs:
   1. Scrolling to the bottom of a `.notifications-drawer` immediately starts scrolling the underlying article page behind it!
@@ -9892,7 +9892,7 @@ html {
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Fix Unclickable Card Buttons Blocked by a Decorative Gradient Scrim Overlay (<code>pointer-events: none</code>)</p>
     <div class="ascii">Scenario: A hero card adds `.hero-card::after` (`position: absolute; inset: 0; background: radial-gradient(...)`) for atmospheric lighting. Suddenly users report they cannot click the `"Get Started"` button or highlight text inside `.hero-card`! Fix the hit-testing layer.</div>
     <h4 id="44-defensive-css-and-anti-patterns-q3-1-baseline-full-inset-after-overlay-intercepting-mouse-hit-testing" class="theory-subheading">1. Baseline: Full-Inset <code>::after</code> Overlay Intercepting Mouse Hit-Testing <span class="sol-complexity">Blocks All Clicks &amp; Text Selection</span><a class="headerlink" href="#44-defensive-css-and-anti-patterns-q3-1-baseline-full-inset-after-overlay-intercepting-mouse-hit-testing" title="Permanent link">#</a></h4>
@@ -10027,7 +10027,7 @@ console.log(
                         </div>
                         <div class="part-body" id="body-45-end-to-end-responsive-app-shell-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Assemble the Complete Layered App Shell (<code>@layer</code>, Skip-Link, Sticky Sidebar, Blowout-Safe <code>&lt;main&gt;</code>, and Print Reset)</p>
     <div class="ascii">Scenario: Write the production HTML + layered CSS foundation for a multi-theme observability console supporting Light/Dark `light-dark()` tokens, mobile-to-desktop Grid transition (`56rem`), sticky sidebar navigation, skip-link accessibility, and multi-page `@media print` export.</div>
     <h4 id="45-end-to-end-responsive-app-shell-q1-1-baseline-unlayered-100vh-240px-1fr-div-soup-shell" class="theory-subheading">1. Baseline: Unlayered <code>100vh</code> <code>240px 1fr</code> Div-Soup Shell <span class="sol-complexity">Clipped Mobile Bar + <code>&lt;pre&gt;</code> Blowout + 1-Page Print Bug</span><a class="headerlink" href="#45-end-to-end-responsive-app-shell-q1-1-baseline-unlayered-100vh-240px-1fr-div-soup-shell" title="Permanent link">#</a></h4>
@@ -10149,7 +10149,7 @@ console.log(
     <div class="viz" data-viz="q45-app-shell-integration"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Resolve the <code>subgrid</code> + <code>container-type: inline-size</code> Containment Conflict on Dashboard Cards</p>
     <div class="ascii">Scenario: You want `.metric-card` to align its `[header, body, footer]` rows across sibling cards via `grid-template-rows: subgrid`, AND you want charts inside `.metric-card`'s body to adapt via `@container (inline-size &gt;= 20rem)`.
 Bug: Putting `container-type: inline-size` directly on `.metric-card` disables `subgrid` row alignment! Architect the 2-element hierarchy so BOTH `subgrid` AND `@container` work simultaneously!</div>
@@ -10206,7 +10206,7 @@ Bug: Putting `container-type: inline-size` directly on `.metric-card` disables `
     </div>
 </div>
 <div class="worked">
-    <b>Question 3</b>
+    <b>Q3</b>
     <p class="worked-q">Combine Zero-JS Top-Layer Action Menu (<code>popover</code> + Anchor) &amp; Animated <code>&lt;dialog&gt;</code> Inside the App Shell</p>
     <div class="ascii">Scenario: Each `.metric-card` header has a `"Configure"` menu opening a collision-aware Top-Layer `[popover]` (with `anchor-scope` so 12 cards don't collide!), including an item that triggers a native `&lt;dialog&gt;` modal with smooth `@starting-style` fade.</div>
     <h4 id="45-end-to-end-responsive-app-shell-q3-1-baseline-position-absolute-menu-clipped-by-card-containment" class="theory-subheading">1. Baseline: <code>position: absolute</code> Menu Clipped by Card Containment <span class="sol-complexity">Clipped Inside <code>.card-body</code> Containment!</span><a class="headerlink" href="#45-end-to-end-responsive-app-shell-q3-1-baseline-position-absolute-menu-clipped-by-card-containment" title="Permanent link">#</a></h4>

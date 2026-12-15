@@ -2344,7 +2344,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why should you not rely on an LLM to calculate safety stock and desired stock directly, even when you provide the exact formulas and Z-table in the system prompt?</p>
@@ -2360,7 +2360,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why do Steps 02 and 03 set <code>normalize_embeddings=True</code> when encoding passages and queries with <code>sentence-transformers/all-MiniLM-L6-v2</code>?</p>
@@ -2376,7 +2376,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What is the main advantage of tagging each document in ChromaDB with metadata such as <code>{&quot;topic&quot;: &quot;formula&quot;}</code> or <code>{&quot;topic&quot;: &quot;category&quot;}</code>?</p>
@@ -2392,7 +2392,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Step 05 (<code>05_rag_chain.py</code>), why does the chain retrieve only the top 3 relevant notes from ChromaDB instead of stuffing the entire knowledge base into the system prompt?</p>
@@ -2408,7 +2408,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is the <code>MAX_STEPS</code> constant essential in the manual agent loops of Steps 06 and 08?</p>
@@ -2424,7 +2424,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When should you choose a deterministic multi-chain pipeline (Step 07) over a dynamic tool-calling agent (Steps 06 and 08)?</p>
@@ -2440,7 +2440,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Step 08 (<code>08_full_agent_app.py</code>), why does the app pass <code>check_same_thread=False</code> to <code>sqlite3.connect(&quot;:memory:&quot;, ...)</code> and use <code>math.ceil</code> for reorder quantity?</p>
@@ -2456,7 +2456,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Using the module&#x27;s exact safety stock formula (<code>Z * demand_std_dev * sqrt(lead_time_days)</code>), roughly how much does safety stock increase when you raise a SKU&#x27;s service level from 95% (<code>Z = 1.65</code>) to 99% (<code>Z = 2.33</code>)?</p>
@@ -2472,7 +2472,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-num">Q9</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In <code>01_sqlite_basics.py</code>, why does the script set <code>conn.row_factory = sqlite3.Row</code> and filter lookups with <code>WHERE UPPER(p.sku_id) = UPPER(?)</code>?</p>
@@ -2488,7 +2488,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-num">Q10</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does the Inventory Planning Agent keep stock counts, lead times, and demand statistics in SQLite while storing category policies and formulas in ChromaDB?</p>
@@ -2504,7 +2504,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-num">Q11</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In <code>03_chromadb_retrieval.py</code>, what does <code>metadata={&quot;hnsw:space&quot;: &quot;cosine&quot;}</code> configure, and why does <code>retrieve()</code> only include <code>where</code> in <code>collection.query(**kwargs)</code> when a filter is provided?</p>
@@ -2520,7 +2520,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-num">Q12</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In <code>04_llm_chain.py</code>, what is the role of <code>StrOutputParser()</code> in <code>chain = prompt | llm | StrOutputParser()</code>, and what happens if a <code>{variable}</code> placeholder is missing from the dict passed to <code>chain.invoke(params)</code>?</p>
@@ -2536,7 +2536,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-num">Q13</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Step 08 (<code>08_full_agent_app.py</code>), why are safety stock, desired stock, and reorder quantity consolidated into one <code>compute_stock_metrics</code> tool instead of separate tools?</p>
@@ -2552,7 +2552,7 @@ Assistant: SKU-005 (Laptop 15-inch) is critically below target: current stock is
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-num">Q14</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Step 08, <code>SKU-009</code> (Bluetooth Speaker) has current stock <code>120</code> against a desired stock of <code>119.14</code>—less than 1 unit of margin. What practical lesson does this edge case highlight?</p>

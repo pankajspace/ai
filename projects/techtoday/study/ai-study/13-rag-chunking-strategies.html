@@ -888,7 +888,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why do RAG pipelines typically add 10%–20% overlap between adjacent chunks, and what breaks when overlap is set to zero?</p>
@@ -904,7 +904,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In the controlled benchmark on the short heart article, why did <code>chunk_size=150</code> outperform both <code>50</code> and <code>400</code> characters?</p>
@@ -920,7 +920,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What structural flaw remains in <code>CharacterTextSplitter(separator=&quot;\n&quot;)</code> even though it avoids cutting words in half?</p>
@@ -936,7 +936,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">You are building a RAG system over a 300-page HR policy PDF that has clear section headings. Which chunking strategy is best suited for this document?</p>
@@ -952,7 +952,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">When is the extra indexing cost and latency of <code>SemanticChunker</code> most justified?</p>
@@ -968,7 +968,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does metadata produced by <code>MarkdownHeaderTextSplitter</code> improve RAG quality for a targeted query like &quot;What is clustering?&quot;</p>
@@ -984,7 +984,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In HyDE (Hypothetical Document Embeddings), the LLM-generated hypothetical document can contain made-up facts or nonexistent product names. Why does that not corrupt the final RAG answer?</p>
@@ -1000,7 +1000,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In what priority order does <code>RecursiveCharacterTextSplitter</code> attempt to split text before falling back to cutting mid-word?</p>
@@ -1016,7 +1016,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-num">Q9</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What happens if you re-run <code>Chroma.from_documents(...)</code> on the same collection without passing explicit <code>ids</code>, and how do you make indexing idempotent?</p>
@@ -1032,7 +1032,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-num">Q10</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is normalizing whitespace with <code>textwrap.dedent</code> recommended before passing indented multiline strings into character-based splitters?</p>
@@ -1048,7 +1048,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-num">Q11</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does <code>SemanticChunker</code> decide where to place a chunk boundary inside an unstructured document?</p>
@@ -1064,7 +1064,7 @@ The medium (150) chunks look like this:
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-num">Q12</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What is the primary operational trade-off of enabling HyDE in a RAG pipeline, and when should you use it?</p>

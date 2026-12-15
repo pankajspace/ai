@@ -1618,7 +1618,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 1</span>
+                                        <span class="mcq-num">Q1</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why is PostgreSQL&#x27;s <code>READ COMMITTED</code> paired with <code>SELECT ... FOR UPDATE</code> preferred over <code>READ COMMITTED</code> alone or <code>SERIALIZABLE</code> for handling simultaneous bids on an auction?</p>
@@ -1634,7 +1634,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 2</span>
+                                        <span class="mcq-num">Q2</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In <code>part-5-hidden-defect-review</code>, why does changing a single word from <code>FOR UPDATE</code> to <code>FOR SHARE</code> break bidding concurrency while leaving normal unit tests green?</p>
@@ -1650,7 +1650,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 3</span>
+                                        <span class="mcq-num">Q3</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why should you inject an app clock dependency instead of calling <code>Date.now()</code> directly inside auction-closing business logic?</p>
@@ -1666,7 +1666,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 4</span>
+                                        <span class="mcq-num">Q4</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why does Socket.IO require a Redis pub/sub backplane in production, and why must <code>auction:changed</code> events emit only after PostgreSQL <code>COMMIT</code>?</p>
@@ -1682,7 +1682,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 5</span>
+                                        <span class="mcq-num">Q5</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What distributed-systems failure mode does the Transactional Outbox pattern solve between PostgreSQL and RabbitMQ?</p>
@@ -1698,7 +1698,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 6</span>
+                                        <span class="mcq-num">Q6</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why must both RabbitMQ notification consumers and Stripe webhook handlers be idempotent (replay-safe)?</p>
@@ -1714,7 +1714,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 7</span>
+                                        <span class="mcq-num">Q7</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does a single Jaeger &#x27;golden trace&#x27; stay connected across a bid, an auction close minutes later, a RabbitMQ notification worker, and Stripe webhook settlement?</p>
@@ -1730,7 +1730,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 8</span>
+                                        <span class="mcq-num">Q8</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Codex workflows, how do Model, Effort, and Speed differ, and how do Custom Instructions differ from <code>AGENTS.md</code>?</p>
@@ -1746,7 +1746,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="B">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 9</span>
+                                        <span class="mcq-num">Q9</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">Why should you build in vertical slices rather than horizontal layers, and what is the rule for maintaining <code>AGENTS.md</code>?</p>
@@ -1762,7 +1762,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 10</span>
+                                        <span class="mcq-num">Q10</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How does Grilling (<code>grill-with-docs</code>) improve on default Plan Mode, and which backend and context-hygiene practices are established alongside it?</p>
@@ -1778,7 +1778,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 11</span>
+                                        <span class="mcq-num">Q11</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">What are the best practices for running AI code reviews and writing debugging prompts when investigating a subtle defect?</p>
@@ -1794,7 +1794,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="C">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 12</span>
+                                        <span class="mcq-num">Q12</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In the real-time and async-close architecture, how do <code>createRefreshCoalescer</code> (thin event pattern) and <code>FOR UPDATE SKIP LOCKED</code> work together to keep the system scalable?</p>
@@ -1810,7 +1810,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="A">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 13</span>
+                                        <span class="mcq-num">Q13</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">How do <code>/goal</code> and Git worktrees change your engineering workflow for backlog issues, and what must you verify when reviewing an agent-authored PR?</p>
@@ -1826,7 +1826,7 @@ await withStripeSpan(
                                 </div>
                                 <div class="mcq-card" data-answer="D">
                                     <div class="mcq-card-head">
-                                        <span class="mcq-num">Question 14</span>
+                                        <span class="mcq-num">Q14</span>
                                         <span class="mcq-status" aria-live="polite"></span>
                                     </div>
                                     <p class="mcq-q">In Part 7 (Winner Checkout) and Part 8 (OpenTelemetry + Jaeger), which pair of security and observability practices is essential?</p>

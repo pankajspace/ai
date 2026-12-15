@@ -514,7 +514,7 @@ print(nums[0], len(nums))  # 1 3
             <div class="part-body" id="body-1-first-topic-questions">
                 <!-- Tier 3: Worked question card (inline 2-col header grid + auto .worked-arrow) -->
                 <div class="worked">
-                    <b>Question 1</b>
+                    <b>Q1</b>
                     <p class="worked-q">Two-Sum in a Sorted Array</p>
                     <!-- Auto-wrapped into .question-desc by script -->
                     <div class="ascii">Given a sorted array and target sum, return 1-based indices of two elements adding to target.</div>
