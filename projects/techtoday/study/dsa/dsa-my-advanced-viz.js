@@ -4241,7 +4241,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     matrixHTML(M, done),
                     rowHTML("boundary", chipsHTML(out.map(String), Object.fromEntries(out.map((_, i) => [i, "is-done"]))))
                 ),
-                note: `All 12 boundary elements collected clockwise: <b>[${out.join(", ")}]</b>. <b>Time:</b> <code>O(N + M)</code> boundary steps (<code>O(N·M)</code> worst), <b>Space:</b> <code>O(1)</code> aux.`,
+                note: `All 12 boundary elements collected clockwise: <b>[${out.join(", ")}]</b>. <b>Time:</b> <code>O(N + M)</code>, <b>Space:</b> <code>O(1)</code> aux.`,
             });
             return frames;
         },
@@ -6343,7 +6343,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         rowHTML("moves", chipsHTML([...doneMoves], { [doneMoves.length - 1]: isLast ? "is-done" : "is-act" }))
                     ),
                     note: isLast
-                        ? `Move ${idx + 1}: move disk <code>D${d}</code> from <code>Rod ${from}</code> → <code>Rod ${to}</code>. <b>All 3 disks on Rod 3!</b> 7 moves total. Time <code>O(2^n)</code>, Space <code>O(2^n)</code>.`
+                        ? `Move ${idx + 1}: move disk <code>D${d}</code> from <code>Rod ${from}</code> → <code>Rod ${to}</code>. <b>All 3 disks on Rod 3!</b> 7 moves total. Time <code>O(2^n)</code>, Space <code>O(n)</code> recursion stack (<code>O(2^n)</code> output).`
                         : `Move ${idx + 1}: move disk <code>D${d}</code> from <code>Rod ${from}</code> → <code>Rod ${to}</code>.`,
                 });
             });
@@ -6674,7 +6674,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     rowHTML("pairs", chipsHTML(pairs, Object.fromEntries(pairs.map((_, j) => [j, "is-done"])))),
                     rowHTML("answer", chipsHTML([`total pairs = ${count}`], { 0: "is-done" }))
                 ),
-                note: `<b>Answer: ${count}</b> pairs: <code>${pairs.join(", ")}</code>. Time <code>O(n)</code>, Space <code>O(m)</code>.`,
+                note: `<b>Answer: ${count}</b> pairs: <code>${pairs.join(", ")}</code>. Time <code>O(n + m)</code>, Space <code>O(m)</code>.`,
             });
             return frames;
         },
@@ -7307,7 +7307,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     rowHTML("Array A", cellsHTML(A, { 0: "is-done", [bestIdx]: "is-out", 2: "is-done" }, { [bestIdx]: "deleted" })),
                     rowHTML("Result", chipsHTML([`Max GCD = ${ans} (remaining: [12, 18])`], { 0: "is-done" }))
                 ),
-                note: `Deleting <code>A[1] = 15</code> leaves <code>[12, 18]</code> with GCD <b>6</b>. <b>Final Answer: 6</b>. Time: <b>O(N)</b>, Space: <b>O(N)</b>.`,
+                note: `Deleting <code>A[1] = 15</code> leaves <code>[12, 18]</code> with GCD <b>6</b>. <b>Final Answer: 6</b>. Time: <b>O(N log(max(A)))</b>, Space: <b>O(N)</b>.`,
             });
             return frames;
         },
@@ -9377,7 +9377,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     bitsHTML(A, 4, { 3: "is-done", 2: "is-done" }, `A=${A}`),
                     rowHTML("Answer", chipsHTML([`Min Cost = ${ans}`], { 0: "is-done" }))
                 ),
-                note: `<b>Done:</b> Minimum cost to buy at least <code>${A}kg</code> is <code>${ans}</code> (one 8kg + one 4kg packet). <b>Time:</b> <code>O(log A)</code>, <b>Space:</b> <code>O(1)</code>.`,
+                note: `<b>Done:</b> Minimum cost to buy at least <code>${A}kg</code> is <code>${ans}</code> (one 8kg + one 4kg packet). <b>Time:</b> <code>O(N)</code>, <b>Space:</b> <code>O(1)</code>.`,
             });
             return frames;
         },
@@ -15261,7 +15261,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 stage: heapStage(clone(heap), Object.fromEntries(heap.map((_, i) => [i, "n-done"])), {}, [
                     rowHTML("final set", chipsHTML([...set].sort((a, b) => a - b).map(String), Object.fromEntries([...set].map((_, i) => [i, "is-done"])))),
                 ]),
-                note: `Reached <code>${B}</code> distinct sizes <code>{${[...set].sort((a, b) => a - b).join(", ")}}</code>! <b>Answer: 1</b>. Time: <code>O(B log B)</code>, Space: <code>O(N)</code>.`,
+                note: `Reached <code>${B}</code> distinct sizes <code>{${[...set].sort((a, b) => a - b).join(", ")}}</code>! <b>Answer: 1</b>. Time: <code>O(N log N + B log B)</code>, Space: <code>O(N + B)</code>.`,
             });
             return frames;
         },
@@ -15369,7 +15369,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     rowHTML("remaining", cellsHTML(rem, { 0: "is-dim", 1: "is-dim", 2: "is-done", 3: "is-done" }, { 0: "R1", 1: "R2", 2: "R3", 3: "R4" })),
                     rowHTML("final queue", chipsHTML(q.map((i) => `Roll ${i + 1}`), { 0: "is-done", 1: "is-done" }))
                 ),
-                note: `After 5 checks, queue order is <b><code>[${q.map((i) => i + 1).join(", ")}]</code></b>. Time: <code>O(B)</code>, Space: <code>O(N)</code>.`,
+                note: `After 5 checks, queue order is <b><code>[${q.map((i) => i + 1).join(", ")}]</code></b>. Time: <code>O(N + B)</code>, Space: <code>O(N)</code>.`,
             });
             return frames;
         },
@@ -16033,7 +16033,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     rowHTML("odd divisors", chipsHTML(["1", "3", "5", "15"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" })),
                     rowHTML("4 sums", chipsHTML(["15", "7+8", "4+5+6", "1+2+3+4+5"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }))
                 ),
-                note: `Each odd divisor corresponds to one consecutive sum! <b>Answer: <code>4</code></b>. Time: <code>O(√A)</code>, Space: <code>O(√A)</code>.`,
+                note: `Each odd divisor corresponds to one consecutive sum! <b>Answer: <code>4</code></b>. Time: <code>O(√A log log A)</code>, Space: <code>O(√A)</code>.`,
             });
             return frames;
         },
@@ -17572,7 +17572,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 stage: stackHTML(
                     rowHTML("all paths", chipsHTML(paths, Object.fromEntries(paths.map((_, k) => [k, "is-done"]))))
                 ),
-                note: `<b>Answer: [${paths.map((s) => `"${s}"`).join(", ")}]</b>. Complexity: <b>O(2^(a+b))</b> time, <b>O(a + b)</b> recursion stack space.`,
+                note: `<b>Answer: [${paths.map((s) => `"${s}"`).join(", ")}]</b>. Complexity: <b>O((a + b) · 2^(a+b))</b> time, <b>O(a + b)</b> recursion stack space.`,
             });
             return frames;
         },
@@ -17738,7 +17738,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 stage: stackHTML(
                     rowHTML("answer", chipsHTML(paths, Object.fromEntries(paths.map((_, k) => [k, "is-done"]))))
                 ),
-                note: `<b>Answer: [${paths.map((s) => `"${s}"`).join(", ")}]</b>. Complexity: <b>O(2^(A+B))</b> time, <b>O(A + B)</b> space.`,
+                note: `<b>Answer: [${paths.map((s) => `"${s}"`).join(", ")}]</b>. Complexity: <b>O((A + B) · 2^(A+B))</b> time, <b>O(A + B)</b> space.`,
             });
             return frames;
         },
@@ -19368,7 +19368,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 for (let c = 0; c < freq.get(k); c++) res.push(k);
                 freq.delete(k);
             });
-            render(-1, `Append sorted leftovers <code>[1, 3]</code>. <b>Final Result:</b> <code>[${res.join(", ")}]</code>. Time <code>O(N log N)</code>, Space <code>O(N)</code>.`);
+            render(-1, `Append sorted leftovers <code>[1, 3]</code>. <b>Final Result:</b> <code>[${res.join(", ")}]</code>. Time <code>O(N log N + M)</code>, Space <code>O(N)</code>.`);
             return frames;
         },
     };
@@ -20462,7 +20462,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     stage: heapStage(h, { 0: "n-out" }, { 0: `>${B}` }, [
                         rowHTML("stop", chipsHTML([`min = ${h[0]} > B(${B})`, `eaten = ${eaten}`], { 0: "is-out", 1: "is-done" })),
                     ]),
-                    note: `Smallest box <code>${h[0]} > B (${B})</code>, so Misha stops eating. <b>Answer: ${eaten}</b>. Time: <code>O((N + K) log N)</code>, Space: <code>O(N)</code>.`,
+                    note: `Smallest box <code>${h[0]} > B (${B})</code>, so Misha stops eating. <b>Answer: ${eaten}</b>. Time: <code>O(N log N)</code>, Space: <code>O(N)</code>.`,
                 });
             }
             return frames;
@@ -24213,7 +24213,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             const ans = dist[dest[0]][dest[1]];
             frames.push({
                 stage: renderMaze(null, new Set(), [], [], true),
-                note: `BFS finishes with shortest rolling distance to <code>(4,4)</code> = <b>${ans}</b> (path: <code>(0,4)→(0,3)→(1,3)→(1,2)→(4,2)→(4,4)</code>). <b>Time:</b> <code>O(R·C·max(R,C))</code>, <b>Space:</b> <code>O(R·C)</code>.`,
+                note: `BFS finishes with shortest rolling distance to <code>(4,4)</code> = <b>${ans}</b> (path: <code>(0,4)→(0,3)→(1,3)→(1,2)→(4,2)→(4,4)</code>). <b>Time:</b> <code>O((R·C)²·max(R,C))</code> worst (<code>O(R·C·max(R,C))</code> avg), <b>Space:</b> <code>O(R·C)</code>.`,
             });
             return frames;
         },
@@ -24677,7 +24677,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     }),
                     rowHTML("answer", chipsHTML(["Max component strength = 7"], { 0: "is-done" }))
                 ),
-                note: `No budget left (<code>C = 0</code>). Maximum achievable component strength is <b>7</b>. <b>Time:</b> <code>O(|B|·α(A) + k log k)</code>, <b>Space:</b> <code>O(A)</code>.`,
+                note: `No budget left (<code>C = 0</code>). Maximum achievable component strength is <b>7</b>. <b>Time:</b> <code>O(A log A + |B|·α(A))</code>, <b>Space:</b> <code>O(A)</code>.`,
             });
 
             return frames;
@@ -25473,7 +25473,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     }),
                     rowHTML("shortest paths", chipsHTML(["hit→hot→dot→dog→cog", "hit→hot→lot→log→cog"], { 0: "is-done", 1: "is-done" }))
                 ),
-                note: `Level 4 reaches <code>"cog"</code>! Stop after finishing this level. Found <b>2</b> shortest paths of length 5. <b>Time:</b> <code>O(N·L² + K·P)</code>, <b>Space:</b> <code>O(N·L)</code>.`,
+                note: `Level 4 reaches <code>"cog"</code>! Stop after finishing this level. Found <b>2</b> shortest paths of length 5. <b>Time:</b> <code>O(N·L² + K·P·L²)</code>, <b>Space:</b> <code>O(N·L + K·P·L)</code>.`,
             });
             return frames;
         },

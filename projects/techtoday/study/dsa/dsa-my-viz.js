@@ -20684,7 +20684,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 { st: { 0: "n-cmp", 1: "n-cmp", 2: "n-done", 4: "n-done", 6: "n-done", 3: "n-act" }, stk: ['backtrack("()", 1, 1)', 'backtrack("(", 1, 0)', 'backtrack("", 0, 0)'], res: ["(())"], note: `Backtrack all the way to <code>"(" (1,0)</code> where <code>close_c = 0 &lt; open_c = 1</code> allows the second choice: append <code>")"</code> → <code>"()" (1,1)</code>.` },
                 { st: { 0: "n-cmp", 1: "n-cmp", 2: "n-done", 4: "n-done", 6: "n-done", 3: "n-cmp", 5: "n-act" }, stk: ['backtrack("()(", 2, 1)', 'backtrack("()", 1, 1)', 'backtrack("(", 1, 0)'], res: ["(())"], note: `At <code>"()" (1,1)</code>, <code>close_c &lt; open_c</code> is false (prefix balanced!), so only <code>"("</code> is allowed → <code>"()(" (2,1)</code>.` },
                 { st: { 0: "n-cmp", 1: "n-cmp", 2: "n-done", 4: "n-done", 6: "n-done", 3: "n-cmp", 5: "n-cmp", 7: "n-done" }, stk: ['backtrack("()()", 2, 2)', 'backtrack("()(", 2, 1)'], res: ["(())", "()()"], note: `At <code>"()(" (2,1)</code>, <code>close_c = 1 &lt; 2</code> → <code>"()()"</code> hits base case <code>len == 4</code>! Append <code>"()()"</code>.` },
-                { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done", 7: "n-done" }, stk: [], res: ["(())", "()()"], note: `<b>Conclusion.</b> Every explored node led directly to a valid combination <code>["(())", "()()"]</code> with zero wasted branches! Time: <code>O(4^n / √n)</code> (Catalan count), Space: <code>O(n)</code> call-stack depth.` },
+                { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done", 7: "n-done" }, stk: [], res: ["(())", "()()"], note: `<b>Conclusion.</b> Every explored node led directly to a valid combination <code>["(())", "()()"]</code> with zero wasted branches! Time: <code>O(4^n / √n)</code> (<code>O(n · C_n)</code> for <code>C_n = Θ(4^n / (n√n))</code> Catalan strings), Space: <code>O(n)</code> call-stack depth.` },
             ];
             trace.forEach((t) => {
                 frames.push({
@@ -25117,7 +25117,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 res.push('"()()"');
                 showP(7, '"()(" (2,1) → "()()" (2,2) → append!', "Only <code>'('</code> runs to <code>\"()(\" (2, 1)</code>, followed by <code>')'</code> to <code>\"()()\" (2, 2)</code> → append <code>\"()()\"</code>!");
 
-                showP(null, "Zero invalid calls ever made!", "<b>Conclusion.</b> Proactive backtracking generates only valid prefixes (Catalan number <code>C_n = O(4^n / √n)</code>), taking <code>O(4^n / √n)</code> time and <code>O(n)</code> call-stack space.");
+                showP(null, "Zero invalid calls ever made!", "<b>Conclusion.</b> Proactive backtracking generates only valid prefixes (Catalan count <code>C_n = Θ(4^n / (n√n))</code>, with <code>O(n)</code> work per string), taking <code>O(4^n / √n)</code> time and <code>O(n)</code> call-stack space.");
                 return frames;
             }
 
@@ -26865,7 +26865,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         },
                     ]),
                 ]),
-                note: `<b>Conclusion.</b> Built Max-Heap <code>[${arr.join(", ")}]</code> in-place with maximum <code>17</code> at index <code>0</code> (while initial root <code>1</code> sank to index <code>10</code>). Bottom-up Max-Heap construction runs in <code>O(N)</code> time and <code>O(1)</code> auxiliary array space.`,
+                note: `<b>Conclusion.</b> Built Max-Heap <code>[${arr.join(", ")}]</code> in-place with maximum <code>17</code> at index <code>0</code> (while initial root <code>1</code> sank to index <code>10</code>). Bottom-up Max-Heap construction runs in <code>O(N)</code> time and <code>O(1)</code> auxiliary space iteratively (<code>O(log N)</code> call-stack space if <code>max_heapify</code> is recursive).`,
             });
 
             return frames;
@@ -27004,7 +27004,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 { 0: "min", [n - 1]: "max" },
                 "Sorted Ascending In-Place",
                 { text: `Final: [${arr.join(", ")}]`, cls: "is-done" },
-                `<b>Conclusion.</b> Array sorted ascending in-place: <code>[${arr.join(", ")}]</code>. Phase 1 takes <code>O(N)</code> and Phase 2 performs <code>N - 1</code> extractions in <code>O(log N)</code> each, guaranteeing <code>O(N log N)</code> time in all cases and <code>O(1)</code> auxiliary space (not stable).`
+                `<b>Conclusion.</b> Array sorted ascending in-place: <code>[${arr.join(", ")}]</code>. Phase 1 takes <code>O(N)</code> and Phase 2 performs <code>N - 1</code> extractions in <code>O(log N)</code> each, guaranteeing <code>O(N log N)</code> time in all cases and <code>O(1)</code> auxiliary space with iterative sift-down (<code>O(log N)</code> stack if recursive; not stable).`
             );
 
             return frames;
@@ -34076,7 +34076,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             snap(
                 null,
                 [],
-                `<b>Conclusion.</b> Queue exhausted; shortest rolling distance to <code>(4, 4)</code> is <code>${dist[4][4]}</code> via stops <code>(0,4) → (0,3) → (1,3) → (1,0) → (2,0) → (2,2) → (4,2) → (4,4)</code> (<code>1+1+3+1+2+2+2 = 12</code>). Notice <code>(0,4) → (2,4)</code> stopped dead because <code>(3,4)</code> is a wall! Time <code>O(R · C · max(R, C))</code>, Space <code>O(R · C)</code>.`,
+                `<b>Conclusion.</b> Queue exhausted; shortest rolling distance to <code>(4, 4)</code> is <code>${dist[4][4]}</code> via stops <code>(0,4) → (0,3) → (1,3) → (1,0) → (2,0) → (2,2) → (4,2) → (4,4)</code> (<code>1+1+3+1+2+2+2 = 12</code>). Notice <code>(0,4) → (2,4)</code> stopped dead because <code>(3,4)</code> is a wall! Worst-case time <code>O((R · C)² · max(R, C))</code> (cells can re-relax under variable roll lengths; Dijkstra improves this in Q18), Space <code>O(R · C)</code>.`,
                 true
             );
             return frames;
@@ -34620,7 +34620,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         { rowLabels: ["tx j=1", "tx j=2"], colLabels: ["buy[j]", "sell[j]"] }
                     )
                 ),
-                note: `<b>Conclusion.</b> <code>sell[2] = ${sell[2]}</code> (buy at <code>2</code> → sell at <code>6</code> for <code>+4</code>, then buy at <code>0</code> → sell at <code>3</code> for <code>+3</code>). Runs in <code>O(N · K)</code> time and <code>O(K)</code> space (or <code>O(N)</code> when <code>K ≥ N // 2</code>).`,
+                note: `<b>Conclusion.</b> <code>sell[2] = ${sell[2]}</code> (buy at <code>2</code> → sell at <code>6</code> for <code>+4</code>, then buy at <code>0</code> → sell at <code>3</code> for <code>+3</code>). Runs in <code>O(N · K)</code> time and <code>O(K)</code> space (or <code>O(N)</code> time and <code>O(1)</code> space when <code>K ≥ N // 2</code>).`,
             });
             return frames;
         },

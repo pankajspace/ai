@@ -1756,9 +1756,9 @@ VIZ["graph-traversal"] = {
 
         frames.push({
             stage: renderGraph({ ...states }, { ...edges }, label(), false),
-            note: `Visit order: <code>${order.join(" → ")}</code>. Both traversals are <code>O(V + E)</code>. ${mode === "bfs"
-                ? "BFS also hands you shortest hop counts for free, at the cost of <code>O(V)</code> queue memory."
-                : "DFS uses only <code>O(h)</code> memory and is the backbone of cycle detection, topological sort and connected components."
+            note: `Visit order: <code>${order.join(" → ")}</code>. Both traversals run in <code>O(V + E)</code> time and need <code>O(V)</code> memory for <code>visited</code>. ${mode === "bfs"
+                ? "BFS also hands you shortest hop counts for free, using an <code>O(V)</code> queue."
+                : "DFS uses <code>O(V)</code> worst-case call-stack space (up to <code>O(E)</code> entries on a lazy explicit stack) and is the backbone of cycle detection, topological sort and connected components."
                 }`,
         });
         return frames;

@@ -105,16 +105,24 @@ Core complexity analysis, number theory, 1D/2D arrays, prefix sums, carry forwar
 
 ### Theory
 
-1.  O(1)          - Constant time complexity.
-2.  O(log log n)  - Double logarithmic time complexity.
-3.  O(log n)      - Logarithmic time complexity.
-4.  O(sqrt(n))    - Square root time complexity.
-5.  O(n)          - Linear time complexity.
-6.  O(n log n)    - Linearithmic time complexity.
-7.  O(n^2)        - Quadratic time complexity.
-8.  O(n^3)        - Cubic time complexity.
-9.  O(2^n)        - Exponential time complexity.
-10. O(n!)         - Factorial time complexity.
+1. `O(1)` — **Constant time**: Runtime does not depend on input size `n` (e.g., array index lookup `A[i]`, closed-form arithmetic formulas like `n * (n + 1) // 2`, or average hash-map lookup).
+2. `O(log log n)` — **Double logarithmic time**: Loop variable grows by repeated squaring (`i = i * i`, reaching `n` when `2^(2^k) > n` in `O(log log n)` steps; also appears in Sieve of Eratosthenes `O(n log log n)`).
+3. `O(log n)` — **Logarithmic time**: Search space halves or step variable multiplies by a constant factor every iteration (`i = i * 2` or `n = n // 2`, such as binary search on a sorted array).
+4. `O(sqrt(n))` — **Square root time**: Iterates up to `floor(sqrt(n))` using `i * i <= n` (e.g., counting factors or primality testing via factor pairs `(i, n // i)`).
+5. `O(n)` — **Linear time**: Processes each of the `n` elements a constant number of times (e.g., single pass, two pointers, prefix sum, carry forward, contribution technique).
+6. `O(n log n)` — **Linearithmic time**: Combines `n` steps of `O(log n)` work each, or `O(log n)` divide-and-conquer levels doing `O(n)` work per level (e.g., Merge Sort, Heap Sort, or an outer `n`-loop with an inner doubling loop).
+7. `O(n^2)` — **Quadratic time**: Two nested loops over `n` elements inspecting `n^2` or `n * (n + 1) / 2` pairs (e.g., brute-force pair checks, Bubble/Selection/Insertion Sort).
+8. `O(n^3)` — **Cubic time**: Three nested loops over `n` elements (e.g., enumerating and copying every contiguous subarray `A[i..j]`, standard matrix multiplication).
+9. `O(2^n)` — **Exponential time**: Operations double with each increment of `n` (e.g., enumerating all `2^n` subsets, unmemoized two-branch recursion).
+10. `O(n!)` — **Factorial time**: Branching factor starts at `n` and decreases by `1` per recursion level (`n * (n - 1) * ... * 1`), such as generating all `n!` permutations.
+
+### Space Complexity
+
+1. **Auxiliary Space vs Input & Output Space**: **Input space** is memory already occupied by the given arguments; **auxiliary space** is extra temporary working memory allocated by the algorithm; **output space** is memory required strictly to hold the returned result (e.g., returning all subarrays or `Q` query answers). Standard complexity analysis reports auxiliary space and notes output space separately when large.
+2. `O(1)` **Constant Auxiliary Space**: Uses a fixed number of scalar variables or pointers regardless of `n` (e.g., in-place array reversal, in-place prefix sum, carry-forward counters; Python 3 `range(n)` is also lazy `O(1)`).
+3. `O(n)` / `O(n^2)` **Data-Structure Space**: Grows linearly or quadratically when allocating separate arrays, hash sets/maps, queues, or 2D matrices (e.g., `O(n)` for a separate prefix-sum array).
+4. **Recursion Call-Stack Depth**: Each active recursive call adds a stack frame, requiring `O(max depth)` auxiliary space — e.g., `O(log n)` for halving recursion, `O(h)` for tree recursion of height `h`, and `O(n)` for depth-`n` recursion (even in `O(2^n)` or `O(n!)` search trees, only one root-to-leaf path of at most `n` frames is active simultaneously).
+5. **Hidden Copies and Slices**: Array or string slicing (`A[i:j]`, `A.slice(i, j)`), repeated string concatenation, or spreading large arrays onto the call stack (`Math.min(...A)` in JavaScript) allocates `O(k)` or `O(n)` extra memory.
 
 ### TLE Note
 - Online editors have a time limit of 1 sec which is equivalent to **10^9 instructions**.
@@ -122,8 +130,7 @@ Core complexity analysis, number theory, 1D/2D arrays, prefix sums, carry forwar
 
 ### Questions
 
-1. Constant Time Complexity
-
+1. Constant Time Complexity **T(1), S(1)**
 ```python
 import sys
 
@@ -135,7 +142,8 @@ def constant(n):
 # For example, if n = 10
 constant(10)
 
-# Time complexity: O(1) as there is only one operation
+# Time Complexity: O(1) - Executes a single sys.stdout.write call with no loops or recursion regardless of n.
+# Space Complexity: O(1) - Allocates no auxiliary data structures beyond the single formatted output string for n.
 ```
 
 ```javascript
@@ -146,13 +154,13 @@ function constant(n) {
 // For example, if n = 10
 constant(10);
 
-// Time complexity: O(1) as there is only one operation
+// Time Complexity: O(1) - Performs a single process.stdout.write operation independent of input n.
+// Space Complexity: O(1) - Uses no extra data structures or call-stack frames regardless of n.
 ```
 
 > **Interactive animation:** `my-t01-q01`
 
-2. Double Logarithm complexity
-
+2. Double Logarithm complexity **T(log log n), S(1)**
 ```python
 import sys
 
@@ -167,26 +175,27 @@ def loglog(n):
 # For example, if n = 128
 loglog(128)
 
-# Time complexity: O(log log n) as the loop runs log log n times.
+# Time Complexity: O(log log n) - Variable i starts at 2 and squares each step (i = 2^(2^k) <= n), finishing in floor(log2(log2(n))) + 1 iterations.
+# Space Complexity: O(1) - Stores only a single integer loop variable i regardless of n.
 ```
 
 ```javascript
 function loglog(n) {
-  for (let i = 1; i <= n; i = i * i) {
+  for (let i = 2; i <= n; i = i * i) {
     process.stdout.write(i + " ");
   }
 }
 
-// For example, if n = 128, then i will take values 1, 2, 4, 8, 16, 32, 64, 128
-log2(128);
+// For example, if n = 128, then i will take values 2, 4, 16 (since 16 * 16 = 256 > 128)
+loglog(128);
 
-// Time complexity: O(log log n) as the loop runs log log n times.
+// Time Complexity: O(log log n) - Starting at i = 2 and squaring i each iteration (i = i * i) reaches n in floor(log2(log2(n))) + 1 steps.
+// Space Complexity: O(1) - Uses only a single scalar loop counter i with no auxiliary allocations.
 ```
 
 > **Interactive animation:** `my-t01-q02`
 
-3. Logarithm complexity (Base 2)
-
+3. Logarithm complexity (Base 2) **T(log n), S(1)**
 ```python
 import sys
 
@@ -202,7 +211,8 @@ def log2(n):
 # For example, if n = 128, then i will take values 1, 2, 4, 8, 16, 32, 64, 128
 log2(128)
 
-# Time complexity: O(log n) as the loop runs log n times. base 2
+# Time Complexity: O(log n) - Loop variable i starts at 1 and doubles every iteration (i = i * 2) until exceeding n, running floor(log2(n)) + 1 times.
+# Space Complexity: O(1) - Maintains only the single integer loop variable i.
 ```
 
 ```javascript
@@ -216,13 +226,13 @@ function log2(n) {
 // For example, if n = 128, then i will take values 1, 2, 4, 8, 16, 32, 64, 128
 log2(128);
 
-// Time complexity: O(log n) as the loop runs log n times. base 2
+// Time Complexity: O(log n) - For-loop variable i doubles on every iteration (i = i * 2) up to n, executing floor(log2(n)) + 1 steps.
+// Space Complexity: O(1) - Stores only the single scalar loop counter i.
 ```
 
 > **Interactive animation:** `my-t01-q03`
 
-4. Square root complexity
-
+4. Square root complexity **T(sqrt(n)), S(1)**
 ```python
 # Algorithm Overview:
 # Prints all perfect squares (i * i) that are less than or equal to n.
@@ -250,9 +260,8 @@ def sqrt(n):
 # so i * i prints: 1 4 9 16 25 36 49 64 81 100 121
 sqrt(128)
 
-# Time complexity: O(sqrt(n)) as the loop runs floor(sqrt(n)) times
-# It can also be written as O(n^(1/2))
-# Space complexity: O(1) since only a single loop variable 'i' is used
+# Time Complexity: O(sqrt(n)) - Increments i by 1 starting from 1 while i * i <= n, executing floor(sqrt(n)) iterations.
+# Space Complexity: O(1) - Uses only a single integer loop variable i regardless of n.
 ```
 
 ```javascript
@@ -267,14 +276,13 @@ function sqrt(n) {
 // For example, if n = 128, then i will take values 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121
 sqrt(128);
 
-// Time complexity: O(sqrt(n)) as the loop runs sqrt(n) times
-// Its can also be written as O(n^(1/2))
+// Time Complexity: O(sqrt(n)) - For-loop increments i from 1 while i * i <= n, running floor(sqrt(n)) constant-time iterations.
+// Space Complexity: O(1) - Maintains only the single scalar loop counter i.
 ```
 
 > **Interactive animation:** `my-t01-q04`
 
-5. Linear complexity
-
+5. Linear complexity **T(n), S(1)**
 ```python
 import sys
 
@@ -287,7 +295,8 @@ def linear(n):
 # For example, if n = 10, then i will take values 1, 2, 3, ..., 10
 linear(10)
 
-# Time complexity: O(n) as the loop runs n times
+# Time Complexity: O(n) - Iterates i across range(1, n + 1), performing n constant-time stdout writes.
+# Space Complexity: O(1) - Python 3 range(1, n + 1) is lazy and only the scalar loop variable i is stored.
 ```
 
 ```javascript
@@ -300,13 +309,13 @@ function linear(n) {
 // For example, if n = 10, then i will take values 1, 2, 3, ..., 10
 linear(10);
 
-// Time complexity: O(n) as the loop runs n times
+// Time Complexity: O(n) - Single for-loop increments i from 1 to n inclusive, executing n O(1) iterations.
+// Space Complexity: O(1) - Allocates only the scalar loop variable i.
 ```
 
 > **Interactive animation:** `my-t01-q05`
 
-6. Linearithmic complexity
-
+6. Linearithmic complexity **T(n log n), S(1)**
 ```python
 import sys
 
@@ -322,7 +331,8 @@ def linearithmic(n):
 # For example, if n = 8, then i will take values 1, 2, 3, ..., 8 and j will take values 1, 2, 4, 8
 linearithmic(8)
 
-# Time complexity: O(n log n) as the outer loop runs n times and the inner loop runs log n times
+# Time Complexity: O(n log n) - Outer loop runs n times (1..n) and the inner doubling while-loop (j = j * 2) runs floor(log2(n)) + 1 times per outer step.
+# Space Complexity: O(1) - Uses lazy range(1, n + 1) and only two scalar loop variables i and j.
 ```
 
 ```javascript
@@ -337,13 +347,13 @@ function linearithmic(n) {
 // For example, if n = 8, then i will take values 1, 2, 3, ..., 8 and j will take values 1, 2, 4, 8
 linearithmic(8);
 
-// Time complexity: O(n log n) as the outer loop runs n times and the inner loop runs log n times
+// Time Complexity: O(n log n) - Outer for-loop runs n times while the inner geometric for-loop doubles j across floor(log2(n)) + 1 steps each time.
+// Space Complexity: O(1) - Stores only two scalar loop counters i and j.
 ```
 
 > **Interactive animation:** `my-t01-q06`
 
-7. Quadratic complexity
-
+7. Quadratic complexity **T(n^2), S(1)**
 ```python
 # Algorithm Overview:
 # Demonstrates quadratic O(n^2) time complexity using two nested loops,
@@ -365,9 +375,8 @@ def quadratic(n):
 # resulting in 3 * 3 = 9 outputs: 2 3 4 3 4 5 4 5 6
 quadratic(3)
 
-# Time complexity: O(n^2) as the outer loop runs n times and the inner loop runs n times
-# This is equivalent to O(n * n)
-# Space complexity: O(1) as only constant extra variables (i, j) are used
+# Time Complexity: O(n^2) - Outer loop runs n times and the inner loop runs n times per outer iteration, executing n * n = n^2 prints.
+# Space Complexity: O(1) - Uses lazy range iterators and only two scalar loop variables i and j.
 ```
 
 ```javascript
@@ -382,14 +391,13 @@ function quadratic(n) {
 // For example, if n = 3, then i will take values 1, 2, 3 and j will take values 1, 2, 3
 quadratic(3);
 
-// Time complexity: O(n^2) as the outer loop runs n times and the inner loop runs n times
-// This is equivalent to O(n * n)
+// Time Complexity: O(n^2) - Two nested for-loops each iterate from 1 to n, executing the innermost print statement n^2 times.
+// Space Complexity: O(1) - Maintains only two scalar loop indices i and j.
 ```
 
 > **Interactive animation:** `my-t01-q07`
 
-8. Cubic complexity
-
+8. Cubic complexity **T(n^3), S(1)**
 ```python
 # Algorithm Overview:
 # Demonstrates cubic O(n^3) time complexity using three nested loops,
@@ -413,9 +421,8 @@ def cubic(n):
 # executing the innermost body 3 * 3 * 3 = 27 times
 cubic(3)
 
-# Time complexity: O(n^3) as the outer loop runs n times, the middle loop runs n times,
-# and the innermost loop runs n times (equivalent to O(n * n * n))
-# Space complexity: O(1) as only constant extra variables (i, j, k) are used
+# Time Complexity: O(n^3) - Three nested loops each iterate from 1 to n, executing the innermost body n * n * n = n^3 times.
+# Space Complexity: O(1) - Uses lazy range iterators and only three scalar loop variables i, j, and k.
 ```
 
 ```javascript
@@ -432,14 +439,13 @@ function cubic(n) {
 // For example, if n = 3, then i will take values 1, 2, 3 and j will take values 1, 2, 3 and k will take values 1, 2, 3
 cubic(3);
 
-// Time complexity: O(n^3) as the outer loop runs n times and the inner loop runs n times and the innermost loop runs n times
-// This is equivalent to O(n * n * n)
+// Time Complexity: O(n^3) - Three nested for-loops each run from 1 to n, resulting in n^3 constant-time innermost iterations.
+// Space Complexity: O(1) - Stores only three scalar loop counters i, j, and k.
 ```
 
 > **Interactive animation:** `my-t01-q08`
 
-9. Exponential complexity
-
+9. Exponential complexity **T(2^n) / T(3^n), S(1)**
 ```python
 # Algorithm Overview:
 # Demonstrates exponential O(2^n) time complexity by running a loop 2 ** n times
@@ -459,8 +465,8 @@ def exponential2(n):
 # Example: if n = 3, 2 ** 3 = 8, so i takes values 0, 1, 2, 3, 4, 5, 6, 7
 exponential2(3)
 
-# Time complexity: O(2^n) as the loop executes 2^n times
-# Space complexity: O(1) as range() is lazy in Python 3 and only a single variable 'i' is stored
+# Time Complexity: O(2^n) - Iterates across range(2 ** n), executing the loop body exactly 2^n times.
+# Space Complexity: O(1) - Python 3 range(2 ** n) generates integers lazily without building a list, storing only loop variable i.
 ```
 
 ```javascript
@@ -472,6 +478,7 @@ function exponential2(n) {
 // For example, if n = 3, then i will take values 0, 1, 2, ..., 7
 exponential2(3);
 // Time complexity: O(2^n) as the loop runs 2^n times
+// Space complexity: O(1) as only loop variable i is used
 
 function exponential3(n) {
     for (let i = 0; i < 3 ** n; i++) {
@@ -480,13 +487,14 @@ function exponential3(n) {
 }
 // For example, if n = 3, then i will take values 0, 1, 2, ..., 26
 exponential3(3);
-// Time complexity: O(3^n) as the loop runs 3^n times
+
+// Time Complexity: O(2^n) for exponential2; O(3^n) for exponential3 - exponential2 iterates i from 0 to 2^n - 1 (2^n steps), whereas exponential3 iterates i from 0 to 3^n - 1 (3^n steps).
+// Space Complexity: O(1) - Both exponential2 and exponential3 use only a single scalar loop counter i.
 ```
 
 > **Interactive animation:** `my-t01-q09`
 
-10. Factorial complexity
-
+10. Factorial complexity **T(n!), S(n)**
 ```python
 """
 ALGORITHM EXPLANATION:
@@ -494,7 +502,7 @@ This function demonstrates a recursive branching structure that results in
 factorial time complexity.
 
 1. The function takes an integer 'n'.
-2. It uses a loop to spawn 'n' recursive calls, each reducing 'n' by 1: factorial(n - 1).
+2. It uses a loop to spawn 'n' recursive calls, each reducing 'n' by 1: factorial_complexity(n - 1).
 3. The base case stops the recursion when 'n <= 1'.
 4. This produces a branching pattern where the number of operations is proportional to n!.
 """
@@ -520,14 +528,8 @@ def factorial_complexity(n):
 # resulting in 3 * 2 = 6 base-case returns (proportional to 3! = 6).
 factorial_complexity(3)
 
-# COMPLEXITY ANALYSIS:
-# Time complexity: O(n!) - Factorial complexity.
-# The number of recursive calls follows the pattern n * (n - 1) * (n - 2) * ... * 2,
-# which grows proportionally to n! (n factorial).
-#
-# Space complexity: O(n) - Call stack depth is at most n.
-# Because n decreases by 1 on each recursive step until reaching <= 1,
-# at most n stack frames exist simultaneously before unwinding.
+# Time Complexity: O(n!) - Recurrence T(n) = n * T(n - 1) + O(n) spawns n branches at depth n, (n - 1) at depth n - 1, down to n <= 1, totaling O(n!) calls.
+# Space Complexity: O(n) - Each recursive call decrements n by 1 down to 1, so at most n stack frames exist on the call stack at once.
 ```
 
 ```javascript
@@ -572,18 +574,8 @@ factorialComplexityRecursive(3);
 // Leaf reached!
 // Leaf reached!
 
-/**
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(n!)
- * The total number of calls follows the pattern of n * (n-1) * (n-2)...
- * For n=3, the loop runs 3 times, each calling n=2. Those call n=1,
- * which finally call n=0. This results in exactly 3 * 2 * 1 = 6 leaf executions.
- *
- * * Space Complexity: O(n)
- * This is determined by the maximum depth of the recursive call stack.
- * Since we decrement n by 1 in each call, the stack will grow to a
- * maximum height of 'n' before it starts returning.
- */
+// Time Complexity: O(n!) - Spawns n recursive calls at level n, (n - 1) at level n - 1, down to n === 0, visiting n! leaves and O(n!) total call nodes.
+// Space Complexity: O(n) - Recursion decrements n by 1 per level until 0, growing the active call stack to at most n + 1 = O(n) frames.
 ```
 
 > **Interactive animation:** `my-t01-q10`
@@ -650,11 +642,8 @@ print(count_factors(1))   # 1 (Factor: 1; 1 == 1 // 1 so counted once)
 print(count_factors(10))  # 4 (Factors: 1, 2, 5, 10)
 print(count_factors(100)) # 9 (Factors: 1, 2, 4, 5, 10, 20, 25, 50, 100; 10 is counted once)
 
-# Time Complexity: O(sqrt(N))
-# The while loop runs floor(sqrt(N)) times, making it much faster than a naive O(N) loop.
-#
-# Space Complexity: O(1)
-# Only a constant amount of extra memory (variables 'count' and 'i') is used regardless of N.
+# Time Complexity: O(sqrt(N)) - While-loop tests candidate divisors i from 1 up to floor(sqrt(N)), counting factor pairs (i, N // i) in O(1) per step.
+# Space Complexity: O(1) - Uses only two integer variables (count and i) regardless of the value of N.
 ```
 
 ```javascript
@@ -696,13 +685,8 @@ console.log(`Factors of 16: ${countFactors(16)}`); // Expected: 5 (Factors are 1
 console.log(`Factors of 1: ${countFactors(1)}`);   // Expected: 1 (Factor is 1)
 console.log(`Factors of 36: ${countFactors(36)}`); // Expected: 9 (Factors are 1, 2, 3, 4, 6, 9, 12, 18, 36)
 
-// Time Complexity: O(sqrt(N))
-// The loop runs approximately sqrt(N) times. This makes the algorithm very efficient,
-// especially for large input values of N, compared to a naive O(N) solution.
-
-// Space Complexity: O(1)
-// The algorithm uses a fixed amount of extra space (for variables 'count' and 'i'),
-// regardless of the size of the input N. This is known as constant space complexity.
+// Time Complexity: O(sqrt(N)) - For-loop runs from i = 1 while i * i <= N, performing floor(sqrt(N)) constant-time modulo checks.
+// Space Complexity: O(1) - Stores only two scalar variables (count and loop index i).
 ```
 
 > **Interactive animation:** `my-t02-q01`
@@ -734,11 +718,8 @@ print(is_prime(5))   # True  (5 has 2 factors: 1 and 5)
 print(is_prime(10))  # False (10 has 4 factors: 1, 2, 5, 10)
 print(is_prime(1))   # False (1 is not prime as it has only 1 factor)
 
-# Time Complexity: O(sqrt(N))
-# - Delegates directly to count_factors(N), which iterates up to sqrt(N).
-#
-# Space Complexity: O(1)
-# - Uses only a constant number of variables.
+# Time Complexity: O(sqrt(N)) - Calls count_factors(N) once to scan candidate divisors up to floor(sqrt(N)), followed by an O(1) equality check.
+# Space Complexity: O(1) - Allocates only the constant scalar variables used inside count_factors(N).
 ```
 
 ```javascript
@@ -754,11 +735,8 @@ console.log(isPrime(10)); // false
 console.log(isPrime(1)); // false // 1 is not prime as per the modern theory also it has only 1 factor as per logic
 console.log(isPrime(2)); // true
 
-// Time Complexity: O(sqrt(N))
-// - Delegates to countFactors which iterates up to sqrt(N).
-
-// Space Complexity: O(1)
-// - Only uses a constant number of variables.
+// Time Complexity: O(sqrt(N)) - Delegates directly to countFactors(N), which iterates floor(sqrt(N)) times doing O(1) arithmetic per step.
+// Space Complexity: O(1) - Uses only constant scalar variables within isPrime and countFactors.
 ```
 
 > **Interactive animation:** `my-t02-q02`
@@ -811,13 +789,8 @@ print(count_primes(5))   # 3 (Primes are 2, 3, 5)
 print(count_primes(10))  # 4 (Primes are 2, 3, 5, 7)
 print(count_primes(19))  # 8 (Primes are 2, 3, 5, 7, 11, 13, 17, 19)
 
-# Time Complexity: O(N * sqrt(N))
-# - The loop in count_primes runs N times (from 1 to N).
-# - For each i, is_prime(i) calls count_factors(i), which takes O(sqrt(i)) <= O(sqrt(N)).
-# - Total work: N iterations * O(sqrt(N)) per iteration = O(N * sqrt(N)).
-#
-# Space Complexity: O(1)
-# - Only a constant number of scalar variables are used across all function calls.
+# Time Complexity: O(N * sqrt(N)) - count_primes iterates i from 1 to N and calls count_factors(i) in O(sqrt(i)) time per integer, summing to Theta(N * sqrt(N)).
+# Space Complexity: O(1) - Maintains only scalar counters and loop indices (count, i) across count_primes, is_prime, and count_factors.
 ```
 
 ```javascript
@@ -859,13 +832,8 @@ function countPrimes(A) {
 console.log(countPrimes(10)); // 4 // Prime numbers are 2, 3, 5, 7
 console.log(countPrimes(20)); // 8 // Prime numbers are 2, 3, 5, 7, 11, 13, 17, 19
 
-// Time Complexity: O(N * sqrt(N))
-// - The outer loop runs from 2 to A (N times).
-// - For each number, isPrime calls countFactors which runs in O(sqrt(N)).
-// - Total: N iterations × O(sqrt(N)) per iteration = O(N * sqrt(N)).
-
-// Space Complexity: O(1)
-// - Only uses a constant number of variables across all function calls.
+// Time Complexity: O(N * sqrt(N)) - countPrimes loops i from 2 to A (N = A) and runs countFactors(i) in O(sqrt(i)) per number, totaling Theta(N * sqrt(N)) operations.
+// Space Complexity: O(1) - Uses only scalar variables (count and loop counters i) across countPrimes, isPrime, and countFactors.
 ```
 
 > **Interactive animation:** `my-t02-q03`
@@ -913,12 +881,8 @@ print("Reverse whole array: ", reverse(Arr, 0, len(Arr) - 1))  # [5, 4, 3, 2, 1]
 Arr2 = [1, 2, 3, 4, 5]
 print("Reverse array from index 1 to 3: ", reverse(Arr2, 1, 3))  # [1, 4, 3, 2, 5]
 
-# Time Complexity: O(N)
-# - The two pointers move inward together, visiting each element in the slice at most once.
-# - Total swaps = (end - start + 1) // 2, which is O(N) in the worst case (N = len(Arr)).
-#
-# Space Complexity: O(1)
-# - Reversal is performed completely in-place using only pointers i and j.
+# Time Complexity: O(N) - Two pointers i and j converge from start and end, executing (end - start + 1) // 2 swaps (O(N) for an array of length N).
+# Space Complexity: O(1) - Reverses elements of Arr in-place using only two integer pointers i and j.
 ```
 
 ```javascript
@@ -944,12 +908,8 @@ function reverse(Arr, start, end){
 console.log(reverse([1, 2, 3, 4, 5], 0, 4)); // [ 5, 4, 3, 2, 1 ]
 console.log(reverse([1, 2, 3, 4, 5], 1, 3)); // [ 1, 4, 3, 2, 5 ]
 
-// Time Complexity: O(N)
-// - Two pointers move inward, each element is visited at most once.
-// - Total swaps = (end - start + 1) / 2 which is O(N).
-
-// Space Complexity: O(1)
-// - Swap is done in-place using a single temp variable.
+// Time Complexity: O(N) - Pointers i and j move inward from start and end in floor((end - start + 1) / 2) swaps, which is O(N) for full-array reversal.
+// Space Complexity: O(1) - Swaps elements of Arr in-place using only three scalar variables (i, j, and temp).
 ```
 
 > **Interactive animation:** `my-t03-q01`
@@ -1003,12 +963,8 @@ def rotate_array(A, B):
 print(rotate_array([1, 2, 3, 4, 5], 2))  # [4, 5, 1, 2, 3] (right-shifted by 2)
 print(rotate_array([1, 2, 3, 4, 5], 3))  # [3, 4, 5, 1, 2] (right-shifted by 3)
 
-# Time Complexity: O(N)
-# - Three reverse calls, each traversing a contiguous portion of the list.
-# - Total elements visited = n + B + (n - B) = 2n, which simplifies to O(N).
-#
-# Space Complexity: O(1)
-# - All three reversals are done in-place using two-pointer swaps.
+# Time Complexity: O(N) - Performs three in-place two-pointer reversals over [0..n-1], [0..B-1], and [B..n-1], executing at most n swaps in total.
+# Space Complexity: O(1) - Mutates list A in-place using only scalar variables (n, B, i, j) without allocating extra arrays.
 ```
 
 ```javascript
@@ -1040,12 +996,8 @@ console.log(rotateArray([1, 2, 3, 4, 5], 2)); // [ 4, 5, 1, 2, 3 ]
 console.log(rotateArray([1, 2, 3, 4, 5], 8)); // [ 3, 4, 5, 1, 2 ]
 console.log(rotateArray([1, 2, 3, 4, 5], 11)); // [ 5, 1, 2, 3, 4 ]
 
-// Time Complexity: O(N)
-// - Three reverse calls, each traversing a portion of the array.
-// - Total elements reversed = N + offset + (N - offset) = 2N, which is O(N).
-
-// Space Complexity: O(1)
-// - All reversals are done in-place using swaps.
+// Time Complexity: O(N) - Executes three in-place reversals over [0..N-1], [0..offset-1], and [offset..N-1], totaling at most N element swaps.
+// Space Complexity: O(1) - Reverses segments directly inside array A using only scalar variables (offset, i, j, temp).
 ```
 
 > **Interactive animation:** `my-t03-q02`
@@ -1067,7 +1019,7 @@ For example, in [1, 2, 3, 4, 5], if we have a subarray starting at index 2 and e
 
 ### Questions
 
-1. Print all possible Subarrays of the array. No optimised solution available | Three Nested For Loops **T(N^3), S(N^3)**
+1. Print all possible Subarrays of the array. No optimised solution available | Three Nested For Loops **T(N^3), S(N^3) output (S(1) auxiliary)**
 
 ```python
 # Algorithm Overview:
@@ -1097,12 +1049,8 @@ def print_all_subarrays(A):
 print(print_all_subarrays([1, 2, 3]))
 # Output: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]
 
-# Time Complexity: O(n^3)
-# - Three nested loops: i picks start, j picks end, and k copies elements from i to j.
-# - Total operations equal the sum of all subarray lengths = n * (n + 1) * (n + 2) / 6 = O(n^3).
-#
-# Space Complexity: O(n^3)
-# - Stores all n * (n + 1) / 2 subarrays in 'result', whose combined element count is O(n^3).
+# Time Complexity: O(N^3) - Three nested loops pick all (i, j) boundaries and copy each subarray A[i..j] element by element, doing N*(N+1)*(N+2)/6 = O(N^3) appends.
+# Space Complexity: O(N^3) output (O(1) auxiliary) - Returned list result stores all N*(N+1)/2 subarrays containing N*(N+1)*(N+2)/6 = O(N^3) total elements; extra working variables outside output are O(1).
 ```
 
 ```javascript
@@ -1124,12 +1072,8 @@ function printAllSubarrays(A) {
 console.log(printAllSubarrays([1, 2, 3])); // [ [ 1 ], [ 1, 2 ], [ 1, 2, 3 ], [ 2 ], [ 2, 3 ], [ 3 ] ]
 console.log(printAllSubarrays([1, 2])); // [ [ 1 ], [ 1, 2 ], [ 2 ] ]
 
-// Time Complexity: O(N^3)
-// - Three nested loops: i picks start, j picks end, k iterates from start to end.
-// - Total work = sum of all subarray lengths = O(N^3).
-
-// Space Complexity: O(N^3)
-// - Storing all N*(N+1)/2 subarrays, with total elements across all subarrays = O(N^3).
+// Time Complexity: O(N^3) - Outer loops enumerate all N*(N+1)/2 (i, j) pairs and inner loop pushes j - i + 1 elements, totaling N*(N+1)*(N+2)/6 = O(N^3) pushes.
+// Space Complexity: O(N^3) output (O(1) auxiliary) - Output array result holds all N*(N+1)/2 subarrays with N*(N+1)*(N+2)/6 = O(N^3) total elements; excluding output, only O(1) loop indices are used.
 ```
 
 > **Interactive animation:** `my-t04-q01`
@@ -1182,8 +1126,8 @@ def count_all_subarrays_formula(A):
 # Example: for n = 3, 3 * 4 // 2 = 6
 print(count_all_subarrays_formula([1, 2, 3]))  # 6
 
-# Time Complexity: O(1) - Computed in constant time via arithmetic operations
-# Space Complexity: O(1) - Uses only a single variable 'n'
+# Time Complexity: O(N^2) brute force; O(1) formula - count_all_subarrays enumerates all N*(N+1)/2 (i, j) index pairs via two nested loops in O(N^2), whereas count_all_subarrays_formula computes n * (n + 1) // 2 in O(1).
+# Space Complexity: O(1) - Both functions allocate only scalar variables (count, n, i, j) with no auxiliary data structures.
 ```
 
 ```javascript
@@ -1206,12 +1150,14 @@ console.log(countAllSubarrays([1, 2, 3])); // 6
 // - Only a single counter variable is used.
 
 
-function countAllSubarrays(A) {
+function countAllSubarraysFormula(A) {
   const count = (A.length * (A.length + 1)) / 2; // formula for first n natural numbers: N(N+1)/2.
   return count;
 }
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+console.log(countAllSubarraysFormula([1, 2, 3])); // 6
+
+// Time Complexity: O(N^2) brute force; O(1) formula - countAllSubarrays iterates over all N*(N+1)/2 (i, j) pairs in O(N^2) time, while countAllSubarraysFormula evaluates (A.length * (A.length + 1)) / 2 in O(1).
+// Space Complexity: O(1) - Both functions use only scalar variables (count, i, j) without allocating extra collections.
 ```
 
 > **Interactive animation:** `my-t04-q02`
@@ -1237,8 +1183,8 @@ def create_prefix_sum_array(A):
 
 print(create_prefix_sum_array([1, 2, 3, 4, 5]))  # [1, 3, 6, 10, 15]
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(N) - Initializes list psa of length N and runs one loop from index 1 to N - 1 doing O(1) addition per element.
+# Space Complexity: O(N) - Allocates and returns a new prefix-sum list psa of size N (O(1) extra scalar variables beyond the returned list).
 ```
 
 ```javascript
@@ -1253,13 +1199,13 @@ function createPrefixSumArray(A) {
 
 console.log(createPrefixSumArray([2, 3, 1, 6, 4, 5])); // [2, 5, 6, 12, 16, 21]
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(N) - Traverses array A once from index 1 to A.length - 1, computing psa[i] = psa[i - 1] + A[i] in O(1) per index.
+// Space Complexity: O(N) - Allocates and returns the prefix-sum array psa of length N (O(1) extra working variables beyond output).
 ```
 
 > **Interactive animation:** `my-t05-q01`
 
-2. Calculate the sum of elements in an array in a given range. / Range Sum Query **T(N + Q), S(N)**
+2. Calculate the sum of elements in an array in a given range. / Range Sum Query **T(N + Q), S(N) auxiliary (S(N + Q) with output)**
 
 ```python
 def prefix_sum(A, Q):
@@ -1279,10 +1225,10 @@ def prefix_sum(A, Q):
 
 
 print(prefix_sum([-3, 6, 2, 4, 5, 2, 8, -9, 3, 1], [[4, 8], [3, 7], [1, 3], [0, 4], [7, 7]]))
-# [8, 4, 12, 14, -9]
+# [9, 10, 12, 14, -9]
 
-# Time Complexity: O(N + Q)
-# Space Complexity: O(N)
+# Time Complexity: O(N + Q) - Builds prefix-sum list psa over A in O(N) time, then answers each of the Q range queries [s, e] in O(1) via subtraction.
+# Space Complexity: O(N) auxiliary (O(N + Q) with output) - Allocates auxiliary prefix-sum list psa of length N plus the returned ans list holding Q query answers.
 ```
 
 ```javascript
@@ -1312,8 +1258,8 @@ function prefixSum(A, Q) {
 console.log(prefixSum([-3, 6, 2, 4, 5, 2, 8, -9, 3, 1], [[4, 8], [3, 7], [1, 3], [0, 4], [7, 7]]));
 // Output: { psa: [ -3, 3, 5, 9, 14, 16, 24, 15, 18, 19 ], result: [ 9, 10, 12, 14, -9 ] }
 
-// Time Complexity: O(n + q)
-// Space Complexity: O(n)
+// Time Complexity: O(N + Q) - Constructs prefix-sum array psa in O(N) time and evaluates all Q range queries [left, right] in O(1) time per query.
+// Space Complexity: O(N) auxiliary (O(N + Q) with output) - Allocates psa of size N for prefix sums and result of size Q for query answers (both returned in { psa, result }).
 ```
 
 > **Interactive animation:** `my-t05-q02`
@@ -1334,11 +1280,8 @@ def in_place_prefix_sum(A):
 # Example: [1, 2, 3, 4, 5] -> [1, 1+2, 3+3, 6+4, 10+5] = [1, 3, 6, 10, 15]
 print("inPlacePrefixSum", in_place_prefix_sum([1, 2, 3, 4, 5]))  # [1, 3, 6, 10, 15]
 
-# Time Complexity: O(N)
-# - Single pass from index 1 to len(A) - 1, performing O(1) work per element.
-
-# Space Complexity: O(1)
-# - Modifies the input list A in-place without allocating extra memory.
+# Time Complexity: O(N) - Single pass from index 1 to len(A) - 1 accumulates running sums directly into A[i] in O(1) per step.
+# Space Complexity: O(1) - Updates input list A in-place using only the scalar loop index i and no auxiliary array.
 ```
 
 ```javascript
@@ -1352,8 +1295,8 @@ function inPlacePrefixSum(A) {
 console.log("inPlacePrefixSum", inPlacePrefixSum([1, 2, 3, 4, 5])); // [1, 3, 6, 10, 15]
 console.log("inPlacePrefixSum", inPlacePrefixSum([1, 2, 3, 4, 5, 6])); // [1, 3, 6, 10, 15, 21]
 
-// Time Complexity: O(N)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single for-loop from i = 1 to A.length - 1 updates A[i] += A[i - 1] in O(1) time per element.
+// Space Complexity: O(1) - Mutates input array A in-place using only the scalar loop counter i.
 ```
 
 > **Interactive animation:** `my-t05-q03`
@@ -1392,11 +1335,8 @@ print("Total sum: " + str(print_subarrays_sums_from_index([1, 2, 3], 0)))
 # Sum of subarray from 0 to 2 is 6
 # Total sum: 10
 
-# Time Complexity: O(N)
-# - Single loop from start_index to the end of A, visiting each element once.
-
-# Space Complexity: O(1)
-# - Only uses two scalar variables (subarray_sum, total_sum) regardless of input size.
+# Time Complexity: O(N) - Single loop from start_index to len(A) - 1 carries forward subarray_sum in O(1) per element (up to N steps when start_index = 0).
+# Space Complexity: O(1) - Maintains only two scalar accumulators (subarray_sum, total_sum) and loop index j.
 ```
 
 ```javascript
@@ -1417,11 +1357,8 @@ printSubarraysSumsFromIndex([1, 2, 3, 4], 1); // [2] [2, 3] [2, 3, 4] // 2, 5, 9
 printSubarraysSumsFromIndex([1, 2, 3, 4], 2); // [3] [3, 4] // 3, 7, (Total: 10)
 printSubarraysSumsFromIndex([1, 2, 3, 4], 0); // [1] [1, 2] [1, 2, 3] [1, 2, 3, 4] // 1, 3, 6, 10, (Total: 20)
 
-// Time Complexity: O(N)
-// - Single loop from startIndex to end of array, visiting each element once.
-
-// Space Complexity: O(1)
-// - Only uses two variables (subarraySum, totalSum) regardless of input size.
+// Time Complexity: O(N) - Single for-loop from j = startIndex to A.length - 1 carries forward subarraySum and updates totalSum in O(1) per element.
+// Space Complexity: O(1) - Uses only scalar variables subarraySum, totalSum, and loop counter j.
 ```
 
 > **Interactive animation:** `my-t06-q01`
@@ -1451,12 +1388,8 @@ print(sum_of_all_subarrays([1, 2, 3]))  # 20
 # Example 2: [2, 1, 3] -> subarrays [2](2), [2,1](3), [2,1,3](6), [1](1), [1,3](4), [3](3) -> Total: 19
 print(sum_of_all_subarrays([2, 1, 3]))  # 19
 
-# Time Complexity: O(N^2)
-# - Outer loop runs N times, inner loop runs (N - i) times for each i.
-# - Carry forward avoids a third nested loop by reusing the running sum.
-
-# Space Complexity: O(1)
-# - Only uses a fixed number of variables (total_sum, n, subarray_sum).
+# Time Complexity: O(N^2) - Outer loop picks start index i (N times) and inner loop extends end index j (N - i times), updating subarray_sum in O(1) across N*(N+1)/2 steps.
+# Space Complexity: O(1) - Uses only scalar variables (total_sum, n, subarray_sum, i, j) without allocating any subarrays.
 ```
 
 ```javascript
@@ -1476,12 +1409,8 @@ function sumOfAllSubarrays(A) {
 console.log(sumOfAllSubarrays([1, 2, 3])); // [1] [1, 2] [1, 2, 3], [2] [2, 3], [3] // 1, 3, 6, 2, 5, 3 (Total: 20)
 console.log(sumOfAllSubarrays([1, 2, 3, 4])); // [1] [1, 2] [1, 2, 3] [1, 2, 3, 4], [2] [2, 3] [2, 3, 4], [3] [3, 4], [4] // 1, 3, 6, 10, 2, 5, 9, 3, 7, 4 (Total: 50)
 
-// Time Complexity: O(N^2)
-// - Outer loop runs N times, inner loop runs (N - i) times for each i.
-// - Carry forward avoids the third loop by reusing the running sum.
-
-// Space Complexity: O(1)
-// - Only uses a few variables (totalSum, subarraySum).
+// Time Complexity: O(N^2) - Two nested loops iterate over all N*(N+1)/2 (i, j) subarray pairs, carrying forward subarraySum in O(1) per inner step.
+// Space Complexity: O(1) - Stores only scalar accumulators totalSum and subarraySum plus loop indices i and j.
 ```
 
 > **Interactive animation:** `my-t06-q02`
@@ -1511,12 +1440,8 @@ def count_of_pairs(A):
 print(count_of_pairs(['a', 'b', 'e', 'g', 'a', 'g']))  # 3
 print(count_of_pairs("abegag"))  # 3
 
-# Time Complexity: O(N)
-# - Single pass through A, inspecting each character once.
-# - Carry forward: a_count is carried forward to pair with each future 'g'.
-
-# Space Complexity: O(1)
-# - Only two scalar variables (pair_count, a_count) are used.
+# Time Complexity: O(N) - Iterates through A once, incrementing a_count on 'a' and adding a_count to pair_count on 'g' in O(1) per character.
+# Space Complexity: O(1) - Maintains only two integer counters (pair_count and a_count) and loop variable ch.
 ```
 
 ```javascript
@@ -1539,12 +1464,8 @@ console.log("countOfPairs", countOfPairs(['b', 'a', 'a', 'g', 'd', 'c', 'a', 'g'
 console.log("countOfPairs", countOfPairs(['a', 'g', 'a', 'g', 'a', 'g'])); // Output: 6
 console.log("countOfPairs", countOfPairs(['a', 'g', 'a', 'a', 'a', 'a'])); // Output: 1
 
-// Time Complexity: O(N)
-// - Single pass through the array, each element is checked once.
-// - Carry forward: we carry aCount forward to pair with future 'g's.
-
-// Space Complexity: O(1)
-// - Only two variables (pairCount, aCount) are used.
+// Time Complexity: O(N) - Single pass from i = 0 to A.length - 1 inspects each character once and updates aCount or pairCount in O(1) time.
+// Space Complexity: O(1) - Uses only two scalar counters (pairCount, aCount) and loop index i.
 ```
 
 > **Interactive animation:** `my-t06-q03`
@@ -1588,13 +1509,8 @@ print(smallest_subarray_containing_min_max([1, 2, 3, 1, 3, 4, 6, 4, 6, 3]))  # 4
 # Example 2: all elements are 2 (min == max) -> length = 1
 print(smallest_subarray_containing_min_max([2, 2, 2, 2]))  # 1
 
-# Time Complexity: O(N)
-# - min(A) and max(A) each take O(N) to find the global extremes.
-# - Single pass with enumerate(A) takes O(N) to find the closest min-max pair.
-# - Total: O(N) + O(N) + O(N) = O(N).
-
-# Space Complexity: O(1)
-# - Only uses a fixed number of variables (min_element, max_element, last_min_index, last_max_index, min_length).
+# Time Complexity: O(N) - Finds global min(A) and max(A) in two O(N) scans, then performs one O(N) enumerate(A) pass tracking the closest min-max index pair.
+# Space Complexity: O(1) - Uses only a constant set of scalar variables (min_element, max_element, last_min_index, last_max_index, min_length).
 ```
 
 ```javascript
@@ -1654,13 +1570,8 @@ function smallestSubarrayContainingMinMax(A) {
 console.log("smallestSubarrayContainingMinMax", smallestSubarrayContainingMinMax([1, 2, 3, 1, 3, 4, 6, 4, 6, 3])); // 4
 console.log("smallestSubarrayContainingMinMax", smallestSubarrayContainingMinMax([2, 2, 6, 4, 5, 1, 5, 2, 6, 4, 1])); // 3
 
-// Time Complexity: O(N)
-// - Math.min/max spread takes O(N) each to find min and max elements.
-// - Single pass through the array (right to left) to find closest pair.
-// - Total: O(N) + O(N) + O(N) = O(N).
-
-// Space Complexity: O(1)
-// - Only a fixed number of variables (minElement, maxElement, minIndex, maxIndex, length).
+// Time Complexity: O(N) - Computes Math.min(...A) and Math.max(...A) in O(N) each, then scans A once right-to-left updating minIndex, maxIndex, and length in O(1) per step.
+// Space Complexity: O(1) carry-forward state (O(N) JS call-stack args from ...A) - The right-to-left carry-forward scan uses O(1) scalars (minIndex, maxIndex, length), though Math.min(...A)/Math.max(...A) spreads N arguments onto the JS call stack (O(1) if replaced by a loop).
 ```
 
 > **Interactive animation:** `my-t06-q04`
@@ -1761,12 +1672,8 @@ print(sum_of_all_subarrays_sums([1, 2, 3]))  # 20
 # Example 2: 2*(1*3) + 1*(2*2) + 3*(3*1) = 6 + 4 + 9 = 19
 print(sum_of_all_subarrays_sums([2, 1, 3]))  # 19
 
-# Time Complexity: O(N)
-# - Single loop through A, performing O(1) arithmetic per element.
-# - Each element's contribution is computed directly using the formula (i + 1) * (N - i).
-
-# Space Complexity: O(1)
-# - Only uses a few scalar variables (total, N, contribution).
+# Time Complexity: O(N) - Single loop over indices 0..N-1 computes each element's subarray count (i + 1) * (N - i) and adds its contribution in O(1) arithmetic.
+# Space Complexity: O(1) - Stores only scalar variables (total, N, i, contribution) with no extra arrays.
 ```
 
 ```javascript
@@ -1790,12 +1697,8 @@ function sumOfAllSubarraysSums(A) {
 console.log(sumOfAllSubarraysSums([1, 2, 3])); // 20
 console.log(sumOfAllSubarraysSums([1, 2, 3, 4])); // 50
 
-// Time Complexity: O(N)
-// - Single loop through the array, O(1) work per element.
-// - Each element's contribution is calculated using the formula (i+1)*(N-i).
-
-// Space Complexity: O(1)
-// - Only uses a few variables (sum, subarrayCount, contribution).
+// Time Complexity: O(N) - Iterates across array A once, computing subarrayCount = (i + 1) * (N - i) and accumulating A[i] * subarrayCount in O(1) per index.
+// Space Complexity: O(1) - Uses only scalar variables (sum, N, i, subarrayCount, contribution).
 ```
 
 > **Interactive animation:** `my-t07-q01`
@@ -1941,11 +1844,8 @@ print(sum_of_all_submatrices_sums([[1, 1], [1, 1]]))  # 16
 # Total Sum = 4 + 8 + 12 + 16 = 40
 print(sum_of_all_submatrices_sums([[1, 2], [3, 4]]))  # 40
 
-# Time Complexity: O(n * m)
-# - Visits every cell in the n x m matrix exactly once, doing O(1) work per cell.
-
-# Space Complexity: O(1)
-# - Only uses a fixed number of scalar variables (n, m, total_sum, i, j, etc.) regardless of matrix size.
+# Time Complexity: O(N * M) - Two nested loops visit every cell (i, j) of the n x m (N x M) matrix once, computing corner choices and cell contribution in O(1) arithmetic.
+# Space Complexity: O(1) - Maintains only scalar variables (n, m, total_sum, i, j, top_left_choices, bottom_right_choices, occurrences).
 ```
 
 ```javascript
@@ -2015,13 +1915,8 @@ console.log(sumOfSubmatricesSums([[1, 2], [3, 4]])); // 40
 // Example 2:
 console.log(sumOfSubmatricesSums([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 500
 
-// Time Complexity: O(n * m)
-// We visit every element in the n x m matrix exactly once,
-// and all calculations inside the loop are O(1) (constant time).
-
-// Space Complexity: O(1)
-// We only use a few variables (rows, cols, sum, i, j, etc.) to store
-// numbers. The space required does not grow with the size of the input matrix.
+// Time Complexity: O(N * M) - Nested loops over rows and cols (N x M) inspect each matrix cell once and compute topLeft * bottomRight * matrix[i][j] in O(1) time.
+// Space Complexity: O(1) - Uses only scalar variables (rows, cols, sum, i, j, topLeft, bottomRight, frequency, contribution).
 ```
 
 > **Interactive animation:** `my-t07-q02`
@@ -2058,11 +1953,8 @@ for i in range(rows):
 # 0 0 0
 # 0 0 0
 
-# Time Complexity: O(N * M)
-# - Two nested loops iterate over all N rows and M columns (where N = rows, M = cols).
-
-# Space Complexity: O(N * M)
-# - The 2D list arr stores N * M elements in memory.
+# Time Complexity: O(N * M) - List comprehension initializes N * M zeros and two nested for loops (rows x cols) print every cell once (where N = rows, M = cols).
+# Space Complexity: O(N * M) - The 2D list arr allocates N independent row lists of M integers each, storing N * M elements total.
 ```
 
 ```javascript
@@ -2084,11 +1976,8 @@ for (let i = 0; i < rows; i++) {
 // 0 0 0
 // console.log(str);
 
-// Time Complexity: O(N*M)
-// - Two nested loops iterate over all N rows and M columns.
-
-// Space Complexity: O(N*M)
-// - The 2D array itself takes N*M space to store.
+// Time Complexity: O(N * M) - Array.from with new Array(cols).fill(0) initializes N * M cells and two nested loops (i < rows, j < cols) print every element once.
+// Space Complexity: O(N * M) - The 2D array arr allocates N row arrays of length M, occupying O(N * M) memory.
 ```
 
 > **Interactive animation:** `my-t08-q01`
@@ -2115,11 +2004,8 @@ def row_wise_sum(arr):
 # Example: prints Row 0 Sum: 6, Row 1 Sum: 15, Row 2 Sum: 24
 row_wise_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-# Time Complexity: O(N * M)
-# - Two nested loops: outer iterates N rows, inner iterates M columns.
-
-# Space Complexity: O(1)
-# - Only a single row_sum variable is reused per row.
+# Time Complexity: O(N * M) - Outer loop iterates over N rows and inner loop scans M columns per row, adding and printing each of the N * M cells once.
+# Space Complexity: O(1) - Uses only scalar variables (rows, cols, row_sum, i, j) and prints each row sum directly without extra data structures.
 ```
 
 ```javascript
@@ -2140,11 +2026,8 @@ function rowWiseSum(arr) {
 }
 console.log(rowWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 6 15 24
 
-// Time Complexity: O(N*M)
-// - Two nested loops: outer iterates N rows, inner iterates M columns.
-
-// Space Complexity: O(1)
-// - Only a single sum variable is reused per row.
+// Time Complexity: O(N * M) - Outer loop runs across N rows and inner loop sums all M columns in each row, visiting every matrix cell once.
+// Space Complexity: O(1) - Maintains only scalar variables (rows, cols, sum, i, j) and writes sums directly to stdout.
 ```
 
 > **Interactive animation:** `my-t08-q02`
@@ -2171,20 +2054,17 @@ def col_wise_sum(arr):
 # Example: prints Col 0 Sum: 12, Col 1 Sum: 15, Col 2 Sum: 18
 col_wise_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-# Time Complexity: O(N * M)
-# - Two nested loops: outer iterates M columns, inner iterates N rows.
-
-# Space Complexity: O(1)
-# - Only a single col_sum variable is reused per column.
+# Time Complexity: O(N * M) - Outer loop fixes each of the M columns (j) while the inner loop traverses all N rows (i), visiting all N * M elements once.
+# Space Complexity: O(1) - Reuses a single scalar accumulator col_sum alongside dimension and loop indices (rows, cols, i, j).
 ```
 
 ```javascript
 function colWiseSum(arr) {
     let rows = arr.length;
     let cols = arr[0].length;
-    for (let i = 0; i < rows; i++) {
+    for (let i = 0; i < cols; i++) {
         let sum = 0;
-        for (let j = 0; j < cols; j++) {
+        for (let j = 0; j < rows; j++) {
             sum += arr[j][i];
         }
         // str += sum + "\n";
@@ -2195,11 +2075,8 @@ function colWiseSum(arr) {
 }
 console.log(colWiseSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 12 15 18
 
-// Time Complexity: O(N*M)
-// - Two nested loops: outer iterates N columns, inner iterates M rows.
-
-// Space Complexity: O(1)
-// - Only a single sum variable is reused per column.
+// Time Complexity: O(N * M) - Outer loop iterates across M columns (i < cols) and inner loop scans N rows (j < rows) summing arr[j][i], visiting all N * M cells once.
+// Space Complexity: O(1) - Uses only scalar variables (rows, cols, sum, i, j) and streams each column sum directly via process.stdout.write.
 ```
 
 > **Interactive animation:** `my-t08-q03`
@@ -2229,11 +2106,8 @@ def print_main_diagonal(arr):
 # Example: main diagonal of [[1, 2, 3], [4, 5, 6], [7, 8, 9]] -> 1 5 9
 print_main_diagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])  # 1 5 9
 
-# Time Complexity: O(N)
-# - Single while loop traverses N diagonal elements (where row == col).
-
-# Space Complexity: O(1)
-# - Only uses fixed pointer/dimension variables (n, i, j).
+# Time Complexity: O(N) - Single while loop increments both i and j together from 0 to N - 1, visiting only the N principal diagonal elements of the N x N matrix.
+# Space Complexity: O(1) - Only three scalar integers (n, i, j) are used while writing diagonal values directly to sys.stdout.
 ```
 
 ```javascript
@@ -2249,11 +2123,8 @@ function printMainDiagonal(arr){
 }
 console.log(printMainDiagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])); // 1 5 9
 
-// Time Complexity: O(N)
-// - Single loop traverses N diagonal elements (where row == col).
-
-// Space Complexity: O(1)
-// - Only uses two pointer variables (i, j).
+// Time Complexity: O(N) - Single while loop advances i and j together N times from (0, 0) to (N - 1, N - 1), printing only the N main-diagonal cells.
+// Space Complexity: O(1) - Uses only scalar variables (n, i, j) and writes directly to stdout with no extra storage.
 ```
 
 > **Interactive animation:** `my-t08-q04`
@@ -2292,11 +2163,8 @@ def print_anti_diagonal(arr):
 # Anti-diagonal positions visited: (0, 2) -> 3, (1, 1) -> 5, (2, 0) -> 7
 print_anti_diagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]])  # 3 5 7
 
-# Time Complexity: O(N)
-# - Single loop traverses N anti-diagonal elements (i goes 0 -> N-1, j goes N-1 -> 0).
-#
-# Space Complexity: O(1)
-# - Only uses two pointer variables (i, j) and writes output directly to stdout.
+# Time Complexity: O(N) - Single while loop steps i from 0 to N - 1 and j from N - 1 down to 0 simultaneously, visiting N anti-diagonal cells.
+# Space Complexity: O(1) - Maintains only scalar dimension and pointer variables (n, i, j) and writes directly to sys.stdout.
 ```
 
 ```javascript
@@ -2328,11 +2196,8 @@ const matrix = [
 ];
 console.log(printAntiDiagonal(matrix)); // 3 5 7
 
-// Time Complexity: O(N)
-// - Single loop traverses N anti-diagonal elements (i goes 0→N-1, j goes N-1→0).
-
-// Space Complexity: O(1)
-// - Only uses two pointer variables (i, j).
+// Time Complexity: O(N) - Single while loop increments i from 0 to N - 1 and decrements j from N - 1 to 0 in lockstep across the N anti-diagonal elements.
+// Space Complexity: O(1) - Uses only three scalar variables (n, i, j) and prints elements directly via process.stdout.write.
 ```
 
 > **Interactive animation:** `my-t08-q05`
@@ -2391,11 +2256,8 @@ matrix = [
 ]
 print_anti_diagonals(matrix)
 
-# Time Complexity: O(N * M)
-# - Every element in the matrix is visited exactly once across all anti-diagonals.
-#
-# Space Complexity: O(1)
-# - Only pointer/loop variables (i, j, row, col) are used; output is printed directly.
+# Time Complexity: O(N * M) - Launches M top-row walks and N - 1 rightmost-column walks; their inner while loops collectively visit each of the N * M cells exactly once.
+# Space Complexity: O(1) - Uses only scalar indices and pointers (total_rows, total_cols, col, row, i, j), printing each anti-diagonal directly.
 ```
 
 ```javascript
@@ -2451,11 +2313,8 @@ const matrix2 = [
 ]
 console.log(printAntiDiagonals(matrix2));
 
-// Time Complexity: O(N*M)
-// - Every element in the matrix is visited exactly once across all anti-diagonals.
-
-// Space Complexity: O(1)
-// - Only pointer variables (i, j, row, col) are used. Output is printed directly.
+// Time Complexity: O(N * M) - Traverses M anti-diagonals from row 0 and N - 1 anti-diagonals from column M - 1, visiting every cell in the N x M matrix exactly once.
+// Space Complexity: O(1) - Allocates only scalar dimension and pointer variables (totalRows, totalCols, col, row, currentRow, currentCol).
 ```
 
 > **Interactive animation:** `my-t08-q06`
@@ -2498,11 +2357,8 @@ matrix = [
 print(transpose(matrix))
 # [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
 
-# Time Complexity: O(N^2)
-# - Two nested loops iterate over the upper triangle: N * (N - 1) / 2 swaps.
-#
-# Space Complexity: O(1)
-# - Swap is done in-place using tuple unpacking with no extra data structures.
+# Time Complexity: O(N^2) - Nested loops iterate over the upper triangle (row in 0..N-1, col in row+1..N-1), performing N * (N - 1) / 2 in-place swaps.
+# Space Complexity: O(1) - Mutates the N x N matrix in place via tuple unpacking using only scalar loop variables (size, row, col).
 ```
 
 ```javascript
@@ -2546,11 +2402,8 @@ console.log(transpose(matrix));
 // [2, 5, 8]
 // [3, 6, 9]
 
-// Time Complexity: O(N^2)
-// - Two nested loops iterate over the upper triangle: N*(N-1)/2 swaps.
-
-// Space Complexity: O(1)
-// - Swap is done in-place using a single temp variable.
+// Time Complexity: O(N^2) - Nested loops scan the upper triangle (col from row + 1 to size - 1), executing N * (N - 1) / 2 constant-time element swaps.
+// Space Complexity: O(1) - Swaps matrix[row][col] and matrix[col][row] in place using only scalar indices (size, row, col) and swapTemp.
 ```
 
 > **Interactive animation:** `my-t08-q07`
@@ -2605,12 +2458,8 @@ print(rotate_matrix(matrix))
 # After reversing each row (printed output):
 # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
 
-# Time Complexity: O(N^2)
-# - Transpose visits N * (N - 1) / 2 pairs = O(N^2).
-# - Reversing each row takes O(N) per row * N rows = O(N^2).
-
-# Space Complexity: O(1)
-# - Both transpose and row reversal are performed in-place without extra matrices.
+# Time Complexity: O(N^2) - Upper-triangle transpose performs N * (N - 1) / 2 swaps in O(N^2) time, followed by N in-place row reversals taking N * O(N) = O(N^2) time.
+# Space Complexity: O(1) - Both the transpose swaps and matrix[i].reverse() mutate the N x N matrix in place with only scalar loop indices (n, i, j).
 ```
 
 ```javascript
@@ -2664,11 +2513,8 @@ console.log(rotateMatrix(matrix));
 // [8, 5, 2]
 // [9, 6, 3]
 
-// Time Complexity: O(N^2)
-// - Transpose takes O(N^2), reversing each row takes O(N) per row × N rows = O(N^2).
-
-// Space Complexity: O(1)
-// - Both transpose and row reversal are done in-place.
+// Time Complexity: O(N^2) - In-place transpose(arr) takes O(N^2) time, and the two-pointer while loop reverses each of the N rows in N * (N / 2) = O(N^2) swaps.
+// Space Complexity: O(1) - Both transpose(arr) and the two-pointer row reversal (n, row, start, end, temp) mutate arr in place with constant extra memory.
 ```
 
 > **Interactive animation:** `my-t08-q08`
@@ -2716,15 +2562,8 @@ print(count_subarrays_of_length_k([1, 2, 3, 4, 5], 3))  # 3
 # Start index: 1, End index: 3
 # Start index: 2, End index: 4
 
-# Time Complexity: O(N)
-# - The window slides from start to end, visiting each valid window position once.
-# - Total iterations = N - K + 1, which is O(N).
-
-# Space Complexity: O(1)
-# - Only uses a constant number of variables (count, start, end).
-
-# Alternatively, the count can be computed directly in O(1) time using the formula:
-# Number of subarrays of length K = N - K + 1 (for 1 <= K <= N), where N = len(A).
+# Time Complexity: O(N) - The while loop slides [start, end] one index per step across max(0, N - K + 1) windows, taking O(N - K + 1) = O(N) time.
+# Space Complexity: O(1) - Maintains only three scalar integer variables (count, start, end) independent of len(A).
 ```
 
 ```javascript
@@ -2748,14 +2587,8 @@ console.log(countSubarraysOfLengthK([1, 2, 3, 4, 5], 3)); // 3
 // Start index: 1, End index: 3
 // Start index: 2, End index: 4
 
-// Time Complexity: O(N)
-// - The window slides from start to end, visiting each position once.
-// - Total iterations = N - K + 1, which is O(N).
-
-// Space Complexity: O(1)
-// - Only uses a few variables (count, start, end).
-
-// Alternatively, we can use the formula: Number of subarrays of length K = N - K + 1, where N is the length of the array.
+// Time Complexity: O(N) - Single while loop advances start and end across max(0, N - K + 1) window positions in O(1) per iteration, bounded by O(N).
+// Space Complexity: O(1) - Uses only three scalar variables (count, start, end) with no auxiliary arrays or objects.
 ```
 
 > **Interactive animation:** `my-t09-q01`
@@ -2806,13 +2639,8 @@ def max_subarray_sum(A, K):
 # Maximum sum is 16 from subarray [5, 3, -2, 8, 2]
 print(max_subarray_sum([-3, 4, -2, 5, 3, -2, 8, 2, -1, 4], 5))  # 16
 
-# Time Complexity: O(N)
-# - First loop runs K times to compute the initial window sum.
-# - Second loop slides the window (N - K) times, doing O(1) work per step.
-# - Total: K + (N - K) = N iterations = O(N).
-
-# Space Complexity: O(1)
-# - Only uses a constant number of variables (current_window_sum, max_sum, start, end).
+# Time Complexity: O(N) - Initial for loop sums K elements and the sliding while loop updates current_window_sum in O(1) across N - K steps (K + N - K = N steps).
+# Space Complexity: O(1) - Uses only constant scalar variables (current_window_sum, max_sum, start, end, i).
 ```
 
 ```javascript
@@ -2839,13 +2667,8 @@ function maxSubarraySum(A, K) {
 
 console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
-// Time Complexity: O(N)
-// - First loop runs K times to compute initial window sum.
-// - Second loop slides the window (N - K) times.
-// - Total: K + (N - K) = N iterations = O(N).
-
-// Space Complexity: O(1)
-// - Only uses a few variables (currentWindowSum, maxSum, start, end).
+// Time Complexity: O(N) - First loop sums the initial K elements and the while loop slides across the remaining N - K indices in O(1) per step (N total steps).
+// Space Complexity: O(1) - Stores only scalar variables (currentWindowSum, maxSum, start, end, i) regardless of array length.
 ```
 
 > **Interactive animation:** `my-t09-q02`
@@ -2894,13 +2717,8 @@ print(subarray_with_given_sum([4, 2, 2, 5, 1], 3, 8))   # 1
 # No length-3 subarray sums to 100 -> returns 0
 print(subarray_with_given_sum([4, 2, 2, 5, 1], 3, 100)) # 0
 
-# Time Complexity: O(N)
-# - First loop runs `subarray_length` (K) times to compute the initial window sum.
-# - Sliding while loop runs (N - subarray_length) times, doing O(1) work per step.
-# - Total: O(N).
-#
-# Space Complexity: O(1)
-# - Only uses a constant number of scalar variables (n, current_window_sum, start, end).
+# Time Complexity: O(N) - Computes the initial length-K window sum in K steps and slides at most N - K positions with O(1) sum updates per step.
+# Space Complexity: O(1) - Allocates only scalar state variables (n, current_window_sum, start, end, i).
 ```
 
 ```javascript
@@ -2940,13 +2758,8 @@ function subarrayWithGivenSum(arr, subarrayLength, targetSum) {
 
 console.log(subarrayWithGivenSum([4, 3, 2, 6, 1], 3, 11)); // 1
 
-// Time Complexity: O(N)
-// - First loop runs subarrayLength (K) times for initial window.
-// - Sliding loop runs (N - subarrayLength) times.
-// - Total: O(N).
-
-// Space Complexity: O(1)
-// - Only uses a few variables (currentSum, start, end).
+// Time Complexity: O(N) - Sums the first subarrayLength elements in O(K) time and slides end across at most N - K remaining elements in O(1) per step.
+// Space Complexity: O(1) - Uses only scalar variables (n, currentSum, start, end, i) with no extra data structures.
 ```
 
 > **Interactive animation:** `my-t09-q03`
@@ -3000,13 +2813,8 @@ print(find_max_subarray_sum_optimal([2, 1, 3, 4, 5], 12))  # 12
 # Every single element exceeds 1, so no non-empty subarray qualifies -> returns 0
 print(find_max_subarray_sum_optimal([2, 2, 2], 1))         # 0
 
-# Time Complexity: O(N)
-# - The `end` pointer iterates through the array once (N steps).
-# - The `start` pointer only moves forward and can advance at most N times in total.
-# - Each element is added and removed at most once, giving O(N) overall.
-#
-# Space Complexity: O(1)
-# - Only uses a fixed number of variables (max_sum, current_sum, start, end).
+# Time Complexity: O(N) - The outer for loop advances end N times and the inner while loop increments start monotonically at most N times total (at most 2N operations).
+# Space Complexity: O(1) - Maintains only four scalar integer variables (max_sum, current_sum, start, end).
 ```
 
 ```javascript
@@ -3053,11 +2861,8 @@ console.log(`Max sum for [${arr1}] with limit ${targetSum1} is: ${findMaxSubarra
 const arr2 = [2, 2, 2], targetSum2 = 1;
 console.log(`Max sum for [${arr2}] with limit ${targetSum2} is: ${findMaxSubarraySumOptimal(arr2, targetSum2)}`); // 0
 
-// Time Complexity: O(N)
-// The 'end' pointer iterates through the array once (N steps). The 'start' pointer also moves from left to right and can at most iterate through the array once. In total, each element is visited a constant number of times.
-
-// Space Complexity: O(1)
-// We only use a few variables (maxSum, currentSum, start, end) to store the state. The space required does not grow with the size of the input array.
+// Time Complexity: O(N) - Both end and start move strictly forward from 0 to N, so each element is added once and subtracted at most once across all iterations.
+// Space Complexity: O(1) - Uses only four scalar variables (maxSum, currentSum, start, end) to track the active window.
 ```
 
 > **Interactive animation:** `my-t10-q01`
@@ -3102,13 +2907,8 @@ def count_subarrays_with_sum(arr, target_sum):
 print(count_subarrays_with_sum([1, 11, 2, 3, 15], 10))  # 4: [1], [2], [3], [2, 3]
 print(count_subarrays_with_sum([1, 2, 3], 6))           # 5: [1], [1, 2], [2], [2, 3], [3]
 
-# Time Complexity: O(N)
-# - The 'end' pointer moves from 0 to N - 1 (N steps).
-# - The 'start' pointer also moves only left to right, at most N steps total.
-# - Each element is added to and removed from the window at most once.
-#
-# Space Complexity: O(1)
-# - Only uses a fixed number of scalar variables (count, current_sum, start, end).
+# Time Complexity: O(N) - Pointer end traverses all N indices once while start advances monotonically at most N times across all inner while shrinks.
+# Space Complexity: O(1) - Only four scalar variables (count, current_sum, start, end) are allocated.
 ```
 
 ```javascript
@@ -3153,13 +2953,8 @@ console.log("Count of subarrays:", countSubarraysWithSum([2, 5, 6], 10)); // 4
 console.log("Count of subarrays:", countSubarraysWithSum([1, 11, 2, 3, 15], 10)); // 4
 console.log("Count of subarrays:", countSubarraysWithSum([1, 2, 3], 3)); // 4
 
-// Time Complexity: O(N)
-// - The 'end' pointer moves from 0 to N-1 (N steps).
-// - The 'start' pointer also moves left to right, at most N steps total.
-// - Each element is added and removed from the window at most once.
-
-// Space Complexity: O(1)
-// - Only uses a few variables (count, currentSum, start, end).
+// Time Complexity: O(N) - Pointer end increments N times in the outer while loop and start advances forward at most N times total in the inner while loop.
+// Space Complexity: O(1) - Maintains only four scalar variables (count, currentSum, start, end) independent of arr.length.
 ```
 
 > **Interactive animation:** `my-t10-q02`
@@ -3207,11 +3002,8 @@ def toggle_case_string(s):
 # Test case
 print(toggle_case_string("Hello World!"))  # hELLO wORLD!
 
-# Time Complexity: O(N)
-# - Single pass iterating through each of the N characters in 's' once.
-#
-# Space Complexity: O(N)
-# - The 'result' list stores N characters before joining them into the output string.
+# Time Complexity: O(N) - Iterates once over all N characters in s doing O(1) ord/chr arithmetic per character, then joins result in O(N) time.
+# Space Complexity: O(N) - The result list stores N transformed characters (O(N) auxiliary space) before ''.join(result) allocates the length-N output string.
 ```
 
 ```javascript
@@ -3242,11 +3034,8 @@ function toggleCaseString(str) {
 }
 console.log(toggleCaseString("Hello")); // hELLO
 
-// Time Complexity: O(N)
-// - Single loop iterates through each character of the string once.
-
-// Space Complexity: O(N)
-// - The result array stores N characters before joining into a string.
+// Time Complexity: O(N) - Single for...of loop processes each of the N characters in O(1) via charCodeAt/fromCharCode, followed by result.join('') in O(N) time.
+// Space Complexity: O(N) - The result array buffers N characters (O(N) auxiliary space) in addition to the new length-N string returned by result.join('').
 ```
 
 > **Interactive animation:** `my-t11-q01`
@@ -3285,13 +3074,8 @@ print(count_occurrences("abcdebcd", "bcd"))   # 2
 # Example 2: "aaaaa" with "aa" -> matches at [0:2], [1:3], [2:4], [3:5] -> 4
 print(count_occurrences("aaaaa", "aa"))       # 4
 
-# Time Complexity: O(N * M)
-# - The window slides (N - M + 1) times, where N = len(A) and M = len(sub).
-# - Each slice A[start:end + 1] and string equality check takes O(M) time.
-# - Total: O((N - M + 1) * M) = O(N * M).
-#
-# Space Complexity: O(M)
-# - Slicing A[start:end + 1] allocates a temporary substring of length M on each iteration.
+# Time Complexity: O(N * M) - Slides across max(0, N - M + 1) windows (N = len(A), M = len(sub)), performing an O(M) slice A[start:end + 1] and string comparison per step.
+# Space Complexity: O(M) - Each slice A[start:end + 1] allocates a temporary substring of length M, requiring O(M) peak auxiliary memory.
 ```
 
 ```javascript
@@ -3335,13 +3119,8 @@ console.log(countOccurrences("bobob", "bob")); // 2
 // Loop finishes. Returns 2.
 console.log(countOccurrences("aaaa", "aa")); // 3
 
-// Time Complexity: O(N * M)
-// - The window slides (N - M + 1) times, where N = string length, M = substring length.
-// - Each slice + comparison takes O(M) time.
-// - Total: O((N - M + 1) * M) = O(N * M).
-
-// Space Complexity: O(M)
-// - slice() creates a new string of length M on each iteration.
+// Time Complexity: O(N * M) - Slides across max(0, N - M + 1) positions (N = A.length, M = sub.length), extracting A.substring(start, end + 1) and comparing M characters each step.
+// Space Complexity: O(M) - A.substring(start, end + 1) creates a temporary length-M substring per window check, using O(M) peak auxiliary space.
 ```
 
 > **Interactive animation:** `my-t11-q02`
@@ -3378,11 +3157,8 @@ print(count_vowel_substrings("a"))      # 1 ("a")
 print(count_vowel_substrings("b"))      # 0 (no vowels)
 print(count_vowel_substrings("aeiou"))  # 15 (5 + 4 + 3 + 2 + 1)
 
-# Time Complexity: O(N)
-# - Single loop through all N characters; set membership check is O(1).
-#
-# Space Complexity: O(1)
-# - The 'vowels' set has a fixed constant size (10 characters) independent of input length.
+# Time Complexity: O(N) - Single for loop scans all N indices of A once, performing an O(1) hash-set lookup in vowels and O(1) modular addition per character.
+# Space Complexity: O(1) - The vowels set holds a fixed constant of 10 characters alongside scalar variables (n, count, i).
 ```
 
 ```javascript
@@ -3415,16 +3191,15 @@ console.log(countVowelSubstrings(""));        // 0
 console.log(countVowelSubstrings("abc"));     // 3 // substrings: "a", "ab", "abc" all start with 'a'
 console.log(countVowelSubstrings("baceb"));   // 6 // 'a' at index 1 -> 4 substrings (baceb, aceb, ceb, eb); 'e' at index 3 -> 2 substrings (eb, b)
 
-// Time Complexity: O(N)
-// - Single loop through the string. vowels.includes() is O(1) for a fixed-size array of 10.
-
-// Space Complexity: O(1)
-// - The vowels array is a fixed constant (10 elements), does not grow with input.
+// Time Complexity: O(N) - Single for loop scans N characters, calling vowels.includes(A[i]) on a fixed 10-element array (O(1) per character).
+// Space Complexity: O(1) - The vowels array has a constant size of 10 elements independent of A.length, plus scalars n, count, and i.
 ```
 
 > **Interactive animation:** `my-t11-q03`
 
-4. Longest common prefix in an array of strings. **T(N*M), S(1)**
+4. Longest common prefix in an array of strings. **T(N * M + M^2), S(M)**
+
+Where `N` is the number of strings and `M` is the length of the first string: shrinking `prefix` one character at a time via `startswith` + substring slicing performs at most `M` trims (each `O(M)`, totaling `O(M^2)`) plus `N - 1` matching `startswith` checks (`O(N * M)`), and allocates `O(M)` space for sliced `prefix` strings. (Character-by-character vertical scanning avoids repeated re-scans and runs in `T(N * M)` time with `S(1)` auxiliary space / `S(M)` output slice.)
 
 ```python
 # Approach: Horizontal Scanning
@@ -3456,13 +3231,8 @@ print(longest_common_prefix(["flower", "flow", "flight"]))  # "fl"
 print(longest_common_prefix(["dog", "racecar", "car"]))     # ""
 print(longest_common_prefix(["interspecies", "interstellar", "interstate"]))  # "inters"
 
-# Time Complexity: O(N * M)
-# - N = number of strings, M = length of the shortest/first string.
-# - In the worst case, we compare each string against 'prefix', and startswith()
-#   along with prefix trimming can take up to O(M) work per string.
-#
-# Space Complexity: O(1)
-# - Only maintains the 'prefix' string reference (no auxiliary data structures).
+# Time Complexity: O(N * M + M^2) - Where N = len(strs) and M = len(strs[0]): prefix is trimmed at most M times total (each startswith + prefix[:-1] slice taking O(M), giving O(M^2)) plus N - 1 matching startswith checks taking O(N * M).
+# Space Complexity: O(M) - Python strings are immutable, so slicing prefix = prefix[:-1] allocates new string objects of length up to M - 1 (O(M) peak space).
 ```
 
 ```javascript
@@ -3492,13 +3262,8 @@ function longestCommonPrefix(strs) {
 }
 console.log(longestCommonPrefix(["flower", "flow", "flight"])); // fl
 
-// Time Complexity: O(N * M)
-// - N = number of strings, M = length of the shortest string.
-// - In the worst case, we compare each string against the prefix,
-//   and each comparison (indexOf) can take up to O(M) time.
-
-// Space Complexity: O(1)
-// - Only uses the prefix variable (a reference to a substring, no extra data structure).
+// Time Complexity: O(N * M + M^2) - Where N = strs.length and M = strs[0].length: prefix shrinks at most M times total across all while loops (each startsWith + substring taking O(M), totaling O(M^2)) plus N - 1 matching startsWith checks taking O(N * M).
+// Space Complexity: O(M) - prefix.substring(0, prefix.length - 1) creates trimmed strings of length up to M - 1, using O(M) space for the candidate/returned prefix.
 ```
 
 > **Interactive animation:** `my-t11-q04`
@@ -3535,11 +3300,8 @@ def is_palindrome(s, start_index, end_index):
 print(is_palindrome("madam", 0, 4))  # True
 print(is_palindrome("apple", 0, 4))  # False
 
-# Time Complexity: O(N)
-# - Two pointers converge toward the middle, inspecting at most N / 2 character pairs.
-#
-# Space Complexity: O(1)
-# - Only uses the two index pointers (start_index, end_index) in place.
+# Time Complexity: O(N) - Pointers start_index and end_index converge inward one step per iteration, comparing at most N / 2 character pairs (where N = end_index - start_index + 1).
+# Space Complexity: O(1) - Compares characters directly in s using only two scalar index variables (start_index, end_index) without slicing.
 ```
 
 ```javascript
@@ -3558,11 +3320,8 @@ function isPalindrome(str, startIndex, endIndex) {
 console.log(isPalindrome("abccbad", 0, 6)); // false
 console.log(isPalindrome("abccbad", 1, 4)); // true
 
-// Time Complexity: O(N)
-// - Two pointers converge toward the center, visiting at most N/2 characters.
-
-// Space Complexity: O(1)
-// - Only uses two pointer variables (startIndex, endIndex).
+// Time Complexity: O(N) - Two pointers startIndex and endIndex move inward toward the center, checking at most N / 2 character pairs across the substring of length N.
+// Space Complexity: O(1) - Uses only the two scalar index variables (startIndex, endIndex) in place without allocating substrings.
 ```
 
 > **Interactive animation:** `my-t12-q01`
@@ -3618,13 +3377,8 @@ print(longest_palindrome_substring("cbbd"))   # 2 ("bb")
 print(longest_palindrome_substring("a"))      # 1 ("a")
 print(longest_palindrome_substring("racecar"))# 7 ("racecar")
 
-# Time Complexity: O(N^2)
-# - Each of the ~2N centers (N odd + N - 1 even) can expand up to O(N) steps
-#   in the worst case (e.g., "aaaa").
-# - Total work: O(N) centers * O(N) expansion = O(N^2).
-#
-# Space Complexity: O(1)
-# - Only uses a fixed number of scalar variables (max_len, left, right, current_len).
+# Time Complexity: O(N^2) - Tests N odd centers and N - 1 even centers (2N - 1 centers total), expanding left and right up to O(N) steps per center in the worst case.
+# Space Complexity: O(1) - Tracks only scalar integer variables (max_len, n, i, left, right, current_len) and returns the integer length without slicing s.
 ```
 
 ```javascript
@@ -3643,7 +3397,7 @@ function longestPalindromeSubstring(str) {
     function expand(start, end) {
         let localMax = 0;
         // Expand as long as pointers are within bounds and characters match
-        while (str[start] === str[end]) {
+        while (start >= 0 && end < str.length && str[start] === str[end]) {
             // Calculate current palindrome length: (right index - left index + 1)
             localMax = end - start + 1;
             // Move pointers outward
@@ -3677,19 +3431,8 @@ console.log(longestPalindromeSubstring("abccbad")); // 6 (Sub-palindrome: "abccb
 console.log(longestPalindromeSubstring("cbbd"));    // 2 (Sub-palindrome: "bb")
 console.log(longestPalindromeSubstring("babad"));   // 3 (Sub-palindrome: "bab" or "aba")
 
-// Time and Space Complexity:
-//
-// Time Complexity: O(N^2)
-// - The outer for loop runs N times (once for each index i).
-// - For each i, we call expand() twice (odd and even).
-// - Each expand() call can expand up to O(N) times in the worst case
-//   (e.g., "aaaa" — expanding from the center reaches both ends).
-// - So total work = N iterations × O(N) expansion = O(N^2).
-//
-// Space Complexity: O(1)
-// - We only use a fixed number of variables (maxLen, oddLen, evenLen, start, end, localMax).
-// - No extra arrays, hash maps, or recursive call stacks are used.
-// - The space does not grow with the input size.
+// Time Complexity: O(N^2) - Outer loop iterates over N indices and calls expand(i, i) and expand(i, i + 1); each of the 2N expansions runs at most N / 2 character comparisons.
+// Space Complexity: O(1) - Uses only scalar variables (maxLen, i, oddLen, evenLen, start, end, localMax) and returns the integer length.
 ```
 
 > **Interactive animation:** `my-t12-q02`
@@ -3732,12 +3475,8 @@ print(reverse_vowels("hello"))     # "holle" ('e' and 'o' swapped)
 print(reverse_vowels("leetcode"))  # "leotcede"
 # "casio" -> 'a', 'i', 'o' -> "cosia"
 
-# Time Complexity: O(N)
-# - Each pointer moves strictly inward, so each character is visited at most once.
-# - Set membership check ('in vowels') is O(1).
-#
-# Space Complexity: O(N)
-# - list(s) allocates a list of N characters so we can swap elements in place.
+# Time Complexity: O(N) - list(s) takes O(N), pointers i and j advance strictly inward across at most N total steps with O(1) vowel-set lookups, and ''.join(arr) takes O(N).
+# Space Complexity: O(N) - arr = list(s) allocates a mutable list of N characters (O(N) auxiliary space, plus the length-N output string), while vowels has fixed size 10.
 ```
 
 ```javascript
@@ -3766,13 +3505,8 @@ console.log(reverseVowels("hello")); // holle
 console.log(reverseVowels("leetcode")); // leotcede
 console.log(reverseVowels("casio")); // cosia
 
-// Time Complexity: O(N)
-// - Two pointers converge, each character is visited at most once.
-// - vowels.includes() is O(1) for a fixed-size array of 10.
-
-// Space Complexity: O(N)
-// - str.split('') creates an array of N characters.
-// - Strings in JS are immutable, so we need this array to swap characters.
+// Time Complexity: O(N) - str.split('') takes O(N), the two pointers i and j converge in at most N iterations (each checking the 10-element vowels array in O(1)), and arr.join('') takes O(N).
+// Space Complexity: O(N) - str.split('') allocates an N-element character array arr (O(N) auxiliary space, plus the length-N string returned by arr.join('')).
 ```
 
 > **Interactive animation:** `my-t12-q03`
@@ -3785,7 +3519,9 @@ console.log(reverseVowels("casio")); // cosia
 
 ### Questions
 
-1. Minimize the cost to empty an array | Sorting & Contribution **T(N log N), S(1)**
+1. Minimize the cost to empty an array | Sorting & Contribution **T(N log N), S(N)**
+
+Uses `O(1)` extra scalar variables after sorting, while built-in `arr.sort()` (Timsort in Python and V8 JavaScript) uses up to `O(N)` auxiliary merge space (`O(1)` total space only with an in-place `O(1)`-space sort such as Heapsort).
 
 ```text
 The cost of removing an element is the sum of the elements present in the array before removing the element.
@@ -3817,12 +3553,8 @@ print(min_cost_to_empty_array([2, 1, 4]))     # 11 (4*1 + 2*2 + 1*3 = 11)
 # [3, 5, 1, -3] sorted desc -> [5, 3, 1, -3]: 5*1 + 3*2 + 1*3 + (-3)*4 = 2
 print(min_cost_to_empty_array([3, 5, 1, -3]))  # 15
 
-# Time Complexity: O(N log N)
-# - Sorting takes O(N log N) time; the single summation loop takes O(N).
-# - Dominant term: O(N log N).
-#
-# Space Complexity: O(1)
-# - arr.sort(reverse=True) sorts in place; only a few scalar variables (n, cost, contribution) are used.
+# Time Complexity: O(N log N) - arr.sort(reverse=True) takes O(N log N) time via Timsort, followed by a single O(N) loop summing arr[i] * (i + 1).
+# Space Complexity: O(N) - Uses O(1) extra scalar variables (n, cost, contribution, i), while Python's built-in arr.sort() (Timsort) allocates up to O(N) temporary merge space.
 ```
 
 ```javascript
@@ -3840,17 +3572,15 @@ function minCostToEmptyArray(arr) {
 console.log(minCostToEmptyArray([3, 1, 2, 4]));
 // [4, 3, 2, 1]
 
-// Time Complexity: O(N log N)
-// - Sorting takes O(N log N). The loop after sorting takes O(N).
-// - Dominant term: O(N log N).
-
-// Space Complexity: O(1)
-// - Sorting is done in-place. Only a few variables (cost, contribution) are used.
+// Time Complexity: O(N log N) - arr.sort((a, b) => b - a) takes O(N log N) time, dominating the subsequent O(N) contribution loop.
+// Space Complexity: O(N) - Uses O(1) extra scalar variables (n, cost, contribution, i), while V8's built-in arr.sort() (Timsort) uses up to O(N) auxiliary merge space (O(log N) to O(N) across JS engines).
 ```
 
 > **Interactive animation:** `my-t13-q01`
 
-2. Find count of Noble Integers | Sorting **T(N log N), S(1)**
+2. Find count of Noble Integers | Sorting **T(N log N), S(N)**
+
+Uses `O(1)` extra scalar variables outside sorting, while built-in `arr.sort()` (Timsort in Python and V8 JavaScript) uses up to `O(N)` auxiliary merge space.
 
 ```text
 A number is called Noble if the count of elements less than the given element is equal to the integer itself.
@@ -3869,8 +3599,8 @@ def count_noble_integers(arr):
 print(count_noble_integers([-1, -5, 3, 5, -10, 4]))  # 3
 print(count_noble_integers([-10, 1, 1, 3, 100]))     # 0
 
-# Time Complexity: O(N log N)
-# Space Complexity: O(1)
+# Time Complexity: O(N log N) - Sorting arr in ascending order via arr.sort() takes O(N log N) time, and the single index-comparison loop takes O(N) time.
+# Space Complexity: O(N) - Uses O(1) scalar variables (count, i) outside sorting, while Python's built-in arr.sort() (Timsort) requires up to O(N) temporary merge buffer space.
 ```
 
 ```javascript
@@ -3890,13 +3620,15 @@ function countNobleIntegers(arr) {
 
 console.log(countNobleIntegers([-3, 0, 2, 5])); // 1 // 2 is noble because count of elements less than 2 is 2 (i.e., -3, 0)
 
-// Time complexity: O(N log N) due to sorting
-// Space complexity: O(1) auxiliary space (or O(log N) / O(N) depending on sort implementation)
+// Time Complexity: O(N log N) - arr.sort((a, b) => a - b) runs in O(N log N) time, followed by a single O(N) pass checking arr[i] == i.
+// Space Complexity: O(N) - Uses O(1) scalar variables (count, i) outside sorting, while V8's built-in arr.sort() (Timsort) uses up to O(N) auxiliary space (O(log N) to O(N) across JS engines).
 ```
 
 > **Interactive animation:** `my-t13-q02`
 
-3. Find count of Nobel integers (Not Distinct) | Sorting **T(N log N), S(1)**
+3. Find count of Nobel integers (Not Distinct) | Sorting **T(N log N), S(N)**
+
+Uses `O(1)` extra scalar variables (`smaller_count` / `lessCount`) outside sorting, while built-in `arr.sort()` (Timsort in Python and V8 JavaScript) uses up to `O(N)` auxiliary merge space.
 
 ```python
 # Approach: Sorting + Single Pass (Handling Duplicates)
@@ -3927,12 +3659,8 @@ def count_noble_integers_duplicates(arr):
 print(count_noble_integers_duplicates([1, 2, 2, 3]))       # 0
 print(count_noble_integers_duplicates([-10, 1, 1, 2, 4, 4, 4, 8, 10]))  # 4
 
-# Time Complexity: O(N log N)
-# - In-place sorting takes O(N log N); the single linear scan takes O(N).
-# - Dominant term: O(N log N).
-#
-# Space Complexity: O(1)
-# - arr.sort() sorts in place; only a few scalar variables (count, smaller_count) are used.
+# Time Complexity: O(N log N) - arr.sort() takes O(N log N) time via Timsort, and the single linear scan tracking smaller_count takes O(N) time.
+# Space Complexity: O(N) - Maintains O(1) scalar variables (count, smaller_count, i) outside sorting, while Python's Timsort uses up to O(N) temporary merge space.
 ```
 
 ```javascript
@@ -3963,12 +3691,8 @@ function countNobleIntegers(arr) {
 console.log(countNobleIntegers([0, 2, 2, 3, 3, 6])); // 3 // [0, 3, 3]
 console.log(countNobleIntegers([-10, 1, 1, 2, 4, 4, 4, 8, 10])); // 5 // [1, 1, 4, 4, 4]
 
-// Time Complexity: O(N log N)
-// - Sorting takes O(N log N). The single pass after sorting takes O(N).
-// - Dominant term: O(N log N).
-
-// Space Complexity: O(1)
-// - Sorting is done in-place. Only a few variables (count, lessCount) are used.
+// Time Complexity: O(N log N) - arr.sort((a, b) => a - b) takes O(N log N) time, and the single loop updating lessCount across indices 1..N-1 takes O(N) time.
+// Space Complexity: O(N) - Uses O(1) scalar variables (n, count, lessCount, i) outside sorting, while V8's arr.sort() (Timsort) uses up to O(N) auxiliary space (O(log N) to O(N) across JS engines).
 ```
 
 > **Interactive animation:** `my-t13-q03`
@@ -4032,10 +3756,8 @@ print(find_majority_element([2, 2, 1, 1, 1, 2, 2]))  # 2
 # [1, 2, 3, 4]: length 4, no element appears > 2 times -> -1
 print(find_majority_element([1, 2, 3, 4]))           # -1
 
-# Time Complexity: O(N)
-# - Two linear passes through arr: first pass selects candidate, second pass verifies frequency.
-# Space Complexity: O(1)
-# - Uses only a fixed number of scalar variables (candidate, count, freq).
+# Time Complexity: O(N) - Executes two sequential O(N) passes over arr: the first elects candidate via Boyer-Moore vote cancellation and the second counts freq to verify freq > len(arr) // 2.
+# Space Complexity: O(1) - Stores only three scalar variables (candidate, count, freq) regardless of input list length.
 ```
 
 ```javascript
@@ -4082,12 +3804,8 @@ console.log(findMajorityElement([3, 3, 4, 2, 4, 4, 2, 4, 4])); // 4
 console.log(findMajorityElement([1, 2, 3, 4])); // null
 console.log(findMajorityElement([1, 1, 2, 2])); // null
 
-// Time Complexity: O(N)
-// - Two passes through the array: first pass finds candidate, second pass verifies.
-// - Each pass is O(N), total = O(N).
-
-// Space Complexity: O(1)
-// - Only uses a few variables (candidate, count, occurrences).
+// Time Complexity: O(N) - Runs two linear for...of passes over arr: N steps to find the majority candidate via vote cancellation and N steps to verify occurrences > arr.length / 2.
+// Space Complexity: O(1) - Maintains only three scalar variables (candidate, count, occurrences) with no extra data structures.
 ```
 
 > **Interactive animation:** `my-t14-q01`
@@ -4142,6 +3860,7 @@ Bitwise Truth Table Values:
 4. Bitwise NOT: ~5 = -6     // (~0101 = 1010, In 2's complement this is -6)
 5. Left Shift:  5 << 1 = 10 // (0101 << 1 = 1010) // It is equal to multiplying the number by 2^1
 6. Right Shift: 5 >> 1 = 2  // (0101 >> 1 = 0010) // It is equal to dividing the number by 2^1
+7. Complexity: Individual fixed-width bitwise operations (`&`, `|`, `^`, `~`, `<<`, `>>`) run in **O(1)** time and **O(1)** space on word-sized integers.
 
 ```js
 function bitwiseOperations(num1, num2) {
@@ -4153,6 +3872,9 @@ function bitwiseOperations(num1, num2) {
   console.log("Right Shift: " + (num1 >> 1));   // 5 >> 1 = 2  // (0101 >> 1 = 0010)
 }
 bitwiseOperations(5, 3)
+
+// Time Complexity: O(1) - Executes six fixed-width 32-bit bitwise operations (&, |, ^, ~, <<, >>) on num1 and num2 with no loops or recursion.
+// Space Complexity: O(1) - Uses only the two numeric parameters num1 and num2 without allocating any auxiliary data structures.
 ```
 
 ```python
@@ -4166,6 +3888,9 @@ def bitwise_operations(num1, num2):
 
 
 bitwise_operations(5, 3)
+
+# Time Complexity: O(1) - Performs six bitwise operations (&, |, ^, ~, <<, >>) in constant time for word-sized integers (O(B) for arbitrary-precision B-bit ints).
+# Space Complexity: O(1) - Uses only the input parameters num1 and num2 plus constant-size temporary strings for printing word-sized integers.
 ```
 
 ### Questions
@@ -4192,6 +3917,9 @@ function binaryToDecimal(n) {
   return decimalNumber;
 }
 binaryToDecimal(1101) // 13
+
+// Time Complexity: O(log N) - The while (n > 0) loop divides the decimal-encoded binary integer n by 10 via Math.floor(n / 10) per iteration, running floor(log10(n)) + 1 steps (one per bit digit).
+// Space Complexity: O(1) - Maintains only four scalar variables (decimalNumber, base, multiplier, lastDigit) across iterations.
 ```
 
 > **Interactive animation:** `my-t15-q01`
@@ -4218,6 +3946,9 @@ function decimalToBinary(n) {
   return binaryNumber;
 }
 decimalToBinary(13) // 1101
+
+// Time Complexity: O(log N) - The while (n > 0) loop halves n via Math.floor(n / 2) on every step, executing floor(log2(n)) + 1 iterations.
+// Space Complexity: O(1) - Stores only scalar numeric variables (binaryNumber, base, multiplier, lastDigit) in constant space.
 ```
 
 > **Interactive animation:** `my-t15-q02`
@@ -4230,8 +3961,7 @@ decimalToBinary(13) // 1101
 
 ### Questions
 
-1. Find sum of all subarrays sums
-
+1. Find sum of all subarrays sums | Brute Force **T(N^3), S(1)** | Prefix Sum **T(N^2), S(N)** | Carry Forward **T(N^2), S(1)** | Contribution **T(N), S(1)**
 #### 1. Find sum of all subarrays sums | Brute Force Approach
 
 ```javascript
@@ -4250,8 +3980,8 @@ function sumOfAllSubarrays(A) {
 console.log(sumOfAllSubarrays([1, 2, 3])); // 20
 console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
-// Time Complexity: O(N^3)
-// Space Complexity: O(1)
+// Time Complexity: O(N^3) - Three nested for loops (i, j, k) enumerate all N(N + 1)/2 subarrays A[i..j] and sum their elements individually (N(N + 1)(N + 2)/6 additions).
+// Space Complexity: O(1) - Uses only scalar accumulator sum and loop index counters i, j, and k.
 ```
 
 #### 2. Find sum of all subarrays sums | Prefix Sum
@@ -4283,8 +4013,8 @@ function sumOfAllSubarrays(A) {
 console.log(sumOfAllSubarrays([1, 2, 3])); // 20
 console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
-// Time Complexity: O(N^2)
-// Space Complexity: O(N)
+// Time Complexity: O(N^2) - One O(N) pass builds prefixSum, followed by two nested loops (i, j) evaluating all N(N + 1)/2 subarray sums in O(1) each.
+// Space Complexity: O(N) - Allocates the prefixSum array of length N alongside scalar variables sum, i, and j.
 ```
 
 #### 3. Find sum of all subarrays sums | Carry Forward Technique
@@ -4307,8 +4037,8 @@ function sumOfAllSubarrays(A) {
 console.log(sumOfAllSubarrays([1, 2, 3])); // 20
 console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
-// Time Complexity: O(N^2)
-// Space Complexity: O(1)
+// Time Complexity: O(N^2) - Two nested for loops (i, j) visit every (start, end) pair (N(N + 1)/2 iterations), extending subarraySum in O(1) per step.
+// Space Complexity: O(1) - Maintains only scalar accumulators sum and subarraySum plus loop indices i and j without any prefix array.
 ```
 
 #### 4. Find sum of all subarrays sums | Contribution Technique
@@ -4334,14 +4064,13 @@ function sumOfAllSubarrays(A) {
 console.log(sumOfAllSubarrays([1, 2, 3])); // 20
 console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
-// Time Complexity: O(N)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single for loop from i = 0 to N - 1 computes each element's (i + 1) * (N - i) subarray appearance count and contribution in O(1).
+// Space Complexity: O(1) - Uses only scalar variables (sum, N, i, subarrayCount, contribution) in constant auxiliary memory.
 ```
 
 > **Interactive animation:** `my-t16-q01`
 
-2. Find maximum subarray sum of length K
-
+2. Find maximum subarray sum of length K | Brute Force **T(N * K), S(1)** | Prefix Sum **T(N), S(N)** | Sliding Window **T(N), S(1)**
 #### 1. Find maximum subarray sum of length K | Brute Force Approach
 
 ```javascript
@@ -4368,8 +4097,8 @@ function maxSubarraySum(A, K) {
 
 console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
-// Time Complexity: O(N * K)
-// Space Complexity: O(1)
+// Time Complexity: O(N * K) - The outer while (end < A.length) loop visits N - K + 1 windows of size K, and the inner for loop sums K elements per window ((N - K + 1) * K additions).
+// Space Complexity: O(1) - Tracks only scalar window bounds and accumulators (start, end, maxSum, currentSubarraySum, i).
 ```
 
 #### 2. Find maximum subarray sum of length K | Prefix Sum
@@ -4403,8 +4132,8 @@ function maxSubarraySum(A, K) {
 
 console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
-// Time Complexity: O(N)
-// Space Complexity: O(N)
+// Time Complexity: O(N) - Builds prefixSum in one O(N) pass, then slides start and end across N - K + 1 windows querying each length-K sum in O(1).
+// Space Complexity: O(N) - Allocates the prefixSum array of N cumulative sums to support O(1) range-sum lookups.
 ```
 
 #### 3. Find maximum subarray sum of length K | Sliding Window Fixed
@@ -4420,7 +4149,7 @@ function maxSubarraySum(A, K) {
     let maxSum = currentWindowSum;
 
     let start = 0;
-    let end = K - 1;
+    let end = K;
     while (end < A.length) {
         currentWindowSum = currentWindowSum - A[start] + A[end];
         maxSum = Math.max(maxSum, currentWindowSum);
@@ -4433,61 +4162,117 @@ function maxSubarraySum(A, K) {
 
 console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
-// Time Complexity: O(N)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Sums the initial K elements once in O(K), then slides the window across the remaining N - K elements in O(1) per step (N operations total).
+// Space Complexity: O(1) - Maintains only scalar variables (currentWindowSum, maxSum, start, end) without extra arrays.
 ```
 
 > **Interactive animation:** `my-t16-q02`
 
-3. Find maximum subarray sum less than or equal to sum K
+3. Find maximum subarray sum less than or equal to sum K | Sliding Window (Non-Negative) **T(N), S(1)** | Prefix Sum + Balanced BST **T(N log N), S(N)**
 
 #### 1. Positive Numbers Only | Sliding Window Dynamic
 
+1. **How it works:** Expand `end` one element at a time while adding `A[end]` to `windowSum`, and shrink `start` forward whenever `windowSum > K`. Because all elements are non-negative (`A[i] >= 0`), expanding never decreases the sum and shrinking never increases it.
+2. **Time Complexity:** `O(N)` — Both `start` and `end` only move forward from `0` to `N - 1`, so each element is added once and subtracted at most once (`<= 2N` operations).
+3. **Space Complexity:** `O(1)` — Maintains only scalar pointers and accumulators (`start`, `end`, `windowSum`, `bestSum`).
+
 #### 2. With Negative Numbers | Balanced BST
+
+1. **How it works:** Negative values break sliding-window monotonicity (shrinking a negative element increases the window sum). Instead, track the running prefix sum `currP` and store prior prefix sums in an ordered Balanced BST (initialized with `{0}`). For `currP - prevP <= K`, query the smallest stored prefix sum `prevP >= currP - K` (`ceiling(currP - K)`) and then insert `currP`.
+2. **Time Complexity:** `O(N log N)` — Performs one `O(log N)` ceiling lookup and one `O(log N)` insertion in the Balanced BST for each of the `N` elements.
+3. **Space Complexity:** `O(N)` — The Balanced BST stores up to `N + 1` distinct prefix sums.
 
 > **Interactive animation:** `my-t16-q03`
 
-4. Find the unique element in an array where every element appears twice except for one. | Binary Search on Array **T(log N), S(1)** | Bit Manipulation **T(N), S(1)**
+4. Find the unique element in an array where every element appears twice except for one. | Binary Search on Sorted Array **T(log N), S(1)** | Bit Manipulation (XOR) **T(N), S(1)**
 
-#### 1. Using Binary Search on Array
+#### 1. Using Binary Search on Sorted Array
+
+1. **Prerequisite (Sorted Array):** Requires the input array to be **sorted** so identical duplicates sit adjacent in pairs (if unsorted, sorting first would cost `O(N log N)`, making `O(N)` XOR faster). Before the single element, every duplicate pair starts at an **even** index `(2k, 2k + 1)`; after the single element, every pair shifts to start at an **odd** index `(2k + 1, 2k + 2)`.
+2. **Time Complexity:** `O(log N)` — At each step, snap `mid` to an even index and compare `A[mid]` with `A[mid + 1]`: if equal, pair alignment is intact (`lo = mid + 2`), otherwise the unique element lies at or left of `mid` (`hi = mid`), halving the search space each iteration.
+3. **Space Complexity:** `O(1)` — Iterative binary search uses only three scalar index variables (`lo`, `hi`, `mid`).
 
 #### 2. Using Bit Manipulation
 
+1. **How it works:** XOR every element of the array into a single accumulator `ans = 0` (`ans ^= A[i]`). Because XOR is commutative and associative with `x ^ x = 0` and `x ^ 0 = x`, all duplicate pairs cancel out regardless of element order (works on both sorted and unsorted arrays).
+2. **Time Complexity:** `O(N)` — Single linear scan applying one constant-time XOR operation per element across all `N` items.
+3. **Space Complexity:** `O(1)` — Uses only one scalar accumulator variable `ans`.
+
 > **Interactive animation:** `my-t16-q04`
 
-5. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+5. Check pair with given sum exists in a sorted array having distinct elements | Brute Force **T(N^2), S(1)** | Binary Search **T(N log N), S(1)** | Hash Set **T(N), S(N)** | Two Pointers **T(N), S(1)**
 
 #### 1. Using Brute Force
 
+1. **Time Complexity:** `O(N^2)` — Two nested loops test up to `N(N - 1) / 2` pairs `(A[i], A[j])` with `j > i`, ignoring the sorted order of the array.
+2. **Space Complexity:** `O(1)` — Uses only scalar loop indices `i` and `j`.
+
 #### 2. Using Binary Search
+
+1. **Time Complexity:** `O(N log N)` — Fixes each element `A[i]` (`N` outer steps) and runs iterative binary search on the sorted suffix `A[i + 1 .. N - 1]` for the complement `target - A[i]` in `O(log N)` per element.
+2. **Space Complexity:** `O(1)` — Iterative binary search maintains only scalar bounds (`lo`, `hi`, `mid`).
 
 #### 3. Using Hash Set
 
+1. **Time Complexity:** `O(N)` — Single pass checking whether `target - A[i]` is already in a `seen` hash set and inserting `A[i]` in `O(1)` average time per element.
+2. **Space Complexity:** `O(N)` — Stores up to `N` visited elements in the `seen` hash set without exploiting sorted order to save space.
+
 #### 4. Using Two Pointers
+
+1. **Time Complexity:** `O(N)` — Places `left = 0` and `right = N - 1` at both ends of the sorted array, advancing `left++` if `A[left] + A[right] < target` or moving `right--` if `A[left] + A[right] > target`; each comparison eliminates one boundary candidate in at most `N - 1` steps.
+2. **Space Complexity:** `O(1)` — Uses only two index pointers (`left`, `right`), achieving optimal time and space simultaneously.
 
 > **Interactive animation:** `my-t16-q05`
 
-6. Print Valid Parenthesis | Backtracking **T(4^N / sqrt(N)), S(N)**
+6. Print Valid Parenthesis | Backtracking **T(4^N / sqrt(N)), S(N)** auxiliary | Explicit Stack **T(4^N / sqrt(N)), S(N^2)** auxiliary | Dynamic Programming **T(4^N / sqrt(N)), S(4^N / sqrt(N))**
 
 #### 1. Recursive Proactive Approach
 
+1. **How it works:** Branches to append `'('` only when `open < N` and `')'` only when `close < open`, pruning invalid states before making recursive calls so every explored prefix is guaranteed valid.
+2. **Time Complexity:** `O(4^N / sqrt(N))` — Generates the `N`-th Catalan number `C_N = Θ(4^N / N^(3/2))` of valid strings, spending `O(N)` work per string of length `2N` (`O(N * C_N) = O(4^N / sqrt(N))`).
+3. **Space Complexity:** `O(N)` auxiliary (or `O(4^N / sqrt(N))` including output list) — Recursion call stack depth reaches `2N` along with a mutable `2N`-character path buffer (`O(N^2)` auxiliary if passing new immutable prefix copies per frame).
+
 #### 2. Recursive Reactive Approach
+
+1. **How it works:** Unconditionally recurses on both `+'('` and `+')'` branches and rejects invalid states (`open > N` or `close > open`) immediately in the callee's base-case guard.
+2. **Time Complexity:** `O(4^N / sqrt(N))` — Visits the same valid internal prefix nodes plus at most two immediately rejected child calls per node, keeping asymptotic work `O(4^N / sqrt(N))` (unlike unpruned full-length generation, which takes `O(N * 4^N)`).
+3. **Space Complexity:** `O(N)` auxiliary (or `O(4^N / sqrt(N))` including output list) — Call-stack depth reaches at most `2N + 1` frames with a shared mutable buffer (`O(N^2)` auxiliary if creating new string slices per call).
 
 #### 3. Iterative Approach using Stack
 
+1. **How it works:** Simulates proactive DFS explicitly by pushing state tuples `(currString, openCount, closeCount)` onto a LIFO stack and emitting `currString` whenever its length reaches `2N`.
+2. **Time Complexity:** `O(4^N / sqrt(N))` — Explores the exact same pruned Catalan state tree as proactive recursion, building `C_N` strings of length `2N`.
+3. **Space Complexity:** `O(N^2)` auxiliary (or `O(4^N / sqrt(N))` including output list) — At most `O(N)` pending sibling tuples reside on the DFS stack along a depth-`2N` path, and each tuple stores a prefix string of length up to `2N`.
+
 #### 4. Dynamic Programming
+
+1. **How it works:** Builds `dp[0..N]` bottom-up via the Catalan decomposition `"(" + left + ")" + right` for every `i` from `0` to `k - 1`, `left` in `dp[i]`, and `right` in `dp[k - 1 - i]`.
+2. **Time Complexity:** `O(4^N / sqrt(N))` — Constructs every valid string in `dp[1..N]` once without exploring invalid branches (`sum_{k=1..N} 2k * C_k = O(4^N / sqrt(N))`).
+3. **Space Complexity:** `O(4^N / sqrt(N))` — Unlike streaming backtracking, bottom-up DP must retain all intermediate and final tables `dp[0..N]` in memory, storing `Θ(N * C_N) = O(4^N / sqrt(N))` characters.
 
 > **Interactive animation:** `my-t16-q06`
 
-7. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+7. Check pair with given sum exists in a sorted array having distinct elements (No-Pair Worst Case) | Brute Force **T(N^2), S(1)** | Binary Search **T(N log N), S(1)** | Hash Set **T(N), S(N)** | Two Pointers **T(N), S(1)**
 
 #### 1. Using Brute Force
 
+1. **Time Complexity:** `O(N^2)` — When no valid pair exists, early return never triggers and the nested loops must exhaustively inspect all `N(N - 1) / 2` pairs before returning `False`.
+2. **Space Complexity:** `O(1)` — Uses only scalar loop indices `i` and `j`.
+
 #### 2. Using Binary Search
+
+1. **Time Complexity:** `O(N log N)` — Executes a full unsuccessful `O(log(N - 1 - i))` binary search for every index `i` from `0` to `N - 2`, totaling `Θ(N log N)` comparisons.
+2. **Space Complexity:** `O(1)` — Iterative binary search uses only scalar pointers (`lo`, `hi`, `mid`).
 
 #### 3. Using Hash Set
 
+1. **Time Complexity:** `O(N)` — Performs `N` unsuccessful `O(1)` average-time complement lookups and `N` insertions before concluding `False`.
+2. **Space Complexity:** `O(N)` — All `N` array elements are inserted and retained in the `seen` hash set by the end of the scan.
+
 #### 4. Using Two Pointers
+
+1. **Time Complexity:** `O(N)` — `left` and `right` start `N - 1` positions apart and step inward by one index on every failed comparison until `left == right` after exactly `N - 1` steps.
+2. **Space Complexity:** `O(1)` — Uses only the two scalar pointers `left` and `right`.
 
 > **Interactive animation:** `my-t16-q07`
 
@@ -4540,10 +4325,8 @@ print(find_maximum_subarray_sum([1, 2, 3, -9, 5]))           # 6
 # [-3, 2, 4, -1, 3, -4, 3]: best subarray is [2, 4, -1, 3] with sum 8
 print(find_maximum_subarray_sum([-3, 2, 4, -1, 3, -4, 3]))  # 8
 
-# Time Complexity: O(n^3)
-# - Three nested loops: O(n^2) pairs (i, j) and up to O(n) work per pair to compute sub_sum.
-# Space Complexity: O(1)
-# - Only uses loop indices and a few scalar variables (n, max_sum, sub_sum).
+# Time Complexity: O(N^3) - Three nested loops (i over starts, j over ends, k from i to j) recompute sub_sum across every contiguous slice (N(N + 1)(N + 2)/6 steps).
+# Space Complexity: O(1) - Uses only scalar variables (n, max_sum, sub_sum) and loop indices (i, j, k).
 ```
 
 ```javascript
@@ -4569,8 +4352,8 @@ function findMaximumSubarraySum(arr) {
 console.log(findMaximumSubarraySum([1, 2, 3, -9, 5])); // 6
 console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
-// Time Complexity: O(n^3)
-// Space Complexity: O(1)
+// Time Complexity: O(N^3) - Three nested for loops (i, j, k) iterate over all N(N + 1)/2 subarrays and sum up to N elements per subarray.
+// Space Complexity: O(1) - Stores only scalar variables (n, maxSum, sum) and loop counters (i, j, k).
 ```
 
 > **Interactive animation:** `my-t17-q01`
@@ -4606,8 +4389,8 @@ def find_maximum_subarray_sum(arr):
 print(find_maximum_subarray_sum([1, 2, 3, -9, 5]))           # 6
 print(find_maximum_subarray_sum([-3, 2, 4, -1, 3, -4, 3]))  # 8
 
-# Time Complexity: O(n^2)
-# Space Complexity: O(n)
+# Time Complexity: O(N^2) - Populates prefix_sum in O(N) time, then runs two nested loops (i, j) over all N(N + 1)/2 subarrays computing sub_sum in O(1) each.
+# Space Complexity: O(N) - Allocates the prefix_sum list of length N to store cumulative sums.
 ```
 
 ```javascript
@@ -4640,8 +4423,8 @@ function findMaximumSubarraySum(arr) {
 console.log(findMaximumSubarraySum([1, 2, 3, -9, 5])); // 6
 console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
-// Time Complexity: O(n^2)
-// Space Complexity: O(n)
+// Time Complexity: O(N^2) - Builds prefixSum in one O(N) loop and checks all N(N + 1)/2 index pairs (i, j) in O(1) per pair using prefix subtraction.
+// Space Complexity: O(N) - Allocates the prefixSum array containing N cumulative sum entries.
 ```
 
 > **Interactive animation:** `my-t17-q02`
@@ -4666,8 +4449,8 @@ def find_maximum_subarray_sum(arr):
 print(find_maximum_subarray_sum([1, 2, 3, -9, 5]))           # 6
 print(find_maximum_subarray_sum([-3, 2, 4, -1, 3, -4, 3]))  # 8
 
-# Time Complexity: O(n^2)
-# Space Complexity: O(1)
+# Time Complexity: O(N^2) - Nested i and j loops traverse all N(N + 1)/2 subarrays while carrying sub_sum forward via sub_sum += arr[j] in O(1) per step.
+# Space Complexity: O(1) - Uses only scalar variables (max_sum, n, sub_sum, i, j) without allocating a prefix array.
 ```
 
 ```javascript
@@ -4689,8 +4472,8 @@ function findMaximumSubarraySum(arr) {
 console.log(findMaximumSubarraySum([1, 2, 3, -9, 5])); // 6
 console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
-// Time Complexity: O(n^2)
-// Space Complexity: O(1)
+// Time Complexity: O(N^2) - Outer loop i and inner loop j visit N(N + 1)/2 subarray endpoints, updating running sum += arr[j] and maxSum in O(1) each.
+// Space Complexity: O(1) - Maintains only scalar variables (maxSum, n, sum, i, j) in constant space.
 ```
 
 > **Interactive animation:** `my-t17-q03`
@@ -4735,10 +4518,8 @@ print(find_maximum_subarray_sum([1, 2, 3, 4, 5]))             # 15
 # All-negative descending array: picks the first element -1
 print(find_maximum_subarray_sum([-1, -2, -3, -4, -5]))         # -1
 
-# Time Complexity: O(n)
-# - Single pass iterating over each element in arr once.
-# Space Complexity: O(1)
-# - Only maintains max_sum and curr_sum.
+# Time Complexity: O(N) - Single Kadane pass iterating once over all N elements in arr, updating curr_sum and max_sum in O(1) per element.
+# Space Complexity: O(1) - Tracks only two scalar accumulators (max_sum and curr_sum) plus loop element num.
 ```
 
 ```javascript
@@ -4774,8 +4555,8 @@ function findMaximumSubarraySum(arr) {
 console.log(findMaximumSubarraySum([1, 2, 3, -9, 5])); // 6
 console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single for loop from i = 0 to n - 1 updating currSum, maxSum, and negative-sum resets in O(1) per index.
+// Space Complexity: O(1) - Uses only scalar variables (n, maxSum, currSum, i) with zero extra array allocations.
 ```
 
 > **Interactive animation:** `my-t17-q04`
@@ -4788,7 +4569,7 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
 ### Questions
 
-1. Zero Based Queries I (Perform multiple Queries from i to last index) (Beggars Outside Temple) | Prefix Sum **T(N + Q), S(N)**.
+1. Zero Based Queries I (Perform multiple Queries from i to last index) (Beggars Outside Temple) | Prefix Sum **T(N + Q), S(1)** auxiliary in-place (**S(N)** with separate output array).
 
 `N` beggars are sitting in a row outside a temple, and initially each beggar has `0` coins. Whenever a donor arrives, they choose a beggar at index `start` and give `value` coins to every beggar from `start` to the last beggar.
 
@@ -4823,10 +4604,8 @@ print(perform_queries([0, 0, 0, 0, 0], queries1))  # [-1, 2, 2, 2, 3]
 queries2 = [[1, 2], [0, 3], [4, 5], [0, -6]]
 print(perform_queries([0, 0, 0, 0, 0], queries2))  # [-3, -1, -1, -1, 4]
 
-# Time Complexity: O(N + Q)
-# - O(Q) to mark query starts plus O(N) for the in-place prefix sum.
-# Space Complexity: O(1)
-# - Updates arr directly in place without allocating an auxiliary array.
+# Time Complexity: O(N + Q) - First loop processes Q queries in O(1) each to record start deltas, and second loop runs an O(N) in-place prefix sum over arr.
+# Space Complexity: O(1) - Mutates the input list arr directly in place for both difference markers and prefix accumulation, using only scalar loop variables.
 ```
 
 ```javascript
@@ -4862,8 +4641,8 @@ console.log(performQueries([0, 0, 0, 0, 0], queries)); // [-1, 2, 2, 2, 3]
 let queries2 = [[1, 2], [0, 3], [4, 5], [0, -6]];
 console.log(performQueries([0, 0, 0, 0, 0], queries2)); // [-3, -1, -1, -1, 4]
 
-// Time Complexity: O(n + q)
-// Space Complexity: O(n)
+// Time Complexity: O(N + Q) - Iterates through Q queries in O(Q) to accumulate start deltas in arr, then computes prefixSum across N indices in O(N).
+// Space Complexity: O(N) - Allocates a new prefixSum array of length N for the returned result (modifying arr in place for difference markers).
 ```
 
 > **Interactive animation:** `my-t18-q01`
@@ -4900,10 +4679,8 @@ def perform_queries(arr, queries):
 queries = [[1, 3, 2], [5, 6, -1], [2, 5, 5], [0, 1, 4]]
 print(perform_queries([0, 0, 0, 0, 0, 0, 0], queries))  # [4, 6, 7, 7, 5, 4, -1]
 
-# Time Complexity: O(n + q)
-# - O(q) to record all query boundaries and O(n) to build prefix_sum.
-# Space Complexity: O(n)
-# - Allocates prefix_sum of size n for the resulting array.
+# Time Complexity: O(N + Q) - Marks start and end + 1 boundaries for all Q queries in O(Q), then builds prefix_sum across N elements in O(N).
+# Space Complexity: O(N) - Allocates the prefix_sum list of size N for the returned result while reusing arr in place for boundary markers.
 ```
 
 ```javascript
@@ -4916,8 +4693,8 @@ function performQueries(arr, queries) {
         if (end + 1 < n) { // Stop adding val after the end index.
             arr[end + 1] -= val;
         }
-        console.log(arr);
     }
+    console.log(arr);
 
     // Convert the recorded changes into each beggar's final earnings.
     let prefixSum = [];
@@ -4931,8 +4708,8 @@ function performQueries(arr, queries) {
 let queries = [[1, 3, 2], [5, 6, -1], [2, 5, 5], [0, 1, 4]];
 console.log(performQueries([0, 0, 0, 0, 0, 0, 0], queries)); // [4, 6, 7, 7, 5, 4, -1]
 
-// Time Complexity: O(n + q)
-// Space Complexity: O(n)
+// Time Complexity: O(N + Q) - Records start and end + 1 boundary deltas across Q queries in O(Q), logs the combined difference array once, and computes prefixSum in O(N).
+// Space Complexity: O(N) - Allocates the prefixSum output array of length N while recording boundary differences directly in arr.
 ```
 
 > **Interactive animation:** `my-t18-q02`
@@ -4973,10 +4750,8 @@ def perform_queries(arr, queries):
 queries = [[1, 3, 2], [5, 6, -1], [2, 5, 5], [0, 1, 4]]
 print(perform_queries([0, 0, 0, 0, 0, 0, 0], queries))  # [4, 6, 7, 7, 5, 4, -1]
 
-# Time Complexity: O(n + q)
-# - O(q) to insert query endpoints into diff and O(n) to sweep across arr and compute result.
-# Space Complexity: O(q)
-# - diff stores at most 2*q boundary entries (excluding the O(n) output list result).
+# Time Complexity: O(N + Q) - Performs 2Q average O(1) hash-map updates in diff across Q queries, followed by one O(N) pass over arr computing running_add and result.
+# Space Complexity: O(N) - Indexing defaultdict(int) via diff[i] for i in 0..N-1 populates N keys in diff (up to N + 1 with end + 1 == N), plus result allocates a list of size N.
 ```
 
 ```javascript
@@ -5009,8 +4784,8 @@ function performQueries(arr, queries) {
 let queries = [[0, 2, 2], [1, 3, 3], [2, 4, 4]];
 console.log(performQueries([1, 2, 3, 4, 5], queries)); // [3, 7, 12, 11, 9]
 
-// Time Complexity: O(n + q)
-// Space Complexity: O(n)
+// Time Complexity: O(N + Q) - Initializes diffArr in O(N), applies Q range-boundary updates in O(Q), and runs two O(N) loops to build prefixSum and add original arr values.
+// Space Complexity: O(N) - Allocates diffArr of size N as auxiliary difference storage and prefixSum of size N as the returned output array.
 ```
 
 > **Interactive animation:** `my-t18-q03`
@@ -5115,10 +4890,8 @@ print(trap([4, 2, 0, 3, 2, 5]))                      # 9
 # Step 5: heights[4]=2 <= heights[5]=5 -> water += 4 - 2 = 2 (total=9), left=5
 # Stop: left == right, return 9.
 
-# Time Complexity: O(n)
-# - Each bar is visited at most once as left and right move toward each other.
-# Space Complexity: O(1)
-# - Only uses pointer and accumulator variables.
+# Time Complexity: O(N) - Converging two-pointer loop while left < right resolves one bar (incrementing left or decrementing right) per step in at most N - 1 iterations.
+# Space Complexity: O(1) - Maintains only five scalar variables (left, right, left_max, right_max, trapped_water).
 ```
 
 ```javascript
@@ -5184,8 +4957,8 @@ console.log(trap([5, 2, 1, 4])); // 5
 //         water += leftMax - heights[3] = 3 - 0 = 3, left=4, water=9
 // Stop: left == right, final trapped water = 9
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - The while (left < right) loop advances left++ or right-- on every iteration, processing all N histogram bars in a single linear pass.
+// Space Complexity: O(1) - Uses only scalar two-pointer and boundary variables (left, right, leftMax, rightMax, water).
 ```
 
 > **Interactive animation:** `my-t19-q01`
@@ -5242,8 +5015,8 @@ print(merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]))  # [[1, 6], [8, 10],
 # Touching endpoints (4 <= 4) count as overlapping -> merged into [[1, 5]]
 print(merge_intervals([[1, 4], [4, 5]]))                      # [[1, 5]]
 
-# Time Complexity: O(N log N) - due to sorting N intervals by start time
-# Space Complexity: O(1) - excluding output (Timsort auxiliary space notwithstanding)
+# Time Complexity: O(N log N) - Sorting N intervals in place by start value via intervals.sort takes O(N log N) time, dominating the subsequent O(N) single-pass merge scan.
+# Space Complexity: O(N) - Python's Timsort uses up to O(N) auxiliary buffer space during intervals.sort, and the returned merged list stores up to N intervals.
 ```
 
 ```javascript
@@ -5319,8 +5092,8 @@ let intervals3 = [[5, 6], [0, 3], [4, 7], [6, 9]];
 // 7. Loop ends. Push [4, 9].
 console.log(mergeIntervals(intervals3)); // [[0, 3], [4, 9]]
 
-// Time Complexity: O(nlogn)
-// Space Complexity: O(n)
+// Time Complexity: O(N log N) - intervals.sort((a, b) => a[0] - b[0]) takes O(N log N) time, followed by one O(N) for loop merging overlapping intervals.
+// Space Complexity: O(N) - Engine Timsort requires up to O(N) auxiliary sorting memory, and result stores up to N non-overlapping intervals in the worst case.
 ```
 
 > **Interactive animation:** `my-t20-q01`
@@ -5399,10 +5172,8 @@ print(find_maximum_subarray_sum([-3, 2, 4, -1, 3, -4, 3]))  # 8
 # [-2, -3, -1]: all negative, best single element is -1
 print(find_maximum_subarray_sum([-2, -3, -1]))               # -1
 
-# Time Complexity: O(n)
-# - Single pass over all n elements in arr.
-# Space Complexity: O(1)
-# - Only uses scalar variables (n, max_sum, curr_sum, i).
+# Time Complexity: O(N) - Single index-based pass for i in range(n) updating curr_sum, max_sum, and negative resets in O(1) per element.
+# Space Complexity: O(1) - Uses only scalar variables (n, max_sum, curr_sum, i) with no extra collections.
 ```
 
 ```javascript
@@ -5438,13 +5209,13 @@ function findMaximumSubarraySum(arr) {
 console.log(findMaximumSubarraySum([1, 2, 3, -9, 5])); // 6
 console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // 8
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single for loop scanning all N elements of arr once with O(1) additions and comparisons per step.
+// Space Complexity: O(1) - Maintains only scalar variables (n, maxSum, currSum, i) in constant memory.
 ```
 
 > **Interactive animation:** `my-t21-q01`
 
-2. Find the maximum subarray sum as well as the subarray itself. Negative numbers allowed. **T(N), S(1)**.
+2. Find the maximum subarray sum as well as the subarray itself. Negative numbers allowed. **T(N), S(1)** auxiliary (**S(N)** including returned subarray slice).
 
 ```python
 def find_maximum_subarray_sum(arr):
@@ -5475,8 +5246,8 @@ print(find_maximum_subarray_sum([-3, 2, 4, -1, 3, -4, 3])) # {'max_sum': 8, 'sub
 print(find_maximum_subarray_sum([-2, -3, -1]))              # {'max_sum': -1, 'subarray': [-1]}
 print(find_maximum_subarray_sum([1, 2, 3, 4, 5]))           # {'max_sum': 15, 'subarray': [1, 2, 3, 4, 5]}
 
-# Time Complexity: O(n)
-# Space Complexity: O(1)
+# Time Complexity: O(N) - Single O(N) Kadane pass tracking start and end indices, followed by slicing arr[start:end + 1] in O(end - start + 1) <= O(N) time.
+# Space Complexity: O(1) auxiliary (O(N) including output slice) - Uses O(1) auxiliary scalar trackers (max_sum, curr_sum, start, end, temp_start) during the scan, plus up to O(N) output space for the sliced subarray copy arr[start:end + 1].
 ```
 
 ```javascript
@@ -5510,8 +5281,8 @@ console.log(findMaximumSubarraySum([-3, 2, 4, -1, 3, -4, 3])); // { maxSum: 8, s
 console.log(findMaximumSubarraySum([-2, -3, -1])); // { maxSum: -1, subarray: [-1] }
 console.log(findMaximumSubarraySum([1, 2, 3, 4, 5])); // { maxSum: 15, subarray: [1, 2, 3, 4, 5] }
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single O(N) loop over arr updating maxSum and best range indices, plus O(end - start + 1) <= O(N) to copy arr.slice(start, end + 1).
+// Space Complexity: O(1) auxiliary (O(N) including output slice) - Uses O(1) auxiliary scalar variables (maxSum, currSum, start, end, tempStart) during iteration, plus up to O(N) output space for arr.slice(start, end + 1).
 ```
 
 > **Interactive animation:** `my-t21-q02`
@@ -5590,8 +5361,8 @@ print(flip("110"))     # [3, 3] (flip last '0' to get "111")
 print(flip("101"))     # [2, 2] (flip middle '0' to get "111")
 print(flip("111000"))  # [4, 6] (flip the trailing three '0's)
 
-# Time Complexity: O(N) - single pass through string A of length N
-# Space Complexity: O(1) - only constant extra variables used
+# Time Complexity: O(N) - Single pass for i in range(n) over the N characters of binary string A mapping '0' to +1 and '1' to -1 in O(1) per character.
+# Space Complexity: O(1) - Maintains only scalar Kadane state variables (max_sum, current_sum, start, end, temp_start, no_change) and returns [] or a 2-element [L, R] list.
 ```
 
 ```javascript
@@ -5641,8 +5412,8 @@ console.log(flip("101010")); // [2, 2]
 console.log(flip("010101")); // [1, 1]
 console.log(flip("111000")); // [4, 6]
 
-// Time Complexity : O(N)
-// Space Complexity : O(1)
+// Time Complexity: O(N) - Single for loop from i = 0 to n - 1 evaluating net flip gain across all N characters of string A in O(1) per step.
+// Space Complexity: O(1) - Uses only scalar trackers (maxSum, currentSum, start, end, tempStart, noChange) and returns at most a 2-element array [start + 1, end + 1].
 ```
 
 > **Interactive animation:** `my-t21-q03`
@@ -5701,8 +5472,8 @@ matrix = [
 print(find_element(matrix, 5))   # True (path: [0,4]->[0,3]->[0,2]->[0,1]->[1,1])
 print(find_element(matrix, 20))  # False (not present in matrix)
 
-# Time Complexity: O(N + M) - at most N downward and M leftward steps
-# Space Complexity: O(1) - constant extra space
+# Time Complexity: O(N + M) - Starting from top-right (r = 0, c = cols - 1), each while-loop step either increments r or decrements c, taking at most rows + cols (N + M) comparisons.
+# Space Complexity: O(1) - Only scalar variables (rows, cols, r, c, val) are maintained with no extra data structures.
 ```
 
 ```javascript
@@ -5756,8 +5527,8 @@ console.log(findElement(mat, 5));   // true // path [ '[0, 4]', '[0, 3]', '[0, 2
 console.log(findElement(mat, 16));  // true // path [ '[0, 4]', '[1, 4]', '[1, 3]', '[2, 3]' ]
 console.log(findElement(mat, 20));  // false // path [ '[0, 4]', '[1, 4]', '[2, 4]', '[2, 3]', '[3, 3]', '[4, 3]', '[4, 2]', '[4, 1]', '[4, 0]' ]
 
-// Time Complexity: O(N+M)
-// Space Complexity: O(1)
+// Time Complexity: O(n + m) - Staircase search from top-right (i = 0, j = m - 1) either increments i or decrements j on every iteration, executing at most n + m steps.
+// Space Complexity: O(n + m) - The debug path array pushes a `[i, j]` coordinate string on every visited cell (up to n + m - 1 entries); auxiliary space would be O(1) without path logging.
 ```
 
 > **Interactive animation:** `my-t22-q01`
@@ -5797,8 +5568,8 @@ matrix = [
 ]
 print(max_ones_row(matrix))  # 0 (rows 0 and 2 both have two 1s; first row 0 is returned)
 
-# Time Complexity: O(N + M) - r increments at most N times and c decrements at most M times
-# Space Complexity: O(1) - constant extra space
+# Time Complexity: O(N + M) - Starting at (r = 0, c = cols - 1), each step either moves left (c -= 1, at most M times) or moves down (r += 1, at most N times), bounding total iterations by N + M.
+# Space Complexity: O(1) - Uses only five scalar integer variables (rows, cols, r, c, best_row).
 ```
 
 ```javascript
@@ -5824,13 +5595,13 @@ console.log(maxOnesRow([[0, 1, 1], [0, 0, 1], [0, 1, 1]])); // 0
 console.log(maxOnesRow([[0, 1, 1, 1], [0, 0, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1]])); // 0
 console.log(maxOnesRow([[0, 0, 0, 0], [0, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]])); // 3
 
-// Time Complexity : O(N + M)
-// Space Complexity : O(1)
+// Time Complexity: O(N + M) - The outer for-loop runs N = rows times, while col starts at cols - 1 once outside the loop and only decrements at most M = cols times across all rows combined.
+// Space Complexity: O(1) - Uses only scalar index and tracker variables (rows, cols, maxRow, col, row).
 ```
 
 > **Interactive animation:** `my-t22-q02`
 
-3. Print Boundary Elements of a 2D Matrix in Clockwise Manner / 2D Matrix Spiral Traversal. | Boundary Traversal **T(N + M), S(1)**
+3. Print Boundary Elements of a 2D Matrix in Clockwise Manner / 2D Matrix Spiral Traversal. | Boundary Traversal **T(N + M), S(1) auxiliary (S(N + M) with output)**
 
 ```python
 # Collect and return the outer boundary elements of a 2D matrix in clockwise order.
@@ -5874,8 +5645,8 @@ matrix = [
 ]
 print(print_boundary(matrix))  # [1, 2, 3, 6, 9, 8, 7, 4]
 
-# Time Complexity: O(N + M) - visits each boundary element once (2*(N-1) + 2*(M-1))
-# Space Complexity: O(1) - excluding the output list result
+# Time Complexity: O(N + M) - Four sequential for-loops traverse the top, right, bottom, and left edges, visiting 2 * (total_rows - 1) + 2 * (total_cols - 1) boundary cells once each.
+# Space Complexity: O(1) auxiliary, O(N + M) with output - Uses O(1) extra working variables (total_rows, total_cols, r, c), while the returned result list stores the 2 * (N + M - 2) boundary elements.
 ```
 
 ```javascript
@@ -5926,13 +5697,13 @@ const matrix = [
 ];
 console.log(printBoundary(matrix)); // [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5]
 
-// Time Complexity: O(N + M)
-// Space Complexity: O(1)
+// Time Complexity: O(N + M) - Four sequential border loops of (totalCols - 1) and (totalRows - 1) steps visit each outer boundary cell once, totaling 2 * (N + M - 2) pushes.
+// Space Complexity: O(1) auxiliary, O(N + M) with output - Only scalar indices (totalRows, totalCols, row, col, step) are used as auxiliary memory; the returned boundaryElements array holds 2 * (N + M - 2) items.
 ```
 
 > **Interactive animation:** `my-t22-q03`
 
-4. Lawn Mowing Problem / Print whole matrix in a clockwise manner. | Boundary Traversal **T(N*M), S(1)**
+4. Lawn Mowing Problem / Print whole matrix in a clockwise manner. | Boundary Traversal **T(N*M) [T(N^2) for N x N], S(1) auxiliary (S(N*M) with output)**
 
 ```python
 # Return all elements of an n x n square matrix in clockwise spiral order.
@@ -5995,8 +5766,8 @@ matrix = [
 print(print_spiral(matrix))
 # [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]
 
-# Time Complexity: O(N^2) - every element in the N x N matrix is visited once
-# Space Complexity: O(1) - excluding the output list result
+# Time Complexity: O(n^2) - Concentric 4-sided layer loops of shrinking side length (n - 1, n - 3, ...) plus the optional center check visit each of the n^2 cells of the n x n matrix exactly once.
+# Space Complexity: O(1) auxiliary, O(n^2) with output - Only scalar trackers (n, row, col, length, k) are used in working memory, while the returned result list stores all n^2 elements.
 ```
 
 ```javascript
@@ -6083,8 +5854,8 @@ const mat2 = [
 ];
 printSpiral(mat2);
 
-// Time Complexity: O(N * M)
-// Space Complexity: O(1)
+// Time Complexity: O(n^2) - For an n x n square matrix (size = matrix.length), concentric 4-sided boundary loops with steps shrinking by 2 visit every one of the n^2 cells once, followed by a linear trim().
+// Space Complexity: O(n^2) - Accumulates all n^2 space-separated cell values inside the spiralOutput string buffer before logging (would be O(1) if streamed directly without string buffering).
 ```
 
 > **Interactive animation:** `my-t22-q04`
@@ -6110,8 +5881,8 @@ def is_even(n):
 print(is_even(4))  # True  (0100 & 0001 = 0000 -> even)
 print(is_even(5))  # False (0101 & 0001 = 0001 -> odd)
 
-# Time Complexity: O(1) - single bitwise AND operation
-# Space Complexity: O(1) - constant space
+# Time Complexity: O(1) - Evaluates a single bitwise AND expression `(n & 1) == 0` to inspect the least significant bit.
+# Space Complexity: O(1) - Allocates no auxiliary variables or data structures.
 ```
 
 ```javascript
@@ -6123,13 +5894,13 @@ console.log(isEven(0)); // true // 0000 & 0001 = 0000
 console.log(isEven(4)); // true // 0100 & 0001 = 0000
 console.log(isEven(5)); // false // 0101 & 0001 = 0001
 
-// Time Complexity : O(1)
-// Space Complexity : O(1)
+// Time Complexity: O(1) - Performs one 32-bit bitwise AND `(num & 1)` and strict equality check against 0.
+// Space Complexity: O(1) - Uses no extra variables or heap allocations.
 ```
 
 > **Interactive animation:** `my-t23-q01`
 
-2. Power of Left Shift Operator
+2. Power of Left Shift Operator **T(1), S(1)**
 
 #### 1. Set ith bit
 
@@ -6144,8 +5915,8 @@ def set_bit(n, i):
 # Test case: 5 is 0101 in binary; setting bit 1 (mask 0010) yields 0111 = 7
 print(set_bit(5, 1))  # 7 (0101 -> 0111)
 
-# Time Complexity: O(1) - constant-time bitwise shift and OR
-# Space Complexity: O(1) - constant space
+# Time Complexity: O(1) - Constructs mask `1 << i` and applies a single bitwise OR `n | (1 << i)` (constant time for standard word-sized bit positions).
+# Space Complexity: O(1) - Computes and returns the masked integer directly without auxiliary storage.
 ```
 
 ```javascript
@@ -6159,8 +5930,8 @@ console.log(setBit(5, 1)); // 7  // 0101 | 0010 = 0111
 console.log(setBit(5, 2)); // 5  // 0101 | 0100 = 0101
 console.log(setBit(5, 3)); // 13 // 0101 | 1000 = 1101
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(1) - Performs a single 32-bit left shift `1 << i` and bitwise OR assignment `n | (1 << i)`.
+// Space Complexity: O(1) - Reassigns parameter n in place using constant memory.
 ```
 
 #### 2. Toggle ith bit
@@ -6174,8 +5945,8 @@ def toggle_bit(n, i):
 print(toggle_bit(5, 1))  # 7 (0101 -> 0111)
 print(toggle_bit(7, 1))  # 5 (0111 -> 0101)
 
-# Time Complexity: O(1)
-# Space Complexity: O(1)
+# Time Complexity: O(1) - Creates bitmask `1 << i` and applies one bitwise XOR `n ^ (1 << i)` (constant time for word-sized integers).
+# Space Complexity: O(1) - Returns the XOR result directly with no extra variables or allocations.
 ```
 
 ```javascript
@@ -6189,8 +5960,8 @@ console.log(toggleBit(5, 1)); // 7 // 5 in binary is 0101, toggling 1st bit give
 console.log(toggleBit(5, 2)); // 1 // 5 in binary is 0101, toggling 2nd bit gives us 0001 which is 1
 console.log(toggleBit(5, 3)); // 13 // 5 in binary is 0101, toggling 3rd bit gives us 1101 which is 13
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(1) - Executes one 32-bit left shift `1 << i` and one bitwise XOR `n ^ (1 << i)`.
+// Space Complexity: O(1) - Updates parameter n in place with constant memory.
 ```
 
 #### 3. Check ith bit
@@ -6206,8 +5977,8 @@ def is_bit_set(n, i):
 print(is_bit_set(5, 0))  # True  (bit 0 is 1 in 0101 -> 0101 & 0001 = 0001 != 0)
 print(is_bit_set(5, 1))  # False (bit 1 is 0 in 0101 -> 0101 & 0010 = 0000 == 0)
 
-# Time Complexity: O(1) - constant-time bitwise shift and AND
-# Space Complexity: O(1) - constant space
+# Time Complexity: O(1) - Shifts `1 << i`, masks with bitwise AND `n & (1 << i)`, and compares against 0 in constant time (for word-sized bit positions).
+# Space Complexity: O(1) - Evaluates the boolean bitmask check with no auxiliary data structures.
 ```
 
 ```javascript
@@ -6223,8 +5994,8 @@ console.log(isBitSet(5, 1)); // false // 5 in binary is 0101, 1st bit is unset
 console.log(isBitSet(5, 2)); // true // 5 in binary is 0101, 2nd bit is set
 console.log(isBitSet(5, 3)); // false // 5 in binary is 0101, 3rd bit is unset
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(1) - Performs a single 32-bit left shift `1 << i`, bitwise AND with n, and non-zero comparison.
+// Space Complexity: O(1) - Uses no auxiliary variables or extra memory.
 ```
 
 #### 4. Unset ith bit
@@ -6239,8 +6010,8 @@ def unset_bit(n, i):
 # Test case: 7 is 0111; ~(1 << 1) masks out bit 1, leaving 0101 = 5
 print(unset_bit(7, 1))  # 5 (0111 -> 0101)
 
-# Time Complexity: O(1) - constant-time bitwise shift, NOT, and AND
-# Space Complexity: O(1) - constant space
+# Time Complexity: O(1) - Computes inverted mask `~(1 << i)` and clears bit i via bitwise AND `n & ~(1 << i)` in constant time (for word-sized integers).
+# Space Complexity: O(1) - Returns the bit-cleared integer directly without extra allocations.
 ```
 
 ```javascript
@@ -6264,8 +6035,8 @@ function unsetBit(n, i) {
   return n;
 }
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(1) - Both unsetBit implementations execute a constant number of 32-bit shift and bitwise operations (`isBitSet` + XOR, or inverted-mask AND `n & ~(1 << i)`).
+// Space Complexity: O(1) - Both functions only mutate parameter n in place with no extra storage.
 ```
 
 > **Interactive animation:** `my-t23-q02`
@@ -6287,8 +6058,8 @@ def single_number(arr):
 # Test case
 print(single_number([1, 2, 2, 3, 1]))  # 3
 
-# Time Complexity: O(N) - single linear pass over arr
-# Space Complexity: O(1) - only one accumulator variable ans
+# Time Complexity: O(n) - Iterates once through all n elements of arr, applying a constant-time XOR `ans ^= num` per element.
+# Space Complexity: O(1) - Only stores the running XOR accumulator ans and loop variable num.
 ```
 
 ```javascript
@@ -6304,8 +6075,8 @@ function singleNumber(nums) {
 console.log(singleNumber([4, 1, 2, 1, 2])); // 4
 console.log(singleNumber([2, 2, 1])); // 1
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(n) - Single for-of loop visits all n elements in nums, performing one O(1) bitwise XOR `result ^= num` per element.
+// Space Complexity: O(1) - Maintains only the scalar accumulator result and loop variable num.
 ```
 
 > **Interactive animation:** `my-t23-q03`
@@ -6352,11 +6123,8 @@ def single_number_2(arr):
 # Bits 3..31:  count = 0 -> ans remains 4
 print(single_number_2([1, 2, 4, 3, 3, 2, 2, 3, 1, 1]))  # 4
 
-# Time Complexity: O(32 * N) = O(N)
-# - Outer loop runs a constant 32 times; inner loop scans all N elements.
-#
-# Space Complexity: O(1)
-# - Only uses scalar variables (ans, i, count, num).
+# Time Complexity: O(n) - The outer loop runs a fixed 32 times (bits 0..31) and the inner loop scans all n elements of arr, performing 32 * n bit checks.
+# Space Complexity: O(1) - Uses only scalar integer variables (ans, i, count, num).
 ```
 
 ```javascript
@@ -6430,8 +6198,8 @@ console.log(singleNumber([1, 1, 1, 4, 3, 3, 3, 5, 5, 5], 3)); // 4
 // Bits 3 to 31: count of 1s = 0. Result remains 4. (binary 100)
 // Final Result = 4
 
-// Time Complexity: O(1)
-// Space Complexity: O(1)
+// Time Complexity: O(n) - The outer loop checks a constant 32 bit positions and the inner loop scans all n numbers in nums (32 * n operations, independent of k).
+// Space Complexity: O(1) - Uses only scalar variables (result, i, count, num) with no auxiliary collections.
 ```
 
 > **Interactive animation:** `my-t23-q04`
@@ -6486,11 +6254,8 @@ def single_number_3(arr):
 # Step 4: sorted([3, 4]) -> [3, 4]
 print(single_number_3([1, 2, 3, 1, 2, 4]))  # [3, 4]
 
-# Time Complexity: O(N)
-# - Two linear passes over `arr` plus a bounded search for the rightmost set bit and sorting 2 elements.
-#
-# Space Complexity: O(1)
-# - Only uses a constant number of variables (xor_all, pos, group1, group2).
+# Time Complexity: O(n) - Makes two linear passes over arr of length n, plus a rightmost-set-bit while-loop bounded by the integer bit-width (<= 32 steps for 32-bit ints) and sorting 2 numbers.
+# Space Complexity: O(1) - Uses scalar variables (xor_all, pos, group1, group2) and returns a fixed 2-element list.
 ```
 
 ```javascript
@@ -6597,8 +6362,8 @@ console.log(singleNumber([1, 2])); // [1, 2]
 // Step 5: Sort
 // Sorted result = [1, 2]
 
-// Time Complexity : O(n)
-// Space Complexity : O(1)
+// Time Complexity: O(n) - Makes two O(n) passes over array A, a bounded 32-iteration bit scan to find setBit, and an O(1) sort on the 2-element result array.
+// Space Complexity: O(1) - Allocates only scalar variables (value, setBit, i, num) and the fixed-length 2-element result array.
 ```
 
 > **Interactive animation:** `my-t23-q05`
@@ -6625,11 +6390,8 @@ def num_set_bits(A):
 # 11 in binary is 1011 -> has 3 set bits (at positions 0, 1, and 3)
 print(num_set_bits(11))  # 3 (1011 in binary)
 
-# Time Complexity: O(log A) / O(number of bits)
-# - Each iteration shifts out one bit of A (at most 32 iterations for a 32-bit integer, i.e., O(1) for fixed-width ints).
-#
-# Space Complexity: O(1)
-# - Only uses a single counter variable `count`.
+# Time Complexity: O(log A) - Each while-loop iteration shifts A right by 1 bit (`A >>= 1`), running floor(log2(A)) + 1 times (at most 32 iterations, i.e. O(1), for fixed 32-bit integers).
+# Space Complexity: O(1) - Uses only the scalar counter variable count while shifting A in place.
 ```
 
 ```javascript
@@ -6644,8 +6406,8 @@ function numSetBits(A) {
 console.log(numSetBits(11)); // 3 // 1011
 console.log(numSetBits(15)); // 4 // 1111
 
-// Time Complexity : O(1)
-// Space Complexity : O(1)
+// Time Complexity: O(log A) - Right-shifts A by 1 bit per while-loop iteration (`A = A >> 1`), taking floor(log2(A)) + 1 iterations (at most 31 steps since JS `>>` coerces to signed 32-bit ints).
+// Space Complexity: O(1) - Only uses scalar counter count and updates parameter A in place.
 ```
 
 > **Interactive animation:** `my-t23-q06`
@@ -6674,11 +6436,8 @@ def set_bits(A, B):
 # 8 | 32 = 00101000 (40)
 print(set_bits(3, 5))  # 40 (2^3 + 2^5 = 8 + 32 = 40)
 
-# Time Complexity: O(1)
-# - Performs only two bit shifts and two bitwise OR operations.
-#
-# Space Complexity: O(1)
-# - Only uses a single integer variable `n`.
+# Time Complexity: O(1) - Executes two left shifts (`1 << A`, `1 << B`) and two bitwise ORs (constant time for standard word-sized bit positions A and B).
+# Space Complexity: O(1) - Stores only a single integer variable n (assuming word-sized bit indices A and B).
 ```
 
 ```javascript
@@ -6691,8 +6450,8 @@ function setBits(A, B) {
 console.log(setBits(3, 5)); // 40 // 00000000 // 1 << 3 = 00001000 = 8, 1 << 5 = 00100000 = 32, 8 | 32 = 00101000 = 40
 console.log(setBits(4, 4)); // 16 // 00000000 // 1 << 4 = 00010000 = 16, 1 << 4 = 00010000 = 16, 16 | 16 = 00010000 = 16
 
-// Time Complexity : O(1)
-// Space Complexity : O(1)
+// Time Complexity: O(1) - Executes two 32-bit left shifts (`1 << A` and `1 << B`) and two bitwise OR operations.
+// Space Complexity: O(1) - Uses only a single scalar number variable n.
 ```
 
 > **Interactive animation:** `my-t23-q07`
@@ -6760,8 +6519,8 @@ def subarrays_with_or_0(arr):
 # Run of three 0s -> 3 * 4 // 2 = 6 subarrays: [0], [0], [0], [0, 0], [0, 0], [0, 0, 0]
 print(subarrays_with_or_0([1, 0, 0, 0, 1]))  # 6 ([0], [0], [0], [0, 0], [0, 0], [0, 0, 0])
 
-# Time Complexity: O(N), where N = len(arr) (single pass through the list)
-# Space Complexity: O(1) — only a few scalar variables regardless of input size
+# Time Complexity: O(n) - Traverses arr of length n in a single for-loop, performing O(1) run-length counting and arithmetic per element.
+# Space Complexity: O(1) - Maintains only two scalar counters (total_zeros and zero_count) plus loop variable num.
 ```
 
 ```javascript
@@ -6800,8 +6559,8 @@ console.log(subarraysWithOR0([0, 0, 0]));       // 6   (run of 3 zeros → 3*4/2
 console.log(subarraysWithOR0([1, 0, 0, 1]));    // 3   (run of 2 zeros → 2*3/2 = 3)
 console.log(subarraysWithOR0([0, 1]));          // 1   (run of 1 zero  → 1*2/2 = 1)
 
-// Time Complexity: O(n), where n = A.length
-// Space Complexity: O(1) — only a few variables regardless of input size
+// Time Complexity: O(n) - Single linear scan from i = 0 to A.length - 1 with constant-time counter updates and formula evaluation.
+// Space Complexity: O(1) - Uses only scalar variables totalCount, zeroCount, and loop index i.
 ```
 
 > **Interactive animation:** `my-t23-q08`
@@ -6872,8 +6631,8 @@ print(subarrays_with_or_1([1, 0, 1]))        # 5
 # total_subarrays = 5 * 6 // 2 = 15, all-zero subarrays = 3 * 4 // 2 = 6 -> 15 - 6 = 9
 print(subarrays_with_or_1([1, 0, 0, 0, 1]))  # 9
 
-# Time Complexity: O(N), where N = len(arr) (single linear pass)
-# Space Complexity: O(1) — uses only a few counters regardless of input size
+# Time Complexity: O(n) - Computes total_subarrays in O(1) and scans arr of length n once to count contiguous zero runs.
+# Space Complexity: O(1) - Uses only scalar integer variables (n, total_subarrays, zero_subarrays, zero_count, num).
 ```
 
 ```javascript
@@ -6918,8 +6677,8 @@ console.log(subarraysWithOR1([0, 0, 1, 1, 0])); // 11
 console.log(subarraysWithOR1([0, 0, 0]));       // 0
 // Explanation: totalSubArrs = 3*4/2 = 6, all-zero subarrays = 6, so 6 - 6 = 0
 
-// Time Complexity:  O(n), where n = A.length
-// Space Complexity: O(1) — uses only a few counters regardless of input size
+// Time Complexity: O(n) - Computes totalSubArrs in O(1) and performs a single linear pass over A (n = A.length) with O(1) arithmetic per element.
+// Space Complexity: O(1) - Only uses scalar counters (n, totalSubArrs, totalZeroSubArrs, zeroRun, i).
 ```
 
 > **Interactive animation:** `my-t23-q09`
@@ -7094,9 +6853,8 @@ print(sum_recursive(5))        # 15
 print(sum_iterative_stack(5))  # 15
 print(sum_iterative_queue(5))  # 15
 
-# Time Complexity:  O(N) for all three
-# Space Complexity: O(N) — implicit call stack (recursive), explicit stack, or queue
-# (Note: for simple linear problems like sum, a plain loop achieves O(1) space.)
+# Time Complexity: O(n) - All three implementations (sum_recursive, sum_iterative_stack, sum_iterative_queue) process values from n down to 0 once with O(1) work per step (stack.pop and deque.popleft are O(1)).
+# Space Complexity: O(n) recursive/stack, O(1) queue - sum_recursive uses n + 1 call-stack frames and sum_iterative_stack pushes n integers onto stack, whereas sum_iterative_queue pops via deque.popleft() before appending curr - 1 so queue holds at most 1 item.
 ```
 
 ```javascript
@@ -7140,6 +6898,9 @@ function sumIterativeQueue(n) {
 console.log(sumRecursive(5));       // 15
 console.log(sumIterativeStack(5));  // 15
 console.log(sumIterativeQueue(5));  // 15
+
+// Time Complexity: O(n) - sumRecursive makes n + 1 calls, sumIterativeStack pushes and pops n items, and sumIterativeQueue processes n + 1 items in O(1) each via the head index pointer.
+// Space Complexity: O(n) - sumRecursive reaches n + 1 call-stack frames, sumIterativeStack stores n elements in stack, and sumIterativeQueue retains all n + 1 pushed values in queue since head++ does not release array slots.
 ```
 
 > **Interactive animation:** `my-t24-q00`
@@ -7155,8 +6916,8 @@ def sum_n(n):
 
 print(sum_n(5))  # 15
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(n) - Makes n + 1 recursive calls from sum_n(n) down to base case sum_n(0), doing one O(1) addition per call.
+# Space Complexity: O(n) - Recursion call stack grows linearly to n + 1 active frames before reaching n == 0.
 ```
 
 ```javascript
@@ -7168,6 +6929,9 @@ function sum(n) {
   return n + sum(n - 1);
 }
 console.log(sum(5)); // 15
+
+// Time Complexity: O(n) - Chain of n + 1 recursive calls decrementing n by 1 until n == 0, performing O(1) addition per frame.
+// Space Complexity: O(n) - Implicit JS call stack holds n + 1 stack frames at maximum recursion depth.
 ```
 
 > **Interactive animation:** `my-t24-q01`
@@ -7183,8 +6947,8 @@ def factorial(n):
 
 print(factorial(5))  # 120
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(n) - Makes n + 1 recursive calls from factorial(n) down to factorial(0), performing one multiplication per call (treating integer multiplication as O(1)).
+# Space Complexity: O(n) - Call stack reaches a depth of n + 1 frames before unwinding from base case n == 0.
 ```
 
 ```javascript
@@ -7196,6 +6960,9 @@ function factorial(n) {
   return n * factorial(n - 1);
 }
 console.log(factorial(5)); // 120
+
+// Time Complexity: O(n) - Makes n + 1 recursive calls from n down to 0 with a single constant-time number multiplication per frame.
+// Space Complexity: O(n) - Maximum call-stack depth is n + 1 frames waiting to multiply upon return.
 ```
 
 > **Interactive animation:** `my-t24-q02`
@@ -7213,8 +6980,8 @@ def increasing(n):
 increasing(5)  # 1 2 3 4 5
 print()
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(n) - Makes n + 1 recursive calls from increasing(n) down to increasing(0), printing once in O(1) as each of the n non-base frames unwinds.
+# Space Complexity: O(n) - Pushes n + 1 stack frames onto the Python call stack before unwinding to print 1..n.
 ```
 
 ```javascript
@@ -7228,6 +6995,9 @@ function increasing(n) {
   console.log(n);
 }
 increasing(5); // 1 2 3 4 5
+
+// Time Complexity: O(n) - Recurses n + 1 times down to n == 0 and runs O(1) console.log(n) once per unwinding frame.
+// Space Complexity: O(n) - Call stack grows to depth n + 1 before reaching the base case and logging during unwinding.
 ```
 
 > **Interactive animation:** `my-t24-q03`
@@ -7251,8 +7021,8 @@ def decreasing(n):
 decreasing(5)  # 5 4 3 2 1
 print()
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(n) - Prints n and recurses on n - 1 across n + 1 total calls down to base case n == 0, with O(1) work per call.
+# Space Complexity: O(n) - Python does not perform tail-call optimization, so decreasing(n) down to decreasing(0) allocates n + 1 call-stack frames.
 ```
 
 ```javascript
@@ -7266,6 +7036,9 @@ function decreasing(n) {
   decreasing(n - 1);
 }
 decreasing(5); // 5 4 3 2 1
+
+// Time Complexity: O(n) - Logs n and makes a single recursive call decreasing(n - 1) at each step, totaling n + 1 calls down to n == 0.
+// Space Complexity: O(n) - Standard JS engines (such as V8) do not apply tail-call elimination here, so the call stack reaches depth n + 1.
 ```
 
 > **Interactive animation:** `my-t24-q04`
@@ -7282,8 +7055,8 @@ def fibonacci(n):
 print(fibonacci(5))  # 5
 print(fibonacci(7))  # 13
 
-# Time Complexity: O(2^N)
-# Space Complexity: O(N)
+# Time Complexity: O(2^n) - Each call with n > 1 branches into two uncached calls fibonacci(n - 1) and fibonacci(n - 2), creating an exponential binary recursion tree.
+# Space Complexity: O(n) - Only one root-to-leaf path is active on the call stack at once, with maximum depth n along the fibonacci(n - 1) chain.
 ```
 
 ```javascript
@@ -7301,6 +7074,9 @@ function fibonacci(n) {
 console.log(fibonacci(5)); // 5
 console.log(fibonacci(6)); // 8
 console.log(fibonacci(7)); // 13
+
+// Time Complexity: O(2^n) - Every call for n > 1 spawns two recursive calls (fibonacci(n - 1) and fibonacci(n - 2)) without caching, resulting in O(2^n) total calls.
+// Space Complexity: O(n) - Call stack follows one branch at a time to a maximum depth of n frames along the leftmost n - 1 chain.
 ```
 
 > **Interactive animation:** `my-t24-q05`
@@ -7351,8 +7127,8 @@ def fibonacci_memo(n, memo=None):
 print(fibonacci_memo(10))  # 55
 print(fibonacci_memo(50))  # 12586269025 (fast with memoization; intractable with plain recursion)
 
-# Time Complexity: O(N) — each subproblem from 0 to N is computed at most once
-# Space Complexity: O(N) — O(N) for the memo dictionary plus O(N) for the recursion call stack
+# Time Complexity: O(n) - Each distinct subproblem k from 2 to n is computed once and stored in memo; subsequent hits return memo[n] in O(1), yielding <= 2n - 1 calls.
+# Space Complexity: O(n) - The shared memo dictionary stores O(n) cached entries and the recursion call stack reaches depth O(n) along the n - 1 branch.
 ```
 
 ```javascript
@@ -7403,6 +7179,9 @@ function fibonacci(n, memo = {}) {
 console.log(fibonacci(5)); // 5
 console.log(fibonacci(6)); // 8
 console.log(fibonacci(7)); // 13
+
+// Time Complexity: O(n) - Memoizes each state k in 2..n on first computation (all values for k >= 2 are >= 1, so `if (memo[n])` hits in O(1)), limiting total calls to O(n).
+// Space Complexity: O(n) - Requires O(n) properties in the memo cache object plus O(n) frames on the recursion call stack.
 ```
 
 #### Dry Run — `fibonacci(5)`
@@ -7475,8 +7254,8 @@ def fibonacci_tab(n):
 
 print(fibonacci_tab(10))  # 55
 
-# Time Complexity: O(N) — single loop from 2 to N with O(1) work per iteration
-# Space Complexity: O(N) — dp list of length N + 1
+# Time Complexity: O(n) - Allocates dp of size n + 1 and runs a single for-loop from i = 2 to n performing one O(1) addition per iteration.
+# Space Complexity: O(n) - Stores n + 1 Fibonacci numbers in the dp list (with O(1) stack overhead since there is no recursion).
 ```
 
 ```javascript
@@ -7522,6 +7301,9 @@ function fibonacci(n) {
 console.log(fibonacci(5)); // 5
 console.log(fibonacci(6)); // 8
 console.log(fibonacci(7)); // 13
+
+// Time Complexity: O(n) - Single for-loop from i = 2 to n fills dp[i] = dp[i - 1] + dp[i - 2] in O(1) per step.
+// Space Complexity: O(n) - The dp array grows to length n + 1 (max(2, n + 1)) to store all subproblem values from 0..n with no recursion stack.
 ```
 
 #### Dry Run — `fibonacci(5)`
@@ -7560,10 +7342,8 @@ def sum_of_digits(n):
 print(sum_of_digits(12345))  # 15 (1 + 2 + 3 + 4 + 5)
 print(sum_of_digits(46))     # 10 (4 + 6)
 
-# Time Complexity: O(log10 N) — each call divides n by 10, so the number of calls equals
-#                  the number of digits (~floor(log10 N) + 1), with O(1) work per call.
-# Space Complexity: O(log10 N) — Python does not perform tail-call optimization, so the
-#                   call stack grows to a depth equal to the number of digits.
+# Time Complexity: O(log n) - Each recursive call divides n by 10 (`n // 10`), making floor(log10(n)) + 1 calls (one per decimal digit) with O(1) arithmetic per call.
+# Space Complexity: O(log n) - Call stack depth equals the number of decimal digits floor(log10(n)) + 1 because Python keeps a frame per division until n == 0.
 ```
 
 ```javascript
@@ -7577,8 +7357,8 @@ console.log(sumOfDigits(56789)); // 35
 console.log(sumOfDigits(12345)); // 15
 console.log(sumOfDigits(0)); // 0
 
-// Time Complexity: O(log n) - In each call divides n by 10, so the number of calls equals the number of digits, ≈ ⌊log₁₀ n⌋ + 1. Work per call is O(1).
-// Space Complexity: O(log n) - The recursion is not tail-call optimized in JS engines (V8 doesn't implement TCO), so the call stack grows to the same depth as the digit count. No extra data structures.
+// Time Complexity: O(log n) - Peels off one decimal digit per recursive call via `Math.floor(n / 10)`, resulting in floor(log10(n)) + 1 calls with O(1) work per call.
+// Space Complexity: O(log n) - Recursion call stack grows to floor(log10(n)) + 1 frames (one frame per decimal digit of n).
 ```
 
 > **Interactive animation:** `my-t24-q08`
@@ -7608,8 +7388,8 @@ dec_inc(4)  # 4 3 2 1 1 2 3 4
 # Flush output with a trailing newline
 print()
 
-# Time Complexity: O(N) — makes N recursive calls (from A down to 1), doing O(1) work per call
-# Space Complexity: O(N) — maximum recursion call stack depth is N + 1
+# Time Complexity: O(n) - Where n = A, makes A + 1 recursive calls from A down to 0, executing two O(1) sys.stdout.write operations per non-base frame.
+# Space Complexity: O(n) - Where n = A, the Python recursion call stack holds A + 1 active frames at peak depth when A == 0 is reached.
 ```
 
 ```javascript
@@ -7624,8 +7404,8 @@ function decInc(A) {
 
 decInc(5); // 5 4 3 2 1 1 2 3 4 5
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(n) - Where n = A, makes A + 1 recursive calls from A down to 0 with two O(1) process.stdout.write calls per non-base frame.
+// Space Complexity: O(n) - Where n = A, the JS call stack grows to A + 1 frames before unwinding to print the increasing half.
 ```
 
 > **Interactive animation:** `my-t24-q09`
@@ -7642,8 +7422,8 @@ def power(base, exponent):
 print(power(2, 3))  # 8
 print(power(3, 4))  # 81
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(n) - Where n = exponent, decrements exponent by 1 on each recursive call until 0, making exponent + 1 calls with one multiplication per call.
+# Space Complexity: O(n) - Where n = exponent, the call stack accumulates exponent + 1 frames waiting to multiply by base.
 ```
 
 ```javascript
@@ -7655,8 +7435,8 @@ function power(base, exponent) {
 console.log(power(2, 3)); // 8
 console.log(power(2, 0)); // 1
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(n) - Where n = exponent, makes exponent + 1 linear recursive calls (`exponent - 1` down to 0) with O(1) number multiplication per frame.
+// Space Complexity: O(n) - Where n = exponent, recursion depth reaches exponent + 1 frames on the JS call stack.
 ```
 
 > **Interactive animation:** `my-t24-q10`
@@ -7689,9 +7469,8 @@ def fast_power_suboptimal(base, exponent):
 print(fast_power_suboptimal(2, 6))  # Output: 64
 print(fast_power_suboptimal(2, 7))  # Output: 128
 
-# Time Complexity: O(N) — two recursive calls of size N // 2 at each step form a binary
-#                  recursion tree with ~2^(log2 N) = N leaves.
-# Space Complexity: O(log N) — maximum depth of the recursive call stack is floor(log2 N) + 1.
+# Time Complexity: O(n) - Where n = exponent, calling fast_power_suboptimal(base, exponent // 2) twice per step yields T(n) = 2 * T(n // 2) + O(1) = O(n) total calls across the binary recursion tree.
+# Space Complexity: O(log n) - Where n = exponent, the call stack explores one branch at a time while halving exponent, so maximum stack depth is floor(log2(n)) + 1.
 ```
 
 ```javascript
@@ -7717,8 +7496,8 @@ function fastPowerIncorrect(base, exponent) {
 console.log(fastPowerIncorrect(2, 6)); // 64
 console.log(fastPowerIncorrect(2, 7)); // 128
 
-// Time Complexity: O(n) - Because two recursive calls of size n/2 are made at each step, forming a full binary recursion tree with 2^(log₂ n) = n leaves.
-// Space Complexity: O(log n) - Maximum depth of the recursive call stack is ⌊log₂ n⌋ + 1.
+// Time Complexity: O(n) - Where n = exponent, invoking fastPowerIncorrect twice with Math.floor(exponent / 2) produces recurrence T(n) = 2 * T(n / 2) + O(1) = O(n) total nodes.
+// Space Complexity: O(log n) - Where n = exponent, exponent halves at every level and branches run sequentially, bounding call-stack depth to floor(log2(n)) + 1.
 ```
 
 #### 2. Optimal Recursive Approach (Binary Exponentiation)
@@ -7750,8 +7529,8 @@ def fast_power(base, exponent):
 print(fast_power(2, 10))  # 1024 -> even exponent: (2^5)^2 = 32 * 32
 print(fast_power(3, 5))   # 243  -> odd exponent:  3 * (3^2)^2 = 3 * 9 * 9
 
-# Time Complexity: O(log N) - The exponent N is halved at each step, resulting in floor(log2 N) + 1 calls with O(1) multiplication per call.
-# Space Complexity: O(log N) - Recursive call stack depth is proportional to the number of divisions, floor(log2 N) + 1.
+# Time Complexity: O(log n) - Where n = exponent, computes fast_power(base, exponent // 2) once and squares half_power in O(1), giving recurrence T(n) = T(n // 2) + O(1) = O(log n) calls.
+# Space Complexity: O(log n) - Where n = exponent, halving exponent on each single recursive call produces a call stack of depth floor(log2(n)) + 1.
 ```
 
 ```javascript
@@ -7779,8 +7558,8 @@ console.log(fastPower(2, 3)); // 8
 console.log(fastPower(2, 0)); // 1
 console.log(fastPower(3, 5)); // 243
 
-// Time Complexity: O(log n) - The exponent 'n' is halved at each step, resulting in ⌊log₂ n⌋ + 1 calls with O(1) multiplication per call.
-// Space Complexity: O(log n) - Call stack depth is proportional to the number of divisions, ⌊log₂ n⌋ + 1.
+// Time Complexity: O(log n) - Where n = exponent, caches fastPower(base, Math.floor(exponent / 2)) in half once per level and squares it in O(1), executing floor(log2(n)) + 1 calls.
+// Space Complexity: O(log n) - Where n = exponent, the single-branch recursion halves exponent each frame for a maximum call-stack depth of floor(log2(n)) + 1.
 ```
 
 > **Interactive animation:** `my-t24-q11`
@@ -7794,10 +7573,10 @@ console.log(fastPower(3, 5)); // 243
 ### Theory
 
 ### HashSet operations
-1. add(value) - add the value to the set: Time Complexity: O(1) on average, O(n) in worst case
-2. delete(value) - delete the value from the set: Time Complexity: O(1) on average, O(n) in worst case
-3. has(value) - check if the value is present in the set: Time Complexity: O(1) on average, O(n) in worst case
-4. size - get the size of the set: Time Complexity: O(1)
+1. `add(value)` - insert a value into the set: **Time Complexity:** `O(1)` average (hash computation + direct bucket lookup), `O(N)` worst case (hash collisions in one bucket or hash-table resize/rehash); **Space Complexity:** `O(1)` amortized per newly added unique element (`O(N)` total space to store `N` distinct elements).
+2. `delete(value)` / `remove(value)` - remove a value from the set: **Time Complexity:** `O(1)` average, `O(N)` worst case on hash collisions; **Space Complexity:** `O(1)` auxiliary.
+3. `has(value)` / `value in s` - check if a value exists in the set: **Time Complexity:** `O(1)` average, `O(N)` worst case on hash collisions; **Space Complexity:** `O(1)` auxiliary.
+4. `size` / `len(s)` - read the cached element count of the set: **Time Complexity:** `O(1)`; **Space Complexity:** `O(1)`.
 
 ### Questions
 
@@ -7813,8 +7592,8 @@ def count_distinct(arr):
 
 print(count_distinct([1, 2, 2, 3, 4, 4, 5]))  # 5
 
-# Time Complexity: O(N)
-# Space Complexity: O(N)
+# Time Complexity: O(N) - set(arr) iterates over all N elements of arr with O(1) average hash insertion per element, followed by an O(1) len() lookup (O(N^2) worst case on pathological hash collisions).
+# Space Complexity: O(N) - set(arr) allocates a temporary hash set storing up to N unique elements when all values in arr are distinct.
 ```
 
 ```javascript
@@ -7824,8 +7603,9 @@ function countDistinct(arr) {
 }
 const arr = [2, 6, 3, 8, 2, 8, 2, 8, 10, 6]
 console.log(countDistinct(arr)); // 6
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+
+// Time Complexity: O(N) - new Set(arr) traverses all N elements of arr performing O(1) average hash insertions, and set.size reads the cached count in O(1) time.
+// Space Complexity: O(N) - The Set instance 'set' stores up to N distinct elements in memory when every element of arr is unique.
 ```
 
 > **Interactive animation:** `my-t25-q01`
@@ -7862,8 +7642,8 @@ print(good_pair([1, 2, 4, 3], 2))   # 0 (no two distinct elements sum to 2)
 print(good_pair([1, 9, 3, 4], 4))   # 1 (pair 1, 3 -> 1 + 3 = 4)
 print(good_pair([-2, 1, 5, 8], 3))  # 1 (pair -2, 5 -> -2 + 5 = 3)
 
-# Time Complexity: O(N) - Single pass through the array; set lookup and insertion are O(1) on average.
-# Space Complexity: O(N) - In the worst case, the 'seen' set stores up to N elements.
+# Time Complexity: O(N) - Single loop over N elements in arr performing one O(1) average 'complement in seen' lookup and at most one O(1) average seen.add(num) insertion per element.
+# Space Complexity: O(N) - The 'seen' hash set stores up to N visited elements in the worst case when no pair sums to K.
 ```
 
 ```javascript
@@ -7885,6 +7665,9 @@ console.log(goodPair([1, 2, 3, 4], 7)); // 1
 console.log(goodPair([1, 2, 4, 3], 2)); // 0
 console.log(goodPair([1, 9, 3, 4], 4)); // 1
 console.log(goodPair([-2, 1, 5, 8], 3)); // 1 (pair -2, 5)
+
+// Time Complexity: O(N) - Iterates through the N elements of arr once, performing O(1) average set.has(complement) lookup and set.add(elem) insertion on each step.
+// Space Complexity: O(N) - The Set 'set' holds up to N distinct visited elements when the loop completes without finding a pair summing to K.
 ```
 
 > **Interactive animation:** `my-t25-q02`
@@ -7937,8 +7720,8 @@ print(subarray_sum_k([1, -1], 0))          # 1
 # num=1  -> curr_sum=1, seen_sums={1}
 # num=-1 -> curr_sum=0 -> curr_sum == K (0) is True! Subarray [1, -1] sums to 0 -> returns 1
 
-# Time Complexity: O(N) - We traverse the array once; set lookups and insertions are O(1) on average.
-# Space Complexity: O(N) - In the worst case, 'seen_sums' stores up to N distinct prefix sums.
+# Time Complexity: O(N) - Single pass over N elements of arr updating curr_sum in O(1) and performing O(1) average hash lookup and insertion in seen_sums per iteration.
+# Space Complexity: O(N) - The 'seen_sums' hash set stores up to N distinct cumulative sums in the worst case when no zero-sum subarray exists.
 ```
 
 ```javascript
@@ -7988,10 +7771,8 @@ console.log(subarraySumZero([1, 2, 3, 4, 5])); // false
 // num = 5, sum = 15, set = {1, 3, 6, 10, 15}
 // Loop finishes without match -> returns false
 
-// Time Complexity: O(n)
-// We iterate through the array once. Set operations (add, has) are O(1) on average.
-// Space Complexity: O(n)
-// In the worst case, the set will store n distinct prefix sums.
+// Time Complexity: O(N) - Traverses all N numbers in arr once, updating the running prefix 'sum' and performing O(1) average set.has(sum) and set.add(sum) operations.
+// Space Complexity: O(N) - The Set 'set' stores up to N distinct running prefix sums when no zero-sum subarray is encountered.
 ```
 
 > **Interactive animation:** `my-t25-q03`
@@ -8039,8 +7820,8 @@ print(length_of_longest_substring("abcabcbb"))  # 3 // "abc"
 print(length_of_longest_substring("bbbbb"))     # 1 // "b"
 print(length_of_longest_substring("pwwkew"))    # 3 // "wke"
 
-# Time Complexity: O(N) - Each character is added to and removed from 'char_set' at most once (2N operations max).
-# Space Complexity: O(min(N, M)) - Where N is the length of string s and M is the character set size.
+# Time Complexity: O(N) - Both 'right' and 'left' pointers move forward at most N = len(s) times, so each character is added to and removed from char_set at most once in O(1) average time.
+# Space Complexity: O(min(N, M)) - char_set stores only unique characters in the active window [left..right], bounded by both string length N and character alphabet size M.
 ```
 
 ```javascript
@@ -8081,8 +7862,8 @@ console.log(lengthOfLongestSubstring("cbaabcfedfgh")); // 6 // "abcfed"
 
 console.log(lengthOfLongestSubstring("abcdbefdghij")); // 8 // "cbefdghi"
 
-// Time Complexity: O(n)
-// Space Complexity: O(min(n, m)), where n is the length of the string and m is the size of the character set
+// Time Complexity: O(N) - Pointers 'end' and 'start' each advance monotonically from 0 to N = s.length, executing at most N set.add and N set.delete operations in O(1) average time each.
+// Space Complexity: O(min(N, M)) - The Set 'set' tracks unique characters in the current window [start..end], capped by both string length N and alphabet size M.
 ```
 
 > **Interactive animation:** `my-t25-q04`
@@ -8096,15 +7877,15 @@ console.log(lengthOfLongestSubstring("abcdbefdghij")); // 8 // "cbefdghi"
 ### Theory
 
 ### HashMap operations
-1. set(key, value) - set the value for the key: Time Complexity: O(1) on average, O(n) in worst case
-2. get(key) - get the value for the key: Time Complexity: O(1) on average, O(n) in worst case
-3. delete(key) - delete the key-value pair: Time Complexity: O(1) on average, O(n) in worst case
-4. has(key) - check if the key is present in the hashmap: Time Complexity: O(1) on average, O(n) in worst case
-5. size - get the size of the hashmap: Time Complexity: O(1)
+1. `set(key, value)` / `d[key] = value` - insert or update a key-value pair: **Time Complexity:** `O(1)` average (direct hash bucket access), `O(N)` worst case (hash collisions or table resize/rehash); **Space Complexity:** `O(1)` amortized per new key (`O(N)` total space to store `N` key-value pairs).
+2. `get(key)` - retrieve the value mapped to a key: **Time Complexity:** `O(1)` average, `O(N)` worst case on hash collisions; **Space Complexity:** `O(1)` auxiliary.
+3. `delete(key)` / `del d[key]` - remove a key-value pair: **Time Complexity:** `O(1)` average, `O(N)` worst case on hash collisions; **Space Complexity:** `O(1)` auxiliary.
+4. `has(key)` / `key in d` - check whether a key exists in the map: **Time Complexity:** `O(1)` average, `O(N)` worst case on hash collisions; **Space Complexity:** `O(1)` auxiliary.
+5. `size` / `len(d)` - read the cached number of entries: **Time Complexity:** `O(1)`; **Space Complexity:** `O(1)`.
 
 ### Questions
 
-1. Count frequence of elements in array /Frequency of given elements / Frequency of element query | Map **T(N + Q), S(N)**
+1. Count frequence of elements in array /Frequency of given elements / Frequency of element query | Map **T(N + Q), S(N) aux / S(N + Q) total**
 
 Given an n elements array, and q queries, find the frequency of each element in the array.
 
@@ -8120,8 +7901,8 @@ def frequency(arr, queries):
 print(frequency([1, 2, 1, 1], [1, 2]))  # [3, 1]
 print(frequency([2, 5, 9, 2, 8], [3, 2]))  # [0, 2]
 
-# Time Complexity: O(N + Q)
-# Space Complexity: O(N)
+# Time Complexity: O(N + Q) - First loop processes N elements of arr to populate freq_map in O(1) average time per element, then the list comprehension answers Q queries via O(1) average freq_map.get lookups.
+# Space Complexity: O(N) auxiliary, O(N + Q) total - freq_map uses O(N) auxiliary space to store up to N unique keys from arr, while the returned list allocates O(Q) output space for Q query answers.
 ```
 
 ```javascript
@@ -8148,8 +7929,8 @@ function frequency(arr, queries) {
 }
 console.log(frequency([2, 6, 3, 8, 2, 8, 2, 8, 10, 6], [2, 8, 3, 5])); // [3, 3, 1, 0]
 
-// Time Complexity: O(n + q)
-// Space Complexity: O(n)
+// Time Complexity: O(N + Q) - First loop iterates over N elements of arr with O(1) average Map get/set updates, and the second loop resolves Q queries with O(1) average map.has/get lookups.
+// Space Complexity: O(N) auxiliary, O(N + Q) total - The Map 'map' takes O(N) auxiliary space for up to N distinct array elements, and the returned 'ans' array takes O(Q) output space.
 ```
 
 > **Interactive animation:** `my-t26-q01`
@@ -8189,8 +7970,8 @@ print(count_pairs_sum([1, 2, 3, 2, 1], 3))  # 4 -> pairs of (1, 2): indices (0,1
 
 print(count_pairs_sum([1, 1, 1], 2))        # 3 -> all 3 choose 2 = 3 pairs of (1, 1)
 
-# Time Complexity: O(N) - Single pass over 'arr' with O(1) average dict lookups/updates.
-# Space Complexity: O(N) - In the worst case (all unique elements), 'freq' stores N keys.
+# Time Complexity: O(N) - Single pass over N elements of arr performing O(1) average freq.get(complement, 0) lookup and frequency increment per element.
+# Space Complexity: O(N) - The 'freq' dictionary stores up to N distinct keys and their occurrence counts when all elements in arr are unique.
 ```
 
 ```javascript
@@ -8223,6 +8004,9 @@ function countPairsSum(arr, k) {
 }
 console.log(countPairsSum([3, 5, 1, 2], 8)); // 1
 console.log(countPairsSum([1, 2, 1, 2], 3)); // 4 // [[1, 2], [2, 1], [1, 2], [2, 1]]
+
+// Time Complexity: O(N) - Iterates once over N elements of arr, doing O(1) BigInt arithmetic and O(1) average Map has/get/set lookups and updates per element.
+// Space Complexity: O(N) - The Map 'map' stores up to N distinct BigInt element keys and their BigInt counts in the worst case.
 ```
 
 > **Interactive animation:** `my-t26-q02`
@@ -8271,8 +8055,8 @@ print(count_subarrays_with_sum_zero([1, -1, -2, 2]))     # 3 -> [1, -1], [-2, 2]
 print(count_subarrays_with_sum_zero([-1, 2, -1]))        # 2
 print(count_subarrays_with_sum_zero([0, 0, 0]))          # 6 -> [0] (x3), [0, 0] (x2), [0, 0, 0] (x1)
 
-# Time Complexity: O(N) - Single pass through 'arr' with O(1) average defaultdict operations.
-# Space Complexity: O(N) - In the worst case, 'freq' stores up to N + 1 distinct prefix sums.
+# Time Complexity: O(N) - Single loop over N elements in arr updating curr_sum and performing O(1) average defaultdict lookup and increment on freq[curr_sum].
+# Space Complexity: O(N) - The 'freq' defaultdict stores up to N + 1 distinct prefix sum keys (including the initial 0: 1 base entry).
 ```
 
 ```javascript
@@ -8318,8 +8102,8 @@ console.log(countSubarraysWithSumZero([1, 2, -2, 4, -4])); // 3 // [2, -2], [4, 
 // num = -4: sum = 1 -> map.has(1) (+2), map = {1: 3, 3: 1, 5: 1}, count = 3 ([2, -2, 4, -4], [4, -4])
 // Total count = 3
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(N) - Single pass through N elements of arr updating running 'sum' and executing O(1) average map.has, map.get, and map.set calls.
+// Space Complexity: O(N) - The Map 'map' holds up to N distinct prefix sums and their frequencies in the worst case.
 ```
 
 > **Interactive animation:** `my-t26-q03`
@@ -8361,8 +8145,8 @@ print(subarray_sum_k([10, 2, -2, -20, 10], -10))  # True -> subarray [10, 2, -2,
 
 print(subarray_sum_k([1, 2, 3], 7))                 # False (max possible sum is 6)
 
-# Time Complexity: O(N) - Single pass over 'arr' with O(1) average set operations.
-# Space Complexity: O(N) - In the worst case, 'seen' stores up to N + 1 prefix sums.
+# Time Complexity: O(N) - Traverses arr once (N elements), updating curr_sum and performing O(1) average '(curr_sum - k) in seen' lookup and seen.add(curr_sum) insertion.
+# Space Complexity: O(N) - The 'seen' set stores up to N + 1 distinct prefix sums (including the initial 0 representing the empty prefix).
 ```
 
 ```javascript
@@ -8400,8 +8184,8 @@ console.log(subarraySumK([4, 2, 3, 7, -1, 9, 15, 16, -8], 20)); // true // [2, 3
 // num = -1: sum = 15, map = {..., 15: 1}
 // num =  9: sum = 24 -> map.has(24 - 20 = 4) is true
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(N) - Single loop through N elements of arr performing O(1) average map.has(sum - k) lookup and map.set frequency update at each step.
+// Space Complexity: O(N) - The Map 'map' stores up to N distinct running prefix sums when no subarray summing to k is found early.
 ```
 
 > **Interactive animation:** `my-t26-q04`
@@ -8449,8 +8233,8 @@ print(count_subarrays_with_sum_k([1, 0, 1], 1))    # 4 -> [1], [1, 0], [0, 1], [
 print(count_subarrays_with_sum_k([0, 0, 0], 0))    # 6 -> all 6 non-empty subarrays sum to 0
 print(count_subarrays_with_sum_k([1, 2, 3], 3))    # 2 -> [1, 2], [3]
 
-# Time Complexity: O(N) - Single pass through 'arr' with O(1) average dict lookups/updates.
-# Space Complexity: O(N) - 'freq' stores up to N distinct prefix sums in the worst case.
+# Time Complexity: O(N) - Iterates once over all N elements in arr, updating curr_sum and doing O(1) average freq.get(curr_sum - k, 0) lookup and freq[curr_sum] update.
+# Space Complexity: O(N) - The 'freq' dictionary stores at most N distinct prefix sums and their frequencies across the pass.
 ```
 
 ```javascript
@@ -8500,11 +8284,14 @@ function countSubarraysWithSumK(arr, k) {
 
 console.log(countSubarraysWithSumK([2, 3, 9, -4, 1, 5, 6, 2, 5], 11)); // 3 // [2, 3, 9, -4, 1], [9, -4, 1, 5], [5, 6]
 console.log(countSubarraysWithSumK([4, 2, 3, 7, -1, 9, 15, 16, -8], 20)); // 1 // [2, 3, 7, -1, 9]
+
+// Time Complexity: O(N) - Single loop over arr.entries() (N elements) updating currentSum and performing O(1) average map.has, map.get, and map.set operations per element.
+// Space Complexity: O(N) - The Map 'map' stores up to N distinct cumulative prefix sums mapped to their occurrence counts.
 ```
 
 > **Interactive animation:** `my-t26-q05`
 
-6. Find common elements in 2 arrays | Map **T(N + M), S(N + M)**
+6. Find common elements in 2 arrays | Map **T(N + M), S(N + M) two-map / S(min(N, M)) one-map**
 
 ```python
 from collections import Counter
@@ -8535,8 +8322,8 @@ print(common_elements([1, 2, 2, 1], [2, 3, 1, 2]))  # [1, 2, 2]
 # num=1: min(2, 1) = 1 -> ans=[1]
 # num=2: min(2, 2) = 2 -> ans=[1, 2, 2]
 
-# Time Complexity: O(N + M) - Where N = len(A) and M = len(B); building Counters and iterating keys are linear.
-# Space Complexity: O(N + M) - For storing 'freq_a' and 'freq_b' (and the output list).
+# Time Complexity: O(N + M) - Counter(A) and Counter(B) scan N = len(A) and M = len(B) elements in O(N + M) average time, iterating freq_a keys does O(N) average lookups, and ans.extend copies at most min(N, M) matches.
+# Space Complexity: O(N + M) - freq_a and freq_b use O(N + M) auxiliary space for up to N and M unique keys respectively, plus O(min(N, M)) output space for ans.
 ```
 
 ```javascript
@@ -8574,8 +8361,8 @@ function commonElements(A, B) {
 console.log(commonElements([1, 2, 2, 1], [2, 3, 1, 2])); // [2, 1, 2]
 console.log(commonElements([2, 1, 4, 10], [3, 6, 2, 10, 10])); // [2, 10]
 
-// Time Complexity: O(n + m)
-// Space Complexity: O(n)
+// Time Complexity: O(N + M) - Builds the 'freq' Map over the shorter array in O(min(N, M)) average time and scans the longer array in O(max(N, M)) average time, totaling O(N + M).
+// Space Complexity: O(min(N, M)) - Swapping A and B ensures 'freq' is built only on the smaller array using O(min(N, M)) auxiliary space, and 'result' stores at most min(N, M) common output elements.
 ```
 
 > **Interactive animation:** `my-t26-q06`
@@ -8599,11 +8386,15 @@ Frequency of every element: A[i] <= 10^6
 A sorting algorithm is stable if it preserves the relative order of equal elements in the sorted array. For example, if two elements have the same value, their order in the original array should be maintained in the sorted array.
 
 ### Inplace Sort
-A sorting algorithm is inplace if it preserves the original array and does not require additional space for sorting. For example, if an algorithm sorts an array in place, it modifies the original array without creating a new one.
+A sorting algorithm is in-place if it modifies the original array directly using only `O(1)` constant auxiliary space (or `O(log N)` recursion stack in algorithms like QuickSort), without allocating a separate `O(N)` output array.
+
+### Count Sort Complexity Summary
+1. **Time Complexity (`O(N + K)`):** Scanning `N` elements to populate counts takes `O(N)` time, and scanning the `K`-slot frequency array (`K = max - min + 1`) while writing `N` sorted elements takes `O(N + K)` time.
+2. **Space Complexity (`O(K)` auxiliary, `O(N + K)` total):** The frequency array uses `O(K)` auxiliary memory (making Count Sort practical only when `K` is bounded, e.g. `K <= 10^6`); returning a newly constructed sorted array adds `O(N)` output space, whereas overwriting the input array in-place keeps extra space at `O(K)` (or `O(1)` when `K` is a small fixed constant like `3` colors).
 
 ### Questions
 
-1. Count sort of positive numbers | Count Sort. **T(N + K), S(K)**
+1. Count sort of positive numbers | Count Sort. **T(N + K), S(K) aux / S(N + K) total**
 
 ```python
 # Implementation of Counting Sort for non-negative integers.
@@ -8640,8 +8431,8 @@ print(count_sort_positive([4, 2, 2, 8, 3, 3, 1]))  # [1, 2, 2, 3, 3, 4, 8]
 # count   = [0, 1, 2, 2, 1, 0, 0, 0, 1]  (indices 0..8)
 # ans     = [1, 2, 2, 3, 3, 4, 8]
 
-# Time Complexity: O(N + K) - Where N is len(arr) and K is max(arr) (range of values).
-# Space Complexity: O(K) - For the 'count' frequency array of size K + 1 (plus O(N) for the output list).
+# Time Complexity: O(N + K) - Finding max(arr) and counting elements take O(N) time, while initializing and iterating 'count' of size K + 1 (where K = max(arr)) and extending 'ans' with N elements take O(N + K) time.
+# Space Complexity: O(K) auxiliary, O(N + K) total - Allocates O(K) auxiliary space for the 'count' list of length max_val + 1, plus O(N) output space for the newly constructed 'ans' list.
 ```
 
 ```javascript
@@ -8649,7 +8440,7 @@ print(count_sort_positive([4, 2, 2, 8, 3, 3, 1]))  # [1, 2, 2, 3, 3, 4, 8]
  * Implementation of Counting Sort.
  * Note: This algorithm works best for numbers with a reasonable range (K).
  * Time Complexity: O(N + K)
- * Space Complexity: O(K) where K is the max value in the array.
+ * Space Complexity: O(K) auxiliary for frequencyArray (O(N + K) total including sortedArray output), where K is the max value.
  */
 function countingSort(inputArray) {
   // 1. Find the maximum value in the array.
@@ -8697,14 +8488,13 @@ console.log(countingSort([4, 2, 7, 7, 3, 2, 1, 8]));
 console.log(countingSort([7, 6, 2, 15, 12, 12, 11, 3, 3, 2, 1, 7, 9, 11, 12]));
 // sortedArray = [1, 2, 2, 3, 3, 6, 7, 7, 9, 11, 11, 12, 12, 12, 15]
 
-// Time Complexity: O(N + K)
-// N is the number of elements in the array and K is the range of the elements
-// Space Complexity: O(K) for the frequency map
+// Time Complexity: O(N + K) - Math.max(...inputArray) and the counting loop scan N elements, while allocating and iterating frequencyArray of length K + 1 (K = maxElement) and pushing N items total into sortedArray take O(N + K).
+// Space Complexity: O(K) auxiliary, O(N + K) total - frequencyArray allocates K + 1 slots of O(K) auxiliary space (plus O(N) call-stack arguments for Math.max spread) and sortedArray uses O(N) output space.
 ```
 
 > **Interactive animation:** `my-t27-q01`
 
-2. Count sort of negative numbers | Count Sort. **T(N + K), S(K)**
+2. Count sort of negative numbers | Count Sort. **T(N + K), S(K) aux / S(N + K) total**
 
 ```python
 # Counting Sort implementation capable of handling negative numbers.
@@ -8748,15 +8538,15 @@ def count_sort_negative(arr):
 print(count_sort_negative([-5, -10, 0, -3, 8, 5, -1, 10]))
 # Output: [-10, -5, -3, -1, 0, 5, 8, 10]
 
-# Time Complexity: O(N + K) where N is len(arr) and K is max_val - min_val + 1
-# Space Complexity: O(K) for the count array (O(N + K) including the output list)
+# Time Complexity: O(N + K) - min(arr), max(arr), and the frequency tally pass each scan N elements, and reconstructing 'ans' iterates over K = max_val - min_val + 1 buckets while appending N elements total.
+# Space Complexity: O(K) auxiliary, O(N + K) total - Allocates 'count' of length range_val = K as O(K) auxiliary space, plus O(N) output space for the returned sorted list 'ans'.
 ```
 
 ```javascript
 /** Counting Sort implementation capable of handling negative numbers.
  * Strategy: Normalize the range of numbers to start from 0 by using an offset.
- * Time Complexity: O(n + k) -> n is array length, k is the range (max - min)
- * Space Complexity: O(k) -> size of the frequency array
+ * Time Complexity: O(n + k) -> n is array length, k is the range (max - min + 1)
+ * Space Complexity: O(k) auxiliary for frequencyArray (O(n + k) total including sortedArray output)
  */
 function countSort(arr) {
     // 1. Find the boundaries of the data.
@@ -8798,13 +8588,13 @@ function countSort(arr) {
 
 console.log(countSort([-2, 1, 4, 2, -2, 6, 1, -3, 4, -1])); // [-3, -2, -2, -1, 1, 1, 2, 4, 4, 6]
 
-// Time Complexity: O(n + k) where n is the number of elements in the array and k is the range of the elements
-// Space Complexity: O(k) for the frequency map
+// Time Complexity: O(N + K) - Math.min/Math.max and the frequency loop process N elements, while iterating frequencyArray of length K = max - min + 1 and pushing N elements total into sortedArray take O(N + K).
+// Space Complexity: O(K) auxiliary, O(N + K) total - frequencyArray uses O(K) auxiliary space of size max - min + 1 (plus O(N) argument spread for Math.min/max), and sortedArray uses O(N) output space.
 ```
 
 > **Interactive animation:** `my-t27-q02`
 
-3. Sort by color. Sort an array in such a way that same colored elements are adjacent / Dutch National Flag Problem | Count Sort. **T(N), S(1)**
+3. Sort by color. Sort an array in such a way that same colored elements are adjacent / Dutch National Flag Problem | Count Sort. **T(N), S(1) in-place / S(N) new output**
 
 ```python
 # Sort Colors (0s, 1s, and 2s) in-place using Counting Sort.
@@ -8851,8 +8641,8 @@ def sort_colors(arr):
 # Test case: unsorted list containing 0s, 1s, and 2s
 print(sort_colors([2, 0, 2, 1, 1, 0]))  # Output: [0, 0, 1, 1, 2, 2]
 
-# Time Complexity: O(N)
-# Space Complexity: O(1)
+# Time Complexity: O(N) - First loop scans all N elements of arr to count 0s, 1s, and 2s, and the three sequential write loops execute count0 + count1 + count2 = N assignments in-place.
+# Space Complexity: O(1) - Overwrites arr in-place using only four scalar integer variables (count0, count1, count2, i) with no extra arrays.
 ```
 
 ```javascript
@@ -8878,8 +8668,8 @@ function sortColors(arr) {
 console.log(sortColors([0, 1, 2, 0, 1, 2])); // [0, 0, 1, 1, 2, 2]
 console.log(sortColors([0])); // [0]
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - First loop tallies N elements into the 3-slot count array, and the outer 3-step loop with inner while pushes exactly count[0] + count[1] + count[2] = N elements.
+// Space Complexity: O(1) auxiliary, O(N) total - The fixed 3-element 'count' array uses O(1) auxiliary space, while constructing and returning the new 'ans' array takes O(N) output space (unlike in-place overwriting).
 ```
 
 > **Interactive animation:** `my-t27-q03`
@@ -8892,13 +8682,23 @@ console.log(sortColors([0])); // [0]
 
 ### Theory
 
+1. **Time Complexity (`O(N log N)`):** Merge Sort recursively splits the array into halves across `O(log N)` levels and performs `O(N)` total two-pointer merge work at each level across best, average, and worst cases.
+2. **Space Complexity (`O(N)`):** Requires `O(N)` auxiliary memory for temporary merged arrays plus `O(log N)` recursion call-stack frames, so it is **not in-place**, though choosing the left element on ties (`<=`) makes it a **stable sort**.
+3. **Overflow-safe midpoint (`O(1)` time, `O(1)` space):** Computing `lo + (hi - lo) // 2` avoids `(lo + hi)` 32-bit integer overflow when `lo` and `hi` are large.
+
 ### Mid calculation optimization
 ```js
 const mid = lo + Math.floor((hi - lo) / 2);
+
+// Time Complexity: O(1) - Computes the midpoint using a fixed number of arithmetic operations (hi - lo, division by 2, Math.floor, and addition) without (lo + hi) overflow.
+// Space Complexity: O(1) - Allocates only a single scalar numeric constant 'mid'.
 ```
 
 ```python
 mid = lo + (hi - lo) // 2
+
+# Time Complexity: O(1) - Evaluates three constant-time integer arithmetic operations (subtraction, floor division by 2, and addition) to compute mid.
+# Space Complexity: O(1) - Stores only a single scalar integer variable 'mid'.
 ```
 
 ### Questions
@@ -8909,7 +8709,7 @@ mid = lo + (hi - lo) // 2
 # Merge Two Sorted Arrays using the standard "Two Pointer" technique.
 # Assumes both input lists A and B are already sorted in ascending order.
 # Time Complexity: O(N + M) where N = len(A) and M = len(B)
-# Space Complexity: O(N + M) for the new 'merged' list
+# Space Complexity: O(1) auxiliary, O(N + M) total for the new 'merged' list
 def merge_two_sorted_arrays(A, B):
     n = len(A)
     m = len(B)
@@ -8945,8 +8745,8 @@ def merge_two_sorted_arrays(A, B):
 # Test case: merging two sorted lists of equal length
 print(merge_two_sorted_arrays([1, 3, 5], [2, 4, 6]))  # Output: [1, 2, 3, 4, 5, 6]
 
-# Time Complexity: O(N + M)
-# Space Complexity: O(N + M)
+# Time Complexity: O(N + M) - Pointers i and j advance monotonically through A (length N) and B (length M) across the comparison and cleanup while loops, appending each of the N + M elements exactly once.
+# Space Complexity: O(1) auxiliary, O(N + M) total - Uses O(1) auxiliary space for index pointers (n, m, i, j) and O(N + M) output space for the newly returned 'merged' list.
 ```
 
 ```javascript
@@ -9017,8 +8817,8 @@ function mergeTwoSortedArrays(even, odd) {
 
 console.log(mergeSortedArrays([1, 5, 2, 4, 9, 6, 8])); // [1, 2, 4, 5, 6, 8, 9]
 
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+// Time Complexity: O(N) - mergeSortedArrays scans all N elements of arr once to split into 'even' (size E) and 'odd' (size O), then mergeTwoSortedArrays merges them in O(E + O) = O(N) pointer steps.
+// Space Complexity: O(N) - The intermediate 'even' and 'odd' arrays hold E + O = N elements total as O(N) auxiliary space, and 'merged' allocates N elements of O(N) output space.
 ```
 
 > **Interactive animation:** `my-t28-q01`
@@ -9080,6 +8880,7 @@ flowchart TD
 # Helper function to merge two sorted lists ('left' and 'right') into one sorted list.
 # Uses the "Two Pointer" technique.
 # Time Complexity: O(N + M) where N and M are the lengths of 'left' and 'right'
+# Space Complexity: O(N + M) for the merged 'result' list
 def merge(left, right):
     result = []
     i = 0  # Pointer for 'left' list
@@ -9124,11 +8925,8 @@ def merge_sort(arr):
 # Test case: sorting an unsorted list of integers
 print(merge_sort([38, 27, 43, 3, 9, 82, 10]))  # Output: [3, 9, 10, 27, 38, 43, 82]
 
-# Time Complexity: O(N log N)
-# Space Complexity: O(N)
-
-# Merge sort is a stable sort because it preserves the relative order of equal elements.
-# Merge sort is not an in-place sort because it requires additional memory for the merged lists.
+# Time Complexity: O(N log N) - Recursively halves arr across O(log N) levels; at each level, list slicing (arr[:mid], arr[mid:]) and two-pointer merge(left, right) perform O(N) total work.
+# Space Complexity: O(N) - Peak auxiliary memory at any instant is O(N) for active sliced sublists and merged 'result' lists along the recursion spine, plus O(log N) call-stack frames.
 ```
 
 ```javascript
@@ -9136,6 +8934,7 @@ print(merge_sort([38, 27, 43, 3, 9, 82, 10]))  # Output: [3, 9, 10, 27, 38, 43, 
  * Helper function to merge two sorted arrays into a single sorted array.
  * Uses the "Two Pointer" technique.
  * Time Complexity: O(n + m) where n and m are lengths of left and right arrays.
+ * Space Complexity: O(n + m) for the merged output array.
  */
 function mergeTwoSortedArrays(left, right) {
     let leftPointer = 0; // Pointer for 'left' array
@@ -9172,6 +8971,7 @@ function mergeTwoSortedArrays(left, right) {
  * Main Recursive Merge Sort Function.
  * Uses "Divide and Conquer" strategy.
  * Time Complexity: O(n log n)
+ * Space Complexity: O(n) peak auxiliary space for merged subarrays and O(log n) recursion stack.
  */
 function mergeSort(arr, lo = 0, hi = arr.length - 1) {
     // Base Case: If the subarray has 1 element, it is inherently sorted.
@@ -9198,11 +8998,8 @@ function mergeSort(arr, lo = 0, hi = arr.length - 1) {
 console.log(mergeSort([6, 3, 2, 1, 2, 6, 3, 1, 2, 6])); // [1, 1, 2, 2, 2, 3, 3, 6, 6, 6]
 console.log(mergeSort([4, 2, 7, 7, 3, 2, 1, 8])); // [1, 2, 2, 3, 4, 7, 7, 8]
 
-// Time Complexity: O(n log n)
-// Space Complexity: O(n) for the merged array
-
-// Merge sort is a stable sort because it preserves the relative order of equal elements.
-// Merge sort is not an inplace sort because it requires additional space for the merged array.
+// Time Complexity: O(N log N) - Splits index range [lo..hi] in half across O(log N) recursion levels, with mergeTwoSortedArrays performing O(N) total comparisons and pushes across each level.
+// Space Complexity: O(N) - Holds O(N) peak auxiliary/output elements across active 'left', 'right', and 'merged' arrays at any point in the recursion, plus O(log N) call-stack depth.
 ```
 
 > **Interactive animation:** `my-t28-q02`
@@ -9250,8 +9047,8 @@ def partition(arr):
 # high = 5 (0): swap arr[2] & arr[5] -> [0, 0, 0, 1, 1, 1], low = 3
 print(partition([0, 1, 0, 1, 1, 0]))  # Output: [0, 0, 0, 1, 1, 1]
 
-# Time Complexity: O(N)
-# Space Complexity: O(1)
+# Time Complexity: O(N) - The 'high' pointer scans all N elements of arr once in the while loop, performing at most N constant-time in-place swaps with 'low'.
+# Space Complexity: O(1) - Partitions arr in-place using only two scalar integer index pointers (low and high).
 ```
 
 ```javascript
@@ -9277,8 +9074,8 @@ console.log(partition([1, 0, 1, 1, 0, 0, 1, 0, 1, 0]));
 // Step 3: Swap 1 and 0 -> [0, 0, 0, 1, 1, 1, 1, 0, 1, 0], low = 3, high = 7
 // Step 4: Swap 1 and 0 -> [0, 0, 0, 0, 1, 1, 1, 1, 1, 1], low = 4, high = 9
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single while loop advances 'high' across all N elements of arr, executing O(1) destructuring swaps whenever arr[high] === 0.
+// Space Complexity: O(1) - Mutates arr in-place with only two scalar pointer variables (low and high).
 ```
 
 > **Interactive animation:** `my-t29-q01`
@@ -9328,8 +9125,8 @@ def partition_array(arr):
 print(partition_array([54, 26, 93, 17, 77, 31, 44, 55, 20]))
 # Output: [20, 26, 17, 31, 44, 54, 77, 55, 93]
 
-# Time Complexity: O(N)
-# Space Complexity: O(1)
+# Time Complexity: O(N) - Scans all N elements of arr once with pointer 'high', doing O(1) swaps for elements <= pivot followed by one final O(1) swap placing arr[0] at low - 1.
+# Space Complexity: O(1) - Rearranges arr in-place using only three scalar variables (low, high, pivot).
 ```
 
 ```javascript
@@ -9369,13 +9166,13 @@ console.log(partitionArray([20, 55, 44, 31, 77, 17, 93, 26, 54])); // arr.length
 // Final array after placing pivot in its correct position:
 // [20, 44, 31, 17, 26, 54, 93, 77, 55], pivot index (low) = 5
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - The while loop inspects N - 1 elements from index 0 to end - 1 with O(1) swaps, followed by one final O(1) swap placing the last-element pivot at index low.
+// Space Complexity: O(1) - Partitions arr in-place using only four scalar variables (low, high, end, pivot).
 ```
 
 > **Interactive animation:** `my-t29-q02`
 
-3. Quick Sort. | Quick Sort. **T(N log N) avg / T(N^2) worst, S(log N)**
+3. Quick Sort. | Quick Sort. **T(N log N) avg / T(N^2) worst, S(log N) avg / S(N) worst**
 
 ```python
 # Helper function to partition the subarray arr[low..high] using the Lomuto scheme.
@@ -9429,8 +9226,8 @@ def quick_sort(arr):
 # Test case: sorting an unsorted list of integers in-place
 print(quick_sort([10, 7, 8, 9, 1, 5]))  # Output: [1, 5, 7, 8, 9, 10]
 
-# Time Complexity: O(N log N) average, O(N^2) worst case
-# Space Complexity: O(log N) auxiliary recursion stack
+# Time Complexity: O(N log N) average, O(N^2) worst case - partition_lomuto scans low..high-1 in linear time per call; balanced splits yield O(log N) levels and O(N log N) total time, whereas sorted inputs with arr[high] pivot degrade to N levels and O(N^2) time.
+# Space Complexity: O(log N) average, O(N) worst case - Sorts arr in-place; auxiliary memory comes solely from quick_sort_helper recursion call-stack frames, averaging O(log N) depth but reaching O(N) on skewed partitions.
 ```
 
 ```javascript
@@ -9511,8 +9308,8 @@ const arr = [17, 20, 26, 31, 44, 55, 77, 93];
 quickSort(arr);
 console.log(arr); // [17, 20, 26, 31, 44, 55, 77, 93]
 
-// Time Complexity: O(n log n)
-// Space Complexity: O(log n)
+// Time Complexity: O(N log N) average, O(N^2) worst case - getPivoteIndex scans start..end-1 linearly; balanced partitions take O(N log N) across O(log N) levels, while last-element pivot on sorted inputs (like the demo array) degrades to O(N^2).
+// Space Complexity: O(log N) average, O(N) worst case - Partitions arr in-place, using O(log N) recursive call-stack frames on average and O(N) call-stack depth in the worst case on unbalanced splits.
 ```
 
 > **Interactive animation:** `my-t29-q03`
@@ -9526,6 +9323,9 @@ console.log(arr); // [17, 20, 26, 31, 44, 55, 77, 93]
 ### Theory
 
 ### JavaScript basic sorting
+
+1. **Time Complexity (`O(N log N) * T_cmp`):** Comparison-based built-in sorts (Timsort in Python and modern JS engines) perform `O(N log N)` comparisons; with an `O(1)` numeric comparator `(a, b) => a - b`, total time is `O(N log N)`.
+2. **Space Complexity (`O(N)`):** `Array.prototype.sort` mutates the array in-place while Timsort uses up to `O(N)` temporary merge buffer space in the worst case (`sorted()` in Python also allocates a new `O(N)` output list and caches `N` key values once when `key=` is used).
 
 ```javascript
 const arr = [1, 2, 10, 5];
@@ -9557,11 +9357,14 @@ console.log(arr);
 arr.sort((a, b) => b - a);
 console.log(arr);
 // [10, 5, 2, 1]
+
+// Time Complexity: O(N log N) - Each arr.sort(compareFn) call runs comparison-based Timsort making O(N log N) invocations of the O(1) numeric comparator on an N-element array (demonstrated 4 times with N = 4).
+// Space Complexity: O(N) - arr.sort mutates arr in-place, while the JavaScript engine's Timsort implementation uses up to O(N) temporary merge buffer memory in the worst case.
 ```
 
 ### Questions
 
-1. Sorting based on factors of the elements. | Custom Comparator **T(N * sqrt(M) + N log N), S(N)**
+1. Sorting based on factors of the elements. | Custom Comparator **T(N * sqrt(M) + N log N) key-cached / T(N log N * sqrt(M)) comparator, S(N)**
 
 ```python
 import math
@@ -9571,6 +9374,7 @@ from functools import cmp_to_key
 # Helper function to count the total number of positive divisors (factors) of 'num'.
 # Iterates only up to sqrt(num) because factors come in pairs: (i, num // i).
 # Time Complexity: O(sqrt(num))
+# Space Complexity: O(1)
 def get_factors_count(num):
     count = 0
     i = 1
@@ -9610,8 +9414,8 @@ print(sort_by_factors([4, 7, 6, 9, 8, 2, 10]))  # Output: [2, 7, 4, 9, 6, 8, 10]
 # Factor counts -> 2:(2), 3:(2), 5:(2), 4:(3), 6:(4), 10:(4)
 print(sort_by_factors([10, 5, 6, 2, 3, 4]))      # Output: [2, 3, 5, 4, 6, 10]
 
-# Time Complexity: O(N * sqrt(max_val) + N log N)
-# Space Complexity: O(1) auxiliary beyond the sorted output (or O(N) for output/keys)
+# Time Complexity: O(N * sqrt(M) + N log N) - Python's sorted(..., key=...) evaluates get_factors_count(x) once for each of the N elements in O(sqrt(M)) time (M = max(arr)), then Timsort compares the N cached 2-tuples in O(N log N) time.
+# Space Complexity: O(N) - Allocates N precomputed (factor_count, x) key tuples and Timsort temporary buffers as O(N) auxiliary space, plus O(N) output space for the new sorted list.
 ```
 
 ```javascript
@@ -9653,12 +9457,15 @@ function sortByFactors(arr) {
   });
 }
 console.log(sortByFactors([4, 7, 6, 9, 8, 2, 10])); // [2, 7, 4, 9, 6, 8, 10]
-console.log(sortByFactors([10, 5, 6, 2, 3, 4])); // [2, 3, 4, 5, 6, 10]
+console.log(sortByFactors([10, 5, 6, 2, 3, 4])); // [2, 3, 5, 4, 6, 10]
+
+// Time Complexity: O(N log N * sqrt(M)) - Unlike Python's cached key function, arr.sort invokes the comparator O(N log N) times and recomputes getFactorsCount(a) and getFactorsCount(b) in O(sqrt(M)) time (M = max(arr)) on every comparison.
+// Space Complexity: O(N) - getFactorsCount uses O(1) variables while arr.sort mutates arr in-place using up to O(N) temporary merge buffer space in the JS engine's Timsort.
 ```
 
 > **Interactive animation:** `my-t30-q01`
 
-2. Largest Number. Sort the array to form the largest number. | Custom Comparator **T(N log N), S(N)**
+2. Largest Number. Sort the array to form the largest number. | Custom Comparator **T(N log N * K), S(N * K)**
 
 ```text
 Given an array of non negative integers, sort the array in such a way that the largest number is formed by rearranging the elements of the array.
@@ -9701,8 +9508,8 @@ def largest_number(arr):
 print(largest_number([989, 9, 767, 11, 1, 0]))  # "99897671110"
 print(largest_number([10, 5, 2, 8, 200]))        # "85220010"
 
-# Time Complexity: O(N log N) comparisons (or O(N log N * K) accounting for string length K)
-# Space Complexity: O(N) — for sorted_arr and the final concatenated string
+# Time Complexity: O(N log N * K) - sorted() with cmp_to_key(compare) performs O(N log N) comparisons, each concatenating and comparing strings ab and ba of length <= 2K (K = max digits per number) in O(K) time, plus O(N * K) for join.
+# Space Complexity: O(N * K) - sorted_arr and cmp_to_key wrapper objects use O(N) auxiliary space (plus O(K) temporary strings per comparison), and 'result' allocates the final string of length O(N * K).
 ```
 
 ```javascript
@@ -9742,15 +9549,15 @@ function largestNumber(arr) {
     return result;
 }
 
-console.log(largestNumber([989, 9, 767, 11, 1, 0])); // "998987671110"
+console.log(largestNumber([989, 9, 767, 11, 1, 0])); // "99897671110"
 // Comparison trace for [989, 9]:
 // "9" + "989" (9989) vs "989" + "9" (9899).
 // 9989 > 9899, so 9 comes before 989.
 
 console.log(largestNumber([10, 5, 2, 8, 200])); // "85220010"
 
-// Time Complexity: O(n log n)
-// Space Complexity: O(n)
+// Time Complexity: O(N log N * K) - arr.sort makes O(N log N) comparator calls, each converting two numbers of up to K digits to strings and comparing concatenations ab and ba in O(K) time, followed by arr.join('') in O(N * K).
+// Space Complexity: O(N * K) - Timsort uses up to O(N) auxiliary buffer space (with O(K) temporary strings ab and ba per comparison), and 'result' allocates an O(N * K) output string.
 ```
 
 > **Interactive animation:** `my-t30-q02`
@@ -9782,7 +9589,7 @@ It is not necessary that the array is sorted, but it is necessary that the array
 
 ### Questions
 
-1. Search element K in sorted array | Binary Search on Array **T(log N), S(1)**
+1. Search element K in sorted array | Binary Search on Array **T(log N), S(1) iterative / S(log N) recursive**
 
 #### 1. Iterative Approach
 
@@ -9812,8 +9619,8 @@ def binary_search_iterative(arr, k):
 print(binary_search_iterative([1, 2, 3, 4, 5, 6, 7], 4))  # 3 (Target found at index 3)
 print(binary_search_iterative([1, 2, 3, 4, 5, 6, 7], 8))  # -1 (Target not present)
 
-# Time Complexity: O(log N) - Search space is halved on each iteration
-# Space Complexity: O(1) - Only a constant number of pointer variables are used
+# Time Complexity: O(log N) - Each iteration of 'while low <= high' compares arr[mid] against k and halves the active search interval [low..high], running at most floor(log2(N)) + 1 steps.
+# Space Complexity: O(1) - Iterative binary search maintaining only three scalar integer index variables (low, high, mid).
 ```
 
 ```javascript
@@ -9842,8 +9649,8 @@ console.log(binarySearch([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 9)); // 2
 console.log(binarySearch([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 27)); // 9
 console.log(binarySearch([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 21)); // -1
 
-// Time Complexity: O(log n)
-// Space Complexity: O(1)
+// Time Complexity: O(log N) - The while (low <= hign) loop halves the search range [low..hign] around mid on every iteration until k is matched or the interval becomes empty.
+// Space Complexity: O(1) - Uses only three scalar numeric variables (low, hign, mid) with no recursion or extra allocations.
 ```
 
 #### 2. Recursive Approach
@@ -9873,8 +9680,8 @@ arr = [1, 2, 3, 4, 5, 6, 7]
 print(binary_search_recursive(arr, 0, len(arr) - 1, 4))  # 3 (Target found at index 3)
 print(binary_search_recursive(arr, 0, len(arr) - 1, 8))  # -1 (Target not present)
 
-# Time Complexity: O(log N) - Search space is halved on each recursive call
-# Space Complexity: O(log N) due to recursive call stack
+# Time Complexity: O(log N) - Each recursive call performs O(1) midpoint and comparison work and recurses on at most one half ([mid + 1..high] or [low..mid - 1]), totaling O(log N) calls.
+# Space Complexity: O(log N) - Each recursive step pushes a stack frame until the search interval is halved to zero, consuming O(log N) auxiliary call-stack space.
 ```
 
 ```javascript
@@ -9900,8 +9707,8 @@ console.log(binarySearchRecursive([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 9)); //
 console.log(binarySearchRecursive([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 27)); // 9
 console.log(binarySearchRecursive([3, 6, 9, 12, 14, 19, 20, 23, 25, 27], 21)); // -1
 
-// Time Complexity: O(log n)
-// Space Complexity: O(log n) due to recursion stack
+// Time Complexity: O(log N) - Halves [low..hign] on every recursive call to binarySearchRecursive with O(1) work per frame, executing at most O(log N) recursive invocations.
+// Space Complexity: O(log N) - Builds up to O(log N) nested function frames on the JavaScript call stack before hitting a base case or match.
 ```
 
 > **Interactive animation:** `my-t31-q01`
@@ -9936,8 +9743,8 @@ def find_first_occurrence(arr, k):
 print(find_first_occurrence([1, 2, 2, 2, 3, 4, 5], 2))  # 1 (First occurrence of 2 is at index 1)
 print(find_first_occurrence([1, 2, 3, 4, 5], 6))        # -1 (Target 6 is not in the list)
 
-# Time Complexity: O(log N) - Search space is halved on every iteration
-# Space Complexity: O(1) - Only a constant number of variables are used
+# Time Complexity: O(log N) - Every iteration of 'while low <= high' cuts [low..high] in half, setting high = mid - 1 when arr[mid] == k to continue binary-searching the left half for an earlier match.
+# Space Complexity: O(1) - Stores only four scalar integer variables (low, high, mid, ans) in constant auxiliary memory.
 ```
 
 ```javascript
@@ -9966,8 +9773,8 @@ console.log(findFirstOccurrence([3, 6, 9, 9, 9, 19, 20, 23, 27, 27], 9)); // 2
 console.log(findFirstOccurrence([3, 6, 9, 9, 9, 19, 20, 23, 27, 27], 27)); // 8
 console.log(findFirstOccurrence([3, 6, 9, 9, 9, 19, 20, 23, 27, 27], 21)); // -1
 
-// Time Complexity: O(log n)
-// Space Complexity: O(1)
+// Time Complexity: O(log N) - Halves [low..hign] on every while-loop iteration, recording ans = mid and shrinking hign = mid - 1 on matches to locate the leftmost index in O(log N) steps.
+// Space Complexity: O(1) - Uses only four scalar numeric variables (low, hign, mid, ans) with O(1) auxiliary space.
 ```
 
 > **Interactive animation:** `my-t31-q02`
@@ -10033,8 +9840,8 @@ print(find_local_minima([5, 9, 15, 16, 20, 21]))      # 5 (Detected by first-ele
 print(find_local_minima([21, 20, 19, 17, 15, 9, 7]))  # 7 (Detected by last-element boundary check)
 print(find_local_minima([3, 6, 1, 0, 9, 15, 8]))      # 0 (Binary search finds the valley)
 
-# Time Complexity: O(log N) - Search space is cut in half on every iteration
-# Space Complexity: O(1) - Only a few pointer variables are used
+# Time Complexity: O(log N) - Checks boundary indices 0 and n - 1 in O(1) time, then halves the interior range [1..n-2] on each while-loop step by moving toward a smaller neighbor.
+# Space Complexity: O(1) - Uses only four scalar integer variables (n, low, high, mid) in an iterative loop.
 ```
 
 ```javascript
@@ -10098,8 +9905,8 @@ console.log(findLocalMinima([21, 20, 19, 17, 15, 9, 7]));   // 7  (Detected by e
 console.log(findLocalMinima([5, 8, 12, 3]));                // 5  (First element check)
 console.log(findLocalMinima([3, 6, 1, 0, 9, 15, 8]));       // 0  (Binary search finds the valley)
 
-// Time Complexity: O(log n) - Because we cut the search space in half every iteration.
-// Space Complexity: O(1)    - We only use a few variables for pointers.
+// Time Complexity: O(log N) - Performs O(1) boundary checks at indices 0 and n - 1, then halves [low..high] on every iteration of the while loop by following the descending slope.
+// Space Complexity: O(1) - Maintains only four scalar variables (n, low, high, mid) with constant extra memory.
 ```
 
 > **Interactive animation:** `my-t31-q03`
@@ -10113,7 +9920,7 @@ For corner elements, we need to consider only one neighbor.
 ```
 
 #### Solution
-We can optimize this to O(log N) using Binary Search. The observation is that if we are at an element that is smaller than its neighbor, we can move towards the larger neighbor to find a peak. This is because if we climb the "slope," we are guaranteed to eventually hit a peak (either a local maximum or the end of the array).
+We can optimize this to **O(log N) time** and **O(1) auxiliary space** using iterative Binary Search (note: if strict peaks are required across flat duplicate plateaus where `A[mid] == A[mid + 1]`, shrinking by 1 step degrades to **O(N)** worst-case time). The observation is that if we are at an element that is smaller than its neighbor, we can move towards the larger neighbor to find a peak. This is because if we climb the "slope," we are guaranteed to eventually hit a peak (either a local maximum or the end of the array).
 
 1. Find the middle element `mid`.
 2. Compare `A[mid]` with its neighbors.
@@ -10163,8 +9970,8 @@ print(find_peak([1, 2, 3, 4, 5]))     # 5 (strictly increasing: peak at the end)
 print(find_peak([5, 4, 3, 2, 1]))     # 5 (strictly decreasing: peak at the start)
 print(find_peak([1, 2, 1, 3, 5, 6, 4])) # 2 or 6 (multiple peaks exist)
 
-# Time Complexity: O(log N) - search space is halved in each iteration
-# Space Complexity: O(1) - iterative approach using constant extra space
+# Time Complexity: O(log N) - Checks single-element and boundary endpoints in O(1) time, then halves the interior search range [1..n-2] on every while iteration by climbing toward a larger neighbor.
+# Space Complexity: O(1) - Iterative search using only four scalar integer variables (n, low, high, mid).
 ```
 
 ```javascript
@@ -10293,8 +10100,8 @@ function findPeakWithDuplicates(A) {
 console.log(findPeakWithDuplicates([2, 2, 2, 3, 2, 2])); // 3
 console.log(findPeakWithDuplicates([1, 2, 3, 1])); // 3
 
-// Time Complexity: O(N) worst case (e.g., [2, 2, 2, 2]), O(log N) if few duplicates.
-// Space Complexity: O(1)
+// Time Complexity: O(log N) (findPeak / findPeakElementBinary); O(log N) avg, O(N) worst (findPeakWithDuplicates) - findPeak and findPeakElementBinary halve [low..high] every iteration in O(log N) time, whereas findPeakWithDuplicates decrements high-- by 1 on plateaus (A[mid] === A[mid + 1]), degrading to O(N) on all-equal arrays.
+// Space Complexity: O(1) - All three iterative peak-finding functions use only a constant number of scalar index and boolean variables (n, low, high/hign, mid).
 ```
 
 > **Interactive animation:** `my-t31-q04`
@@ -10359,8 +10166,8 @@ print(find_square_root(25))  # 5 (Exact match: 5 * 5 == 25)
 print(find_square_root(20))  # 4 (Floor root: 4 * 4 = 16 <= 20 < 25 = 5 * 5)
 print(find_square_root(1))   # 1 (Handled by base case)
 
-# Time Complexity: O(log N) - Much faster than linear search O(sqrt(N))
-# Space Complexity: O(1) - Only a constant number of variables are used
+# Time Complexity: O(log N) - Binary search halves the [0, n] range via mid = low + (high - low) // 2 on each while iteration until finding an exact square or the largest floor root.
+# Space Complexity: O(1) - Uses only four scalar integer variables (low, high, mid, ans) with no auxiliary data structures or recursion.
 ```
 
 ```javascript
@@ -10415,8 +10222,8 @@ console.log(findSquareRoot(9));  // 3 (Exact match found)
 console.log(findSquareRoot(10)); // 3 (3*3=9 is < 10, but 4*4=16 is > 10. Returns 3)
 console.log(findSquareRoot(99)); // 9 (9*9=81 is < 99, but 10*10=100 is > 99. Returns 9)
 
-// Time Complexity: O(log n) - Much faster than checking 1, 2, 3... (which is O(√n))
-// Space Complexity: O(1)
+// Time Complexity: O(log N) - Binary search repeatedly halves the [0, n] interval in while (low <= high), comparing mid * mid against n in O(1) per step.
+// Space Complexity: O(1) - Stores only constant scalar variables (low, high, ans, mid, square) throughout the loop.
 ```
 
 > **Interactive animation:** `my-t32-q01`
@@ -10509,11 +10316,8 @@ def painters_partition(boards, painters):
 # Minimum possible maximum time = max(60, 40) = 60
 print(painters_partition([10, 20, 30, 40], 2))  # 60
 
-# Time Complexity: O(N * log(sum - max))
-#   - Binary search runs O(log(sum(boards) - max(boards))) iterations
-#   - Each `is_possible` call scans all N boards in O(N) time
-# Space Complexity: O(1)
-#   - Uses only a constant number of scalar variables
+# Time Complexity: O(N log(Sum - Max)) - Computing max(boards) and sum(boards) takes O(N), and binary search runs O(log(sum(boards) - max(boards))) steps, each calling is_possible to scan all N boards in O(N) time.
+# Space Complexity: O(1) - Uses only scalar variables (low, high, ans, mid, num_painters, current_time) across painters_partition and is_possible.
 ```
 
 ```javascript
@@ -10603,12 +10407,8 @@ console.log(minTime([5, 3, 6, 1, 7], 2, 3)); // 16
 // Expected: 8 (Painter1: 4 → 8, Painter2: 2,2 → 8, Painter3: 3 → 6)
 console.log(minTime([4, 2, 2, 3], 2, 3)); // 8
 
-// Time complexity: O(N * log(sum - max))
-//   - Binary search runs log(high - low) times
-//   - Each isFeasible check takes O(N) to iterate through boards
-//   - Therefore: O(N * log(high - low))
-// Space complexity: O(1)
-//   - Only using constant extra space for variables
+// Time Complexity: O(N log((Sum - Max) * T)) - Binary search spans [max(A) * T, sum(A) * T] in O(log((Sum - Max) * T)) iterations, and each step calls isFeasible to scan all N boards in O(N) time.
+// Space Complexity: O(1) - Uses constant scalar algorithm variables (low, high, ans, mid, painters, currentTime, boardTime); note Math.max(...A) spreads N call arguments and debug console.log formats boards.
 ```
 
 > **Interactive animation:** `my-t32-q02`
@@ -10698,11 +10498,8 @@ def min_max_response_complexity(complexity, k):
 # Minimum possible maximum complexity = max(113, 90) = 113
 print(min_max_response_complexity([12, 34, 67, 90], 2))  # 113
 
-# Time Complexity: O(N * log(sum - max))
-#   - N = len(complexity): each feasibility check runs in O(N) time
-#   - Binary search performs O(log(sum(complexity) - max(complexity))) iterations
-# Space Complexity: O(1)
-#   - Only a constant number of integer variables are stored
+# Time Complexity: O(N log(Sum - Max)) - Binary search over [max(complexity), sum(complexity)] executes O(log(Sum - Max)) iterations, each invoking is_feasible_handlers to scan all N email scores in O(N) time.
+# Space Complexity: O(1) - Maintains only scalar integer variables (low, high, ans, mid, handlers, current_load) with no auxiliary collections.
 ```
 
 ```javascript
@@ -10801,12 +10598,8 @@ console.log(minMaxSum([1, 2, 3, 4], 3)); // Output: 4
 // Optimal split: [7, 2, 5] (sum 14) and [10, 8] (sum 18). Max is 18.
 console.log(minMaxSum([7, 2, 5, 10, 8], 2)); // Output: 18
 
-// Time complexity: O(N * log(S))
-// N = length of array A (due to the loop in isFeasible)
-// S = sum of all elements in A (log(high - low) represents the binary search steps)
-
-// Space complexity: O(1)
-// We only store a few integer variables (low, high, mid, ans, blocks, curr).
+// Time Complexity: O(N log(Sum - Max)) - Binary search halves [max(A), sum(A)] over O(log(Sum - Max)) steps, calling isFeasible on each candidate mid to iterate over all N workloads in O(N) time.
+// Space Complexity: O(1) - Uses only scalar tracking variables (low, high, ans, mid, currentBlocks, currentWorkload), aside from Math.max(...A) spreading N arguments on the JS call stack.
 ```
 
 > **Interactive animation:** `my-t32-q03`
@@ -10904,12 +10697,8 @@ def aggressive_cows(stalls, cows):
 # Minimum pairwise distance = min(4 - 1, 8 - 4) = 3
 print(aggressive_cows([1, 2, 8, 4, 9], 3))  # 3
 
-# Time Complexity: O(N log N + N * log(max_dist))
-#   - Sorting `stalls` takes O(N log N)
-#   - Binary search runs O(log(max_dist)) steps, where max_dist = stalls[-1] - stalls[0]
-#   - Each `is_feasible_cows` call scans `stalls` in O(N) time
-# Space Complexity: O(1)
-#   - In-place sort and constant extra space for tracking variables (ignoring sort stack)
+# Time Complexity: O(N log N + N log(Range)) - stalls.sort() takes O(N log N), and binary search runs O(log(stalls[-1] - stalls[0])) iterations, each calling is_feasible_cows to greedily scan N stalls in O(N) time.
+# Space Complexity: O(1) - Sorts stalls in-place and uses only scalar variables (low, high, ans, mid, count, last_pos), though Python's Timsort internally uses up to O(N) temporary merge buffer space.
 ```
 
 ```javascript
@@ -11009,15 +10798,8 @@ console.log(largestMinDistance([0, 3, 4, 7, 9, 10], 4));
 // Result: 3 (Cows can be placed at 1, 4, 8)
 console.log(largestMinDistance([1, 2, 4, 8, 9], 3));
 
-// Complexity Analysis:
-// Time Complexity: O(N * log(Range))
-//   - Sorting takes O(N log N).
-//   - The Binary Search runs O(log(Range)) times, where Range = max_stall - min_stall.
-//   - Inside each binary search step, isFeasible iterates through the array: O(N).
-//   - Total: O(N log N + N * log(High - Low)).
-//
-// Space Complexity: O(1)
-//   - We only use a few variables for tracking indices and bounds.
+// Time Complexity: O(N log N + N log(Range)) - A.sort((a, b) => a - b) takes O(N log N), followed by O(log(A[N - 1] - A[0])) binary search steps that each scan all N stall positions in isFeasible in O(N) time.
+// Space Complexity: O(1) - Uses only scalar variables (low, high, ans, mid, cows, lastLocation) beyond in-place A.sort() (V8's Timsort internally uses up to O(N) temporary sort space).
 ```
 
 > **Interactive animation:** `my-t32-q04`
@@ -11104,11 +10886,8 @@ def least_capacity_to_ship(weights, days):
 #   Day 5: [10] (10)
 print(least_capacity_to_ship([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5))  # 15
 
-# Time Complexity: O(N * log(sum - max))
-#   - Binary search spans [max(weights), sum(weights)], taking O(log(sum - max)) steps
-#   - Each `can_ship` check iterates through all N weights in O(N) time
-# Space Complexity: O(1)
-#   - Only uses constant extra space for scalar tracking variables
+# Time Complexity: O(N log(Sum - Max)) - Binary search over [max(weights), sum(weights)] runs O(log(Sum - Max)) steps, and each can_ship check iterates through all N package weights in O(N) time.
+# Space Complexity: O(1) - Uses only scalar tracking variables (low, high, ans, mid, days_needed, current_weight) with no extra arrays.
 ```
 
 ```javascript
@@ -11203,12 +10982,8 @@ console.log(leastCapacityToShip([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)); // 15
 // Day 3: 1, 1 (2) -> Done in 3 days, which is <= 4 days. Valid.
 console.log(leastCapacityToShip([1, 2, 3, 1, 1], 4)); // 3
 
-// Complexity Analysis:
-// Time Complexity: O(N * log(Sum - Max))
-//   - We search the range from Max(A) to Sum(A).
-//   - For every step of binary search, we iterate through A (O(N)) inside canShip.
-// Space Complexity: O(1)
-//   - We only use variables for tracking limits and sums.
+// Time Complexity: O(N log(Sum - Max)) - Binary search halves [max(A), sum(A)] in O(log(Sum - Max)) iterations, and each nested canShip(mid) call scans all N weights in A in O(N) time.
+// Space Complexity: O(1) - Uses only scalar variables (left, right, answer, mid, days, current), aside from Math.max(...A) spreading N arguments onto the call stack.
 ```
 
 > **Interactive animation:** `my-t32-q05`
@@ -11294,11 +11069,8 @@ def allocate_books(A, B):
 # Minimum possible maximum pages = max(113, 90) = 113
 print(allocate_books([12, 34, 67, 90], 2))  # 113
 
-# Time Complexity: O(N * log(sum - max))
-#   - Binary search runs O(log(sum(A) - max(A))) iterations
-#   - Each `is_feasible_allocation` call scans all N books in O(N) time
-# Space Complexity: O(1)
-#   - Only uses a constant number of scalar variables
+# Time Complexity: O(N log(Sum - Max)) - Binary search over [max(A), sum(A)] runs O(log(sum(A) - max(A))) iterations, each calling is_feasible_allocation to greedily scan all N books in O(N) time.
+# Space Complexity: O(1) - Uses only constant scalar variables (low, high, ans, mid, allocated_students, current_pages).
 ```
 
 ```javascript
@@ -11341,8 +11113,8 @@ function allocateBooks(A, k) {
 console.log(allocateBooks([12, 34, 67, 90], 2)); // 113
 console.log(allocateBooks([12, 15, 78], 4)); // -1
 
-// Time complexity: O(Nlog(high-low))
-// Space complexity: O(1)
+// Time Complexity: O(N log(Sum - Max)) - Binary search over [max(A), sum(A)] runs O(log(Sum - Max)) steps, each calling isFeasible to loop over all N book page counts in O(N) time.
+// Space Complexity: O(1) - Uses only scalar variables (low, high, ans, mid, students, curr), aside from Math.max(...A) spreading N arguments onto the call stack.
 ```
 
 > **Interactive animation:** `my-t32-q06`
@@ -11356,12 +11128,12 @@ console.log(allocateBooks([12, 15, 78], 4)); // -1
 ### Theory
 
 ### Linked List Operations
-1. append: Add a new node at the end of the list. Time complexity: O(1) if you have a tail pointer; O(n) if you must traverse from the head. **T(1), S(1)**
-2. insertAtPosition: Insert a new node at a specific position. Time complexity O(n). **T(N), S(1)**
-3. getNodeAtPosition: Retrieve the node at a specific position. Time complexity O(n). **T(N), S(1)**
-4. deleteNode: Remove the first occurrence of a element from the list. Time complexity O(n). **T(N), S(1)**
-5. isValuePresent: Check if a value K exists in the list. Time complexity O(n). **T(N), S(1)**
-6. getSize: Calculate the size of the linked list. Time complexity: O(1) if a size property is maintained; O(n) if you must count nodes manually. **T(N), S(1)**
+1. append: Add a new node at the end of the list. Time is O(1) when maintaining a `tail` pointer, or O(N) when traversing from `head` to locate the last node; Space is O(1) auxiliary (allocates one new node and uses a single traversal pointer). **T(1) with tail / T(N) without tail, S(1)**
+2. insertAtPosition: Insert a new node at 0-based position `P`. Time is O(1) at the head (`P = 0`) and O(min(P, N)) — worst-case O(N) — to traverse to node `P - 1`; Space is O(1) auxiliary (one new node and constant pointers). **T(N), S(1)**
+3. getNodeAtPosition: Retrieve the node at 0-based position `P`. Time is O(min(P, N)) — worst-case O(N) — by stepping forward from `head`; Space is O(1) auxiliary (single traversal pointer). **T(N), S(1)**
+4. deleteNode: Remove the first occurrence of an element (or node at a given index) from the list. Time is O(1) at `head` and O(N) worst-case to locate the predecessor node; Space is O(1) auxiliary (relinks pointers in-place). **T(N), S(1)**
+5. isValuePresent: Check if a value `K` exists in the list via linear scan from `head`. Time is O(N) in the worst case; Space is O(1) auxiliary (single traversal pointer). **T(N), S(1)**
+6. getSize: Calculate the number of nodes in the linked list. Time is O(1) if a `size` counter is maintained on updates, or O(N) to traverse and count all nodes manually; Space is O(1) auxiliary. **T(1) with size counter / T(N) manual traversal, S(1)**
 
 ### Questions
 
@@ -11387,9 +11159,8 @@ head = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))))
 node = get_kth_element(head, 2)
 print(node.val if node else None)  # Output: 3
 
-
-# Time Complexity: O(k)
-# Space Complexity: O(1)
+# Time Complexity: O(min(k, N)) - The for _ in range(k) loop advances current = current.next at most k times and returns None early if the N-node list ends first (O(N) worst case).
+# Space Complexity: O(1) - get_kth_element uses only a single traversal reference (current) with no auxiliary allocations.
 ```
 
 ```javascript
@@ -11404,6 +11175,9 @@ function getKthElement(head, k) {
 }
 const head = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next: { data: 5, next: null } } } } };
 console.log(getKthElement(head, 2)); // 3
+
+// Time Complexity: O(k) - The for (let i = 0; i < k; i++) loop advances current = current.next exactly k times (O(N) in the worst case for a valid index k < N).
+// Space Complexity: O(1) - Uses only the traversal pointer current and loop index i.
 ```
 
 > **Interactive animation:** `my-t33-q01`
@@ -11428,9 +11202,8 @@ def print_linked_list(head):
 head = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
 print_linked_list(head)  # Output: 1 -> 2 -> 3 -> 4 -> None
 
-
-# Time Complexity: O(N)
-# Space Complexity: O(1)
+# Time Complexity: O(N) - The while current is not None loop visits each of the N nodes in the singly linked list exactly once.
+# Space Complexity: O(1) - Uses only a single traversal pointer (current) without allocating extra collections.
 ```
 
 ```javascript
@@ -11476,6 +11249,9 @@ list.append(3);
 list.append(4);
 // {data: 1, next: {data: 2, next: {data: 3, next: {data: 4, next: null}}}}
 list.printList(); // 1 2 3 4
+
+// Time Complexity: O(N) per append and printList - Without a tail pointer, append(data) walks while (current.next) across up to N existing nodes (O(N^2) to append N items), and printList() traverses all N nodes in O(N) time.
+// Space Complexity: O(N) list storage, O(1) auxiliary - The LinkedList stores N ListNode objects in O(N) total memory, while each append and printList call uses only O(1) pointer variables (newNode, current).
 ```
 
 > **Interactive animation:** `my-t33-q02`
@@ -11509,9 +11285,8 @@ def get_kth_node(head, k):
 head = ListNode(1, ListNode(3, ListNode(5, ListNode(7, ListNode(9)))))
 print(get_kth_node(head, 2))  # Output: 5
 
-
-# Time Complexity: O(k) - traverses at most k + 1 nodes (O(N) in the worst case)
-# Space Complexity: O(1) - uses only a constant number of pointers/counters
+# Time Complexity: O(min(k, N)) - The while current is not None loop advances current and idx until idx == k or all N nodes are exhausted (O(N) worst case).
+# Space Complexity: O(1) - Uses only the node pointer current and integer index counter idx.
 ```
 
 ```javascript
@@ -11558,6 +11333,9 @@ list.append(9);
 console.log(JSON.stringify(list.head)); // Output the original list
 // {data: 1, next: {data: 3, next: {data: 5, next: {data: 7, next: {data: 9, next: null}}}}}
 console.log(list.getKthElement(2)); // 5
+
+// Time Complexity: O(N) append, O(min(k, N)) getKthElement - append(data) traverses from this.head to the tail in O(N) time without a tail pointer, while getKthElement(k) steps at most k nodes with an early null exit (O(N) worst case).
+// Space Complexity: O(N) list storage, O(1) auxiliary - Storing N ListNode instances in LinkedList takes O(N) memory, while getKthElement and append each use O(1) auxiliary variables (current, i, newNode).
 ```
 
 > **Interactive animation:** `my-t33-q03`
@@ -11570,7 +11348,7 @@ console.log(list.getKthElement(2)); // 5
 
 ### Questions
 
-1. Simple linked list implementation. **T(N), S(1)**
+1. Simple linked list implementation. **T(N) per append, S(N)**
 
 ```python
 # Node structure representing a single element in a singly linked list
@@ -11608,9 +11386,8 @@ while curr:
     curr = curr.next
 print(" -> ".join(vals))  # Output: 1 -> 2 -> 3
 
-
-# Time Complexity: O(N) - must traverse all N nodes to find the tail
-# Space Complexity: O(1) - constant extra space for the traversal pointer
+# Time Complexity: O(N) per append - Because LinkedList only stores self.head, each append(data) traverses all existing nodes via while curr.next in O(N) time (O(N^2) across N appends).
+# Space Complexity: O(N) list storage, O(1) auxiliary per append - The LinkedList stores N Node objects in O(N) space while append uses only new_node and curr in O(1) extra space (the test driver also collects vals in an O(N) list to print).
 ```
 
 ```javascript
@@ -11660,6 +11437,9 @@ list.display(); // 1 -> 2 -> 3
 // serialize and print the raw linked list structure
 console.log(JSON.stringify(list.head));
 // { "data": 1, "next": { "data": 2, "next": { "data": 3, "next": null } } }
+
+// Time Complexity: O(N) per append and display - append(data) traverses from this.head to the last node in O(N) time, and display() traverses all N nodes and joins them into a string in O(N) time.
+// Space Complexity: O(N) - LinkedList holds N Node objects in O(N) space; append uses O(1) extra space, whereas display() allocates an O(N) values array and joined output string.
 ```
 
 > **Interactive animation:** `my-t34-q01`
@@ -11688,9 +11468,8 @@ print(is_value_present(head, 3))  # Output: True
 print(is_value_present(head, 4))  # Output: False
 print(is_value_present(head, 5))  # Output: True
 
-
-# Time Complexity: O(N) - may inspect every node in the worst case
-# Space Complexity: O(1) - uses only a single traversal pointer
+# Time Complexity: O(N) - while current is not None inspects nodes sequentially from head, visiting up to all N nodes when k is at the tail or absent.
+# Space Complexity: O(1) - Uses only a single pointer variable (current) for linear traversal.
 ```
 
 ```javascript
@@ -11709,6 +11488,9 @@ const head = { data: 1, next: { data: 5, next: { data: 3, next: null } } };
 console.log(isValuePresent(head, 3)); // true
 console.log(isValuePresent(head, 4)); // false
 console.log(isValuePresent(head, 5)); // true
+
+// Time Complexity: O(N) - while (current !== null) checks current.data === k across up to all N nodes in the worst case.
+// Space Complexity: O(1) - Uses only a single traversal pointer (current) with constant extra memory.
 ```
 
 > **Interactive animation:** `my-t34-q02`
@@ -11755,9 +11537,8 @@ while curr:
     curr = curr.next
 print(" -> ".join(vals))  # Output: 1 -> 4 -> 2 -> 3 -> 5
 
-
-# Time Complexity: O(P) - traverses up to p - 1 nodes (O(N) worst case)
-# Space Complexity: O(1) - constant extra space for pointers and the new node
+# Time Complexity: O(min(P, N)) - Inserting at p == 0 is O(1), and for p > 0 the for _ in range(p - 1) loop advances current at most min(p - 1, N) steps (O(N) worst case).
+# Space Complexity: O(1) - insert_at_position allocates only the single inserted Node(v) and uses one traversal pointer current (the driver separately builds vals in O(N) to print).
 ```
 
 ```javascript
@@ -11791,6 +11572,9 @@ const P = 1; // Position to insert at
 const newHead = insertAtPosition(head, V, P); // Insert the new node
 console.log(JSON.stringify(newHead)); // Output the new head of the list
 // { data: 1, next: { data: 4, next: { data: 2, next: { data: 3, next: null } } } }
+
+// Time Complexity: O(min(P, N)) - insertAtPosition handles P === 0 in O(1) and otherwise calls getNodeAtPosition(head, P - 1), which loops at most min(P - 1, N) steps (O(N) worst case).
+// Space Complexity: O(1) - Allocates one newNode object and uses constant pointer variables (current, prevNode, nextNode).
 ```
 
 > **Interactive animation:** `my-t34-q03`
@@ -11817,9 +11601,8 @@ def get_size(head):
 head = Node(1, Node(2, Node(3)))
 print(get_size(head))  # Output: 3
 
-
-# Time Complexity: O(N) - visits every node in the list once
-# Space Complexity: O(1) - uses only a counter and a traversal pointer
+# Time Complexity: O(N) - while current is not None visits every node in the N-node linked list exactly once to increment size.
+# Space Complexity: O(1) - Uses only integer counter size and traversal pointer current.
 ```
 
 ```javascript
@@ -11835,6 +11618,9 @@ function getSize(head) {
 
 const head = { data: 1, next: { data: 2, next: { data: 3, next: null } } }; // Create a linked list
 console.log(getSize(head)); // Output the size of the list
+
+// Time Complexity: O(N) - while (current !== null) traverses all N nodes in the list once, incrementing size on each step.
+// Space Complexity: O(1) - Uses only scalar counter size and pointer current.
 ```
 
 > **Interactive animation:** `my-t34-q04`
@@ -11886,9 +11672,8 @@ while curr:
     curr = curr.next
 print(" -> ".join(vals))  # Output: 1 -> 3
 
-
-# Time Complexity: O(X) - traverses up to x - 1 nodes (O(N) worst case)
-# Space Complexity: O(1) - uses only a single traversal pointer
+# Time Complexity: O(min(X, N)) - Deleting index x == 0 takes O(1), and for x > 0 the for _ in range(x - 1) loop traverses at most min(x - 1, N) nodes before bypassing current.next (O(N) worst case).
+# Space Complexity: O(1) - Unlinks the target node in-place using only a single traversal pointer current.
 ```
 
 ```javascript
@@ -11917,6 +11702,9 @@ const X = 2; // Value to delete
 const newHead = deleteNode(head, X); // Delete the node with value X
 console.log(JSON.stringify(newHead)); // Output the new head of the list
 // { data: 1, next: { data: 3, next: null } }
+
+// Time Complexity: O(N) - Checks head.data === X in O(1) and otherwise walks while (current.next !== null && current.next.data !== X), scanning up to all N nodes in the worst case.
+// Space Complexity: O(1) - Relinks current.next in-place using only a single pointer variable current.
 ```
 
 > **Interactive animation:** `my-t34-q05`
@@ -11955,9 +11743,8 @@ while curr:
     curr = curr.next
 print(" -> ".join(vals))  # Output: 3 -> 2 -> 1
 
-
-# Time Complexity: O(N), where N is the number of nodes in the linked list (each node is visited once)
-# Space Complexity: O(1), since reversal is done in-place with a fixed number of pointer variables
+# Time Complexity: O(N) - Single-pass while curr is not None loop visits each of the N nodes once and reverses curr.next = prev in O(1) per node.
+# Space Complexity: O(1) - Reverses all links in-place using only three pointer variables (prev, curr, next_node).
 ```
 
 ```javascript
@@ -11980,6 +11767,9 @@ console.log(head); // Output the original list
 const newHead = reverseLinkedList(head); // Reverse the linked list
 console.log(JSON.stringify(newHead)); // Output the new head of the reversed list
 // { data: 3, next: { data: 2, next: { data: 1, next: null } } }
+
+// Time Complexity: O(N) - Iterates through all N nodes once in while (current !== null), flipping current.next = prev at each node.
+// Space Complexity: O(1) - Reverses the list in-place using only three pointer references (prev, current, nextNode).
 ```
 
 > **Interactive animation:** `my-t34-q06`
@@ -12006,11 +11796,11 @@ Answer: 50.833
 ```
 
 ### Stack Operations
-1. Push: Add an element to the top of the stack. Time complexity O(1). **T(1), S(1)**
-2. Pop: Remove the element from the top of the stack. It is common to return the popped element. Time complexity O(1). **T(1), S(1)**
-3. Peek/Top: Retrieve the element at the top of the stack without removing it. Accessing the top element directly via a pointer or index. Time complexity O(1). **T(1), S(1)**
-4. Size: Get the number of elements currently in the stack. Usually maintained by a simple counter variable. Time complexity O(1). **T(1), S(1)**
-5. IsEmpty: Check if the stack is empty (i.e., no elements are inside). A simple check if the size is zero or the top pointer is null. Time complexity O(1). **T(1), S(1)**
+1. Push: Add an element to the top of the stack. Time is O(1) worst-case on a fixed-capacity array or linked list, and O(1) amortized on a dynamic array (O(N) when resizing); Space is O(1) auxiliary per push (O(N) total space to store N elements in the stack). **T(1), S(1)**
+2. Pop: Remove and return the element from the top of the stack by decrementing the top index or unlinking the head node. Time is O(1) (amortized O(1) if a dynamic array shrinks); Space is O(1) auxiliary. **T(1), S(1)**
+3. Peek/Top: Retrieve the element at the top of the stack without removing it by reading the top index or head pointer directly. Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
+4. Size: Get the number of elements currently in the stack via a maintained counter or array length. Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
+5. IsEmpty: Check if the stack contains zero elements by testing whether size is 0 or top index is -1 / null. Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
 
 ### Questions
 
@@ -12062,9 +11852,8 @@ print(stack.pop())       # Output: 50
 print(stack.peek())      # Output: 40
 print(stack.is_empty())  # Output: False
 
-
-# Time Complexity: O(1) for push, pop, peek, and is_empty
-# Space Complexity: O(capacity) for the pre-allocated array
+# Time Complexity: O(1) per operation (O(C) init) - push, pop, peek, and is_empty index self.array at self.top_idx in O(1) time, while __init__ pre-allocates [None] * capacity in O(C) time (C = capacity).
+# Space Complexity: O(C) - Pre-allocates fixed backing list self.array of size C = capacity, with O(1) auxiliary space per stack operation.
 ```
 
 ```javascript
@@ -12139,6 +11928,9 @@ console.log(stack.pop()); // 60
 console.log(stack.pop()); // 50
 console.log(stack.size()); // 4
 stack.display(); // 10 20 30 40
+
+// Time Complexity: O(1) per stack op, O(N) display - push, pop, peek, size, and isEmpty run in O(1) time via this.topIndex and this.length, whereas display() loops from 0 to this.topIndex in O(N) time.
+// Space Complexity: O(C) - Allocates a fixed-capacity array new Array(8) (O(C) where capacity C = 8 here) and uses O(1) auxiliary variables per operation.
 ```
 
 > **Interactive animation:** `my-t35-q01`
@@ -12187,9 +11979,8 @@ print(stack.pop())   # Output: 50
 print(stack.size())  # Output: 4
 print(stack.peek())  # Output: 40
 
-
-# Time Complexity: O(1) amortized for push and pop; O(1) for peek, is_empty, and size
-# Space Complexity: O(N), where N is the number of elements stored in the stack
+# Time Complexity: O(1) amortized push/pop, O(1) peek/size/is_empty - self.stack.append(val) and self.stack.pop() run in O(1) amortized time on a Python list (O(N) on resize), while peek, is_empty, and size run in O(1) worst-case time.
+# Space Complexity: O(N) - Dynamic Python list self.stack stores N elements in O(N) space, using O(1) extra space per operation outside internal list resizing.
 ```
 
 ```javascript
@@ -12254,6 +12045,9 @@ console.log(stack.pop()); // 60
 console.log(stack.pop()); // 50
 console.log(stack.size()); // 4
 stack.display(); // 10 20 30 40
+
+// Time Complexity: O(1) amortized push/pop, O(1) peek/size/isEmpty, O(N) display - this.array.push and this.array.pop take O(1) amortized time, peek/size/isEmpty are O(1), and display() joins all N elements via this.array.join(' ') in O(N) time.
+// Space Complexity: O(N) - this.array stores N stack elements in O(N) space (O(1) auxiliary space for stack ops; display() allocates an O(N) joined string).
 ```
 
 > **Interactive animation:** `my-t35-q02`
@@ -12289,8 +12083,8 @@ def is_balanced_parentheses(s):
 print(is_balanced_parentheses("({[]})"))  # True  (properly nested and matched brackets)
 print(is_balanced_parentheses("([)]"))    # False (mismatched closing order)
 
-# Time Complexity: O(N), where N is the length of the string s (each character is processed once)
-# Space Complexity: O(N), for the stack holding opening brackets in the worst case
+# Time Complexity: O(N) - Scans all N characters of string s in a single for loop, doing O(1) matching dictionary lookups and stack.append/stack.pop operations per character.
+# Space Complexity: O(N) - stack grows up to O(N) when s consists entirely of opening brackets, while the matching dict has fixed size 3 (O(1)).
 ```
 
 ```javascript
@@ -12361,8 +12155,8 @@ console.log(isValidParentheses("()[]{}")); // true
 console.log(isValidParentheses("([)]"));   // false
 console.log(isValidParentheses("{[]}"));   // true
 
-// Time Complexity: O(n), where n is the length of the string
-// Space Complexity: O(n), for the stack used to hold opening brackets
+// Time Complexity: O(N) - Both isBalanced and isValidParentheses iterate once over the N-character string with O(1) bracket matching and stack.push/stack.pop calls per character.
+// Space Complexity: O(N) - Both functions allocate a stack array that holds up to N opening brackets in the worst case (the 3-key map in isValidParentheses uses O(1) space).
 ```
 
 > **Interactive animation:** `my-t35-q03`
@@ -12413,8 +12207,8 @@ print(evaluate_postfix(["2", "1", "+", "3", "*"]))  # 9
 # Example 2: 4 + int(13 / 5) = 4 + 2 = 6
 print(evaluate_postfix(["4", "13", "5", "/", "+"]))  # 6
 
-# Time Complexity: O(N), where N is the number of tokens (each token is processed in O(1))
-# Space Complexity: O(N), for the stack storing operands in the worst case
+# Time Complexity: O(N) - Iterates once over all N tokens, performing O(1) operator set checks, integer conversion, or two stack.pop() calls and one stack.append() per token.
+# Space Complexity: O(N) - stack stores up to (N + 1) // 2 integer operands in the worst case when all operands precede operators.
 ```
 
 ```javascript
@@ -12458,8 +12252,8 @@ console.log(evaluatePostfix("7 3 5 * +")); // 22
 console.log(evaluatePostfix("5 2 * 3 -")); // 7
 console.log(evaluatePostfix("3 5 + 2 - 2 5 * -")); // -4
 
-// Time Complexity: O(n), where n is the number of tokens in the expression
-// Space Complexity: O(n), for the stack used to hold operands
+// Time Complexity: O(N) - expression.split(' ') scans the expression string and the for loop processes each token once with O(1) stack.push, stack.pop, and evaluate() operations.
+// Space Complexity: O(N) - Allocates the tokens array from expression.split(' ') and the operand stack, both bounded linearly by the expression size and token count N.
 ```
 
 > **Interactive animation:** `my-t35-q04`
@@ -12500,8 +12294,8 @@ def next_smaller_index_on_left(arr):
 # Example: for [4, 5, 2, 10, 8], nearest smaller left indices are [-1, 0, -1, 2, 2]
 print(next_smaller_index_on_left([4, 5, 2, 10, 8]))  # [-1, 0, -1, 2, 2]
 
-# Time Complexity: O(N), where N = len(arr); each index enters and leaves the stack at most once
-# Space Complexity: O(N), for the stack and result list
+# Time Complexity: O(N) - Single pass over N = len(arr) elements where each index i is pushed onto monotonic stack once and popped by the inner while loop at most once.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for monotonic increasing stack (up to N indices on strictly increasing input) plus O(N) output space for result.
 ```
 
 ```javascript
@@ -12536,8 +12330,8 @@ console.log(nextSmallerIndexOnLeft([18, 3, 13, 19, 5, 24, 4])); // [-1, -1, 1, 2
 console.log(nextSmallerIndexOnLeft([4, 6, 10, 11, 7, 8, 3, 5])); // [-1, 0, 1, 2, 1, 4, -1, 6]
 console.log(nextSmallerIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, 0, -1, 2, 2, -1]
 
-// Time Complexity: O(n), where n is the length of the array
-// Space Complexity: O(n), for the stack used to hold indices
+// Time Complexity: O(N) - Monotonic stack traversal pushes and pops each of the N indices at most once across all inner while steps (excluding debug console.log(stack, i) array printing).
+// Space Complexity: O(N) - Uses O(N) auxiliary space for stack (up to N indices when arr is strictly increasing) and O(N) output space for result.
 ```
 
 > **Interactive animation:** `my-t35-q05`
@@ -12576,8 +12370,8 @@ def next_greater_index_on_left(arr):
 # Example: for [4, 5, 2, 10, 8], nearest greater left indices are [-1, -1, 1, -1, 3]
 print(next_greater_index_on_left([4, 5, 2, 10, 8]))  # [-1, -1, 1, -1, 3]
 
-# Time Complexity: O(N), where N = len(arr); every index is pushed and popped at most once
-# Space Complexity: O(N), for the stack and result list
+# Time Complexity: O(N) - Single left-to-right loop over N = len(arr) elements where each index is appended to stack once and popped while arr[stack[-1]] <= val at most once.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for monotonic decreasing stack (up to N indices on strictly decreasing input) plus O(N) output space for result.
 ```
 
 ```javascript
@@ -12607,8 +12401,8 @@ console.log(nextGreaterIndexOnLeft([18, 3, 13, 19, 5, 24, 4])); // [-1, 0, 0, -1
 console.log(nextGreaterIndexOnLeft([4, 6, 10, 11, 7, 8, 3, 5])); // [-1, -1, -1, -1, 3, 3, 5, 5]
 console.log(nextGreaterIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, -1, 1, -1, 3, 4]
 
-// Time Complexity: O(n), where n is the length of the array
-// Space Complexity: O(n), for the stack used to hold indices
+// Time Complexity: O(N) - Scans all N elements left-to-right while each index is pushed onto stack once and popped by while (arr[stack[top]] <= arr[i]) at most once.
+// Space Complexity: O(N) - Uses O(N) auxiliary space for stack holding candidate indices and O(N) output space for result.
 ```
 
 > **Interactive animation:** `my-t35-q06`
@@ -12651,8 +12445,8 @@ def next_smaller_index_on_right(arr):
 # Example: for [4, 5, 2, 10, 8] (n=5), indices with no smaller right neighbor get 5
 print(next_smaller_index_on_right([4, 5, 2, 10, 8]))  # [2, 2, 5, 4, 5]
 
-# Time Complexity: O(N), where N = len(arr); each index is pushed and popped at most once
-# Space Complexity: O(N), for the stack and result list
+# Time Complexity: O(N) - Right-to-left scan over N = len(arr) elements pushes each index onto stack once and pops it while arr[stack[-1]] >= arr[i] at most once.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for monotonic stack (up to N indices on strictly decreasing input) and O(N) output space for result = [n] * n.
 ```
 
 ```javascript
@@ -12680,8 +12474,8 @@ console.log(nextSmallerIndexOnRight([18, 3, 13, 19, 5, 24, 4])); // [1, -1, 4, 4
 console.log(nextSmallerIndexOnRight([4, 6, 10, 11, 7, 8, 3, 5])); // [6, 6, 4, 4, 6, 6, -1, -1]
 console.log(nextSmallerIndexOnRight([4, 5, 2, 10, 8, 2])); // [2, 2, -1, 4, 5, -1]
 
-// Time Complexity: O(n), where n is the length of the array
-// Space Complexity: O(n), for the stack used to hold indices
+// Time Complexity: O(N) - Right-to-left monotonic stack loop pushes and pops each of the N indices at most once (excluding debug console.log(stack, i) output inside the loop).
+// Space Complexity: O(N) - Uses O(N) auxiliary space for stack and O(N) output space for pre-allocated result array.
 ```
 
 > **Interactive animation:** `my-t35-q07`
@@ -12724,8 +12518,8 @@ def next_greater_index_on_right(arr):
 # Example: for [4, 5, 2, 10, 8] (n=5), indices with no greater right neighbor get 5
 print(next_greater_index_on_right([4, 5, 2, 10, 8]))  # [1, 3, 3, 5, 5]
 
-# Time Complexity: O(N), where N = len(arr); each index is pushed and popped at most once
-# Space Complexity: O(N), for the stack and result list
+# Time Complexity: O(N) - Right-to-left traversal over N = len(arr) elements where every index enters stack once and is popped while arr[stack[-1]] <= arr[i] at most once.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for monotonic decreasing stack and O(N) output space for result = [n] * n.
 ```
 
 ```javascript
@@ -12750,8 +12544,8 @@ console.log(nextGreaterIndexOnRight([18, 3, 13, 19, 5, 24, 4])); // [3, 2, 3, 5,
 console.log(nextGreaterIndexOnRight([4, 6, 10, 11, 7, 8, 3, 5])); // [1, 2, 3, -1, 5, -1, 7, -1]
 console.log(nextGreaterIndexOnRight([4, 5, 2, 10, 8, 2])); // [1, 3, 3, -1, -1, -1]
 
-// Time Complexity: O(n), where n is the length of the array
-// Space Complexity: O(n), for the stack used to hold indices
+// Time Complexity: O(N) - Right-to-left loop across N = arr.length elements where each index is pushed to and popped from stack at most once.
+// Space Complexity: O(N) - Uses O(N) auxiliary space for stack (up to N indices on strictly increasing input) and O(N) output space for result.
 ```
 
 > **Interactive animation:** `my-t35-q08`
@@ -12765,23 +12559,24 @@ console.log(nextGreaterIndexOnRight([4, 5, 2, 10, 8, 2])); // [1, 3, 3, -1, -1, 
 ### Theory
 
 ### Queue Operations (Using Singly Linked List)
-1. Enqueue: Add an element to the rear of the queue. Time complexity is O(1). **T(1), S(1)**
-2. Dequeue: Remove an element from the front of the queue. Time complexity is O(1). **T(1), S(1)**
-3. Peek/Front: Get the front element without removing it. Time complexity is O(1). **T(1), S(1)**
-4. IsEmpty: Check if the queue is empty. Time complexity is O(1). **T(1), S(1)**
-5. Size: Get the number of elements in the queue. Time complexity is O(1). **T(1), S(1)**
+1. Enqueue: Add an element to the rear of the queue by linking a new node after `tail` and advancing the `tail` pointer. Time is O(1) (requires maintaining a `tail` pointer; O(N) without one); Space is O(1) auxiliary per enqueue (O(N) total space for N queued nodes). **T(1), S(1)**
+2. Dequeue: Remove and return the front element by advancing the `head` pointer (`head = head.next`, clearing `tail` when empty). Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
+3. Peek/Front: Read `head.data` without removing the front node. Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
+4. IsEmpty: Check whether `head` is null (or `size == 0`). Time is O(1); Space is O(1) auxiliary. **T(1), S(1)**
+5. Size: Return the maintained node counter (`size` / `length`). Time is O(1) when tracked on enqueue/dequeue (O(N) if counted by traversal); Space is O(1) auxiliary. **T(1), S(1)**
 
 ### Questions
 
 1. Implementation of queue | JavaScript Dynamic Array. **T(1) per op, S(N)**
 
 ```text
-Implent a Queue using JavaScript Array methods.
-- Enqueue: Add an element to the end of the array. O(1)
-- Dequeue: Remove an element from the front of the array. O(n) because it requires shifting all elements.
-- Front: Return the first element of the array without removing it. O(1)
-- IsEmpty: Check if the array is empty. O(1)
-- Size: Return the length of the array. O(1)
+Implement a Queue using a dynamic array (or Python `collections.deque`).
+- Enqueue: Add an element at the rear (`tail` index / `append`). O(1) amortized
+- Dequeue: Remove an element from the front. Naive `Array.shift()` / `list.pop(0)` is O(n) due to shifting elements, whereas advancing a `head` index (JS) or `deque.popleft()` (Python) achieves O(1).
+- Front: Return the front element (`items[head]` / `queue[0]`) without removing it. O(1)
+- IsEmpty: Check if the queue has zero active elements (`tail - head === 0`). O(1)
+- Size: Return the number of active elements (`tail - head`). O(1)
+- Space Complexity: O(n) to store n queued elements (O(1) auxiliary space per operation).
 ```
 
 ```python
@@ -12832,14 +12627,13 @@ print(queue.dequeue())   # Output: 2
 print(queue.is_empty())  # Output: True
 print(queue.size())      # Output: 0
 
-
-# Time Complexity: O(1) for enqueue, dequeue, peek, is_empty, and size
-# Space Complexity: O(N), where N is the number of elements stored in the queue
+# Time Complexity: O(1) per operation - Backed by collections.deque, enqueue (append), dequeue (popleft), peek (index 0), is_empty, and size all run in O(1) time.
+# Space Complexity: O(N) - self.queue (collections.deque) stores N queued elements in O(N) total memory with O(1) auxiliary space per operation.
 ```
 
 ```javascript
 // To implement a Queue with O(1) time complexity for enqueue, dequeue, front, isEmpty, and size using JavaScript,
-// we can use a circular indexing strategy (also known as a "two-pointer" approach).
+// we can use an offsetting two-pointer indexing strategy (tracking head and tail indices).
 // This avoids the O(n) cost of Array.prototype.shift().
 class Queue {
   constructor() {
@@ -12854,7 +12648,7 @@ class Queue {
     this.tail++;
   }
 
-  // Dequeue: O(n) because we need to shift elements
+  // Dequeue: O(1) by advancing head index without shifting elements
   dequeue() {
     if (this.isEmpty()) return undefined;
 
@@ -12890,6 +12684,9 @@ console.log(queue.front()); // 2
 console.log(queue.dequeue()); // 2
 console.log(queue.isEmpty()); // true
 console.log(queue.size()); // 0
+
+// Time Complexity: O(1) per operation - enqueue writes at this.items[this.tail++], dequeue deletes this.items[this.head++] without shifting elements, and front, isEmpty, and size run in O(1) time.
+// Space Complexity: O(N) - Stores N = tail - head active elements in sparse object/array slots of this.items (note tail grows monotonically with total enqueues M, while each call uses O(1) extra space).
 ```
 
 > **Interactive animation:** `my-t36-q01`
@@ -12962,9 +12759,8 @@ while not q.is_empty():
     print(q.dequeue())  # Output: 30, 40, 50
 print(q.is_empty())  # Output: True
 
-
-# Time Complexity: O(1) for enqueue, dequeue, and is_empty
-# Space Complexity: O(N), where N is the number of nodes in the linked list
+# Time Complexity: O(1) per operation - Maintaining self.head, self.tail, and self._size allows enqueue, dequeue, and is_empty to update pointers and counters in O(1) worst-case time.
+# Space Complexity: O(N) - Allocates one Node per queued element for O(N) total storage across N items, using O(1) auxiliary space per method call.
 ```
 
 ```javascript
@@ -13090,6 +12886,9 @@ while (!q.isEmpty()) {
 
 console.log(`Is empty? ${q.isEmpty()}`); // true
 console.log(`Queue size: ${q.size()}`); // 0
+
+// Time Complexity: O(1) per queue op, O(N) display - enqueue, dequeue, front, isEmpty, and size run in O(1) time via head, tail, and length pointers, while display() traverses all N nodes in O(N) time.
+// Space Complexity: O(N) - Stores N linked Node instances in O(N) space (O(1) auxiliary space for queue operations; display() allocates an O(N) elements array and joined string).
 ```
 
 > **Interactive animation:** `my-t36-q02`
@@ -13184,8 +12983,8 @@ print(q.dequeue())   # Output: 10
 print(q.peek())      # Output: 20
 print(q.is_empty())  # Output: False
 
-# Time Complexity: O(1) enqueue, O(1) amortized dequeue/peek (O(N) worst case)
-# Space Complexity: O(N), where N is the number of elements stored across s1 and s2
+# Time Complexity: O(1) enqueue/is_empty, O(1) amortized dequeue/peek - enqueue appends to self.s1 in O(1) amortized time; dequeue and peek lazily transfer self.s1 to self.s2 only when self.s2 is empty (O(N) worst-case transfer, O(1) amortized as each item moves once).
+# Space Complexity: O(N) - Stores N total queued elements across the two Python lists self.s1 and self.s2, using O(1) extra space per call.
 ```
 
 ```javascript
@@ -13302,6 +13101,9 @@ console.log(q.size());     // 2
 
 // Check if empty
 console.log(q.isEmpty());  // false
+
+// Time Complexity: O(1) enqueue/isEmpty/size, O(1) amortized dequeue/front - enqueue pushes onto this.stackIn in O(1), while dequeue and front transfer items to this.stackOut only when this.stackOut is empty (O(1) amortized, O(N) worst case).
+// Space Complexity: O(N) - Stores N total elements split across this.stackIn and this.stackOut, with O(1) extra variables per operation.
 ```
 
 > **Interactive animation:** `my-t36-q03`
@@ -13390,8 +13192,8 @@ print(q.dequeue())   # Output: 1
 print(q.peek())      # Output: 2
 print(q.is_empty())  # Output: False
 
-# Time Complexity: O(N) enqueue, O(1) dequeue/peek/is_empty
-# Space Complexity: O(N), where N is the number of elements in the queue
+# Time Complexity: O(N) enqueue, O(1) dequeue/peek/is_empty - enqueue moves all N existing elements from self.s1 to self.s2 and back around x (2N + 1 stack ops = O(N)), keeping the front at self.s1[-1] for O(1) dequeue, peek, and is_empty.
+# Space Complexity: O(N) - self.s1 stores N queued elements and self.s2 holds up to N elements temporarily during enqueue (O(1) auxiliary space for dequeue, peek, and is_empty).
 ```
 
 ```javascript
@@ -13483,6 +13285,9 @@ console.log(q.dequeue());  // 1 (Removes top of stack: [3, 2])
 console.log(q.front());    // 2 (The new top of stack)
 console.log(q.size());     // 2 (Remaining elements: 3 and 2)
 console.log(q.isEmpty());  // false
+
+// Time Complexity: O(N) enqueue, O(1) dequeue/front/isEmpty/size - enqueue transfers all N elements from this.stack to tempStack and back in O(N) time so dequeue, front, isEmpty, and size all run in O(1) worst-case time.
+// Space Complexity: O(N) - this.stack stores N elements and enqueue allocates a local tempStack holding up to N moved elements (O(N) total space; O(1) extra space for dequeue/front).
 ```
 
 > **Interactive animation:** `my-t36-q04`
@@ -13542,8 +13347,8 @@ print(dq.popleft())# 0  (dq becomes deque([1, 2]))
 # Remove and return the rear (rightmost) element in O(1) time
 print(dq.pop())    # 2  (dq becomes deque([1]))
 
-# Time Complexity: O(1) for all end operations (append, appendleft, pop, popleft)
-# Space Complexity: O(N), where N is the number of elements in the deque
+# Time Complexity: O(1) per end operation - dq.append, dq.appendleft, dq.pop, and dq.popleft on collections.deque each execute in O(1) time (while print(dq) formats all N elements in O(N) time).
+# Space Complexity: O(N) - collections.deque stores N elements across doubly linked fixed-size blocks in O(N) memory with O(1) auxiliary space per end operation.
 ```
 
 ```javascript
@@ -13693,6 +13498,9 @@ console.log(dq.dequeueFront()); // 5 (List becomes 10 <-> 15)
 console.log(dq.dequeueRear());  // 15 (List becomes 10)
 console.log(dq.size());     // 1
 console.log(dq.isEmpty());  // false
+
+// Time Complexity: O(1) per operation - enqueueFront, enqueueRear, dequeueFront, dequeueRear, front, rear, isEmpty, and size all update or read this.head, this.tail, and this.length in O(1) time.
+// Space Complexity: O(N) - Doubly linked list stores N Node objects (value, next, prev) in O(N) space, using O(1) auxiliary space per operation.
 ```
 
 > **Interactive animation:** `my-t36-q05`
@@ -13785,18 +13593,8 @@ def max_sliding_window(nums, window_size):
 #          [-3, 5, 3] -> 5, [5, 3, 6] -> 6, [3, 6, 7] -> 7
 print(max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
 
-# COMPLEXITY ANALYSIS
-#
-# Time Complexity: O(N)
-# - Each index is added to `dq` exactly once via `append`.
-# - Each index is removed from `dq` at most once via `popleft` or `pop`.
-# - All `deque` end operations run in O(1) time.
-# - Therefore, total work across the loop is proportional to N = len(nums).
-#
-# Space Complexity: O(K)
-# - `dq` stores indices of elements within the current window, holding at most K indices
-#   in the worst case (a strictly decreasing input list).
-# - The output list `result` takes O(N - K + 1) space, while auxiliary space is O(K).
+# Time Complexity: O(N) - Across the first-window loop and sliding while loop, each of the N indices is appended to collections.deque dq once and popped via O(1) pop() or popleft() at most once.
+# Space Complexity: O(K) auxiliary, O(N) total - dq holds at most K = min(window_size, N) indices in the current window (O(K) auxiliary space), while result stores N - K + 1 window maximums (O(N) output space).
 ```
 
 ```javascript
@@ -13806,7 +13604,7 @@ print(max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
  * 1. Data Structure: Uses a Deque (implemented via Doubly Linked List) to store *indices* of array elements.
  * 2. Invariant: The Deque maintains indices in a specific order such that:
  * a. The indices are sorted increasing (chronological order).
- * b. The actual values at those indices (inputArray[i]) are sorted strictly decreasing.
+ * b. The actual values at those indices (inputArray[i]) are monotonically non-increasing (decreasing).
  * 3. Logic:
  * - For every element 'windowEnd' in the array:
  * - Remove elements from the BACK of the Deque that are smaller than inputArray[windowEnd].
@@ -13977,7 +13775,7 @@ function slidingWindowMax(inputArray, windowSize) {
             indexDeque.removeFirst();
         }
 
-        // Shift window - Time Complexity: O(n), Space Complexity: O(n)
+        // Shift window forward by 1 position
         windowStart++;
         windowEnd++;
     }
@@ -13998,20 +13796,8 @@ console.log("Input array:", inputArray);
 console.log("Window size:", windowSize);
 console.log("Sliding window maximums:", result); // [3, 3, 5, 5, 6, 7]
 
-/*
- * COMPLEXITY ANALYSIS
- *
- * Time Complexity: O(N)
- * - Each element is added to the Deque exactly once via addLast.
- * - Each element is removed from the Deque at most once via removeFirst or removeLast.
- * - All Deque operations are O(1).
- * - Therefore, the total operations are proportional to N.
- *
- * Space Complexity: O(K)
- * - The Deque stores indices of elements in the current window.
- * - In the worst case (a sorted decreasing array), the Deque will store all 'windowSize' indices of the window.
- * - The output array 'maxValues' takes O(N - windowSize + 1) space, but auxiliary space is dominated by the Deque.
- */
+// Time Complexity: O(N) - Custom doubly linked Deque supports O(1) addLast, removeLast, and removeFirst, and each of the N indices enters and leaves indexDeque at most once.
+// Space Complexity: O(K) auxiliary, O(N) total - indexDeque stores at most K = windowSize doubly linked Node objects (O(K) auxiliary space), while maxValues stores N - K + 1 results (O(N) output space).
 ```
 
 #### 2. Monotonic Deque (Single-Pass Loop)
@@ -14042,7 +13828,7 @@ console.log("Sliding window maximums:", result); // [3, 3, 5, 5, 6, 7]
 #
 # 3. Complexity:
 #    - Time: O(N) — each index is appended once and popped at most once.
-#    - Space: O(B) — `dq` holds at most B indices in the worst case (descending input).
+#    - Space: O(B) auxiliary — `dq` holds at most B indices (descending input), plus O(N - B + 1) output space for `res`.
 
 from collections import deque
 
@@ -14089,8 +13875,8 @@ def sliding_window_max(A, B):
 # Execute the function and print the output
 print(sliding_window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
 
-# Time Complexity: O(N)
-# Space Complexity: O(B)
+# Time Complexity: O(N) - Single for i in range(len(A)) pass where each index is appended to collections.deque dq once and removed via O(1) popleft() or pop() at most once.
+# Space Complexity: O(B) auxiliary, O(N) total - dq holds at most min(N, B) indices from the active window (O(B) auxiliary space), while res stores N - B + 1 window maximums (O(N) output space).
 ```
 
 ```javascript
@@ -14118,15 +13904,15 @@ print(sliding_window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
  * at the front of the deque (deque[0]) is the maximum for the current window.
  *
  * 3. Complexity:
- * - Time: O(N). Each element is pushed once and popped at most once.
- * - Space: O(K). In the worst case, the deque stores K elements.
+ * - Time: O(N * K) worst-case here because plain JS Array `deque.shift()` shifts up to K indices per window step (O(N) with a true O(1) deque or head pointer).
+ * - Space: O(K) auxiliary space for `deque` (plus O(N - K + 1) output space for `result`).
  */
 
 
 /**
  * Finds the maximum of each sliding window using a Monotonic Deque.
- * * Time:  O(N) - Each element is added and removed from the deque at most once.
- * Space: O(K) - The deque stores at most K indices (in the worst case of sorted descending array).
+ * Time:  O(N * K) worst-case due to JS Array.shift() on descending input (O(N) with a true O(1) deque).
+ * Space: O(K) auxiliary - The deque stores at most K indices, plus O(N - K + 1) output space for result.
  */
 function maxSlidingWindowDeque(nums, k) {
     // Initialize an array to store the maximums for each window.
@@ -14176,8 +13962,8 @@ function maxSlidingWindowDeque(nums, k) {
 // Execute the function and log the output
 console.log(maxSlidingWindowDeque([1, 3, -1, -3, 5, 3, 6, 7], 3)); // [3, 3, 5, 5, 6, 7]
 
-// Time Complexity: O(N)
-// Space Complexity: O(K)
+// Time Complexity: O(N * K) - Because deque is a plain JS Array, deque.shift() takes O(K) time to shift up to K - 1 indices on each of the N - K steps for descending inputs, giving O(N * K) worst-case time (O(N) with a true O(1) deque).
+// Space Complexity: O(K) auxiliary, O(N) total - deque holds at most min(N, K) window indices (O(K) auxiliary space), and result stores N - K + 1 window maximums (O(N) output space).
 ```
 
 > **Interactive animation:** `my-t36-q06`
@@ -14271,8 +14057,8 @@ def parking_ice_cream_truck(A, B):
 # Expected window maximums: [3, 3, 5, 5, 6, 7]
 print(parking_ice_cream_truck([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
 
-# Time Complexity: O(N)
-# Space Complexity: O(B)
+# Time Complexity: O(N) - Backed by collections.deque, every index 0..N-1 in A is appended once and popped via O(1) popleft() or pop() at most once across the initial window and sliding loop.
+# Space Complexity: O(min(N, B)) auxiliary, O(N) total - dq stores at most min(N, B) window indices (O(B) auxiliary space), while ans stores max(1, N - B + 1) window maximums (O(N) output space).
 ```
 
 ```javascript
@@ -14285,7 +14071,7 @@ print(parking_ice_cream_truck([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6,
  * If B > A.length, the result is a single-element array containing
  * the maximum of the entire array.
  *
- * Time Complexity: O(n) — each index is added and removed from the deque at most once.
+ * Time Complexity: O(n * B) worst-case because JS Array `dq.shift()` shifts up to B indices per step (O(n) with a true O(1) deque or head pointer).
  * Space Complexity: O(B) for the deque + O(n−B+1) for the result.
  *
  * @param {number[]} A - Array of integers representing customers per section.
@@ -14348,8 +14134,8 @@ const A2 = [1, 2, 3, 4, 2, 7, 1, 3, 6];
 const B2 = 6;
 console.log(maxSlidingWindow(A2, B2)); // [7, 7, 7, 7]
 
-// Time Complexity: O(n)
-// Space Complexity: O(B)
+// Time Complexity: O(N * B) - Because dq is a plain JS Array, dq.shift() shifts up to B - 1 indices in O(B) time across N - B steps on strictly decreasing inputs, yielding O(N * B) worst-case time (O(N) with a true O(1) deque).
+// Space Complexity: O(min(N, B)) auxiliary, O(N) total - dq holds at most min(N, B) indices (O(B) auxiliary space), and result stores max(1, N - B + 1) window maximums (O(N) output space).
 ```
 
 > **Interactive animation:** `my-t36-q07`
@@ -14400,9 +14186,8 @@ root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 pre_order_traversal(root)  # Output: 1 2 4 5 3 6 7
 print()
 
-# Time Complexity: O(N), where N is the number of nodes (every node is visited once)
-# Space Complexity: O(H), where H is the height of the tree (recursion call stack;
-# O(log N) for a balanced tree, O(N) in the worst case for a skewed tree)
+# Time Complexity: O(n) - pre_order_traversal recursively visits each of the n nodes once, performing O(1) print work per node.
+# Space Complexity: O(h) - Recursive call stack reaches depth h (tree height: O(log n) for a balanced tree, O(n) worst case for a skewed tree).
 ```
 
 ```javascript
@@ -14436,6 +14221,9 @@ const root = {
 // 1 2 4 5 3 6 7
 
 preOrderTraversal(root); // 1 2 4 5 3 6 7
+
+// Time Complexity: O(n) - preOrderTraversal visits every node in the n-node binary tree once with O(1) console.log work per call.
+// Space Complexity: O(h) - Recursion call stack holds up to h active frames along the deepest root-to-leaf path (O(log n) balanced, O(n) skewed).
 ```
 
 > **Interactive animation:** `my-t37-q01`
@@ -14479,9 +14267,8 @@ root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 in_order_traversal(root)  # Output: 4 2 5 1 6 3 7
 print()
 
-# Time Complexity: O(N), where N is the number of nodes (every node is visited once)
-# Space Complexity: O(H), where H is the height of the tree (recursion call stack;
-# O(log N) for a balanced tree, O(N) in the worst case for a skewed tree)
+# Time Complexity: O(n) - in_order_traversal visits each of the n tree nodes once across left recursion, O(1) print, and right recursion.
+# Space Complexity: O(h) - Recursive call stack depth is bounded by tree height h (O(log n) for a balanced tree, O(n) for a skewed tree).
 ```
 
 ```javascript
@@ -14513,6 +14300,9 @@ const root = {
 // 4  5 6   7
 
 inOrderTraversal(root); // 4 2 5 1 6 3 7
+
+// Time Complexity: O(n) - inOrderTraversal visits each of the n nodes once, executing O(1) console.log work per node.
+// Space Complexity: O(h) - Call stack grows up to tree height h during depth-first descent (O(log n) balanced, O(n) worst-case skewed).
 ```
 
 > **Interactive animation:** `my-t37-q02`
@@ -14555,9 +14345,8 @@ root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 post_order_traversal(root)  # Output: 4 5 2 6 7 3 1
 print()
 
-# Time Complexity: O(N), where N is the number of nodes (every node is visited once)
-# Space Complexity: O(H), where H is the height of the tree (recursion call stack;
-# O(log N) for a balanced tree, O(N) in the worst case for a skewed tree)
+# Time Complexity: O(n) - post_order_traversal visits every node in the n-node tree once across left, right, and O(1) print steps.
+# Space Complexity: O(h) - Recursion call stack holds at most h frames corresponding to tree height (O(log n) balanced, O(n) skewed).
 ```
 
 ```javascript
@@ -14589,6 +14378,9 @@ const root = {
 // 4  5 6   7
 
 postOrderTraversal(root); // 4 5 2 6 7 3 1
+
+// Time Complexity: O(n) - postOrderTraversal recursively visits each of the n nodes once and logs node.data in O(1) time per node.
+// Space Complexity: O(h) - Recursive call stack depth equals tree height h (O(log n) for a balanced tree, O(n) for a skewed tree).
 ```
 
 > **Interactive animation:** `my-t37-q03`
@@ -14647,9 +14439,8 @@ def iterative_in_order(root):
 root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 print(iterative_in_order(root))  # Output: [4, 2, 5, 1, 6, 3, 7]
 
-
-# Time Complexity: O(N), where N is the number of nodes (each node is pushed and popped once)
-# Space Complexity: O(H), where H is the height of the tree (stack holds at most H nodes; O(N) worst case for skewed tree)
+# Time Complexity: O(n) - Each of the n nodes is pushed onto stack once, popped once, and appended to result once across the while loops.
+# Space Complexity: O(h) auxiliary, O(n) total - Explicit stack holds at most h ancestor nodes (O(log n) balanced, O(n) skewed), while returned list result stores all n values.
 ```
 
 ```javascript
@@ -14725,8 +14516,8 @@ root.right.right = new Node(7);
 
 iterativeInOrderTraversal(root); // 4 2 5 1 6 3 7
 
-// Time Complexity: O(n)
-// Space Complexity: O(n) for the stack
+// Time Complexity: O(n) - Each of the n nodes is pushed once onto stack and advances through states 0, 1, and 2 in 3n loop iterations total.
+// Space Complexity: O(h) - Explicit stack of Pair(node, state) objects stores only the active root-to-node ancestor chain of height h (O(log n) balanced, O(n) skewed).
 ```
 
 > **Interactive animation:** `my-t37-q04`
@@ -14796,9 +14587,8 @@ def level_order_traversal(root):
 root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 print(level_order_traversal(root))  # Output: [[1], [2, 3], [4, 5, 6, 7]]
 
-
-# Time Complexity: O(N), where N is the number of nodes (each node is enqueued and dequeued once)
-# Space Complexity: O(N) for the queue and result (queue holds at most the widest level, up to ~N/2 nodes)
+# Time Complexity: O(n) - BFS enqueues each of the n nodes once with queue.append and dequeues each once in O(1) time via deque.popleft().
+# Space Complexity: O(n) - collections.deque holds up to the widest level w <= ceil(n/2) (O(n) auxiliary space), and returned result stores all n values.
 ```
 
 ```javascript
@@ -14855,8 +14645,8 @@ root.right.right = new Node(7);
 
 levelOrderTraversal(root); // 1 2 3 4 5 6 7
 
-// Time Complexity: O(n)
-// Space Complexity: O(n) for the queue
+// Time Complexity: O(n^2) worst case (O(n) with O(1) deque) - Visits all n nodes once, but queue.shift() on a JS array shifts up to O(w) elements per dequeue, costing O(n * w) = O(n^2) on wide trees (O(n) with a head index or deque).
+// Space Complexity: O(n) - The queue array holds up to the maximum level width w <= ceil(n/2), which is O(n) space on balanced/complete trees.
 ```
 
 > **Interactive animation:** `my-t37-q05`
@@ -14924,9 +14714,8 @@ def left_and_right_view(root):
 root = Node(1, Node(2, Node(4), Node(5)), Node(3, Node(6), Node(7)))
 print(left_and_right_view(root))  # Output: {'left': [1, 2, 4], 'right': [1, 3, 7]}
 
-
-# Time Complexity: O(N), where N is the number of nodes in the tree
-# Space Complexity: O(N) for the BFS queue (up to the maximum width of the tree)
+# Time Complexity: O(n) - Level-order BFS enqueues and deque.popleft()s each of the n nodes once in O(1) time per operation.
+# Space Complexity: O(n) - BFS deque stores up to the maximum tree width w (O(n) worst case), while left_view and right_view hold one value per level (O(h)).
 ```
 
 ```javascript
@@ -14995,8 +14784,8 @@ leftRightView(root);
 // Left View: 1 2 4
 // Right View: 1 3 7
 
-// Time Complexity: O(n)
-// Space Complexity: O(n) for the queue
+// Time Complexity: O(n^2) worst case (O(n) with O(1) deque) - BFS visits n nodes, but queue.shift() reindexes the remaining queued elements in O(q) time per dequeue, taking O(n * w) = O(n^2) on wide trees (O(n) with a proper queue).
+// Space Complexity: O(n) - The queue array stores up to the widest tree level (O(n) nodes), alongside O(h) elements in leftView and rightView.
 ```
 
 > **Interactive animation:** `my-t37-q06`
@@ -15039,7 +14828,7 @@ Valid BST:                      Invalid BST (Trap!):
 1. **In-order Traversal is Sorted:** Visiting `Left → Node → Right` always produces all keys in strictly ascending order.
 2. **Minimum & Maximum:** The smallest element is always the **leftmost** node; the largest element is always the **rightmost** node.
 3. **Validating a BST:** Checking only `node.left < node < node.right` is not enough. Validate by passing valid `(min, max)` range bounds down each subtree, or by verifying that the in-order sequence is strictly increasing.
-4. **Sorted Array to Balanced BST:** Repeatedly pick the middle element as the root and recursively build the left and right subtrees from the left and right halves. Every element is visited once for **T(N), S(log N)**.
+4. **Sorted Array to Balanced BST:** Repeatedly pick the middle element as the root and recursively build the left and right subtrees from the left and right halves. Every element is visited once for **T(N), S(log N) auxiliary** (**S(N) total** including the `N` constructed tree nodes).
 
 #### 3. BST Operations & Complexities
 
@@ -15139,9 +14928,8 @@ root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
 print(search_bst_iterative(root, 2))  # Output: True
 print(search_bst_iterative(root, 5))  # Output: False
 
-
-# Time Complexity: O(H) where H is tree height (O(log N) balanced, O(N) skewed)
-# Space Complexity: O(1) since iteration uses constant extra space
+# Time Complexity: O(h) - while curr steps down one left or right branch per comparison, visiting at most h nodes (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(1) - Iterative search uses only a single traversal pointer curr with no recursion stack or extra data structures.
 ```
 
 ```javascript
@@ -15179,8 +14967,8 @@ const root = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), 
 console.log(searchInBST(root, 2)); // true
 console.log(searchInBST(root, 5)); // false
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(1) for iterative approach
+// Time Complexity: O(h) - while (root !== null) descends one level per iteration along a single search path of height at most h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(1) - Advances the root pointer reference iteratively in-place without allocating extra memory or stack frames.
 ```
 
 #### 2. Recursive Approach
@@ -15221,8 +15009,8 @@ root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7))
 print(search_bst_recursive(root, 2))  # Output: True
 print(search_bst_recursive(root, 5))  # Output: False
 
-# Time Complexity: O(H), where H is the height of the tree
-# Space Complexity: O(H) recursion stack (O(log N) balanced, O(N) worst case)
+# Time Complexity: O(h) - search_bst_recursive follows at most one branch (root.left or root.right) per level up to BST height h (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(h) - Recursive calls add up to h frames on the call stack along the search path (O(log n) balanced, O(n) skewed).
 ```
 
 ```javascript
@@ -15252,6 +15040,9 @@ function searchInBSTRecursive(root, k) {
 const rootRecursive = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(7));
 console.log(searchInBSTRecursive(rootRecursive, 2)); // true
 console.log(searchInBSTRecursive(rootRecursive, 5)); // false
+
+// Time Complexity: O(h) - searchInBSTRecursive makes at most one recursive call per tree level down to height h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(h) - Call stack depth grows up to h active searchInBSTRecursive frames (O(log n) balanced, O(n) worst-case skewed).
 ```
 
 > **Interactive animation:** `my-t38-q01`
@@ -15306,9 +15097,8 @@ print(root.right.left.data)        # Output: 5
 root = insert_bst_recursive(root, 6)
 print(root.right.left.right.data)  # Output: 6
 
-
-# Time Complexity: O(H), where H is the height of the tree
-# Space Complexity: O(H) for the recursive call stack
+# Time Complexity: O(h) - insert_bst_recursive traverses a single root-to-leaf path of length at most h before creating TreeNode(val) (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(h) - Recursion call stack holds up to h frames along the insertion path (O(log n) balanced, O(n) skewed), plus O(1) for the inserted node.
 ```
 
 ```javascript
@@ -15359,8 +15149,8 @@ console.log(JSON.stringify(insertIntoBST(rootInsert, 6))); // BST with 6 inserte
 //         \
 //          6
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(h) for recursive stack space
+// Time Complexity: O(h) - insertIntoBST recurses down one branch per level until reaching a null child at depth at most h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(h) - Consumes O(h) recursive call-stack frames along the root-to-leaf insertion path (O(log n) balanced, O(n) skewed).
 ```
 
 #### 2. Iterative Approach
@@ -15417,9 +15207,8 @@ print(root.right.left.data)        # Output: 5
 root = insert_bst_iterative(root, 6)
 print(root.right.left.right.data)  # Output: 6
 
-
-# Time Complexity: O(H), where H is the height of the tree
-# Space Complexity: O(1) for the iterative approach (no recursion stack)
+# Time Complexity: O(h) - while curr walks down a single BST search path of depth at most h to locate the insertion parent (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(1) - Uses only constant pointers curr and parent plus the single newly allocated TreeNode, avoiding recursion stack space.
 ```
 
 ```javascript
@@ -15488,8 +15277,8 @@ console.log(JSON.stringify(rootInsert));
 //        \
 //         6
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(1) for iterative approach
+// Time Complexity: O(h) - while (true) steps down one child link per iteration until attaching newNode at depth at most h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(1) - Maintains only the single traversal pointer current and the one newly created TreeNode.
 ```
 
 > **Interactive animation:** `my-t38-q02`
@@ -15543,8 +15332,8 @@ print(find_smallest_iterative(root1))  # Output: 1
 root2 = Node(4, None, Node(7))
 print(find_smallest_iterative(root2))  # Output: 4
 
-# Time Complexity: O(H), where H is the height of the tree
-# Space Complexity: O(1) for the iterative approach
+# Time Complexity: O(h) - while curr.left follows left child pointers down the leftmost spine of length at most h (O(log n) balanced, O(n) left-skewed).
+# Space Complexity: O(1) - Tracks only a single pointer variable curr iteratively with constant extra memory.
 ```
 
 ```javascript
@@ -15584,8 +15373,8 @@ const rootSmallest2 = new TreeNode(4, null, new TreeNode(7));
 //         7
 console.log(findSmallestInBST(rootSmallest2)); // 4
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(1) for iterative approach
+// Time Complexity: O(h) - while (root.left !== null) walks down the left spine in at most h steps (O(log n) balanced, O(n) left-skewed).
+// Space Complexity: O(1) - Updates the root reference iteratively in-place using O(1) auxiliary space.
 ```
 
 #### 2. Recursive Approach
@@ -15639,10 +15428,8 @@ print(find_smallest_recursive(root1))  # Output: 1
 root2 = Node(4, None, Node(7))
 print(find_smallest_recursive(root2))  # Output: 4
 
-# Time Complexity: O(H), where H is the height of the BST.
-# - Balanced BST: H = O(log N)
-# - Skewed BST (worst case): H = O(N)
-# Space Complexity: O(H), due to the recursive call stack depth.
+# Time Complexity: O(h) - find_smallest_recursive recurses along root.left at most h times until reaching the leftmost node (O(log n) balanced, O(n) left-skewed).
+# Space Complexity: O(h) - Recursive call stack accumulates up to h frames along the leftmost path (O(log n) balanced, O(n) left-skewed).
 ```
 
 ```javascript
@@ -15685,8 +15472,8 @@ const rootSmallest2 = new TreeNode(4, null, new TreeNode(7));
 //         7
 console.log(findSmallestInBSTRecursive(rootSmallest2)); // 4
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(h) due to the recursion stack
+// Time Complexity: O(h) - findSmallestInBSTRecursive descends root.left recursively at most h levels (O(log n) balanced, O(n) left-skewed).
+// Space Complexity: O(h) - Call stack holds up to h active recursive frames down the leftmost spine (O(log n) balanced, O(n) left-skewed).
 ```
 
 > **Interactive animation:** `my-t38-q03`
@@ -15746,10 +15533,8 @@ def find_largest_iterative(root):
 root = Node(4, Node(2, Node(1), Node(3)), Node(7))
 print(find_largest_iterative(root))  # Output: 7
 
-# Time Complexity: O(H), where H is the height of the BST.
-# - Balanced BST: O(log N)
-# - Skewed BST (worst case): O(N)
-# Space Complexity: O(1), since only a single pointer (`curr`) is used iteratively.
+# Time Complexity: O(h) - while curr.right traverses the rightmost spine of the BST in at most h steps (O(log n) balanced, O(n) right-skewed).
+# Space Complexity: O(1) - Iterative traversal uses only a single pointer variable curr with no call-stack overhead.
 ```
 
 ```javascript
@@ -15783,8 +15568,8 @@ const rootLargest = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNod
 //  1   3
 console.log(findLargestInBST(rootLargest)); // 7
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(1) for iterative approach
+// Time Complexity: O(h) - while (root.right !== null) steps right at most h times to reach the rightmost node (O(log n) balanced, O(n) right-skewed).
+// Space Complexity: O(1) - Reassigns parameter root iteratively in-place using constant auxiliary space.
 ```
 
 #### 2. Recursive Approach
@@ -15829,10 +15614,8 @@ def find_largest_recursive(root):
 root = Node(4, Node(2, Node(1), Node(3)), Node(7))
 print(find_largest_recursive(root))  # Output: 7
 
-# Time Complexity: O(H), where H is the height of the BST.
-# - Balanced BST: O(log N)
-# - Skewed BST (worst case): O(N)
-# Space Complexity: O(H), due to the recursive call stack frames along the rightmost path.
+# Time Complexity: O(h) - find_largest_recursive follows root.right recursively up to depth h (O(log n) balanced, O(n) right-skewed).
+# Space Complexity: O(h) - Recursive call stack reaches up to h frames along the rightmost path (O(log n) balanced, O(n) right-skewed).
 ```
 
 ```javascript
@@ -15870,8 +15653,8 @@ const rootLargest = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNod
 
 console.log(findLargestInBSTRecursive(rootLargest)); // 7
 
-// Time Complexity: O(h) where h is the height of the tree
-// Space Complexity: O(h) due to the recursion stack
+// Time Complexity: O(h) - findLargestInBSTRecursive makes at most h recursive calls along right child links (O(log n) balanced, O(n) right-skewed).
+// Space Complexity: O(h) - Consumes up to h call-stack frames along the rightmost spine (O(log n) balanced, O(n) right-skewed).
 ```
 
 > **Interactive animation:** `my-t38-q04`
@@ -15995,10 +15778,8 @@ print("Original BST (inorder):", inorder(root))      # Output: Original BST (ino
 root = delete_bst_recursive(root, 2)
 print("After deleting 2 (inorder):", inorder(root))  # Output: After deleting 2 (inorder): [1, 3, 4, 7]
 
-# Time Complexity: O(H), where H is the height of the tree.
-# - Balanced BST: H = O(log N)
-# - Skewed BST (worst case): H = O(N)
-# Space Complexity: O(H), due to the recursion stack frames.
+# Time Complexity: O(h) - delete_bst_recursive descends to key, finds the inorder successor via get_min_node, and deletes that successor along one root-to-leaf path of total depth at most h (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(h) - Recursive delete_bst_recursive frames nest up to the BST height h on the call stack (O(log n) balanced, O(n) skewed).
 ```
 
 ```javascript
@@ -16116,12 +15897,8 @@ console.log(JSON.stringify(deleteNode(rootDelete, 2))); // BST with node 2 delet
 //   /
 //  1
 
-// Time Complexity: O(h) where h is the height of the tree.
-// - In the worst case (skewed tree), h = n (number of nodes), so O(n).
-// - In a balanced tree, h = log(n), so O(log n).
-
-// Space Complexity: O(h) for recursive stack space.
-// - We use recursion, which consumes stack memory proportional to the height of the tree.
+// Time Complexity: O(h) - deleteNode recurses down to k, walks minNode.left to the inorder successor, and recursively deletes minNode.val along a single root-to-leaf path of height at most h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(h) - Recursive deleteNode calls consume up to O(h) call-stack frames (O(log n) balanced, O(n) worst-case skewed).
 ```
 
 #### 2. Iterative Approach
@@ -16239,10 +16016,8 @@ root = delete_bst_iterative(root, 4)
 print("After deleting 4 (inorder):", inorder(root))  # Output: After deleting 4 (inorder): [1, 2, 3, 7]
 print("New root:", root.data)                        # Output: New root: 7
 
-# Time Complexity: O(H), where H is the height of the BST.
-# - Balanced BST: O(log N)
-# - Skewed BST (worst case): O(N)
-# Space Complexity: O(1), because all pointer updates are performed iteratively in-place.
+# Time Complexity: O(h) - delete_bst_iterative walks curr down to key and (for two-child nodes) walks temp down temp.left along a single root-to-leaf path of total length at most h (O(log n) balanced, O(n) skewed).
+# Space Complexity: O(1) - delete_bst_iterative performs search and pointer re-linking in-place using only constant pointers (curr, prev, new_curr, p, temp).
 ```
 
 ```javascript
@@ -16358,22 +16133,13 @@ console.log("Tree after deleting 4:", JSON.stringify(deleteNode(rootDelete, 4)))
 //   /
 //  1
 
-/*
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(h)
- * - Where 'h' is the height of the tree.
- * - In the worst case (skewed tree), we might traverse from root to leaf, making it O(n).
- * - In a balanced tree, the height is log(n), making it O(log n).
- * * Space Complexity: O(h)
- * - This is due to the recursion stack used by the system.
- * - In the worst case (skewed tree), the stack depth is O(n).
- * - In a balanced tree, the stack depth is O(log n).
- */
+// Time Complexity: O(h) - deleteNode recurses down to k, walks maxNode.right to find the inorder predecessor, and recursively deletes maxNode.val within total depth h (O(log n) balanced, O(n) skewed).
+// Space Complexity: O(h) - This JS deleteNode implementation uses recursion (unlike the O(1)-space iterative Python version), consuming up to O(h) call-stack frames (O(log n) balanced, O(n) skewed).
 ```
 
 > **Interactive animation:** `my-t38-q05`
 
-6. Construct a Balanced Binary Search Tree from Sorted Array **T(N), S(log N)**
+6. Construct a Balanced Binary Search Tree from Sorted Array **T(N), S(log N) auxiliary / S(N) total**
 
 ```text
 Given a sorted array, construct a balanced binary search tree (BST) from it and return the root of the BST.
@@ -16453,10 +16219,8 @@ balanced_bst = sorted_array_to_bst(nums)
 print("Root:", balanced_bst.val)          # Output: Root: 4
 print("Inorder:", inorder(balanced_bst))  # Output: Inorder: [1, 2, 3, 4, 5, 6, 7]
 
-# Time Complexity: O(N), where N is `len(nums)`.
-# - Each element in `nums` is visited once to construct one `TreeNode`.
-# Space Complexity: O(log N) auxiliary recursion stack space (since the built tree is balanced),
-# and O(N) total space including the N output `TreeNode` objects created.
+# Time Complexity: O(n) - sorted_array_to_bst visits each of the n array indices once via build_bst(left, right) with O(1) midpoint arithmetic and no list slicing.
+# Space Complexity: O(log n) auxiliary, O(n) total - Balanced divide-and-conquer recursion uses O(log n) call-stack frames, while constructing the n TreeNode instances requires O(n) output space.
 ```
 
 ```javascript
@@ -16535,18 +16299,8 @@ console.log(JSON.stringify(balancedBST)); // Balanced BST constructed from the s
 //  / \   / \
 // 1   3 5   7
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(N)
- * - We visit every element in the array exactly once to create a corresponding tree node.
- * - Therefore, the time complexity is linear with respect to the number of elements N.
- *
- * Space Complexity: O(N)
- * - O(N) is required to store the output structure (the tree nodes).
- * - Additionally, the recursion stack uses O(log N) space because the tree is balanced.
- * - Total Space: O(N).
- */
+// Time Complexity: O(n) - construct(arr, low, high) visits each of the n sorted elements once using O(1) index bounds without copying subarrays.
+// Space Complexity: O(log n) auxiliary, O(n) total - Balanced recursion reaches O(log n) call-stack depth, and allocating the n output TreeNode objects uses O(n) total memory.
 ```
 
 > **Interactive animation:** `my-t38-q06`
@@ -16555,7 +16309,7 @@ console.log(JSON.stringify(balancedBST)); // Balanced BST constructed from the s
 
 ```text
 Given the root of a binary tree, check if it is a binary search tree (BST).
-Property of a balanced BST: In-order traversal of the BST is always sorted.
+Property of any valid BST: In-order traversal of a BST is strictly sorted in ascending order.
 ```
 
 ```python
@@ -16609,15 +16363,8 @@ def is_valid_bst(root, min_val=-float('inf'), max_val=float('inf')):
 root = Node(4, Node(2, Node(1), Node(3)), Node(7))
 print(is_valid_bst(root))  # Output: True
 
-# COMPLEXITY ANALYSIS:
-#
-# Time Complexity: O(N)
-# - In the worst case, every node in the tree is visited exactly once.
-# - Each node performs O(1) comparison work, giving O(N) total time where N is the node count.
-#
-# Space Complexity: O(H)
-# - Determined by the recursive call stack depth, which is at most the tree height H.
-# - O(log N) for a balanced tree; O(N) in the worst case for a skewed tree.
+# Time Complexity: O(n) - is_valid_bst visits each of the n nodes at most once, performing O(1) range-bound comparisons (min_val < root.data < max_val) per node.
+# Space Complexity: O(h) - Recursive call stack depth is bounded by tree height h (O(log n) for a balanced tree, O(n) for a skewed tree).
 ```
 
 ```javascript
@@ -16674,24 +16421,8 @@ const rootCheck = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(
 const isBST = checkBST(rootCheck); // Call the BST validation function
 console.log(isBST); // true
 
-// Time Complexity: O(n) where n is the number of nodes in the tree
-// Space Complexity: O(h) for the recursive stack space, where h is the height of the tree
-
-/*
-COMPLEXITY ANALYSIS:
-
-TIME COMPLEXITY: O(n)
-- In the worst case, we visit every node in the tree exactly once
-- Each node operation (comparison, assignment) takes O(1) time
-- Therefore, total time complexity is O(n) where n is the number of nodes
-
-SPACE COMPLEXITY: O(h)
-- The space complexity is determined by the recursive call stack
-- In the worst case (skewed tree), the recursion depth equals the height h
-- For a balanced tree: h = log(n), for a skewed tree: h = n
-- Additional space for variables (prev, isBST) is O(1)
-- Therefore, space complexity is O(h) where h is the height of the tree
-*/
+// Time Complexity: O(n) - inOrderTraversal visits each of the n nodes at most once (returning early when node.val <= prev) with O(1) comparison work per node.
+// Space Complexity: O(h) - Recursive inOrderTraversal stack grows up to tree height h (O(log n) balanced, O(n) skewed), plus O(1) scalar trackers prev and isBST.
 ```
 
 > **Interactive animation:** `my-t38-q07`
@@ -16713,7 +16444,7 @@ Multi-pointer techniques, backtracking explorations, loop detection, Morris trav
 
 ### Questions
 
-1. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+1. Check pair with given sum exists in a sorted array having distinct elements | Brute Force **T(N^2), S(1)** | Binary Search **T(N log N), S(1)** | Hash Set **T(N), S(N)** | Two Pointers **T(N), S(1)**
 
 ```text
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
@@ -16723,8 +16454,6 @@ Given an integer sorted array A and an integer k, find any pair (i, j) such that
 
 ```python
 # Using Brute Force:
-# Time Complexity: O(n^2)
-# Space Complexity: O(1)
 def check_pair_sum_brute_force(arr, k):
     n = len(arr)
     for i in range(n):
@@ -16736,20 +16465,36 @@ def check_pair_sum_brute_force(arr, k):
 
 print(check_pair_sum_brute_force([1, 2, 3, 4, 5], 9))  # True
 print(check_pair_sum_brute_force([1, 2, 3, 4, 5], 10)) # False
+
+# Time Complexity: O(n^2) - Nested loops over i in [0..n-1] and j in [i+1..n-1] evaluate up to n * (n - 1) / 2 pairs in the worst case.
+# Space Complexity: O(1) - Uses only scalar loop variables n, i, and j with no auxiliary data structures.
 ```
 
 ```javascript
 // Using Brute Force:
-// Time Complexity: O(n^2)
-// Space Complexity: O(1)
+function checkPairSumBruteForce(arr, k) {
+  const n = arr.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (arr[i] + arr[j] === k) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+console.log(checkPairSumBruteForce([1, 2, 3, 4, 5], 9));  // true
+console.log(checkPairSumBruteForce([1, 2, 3, 4, 5], 10)); // false
+
+// Time Complexity: O(n^2) - Nested for-loops over indices i and j > i inspect up to n * (n - 1) / 2 candidate pairs before returning.
+// Space Complexity: O(1) - Uses only constant scalar indices n, i, and j without extra allocations.
 ```
 
 #### 2. Using Binary Search
 
 ```python
 # Using Binary Search:
-# Time Complexity: O(n log n)
-# Space Complexity: O(1)
 def binary_search(arr, low, high, target):
     while low <= high:
         mid = low + (high - low) // 2
@@ -16773,20 +16518,45 @@ def check_pair_sum_binary_search(arr, k):
 
 print(check_pair_sum_binary_search([1, 2, 3, 4, 5], 9))  # True
 print(check_pair_sum_binary_search([1, 2, 3, 4, 5], 10)) # False
+
+# Time Complexity: O(n log n) - Outer loop runs n times and calls iterative binary_search on arr[i+1..n-1], which halves [low, high] in O(log n) time per element.
+# Space Complexity: O(1) - Iterative binary_search uses only scalar index variables (low, high, mid, i, complement) with no call stack or extra containers.
 ```
 
 ```javascript
 // Using Binary Search:
-// Time Complexity: O(n log n)
-// Space Complexity: O(1)
+function binarySearch(arr, low, high, target) {
+  while (low <= high) {
+    const mid = low + Math.floor((high - low) / 2);
+    if (arr[mid] === target) return true;
+    if (arr[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return false;
+}
+
+function checkPairSumBinarySearch(arr, k) {
+  const n = arr.length;
+  for (let i = 0; i < n; i++) {
+    const complement = k - arr[i];
+    if (binarySearch(arr, i + 1, n - 1, complement)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+console.log(checkPairSumBinarySearch([1, 2, 3, 4, 5], 9));  // true
+console.log(checkPairSumBinarySearch([1, 2, 3, 4, 5], 10)); // false
+
+// Time Complexity: O(n log n) - Iterates through all n elements and runs an O(log n) iterative binarySearch over arr[i+1..n-1] for each complement k - arr[i].
+// Space Complexity: O(1) - Iterative binarySearch maintains only scalar indices (low, high, mid, i, complement) in constant auxiliary memory.
 ```
 
 #### 3. Using Hash Set
 
 ```python
 # Using Hash Set:
-# Time Complexity: O(n)
-# Space Complexity: O(n)
 def check_pair_sum_hash_set(arr, k):
     seen = set()
     for num in arr:
@@ -16799,20 +16569,36 @@ def check_pair_sum_hash_set(arr, k):
 
 print(check_pair_sum_hash_set([1, 2, 3, 4, 5], 9))  # True
 print(check_pair_sum_hash_set([1, 2, 3, 4, 5], 10)) # False
+
+# Time Complexity: O(n) - Single loop over n elements performs O(1) average-time hash-set lookup (complement in seen) and insertion (seen.add(num)).
+# Space Complexity: O(n) - Hash set seen stores up to n previously visited elements in the worst case when no matching pair exists.
 ```
 
 ```javascript
 // Using Hash Set:
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+function checkPairSumHashSet(arr, k) {
+  const seen = new Set();
+  for (const num of arr) {
+    const complement = k - num;
+    if (seen.has(complement)) {
+      return true;
+    }
+    seen.add(num);
+  }
+  return false;
+}
+
+console.log(checkPairSumHashSet([1, 2, 3, 4, 5], 9));  // true
+console.log(checkPairSumHashSet([1, 2, 3, 4, 5], 10)); // false
+
+// Time Complexity: O(n) - Single pass over arr performs O(1) average-time Set lookup (seen.has(complement)) and insertion (seen.add(num)) for up to n elements.
+// Space Complexity: O(n) - The Set instance seen holds up to n elements when all values are scanned without finding a match.
 ```
 
 #### 4. Using Two Pointers
 
 ```python
 # Using Two Pointers
-# Time Complexity: O(n)
-# Space Complexity: O(1)
 #
 # ALGORITHM EXPLANATION:
 # ----------------------
@@ -16867,21 +16653,12 @@ def check_pair_sum_two_pointers(arr, k):
 print(check_pair_sum_two_pointers([1, 2, 3, 4, 5], 9))  # True  (4 + 5 = 9)
 print(check_pair_sum_two_pointers([1, 2, 3, 4, 5], 10)) # False (max pair sum is 4 + 5 = 9)
 
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n)
-# - `left` only moves right and `right` only moves left, so each element is visited
-#   at most once in a single linear pass.
-#
-# Space Complexity: O(1)
-# - Only a constant number of scalar variables (`left`, `right`, `curr_sum`) are used
-#   in-place, regardless of the size of `arr`.
+# Time Complexity: O(n) - while left < right either increments left or decrements right on every step, scanning the pre-sorted array in at most n - 1 iterations.
+# Space Complexity: O(1) - Uses only scalar variables left, right, and curr_sum in-place with no auxiliary data structures.
 ```
 
 ```javascript
 // Using Two Pointers
-// Time Complexity: O(n)
-// Space Complexity: O(1)
 
 /*
  * ALGORITHM EXPLANATION:
@@ -16948,18 +16725,8 @@ function hasPairWithSum(arr, k) {
 console.log(hasPairWithSum([1, 2, 3, 4, 5], 6)); // true
 console.log(hasPairWithSum([1, 2, 3, 4, 5], 10)); // false
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(n)
- * - We touch each element at most once. The 'left' pointer only moves right, and
- * the 'right' pointer only moves left. In the worst case, we traverse the entire
- * array once.
- *
- * Space Complexity: O(1)
- * - We only use a constant amount of extra space for variables ('left', 'right', 'sum')
- * regardless of the input array size. We operate in-place.
- */
+// Time Complexity: O(n) - while (left < right) advances left++ or right-- inward on every iteration, visiting at most n elements in a single pass.
+// Space Complexity: O(1) - Maintains only three scalar variables (left, right, sum) regardless of array length.
 ```
 
 > **Interactive animation:** `my-t39-q01`
@@ -17027,13 +16794,8 @@ def count_pairs_with_sum_k_distinct(arr, k):
 # Test case: pairs summing to 5 in [1, 2, 3, 4, 5] are (1, 4) and (2, 3)
 print(count_pairs_with_sum_k_distinct([1, 2, 3, 4, 5], 5))  # 2 (1+4, 2+3)
 
-# Time Complexity: O(N)
-# Explanation: The while loop traverses the array linearly. The `left` and `right`
-# pointers move toward each other, visiting each element at most once.
-
-# Space Complexity: O(1)
-# Explanation: Only a constant number of variables (`left`, `right`, `count`,
-# `curr_sum`) are used regardless of the input size.
+# Time Complexity: O(n) - while left < right moves left forward, right backward, or both inward on each step, finishing in at most n iterations on sorted arr.
+# Space Complexity: O(1) - Tracks only constant scalar variables left, right, count, and curr_sum.
 ```
 
 ```javascript
@@ -17102,13 +16864,8 @@ function countPairsWithSum(arr, k) {
 
 console.log(countPairsWithSum([1, 2, 3, 4, 5], 6)); // 2 (1+5, 2+4)
 
-// Time Complexity: O(N)
-// Explanation: The while loop processes the array linearly. The 'left' and 'right' pointers
-// move towards each other, touching each element at most once.
-
-// Space Complexity: O(1)
-// Explanation: The algorithm uses a constant amount of extra space (variables for pointers
-// and sum) regardless of the input array size.
+// Time Complexity: O(n) - while (left < right) strictly shrinks right - left on every iteration (via left++, right--, or both), taking at most n steps.
+// Space Complexity: O(1) - Uses only four scalar variables (left, right, count, sum) with no extra allocations.
 ```
 
 > **Interactive animation:** `my-t39-q02`
@@ -17202,14 +16959,8 @@ def count_pairs_with_sum_k_duplicates(arr, k):
 # Test case: pairs summing to 6 in [1, 2, 3, 3, 4, 5] are (1, 5), (2, 4), and (3, 3)
 print(count_pairs_with_sum_k_duplicates([1, 2, 3, 3, 4, 5], 6))  # 3 (1+5, 3+3, 2+4)
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N)
-# Even with the inner while loops for counting duplicates, `left` only moves forward
-# and `right` only moves backward, so each element is visited at most once.
-#
-# Space Complexity: O(1)
-# Only a fixed number of scalar variables (`left`, `right`, `count`, `curr_sum`,
-# `n`, `c_left`, `c_right`) are used, with no auxiliary data structures.
+# Time Complexity: O(n) - Across both the outer while left < right loop and inner duplicate-counting loops, left only increments and right only decrements (or breaks via nC2), visiting each element at most once.
+# Space Complexity: O(1) - Uses only scalar variables (left, right, count, curr_sum, n, c_left, c_right) with no auxiliary containers.
 ```
 
 ```javascript
@@ -17318,20 +17069,8 @@ console.log(countPairsWithSumDuplicates([1, 2, 2, 3, 4, 5], 6)); // 3 (1+5, 2+4,
 // Test Case 2: Case where the valid pair involves a range of identical numbers
 console.log(countPairsWithSumDuplicates([1, 5, 5, 5, 5, 5, 8], 10)); // 10 (5+5, 5 times, nC2 = 5*4/2 = 10)
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity: O(N)
- * The algorithm uses the two-pointer approach. Even with the inner while loops for
- * counting duplicates, every element in the array is visited at most once by the
- * 'left' pointer and at most once by the 'right' pointer. Therefore, the time
- * complexity is linear relative to the size of the input array.
- *
- * Space Complexity: O(1)
- * The algorithm uses a fixed number of variables (left, right, count, sum,
- * leftCount, rightCount, totalElements) regardless of the input array size.
- * It does not use any auxiliary data structures like hash maps or arrays.
- */
+// Time Complexity: O(n) - Pointers left and right move monotonically inward across the outer loop and inner duplicate-run loops (returning early when arr[left] === arr[right]), touching each index at most once.
+// Space Complexity: O(1) - Operates in-place with only scalar variables (left, right, count, sum, totalElements, leftCount, rightCount).
 ```
 
 > **Interactive animation:** `my-t39-q03`
@@ -17398,14 +17137,8 @@ def check_pair_diff_k(arr, k):
 print(check_pair_diff_k([1, 3, 5, 8, 12], 5))  # True (8 - 3 = 5)
 print(check_pair_diff_k([1, 3, 5, 8, 12], 4))  # True (5 - 1 = 4)
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N)
-# Both `left` and `right` only move forward and never backtrack, so each element
-# is visited at most twice (once by `right` and once by `left`).
-#
-# Space Complexity: O(1)
-# Only a constant number of variables (`left`, `right`, `n`, `diff`) are used;
-# no extra data structures are allocated.
+# Time Complexity: O(n) - Same-direction pointers left and right start at 0 and 1 and strictly advance forward toward n without backtracking, taking at most 2n iterations.
+# Space Complexity: O(1) - Uses only four scalar variables (left, right, n, diff) with no extra data structures.
 ```
 
 ```javascript
@@ -17470,16 +17203,8 @@ console.log(hasPairWithDifference([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)); // t
 console.log(hasPairWithDifference([-1, 1, 1, 2, 2, 3], 0)); // true (1-1, 2-2)
 console.log(hasPairWithDifference([1, 2, 3, 4, 5], 6)); // false
 
-/**
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(N)
- * - The 'left' and 'right' pointers only move forward and never backtrack.
- * - In the worst case, each element is visited at most twice (once by 'right' and once by 'left').
- * * Space Complexity: O(1)
- * - We are not using any extra data structures (like Hash Maps or Arrays).
- * - Only a constant number of variables (left, right, diff) are used for storage.
- */
+// Time Complexity: O(n) - Both left and right move strictly forward up to arr.length without resetting, so while (right < arr.length) runs at most 2n iterations.
+// Space Complexity: O(1) - Allocates only constant scalar variables left, right, and diff.
 ```
 
 > **Interactive animation:** `my-t39-q04`
@@ -17543,14 +17268,8 @@ def count_pairs_diff_k_distinct(arr, k):
 # Test case: pairs with difference 2 in [1, 3, 5, 8, 12] are [1, 3] and [3, 5]
 print(count_pairs_diff_k_distinct([1, 3, 5, 8, 12], 2))  # 2 ([1, 3], [3, 5])
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N)
-# Both `left` and `right` only move forward and never reset. In the worst case,
-# each element is visited at most twice (once by `right` and once by `left`).
-#
-# Space Complexity: O(1)
-# Only a constant number of variables (`left`, `right`, `count`, `n`, `diff`)
-# are used regardless of the input array size.
+# Time Complexity: O(n) - Same-direction pointers left and right monotonically increment from 0 to n on sorted arr, visiting each element at most twice.
+# Space Complexity: O(1) - Uses only constant scalar variables (left, right, count, n, diff) regardless of input size.
 ```
 
 ```javascript
@@ -17607,20 +17326,8 @@ function countPairsWithDifference(arr, k) {
 
 console.log(countPairsWithDifference([-3, 0, 1, 3, 6, 8, 11, 14, 21, 25], 5)); // 3 (6-1, 11-6, 14-8)
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity: O(N)
- * - We traverse the array with two pointers ('left' and 'right').
- * - Both pointers move only in the forward direction and never reset.
- * - In the worst case, each element is visited at most twice (once by 'right' and once by 'left').
- * - Therefore, the time complexity is linear relative to the size of the array N.
- *
- * Space Complexity: O(1)
- * - The algorithm operates in constant space.
- * - We only use a few variables ('left', 'right', 'count', 'diff') to store state.
- * - No auxiliary data structures (like Hash Maps or Arrays) are used proportional to the input size.
- */
+// Time Complexity: O(n) - Pointers left and right move strictly forward toward arr.length on every branch, bounding total while-loop iterations to at most 2n.
+// Space Complexity: O(1) - Maintains only four scalar variables (left, right, count, diff) in-place.
 ```
 
 > **Interactive animation:** `my-t39-q05`
@@ -17700,18 +17407,8 @@ def count_pairs_diff_k_duplicates(arr, k):
 # Test case: pairs with difference 2 are (1, 3) -> 2*2 = 4 pairs and (3, 5) -> 2*2 = 4 pairs
 print(count_pairs_diff_k_duplicates([1, 1, 3, 3, 5, 5], 2))  # 8
 
-# ==========================================================================================
-# COMPLEXITY ANALYSIS
-# ==========================================================================================
-# Time Complexity: O(N)
-# - Both 'left' and 'right' pointers move strictly forward from index 0 to N.
-# - Each element is visited a constant number of times across the outer and inner loops.
-# - Note: Assumes the input array is already sorted (sorting first would take O(N log N)).
-#
-# Space Complexity: O(1)
-# - Only a constant number of scalar variables (left, right, count, n, diff, c_left, c_right)
-#   are used, with no extra data structures proportional to the input size.
-# ==========================================================================================
+# Time Complexity: O(n) - Pointers left and right move strictly forward from 0 to n across both the outer sliding-window loop and inner duplicate-cluster loops, visiting each index at most twice.
+# Space Complexity: O(1) - Uses only constant scalar variables (left, right, count, n, diff, c_left, c_right) with no extra data structures.
 ```
 
 ```javascript
@@ -17849,23 +17546,8 @@ console.log(countPairsWithDifferenceDuplicates([-3, 0, 1, 3, 6, 8, 11, 14, 21, 2
 console.log(countPairsWithDifferenceDuplicates([-1, 1, 1, 2, 2, 3], 0)); // 2 (1-1, 2-2)
 console.log(countPairsWithDifferenceDuplicates([1, 5, 5, 5, 5, 5, 8], 0)); // 10 (5-5, 5 times, nC2 = 5*4/2 = 10)
 
-/**
- * ==========================================================================================
- * COMPLEXITY ANALYSIS
- * ==========================================================================================
- * * Time Complexity: O(N)
- * - The algorithm traverses the array linearly.
- * - In the k=0 case, 'i' and 'j' visit each element once.
- * - In the k>0 case, the 'left' and 'right' pointers (and internal iterators 'i', 'j')
- * move strictly forward from index 0 to N. Each element is processed a constant number of times.
- * - Note: This assumes the input array is already sorted. If sorting is required,
- * the total complexity would be O(N log N).
- * * Space Complexity: O(1)
- * - The algorithm uses a constant amount of auxiliary space for variables
- * (n, count, left, right, diff, i, j, c, etc.).
- * - No extra data structures proportional to the input size are allocated.
- * ==========================================================================================
- */
+// Time Complexity: O(n) - For k === 0, cluster pointers i and j scan 0..n once; for k > 0, sliding pointers left/right and cluster scanners i/j advance monotonically through n elements.
+// Space Complexity: O(1) - Uses only scalar index and counter variables (n, count, i, j, c, left, right, diff, leftCount, rightCount) with no auxiliary allocations.
 ```
 
 > **Interactive animation:** `my-t39-q06`
@@ -17954,7 +17636,7 @@ Think them like a ring diagram
 
 ### Questions
 
-1. Print Valid Parenthesis | Backtracking **T(4^N / sqrt(N)), S(N)**
+1. Print Valid Parenthesis | Recursive Backtracking **T(4^N / sqrt(N)), S(N) stack depth (S(N^2) with per-frame string copies; S(4^N / sqrt(N)) with output)** | Explicit Stack **T(4^N / sqrt(N)), S(N^2) auxiliary (S(4^N / sqrt(N)) with output)**
 
 ```text
 Given an integer A pairs of parentheses, write a function to generate all combinations of well-formed parentheses of length 2 * A.
@@ -18033,18 +17715,8 @@ def generate_parentheses_proactive(n):
 print(generate_parentheses_proactive(3))
 # ['((()))', '(()())', '(())()', '()(())', '()()()']
 
-# ==========================================================================================
-# COMPLEXITY ANALYSIS
-# ==========================================================================================
-# Time Complexity: O(4^n / sqrt(n)) - Catalan Number
-# - The number of valid parenthesis combinations for 'n' pairs is the n-th Catalan number,
-#   which grows asymptotically as O(4^n / (n^(3/2))).
-# - Building each valid string of length 2 * n gives an overall bound of O(4^n / sqrt(n)).
-#
-# Space Complexity: O(n) call stack (excluding output list)
-# - The maximum depth of the recursion stack is 2 * n (one frame per character added).
-# - Note: Storing all generated combinations in 'result' takes O(C_n * n) output space.
-# ==========================================================================================
+# Time Complexity: O(4^n / sqrt(n)) - Proactive backtracking visits O(C_n) valid prefix states (where Catalan number C_n = Theta(4^n / n^(3/2))) and copies curr + '(' or curr + ')' of length up to 2n per state, taking O(n * C_n) = O(4^n / sqrt(n)) time.
+# Space Complexity: O(n^2) auxiliary (O(n) stack depth), O(4^n / sqrt(n)) total - Recursion call stack reaches depth 2n (O(n) frames), with each active frame holding an immutable curr prefix of length 0..2n (O(n^2) auxiliary chars; O(n) with a shared mutable buffer), while result stores C_n strings of length 2n (O(4^n / sqrt(n)) output space).
 ```
 
 ```javascript
@@ -18105,19 +17777,8 @@ function printValidParenthesis(A) {
 printValidParenthesis(2); // (()), ()()
 printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(4^n / sqrt(n))
- * - The number of valid parenthesis combinations for 'n' pairs is the n-th Catalan number.
- * - Asymptotically, the Catalan number grows as 4^n / (n^(3/2)).
- * - Since we generate every valid string exactly once, the time complexity is proportional to this number.
- *
- * Space Complexity: O(n)
- * - This is determined by the maximum depth of the recursion stack.
- * - In the worst case, the recursion goes to a depth of 2 * n (the length of the string).
- * - Therefore, the space required for the call stack is linear with respect to n.
- */
+// Time Complexity: O(4^n / sqrt(n)) - With n = A pairs, proactiveGenerate visits O(C_n) valid prefix nodes (C_n = Theta(4^n / n^(3/2))) and builds/logs strings up to length 2A, taking O(n * C_n) = O(4^n / sqrt(n)) time.
+// Space Complexity: O(n^2) (O(n) stack depth) - With n = A, proactiveGenerate recurses to depth 2A (O(n) stack frames), holding per-frame prefix strings currentString up to length 2A (O(n^2) string memory if copied per frame; O(n) with a mutable buffer) and storing no output array.
 ```
 
 #### Recursive Reactive Approach
@@ -18204,19 +17865,8 @@ def generate_parentheses_reactive(n):
 # Expected output: ['((()))', '(()())', '(())()', '()(())', '()()()']
 print(generate_parentheses_reactive(3))
 
-# ==========================================================================================
-# COMPLEXITY ANALYSIS
-# ==========================================================================================
-# Time Complexity: O(n * 4^n / sqrt(n))
-# - The number of valid combinations is the n-th Catalan number C(n) ~ 4^n / (n^(3/2)).
-# - Reactive pruning visits roughly O(C(n)) nodes (each valid prefix spawns at most 2 calls).
-# - At each node, is_valid_parentheses_prefix scans the current prefix in O(n) time,
-#   yielding O(n * C(n)) = O(4^n / sqrt(n)) to O(n * 4^n / sqrt(n)) overall.
-#
-# Space Complexity: O(n) call stack (excluding output list)
-# - Maximum recursion depth is 2 * n + 1 (including one extra invalid call before pruning).
-# - Storing all generated combinations in 'result' takes O(C(n) * n) output space.
-# ==========================================================================================
+# Time Complexity: O(4^n / sqrt(n)) - Reactive backtracking visits O(C_n) states (valid prefixes plus at most two immediately pruned child calls per node, C_n = Theta(4^n / n^(3/2))) and scans/copies curr in O(n) inside is_valid_parentheses_prefix, totaling O(n * C_n) = O(4^n / sqrt(n)).
+# Space Complexity: O(n^2) auxiliary (O(n) stack depth), O(4^n / sqrt(n)) total - Call stack reaches depth 2n + 1 (O(n) frames including one reactive invalid step), holding immutable curr strings of lengths 0..2n + 1 (O(n^2) auxiliary chars), while result stores C_n length-2n combinations (O(4^n / sqrt(n)) output space).
 ```
 
 ```javascript
@@ -18293,28 +17943,8 @@ printValidParenthesisReactive(2); // (()), ()()
 // Test case 2: Generate all valid combinations for 3 pairs of parentheses
 printValidParenthesisReactive(3); // ((())), (()()), (())(), ()((), ()()()
 
-// Time Complexity: O(4^n / sqrt(n)) where n is the number of pairs of parentheses.
-// Space Complexity: O(n) for the recursion stack.
-
-/*
-COMPLEXITY ANALYSIS:
-====================
-TIME COMPLEXITY: O(4^n / sqrt(n)) or approximately O(2^(2n))
-- At each step, we make 2 recursive calls (add '(' or add ')')
-- Maximum depth of recursion is 2*n (for n pairs)
-- Not all branches reach the base case due to pruning
-- The actual number of valid combinations is the nth Catalan number: C(n) = (2n)! / ((n+1)! * n!)
-- This is bounded by 4^n / (n * sqrt(n))
-- Visiting each valid combination takes O(n) time to build the string
-- Overall: O(4^n / sqrt(n))
-
-SPACE COMPLEXITY: O(n)
-- Recursion stack depth is at most 2*n (maximum string length)
-- At each level, we store: openCount, closeCount, and currentString
-- currentString grows to maximum length of 2*n
-- No additional data structures used
-- Therefore, space complexity is O(n) where n is the number of pairs
-*/
+// Time Complexity: O(4^n / sqrt(n)) - With n = A pairs, reactiveGenerate visits O(C_n) valid prefixes plus their immediately pruned 1-step children (C_n = Theta(4^n / n^(3/2))), building and logging length-2A combinations in O(n * C_n) = O(4^n / sqrt(n)) time.
+// Space Complexity: O(n^2) (O(n) stack depth) - With n = A, recursion depth reaches 2A + 1 (O(n) active stack frames), retaining per-frame currentString prefixes up to length 2A + 1 (O(n^2) string memory if eagerly copied; O(n) with a shared buffer) without storing an output list.
 ```
 
 #### Iterative Approach using Stack
@@ -18393,17 +18023,8 @@ def generate_parentheses_iterative(n):
 # n = 3 -> ['((()))', '(()())', '(())()', '()(())', '()()()']
 print(generate_parentheses_iterative(3))
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS:
-# ==============================================================================
-# Time Complexity: O(4^n / sqrt(n))  [or O(n * 4^n / sqrt(n)) including string copies]
-# - The number of valid combinations is the n-th Catalan number C_n ~ 4^n / (n^(3/2) * sqrt(pi)).
-# - Even though this is iterative, each valid state in the DFS tree is visited once.
-#
-# Space Complexity: O(n) auxiliary stack space (O(n * C_n) including the output `result`)
-# - In DFS, the stack holds states along the current root-to-leaf path, whose
-#   maximum depth is 2 * n, so auxiliary stack space scales linearly as O(n).
-# ==============================================================================
+# Time Complexity: O(4^n / sqrt(n)) - Iterative DFS pops O(C_n) valid prefix states from stack (C_n = Theta(4^n / n^(3/2))) and copies curr + ')' or curr + '(' of length up to 2n per state, giving O(n * C_n) = O(4^n / sqrt(n)) time.
+# Space Complexity: O(n^2) auxiliary, O(4^n / sqrt(n)) total - Explicit DFS stack holds up to O(n) pending (curr, open_c, close_c) sibling tuples along a root-to-leaf path, each storing an immutable string curr of length up to 2n (O(n^2) auxiliary space), plus O(4^n / sqrt(n)) output space in result.
 ```
 
 ```javascript
@@ -18476,23 +18097,13 @@ function printValidParenthesisIterative(A) {
 printValidParenthesisIterative(2); // (()), ()()
 printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(4^n / sqrt(n))
- * - Even though we are using a loop, we are still visiting every node in the recursion tree exactly once.
- * - The number of valid nodes is related to the n-th Catalan number.
- * * Space Complexity: O(n)
- * - The space is dictated by the size of the stack.
- * - In a Depth-First Search (DFS) on this specific tree, the stack only holds the path from the root to the current leaf/node.
- * - The maximum depth of the tree is 2 * A (the length of the string).
- * - Therefore, the maximum memory usage for the stack is linear O(n).
- */
+// Time Complexity: O(4^n / sqrt(n)) - With n = A pairs, the while (stack.length > 0) loop processes O(C_n) valid DFS states (C_n = Theta(4^n / n^(3/2))) and builds/logs strings up to length 2A in O(n * C_n) = O(4^n / sqrt(n)) time.
+// Space Complexity: O(n^2) - With n = A, explicit DFS stack retains up to O(n) pending { openCount, closeCount, currentString } state objects along a depth-2A path, each storing a prefix string up to length 2A (O(n^2) space, no output array stored).
 ```
 
 > **Interactive animation:** `my-t40-q01`
 
-2. Generate All Subsets | Backtracking **T(2^N * N), S(N)**
+2. Generate All Subsets | Backtracking **T(N * 2^N), S(N) auxiliary (S(N * 2^N) with output)**
 
 ```text
 Given an array of distinct elements, return all possible subsets using recursion.
@@ -18547,11 +18158,8 @@ def generate_subsets(nums):
 print(generate_subsets([1, 2, 3]))
 # [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
 
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(2^N * N)
-# - There are 2^N total subsets, and copying each subset via `list(current)` takes up to O(N) time.
-# Space Complexity: O(N) auxiliary recursion stack (O(2^N * N) total including `result`).
+# Time Complexity: O(N * 2^N) - backtrack visits every one of the 2^N subsets once via the for i in range(index, len(nums)) loop and copies list(current) (average size N / 2) into result at each call.
+# Space Complexity: O(N) auxiliary, O(N * 2^N) total - Uses O(N) auxiliary space for the depth-N recursion stack and single shared mutable current list, while result stores all 2^N subsets totaling N * 2^(N - 1) elements (O(N * 2^N) output space).
 ```
 
 ```javascript
@@ -18614,13 +18222,8 @@ function subsets(arr) {
 
 subsets([1, 2, 3]); // [1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []
 
-/*
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: $$O(2^n)$$
- * - Explanation: For each of the $n$ elements in the array, we make 2 recursive calls (one including the element, one excluding it). This results in $2^n$ total subsets generated.
- * * Space Complexity: $$O(n)$$
- * - Explanation: This accounts for the maximum depth of the recursion stack. In the worst case, the recursion goes $n$ levels deep (processing one element per level). Note: This does not count the space required to store all output subsets if we were returning them instead of printing.
- */
+// Time Complexity: O(N * 2^N) - Two-branch include/exclude recursion visits 2^(N + 1) - 1 calls with O(1) push/pop updates and runs console.log(currentSubset) across 2^N base-case leaves of average length N / 2, taking O(N * 2^N) time.
+// Space Complexity: O(N) - generateSubset recurses to depth N + 1 and mutates a single shared currentSubset array of length at most N in-place, printing subsets directly without storing an output array.
 ```
 
 #### 2. Backtracking (Exclude Before Include)
@@ -18666,12 +18269,8 @@ def generate_subsets_reverse(nums):
 # Test case: outputs [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
 print(generate_subsets_reverse([1, 2, 3]))
 
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(2^N * N)
-# - Explores 2^N leaf nodes; copying `current` at each leaf takes up to O(N) time.
-# Space Complexity: O(N)
-# - Auxiliary space is O(N) for the recursion stack and `current` list (excluding `result`).
+# Time Complexity: O(N * 2^N) - Two-branch exclude-before-include recursion traverses 2^(N + 1) - 1 calls and copies list(current) of average length N / 2 at all 2^N base-case leaves.
+# Space Complexity: O(N) auxiliary, O(N * 2^N) total - Requires O(N) auxiliary space for the depth-N call stack and shared mutable current list, plus O(N * 2^N) output space to hold all 2^N copied subsets in result.
 ```
 
 ```javascript
@@ -18699,11 +18298,14 @@ function subsetsReverse(arr) {
 }
 
 subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]
+
+// Time Complexity: O(N * 2^N) - Exclude-before-include recursion makes 2^(N + 1) - 1 calls with O(1) push/pop backtracking and logs currentSubset (average length N / 2) at each of the 2^N leaves.
+// Space Complexity: O(N) - Recursion stack reaches depth N + 1 alongside a single shared currentSubset array of maximum length N, with no output list stored.
 ```
 
 > **Interactive animation:** `my-t40-q02`
 
-3. Print all possible permutations | Backtracking with Visited Array (DFS) **T(N! * N), S(N)**
+3. Print all possible permutations | Backtracking with Visited Array (DFS) **T(N * N!), S(N^2) with per-frame string copies (S(N) with mutable buffer)**
 
 ```text
 Given a string A of distinct characters, find and print all possible permutations of the characters in the string.
@@ -18762,14 +18364,8 @@ print_all_permutations("abc")
 # cab
 # cba
 
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(N! * N)
-# - There are N! permutations, and building/printing each string takes O(N) time.
-# Space Complexity: O(N)
-# - O(N) for the recursion stack depth.
-# - O(N) for the `visited` array.
-# - O(N) for the string stored across stack frames.
+# Time Complexity: O(N * N!) - Explores O(N!) internal recursion states (each scanning N indices in for i in range(n) and concatenating current + s[i]) and prints N! length-N permutations at the base case.
+# Space Complexity: O(N^2) (O(N) stack depth and visited array) - visited and the depth-N call stack take O(N) space, while passing a new immutable string current + s[i] of length 1..N to each active stack frame holds 1 + 2 + ... + N = O(N^2) characters simultaneously (O(N) with a mutable list).
 ```
 
 ```javascript
@@ -18833,17 +18429,8 @@ printAllPermutations("abc");
 // cab
 // cba
 
-/*
-  Time Complexity: O(N! * N)
-  - There are N! (N factorial) permutations.
-  - Building and printing each permutation takes O(N) time.
-  - Therefore, total time is proportional to N! * N.
-
-  Space Complexity: O(N)
-  - O(N) for the recursion stack depth.
-  - O(N) for the 'visited' array.
-  - O(N) for the string storage in the stack frames.
-*/
+// Time Complexity: O(N * N!) - Visits O(N!) internal states (each running a length-N for loop over visited and concatenating current + str[i]) and logs all N! permutations of length N.
+// Space Complexity: O(N^2) (O(N) stack depth and visited array) - visited array and backtrack recursion depth each take O(N), while per-frame string prefixes current + str[i] of lengths 1..N occupy up to O(N^2) string memory across active frames (O(N) with a shared mutable buffer).
 ```
 
 > **Interactive animation:** `my-t40-q03`
@@ -18856,7 +18443,8 @@ printAllPermutations("abc");
 
 ### Theory
 
-1. Mid = (Size + 1) / 2
+1. `Mid = floor((Size + 1) / 2)` (1-indexed first middle; `floor(Size / 2) + 1` for the second middle on even-length lists).
+2. **Fast & Slow Pointer Complexity:** Advancing `slow` by 1 node and `fast` by 2 nodes per iteration finds the midpoint in `floor(N / 2)` steps — **O(N) time** and **O(1) auxiliary space** (`while fast and fast.next` lands on the second middle for even lengths; `while fast.next and fast.next.next` lands on the first middle).
 
 ### Questions
 
@@ -18918,8 +18506,8 @@ print(find_middle(head1).data)  # Output: 8
 head2 = Node(8, Node(4, Node(6, Node(10, Node(3, Node(2, Node(5)))))))
 print(find_middle(head2).data)  # Output: 10
 
-# Time Complexity: O(N), where N is the number of nodes in the linked list.
-# Space Complexity: O(1), using only two pointer variables.
+# Time Complexity: O(N) - while fast and fast.next advances fast by two nodes and slow by one node per iteration, traversing an N-node list in floor(N / 2) steps.
+# Space Complexity: O(1) - Maintains only two pointer references (slow and fast) regardless of linked-list length N.
 ```
 
 ```javascript
@@ -18978,8 +18566,8 @@ const head2 = { data: 8, next: { data: 4, next: { data: 6, next: { data: 10, nex
 console.log(JSON.stringify(findMiddle(head2)));
 // { data: 10, next: { data: 3, next: { data: 2, next:{ data: 5, next: null } } } }
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - fast jumps two nodes per while (fast !== null && fast.next !== null) iteration while slow steps once, completing in floor(N / 2) iterations.
+// Space Complexity: O(1) - Uses only two traversal pointer variables (slow and fast) in constant auxiliary memory.
 ```
 
 > **Interactive animation:** `my-t41-q01`
@@ -19048,8 +18636,8 @@ l2 = ListNode(2, ListNode(5, ListNode(6)))
 merged = merge_two_lists(l1, l2)
 print(to_list(merged))  # Output: [1, 2, 3, 4, 5, 6]
 
-# Time Complexity: O(N + M), where N and M are the lengths of l1 and l2.
-# Space Complexity: O(1) extra space, since existing nodes are relinked in-place.
+# Time Complexity: O(N + M) - Each while l1 and l2 iteration compares heads and advances l1 or l2 by one node before attaching the remaining suffix in O(1), taking at most N + M steps.
+# Space Complexity: O(1) - Splices existing ListNode instances in-place using only one sentinel dummy node and the curr tail pointer.
 ```
 
 ```javascript
@@ -19119,8 +18707,8 @@ const l2 = { data: 2, next: { data: 5, next: { data: 6, next: null } } };
 console.log(JSON.stringify(mergeTwoLists(l1, l2)));
 // { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next: { data: 5, next: { data: 6, next: null } } } } } }
 
-// Time Complexity: O(n + m) where n and m are the lengths of the two lists
-// Space Complexity: O(1) since we are modifying the lists in place
+// Time Complexity: O(N + M) - while (i !== null && j !== null) advances pointer i or j on every comparison across lists of lengths N and M, attaching any remaining tail in O(1).
+// Space Complexity: O(1) - Relinks existing list nodes in-place using only one dummy sentinel object and pointer variables current, i, and j.
 ```
 
 > **Interactive animation:** `my-t41-q02`
@@ -19203,8 +18791,8 @@ head = ListNode(4, ListNode(2, ListNode(3, ListNode(1))))
 sorted_head = sort_list(head)
 print(to_list(sorted_head))  # Output: [1, 2, 3, 4]
 
-# Time Complexity: O(N log N), where N is the number of nodes in the list.
-# Space Complexity: O(log N) due to the recursion call stack.
+# Time Complexity: O(N log N) - Top-down merge sort splits each sublist in half via slow/fast pointers (O(N)) and merges sorted halves in-place via merge_two_lists (O(N)) across O(log N) recursion levels.
+# Space Complexity: O(log N) - Balanced midpoint splitting bounds sort_list recursion call-stack depth to O(log N) frames, with O(1) pointer variables and one dummy node per merge.
 ```
 
 ```javascript
@@ -19318,8 +18906,8 @@ const head = {  data: 4, next: { data: 2, next: { data: 3, next: { data: 1, next
 console.log(JSON.stringify(mergeSort(head)));
 // {"data":1,"next":{"data":2,"next":{"data":3,"next":{"data":4,"next":null}}}}
 
-// Time Complexity: O(n log n) where n is the number of nodes in the list
-// Space Complexity: O(log n) due to the recursive stack space
+// Time Complexity: O(N log N) - mergeSort halves the list using getMiddle (O(N)) and merges sorted halves in-place via merge (O(N)) over O(log N) recursion levels.
+// Space Complexity: O(log N) - Recursive mergeSort calls reach O(log N) call-stack depth due to even midpoint splits, while getMiddle and merge use O(1) pointers and one dummy object per call.
 ```
 
 > **Interactive animation:** `my-t41-q03`
@@ -19399,8 +18987,8 @@ print(is_palindrome_list(head2))  # Output: True
 head3 = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
 print(is_palindrome_list(head3))  # Output: False
 
-# Time Complexity: O(N), where N is the number of nodes in the list.
-# Space Complexity: O(1) extra space, using only a constant number of pointers.
+# Time Complexity: O(N) - Executes three sequential O(N / 2) linear passes: slow/fast midpoint search, in-place pointer reversal of the second half, and two-pointer node comparison.
+# Space Complexity: O(1) - Reverses the second half of the linked list in-place using only constant pointer variables (slow, fast, prev, curr, nxt, p1, p2).
 ```
 
 ```javascript
@@ -19429,7 +19017,7 @@ function isPalindrome(head) {
         let slow = node;
         let fast = node;
         // Move fast at 2x speed, slow at 1x speed
-        while (fast && fast.next) {
+        while (fast.next && fast.next.next) {
             slow = slow.next;
             fast = fast.next.next;
         }
@@ -19484,8 +19072,8 @@ console.log(isPalindrome(head2)); // true
 const head3 = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next: null } } } };
 console.log(isPalindrome(head3)); // false
 
-// Time Complexity: O(n) where n is the number of nodes in the list
-// Space Complexity: O(1) since we are using constant space for pointers
+// Time Complexity: O(N) - Runs three sequential O(N / 2) passes across the N nodes: findMiddle via slow/fast pointers, in-place reverseList on secondHalf, and while (p2) value comparison.
+// Space Complexity: O(1) - Splits and reverses secondHalf in-place using only constant pointer variables (slow, fast, middle, secondHalf, prev, curr, nextTemp, p1, p2).
 ```
 
 > **Interactive animation:** `my-t41-q04`
@@ -19545,8 +19133,8 @@ while curr:
     curr = curr.next
 print(vals)  # Output: [1, 2, 3]
 
-# Time Complexity: O(1) per append operation.
-# Space Complexity: O(N) to store N nodes in the doubly linked list.
+# Time Complexity: O(1) per append (O(N) for N appends) - DoublyLinkedList.append links new_node directly at self.tail via fixed pointer assignments in O(1) time without traversing the list (building and printing N nodes in the demo takes O(N)).
+# Space Complexity: O(1) auxiliary per append, O(N) total - Each append allocates one DLLNode in O(1) extra space, while storing N nodes in DoublyLinkedList takes O(N) space.
 ```
 
 ```javascript
@@ -19568,6 +19156,9 @@ second.next = third; // Link second node to third
 third.prev = second; // Link third node back to second
 third.next = null; // Last node points to null
 console.log(head); // { data: 1, next: { data: 2,  next: { data: 3, next: null, prev: [Circular] }, prev: [Circular] }, prev: null }
+
+// Time Complexity: O(1) - Instantiates a fixed three-node doubly linked list (head, second, third) and assigns next/prev references in a constant number of O(1) operations (O(N) to build N nodes).
+// Space Complexity: O(1) (O(N) for N nodes) - Allocates exactly three Node instances (head, second, third) with constant next and prev pointers (scaling as O(N) space for an N-node list).
 ```
 
 > **Interactive animation:** `my-t42-q01`
@@ -19644,8 +19235,8 @@ while curr:
     curr = curr.next
 print(vals)  # Output: [1, 2, 3]
 
-# Time Complexity: O(1) — only a fixed number of pointer reassignments.
-# Space Complexity: O(1) — only one new node and a single reference variable `prev_node`.
+# Time Complexity: O(1) - insert_before_tail accesses tail.prev directly and performs four fixed pointer assignments between prev_node, new_node, and tail without list traversal.
+# Space Complexity: O(1) - Allocates only the single inserted DLLNode(val) and one local reference variable prev_node.
 ```
 
 ```javascript
@@ -19702,11 +19293,8 @@ console.log("Updated List Head:", updatedHead);
  * Updated:  [1] <==> [2] <==> [3]
  */
 
-// Time Complexity: O(1)
-// Explanation: The operation involves a constant number of pointer changes regardless of the list size.
-
-// Space Complexity: O(1)
-// Explanation: We only use a single auxiliary variable (prevNode) to store a reference; no new data structures are created relative to input size.
+// Time Complexity: O(1) - insertNodeBeforeTail reads tail.prev directly and updates four next/prev pointers (newNode.next, newNode.prev, prevNode.next, tail.prev) in constant time.
+// Space Complexity: O(1) - Uses only one local pointer reference (prevNode) and mutates the provided newNode links in-place.
 ```
 
 > **Interactive animation:** `my-t42-q02`
@@ -19781,8 +19369,8 @@ while curr:
     curr = curr.next
 print(vals)  # Output: [1, 3]
 
-# Time Complexity: O(1) - Performs a fixed number of pointer reassignments regardless of list size.
-# Space Complexity: O(1) - Modifies pointers in-place without allocating extra memory.
+# Time Complexity: O(1) - delete_dll_node directly relinks node.prev.next and node.next.prev from the given node reference and clears node.prev/node.next in constant time.
+# Space Complexity: O(1) - Modifies existing prev and next pointers in-place with zero auxiliary data structures.
 ```
 
 ```javascript
@@ -19846,13 +19434,13 @@ deleteNode(nodeToDelete);
 // Log the state of the list after deletion to verify the links are corrected
 console.log(head);
 
-// Time Complexity: O(1) - The operation requires a constant number of pointer updates regardless of list size.
-// Space Complexity: O(1) - No extra space is allocated proportional to the input size; only temporary references are used.
+// Time Complexity: O(1) - deleteNode directly bridges nodeToDelete.prev and nodeToDelete.next via two pointer assignments (prevNode.next and nextNode.prev) without scanning the list.
+// Space Complexity: O(1) - Uses only two local pointer variables (prevNode and nextNode) to relink neighbors in-place.
 ```
 
 > **Interactive animation:** `my-t42-q03`
 
-4. Implement an LRU Cache | Doubly Linked List & Hash Map **T(1) get/put, S(C)**
+4. Implement an LRU Cache | Doubly Linked List & Hash Map **T(1) average get/put, S(C)**
 
 ```text
 Design and implement a data structure for Least Recently Used (LRU) cache. It should support the following operations: get and set.
@@ -19930,12 +19518,8 @@ print(lru.get(1))  # 10 (cache hit; key 1 moves to MRU -> [2: 20, 1: 10])
 lru.set(3, 30)     # Capacity exceeded; evicts key 2 (LRU) -> [1: 10, 3: 30]
 print(lru.get(2))  # -1 (cache miss; key 2 was evicted)
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity:
-# - get(key): O(1) - Hash lookup and OrderedDict `move_to_end` both run in constant time.
-# - set(key, value): O(1) - Hash insert/update, `move_to_end`, and `popitem(last=False)` are all O(1).
-# Space Complexity:
-# - O(C), where C is `capacity` - stores at most `capacity` entries in `self.cache`.
+# Time Complexity: O(1) average per get and set - OrderedDict hash-table lookups/updates run in O(1) average time, while move_to_end(key) and popitem(last=False) relink internal doubly linked list nodes in O(1) time.
+# Space Complexity: O(C) - self.cache (OrderedDict) stores at most C = capacity key-value entries (momentarily C + 1 right before popitem evicts the LRU entry).
 ```
 
 ```javascript
@@ -20135,20 +19719,11 @@ console.log(cache.get(6)); // Expected 60; cache order -> 6,5,2,4 (6 becomes MRU
 console.log(cache.get(2)); // Expected 200; cache order -> 2,6,5,4
 console.log(cache.get(4)); // Expected 40; cache order -> 4,2,6,5
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity:
- * - get(key): O(1) - Map lookup is constant time; linked list pointers update in constant time.
- * - put(key, value): O(1) - Map insertion/deletion and list pointer updates are all constant time.
- *
- * Space Complexity:
- * - O(C), where C is the capacity of the cache.
- * - We store 'C' nodes in the linked list and 'C' entries in the Map.
- */
+// Time Complexity: O(1) average per get and put - this.map (Map) lookups, insertions, and eviction deletions take O(1) average time, and removeNode/addBeforeTail update doubly linked list pointers in O(1) worst-case time.
+// Space Complexity: O(C) - Stores at most C = capacity Node instances between dummy sentinels this.head and this.tail along with at most C key-to-node entries in this.map.
 ```
 
-#### 2. Functional Implementation
+#### 2. Manual Doubly Linked List / Functional Implementation
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -20257,8 +19832,8 @@ print(cache.get(1))  # Output: -1
 print(cache.get(5))  # Output: 50
 print(cache.get(6))  # Output: 60
 
-# Time Complexity: O(1) for get and set - dict operations and pointer updates are all constant time.
-# Space Complexity: O(capacity) - stores at most `capacity` entries in `self.cache` and `capacity` nodes (+ 2 dummy sentinels).
+# Time Complexity: O(1) average per get and set - Dictionary operations on self.cache take O(1) average time, and doubly linked list helpers _remove and _add perform a fixed number of pointer assignments in O(1) time.
+# Space Complexity: O(C) - Retains at most C = capacity Node objects (briefly C + 1 before evicting self.head.next) plus two dummy sentinel nodes and at most C entries in self.cache.
 ```
 
 ```javascript
@@ -20456,15 +20031,8 @@ function runTests() {
 
 runTests();
 
-// Time Complexity: O(1)
-// Both 'get' and 'put' operations execute in constant time because:
-// 1. Map lookups/insertions/deletions take O(1).
-// 2. Doubly Linked List insertions/deletions (given the node reference) take O(1) as they only involve pointer adjustments.
-
-// Space Complexity: O(N)
-// where N is the 'capacity' of the cache.
-// 1. The Map stores at most N entries.
-// 2. The Doubly Linked List stores at most N nodes + 2 dummy nodes.
+// Time Complexity: O(1) average per get and put - Closure Map operations (has, get, set, delete) execute in O(1) average time, while removeNode and addBeforeTail update four prev/next links in O(1) worst-case time.
+// Space Complexity: O(C) - Closure state stores two sentinel nodes (head, tail), at most C = capacity active doubly linked list node objects, and at most C entries in map.
 ```
 
 > **Interactive animation:** `my-t42-q04`
@@ -20527,9 +20095,8 @@ print(has_cycle(head))  # Output: True
 acyclic = ListNode(1, ListNode(2))
 print(has_cycle(acyclic))  # Output: False
 
-# Time Complexity: O(N) - In an acyclic list `fast` reaches the end in N/2 steps; with a cycle,
-#                         `slow` and `fast` meet within at most N steps.
-# Space Complexity: O(1) - Only two pointer references (`slow`, `fast`) are allocated.
+# Time Complexity: O(N) - If acyclic, fast reaches None in floor(N / 2) steps; if cyclic, slow enters the loop within N steps and fast closes the gap by 1 node per iteration to collide within at most N more steps.
+# Space Complexity: O(1) - Uses only two traversal pointer references (slow and fast) regardless of list size N.
 ```
 
 ```javascript
@@ -20537,7 +20104,7 @@ function hasCycle(head) {
     let slow = head;
     let fast = head;
     let hasCycle = false;
-    while (fast.next && fast.next.next) {
+    while (fast && fast.next) {
         slow = slow.next; // Move slow pointer by 1 step
         fast = fast.next.next; // Move fast pointer by 2 steps
         if (slow === fast) {
@@ -20554,8 +20121,8 @@ const tail = head.next;
 tail.next = head; // Creating a cycle
 console.log(hasCycle(head)); // Output: true
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - while (fast && fast.next) advances fast by 2 steps and slow by 1 step, either terminating at null in floor(N / 2) iterations or colliding inside the cycle within O(N) steps.
+// Space Complexity: O(1) - Allocates only two pointer variables (slow, fast) and one boolean flag (hasCycle).
 ```
 
 > **Interactive animation:** `my-t42-q05`
@@ -20644,13 +20211,8 @@ tail.next = head.next  # Creating a cycle at node with value 2
 cycle_start = detect_cycle_start(head)
 print(cycle_start.val if cycle_start else None)  # Output: 2
 
-# Complexity Analysis:
-# Time Complexity: O(N)
-# - In Phase 1, `fast` traverses at most N steps before entering and lapping `slow`
-#   inside the cycle (at most one full loop after `slow` enters).
-# - In Phase 2, `p1` travels at most the distance from `head` to the cycle start (< N).
-# Space Complexity: O(1)
-# - Only a fixed number of pointer variables (`slow`, `fast`, `p1`, `p2`) are used.
+# Time Complexity: O(N) - Phase 1 detects the slow == fast meeting point (or None) in O(N) steps, and Phase 2 advances p1 from head and p2 from slow one node at a time for at most N steps until p1 == p2.
+# Space Complexity: O(1) - Maintains only four pointer variables (slow, fast, p1, p2) in constant auxiliary space.
 ```
 
 ```javascript
@@ -20723,13 +20285,8 @@ tail.next = head.next; // Creating a cycle at node with value 2
 // Execute function and log the result
 console.log(findCycleStart(head)); // Output: Node with value 2
 
-// Time Complexity: O(n)
-// Explanation: In the worst case, we traverse the list proportional to the number of nodes (n).
-// The slow pointer enters the cycle and travels at most one loop before meeting fast.
-
-// Space Complexity: O(1)
-// Explanation: We only use a constant amount of extra space (pointers 'slow', 'fast', 'headStart', 'cycleStart')
-// regardless of the input size.
+// Time Complexity: O(N) - Phase 1 while (fast && fast.next) finds the collision in O(N) steps, and Phase 2 while (headStart !== cycleStart) advances both pointers 1 step at a time for at most N steps.
+// Space Complexity: O(1) - Uses only four pointer references (slow, fast, headStart, cycleStart) and the boolean hasCycle.
 ```
 
 > **Interactive animation:** `my-t42-q06`
@@ -20832,12 +20389,8 @@ while curr:
     curr = curr.next
 print(vals)  # Output: [1, 2, 3]
 
-# Complexity Analysis:
-# Time Complexity: O(N)
-# - Phase 1 takes O(N) steps to detect the cycle.
-# - Finding the predecessor of the cycle start takes at most O(N) steps.
-# Space Complexity: O(1)
-# - Only a constant number of pointer references (`slow`, `fast`, `p1`, `p2`) are used.
+# Time Complexity: O(N) - Phase 1 locates the slow == fast collision in O(N) iterations, and Phase 2 walks p2 (if p1 == p2) or p1 and p2 together (< N steps) to find the cycle tail and set p2.next = None.
+# Space Complexity: O(1) - Unlinks the cycle tail in-place using only four pointer variables (slow, fast, p1, p2).
 ```
 
 ```javascript
@@ -20925,10 +20478,8 @@ tail.next = head.next; // Creating a cycle at node with value 2
 const modifiedHead = removeCycle(head);
 console.log(modifiedHead); // Output: Linked list without cycle
 
-// Time Complexity: O(n)
-// -- Reasoning: In the worst case, we traverse the list linear times (once to detect, once to find start/end).
-// Space Complexity: O(1)
-// -- Reasoning: We only use a fixed number of pointers (slow, fast, headStart, lastNode) regardless of list size.
+// Time Complexity: O(N) - Executes three sequential O(N) phases: Floyd slow/fast collision detection, headStart/cycleStart step-by-step entry discovery, and one cycle traversal via lastNode to set lastNode.next = null.
+// Space Complexity: O(1) - Breaks the cycle in-place using only five pointer variables (slow, fast, headStart, cycleStart, lastNode) and boolean hasCycle.
 ```
 
 > **Interactive animation:** `my-t42-q07`
@@ -21036,14 +20587,8 @@ root = Node(
 )
 print(kth_smallest(root, 8))  # Output: 80
 
-# Complexity Analysis:
-# Time Complexity: O(H + k)
-# - We descend O(H) down the leftmost path before popping the first node, and
-#   then pop and visit `k` nodes before returning early (where H is tree height).
-# - Balanced BST: O(log N + k); skewed BST (worst case): O(N).
-# Space Complexity: O(H)
-# - `stack` holds at most H nodes along a single root-to-leaf path at any time.
-# - Balanced BST: O(log N); skewed BST: O(N).
+# Time Complexity: O(H + k) - Iterative in-order traversal pushes at most H left-spine nodes onto stack before popping k nodes and returning early at count == k (O(log N + k) balanced, O(N) worst-case skewed).
+# Space Complexity: O(H) - Explicit stack holds at most H ancestor nodes along the active root-to-leaf path, where H is tree height (O(log N) balanced, O(N) skewed).
 ```
 
 ```javascript
@@ -21169,21 +20714,8 @@ const k = 8;
 // Execute the function
 console.log(kthSmallest(root, k)); // Output: 80
 
-/**
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- *
- * Time Complexity: O(N)
- * - In the worst case (e.g., finding the largest element or k=N), we might traverse all N nodes.
- * - However, because of the early return optimization, the average time is often O(k).
- *
- * Space Complexity: O(H)
- * - The space complexity is determined by the maximum depth of the recursion stack.
- * - H is the height of the tree.
- * - In a balanced BST, H = log(N).
- * - In a skewed BST (worst case), H = N.
- */
+// Time Complexity: O(H + k) - Recursive inorder descends H levels to the leftmost node and visits k nodes before setting result and pruning remaining branches via result !== -Infinity (O(log N + k) balanced, O(N) worst-case skewed).
+// Space Complexity: O(H) - Recursion call stack reaches at most depth H (tree height: O(log N) for a balanced BST, O(N) for a skewed BST), with O(1) closure scalars count and result.
 ```
 
 > **Interactive animation:** `my-t43-q01`
@@ -21359,15 +20891,8 @@ root = Node(
 )
 print(morris_inorder_traversal(root))  # Output: [10, 30, 40, 45, 50, 60, 65, 80, 90]
 
-# Complexity Analysis:
-# Time Complexity: O(N)
-# - Where N is the number of nodes in the binary tree.
-# - Even with the inner predecessor search loop, each tree edge is traversed
-#   at most 3 times (finding predecessor, creating/using thread, removing thread),
-#   giving amortized O(N) total time.
-# Space Complexity: O(1)
-# - Only constant pointer variables (`curr`, `pre`) are used for traversal
-#   (excluding the O(N) `result` list required to return the output).
+# Time Complexity: O(N) - Each edge in the N-node tree is traversed at most 3 times across while curr and the inner predecessor loop (locating pre to create a thread, descending curr.left, and relocating pre to break the thread).
+# Space Complexity: O(1) auxiliary, O(N) total - Uses O(1) auxiliary pointer variables (curr, pre) by temporarily threading null right pointers without any stack or recursion, plus O(N) output space for the returned result list.
 ```
 
 ```javascript
@@ -21508,21 +21033,8 @@ const root = {
 
 console.log(morrisInorderTraversal(root)); // [10, 30, 40, 45, 50, 60, 65, 80, 90]
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(N)
- * - Where N is the number of nodes in the binary tree.
- * - Although there are nested loops (finding the predecessor), every edge in the tree
- * is traversed at most 3 times (once to find predecessor, once to create thread, once to remove thread).
- * Therefore, the amortized time complexity is linear.
- *
- * Space Complexity: O(1) (Auxiliary)
- * - We do not use a stack or recursion.
- * - The tree modification (threading) is temporary and uses the existing `right` pointers of leaf nodes.
- * - Note: If the `result` array is considered part of the space, it would be O(N), but algorithmically
- * the traversal logic itself is constant space.
- */
+// Time Complexity: O(N) - Amortized linear time over N nodes: each tree edge is traversed at most 3 times across while (current) and getRightmost (creating the predecessor thread, descending left, and removing the thread).
+// Space Complexity: O(1) auxiliary, O(N) total - Uses O(1) auxiliary pointer variables (current, rightMost) and temporary in-place threads with no stack or recursion, plus O(N) output space for the returned result array.
 ```
 
 > **Interactive animation:** `my-t43-q02`
@@ -21623,17 +21135,8 @@ root = Node(
 print(node_to_root_path(root, 40))  # Output: [40, 45, 30, 50]
 print(node_to_root_path(root, 99))  # Output: []
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS:
-# ==============================================================================
-# Time Complexity: O(N), where N is the number of nodes in the binary tree
-# - In the worst case, DFS visits every node once to locate `target` (or confirm
-#   it does not exist), plus O(H) to reverse `path`.
-#
-# Space Complexity: O(H), where H is the height of the tree
-# - Both the recursion call stack and the `path` list store at most H nodes
-#   (O(log N) for a balanced tree, O(N) for a skewed tree).
-# ==============================================================================
+# Time Complexity: O(N) - DFS helper find_path visits each of the N tree nodes at most once with O(1) append/pop backtracking, followed by an O(H) slice reversal path[::-1] when target is found.
+# Space Complexity: O(H) - Recursion call stack of find_path, the active backtracking path list, and the reversed return list path[::-1] each hold at most H elements (O(log N) balanced, O(N) skewed).
 ```
 
 ```javascript
@@ -21735,13 +21238,13 @@ const root = {
 const B = 40;
 console.log(nodeToRootPath(root, B)); // [40, 45, 30, 50]
 
-// Time Complexity: O(N) where N is the number of nodes in the tree
-// Space Complexity: O(H) where H is the height of the tree (due to recursion stack)
+// Time Complexity: O(N) - Recursive DFS findPath visits each of the N nodes at most once and short-circuits once path becomes non-empty, pushing at most H ancestor values during unwinding.
+// Space Complexity: O(H) - Recursion call-stack depth reaches at most tree height H, and the returned path array stores at most H node values (O(log N) balanced, O(N) worst-case skewed).
 ```
 
 > **Interactive animation:** `my-t43-q03`
 
-4. Lowest Common Ancestor (LCA) in a Binary Search Tree(BST) **T(H), S(1)**
+4. Lowest Common Ancestor (LCA) in a Binary Search Tree (BST) | Path Tracing **T(N), S(H)** | Optimized BST LCA **T(H), S(1)**
 
 ```text
 Given a Binary Search Tree (BST) and two nodes B and C, find the Lowest Common Ancestor (LCA) of B and C in the BST.
@@ -21871,17 +21374,8 @@ for p, q in [(2, 8), (2, 4), (3, 5), (0, 5), (2, 10), (10, 11)]:
 # LCA(2, 10) = None
 # LCA(10, 11) = None
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS:
-# ==============================================================================
-# Time Complexity: O(N) traversal (note: `[node] + sub_path` list concatenation
-#   adds up to O(H^2) copying along the found path, which is O(N^2) in a skewed
-#   tree, while node visits and the final `zip` scan are O(N)).
-#
-# Space Complexity: O(N)
-# - In the worst case (a skewed tree where height H = N), storing `path_p`,
-#   `path_q`, and the DFS recursion call stack each take O(H) = O(N) space.
-# ==============================================================================
+# Time Complexity: O(N + H^2) - Two DFS traversals visit up to N nodes each, while [node] + left_path / right_path list concatenation copies 1 + 2 + ... + H nodes along each found path (O(N) balanced, O(N^2) worst-case skewed), plus O(H) for the zip scan.
+# Space Complexity: O(H) - DFS recursion stack and the two stored root-to-target lists (path_p and path_q) each hold at most H nodes, where H is tree height (O(log N) balanced, O(N) skewed).
 ```
 
 ```javascript
@@ -21987,8 +21481,8 @@ function nodeToRootPath(root, target) {
  * @param {number} C
  * @returns {number|null} the LCA value, or null if B or C isn’t present
  *
- * Time:  O(N)    — two passes to build paths (worst‐case BST ≃ list)
- * Space: O(N)    — path arrays + recursion
+ * Time:  O(N)    — two DFS passes to build paths + O(H) path comparison
+ * Space: O(H)    — two path arrays of length <= H + O(H) recursion stack (O(N) worst-case skewed)
  */
 function lowestCommonAncestorBST(root, B, C) {
     // Calculate the path from Node B to the Root
@@ -22064,19 +21558,8 @@ test(bst, 0, 5, 2);      // 0→2→... and 5→4→2→...
 test(bst, 2, 10, null);  // 10 not in tree
 test(bst, 10, 11, null); // both missing
 
-// ======================================================================================
-// COMPLEXITY ANALYSIS
-// ======================================================================================
-// Time Complexity: O(N)
-// Explanation: In the worst case (a skewed tree), finding a path requires visiting every node (N).
-// Since we do this twice (once for B, once for C) and then iterate the paths (at most N),
-// the total time is linear.
-//
-// Space Complexity: O(N)
-// Explanation: We store two path arrays which, in the worst case, can be as long as the
-// height of the tree (H). In a skewed tree, H = N. Additionally, the recursion stack
-// for DFS takes O(H) space.
-// ======================================================================================
+// Time Complexity: O(N) - Calls nodeToRootPath twice using general DFS (visiting up to N nodes per pass with O(1) path.push backtracking), followed by an O(H) backward while-loop scan comparing pathB and pathC.
+// Space Complexity: O(H) - Stores pathB and pathC of length at most H plus O(H) recursion call-stack depth inside findPath (O(log N) balanced, O(N) worst-case skewed).
 ```
 
 #### 2. Optimized BST LCA
@@ -22162,16 +21645,8 @@ print(lca_bst(bst, 2, 4).data)  # Output: 2
 print(lca_bst(bst, 3, 5).data)  # Output: 4
 print(lca_bst(bst, 0, 5).data)  # Output: 2
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(H), where H is the height of the BST.
-# - Balanced BST: H = O(log N); worst-case skewed BST: H = O(N).
-# - Each loop iteration moves down one level in the tree.
-# Space Complexity: O(1)
-# - Uses an iterative while loop with only a single pointer (`curr`), avoiding
-#   recursion stack overhead or auxiliary path storage.
-# ==============================================================================
+# Time Complexity: O(H) - Iterative while curr loop descends at most one branch per tree level using BST comparisons, running in O(H) steps (O(log N) balanced, O(N) skewed).
+# Space Complexity: O(1) - Iterative traversal uses only a single pointer variable curr with no recursion stack or path lists.
 ```
 
 ```javascript
@@ -22312,17 +21787,8 @@ test(bst, 0, 5, 2);   // 0→2→... and 5→4→2→...
 test(bst, 2, 10, null); // 10 not in tree (Handled by exists() check)
 test(bst, 10, 11, null); // both missing
 
-// ======================================================================================
-// COMPLEXITY ANALYSIS
-// ======================================================================================
-// Time Complexity: O(H) where H is the height of the tree.
-// Explanation: In the worst case (skewed tree), H = N. In a balanced tree, H = log N.
-// We perform 2 searches (for existence) and 1 descent for LCA. 3 * O(H) is still O(H).
-//
-// Space Complexity: O(1) (Auxiliary)
-// Explanation: We use an iterative approach (while loop) rather than recursion.
-// We only store a few variables (current, B, C) regardless of tree size.
-// ======================================================================================
+// Time Complexity: O(H) - Performs two iterative O(H) BST searches via exists(root, B) and exists(root, C) plus one O(H) root-to-split descent (O(log N) balanced, O(N) skewed).
+// Space Complexity: O(1) - Both exists and lowestCommonAncestorBST use iterative while loops with only constant pointer variables (current).
 ```
 
 > **Interactive animation:** `my-t43-q04`
@@ -22423,18 +21889,8 @@ print(lowest_common_ancestor(root, n40, n65).val)  # Output: 50
 print(lowest_common_ancestor(root, n60, n65).val)  # Output: 60
 print(lowest_common_ancestor(root, n10, n90).val)  # Output: 50
 
-# ==========================================
-# COMPLEXITY ANALYSIS
-# ==========================================
-# Time Complexity: O(N)
-# - Where N is the number of nodes in the binary tree.
-# - In the worst case (when targets are deep leaves or absent), the DFS visits
-#   every node once, doing O(1) work per node.
-#
-# Space Complexity: O(H)
-# - Where H is the height of the tree, used by the recursion call stack.
-# - Worst case (skewed tree): H = N -> O(N).
-# - Best/average case (balanced tree): H = log(N) -> O(log N).
+# Time Complexity: O(N) - Single-pass recursive post-order DFS visits each of the N nodes in the binary tree at most once, performing O(1) pointer checks per node.
+# Space Complexity: O(H) - Recursion call stack of lowest_common_ancestor reaches at most depth H, the height of the tree (O(log N) balanced, O(N) skewed).
 ```
 
 ```javascript
@@ -22589,26 +22045,13 @@ testLCA(60, 65, 60);  // 65→60→80→50 and 60→80→50 ⇒ first common is 
 testLCA(10, 90, 50);  // one on left-subtree, one on right-subtree
 testLCA(40, 999, null); // 999 not in tree
 
-/**
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- * Time Complexity: O(N)
- * - finding the path involves a DFS which in the worst case visits every node, so O(N).
- * - We run this twice, so 2 * O(N).
- * - The comparison loop runs proportional to the height of the tree O(H).
- * - Total Time: O(N).
- *
- * Space Complexity: O(H) (or O(N) in worst case skew)
- * - Recursion stack space for DFS is O(H), where H is tree height.
- * - We store two path arrays, each max length H.
- * - Total Space: O(H).
- */
+// Time Complexity: O(N) - Runs two O(N) DFS traversals via nodeToRootPath to build pathB and pathC, then compares common ancestors backwards from the root in O(H) steps.
+// Space Complexity: O(H) - DFS recursion stack in findPath and the two node-to-root arrays (pathB, pathC) each use at most O(H) space (O(log N) balanced, O(N) skewed).
 ```
 
 > **Interactive animation:** `my-t43-q05`
 
-6. Recover Binary Search Tree (BST) by Swapping Two Nodes | Morris Traversal **T(N), S(1)**
+6. Recover Binary Search Tree (BST) by Swapping Two Nodes | Recursive Inorder **T(N), S(H)** | Morris Traversal **T(N), S(1)**
 
 ```text
 In a binary search tree (BST), the in-order traversal of the tree results in a sorted sequence. However, if two nodes in the tree are swapped by mistake, the BST property gets violated. The goal of this problem is to recover the tree by swapping the two misplaced nodes back to their correct positions, while maintaining the structure of the tree.
@@ -22724,16 +22167,8 @@ print("Before:", inorder_list(root))  # Output: Before: [1, 3, 2, 4]
 recover_bst(root)
 print("After :", inorder_list(root))  # Output: After : [1, 2, 3, 4]
 
-# ==========================================
-# COMPLEXITY ANALYSIS
-# ==========================================
-# Time Complexity: O(N)
-# - Every node in the N-node BST is visited exactly once during the inorder DFS,
-#   with O(1) comparison and pointer work per node.
-#
-# Space Complexity: O(H)
-# - Where H is the height of the tree, used by the recursion call stack.
-# - Worst case (skewed tree): O(N); balanced BST: O(log N).
+# Time Complexity: O(N) - Recursive inorder helper visits every node in the N-node BST exactly once, doing O(1) inversion checks with prev, first, and second pointers before an O(1) value swap.
+# Space Complexity: O(H) - Recursive inorder call stack uses O(H) space proportional to tree height H (O(log N) balanced, O(N) skewed), plus O(1) nonlocal node pointers.
 ```
 
 ```javascript
@@ -22916,23 +22351,8 @@ console.log('Before:', inorderList(root)); // e.g. [1, 3, 2, 4]
 recoverTree(root);
 console.log('After :', inorderList(root)); // [1, 2, 3, 4]
 
-/*
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- *
- * Time Complexity:  O(N)
- * – We visit every node in the tree.
- * – In Morris Traversal, every edge is traversed at most 2 times (once to find
- * the predecessor and thread, and once to remove the thread).
- * – Therefore, the total time is linear relative to the number of nodes N.
- *
- * Space Complexity: O(1) (Auxiliary)
- * – We only use a constant number of pointers (first, middle, last, prev, current, predecessor).
- * – Crucially, we do not use a recursion stack (which would be O(H)) or an
- * explicit stack array. The tree is modified temporarily during traversal
- * but restored to its original state by the end.
- */
+// Time Complexity: O(N) - Morris inorder traversal visits all N nodes without recursion; each tree edge is traversed at most 3 times while locating predecessors, threading, and unthreading, followed by an O(1) value swap.
+// Space Complexity: O(1) - Uses only a fixed set of node pointers (first, middle, last, prev, current, predecessor) and temporary in-place tree threads with no stack or recursion.
 ```
 
 > **Interactive animation:** `my-t43-q06`
@@ -23043,19 +22463,9 @@ print(has_path_sum(tree4, 5))  # Output: False
 # 4. Negative values (e.g., -2 -> -3):
 #    - target_sum=-5 -> True (-2 + -3 == -5).
 #    - target_sum=-2 -> False (-2 has a right child, so it is NOT a leaf).
-#
-# ==========================================
-# COMPLEXITY ANALYSIS
-# ==========================================
-# Time Complexity: O(N)
-# - Where N is the total number of nodes in the binary tree.
-# - In the worst case (no valid path, or the only valid path is visited last),
-#   every node is visited once.
-#
-# Space Complexity: O(H)
-# - Where H is the height of the tree, due to the recursion call stack.
-# - Worst case (skewed tree): H = N -> O(N).
-# - Best/average case (balanced tree): H = log(N) -> O(log N).
+
+# Time Complexity: O(N) - Recursive DFS visits each of the N nodes at most once (short-circuiting via logical or when a valid root-to-leaf path is found), doing O(1) subtraction per node.
+# Space Complexity: O(H) - Call-stack depth of has_path_sum is bounded by tree height H (O(log N) for a balanced tree, O(N) for a skewed tree).
 ```
 
 ```javascript
@@ -23197,22 +22607,8 @@ test(tree4, 3, 1); // 1→2 sums to 3
 test(tree4, 4, 1); // 1→3 sums to 4
 test(tree4, 5, 0); // no path sums to 5
 
-/*
- * Time Complexity Analysis:
- * -------------------------
- * Time Complexity: O(N)
- * Where N is the total number of nodes in the binary tree.
- * In the worst case, the algorithm must visit every node in the tree to determine
- * if a valid path exists (e.g., if the path doesn't exist or is the last one checked).
- *
- * Space Complexity Analysis:
- * --------------------------
- * Space Complexity: O(H)
- * Where H is the height of the tree.
- * This space is used by the recursion call stack.
- * - In the worst case (a skewed tree, e.g., a linked list), H = N, so Space = O(N).
- * - In the best case (a balanced tree), H = log(N), so Space = O(log N).
- */
+// Time Complexity: O(N) - Recursive DFS visits each of the N nodes at most once, subtracting root.data at each step and short-circuiting with || upon finding a matching leaf.
+// Space Complexity: O(H) - Recursion call stack grows up to the tree height H (O(log N) on a balanced tree, O(N) on a skewed tree).
 ```
 
 > **Interactive animation:** `my-t43-q07`
@@ -23312,12 +22708,9 @@ print(kth_smallest_bst(bst3, 2))  # Output: None
 # - `k` larger than total nodes (e.g., 3 nodes and k = 4): `ans` remains None and is returned.
 # - Single-node tree: returns `root.data` when k = 1, or None when k > 1.
 #
-# Time Complexity: O(H + k)
-#   - We descend H levels to reach the leftmost (smallest) node, then visit up to k nodes.
-#   - In the worst case (skewed tree with H = N and k = N), this becomes O(N).
-# Space Complexity: O(H)
-#   - Recursion call stack holds at most H frames, where H is the height of the tree.
-#   - Balanced BST: O(log N); skewed BST: O(N).
+
+# Time Complexity: O(H + k) - Recursive inorder descends H levels to the smallest node, visits k nodes in sorted order, and prunes remaining branches via ans is not None (O(log N + k) balanced, O(N) worst-case skewed).
+# Space Complexity: O(H) - Recursion call stack of inorder holds at most H frames along a root-to-leaf path (O(log N) balanced, O(N) skewed), plus O(1) nonlocal variables count and ans.
 ```
 
 ```javascript
@@ -23404,13 +22797,13 @@ const bst3 = new TreeNode(7);
 test(bst3, 1, 7);  // 1st smallest is 7
 test(bst3, 2, null); // out of range
 
-// Time Complexity: O(H + B) where H is the height of the tree and B is the rank
-// Space Complexity: O(H) for the stack space used during traversal
+// Time Complexity: O(H + B) - Iterative inorder pushes at most H left-spine nodes onto stack and pops at most B nodes before returning current.data early (O(log N + B) balanced, O(N) worst-case skewed).
+// Space Complexity: O(H) - Explicit stack array stores at most H ancestor nodes along the current root-to-leaf path (O(log N) balanced, O(N) skewed).
 ```
 
 > **Interactive animation:** `my-t43-q08`
 
-9. Height of Binary Tree in terms of Edges | Recursion **T(N), S(H)**
+9. Height of Binary Tree in terms of Edges | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
 
 ```python
 # Computes the height of a binary tree measured in EDGES (longest root-to-leaf path).
@@ -23468,10 +22861,9 @@ print(height_in_edges(None))           # Output: 0
 # - Empty tree (`root is None`): returns 0.
 # - Single-node tree (root is a leaf): returns 0 edges.
 #
-# Time Complexity: O(N)
-#   - Every node in the tree is visited once, where N is the total number of nodes.
-# Space Complexity: O(H)
-#   - Recursion stack depth equals the tree height H (O(log N) for balanced trees, O(N) for skewed trees).
+
+# Time Complexity: O(N) - Post-order recursion visits every node in the N-node binary tree once, computing 1 + max(left, right) in O(1) work per node.
+# Space Complexity: O(H) - Call-stack depth of height_in_edges equals the tree height H (O(log N) for a balanced tree, O(N) for a skewed tree).
 ```
 
 ```javascript
@@ -23517,13 +22909,13 @@ const root = {
 const height = heightOfBinaryTreeInEdges(root);
 console.log("Height of Binary Tree in terms of Edges:", height);
 
-// Time Complexity: O(N) where N is the number of nodes in the tree.
-// Space Complexity: O(H) where H is the height of the tree (due to recursion stack).
+// Time Complexity: O(N) - First traversal visits all N nodes once with O(1) WeakMap lookup/insert per node (subsequent calls on already-cached nodes return in O(1) time).
+// Space Complexity: O(N) - The closure WeakMap cache stores a memoized height entry for every one of the N visited tree nodes, in addition to the O(H) recursion call stack.
 ```
 
 > **Interactive animation:** `my-t43-q09`
 
-10. Height of Binary Tree in terms of Nodes | Recursion **T(N), S(H)**
+10. Height of Binary Tree in terms of Nodes | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
 
 ```python
 # Computes the height of a binary tree measured in NODES (max number of nodes along any root-to-leaf path).
@@ -23580,10 +22972,9 @@ print(height_in_nodes(None))           # Output: 0
 # - Empty tree (`root is None`): returns 0.
 # - Single-node tree: returns 1.
 #
-# Time Complexity: O(N)
-#   - Visits each of the N nodes exactly once.
-# Space Complexity: O(H)
-#   - Determined by the recursion call stack of depth H (O(log N) balanced, O(N) worst-case skewed).
+
+# Time Complexity: O(N) - Recursive DFS visits each of the N nodes in the binary tree once, combining left and right subtree node-heights in O(1) time per node.
+# Space Complexity: O(H) - Recursion call-stack depth reaches at most the tree height H (O(log N) on a balanced tree, O(N) on a skewed tree).
 ```
 
 ```javascript
@@ -23628,13 +23019,13 @@ const root = {
 const height = heightOfBinaryTreeInNodes(root);
 console.log("Height of Binary Tree in terms of Nodes:", height);
 
-// Time Complexity: O(N) where N is the number of nodes in the tree.
-// Space Complexity: O(H) where H is the height of the tree (due to recursion stack).
+// Time Complexity: O(N) - Initial recursive DFS visits each of the N nodes once with O(1) WeakMap lookup/store per node (repeated calls on cached nodes resolve in O(1) time).
+// Space Complexity: O(N) - The closure WeakMap cache stores height entries for all N tree nodes alongside the O(H) recursion call stack.
 ```
 
 > **Interactive animation:** `my-t43-q10`
 
-11. Diameter of Binary Tree / Height of Binary Tree in terms of Edges | Height of Binary Tree **T(N), S(H)**
+11. Diameter of Binary Tree / Height of Binary Tree in terms of Edges | Single-Pass Bottom-Up DFS **T(N), S(H)** | Top-Down Height Recalculation **T(N^2), S(H)**
 
 ```text
 Given a binary tree, find the length of the longest path between any two nodes in the tree.
@@ -23747,10 +23138,9 @@ print(diameter_of_binary_tree(tree4))  # Output: 4
 #    5       6
 #    Longest path turns at node 2: [5, 3, 2, 4, 6] -> length = 4 edges.
 #
-# Time Complexity: O(N)
-#   - Each of the N nodes is visited once; height and diameter are computed together in one pass.
-# Space Complexity: O(H)
-#   - Recursion call stack reaches depth H (O(log N) for a balanced tree, O(N) for a skewed tree).
+
+# Time Complexity: O(N) - Single-pass bottom-up post-order DFS visits each of the N nodes once, computing subtree height and updating max_diameter in O(1) time per node.
+# Space Complexity: O(H) - Recursive height helper uses O(H) call-stack frames proportional to tree height H (O(log N) balanced, O(N) skewed) plus O(1) nonlocal scalar max_diameter.
 ```
 
 ```javascript
@@ -23912,29 +23302,8 @@ tree4.left.right.right = new TreeNode(6);
 
 runTest("Diameter not passing through root", tree4, 4);
 
-/**
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- *
- * Time Complexity: O(N^2) (Worst Case)
- * --------------------------------------
- * The function `solveForDia` is called for every node in the tree ($N$ times).
- * Inside each call to `solveForDia`, the `height` function is called.
- * The `height` function traverses all descendants of the current node.
- *
- * - In a balanced tree, the height is $\log N$, leading to $O(N \log N)$.
- * - In a skewed tree (worst case), calculating height for node $i$ takes $O(N-i)$.
- * Summing $(N + (N-1) + ... + 1)$ results in quadratic time complexity: $O(N^2)$.
- *
- * *Note: This can be optimized to O(N) by calculating height and diameter in the same traversal.*
- *
- * Space Complexity: O(N)
- * --------------------------------------
- * The space complexity is determined by the recursion stack depth.
- * - Balanced Tree: The call stack will go up to $O(\log N)$.
- * - Skewed Tree: The call stack will go up to $O(N)$.
- */
+// Time Complexity: O(N^2) - Top-down solveForDia calls height() from scratch at every one of the N nodes, taking O(N log N) on a balanced tree and O(N^2) worst-case on a skewed tree.
+// Space Complexity: O(H) - Combined recursion stack depth of solveForDia plus height never exceeds tree height H at any instant (O(log N) balanced, O(N) worst-case skewed).
 ```
 
 > **Interactive animation:** `my-t43-q11`
@@ -24031,10 +23400,9 @@ print(level_order(mixed))  # Output: [[1], [2], [3]]
 # 4) Left-skewed tree (1 -> 2 -> 3) -> returns [[1], [2], [3]].
 # 5) Mixed shape (1 -> right: 2 -> left: 3) -> returns [[1], [2], [3]].
 #
-# Time Complexity: O(N)
-#   - Each of the N nodes is enqueued and dequeued (`popleft`) exactly once in O(1) time.
-# Space Complexity: O(N)
-#   - Both `result` and the `queue` (which can hold up to ~N/2 nodes at the widest level) take O(N) space.
+
+# Time Complexity: O(N) - BFS enqueues and dequeues each of the N nodes once using O(1) collections.deque.append and popleft operations.
+# Space Complexity: O(N) - The deque queue holds up to O(W) = O(N) nodes at the widest level (up to ~N/2 in a complete tree), and the returned 2D result list stores all N node values.
 ```
 
 ```javascript
@@ -24045,7 +23413,7 @@ print(level_order(mixed))  # Output: [[1], [2], [3]]
  * @param {Object|null} root – the root node of the tree, or null for empty
  * @returns {number[][]} – an array of levels; each level is an array of node values
  *
- * Time Complexity: O(N) – each node is visited exactly once.
+ * Time Complexity: O(N^2) worst case due to queue.shift() on wide levels (O(N) with an O(1) queue).
  * Space Complexity: O(N) – the queue may hold up to N/2 nodes in the worst case.
  */
 function levelOrderTraversal(root) {
@@ -24146,8 +23514,8 @@ console.log(
   // Expect [[1], [2], [3]]
 );
 
-// Time Complexity: O(N)
-// Space Complexity: O(N) in the worst case (queue holds all nodes)
+// Time Complexity: O(N^2) worst case (O(N) with O(1) deque) - Visits all N nodes once, but queue.shift() on a JS Array shifts up to O(W) queued nodes per dequeue, taking O(N^2) worst-case time on wide/balanced trees (O(N) with an O(1) queue or head pointer).
+// Space Complexity: O(N) - The queue array holds up to ~N/2 nodes on the widest level of a complete binary tree, and result stores all N node values.
 ```
 
 > **Interactive animation:** `my-t43-q12`
@@ -24314,15 +23682,9 @@ print(_format_next_levels(imperfect))  # Output: ['10->None', '5->20 20->None', 
 #    Level 0: 10 -> None
 #    Level 1: 5 -> 20 -> None
 #    Level 2: 8 -> 25 -> None
-#
-# ==============================================================================
-# Complexity Analysis
-# ==============================================================================
-# Time Complexity: O(N)
-#   - Each of the N nodes is appended to and popped from `queue` exactly once.
-# Space Complexity: O(N)
-#   - In the worst case (e.g., the bottom level of a perfect binary tree),
-#     `queue` holds up to N/2 nodes at once, which is O(N) auxiliary space.
+
+# Time Complexity: O(N) - BFS enqueues and pops each of the N nodes once via O(1) deque.popleft() and links node.next to queue[0] in O(1) time.
+# Space Complexity: O(N) - The FIFO deque queue holds up to one full tree level at a time (up to ~N/2 nodes on the bottom level of a perfect tree), using O(N) auxiliary space.
 ```
 
 ```javascript
@@ -24344,7 +23706,7 @@ function Node(val, left = null, right = null, next = null) {
  * @param {Node|null} root – root of the binary tree
  * @returns {Node|null} – the same tree, with `next` pointers populated
  *
- * Time Complexity:  O(N) – each node is enqueued & dequeued exactly once.
+ * Time Complexity:  O(N^2) worst case due to queue.shift() on wide levels (O(N) with an O(1) FIFO queue).
  * Space Complexity: O(N) – the queue holds up to one level of nodes.
  */
 function connectUsingQueue(root) {
@@ -24466,6 +23828,9 @@ printNextPointers(imperfect);
 // 10->null
 // 5->20  20->null
 // 8->25  25->null
+
+// Time Complexity: O(N^2) worst case (O(N) with O(1) deque) - Visits all N nodes once, but queue.shift() on a JS Array shifts remaining queued elements in O(W) per pop, costing O(N^2) worst-case on a perfect/balanced tree (O(N) with an O(1) queue).
+// Space Complexity: O(N) - The queue array stores up to one full level of nodes simultaneously (up to ~N/2 nodes on the deepest level of a perfect binary tree).
 ```
 
 #### 2. Iterative Level-Order Threading
@@ -24603,16 +23968,9 @@ print(_format_next_levels(perfect))  # Output: ['1->None', '2->3 3->None', '4->5
 #      - `3.next` is None -> no bridge needed.
 #      - Level 2 is now: 4 -> 5 -> 6 -> 7 -> None
 #   3. `leftmost` = 4, `4.left` is None -> loop terminates.
-#
-# ==============================================================================
-# Complexity Analysis
-# ==============================================================================
-# Time Complexity: O(N)
-#   - Each node is visited once when its level is processed as `curr` (and
-#     leaves are never traversed by the inner loop, still O(N) total work).
-# Space Complexity: O(1)
-#   - Only a constant number of pointer variables (`leftmost`, `curr`) are used;
-#     no queue (BFS) or recursion call stack (DFS) is allocated.
+
+# Time Complexity: O(N) - Nested while leftmost.left and while curr loops traverse each non-leaf node once across levels via already-wired next pointers, doing O(1) pointer assignments per node.
+# Space Complexity: O(1) - Modifies next pointers in place using only two pointer variables (leftmost and curr) with no queue or recursion stack.
 ```
 
 ```javascript
@@ -24785,20 +24143,10 @@ printLevels(root);
  * Level output: 1 -> NULL
  * Level output: 2 -> 3 -> NULL
  * Level output: 4 -> 5 -> 6 -> 7 -> NULL
- *
- * ======================================================================================
- * COMPLEXITY ANALYSIS
- * ======================================================================================
- *
- * Time Complexity: O(N)
- * - We traverse every node in the tree exactly once to establish the connections.
- * - N is the total number of nodes in the binary tree.
- *
- * Space Complexity: O(1)
- * - We only use a constant amount of extra space for the pointers ('leftmost', 'head').
- * - We do not use any auxiliary data structures like queues (used in BFS) or
- * system recursion stack (used in DFS), satisfying the problem constraints.
  */
+
+// Time Complexity: O(N) - Iterates level-by-level with leftmost and laterally across each internal level via head = head.next, visiting every non-leaf node once in O(1) time.
+// Space Complexity: O(1) - Wires next pointers in place using only two pointer variables (leftmost and head) without allocating any queue or call stack.
 ```
 
 > **Interactive animation:** `my-t43-q13`
@@ -24945,15 +24293,9 @@ print(vertical_order_traversal(complex_tree))  # Output: [[4], [2, 6], [1], [3, 
 #       6     7
 #    Columns: -2:[4], -1:[2, 6], 0:[1], 1:[3, 7], 2:[5]
 #    Output:  [[4], [2, 6], [1], [3, 7], [5]]
-#
-# ==============================================================================
-# Complexity Analysis
-# ==============================================================================
-# Time Complexity: O(N)
-#   - Each of the N nodes is enqueued and dequeued once, and iterating `range(min_col, max_col + 1)`
-#     scans at most N columns without needing O(N log N) key sorting.
-# Space Complexity: O(N)
-#   - `col_map` stores all N node values, and `queue` holds up to O(N) nodes.
+
+# Time Complexity: O(N) - BFS processes each of the N nodes once via O(1) deque.popleft() and defaultdict appends, then collects at most N contiguous columns from min_col to max_col without sorting.
+# Space Complexity: O(N) - col_map stores all N node values across columns, queue holds up to O(N) (node, col) tuples, and the returned 2D list contains N elements.
 ```
 
 ```javascript
@@ -24985,7 +24327,7 @@ function TreeNode(val, left = null, right = null) {
  * @returns {number[]} 1D array of node‐values in vertical order,
  *                     leftmost column first, each column top→down.
  *
- * Time Complexity:  O(N) — each node is enqueued & dequeued once.
+ * Time Complexity:  O(N^2) worst case due to queue.shift() on wide levels (O(N) with an O(1) FIFO queue).
  * Space Complexity: O(N) — for the queue and the map storage.
  */
 function verticalOrder1D(root) {
@@ -25086,6 +24428,9 @@ const complex = build(
 );
 console.log("Test 5 – Complex:", verticalOrder1D(complex));
 // → [4, 2, 6, 1, 3, 7, 5]
+
+// Time Complexity: O(N^2) worst case (O(N) with O(1) deque) - Enqueues N nodes and scans minVno..maxVno in O(N), but queue.shift() on a JS Array shifts O(W) elements per dequeue, totaling O(N^2) worst-case on wide trees (O(N) with an O(1) queue).
+// Space Complexity: O(N) - colMap stores all N node values, queue holds up to O(N) {node, vno} entries, and the flattened result array holds N values.
 ```
 
 > **Interactive animation:** `my-t43-q14`
@@ -25189,17 +24534,8 @@ complex_tree = TreeNode(
 )
 print(top_view(complex_tree))       # Output: [4, 2, 1, 3, 6]
 
-
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(N)
-# - Every node is enqueued and dequeued exactly once via O(1) deque operations,
-#   and building the output list iterates over at most N distinct columns without sorting.
-# Space Complexity: O(N)
-# - The BFS `queue` holds up to O(N) nodes (max tree width) and `col_map` stores
-#   up to O(N) column entries.
-# ==============================================================================
+# Time Complexity: O(N) - BFS visits all N nodes once using O(1) deque.popleft() and O(1) average col_map lookups, then scans at most N columns from min_col to max_col without sorting.
+# Space Complexity: O(N) - The deque queue holds up to O(N) (node, col) pairs at peak tree width, and col_map stores up to N column entries.
 ```
 
 ```javascript
@@ -25232,7 +24568,7 @@ function TreeNode(val, left = null, right = null) {
  * @param {TreeNode|null} root
  * @returns {number[]} values in the top view, leftmost → rightmost
  *
- * Time Complexity:  O(N) — each node is enqueued/dequeued once.
+ * Time Complexity:  O(N^2) worst case due to queue.shift() on wide levels (O(N) with an O(1) FIFO queue).
  * Space Complexity: O(N) — for the queue and map structures.
  */
 function topView(root) {
@@ -25356,6 +24692,9 @@ const complex = build(
 console.log("Test 7 – Complex:", topView(complex));
 // → [4, 2, 1, 3, 6]
 // Columns: -2→4, -1→2, 0→1, +1→3, +2→6
+
+// Time Complexity: O(N^2) worst case (O(N) with O(1) deque) - Map operations and the minVno..maxVno scan take O(N), but queue.shift() on a JS Array shifts up to O(N) queued entries per pop, giving O(N^2) worst-case time on wide trees (O(N) with an O(1) queue).
+// Space Complexity: O(N) - The BFS queue holds up to O(N) {node, vno} objects and topMap stores up to N column-to-value entries.
 ```
 
 > **Interactive animation:** `my-t43-q15`
@@ -25450,11 +24789,8 @@ complex_tree = TreeNode(
 )
 print(bottom_view(complex_tree))    # Output: [4, 2, 5, 8, 6]
 
-
-# Complexity Analysis:
-# - Time Complexity: O(N) — each of the N nodes is enqueued and dequeued once,
-#   and building the result iterates across at most N contiguous columns.
-# - Space Complexity: O(N) — for the BFS `queue` and `col_map` dictionary.
+# Time Complexity: O(N) - BFS visits each of the N nodes once via O(1) deque.popleft() and O(1) average col_map overwrites, then iterates over at most N contiguous columns from min_col to max_col.
+# Space Complexity: O(N) - The BFS deque queue holds up to O(N) (node, col) tuples and col_map stores up to N column entries.
 ```
 
 ```javascript
@@ -25488,7 +24824,7 @@ function TreeNode(val, left = null, right = null) {
  * @param {TreeNode|null} root
  * @returns {number[]} values in the bottom view, leftmost → rightmost
  *
- * Time Complexity:  O(N) — each node is enqueued & dequeued once.
+ * Time Complexity:  O(N^2) worst case due to queue.shift() on wide levels (O(N) with an O(1) FIFO queue).
  * Space Complexity: O(N) — for the queue and map structures.
  */
 function bottomView(root) {
@@ -25613,11 +24949,14 @@ console.log("Test 4 – Complex:", bottomView(complex));
 //    0→7  (overwrites 1,5,3)
 //    1→8  (overwrites 6)
 //    2→6
+
+// Time Complexity: O(N^2) worst case (O(N) with O(1) deque) - Map overwrites and the minVno..maxVno loop take O(N), but queue.shift() on a JS Array shifts O(W) queued elements per pop, taking O(N^2) worst-case time on wide trees (O(N) with an O(1) queue).
+// Space Complexity: O(N) - The BFS queue holds up to O(N) {node, vno} entries and bottomMap stores up to N column-to-value mappings.
 ```
 
 > **Interactive animation:** `my-t43-q16`
 
-17. Invert Binary Tree | Level Order Traversal **T(N), S(N)**
+17. Invert Binary Tree | Level Order Traversal (BFS) **T(N), S(N)** | Recursive DFS **T(N), S(H)**
 
 ```python
 from collections import deque
@@ -25703,11 +25042,8 @@ mixed = TreeNode(1, TreeNode(2, None, TreeNode(4)), TreeNode(3))
 invert_tree(mixed)
 print(_level_order(mixed))                 # Output: [[1], [3, 2], [4]]
 
-
-# Complexity Analysis:
-# - Time Complexity: O(N) — every node is enqueued, swapped, and dequeued once.
-# - Space Complexity: O(N) — in the worst case (a complete/balanced binary tree),
-#   the queue holds up to O(N/2) = O(N) nodes at the widest level.
+# Time Complexity: O(N) - Iterative BFS enqueues, swaps children in place, and pops each of the N nodes once using O(1) collections.deque operations.
+# Space Complexity: O(N) - The BFS deque queue holds up to O(W) = O(N) nodes at the widest tree level (up to ~N/2 nodes in a complete binary tree).
 ```
 
 ```javascript
@@ -25838,6 +25174,9 @@ invertBinaryTree(mixed);
 console.log("         Mixed after: ", levelOrder(mixed));
 //    before [[1], [2,3], [null,4]]
 //    after  [[1], [3,2], [4,null]]
+
+// Time Complexity: O(N) - invertBinaryTree recursively visits each of the N nodes once, swapping root.left and root.right in O(1) time per node (note: the test-printing helper levelOrder uses Array.shift()).
+// Space Complexity: O(H) - Recursive invertBinaryTree uses O(H) call-stack frames up to tree height H (O(log N) balanced, O(N) skewed), modifying pointers in place.
 ```
 
 > **Interactive animation:** `my-t43-q17`
@@ -25923,11 +25262,10 @@ Index | Chain
   9   | [99] -> [59]
 ```
 
-#### Complexity:
-* Insertion at Tail: O(1) (if tail pointer is kept) or O(L) where L is chain length.
-* Search/Delete: Depends on the length of the chain at that index.
-* Worst Case: O(N) (If all elements collide at one index).
-* Average Case: O(Lambda).
+#### Complexity (for N elements across B buckets, load factor λ = N / B):
+1. **Insert (`put`)**: `O(1 + λ)` average (`O(1)` amortized when rehashing bounds `λ`, since scanning the bucket chain for an existing key takes `O(L)` where `L` is chain length, and head insertion takes `O(1)`); `O(N)` worst case if all keys collide into one bucket.
+2. **Search / Delete (`get`, `containsKey`, `remove`)**: `O(1 + λ)` average (`O(1)` when `λ` is kept below a constant threshold), `O(L)` for a chain of length `L`, and `O(N)` worst case if all `N` elements collide at one index.
+3. **Space Complexity**: `O(N + B)` total space (`O(B)` for the bucket array plus `O(N)` for the `N` linked-list nodes; simplifies to `O(N)` when `B` scales proportionally with `N`).
 
 #### Load Factor (Lambda) in Chaining
 ```
@@ -25945,6 +25283,7 @@ When load factor exceeds the threshold, we perform rehashing:
 1. Create a new Hash Table of size double the older one.
 2. Redistribute every element from the old table to the new table using the new modulo (new size).
 3. This brings the load factor back down.
+4. **Rehashing Complexity**: A single rehash step takes `O(N + B)` time and `O(N + B)` space to allocate `2B` buckets and re-insert all `N` elements, keeping `put` **amortized `O(1)`** on average.
 
 #### Example Calculation:
 * Initial: 6 elements, 4 buckets →  λ = 6/4 = 1.5
@@ -25954,7 +25293,7 @@ When load factor exceeds the threshold, we perform rehashing:
 
 ### Questions
 
-1. Check if given element exists in Q queries | DAT (Direct Address Table) **T(N + Q), S(N)**
+1. Check if given element exists in Q queries | Hash Set **T(N + Q) avg, S(N)** | DAT (Direct Address Table) **T(N + M + Q), S(M)**
 
 ```text
 Given an array of size N and Q queries. In each query, an element is given. We have to check whether that element exists or not in the given array.
@@ -26001,12 +25340,8 @@ def check_elements_queries(arr, queries):
 # - Queries: 5 (present -> True), 4 (absent -> False), 2 (present -> True)
 print(check_elements_queries([1, 5, 3, 7, 2], [5, 4, 2]))  # [True, False, True]
 
-# Complexity Analysis:
-# Let N be the number of elements in `arr` and Q be the number of `queries`.
-# - Time Complexity: O(N + Q) average — O(N) to construct `elements_set` plus
-#   O(1) average per query across Q queries (much faster than O(N * Q) linear scans).
-# - Space Complexity: O(N) — to store up to N unique elements in `elements_set`
-#   (plus O(Q) for the returned result list).
+# Time Complexity: O(N + Q) average - Constructs elements_set from arr in O(N) average time, then checks q in elements_set in O(1) average time across each of the Q queries (O(N * (N + Q)) worst-case hash collisions).
+# Space Complexity: O(N) auxiliary, O(N + Q) total - Stores up to N distinct elements in elements_set (O(N) auxiliary space), plus O(Q) output space for the returned boolean list.
 ```
 
 ```javascript
@@ -26091,26 +25426,13 @@ for (let i = 0; i < queries.length; i++) {
     }
 }
 
-/* * COMPLEXITY ANALYSIS
- * -------------------
- * Let N be the size of the input array.
- * Let Q be the number of queries.
- * Let M be the maximum value (magnitude) of an element in the array.
- * * Time Complexity: O(N + Q)
- * - Finding the max element takes O(N).
- * - Filling the DAT takes O(N).
- * - Processing all queries takes O(Q) because array indexing dat[q] is O(1).
- * - Total: O(N + Q). This is much faster than using .includes() inside a loop, which would be O(N * Q).
- * * Space Complexity: O(M)
- * - We require an auxiliary array of size M + 1.
- * - Note: In JavaScript, arrays are sparse objects, so space might be optimized internally,
- * but conceptually we are reserving index space up to M.
- */
+// Time Complexity: O(N + M + Q) - Finding maxVal (M) and marking dat[x] = 1 take O(N), allocating new Array(maxVal + 1).fill(0) takes O(M), and answering Q queries via O(1) index lookup takes O(Q).
+// Space Complexity: O(M) - Allocates the Direct Access Table array dat of length M + 1, where M = max(arr).
 ```
 
 > **Interactive animation:** `my-t44-q01`
 
-2. Implement hash map | Arrays of Linked lists **T(1) avg, S(N)**
+2. Implement hash map | Arrays of Linked lists **T(1) avg (keySet: T(N + B)), S(N + B)**
 
 Implement following methods with best time complexity possible.
 1. put(key, value) → void
@@ -26260,33 +25582,8 @@ print(hmap.get("India"))     # Output: 310
 hmap.remove("Japan")
 print(hmap.get("Japan"))     # Output: -1
 
-
-# ======================================================================================
-# COMPLEXITY ANALYSIS
-# ======================================================================================
-#
-# 1. TIME COMPLEXITY:
-# Let N be the number of stored entries and C be `self.capacity` (number of buckets).
-# - put(key, val):
-#   * Average Case: O(1) assuming Python's `hash()` distributes keys uniformly across
-#     buckets so each chain remains short (constant expected length).
-#   * Worst Case: O(N) if all N keys collide into the same bucket (one long chain).
-#   * Note: Because `self.capacity` is fixed (no automatic rehashing/resizing), chains
-#     grow linearly as N >> C, making uniform bucket sizing important.
-# - get(key):
-#   * Average Case: O(1)
-#   * Worst Case: O(N) if all keys hash to the same bucket.
-# - remove(key):
-#   * Average Case: O(1)
-#   * Worst Case: O(N) when traversing a single collided chain.
-#
-# 2. SPACE COMPLEXITY:
-# - O(N + C) -> O(N) when C is treated as a small constant:
-#   We store N `HashNode` objects across `self.capacity` (C) bucket slots.
-#
-# Time Complexity: O(1) average
-# Space Complexity: O(N)
-# ======================================================================================
+# Time Complexity: O(1 + N / C) average (O(1) bounded load, O(N) worst case) - put, get, and remove hash the key in O(1) and scan one bucket's linked list of expected length N / C (O(1) average when capacity C scales with N; O(N) worst-case if all keys collide or C stays fixed as N grows).
+# Space Complexity: O(N + C) - Allocates self.buckets of fixed length C (capacity) plus one HashNode instance for each of the N stored key-value pairs.
 ```
 
 ```javascript
@@ -26517,39 +25814,8 @@ map.put("Russia", 178);
 map.put("Nepal", 38);
 map.display(); // Visualizing buckets after more insertions
 
-/*
- * ======================================================================================
- * COMPLEXITY ANALYSIS
- * ======================================================================================
- *
- * 1. TIME COMPLEXITY:
- * Let n be the number of entries and N be the number of buckets.
- * Let L be the length of the string key (for hash calculation).
- *
- * - put(key, value):
- * Average Case: O(L + 1) ≈ O(1) assuming the hash function distributes keys uniformly.
- * Worst Case: O(n) if all keys collide into the same bucket (forming a long list).
- * Rehashing: O(n) rarely happens (amortized O(1)).
- *
- * - get(key):
- * Average Case: O(L + 1) ≈ O(1).
- * Worst Case: O(n) (all keys in one bucket).
- *
- * - remove(key):
- * Average Case: O(L + 1) ≈ O(1).
- * Worst Case: O(n).
- *
- * - containsKey(key):
- * Average Case: O(L + 1) ≈ O(1).
- * Worst Case: O(n).
- *
- * 2. SPACE COMPLEXITY:
- * - O(n + N)
- * We store 'n' Pair objects across 'N' buckets.
- * In separate chaining, the space grows linearly with the number of elements inserted.
- *
- * ======================================================================================
- */
+// Time Complexity: O(1) amortized put/get/remove/containsKey (O(L) for key length L), O(N + B) keySet - hashFn hashes a length-L string in O(L); bounded load factor (threshold 2.0 with doubling rehash) keeps put, get, remove, and containsKey O(1) amortized for bounded-length keys (O(N) worst-case), getSize/isEmpty O(1), and keySet/display O(N + B).
+// Space Complexity: O(N + B) - Stores N Pair objects across B bucket arrays (where B = O(N) under doubling rehash from capacity 4), plus O(N) temporary/output space during rehash() or keySet().
 ```
 
 #### 2. Optimized Hash Map (Rehashing / Built-in Dict)
@@ -26599,22 +25865,8 @@ map.display(); // Visualizing buckets after more insertions
 # val = my_map.get(key, default) (O(1))
 # del my_map[key] (O(1))
 
-# ======================================================================================
-# COMPLEXITY ANALYSIS
-# ======================================================================================
-#
-# 1. Time Complexity (for n stored key-value pairs):
-# - Insert / Update (`my_map[key] = val`): O(1) average / amortized; O(n) worst case
-#   (rare hash collisions or during a single resize event).
-# - Lookup (`my_map.get(key, default)` / `key in my_map`): O(1) average; O(n) worst case.
-# - Delete (`del my_map[key]` / `my_map.pop(key, None)`): O(1) average; O(n) worst case.
-# - Size (`len(my_map)`): O(1) — stored as a counter on the dict structure.
-# - Iteration (`my_map.keys()`, `my_map.items()`): O(n) to visit all n entries.
-#
-# 2. Space Complexity:
-# - O(n) — CPython's compact dict layout stores a dense array of entries alongside a
-#   sparse index table, scaling linearly with the number of stored items n.
-# ======================================================================================
+# Time Complexity: O(1) average/amortized lookup/insert/delete, O(N) iteration/keys - CPython dict open addressing runs insert/update, get, in, and del/pop in O(1) average/amortized time (O(N) worst-case collisions or resize) and len() in O(1), while keys()/items() iteration takes O(N).
+# Space Complexity: O(N) - CPython's compact dictionary stores N key-value entries alongside a sparse hash-index table proportional to N.
 ```
 
 ```javascript
@@ -26912,31 +26164,8 @@ for (const [key, val] of map) {
 // name: Jane
 // city: New York
 
-/*
- * COMPLEXITY ANALYSIS
- * -------------------
- * Time Complexity:
- * 1. Average Case (Good Hash Function, even distribution):
- * - put(): O(1) -> Computing hash and accessing array index is constant.
- * - get(): O(1) -> Traversing a short linked list (chain) is negligible.
- * - remove(): O(1) -> Same as get.
- * - containsKey(): O(1)
- *
- * 2. Worst Case (High Collisions / Poor Hash Function):
- * - put(), get(), remove(): O(n)
- * - This happens if all keys hash to the same index, forming a single linked list of size n.
- *
- * 3. Resize Operation:
- * - O(n) -> We must traverse every existing node and re-insert it into the new array.
- * - Amortized complexity remains O(1) because resizing happens infrequently.
- *
- * 4. keySet():
- * - O(n) -> Must visit every bucket and every node to collect keys.
- *
- * Space Complexity:
- * - O(n + m)
- * - Where 'n' is the number of keys stored (nodes created) and 'm' is the size of the bucket array (capacity).
- */
+// Time Complexity: O(1) amortized put/get/remove/containsKey (O(L) for key length L), O(N + B) keySet - hash(key) hashes String(key) of length L in O(L); 0.75 load-factor doubling keeps put, get, containsKey, and remove O(1) amortized for bounded-length keys (O(N) worst-case), size/isEmpty O(1), and keySet/iterator traversal O(N + B).
+// Space Complexity: O(N + B) - Allocates this.buckets of capacity B (O(N) after resizing) plus N linked-list Node instances (and an O(N) array when keySet() is called).
 ```
 
 > **Interactive animation:** `my-t44-q02`
@@ -26990,8 +26219,8 @@ def longest_subarray_zero_sum(arr):
 # Example test case: subarray [-2, 2, -8, 1, 7] sums to 0 and has length 5
 print(longest_subarray_zero_sum([15, -2, 2, -8, 1, 7, 10, 23]))  # 5 (-2, 2, -8, 1, 7)
 
-# Time Complexity: O(N) - Single pass through `arr` with O(1) average dict lookups/inserts
-# Space Complexity: O(N) - Worst case when all prefix sums are distinct and stored in `prefix_map`
+# Time Complexity: O(N) average - Single enumerate(arr) pass over N elements performing O(1) average Python dict lookup and insertion in prefix_map per element (O(N^2) worst-case hash collisions).
+# Space Complexity: O(N) - prefix_map stores up to N + 1 distinct cumulative prefix-sum keys mapped to their earliest indices.
 ```
 
 ```javascript
@@ -27049,11 +26278,8 @@ function longestSubarrayZeroSum(A) {
 console.log(longestSubarrayZeroSum([1, -2, 1, 2])); // 3
 console.log(longestSubarrayZeroSum([3, 2, -1])); // 0
 
-// Time Complexity: O(N)
-// We traverse the array exactly once. Map operations (set/get/has) are O(1) on average.
-
-// Space Complexity: O(N)
-// In the worst case (all prefix sums are unique), the Map will store N entries.
+// Time Complexity: O(N) average - A.map(Number) and the single prefix-sum loop each scan all N elements once, performing O(1) average Map.has, Map.get, and Map.set operations per index.
+// Space Complexity: O(N) - A.map(...) allocates a new N-element numeric array and sumIndex (Map) stores up to N distinct prefix-sum entries.
 ```
 
 > **Interactive animation:** `my-t44-q03`
@@ -27133,9 +26359,8 @@ restaurants = [
 ]
 print(most_varied_meal_combo(restaurants))  # Output: {'restaurant': 'Global Bites', 'cuisines_count': 4}
 
-
-# Time Complexity: O(N) - Single pass over all N restaurants (`len()` on a list is O(1))
-# Space Complexity: O(1) - Only a fixed number of scalar variables are used
+# Time Complexity: O(N) - Iterates once over all N restaurant dictionaries, using O(1) dict.get() and O(1) list len() per restaurant to track max_combo.
+# Space Complexity: O(1) - Maintains only scalar/reference variables (max_combo, best_restaurant, cuisines, combos) and returns a fixed two-key summary dict.
 ```
 
 ```javascript
@@ -27156,8 +26381,8 @@ function mostVariedMealCombo(restaurants) {
 
 console.log(mostVariedMealCombo([[3, 2, 2], [4, 3, 3], [1, 1, 1]])); // 1 // Restaurant 1 has the most varied meal combo with 36 combinations. That is second restaurant.
 
-// Time Complexity: O(n)
-// Space Complexity: O(1)
+// Time Complexity: O(N) - Single for-loop visits each of the N restaurant rows once, multiplying its 3 dish-category counts in O(1) time per row.
+// Space Complexity: O(1) - Uses only three scalar variables (maxCombo, restaurantIndex, comboCount) plus loop counter i.
 ```
 
 > **Interactive animation:** `my-t45-q01`
@@ -27201,8 +26426,8 @@ def is_prime(n):
 print(is_prime(5))   # True  (factors: 1, 5)
 print(is_prime(10))  # False (factors: 1, 2, 5, 10)
 
-# Time Complexity: O(sqrt(N)) - The while loop runs at most floor(sqrt(N)) iterations
-# Space Complexity: O(1) - Only a constant number of integer variables are used
+# Time Complexity: O(sqrt(N)) - count_factors(n) increments i from 1 while i * i <= n, executing at most floor(sqrt(N)) iterations with O(1) modulo/division checks.
+# Space Complexity: O(1) - Uses only two scalar integer variables (count and i) across count_factors and is_prime.
 ```
 
 ```javascript
@@ -27231,8 +26456,8 @@ console.log(isPrime(10)); // false
 console.log(isPrime(1)); // false
 console.log(isPrime(2)); // true
 
-// Time Complexity: O(sqrt(n))
-// Space Complexity: O(1)
+// Time Complexity: O(sqrt(N)) - countFactors(n) loops i from 1 up to floor(sqrt(N)) via i <= n / i, testing divisibility in O(1) time per candidate.
+// Space Complexity: O(1) - Uses only scalar variables (count and loop variable i) with no extra data structures.
 ```
 
 > **Interactive animation:** `my-t45-q02`
@@ -27280,8 +26505,8 @@ def sieve_of_eratosthenes(n):
 print(sieve_of_eratosthenes(30))
 # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 
-# Time Complexity: O(N log log N) - Inner loop work sums over primes as N * (1/2 + 1/3 + 1/5 + ...)
-# Space Complexity: O(N) - Boolean list `is_prime` of size N + 1 (plus output list of primes)
+# Time Complexity: O(N log log N) - Initializing is_prime and collecting primes take O(N), while crossing out multiples from p * p to n across primes p <= sqrt(N) sums N/p to O(N log log N).
+# Space Complexity: O(N) - Allocates the boolean list is_prime of size N + 1 (O(N) auxiliary space), plus O(N / log N) <= O(N) output space for the returned prime list.
 ```
 
 ```javascript
@@ -27362,12 +26587,8 @@ console.log(sieveOfEratosthenes(30)); // [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 console.log(sieveOfEratosthenes(1)); // []
 console.log(sieveOfEratosthenes(2)); // [2]
 
-// Time Complexity: O(n * log(log(n)))
-// The inner loop runs n/2, n/3, n/5... times, which is a harmonic series of primes
-// that converges to n * log(log(n)).
-
-// Space Complexity: O(n)
-// We create an array of size n + 1 to store the boolean values.
+// Time Complexity: O(N log log N) - Array initialization and prime collection take O(N), while marking multiples j += i starting at i * i over primes i <= sqrt(N) takes O(N log log N) harmonic-prime work.
+// Space Complexity: O(N) - Allocates the boolean prime array of length N + 1 (O(N) auxiliary space) and the returned result array of O(N / log N) primes.
 ```
 
 > **Interactive animation:** `my-t45-q03`
@@ -27414,8 +26635,8 @@ def find_all_primes(n):
 # Test case: all prime numbers up to 10
 print(find_all_primes(10))  # [2, 3, 5, 7]
 
-# Time Complexity: O(N log log N) - Sum of N/p over primes p <= sqrt(N) converges to O(N log log N)
-# Space Complexity: O(N) - Boolean list `prime` of size N + 1
+# Time Complexity: O(N log log N) - Marks composite multiples in range(p * p, n + 1, p) for each prime p <= sqrt(N), summing N/p to O(N log log N) alongside the O(N) final list comprehension.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for the boolean list prime of length N + 1, plus O(N / log N) output space for the returned prime list.
 ```
 
 ```javascript
@@ -27474,20 +26695,13 @@ function findAllPrimes(n) {
 console.log(findAllPrimes(7)); // [2, 3, 5, 7]
 console.log(findAllPrimes(12)); // [2, 3, 5, 7, 11]
 
-/**
- * Complexity Analysis
- * -------------------
- * Time Complexity: O(n * log(log(n)))
- * - The inner loop runs n/2 + n/3 + n/5 + ... times, which follows the harmonic series of primes.
- * - This mathematical series converges to n * log(log(n)).
- * * Space Complexity: O(n)
- * - We allocate an array of size n + 1 to store the boolean status of every number.
- */
+// Time Complexity: O(N log log N) - Allocating primes and reducing indices take O(N), while the inner loop j += i from i * i across primes i <= sqrt(N) runs in O(N log log N) time.
+// Space Complexity: O(N) - Allocates the boolean primes array of size N + 1 (O(N) auxiliary space) plus the reduced output array of O(N / log N) prime numbers.
 ```
 
 > **Interactive animation:** `my-t45-q04`
 
-5. Print Pascal Triangle (nCr % M) | 2D Arrays **T(N^2), S(N^2)** | nCr formula **T(N^2), S(1)**
+5. Print Pascal Triangle (nCr % M) | 2D Arrays **T(N^2), S(N^2)** | Single Row nCr **T(N), S(1) aux** | Full Triangle nCr **T(N^2), S(1) aux**
 
 #### 1. Pascal Triangle using 2D Arrays
 
@@ -27529,8 +26743,8 @@ def generate_pascal_triangle(num_rows):
 print(generate_pascal_triangle(5))
 # [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]
 
-# Time Complexity: O(num_rows^2) - Row i does O(i) work; total is 1 + 2 + ... + num_rows = O(num_rows^2)
-# Space Complexity: O(num_rows^2) - Storing all num_rows * (num_rows + 1) / 2 elements in `triangle`
+# Time Complexity: O(N^2) - Outer loop over N = num_rows rows and inner loop computing i - 1 interior sums per row perform 1 + 2 + ... + N = O(N^2) additions.
+# Space Complexity: O(1) auxiliary, O(N^2) total - Stores N * (N + 1) / 2 integers in the returned 2D triangle list (which also serves as the DP lookup for the previous row), using O(1) extra scalar variables.
 ```
 
 ```javascript
@@ -27587,17 +26801,8 @@ console.log(printPascalTriangle(5));
 //   [1, 4, 6, 4, 1]
 // ]
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity: O(n^2)
- * - We have nested loops. The outer loop runs 'n' times.
- * - The inner loop runs 'i' times for each iteration of the outer loop (where i goes from 0 to n-1).
- * - Total iterations is roughly sum of 1 to n, which is n(n+1)/2.
- *
- * Space Complexity: O(n^2)
- * - We create a 2D array of size n x n to store the triangle values.
- */
+// Time Complexity: O(N^2) - Allocating the n x n zero-filled matrix and computing interior recurrence cells across rows i = 0..n-1 and columns j = 1..i-1 both take O(N^2) time.
+// Space Complexity: O(N^2) - Allocates and returns an n x n 2D matrix pascal containing N^2 numbers (O(1) extra scalars beyond the returned matrix).
 ```
 
 #### 2. Using nCr Formula
@@ -27635,12 +26840,8 @@ def pascal_row_ncr(n):
 # Example: generate the 4th row (0-indexed), which has 5 elements
 print(pascal_row_ncr(4))  # [1, 4, 6, 4, 1]
 
-# Complexity Analysis:
-# Time Complexity: O(N)
-# - The loop runs N times, doing O(1) arithmetic per element in the row.
-# Space Complexity: O(1) excluding output
-# - Only a constant number of helper variables (`val`, `k`) are used beyond
-#   the output list `row` of size N + 1.
+# Time Complexity: O(N) - Single loop from k = 1 to n computes each consecutive binomial coefficient C(n, k) from val in O(1) arithmetic operations.
+# Space Complexity: O(1) auxiliary, O(N) total - Uses only scalar variables (val, k) beyond the returned row list of length N + 1.
 ```
 
 ```javascript
@@ -27695,14 +26896,8 @@ printPascalTriangleNCr(5);
 // 1 3 3 1
 // 1 4 6 4 1
 
-/*
- * Time Complexity: O(n^2)
- * The outer loop runs 'n' times. The inner loop runs 'i + 1' times for each row 'i'.
- * The total number of iterations is the sum of integers from 1 to n, which is n*(n+1)/2.
- * * Space Complexity: O(1)
- * We are not using any extra data structure (like arrays or matrices) to store the triangle values.
- * We only use a few variables (val, i, j) for calculations and print directly to the console.
- */
+// Time Complexity: O(N^2) - Nested loops over i = 0..n-1 and j = 0..i execute n * (n + 1) / 2 iterations, computing and printing each binomial coefficient in O(1) time.
+// Space Complexity: O(1) - Streams each value directly via process.stdout.write using only three scalar variables (i, j, val) with no array or matrix storage.
 ```
 
 #### 3. Full Pascal Triangle using nCr Formula
@@ -27731,11 +26926,8 @@ def get_pascal_triangle_rows(num_rows):
 # [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]
 print(get_pascal_triangle_rows(5))
 
-# Complexity Analysis:
-# Time Complexity: O(N^2), where N = num_rows
-# - Row r takes O(r + 1) time, so total work is 1 + 2 + ... + N = N * (N + 1) / 2.
-# Space Complexity: O(N^2) for the returned triangle (O(1) auxiliary space
-# excluding the output list `res`).
+# Time Complexity: O(N^2) - Calls pascal_row_ncr(r) in O(r + 1) time for each row r from 0 to num_rows - 1, totaling 1 + 2 + ... + N = O(N^2) operations.
+# Space Complexity: O(1) auxiliary, O(N^2) total - Uses O(1) auxiliary scalar variables while constructing the returned 2D list res of N * (N + 1) / 2 integers.
 ```
 
 ```javascript
@@ -27790,21 +26982,8 @@ function printPascalOptimized(numRows) {
 // Example: Print 5 rows
 printPascalOptimized(5);
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(N^2)
- * - The outer loop runs 'N' times (where N is numRows).
- * - The inner loop runs 'i' times for each row (1 + 2 + 3 + ... + N).
- * - The total number of iterations is the sum of the first N integers: N*(N+1)/2.
- * - This simplifies to O(N^2).
- *
- * Space Complexity: O(1)
- * - We are not using any auxiliary data structures (like arrays or matrices) to store
- * intermediate results or the triangle structure.
- * - We only use a few variables (line, i, currentVal) to calculate values on the fly.
- * - Note: This excludes the space required for the output buffer.
- */
+// Time Complexity: O(N^2) - Outer loop (line = 1..numRows) and inner loop (i = 1..line) perform N * (N + 1) / 2 constant-time nCr recurrence updates and stdout writes.
+// Space Complexity: O(1) - Prints coefficients on the fly using only scalar variables (line, i, currentVal) without allocating any row or matrix arrays.
 ```
 
 > **Interactive animation:** `my-t45-q05`
@@ -27817,7 +26996,7 @@ printPascalOptimized(5);
 
 ### Questions
 
-1. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
+1. Check pair with given sum exists in a sorted array having distinct elements | Brute Force **T(N^2), S(1)** | Binary Search **T(N log N), S(1)** | Hash Set **T(N), S(N)** | Two Pointers **T(N), S(1)**
 
 ```text
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
@@ -27854,18 +27033,15 @@ print(pair_sum_brute([1, 2, 3, 4, 5], 6))   # Output: True
 print(pair_sum_brute([1, 2, 3, 4, 5], 10))  # Output: False
 print(pair_sum_brute([3], 6))               # Output: False
 
-
-# Complexity Analysis:
-# Time Complexity: O(N^2)
-# - Checks up to N * (N - 1) / 2 pairs in the worst case.
-# Space Complexity: O(1)
-# - Uses only a fixed number of loop variables with no extra data structures.
+# Time Complexity: O(N^2) - Nested loops over i in 0..n-1 and j in i+1..n-1 check up to N * (N - 1) / 2 distinct pairs in arr in the worst case.
+# Space Complexity: O(1) - Uses only scalar variables (n, i, j) with no auxiliary collections.
 ```
 
 ```javascript
 // Using Brute Force:
-// Time Complexity: O(n^2)
-// Space Complexity: O(1)
+
+// Time Complexity: O(N^2) - Brute-force pair-sum approach (stub header for nested loops over all i < j pairs) evaluates up to N * (N - 1) / 2 element pairs.
+// Space Complexity: O(1) - Brute-force nested-loop scan requires only constant scalar loop indices with no auxiliary data structures.
 ```
 
 #### 2. Using Binary Search
@@ -27920,20 +27096,16 @@ print(pair_sum_bs([3], 6))               # Output: False
 # pair_sum_bs([1, 2, 3, 4, 5], 6)  -> True  (1 + 5 = 6, or 2 + 4 = 6)
 # pair_sum_bs([1, 2, 3, 4, 5], 10) -> False (largest pair is 4 + 5 = 9)
 # pair_sum_bs([3], 6)              -> False (cannot pair element with itself)
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n log n)
-# - The outer loop runs at most `n` times, and each binary search takes O(log n).
-#
-# Space Complexity: O(1)
-# - Only scalar variables (`i`, `num`, `comp`, `lo`, `hi`, `mid`) are used.
+
+# Time Complexity: O(N log N) - Outer enumerate(arr) loop runs up to N times and each iteration performs an O(log N) binary search over arr[i + 1 .. N - 1] for comp = target - num.
+# Space Complexity: O(1) - Uses only scalar variables (i, num, comp, lo, hi, mid) without slicing arr or using recursion.
 ```
 
 ```javascript
 // Using Binary Search:
-// Time Complexity: O(n log n)
-// Space Complexity: O(1)
+
+// Time Complexity: O(N log N) - Binary-search pair-sum approach (stub header) fixes each of N elements and binary-searches the sorted suffix i + 1 .. N - 1 in O(log N) time.
+// Space Complexity: O(1) - Iterative binary search over index bounds uses only constant scalar pointer variables.
 ```
 
 #### 3. Using Hash Set
@@ -27977,20 +27149,16 @@ print(pair_sum_set([3], 6))               # Output: False
 # pair_sum_set([4, 1, 5, 2, 3], 6)  -> True  (4 + 2 = 6, works even when unsorted)
 # pair_sum_set([1, 2, 3, 4, 5], 10) -> False
 # pair_sum_set([3], 6)              -> False (3 is checked before being added to `seen`)
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n)
-# - Single pass over `arr` with O(1) average-case set lookup and insertion per element.
-#
-# Space Complexity: O(n)
-# - In the worst case (no pair found), `seen` stores up to `n` elements.
+
+# Time Complexity: O(N) - Single loop over N elements in arr performing one O(1) average 'target - num in seen' hash lookup and one seen.add(num) insertion per element.
+# Space Complexity: O(N) - The seen hash set stores up to N visited numbers in the worst case when no matching pair exists.
 ```
 
 ```javascript
 // Using Hash Set:
-// Time Complexity: O(n)
-// Space Complexity: O(n)
+
+// Time Complexity: O(N) - Hash-set pair-sum approach (stub header) scans N elements once with O(1) average complement lookup and insertion per element.
+// Space Complexity: O(N) - Stores up to N previously visited array elements inside the auxiliary Set in the worst case.
 ```
 
 #### 4. Using Two Pointers
@@ -28049,15 +27217,9 @@ print(pair_sum_two_pointers([1, 2, 3, 4, 5], 10))  # Output: False
 # Examples:
 # pair_sum_two_pointers([1, 2, 3, 4, 5], 6)  -> True
 # pair_sum_two_pointers([1, 2, 3, 4, 5], 10) -> False
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n)
-# - Each element is visited at most once as `lo` only moves right and `hi` only
-#   moves left until they meet.
-#
-# Space Complexity: O(1)
-# - Uses only a constant number of scalar variables (`lo`, `hi`, `s`).
+
+# Time Complexity: O(N) - While lo < hi, each comparison either increments lo or decrements hi, advancing pointers toward each other across at most N - 1 steps.
+# Space Complexity: O(1) - Uses only three scalar variables (lo, hi, s) operating directly on the sorted input list.
 ```
 
 ```javascript
@@ -28130,23 +27292,13 @@ function hasPairWithSum(arr, k) {
 console.log(hasPairWithSum([1, 2, 3, 4, 5], 6)); // true
 console.log(hasPairWithSum([1, 2, 3, 4, 5], 10)); // false
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(n)
- * - We touch each element at most once. The 'left' pointer only moves right, and
- * the 'right' pointer only moves left. In the worst case, we traverse the entire
- * array once.
- *
- * Space Complexity: O(1)
- * - We only use a constant amount of extra space for variables ('left', 'right', 'sum')
- * regardless of the input array size. We operate in-place.
- */
+// Time Complexity: O(N) - In while (left < right), left only increments and right only decrements, touching at most N elements before meeting or finding sum === k.
+// Space Complexity: O(1) - Uses only three scalar variables (left, right, sum) in-place on the sorted array arr.
 ```
 
 > **Interactive animation:** `my-t46-q01`
 
-2. Print Valid Parenthesis | Backtracking **T(4^N / sqrt(N)), S(N)**
+2. Print Valid Parenthesis | Backtracking / Stack **T(4^N / sqrt(N)), S(N)** depth (**S(N^2)** with prefix copies; **S(4^N / sqrt(N))** with output) | DP **T(4^N / sqrt(N)), S(4^N / sqrt(N))**
 
 ```text
 Given an integer A pairs of parentheses, write a function to generate all combinations of well-formed parentheses of length 2 * A.
@@ -28220,16 +27372,9 @@ print(gen_parens_proactive(0))  # Output: ['']
 # gen_parens_proactive(2) -> ['(())', '()()']
 # gen_parens_proactive(3) -> ['((()))', '(()())', '(())()', '()(())', '()()()']
 # gen_parens_proactive(0) -> ['']
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(4^n / sqrt(n))
-# - The number of valid combinations for `n` pairs is the n-th Catalan number
-#   C(n) = (2n)! / ((n + 1)! * n!), which grows asymptotically as O(4^n / n^(3/2)).
-# - Building/copying strings of length 2n at leaves brings total work to O(4^n / sqrt(n)).
-#
-# Space Complexity: O(n) auxiliary recursion stack (O(4^n / sqrt(n)) including `res`)
-# - Maximum recursion depth is `2 * n`, so the call stack takes O(n) space.
+
+# Time Complexity: O(4^n / sqrt(n)) - Proactive DFS visits O(4^n / n^(3/2)) valid Catalan prefix states and performs O(n) string concatenation s + '(' / s + ')' along paths of length 2n.
+# Space Complexity: O(n^2) auxiliary, O(4^n / sqrt(n)) total - Recursion reaches depth 2n (O(n) frames) holding distinct immutable prefix copies s of lengths 0..2n (O(n^2) auxiliary), plus O(4^n / sqrt(n)) for res.
 ```
 
 ```javascript
@@ -28290,19 +27435,8 @@ function printValidParenthesis(A) {
 printValidParenthesis(2); // (()), ()()
 printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(4^n / sqrt(n))
- * - The number of valid parenthesis combinations for 'n' pairs is the n-th Catalan number.
- * - Asymptotically, the Catalan number grows as 4^n / (n^(3/2)).
- * - Since we generate every valid string exactly once, the time complexity is proportional to this number.
- *
- * Space Complexity: O(n)
- * - This is determined by the maximum depth of the recursion stack.
- * - In the worst case, the recursion goes to a depth of 2 * n (the length of the string).
- * - Therefore, the space required for the call stack is linear with respect to n.
- */
+// Time Complexity: O(4^N / sqrt(N)) - proactiveGenerate explores O(4^A / A^(3/2)) valid Catalan prefix nodes (N = A pairs) with O(A) string concatenation and console.log output at leaves.
+// Space Complexity: O(N^2) auxiliary (O(N) stack depth) - Recursion stack reaches depth 2 * A (O(N) frames for N = A pairs), holding prefix strings currentString of lengths 0..2A (O(N^2) string copies, no output array).
 ```
 
 #### Recursive Reactive Approach
@@ -28366,17 +27500,9 @@ print(gen_parens_reactive(0))  # Output: ['']
 # gen_parens_reactive(2) -> ['(())', '()()']
 # gen_parens_reactive(3) -> ['((()))', '(()())', '(())()', '()(())', '()()()']
 # gen_parens_reactive(0) -> ['']
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(4^n / sqrt(n))
-# - Every valid prefix of the Catalan tree spawns two calls, and invalid ones
-#   prune immediately at the next level; `s.count(...)` adds an O(n) factor per
-#   node, matching the O(4^n / sqrt(n)) Catalan bound (with higher constant factor
-#   than passing `o` and `c` directly).
-#
-# Space Complexity: O(n) auxiliary recursion stack (O(4^n / sqrt(n)) including `res`)
-# - Maximum recursion depth is `2 * n + 1`, requiring O(n) call-stack space.
+
+# Time Complexity: O(4^n / sqrt(n)) - Visits O(4^n / n^(3/2)) valid prefixes (plus immediately pruned children) and runs O(n) s.count('('), s.count(')'), and string concatenation per call.
+# Space Complexity: O(n^2) auxiliary, O(4^n / sqrt(n)) total - Call stack reaches depth 2n + 1 (O(n) frames) holding immutable prefix copies s of lengths up to 2n + 1 (O(n^2) auxiliary), plus O(4^n / sqrt(n)) for res.
 ```
 
 ```javascript
@@ -28451,30 +27577,10 @@ function printValidParenthesisReactive(A) {
 printValidParenthesisReactive(2); // (()), ()()
 
 // Test case 2: Generate all valid combinations for 3 pairs of parentheses
-printValidParenthesisReactive(3); // ((())), (()()), (())(), ()((), ()()()
+printValidParenthesisReactive(3); // ((())), (()()), (())(), ()(()), ()()()
 
-// Time Complexity: O(4^n / sqrt(n)) where n is the number of pairs of parentheses.
-// Space Complexity: O(n) for the recursion stack.
-
-/*
-COMPLEXITY ANALYSIS:
-====================
-TIME COMPLEXITY: O(4^n / sqrt(n)) or approximately O(2^(2n))
-- At each step, we make 2 recursive calls (add '(' or add ')')
-- Maximum depth of recursion is 2*n (for n pairs)
-- Not all branches reach the base case due to pruning
-- The actual number of valid combinations is the nth Catalan number: C(n) = (2n)! / ((n+1)! * n!)
-- This is bounded by 4^n / (n * sqrt(n))
-- Visiting each valid combination takes O(n) time to build the string
-- Overall: O(4^n / sqrt(n))
-
-SPACE COMPLEXITY: O(n)
-- Recursion stack depth is at most 2*n (maximum string length)
-- At each level, we store: openCount, closeCount, and currentString
-- currentString grows to maximum length of 2*n
-- No additional data structures used
-- Therefore, space complexity is O(n) where n is the number of pairs
-*/
+// Time Complexity: O(4^N / sqrt(N)) - reactiveGenerate visits O(4^A / A^(3/2)) valid prefix states (N = A pairs) plus immediately pruned children, doing O(A) string concatenation and printing.
+// Space Complexity: O(N^2) auxiliary (O(N) stack depth) - Recursion stack reaches depth 2 * A + 1 (O(N) frames for N = A pairs), storing prefix copies currentString of lengths 0..2A + 1 with no output list.
 ```
 
 #### Iterative Approach using Stack
@@ -28536,16 +27642,9 @@ print(gen_parens_stack(3))  # Output: ['((()))', '(()())', '(())()', '()(())', '
 # Examples:
 # gen_parens_stack(2) -> ['(())', '()()']
 # gen_parens_stack(3) -> ['((()))', '(()())', '(())()', '()(())', '()()()']
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(4^n / sqrt(n))
-# - Visits the exact same states as proactive recursive DFS (Catalan number nodes
-#   with O(n) string concatenation per leaf).
-#
-# Space Complexity: O(n) auxiliary stack space (O(4^n / sqrt(n)) including `res`)
-# - Along any DFS path of depth at most `2 * n`, the stack holds at most O(n)
-#   pending tuples simultaneously.
+
+# Time Complexity: O(4^n / sqrt(n)) - Iterative DFS pops O(4^n / n^(3/2)) valid Catalan states from stack, doing O(n) string concatenations s + ')' and s + '(' along depth-2n paths.
+# Space Complexity: O(n^2) auxiliary, O(4^n / sqrt(n)) total - Explicit stack holds at most O(n) pending (s, o, c) tuples simultaneously with prefix strings up to length 2n (O(n^2) auxiliary), plus O(4^n / sqrt(n)) in res.
 ```
 
 ```javascript
@@ -28618,18 +27717,8 @@ function printValidParenthesisIterative(A) {
 printValidParenthesisIterative(2); // (()), ()()
 printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(4^n / sqrt(n))
- * - Even though we are using a loop, we are still visiting every node in the recursion tree exactly once.
- * - The number of valid nodes is related to the n-th Catalan number.
- * * Space Complexity: O(n)
- * - The space is dictated by the size of the stack.
- * - In a Depth-First Search (DFS) on this specific tree, the stack only holds the path from the root to the current leaf/node.
- * - The maximum depth of the tree is 2 * A (the length of the string).
- * - Therefore, the maximum memory usage for the stack is linear O(n).
- */
+// Time Complexity: O(4^N / sqrt(N)) - Iterative DFS pops O(4^A / A^(3/2)) valid prefix states from stack (N = A pairs), doing O(A) string concatenation and console.log printing.
+// Space Complexity: O(N^2) auxiliary (O(N) stack size) - Explicit stack holds at most O(N) pending state objects along any depth-2A DFS path (N = A pairs), storing currentString copies up to length 2A.
 ```
 
 #### Dynamic Programming
@@ -28684,16 +27773,9 @@ print(gen_parens_dp(3))  # Output: ['()()()', '()(())', '(())()', '(()())', '(((
 # Examples:
 # gen_parens_dp(2) -> ['()()', '(())']
 # gen_parens_dp(3) -> ['()()()', '()(())', '(())()', '(()())', '((()))']
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(4^n / sqrt(n))
-# - Generates the n-th Catalan number of strings; each string of length 2n is
-#   built once via `f"({l}){r}"`.
-#
-# Space Complexity: O(4^n / sqrt(n))
-# - Higher auxiliary memory than backtracking because all intermediate tables
-#   `dp[0] ... dp[n - 1]` remain stored in memory alongside `dp[n]`.
+
+# Time Complexity: O(4^n / sqrt(n)) - Nested loops over i in 1..n and split j in 0..i-1 combine dp[j] x dp[i - 1 - j], building C_i strings of length 2i via f'({l}){r}' in O(4^n / sqrt(n)) total time.
+# Space Complexity: O(4^n / sqrt(n)) - Stores every intermediate Catalan string list dp[0]..dp[n - 1] alongside the final output list dp[n], totaling O(4^n / sqrt(n)) characters.
 ```
 
 ```javascript
@@ -28765,23 +27847,13 @@ function printValidParenthesisDP(A) {
 printValidParenthesisDP(2); // ()(), (())
 printValidParenthesisDP(3); // ()()(), ()(()), (())(), (()()), ((()))
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(4^n / sqrt(n))
- * - Similar to the backtracking approach, we generate the n-th Catalan number of strings.
- * - However, the constant factor is higher here due to string concatenation and nested loops.
- * * Space Complexity: O(4^n / sqrt(n))
- * - STRICTLY HIGHER than Backtracking.
- * - In backtracking, we only stored the stack (O(n)).
- * - In DP, we must store *all* intermediate results (dp[0], dp[1]... dp[n-1]) in memory to compute dp[n].
- * - This makes DP less memory efficient for this specific problem compared to backtracking.
- */
+// Time Complexity: O(4^N / sqrt(N)) - Bottom-up loops for i = 1..A and j = 0..i-1 take the Cartesian product dp[j] x dp[i - 1 - j] (N = A pairs), constructing and printing C_A length-2A strings.
+// Space Complexity: O(4^N / sqrt(N)) - Retains all intermediate arrays dp[0] through dp[A] in memory simultaneously, storing Sum_{i=0..A} (2i) * C_i = O(4^N / sqrt(N)) characters.
 ```
 
 > **Interactive animation:** `my-t46-q02`
 
-3. Print Pascal Triangle (nCr % M) | 2D Arrays **T(N^2), S(N^2)** | nCr formula **T(N^2), S(1)**
+3. Print Pascal Triangle (nCr % M) | 2D Arrays **T(N^2), S(N^2)** | Single Row nCr **T(N), S(1)** aux (**S(N)** output) | Full Triangle nCr **T(N^2), S(1)** aux (**S(N^2)** output)
 
 #### 1. Pascal Triangle using 2D Arrays
 
@@ -28835,15 +27907,9 @@ print(pascal_triangle_2d(5))  # Output: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [
 #   [1, 3, 3, 1],
 #   [1, 4, 6, 4, 1]
 # ]
-#
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n^2)
-# - Row `i` performs `max(0, i - 1)` additions and allocates `i + 1` elements,
-#   summing to `1 + 2 + ... + n = n(n + 1) / 2` total work.
-#
-# Space Complexity: O(n^2)
-# - Stores all `n(n + 1) / 2` entries of the triangle across `n` rows.
+
+# Time Complexity: O(n^2) - Outer loop runs i from 0 to n - 1, allocating [1] * (i + 1) and summing i - 1 interior entries from triangle[i - 1], totaling n * (n + 1) / 2 operations.
+# Space Complexity: O(1) auxiliary, O(n^2) total - Uses O(1) scalar indices (i, j) beyond the returned jagged 2D list triangle storing 1 + 2 + ... + n = n * (n + 1) / 2 integers.
 ```
 
 ```javascript
@@ -28900,17 +27966,8 @@ console.log(printPascalTriangle(5));
 //   [1, 4, 6, 4, 1]
 // ]
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity: O(n^2)
- * - We have nested loops. The outer loop runs 'n' times.
- * - The inner loop runs 'i' times for each iteration of the outer loop (where i goes from 0 to n-1).
- * - Total iterations is roughly sum of 1 to n, which is n(n+1)/2.
- *
- * Space Complexity: O(n^2)
- * - We create a 2D array of size n x n to store the triangle values.
- */
+// Time Complexity: O(n^2) - Allocates and zero-fills an n x n matrix in O(n^2), then nested loops over i in 0..n-1 and j in 1..i-1 compute n * (n - 1) / 2 interior entries modulo M.
+// Space Complexity: O(n^2) - Allocates and returns the n x n 2D array pascal (using O(n^2) space, with O(1) extra loop indices i and j).
 ```
 
 #### 2. Using nCr Formula
@@ -28964,17 +28021,12 @@ print(pascal_row_ncr_single(5))  # Output: [1, 5, 10, 10, 5, 1]
 #   k = 3: val = 6 * (4 - 3 + 1) // 3 = 4
 #   k = 4: val = 4 * (4 - 4 + 1) // 4 = 1
 
-# Time Complexity: O(n)
-# - The loop runs `n` times (from k = 1 to n), doing O(1) arithmetic per iteration.
-#
-# Space Complexity: O(n)
-# - Allocates and returns a list `row` of length `n + 1` (O(1) extra space beyond the output).
+# Time Complexity: O(n) - Pre-fills row of size n + 1 and runs a single loop for k from 1 to n updating val = val * (n - k + 1) // k (assuming word-sized integer arithmetic; bit-length grows to O(n) for large n).
+# Space Complexity: O(1) auxiliary, O(n) total - Uses only scalar variables (val, k) beyond the returned single-row list row of length n + 1.
 ```
 
 ```javascript
 // nCr = n! / (r! * (n - r)!)
-
-/*
  * Algorithm Explanation:
  * * This function generates Pascal's Triangle up to 'n' rows using an optimized mathematical approach
  * based on the Binomial Coefficient (nCr) formula.
@@ -29024,13 +28076,9 @@ printPascalTriangleNCr(5);
 // 1 4 6 4 1
 
 /*
- * Time Complexity: O(n^2)
- * The outer loop runs 'n' times. The inner loop runs 'i + 1' times for each row 'i'.
- * The total number of iterations is the sum of integers from 1 to n, which is n*(n+1)/2.
- * * Space Complexity: O(1)
- * We are not using any extra data structure (like arrays or matrices) to store the triangle values.
- * We only use a few variables (val, i, j) for calculations and print directly to the console.
- */
+
+// Time Complexity: O(n^2) - Outer loop runs i from 0 to n - 1 and inner loop runs j from 0 to i, printing and updating val in n * (n + 1) / 2 total O(1) arithmetic steps.
+// Space Complexity: O(1) - Prints coefficients directly via process.stdout.write using only three scalar variables (i, j, val) and no row/matrix storage.
 ```
 
 #### 3. Full Pascal Triangle using nCr Formula
@@ -29078,16 +28126,8 @@ print(pascal_triangle_ncr(5))  # Output: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], 
 #   [1, 4, 6, 4, 1]
 # ]
 
-# COMPLEXITY ANALYSIS:
-# --------------------
-# Time Complexity: O(n^2)
-# - Calls `pascal_row_ncr_single(i)` for `i` from 0 to n - 1.
-# - Each call takes O(i) time, so total work is 0 + 1 + 2 + ... + (n - 1) = n * (n - 1) / 2,
-#   which simplifies to O(n^2).
-#
-# Space Complexity: O(n^2)
-# - Stores and returns a 2D list containing 1 + 2 + ... + n = n * (n + 1) / 2 integers.
-# - Each row computation uses only O(1) extra auxiliary space beyond the output lists.
+# Time Complexity: O(n^2) - List comprehension calls pascal_row_ncr_single(i) for i in 0..n-1, where call i loops k in 1..i, summing to n * (n + 1) / 2 element computations.
+# Space Complexity: O(1) auxiliary, O(n^2) total - Each row uses O(1) extra scalars (val, k), while the returned 2D list stores all n * (n + 1) / 2 binomial coefficients across n rows.
 ```
 
 ```javascript
@@ -29142,21 +28182,8 @@ function printPascalOptimized(numRows) {
 // Example: Print 5 rows
 printPascalOptimized(5);
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity: O(N^2)
- * - The outer loop runs 'N' times (where N is numRows).
- * - The inner loop runs 'i' times for each row (1 + 2 + 3 + ... + N).
- * - The total number of iterations is the sum of the first N integers: N*(N+1)/2.
- * - This simplifies to O(N^2).
- *
- * Space Complexity: O(1)
- * - We are not using any auxiliary data structures (like arrays or matrices) to store
- * intermediate results or the triangle structure.
- * - We only use a few variables (line, i, currentVal) to calculate values on the fly.
- * - Note: This excludes the space required for the output buffer.
- */
+// Time Complexity: O(N^2) - Outer loop runs line from 1 to numRows (N) and inner loop runs i from 1 to line, executing N * (N + 1) / 2 constant-time print and nCr update steps.
+// Space Complexity: O(1) - Streams output directly via process.stdout.write using only scalar variables (line, currentVal, i) with no auxiliary arrays.
 ```
 
 > **Interactive animation:** `my-t46-q03`
@@ -29342,16 +28369,16 @@ Heap array (after heapify):
 Property check: every parent ≥ its children (max-heap order) and the shape is complete.
 
 ### Sorting Approaches Overview
-- **Naive Sorts**: Bubble Sort, Selection Sort, Insertion Sort
-  - Time Complexity: O(n²)
-  - Space: O(1)
-- **Efficient Sorts**: Merge Sort, QuickSort
-  - Time: O(n log n)
-  - Space: Merge → O(n), QuickSort → O(log n)
-- **Heap Sort**: Uses **binary heap** data structure.
-  - Time: O(n log n)
-  - Space: O(1)
-  - Not stable
+1. **Naive Sorts** (Bubble Sort, Selection Sort, Insertion Sort):
+   - **Time Complexity**: `O(n²)` average and worst case (`O(n)` best case on already-sorted input for Insertion Sort and early-exit Bubble Sort; `O(n²)` in all cases for Selection Sort).
+   - **Space Complexity**: `O(1)` auxiliary space (in-place swaps/shifts).
+2. **Efficient Divide-and-Conquer Sorts** (Merge Sort, QuickSort):
+   - **Merge Sort**: `O(n log n)` time in all cases (best, average, worst); `O(n)` auxiliary space for temporary merge buffers (stable).
+   - **QuickSort**: `O(n log n)` best/average time, `O(n²)` worst-case time on unbalanced pivot splits; `O(log n)` average recursion call-stack space (`O(n)` worst-case naive recursion stack without tail-call optimization).
+3. **Heap Sort** (uses **binary heap** data structure):
+   - **Time Complexity**: `O(n log n)` in all cases (`O(n)` bottom-up heap build + `n - 1` extractions at `O(log n)` each).
+   - **Space Complexity**: `O(1)` auxiliary space in-place when `down-heapify` is iterative (`O(log n)` call-stack space if `down-heapify` is recursive).
+   - **Stability**: Not stable.
 
 ### Heap Sort Using Max Heap
 Heap Sort can be done using either a **min-heap** or **max-heap**.
@@ -29361,7 +28388,7 @@ Here, we use a **max-heap** to sort in ascending order.
 - Extract max (root element) by swapping with last element and reducing heap size. Now last element is sorted.
 - Reduce heap size by 1 by ignoring last element (now sorted)
 - Then down-heapify the root to restore max-heap property → O(log n)
-- Repeat until array is sorted
+- Repeat `n - 1` times until array is sorted → **Total Time: O(n log n)**, **Auxiliary Space: O(1)** (iterative down-heapify) or **O(log n)** (recursive down-heapify)
 
 Initial array: `[13, 7, 6, 10, 5, 2, 1, 9, 14]`
 ```
@@ -29439,6 +28466,7 @@ To perform upheapify:
 - height of complete binary tree: log n
 
 TC: O(log n) ⇒ Insertion in Heap is O(log n)
+SC: O(1) auxiliary space for iterative upheapify (O(n) total to store the heap array)
 ```
 
 **Before insertion:**
@@ -29536,13 +28564,8 @@ def insert_min_heap(heap, val):
 h = [1, 5, 3, 7, 9, 8]
 print(insert_min_heap(h, 2))
 
-# Time Complexity: O(log N)
-# - A complete binary tree with N elements has height floor(log2 N).
-# - In the worst case (inserting a new minimum), the element bubbles up from a leaf to the root.
-#
-# Space Complexity: O(1)
-# - The bubble-up loop operates iteratively in place using only a few scalar variables (`curr`, `parent`),
-#   requiring no recursion stack or auxiliary data structures (O(N) total space for `heap` itself).
+# Time Complexity: O(log N) - heap.append(val) is O(1) amortized, and the while curr > 0 bubble-up loop halves curr via parent = (curr - 1) // 2 at most floor(log2 N) times.
+# Space Complexity: O(1) - Mutates the passed heap list in-place using only two scalar index variables (curr, parent) with no recursion (the N-element heap list itself occupies O(N) storage).
 ```
 
 ```javascript
@@ -29617,15 +28640,8 @@ insert(10); // Causes swaps to bubble up from the bottom to index 1.
 console.log(heap); // Min-heap array after all insertions
 // Expected: [5, 10, 20, 25, 12, 24, 22, 35, 94, 13]
 
-/* * Time Complexity: O(log N)
- * - The height of a complete binary tree with N nodes is log N.
- * - In the worst case (inserting a new minimum), the upheapify process traverses from the leaf to the root.
- * - Therefore, insertion takes logarithmic time relative to the number of elements.
- *
- * Space Complexity: O(1)
- * - The heap requires O(N) space to store the elements in the array.
- * - The iterative upheapify function uses O(1) auxiliary space (no recursion stack).
- */
+// Time Complexity: O(log N) per insert - insert(ele) pushes to heap in O(1) amortized time and upheapify() climbs ancestor indices Math.floor((i - 1) / 2) along tree height O(log N) (O(N log N) across N sequential inserts).
+// Space Complexity: O(1) auxiliary per insert (O(N) heap storage) - upheapify() runs iteratively with only two scalar indices (i, parent), while the module-level heap array stores N inserted elements.
 ```
 
 > **Interactive animation:** `my-t47-q01`
@@ -29659,6 +28675,7 @@ To perform downheapify:
 - height of complete binary tree: log n
 
 TC: O(log n) ⇒ Removal in Heap is O(log n)
+SC: O(1) auxiliary space for iterative downheapify (O(log n) if implemented recursively)
 ```
 
 **Before removal:**
@@ -29787,17 +28804,8 @@ def extract_min(heap):
 h = [1, 5, 3, 7, 9, 8]
 print(extract_min(h))  # 1
 
-# ==========================================
-# COMPLEXITY ANALYSIS
-# ==========================================
-# Time Complexity: O(log N)
-# - Popping the last element and overwriting `heap[0]` takes O(1) time.
-# - The iterative sift-down loop traverses at most the height of the complete binary tree,
-#   which is O(log N) for N elements.
-#
-# Space Complexity: O(1)
-# - Sifting down is implemented iteratively using a constant number of scalar variables
-#   (`min_val`, `curr`, `n`, `left`, `right`, `smallest`), with no recursion stack or extra arrays.
+# Time Complexity: O(log N) - Swaps the last element via heap.pop() into heap[0] in O(1), then the iterative sift-down loop descends at most the binary heap height floor(log2 N).
+# Space Complexity: O(1) - Operates iteratively in-place on heap using only six scalar variables (min_val, curr, n, left, right, smallest).
 ```
 
 ```javascript
@@ -29867,8 +28875,7 @@ function downheapify() {
 
     // Loop as long as the current node 'i' has at least a left child.
     // In a complete binary tree, if a node has no left child, it is a leaf.
-    const leftIndex = 2 * i + 1;
-    while (leftIndex < n) { // while left child exists
+    while (2 * i + 1 < n) { // while left child exists
 
         // Assume the current node 'i' is the smallest to start with.
         let minIndex = i;
@@ -29927,21 +28934,8 @@ console.log("Heap after removal:", heap);
 //    - 20 > 6 (swap with right child of index 1) -> [4, 6, 5, 11, 20, 7, 8]
 //    - Heap Property restored.
 
-/*
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- * * Time Complexity: O(log N)
- * - The remove() operation involves swapping elements and running downheapify().
- * - downheapify() traverses the height of the binary tree.
- * - Since a binary heap is a complete binary tree, the height is log N.
- * - Therefore, the time taken is proportional to the height: O(log N).
- * * Space Complexity: O(1)
- * - The downheapify() function is implemented iteratively using a while loop.
- * - It only uses a constant amount of extra space variables (i, n, minIndex, left, right).
- * - No recursion stack or auxiliary data structures are used.
- * ==========================================
- */
+// Time Complexity: O(log N) - remove() swaps index 0 with lastIndex and pops in O(1), then downheapify() descends at most floor(log2 N) levels comparing left and right children.
+// Space Complexity: O(1) - remove() and iterative downheapify() mutate heap in-place using only constant scalar variables (min, lastIndex, i, n, minIndex, left, right).
 ```
 
 > **Interactive animation:** `my-t47-q02`
@@ -30083,14 +29077,8 @@ print(builtin_heap.peek())  # Output: 1
 print(builtin_heap.pop())   # Output: 1
 print(builtin_heap.size())  # Output: 4
 
-
-# COMPLEXITY ANALYSIS:
-# Time Complexity:
-# - push(): O(log N) -> In the worst case, _bubble_up traverses from leaf to root (tree height).
-# - pop():  O(log N) -> In the worst case, _bubble_down traverses from root to leaf.
-# - peek() / size(): O(1) -> Direct index 0 / length lookup on the underlying list.
-# Space Complexity:
-# - O(N) -> Stores N elements in self.heap.
+# Time Complexity: O(log N) push/pop, O(1) peek/size - In both MinHeapBuiltin (heapq) and manual MinHeap, push/_bubble_up and pop/_bubble_down traverse at most tree height O(log N), while peek and size read index 0 and len in O(1).
+# Space Complexity: O(N) heap storage, O(1) auxiliary per operation - Stores N elements in self.heap for each instance, while iterative _bubble_up and _bubble_down use only scalar indices (idx, parent, n, left, right, smallest).
 ```
 
 ```javascript
@@ -30234,16 +29222,8 @@ console.log(minHeap.heap);         // Output: [10, 15, 20]
 //   /  \
 //  15  20
 
-/**
- * COMPLEXITY ANALYSIS:
- * * Time Complexity:
- * - insert(): O(log n) -> In worst case, we traverse from leaf to root (height of tree).
- * - extractMin(): O(log n) -> In worst case, we traverse from root to leaf.
- * - peek(): O(1) -> Accessing the first element of an array is constant time.
- * - heapifyUp / heapifyDown: O(log n) -> Proportional to the height of the tree.
- * * Space Complexity:
- * - O(n) -> We store 'n' elements in an array.
- */
+// Time Complexity: O(log N) insert/extractMin, O(1) peek/size - insert() calls heapifyUp() and extractMin() calls heapifyDown(), each traversing at most tree height O(log N); peek() and size() access this.heap[0] and length in O(1).
+// Space Complexity: O(N) heap storage, O(1) auxiliary per operation - this.heap stores N elements in an array, while iterative heapifyUp and heapifyDown use only scalar index variables (index, smallerChildIndex).
 ```
 
 > **Interactive animation:** `my-t47-q03`
@@ -30305,13 +29285,8 @@ for v in [5, 3, 8, 1, 2]:
 print(max_h.pop())  # Output: 8 (largest element)
 print(max_h.pop())  # Output: 5 (next largest element)
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity:
-# - push(): O(log N) -> heapq.heappush bubbles the negated value up at most the tree height.
-# - pop():  O(log N) -> heapq.heappop sinks the replacement root down at most the tree height.
-# - peek() / size(): O(1) -> Constant-time list index 0 access / len() check.
-# Space Complexity:
-# - O(N) -> Stores N negated elements in self.heap.
+# Time Complexity: O(log N) push/pop, O(1) peek/size - push negates val and calls heapq.heappush in O(log N), pop calls heapq.heappop and negates back in O(log N), and peek/size inspect self.heap[0] and len(self.heap) in O(1).
+# Space Complexity: O(N) heap storage, O(1) auxiliary per operation - self.heap stores N negated values in a Python list, and each heapq operation runs iteratively in O(1) auxiliary memory.
 ```
 
 ```javascript
@@ -30463,16 +29438,8 @@ console.log(maxHeap.heap);          // Output: [5, 1, 10]
 //   /  \
 //  1   10
 
-/**
- * COMPLEXITY ANALYSIS:
- * * TIME COMPLEXITY:
- * - insert(): O(log n) -> In the worst case, we traverse the height of the tree.
- * - extractMax(): O(log n) -> Requires heapifyDown, traversing tree height.
- * - peek(): O(1) -> Simple array access at index 0.
- * - getParent/ChildrenIndex: O(1) -> Basic arithmetic operations.
- * * SPACE COMPLEXITY:
- * - O(n) -> Where n is the number of elements stored in the heap array.
- */
+// Time Complexity: O(log N) insert/extractMax, O(1) peek/size - insert() runs heapifyUp() and extractMax() runs heapifyDown() along at most floor(log2 N) levels; peek() and size() read this.heap[0] and this.heap.length in O(1).
+// Space Complexity: O(N) heap storage, O(1) auxiliary per operation - this.heap holds N elements in a dynamic array, while iterative heapifyUp and heapifyDown use only scalar index variables (index, largerChildIndex).
 ```
 
 > **Interactive animation:** `my-t47-q04`
@@ -30535,15 +29502,8 @@ print(pq.poll())  # Output: 3
 print(pq.poll())  # Output: 7
 print(pq.size())  # Output: 1
 
-
-# COMPLEXITY ANALYSIS:
-# Time Complexity:
-# - add():      O(log N) -> Bubbles the inserted element up the height of the heap.
-# - poll():     O(log N) -> Sinks the new root down the height of the heap.
-# - peek():     O(1)     -> Direct access to self.heap[0].
-# - size() / is_empty(): O(1) -> len(self.heap) runs in constant time in Python.
-# Space Complexity:
-# - O(N) -> Stores N elements inside self.heap.
+# Time Complexity: O(log N) add/poll, O(1) peek/size/is_empty - add delegates to heapq.heappush and poll delegates to heapq.heappop (each O(log N)), while peek, size, and is_empty check self.heap[0] or len(self.heap) in O(1).
+# Space Complexity: O(N) queue storage, O(1) auxiliary per operation - self.heap stores N queued elements in a list, with O(1) auxiliary memory used per heapq push/pop call.
 ```
 
 ```javascript
@@ -30620,22 +29580,13 @@ console.log(pq.poll()); // 7
 // Output: 1 (Only the value 10 remains)
 console.log(pq.size()); // 1
 
-/**
- * COMPLEXITY ANALYSIS
- * -------------------
- * TIME COMPLEXITY:
- * - add(): O(log n) -> Because we may need to bubble the element up the height of the tree.
- * - poll(): O(log n) -> Because we must bubble the new root down the height of the tree.
- * - peek(): O(1) -> The minimum element is always at the root/index 0.
- * - size(): O(1) -> Usually tracked by a property or array length.
- * * SPACE COMPLEXITY:
- * - O(n) -> Where n is the number of elements stored in the priority queue.
- */
+// Time Complexity: O(log N) add/poll, O(1) peek/size/isEmpty - add(value) delegates to MinHeap.insert and poll() delegates to MinHeap.extractMin in O(log N) time, whereas peek(), size(), and isEmpty() run in O(1).
+// Space Complexity: O(N) queue storage, O(1) auxiliary per operation - The wrapped MinHeap instance this.heap stores N elements in its internal array using O(1) auxiliary variables per operation.
 ```
 
 > **Interactive animation:** `my-t47-q05`
 
-6. Connecting the ropes | Priority Queue **T(N log N), S(N)**
+6. Connecting the ropes | Insertion Sort **T(N^2), S(1)** | Priority Queue **T(N log N), S(N)** (**S(1)** aux if heapified in-place)
 
 ```text
 We are given an array that represents the size of different ropes. In a single operation, you can connect two ropes. Cost of connecting two ropes is sum of the length of ropes you are connecting. Find the minimum cost of connecting all the ropes.
@@ -30698,14 +29649,8 @@ def min_cost_connect_ropes_insertion_sort(ropes):
 # Step 3: connect 6 + 9 = 15 -> ropes: [15],      total_cost = 14 + 15 = 29
 print(min_cost_connect_ropes_insertion_sort([4, 3, 2, 6]))  # Output: 29
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N^2)
-# - Initial ropes.sort() takes O(N log N).
-# - The while loop runs N - 1 times; each iteration performs pop(0) (O(N) list shift),
-#   a linear scan of up to O(N) comparisons, and insert(i, cost) (O(N) list shift),
-#   yielding O(N^2) overall.
-# Space Complexity: O(1) auxiliary space
-# - Sorts and updates the ropes list in-place using only a few scalar variables.
+# Time Complexity: O(N^2) - Initial ropes.sort() takes O(N log N), then the while loop runs N - 1 iterations that each call ropes.pop(0) twice (O(N) shift), scan linearly, and call ropes.insert(i, cost) (O(N) shift).
+# Space Complexity: O(1) auxiliary (O(N) internal Timsort) - Mutates ropes in-place with scalar variables (total_cost, cost, inserted, i), though Python's ropes.sort() uses up to O(N) temporary Timsort merge memory.
 ```
 
 ```javascript
@@ -30782,15 +29727,8 @@ const ropes2 = [1, 2, 3, 4, 5];
 console.log("Minimum cost for [1, 2, 3, 4, 5]:", minCostToConnectRopes(ropes2));
 // Expected: 33
 
-/**
- * TIME COMPLEXITY: O(N^2)
- * The initial insertion sort takes O(N^2). Inside the while loop (which runs N-1 times),
- * we perform another insertion sort. While insertion sort is O(N) for a nearly sorted
- * array (which we have here), the cumulative complexity results in O(N^2).
- * * SPACE COMPLEXITY: O(1)
- * The algorithm sorts the array in-place (or modifies the existing array) and uses
- * a few auxiliary variables, requiring no extra space proportional to the input size.
- */
+// Time Complexity: O(N^2) - Initial insertionSort(ropes) takes O(N^2) worst-case time, and each of the N - 1 while iterations runs two O(N) ropes.shift() calls plus an O(N) insertionSort pass on the nearly sorted array.
+// Space Complexity: O(1) - Sorts and updates the ropes array in-place using only scalar variables (totalCost, first, second, currentCost, i, key, j).
 ```
 
 #### 2. Priority Queue
@@ -30887,19 +29825,8 @@ print(min_cost_to_connect_ropes([4, 3, 2, 6]))    # 29
 #   53 + 89 = 142 (cost 142), total = 224
 print(min_cost_to_connect_ropes([1, 2, 5, 10, 35, 89]))  # 224
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(N log N)
-#   - `heapq.heapify(lengths)` builds the initial min-heap in O(N) time.
-#   - The `while` loop runs N - 1 times; each iteration performs two `heappop`
-#     operations and one `heappush` operation, each taking O(log N) time.
-#   - Total: O(N) + O(N log N) = O(N log N).
-#
-# Space Complexity: O(1) in-place or O(N)
-#   - `heapq.heapify` mutates `lengths` in-place using O(1) auxiliary variables
-#     (`total`, `a`, `b`, `cost`), or O(N) if counting the input list storage.
-# ==============================================================================
+# Time Complexity: O(N log N) - heapq.heapify(lengths) builds the min-heap in O(N), and the while loop runs N - 1 merges that each perform two O(log N) heappop calls and one O(log N) heappush call.
+# Space Complexity: O(1) auxiliary (O(N) in-place on input) - heapq.heapify mutates lengths in-place using only scalar variables (total, a, b, cost) with no extra list allocated (O(N) if preserving the input requires a copy).
 ```
 
 ```javascript
@@ -31080,21 +30007,13 @@ console.log(minCostToConnectRopes([4, 3, 2, 6])); // 29
 console.log(minCostToConnectRopes([1, 2, 5, 10, 35, 89])); // 224
 console.log(minCostToConnectRopes([2, 2, 3, 3])); // 20
 
-/**
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(n log n)
- * - Inserting n elements into the heap takes O(n log n).
- * - The while loop runs n-1 times. Inside the loop, `poll()` and `add()`
- * both take O(log n), leading to O(n log n) for the connection phase.
- *
- * * Space Complexity: O(n)
- * - We store all n rope lengths in the priority queue (heap).
- */
+// Time Complexity: O(N log N) - Pushing all N lengths into pq takes O(N log N), and the while (pq.size() > 1) loop executes N - 1 iterations with two O(log N) pq.poll() calls and one O(log N) pq.add(cost) call each.
+// Space Complexity: O(N) - Allocates a new PriorityQueue instance whose internal array this.heap stores up to N rope lengths.
 ```
 
 > **Interactive animation:** `my-t47-q06`
 
-7. Build a Heap from Array **T(N), S(1)**
+7. Build a Heap from Array **T(N), S(1)** iterative (**S(log N)** recursive call stack)
 
 ```text
 Given an array A of N integers, convert that array into a min heap and return the array.
@@ -31176,19 +30095,8 @@ def build_min_heap(arr):
 # e.g., [-2, 11, 0, 13, 27, 31, 5, 19].
 print(build_min_heap([5, 13, -2, 11, 27, 31, 0, 19]))
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(N)
-#   - While a single `heapify` call takes O(log N) in the worst case (at the root),
-#     most nodes in a complete binary tree are near the bottom with small height.
-#   - Summing heights across all N // 2 non-leaf nodes converges to O(N), which
-#     is faster than inserting N elements one by one (O(N log N)).
-#
-# Space Complexity: O(1) auxiliary (plus O(log N) recursion stack for `heapify`)
-#   - The array is modified in-place with no extra heap array allocated.
-#   - Recursive `heapify` uses up to O(log N) call stack frames in the worst case.
-# ==============================================================================
+# Time Complexity: O(N) - Floyd's bottom-up loop calls heapify(arr, n, i) from index n // 2 - 1 down to 0; summing subtree heights across all internal nodes converges linearly to O(N).
+# Space Complexity: O(log N) - Modifies arr in-place without extra arrays, but recursive heapify(arr, n, smallest) descends up to the tree height, using O(log N) call-stack frames.
 ```
 
 ```javascript
@@ -31284,24 +30192,13 @@ function siftDown(heap, parent, heapSize) {
 const A = [5, 13, -2, 11, 27, 31, 0, 19];
 console.log(buildMinHeap(A)); // e.g. [-2, 5, 0, 11, 13, 31, 27, 19]
 
-/*
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- * * Time Complexity: O(n)
- * - While siftDown takes O(log n) time, buildMinHeap calls it on n/2 nodes.
- * - However, nodes at the bottom have height 0, and nodes at the top have height log n.
- * - The mathematical series sums to a linear bound O(n), making it more efficient
- * than inserting elements one by one into a heap (which would be O(n log n)).
- * * Space Complexity: O(1)
- * - The algorithm performs the heap construction in-place.
- * - No additional data structures (like a new array) are allocated relative to input size.
- */
+// Time Complexity: O(N) - Bottom-up loop runs siftDown(A, parent, n) from Math.floor(n / 2) - 1 down to 0; total work across node heights sums to O(N).
+// Space Complexity: O(1) - Transforms A in-place using an iterative while (true) loop in siftDown with only scalar indices (n, lastNonLeaf, parent, left, right, smallest).
 ```
 
 > **Interactive animation:** `my-t47-q07`
 
-8. Heap Queries | Min-Heap **T(Q log N), S(N)**
+8. Heap Queries | Min-Heap **T(Q log N), S(N)** aux (**S(N + Q)** with output)
 
 ```text
 You have an empty min heap. You are given an array A consisting of N queries. Let P denote A[i][0] and Q denote A[i][1].
@@ -31378,20 +30275,8 @@ print(process_heap_queries([[1, 5], [1, 3], [1, 1], [2], [2]]))    # Output: [1,
 #   - [2]    -> pop min    -> heap = [5], results = [-1, 2, 2]
 #   - [3]    -> peek min   -> results = [-1, 2, 2, 5]
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(Q log N)
-#   - Let Q = len(queries) be the number of queries and N be the maximum number
-#     of elements in `heap` at any point (N <= Q).
-#   - `op == 1` (`heappush`) and `op == 2` (`heappop`) take O(log N) time each.
-#   - `op == 3` (`heap[0]`) takes O(1) time.
-#   - Overall worst-case time across Q queries is O(Q log N).
-#
-# Space Complexity: O(N) for the heap (or O(N + Q) including `results`)
-#   - `heap` holds up to N elements -> O(N).
-#   - `results` holds up to Q entries if every query is op 2 or op 3 -> O(Q).
-# ==============================================================================
+# Time Complexity: O(Q log N) - Iterates through Q = len(queries) operations where op 1 (heappush) and op 2 (heappop) take O(log N) on a heap of size N <= Q and op 3 peeks heap[0] in O(1).
+# Space Complexity: O(N) auxiliary, O(N + Q) total - The heap list stores at most N <= Q active elements in O(N) auxiliary space, while the returned results list stores up to Q query answers.
 ```
 
 ```javascript
@@ -31522,16 +30407,8 @@ console.log(heapQueries([[1, -1], [2, 2], [2, 1], [1, -1]]));          // [-1, 1
 // Test Case 2: Push 5, 3, 1, then pop twice (returns 1 then 3)
 console.log(heapQueries([[2, 5], [2, 3], [2, 1], [1, -1], [1, -1]]));   // [1, 3]
 
-/**
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(M * log N)
- * - M is the number of queries in the input array A.
- * - Each push/pop operation on the heap takes O(log N) time, where N is the current
- * number of elements in the heap.
- * * Space Complexity: O(N + M)
- * - O(N) to store the elements within the MinHeap array.
- * - O(M) in the worst case for the 'result' array if every query is a pop operation.
- */
+// Time Complexity: O(M log N) - Processes M = A.length queries, performing O(log N) MinHeap.push or MinHeap.pop (with iterative siftUp/siftDown) on a heap containing at most N <= M elements.
+// Space Complexity: O(N) auxiliary, O(N + M) total - MinHeap.h holds up to N <= M inserted values in O(N) auxiliary space, and the returned result array collects up to M extract-min outputs.
 ```
 
 > **Interactive animation:** `my-t47-q08`
@@ -31589,19 +30466,8 @@ def build_min_heap_array(arr):
 # producing e.g. [-2, 1, 5, 9, 4, 6, 7].
 print(build_min_heap_array([9, 4, 7, 1, -2, 6, 5]))
 
-# ==============================================================================
-# COMPLEXITY ANALYSIS
-# ==============================================================================
-# Time Complexity: O(N)
-#   - `heapq.heapify` uses bottom-up sift-down construction (Floyd's algorithm).
-#   - Because most nodes sit near the bottom of the tree with small height,
-#     the sum of sift-down work across all N // 2 internal nodes converges to
-#     O(N), making it faster than N individual `heappush` calls (O(N log N)).
-#
-# Space Complexity: O(1) auxiliary
-#   - `heapq.heapify` rearranges elements directly inside `arr` in-place using
-#     an iterative C implementation, requiring no extra list or recursion stack.
-# ==============================================================================
+# Time Complexity: O(N) - heapq.heapify(arr) executes Floyd's bottom-up sift-down from len(arr) // 2 - 1 down to 0, whose bounded subtree-height sum runs in linear O(N) time.
+# Space Complexity: O(1) - heapq.heapify rearranges arr in-place using an iterative C sift-down loop with O(1) auxiliary memory and no recursion stack.
 ```
 
 ```javascript
@@ -31714,27 +30580,13 @@ buildMinHeap(minHeapArr); // Transform array into min-heap in-place
 console.log("MIN-HEAP (array):", minHeapArr);
 // Expected Output: [ 1, 3, 8, 6, 12, 19, 15, 10, 7 ] (or similar valid heap structure)
 
-/**
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- * * 1. TIME COMPLEXITY: O(n)
- * - The `downHeapifyMin` function takes O(h) time, where h is the height of the node.
- * - In `buildMinHeap`, we run this for n/2 nodes.
- * - However, most nodes are near the bottom (height 0 or 1). Only the root is at max height.
- * - The sum of heights in a complete binary tree converges to O(n) (specifically bounded by 2n).
- * - Therefore, building a heap is a linear time operation, strictly more efficient than O(n log n).
- * * 2. SPACE COMPLEXITY: O(1)
- * - The algorithm sorts the array in-place.
- * - We use an iterative `while` loop in `downHeapifyMin` instead of recursion,
- * so there is no additional call stack memory overhead.
- * - Only a few auxiliary variables (smallest, leftChildIndex, rightChildIndex) are used.
- */
+// Time Complexity: O(N) - buildMinHeap iterates i from Math.floor((n - 2) / 2) down to 0 calling downHeapifyMin(arr, i, n), whose work across tree levels sums to O(N).
+// Space Complexity: O(1) - buildMinHeap and iterative downHeapifyMin mutate arr in-place with O(1) scalar variables (note the driver demo allocates minHeapArr = [...input] in O(N) to preserve input).
 ```
 
 > **Interactive animation:** `my-t48-q01`
 
-2. Build a max-heap from an array | Down-Heapify-Max **T(N), S(1)**
+2. Build a max-heap from an array | Down-Heapify-Max **T(N), S(1)** iterative (**S(log N)** recursive)
 
 ```python
 # Algorithm Explanation (Bottom-Up Max-Heap Construction):
@@ -31790,13 +30642,8 @@ def build_max_heap(arr):
 # (Root at index 0 will be the maximum element, 17)
 print(build_max_heap([1, 3, 5, 4, 6, 13, 10, 9, 8, 15, 17]))
 
-# Complexity Analysis:
-# Time Complexity: O(N)
-# - Although a single `max_heapify` call is O(log N), most nodes are near the
-#   bottom of the tree and sift down very little; the total work sums to O(N).
-# Space Complexity: O(1)
-# - Rearranges `arr` in-place with no auxiliary array (note: recursive
-#   `max_heapify` uses up to O(log N) call stack frames in the worst case).
+# Time Complexity: O(N) - build_max_heap sifts down from index n // 2 - 1 to 0 via max_heapify; because most nodes have small height, total sift-down steps sum linearly to O(N).
+# Space Complexity: O(log N) - Rearranges arr in-place without extra arrays, but recursive max_heapify(arr, n, largest) uses up to O(log N) call-stack frames along the tree height.
 ```
 
 ```javascript
@@ -31889,21 +30736,13 @@ buildMaxHeap(maxHeapArr); // Transform array into max-heap in-place
 console.log("MAX-HEAP (array):", maxHeapArr);
 // Expected Output: [ 19, 12, 15, 7, 10, 1, 8, 3, 6 ] (Structure may vary slightly depending on swaps, but root must be 19)
 
-/*
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(n)
- * - Although heapify is O(log n), buildMaxHeap performs fewer operations for nodes
- * closer to the bottom. The mathematical summation converges to O(n) (linear time).
- * * Space Complexity: O(1)
- * - The algorithm sorts the heap in-place.
- * - The iterative implementation of downHeapifyMax avoids the stack space overhead
- * of recursion.
- */
+// Time Complexity: O(N) - buildMaxHeap loops i from Math.floor((n - 2) / 2) down to 0 calling iterative downHeapifyMax(arr, i, n), converging to O(N) total swaps and comparisons.
+// Space Complexity: O(1) - buildMaxHeap and iterative downHeapifyMax mutate arr in-place using only scalar indices (note the driver test copies [...input] in O(N) before calling buildMaxHeap).
 ```
 
 > **Interactive animation:** `my-t48-q02`
 
-3. Sort an Array | Heap Sort **T(N log N), S(1)**
+3. Sort an Array | Heap Sort **T(N log N), S(1)** iterative (**S(log N)** recursive)
 
 ```python
 # Algorithm Explanation (Heapsort):
@@ -31943,14 +30782,8 @@ def heap_sort(arr):
 # Example: sort an unsorted list in ascending order in-place
 print(heap_sort([12, 11, 13, 5, 6, 7]))  # [5, 6, 7, 11, 12, 13]
 
-# Complexity Analysis:
-# Time Complexity: O(N log N)
-# - Best, average, and worst cases are all O(N log N): building the heap takes
-#   O(N), followed by (N - 1) extractions that each call `max_heapify` in O(log N).
-# Space Complexity: O(1)
-# - Sorts the list in-place without allocating extra data structures (note:
-#   recursive `max_heapify` uses O(log N) call stack space; an iterative version
-#   is strictly O(1)).
+# Time Complexity: O(N log N) - Phase 1 builds the max-heap in O(N) across n // 2 internal nodes, and Phase 2 performs n - 1 swaps followed by O(log N) max_heapify(arr, i, 0) calls in all cases.
+# Space Complexity: O(log N) - Sorts arr in-place with no auxiliary arrays, using O(log N) call-stack frames when paired with recursive max_heapify from Q2 (or O(1) with an iterative max_heapify).
 ```
 
 ```javascript
@@ -32092,25 +30925,8 @@ heapSort(arr);
 console.log("\n--- Final Result ---"); // LOG
 console.log("Sorted:", arr); // [1, 2, 5, 6, 7, 9, 10, 13, 14]
 
-/**
- * ==========================================
- * COMPLEXITY ANALYSIS
- * ==========================================
- *
- * Time Complexity:
- * - Best Case: O(n log n) - Even if sorted, we build heap and extract.
- * - Average Case: O(n log n)
- * - Worst Case: O(n log n)
- * Explanation: Building the heap takes O(n). The extraction phase involves n-1 calls
- * to downHeapify, each taking O(log n) (the height of the tree).
- * Total = O(n) + O(n log n) ≈ O(n log n).
- *
- * Space Complexity:
- * - O(1) Auxiliary Space
- * Explanation: The sorting happens in-place within the input array.
- * No additional data structures are allocated proportional to input size.
- * ==========================================
- */
+// Time Complexity: O(N log N) - Building the max-heap takes O(N) (ignoring O(N) debug arr.join logging; Phase 2's debug arr.join inside the loop would add O(N^2) I/O, while core sorting runs N - 1 iterative O(log N) downHeapify calls in O(N log N)).
+// Space Complexity: O(1) - Core heapSort and iterative downHeapify sort arr in-place using only scalar variables (note the demonstration arr.join(', ') console logs allocate temporary O(N) strings).
 ```
 
 > **Interactive animation:** `my-t48-q03`
@@ -32197,12 +31013,8 @@ for x in [5, 15, 1, 3]:
 # Added 1, Median: 5.0   -> low: [5, 1], high: [15]      -> root of low is 5.0
 # Added 3, Median: 4.0   -> low: [3, 1], high: [5, 15]   -> average (3 + 5) / 2 = 4.0
 
-# COMPLEXITY ANALYSIS:
-# - Time Complexity:
-#   - add_num(num): O(log N) for heap push and optional rebalancing pop/push.
-#   - find_median(): O(1) to peek at the heap roots.
-#   - Total for N insertions: O(N log N).
-# - Space Complexity: O(N) to store all streamed elements across both heaps.
+# Time Complexity: O(log N) add_num, O(1) find_median - add_num pushes onto self.low or self.high and optionally rebalances with one heappop and heappush in O(log N) (O(N log N) for N stream items); find_median reads roots in O(1).
+# Space Complexity: O(N) - Stores all N streamed numbers partitioned across the two heap lists self.low and self.high.
 ```
 
 ```javascript
@@ -32370,27 +31182,13 @@ let mf = new MedianFinder();
  * Added 4, Median: 6       (low:[6,4,3], high:[9,10]) -> Max of low is 6
  */
 
-/*
- * COMPLEXITY ANALYSIS:
- * --------------------
- * Time Complexity:
- * - addNum(x): O(log N)
- * Insertion into a heap is O(log N). Rebalancing extracts and inserts,
- * which is also O(log N).
- * - findMedian(): O(1)
- * Accessing the root (peek) of a heap is constant time.
- * Total time complexity of MedianFinder operations is O(N log N) for N insertions.
- * Overall, each insertion and median retrieval is efficient.
- *
- * * Space Complexity:
- * - O(N)
- * We store every element of the stream exactly once across the two heaps.
- */
+// Time Complexity: O(log N) addNum, O(1) findMedian - addNum inserts into this.low (MaxHeap) or this.high (MinHeap) and rebalances via at most one extract and insert in O(log N); findMedian peeks heap roots in O(1).
+// Space Complexity: O(N) - Maintains all N streamed elements split evenly across the two array-backed heaps this.low.h and this.high.h.
 ```
 
 > **Interactive animation:** `my-t48-q04`
 
-5. Activity Selection Problem / Finish Maximum Jobs | Greedy Algorithm **T(N log N), S(1)**
+5. Activity Selection Problem / Finish Maximum Jobs | Greedy Algorithm **T(N log N), S(1)** extra scan (**S(N)** Timsort / output list)
 
 - Given start and end times, select max number of non-overlapping activities.
 - **Strategy**: Sort by end times, then pick compatible ones.
@@ -32437,9 +31235,8 @@ def max_activities(activities):
 # Optimal non-overlapping subset of size 4: [1, 4], [5, 7], [8, 11], [12, 16]
 print(max_activities([[1, 4], [3, 5], [0, 6], [5, 7], [3, 9], [5, 9], [6, 10], [8, 11], [8, 12], [2, 14], [12, 16]]))  # 4
 
-# COMPLEXITY ANALYSIS:
-# - Time Complexity: O(N log N) due to sorting the N activities; the linear scan takes O(N).
-# - Space Complexity: O(1) extra space (sorting is in-place; only constant auxiliary variables used).
+# Time Complexity: O(N log N) - activities.sort(key=lambda x: x[1]) takes O(N log N) time to sort N intervals by finish time, followed by a single O(N) greedy pass over indices 1..N-1.
+# Space Complexity: O(1) extra after sort (O(N) Timsort) - The greedy scan uses only scalar variables (count, last_end, i, start, end) on the in-place sorted list, while Python's Timsort internally uses up to O(N) temporary merge space.
 ```
 
 ```javascript
@@ -32457,7 +31254,7 @@ print(max_activities([[1, 4], [3, 5], [0, 6], [5, 7], [3, 9], [5, 9], [6, 10], [
  *   the last selected activity, then select it.
  *
  * Time Complexity:  O(n log n) (due to sorting)
- * Space Complexity: O(1) extra (excluding output array)
+ * Space Complexity: O(1) extra for greedy scan (O(n) including Timsort buffer and returned chosen array)
  */
 
 function activitySelection(intervals) {
@@ -32498,6 +31295,9 @@ console.log("Selected Activities:", activitySelection(activities));
  *   { start: 8, end: 9 }
  * ]
  */
+
+// Time Complexity: O(N log N) - intervals.sort((a, b) => a.end - b.end) sorts N intervals in O(N log N) time, and the subsequent for..of loop scans all N intervals once in O(N) time.
+// Space Complexity: O(1) extra scan, O(N) total - Greedy tracking uses O(1) scalar state (lastEnd), while V8's Timsort uses up to O(N) temporary sort space and the returned chosen array holds up to N selected intervals.
 ```
 
 > **Interactive animation:** `my-t48-q05`
@@ -32569,9 +31369,8 @@ for x in [10, 4, 15, 20, 0]:
 print(heapq.heappop(heap))  # 0 (smallest element in the heap)
 print(heapq.heappop(heap))  # 4 (next smallest element after 0 is removed)
 
-# COMPLEXITY ANALYSIS:
-# - Time Complexity: O(log N) per heappush / heappop; O(N log N) for inserting N elements.
-# - Space Complexity: O(N) to store N elements in the heap list.
+# Time Complexity: O(log N) per push/pop (O(N log N) for N items) - Each heapq.heappush(heap, x) and heapq.heappop(heap) sifts along the binary heap height in O(log N) time, totaling O(N log N) across N inserted elements.
+# Space Complexity: O(N) - The heap list stores up to N pushed elements in memory.
 ```
 
 ```javascript
@@ -32682,8 +31481,8 @@ const sampleJobs = [
 
 console.log(maximizeProfitWithinDeadlines(sampleJobs)); // 30
 
-// Time Complexity: O(n log n)
-// Space Complexity: O(n)
+// Time Complexity: O(N log N) - jobs.sort() by deadline takes O(N log N), each of N jobs performs chosenProfits.insert and at most one extractMin in O(log N), and reduce sums the heap in O(N).
+// Space Complexity: O(N) - chosenProfits.heap stores up to N selected job profits in the worst case (plus up to O(N) temporary buffer space inside V8's Timsort).
 ```
 
 > **Interactive animation:** `my-t48-q06`
@@ -32734,8 +31533,8 @@ function printNumbers(n) {
 
 printNumbers(5); // Output: 5 4 3 2 1
 
-// Time Complexity: O(n)
-// Space Complexity: O(n) - due to recursion stack
+// Time Complexity: O(n) - printNumbers(n) recurses linearly n times down to the base case n === 0, doing O(1) console.log work per call.
+// Space Complexity: O(n) - Recursion call stack reaches n + 1 frames from printNumbers(n) down to printNumbers(0).
 ```
 
 ```python
@@ -32753,8 +31552,8 @@ def print_numbers(n):
 
 print_numbers(5)  # Output: 5 4 3 2 1
 
-# Time Complexity: O(n)
-# Space Complexity: O(n) - due to recursion stack
+# Time Complexity: O(n) - print_numbers(n) makes n + 1 linear recursive calls down to n == 0 with O(1) print work per frame.
+# Space Complexity: O(n) - Python call stack holds n + 1 active frames until the base case n == 0 returns.
 ```
 
 ### Few List of Problems where DP can't be applied
@@ -32797,6 +31596,9 @@ function factorial(n) {
 // Example usage
 console.log(factorial(5)); // Output: 120
 console.log(factorial(0)); // Output: 1
+
+// Time Complexity: O(n) - factorial(n) makes a single chain of n recursive calls from n down to 1, performing one multiplication per call.
+// Space Complexity: O(n) - Recursion call stack grows to depth n while awaiting n * factorial(n - 1) across frames.
 ```
 
 ```python
@@ -32809,11 +31611,14 @@ def factorial(n):
 
 
 print(factorial(5))  # 120
+
+# Time Complexity: O(n) - factorial(n) recurses linearly from n down to 1, executing n multiplications (assuming word-sized integer arithmetic).
+# Space Complexity: O(n) - Recursion call stack holds n frames from factorial(n) down to factorial(1).
 ```
 
 ### Questions
 
-1. Fibonacci Numbers | Dynamic Programming (Top-Down & Bottom-Up) **T(N), S(N)**
+1. Fibonacci Numbers | Dynamic Programming (Top-Down & Bottom-Up) **T(N), S(N)** | Space-Optimized DP **T(N), S(1)**
 
 ```text
 Generate the Nth number in the Fibonacci sequence. The sequence starts with 0 and 1, and each subsequent number is the sum of the two preceding ones.
@@ -32898,8 +31703,8 @@ def fibonacci_memoized(n):
 # Example usage: the 10th Fibonacci number is 55.
 print(fibonacci_memoized(10))  # 55
 
-# Time Complexity: O(N) - Each Fibonacci number from 0 to N is computed only once.
-# Space Complexity: O(N) - For the recursion call stack and the `memo` dictionary.
+# Time Complexity: O(n) - Each Fibonacci index num in 2..n is solved once by solve(num) and cached in memo for O(1) average lookup on repeat visits.
+# Space Complexity: O(n) - Stores up to n - 1 entries in the memo dictionary plus O(n) maximum recursion call-stack depth.
 ```
 
 ```javascript
@@ -32944,6 +31749,9 @@ function fibonacciMemoized(n) {
 }
 
 console.log(fibonacciMemoized(8)); // expected output: 21
+
+// Time Complexity: O(n) - solve(num) computes each state in 0..n at most once, returning cached values from storage[num] in O(1) time.
+// Space Complexity: O(n) - Allocates the storage array of length n + 1 and uses up to O(n) frames on the recursion call stack.
 ```
 
 #### 2. Bottom-Up (Tabulation)
@@ -32977,8 +31785,8 @@ def fibonacci_tabulation(n):
 # Example usage: the 10th Fibonacci number is 55.
 print(fibonacci_tabulation(10))  # 55
 
-# Time Complexity: O(N) - A single loop runs from 2 to N.
-# Space Complexity: O(N) - A list `dp` of size N + 1 is used for storage.
+# Time Complexity: O(n) - Single for loop runs i from 2 to n, computing dp[i] = dp[i - 1] + dp[i - 2] in O(1) time per step.
+# Space Complexity: O(n) - Allocates the 1D dp list of length n + 1 to store Fibonacci values from 0 through n.
 ```
 
 ```javascript
@@ -33015,6 +31823,9 @@ function fibonacciTabulated(n) {
 
 // example usage
 console.log(fibonacciTabulated(8)); // expected output: 21
+
+// Time Complexity: O(n) - Single for loop iterates i from 2 to n, filling each dpTable[i] entry with one O(1) addition.
+// Space Complexity: O(n) - Allocates dpTable of size n + 1 to store intermediate Fibonacci numbers 0..n.
 ```
 
 #### Dry Run
@@ -33064,8 +31875,8 @@ def fibonacci_space_optimized(n):
 # Example usage: the 10th Fibonacci number is 55.
 print(fibonacci_space_optimized(10))  # 55
 
-# Time Complexity: O(N) - A single loop runs N - 1 times.
-# Space Complexity: O(1) - Only a fixed number of scalar variables (`prev2`, `prev1`, `curr`) are used.
+# Time Complexity: O(n) - Single loop iterates n - 1 times from 2 to n, updating rolling variables in O(1) arithmetic per iteration.
+# Space Complexity: O(1) - Uses only three scalar variables (prev2, prev1, curr) with no list or recursion stack.
 ```
 
 ```javascript
@@ -33106,6 +31917,9 @@ function fibonacciOptimized(n) {
 
 // example usage
 console.log(fibonacciOptimized(8)); // expected output: 21
+
+// Time Complexity: O(n) - Single for loop runs from i = 2 to n, performing constant-time addition and pointer shifts per step.
+// Space Complexity: O(1) - Maintains only fixed scalar variables (prev2, prev1, current, i) independent of n.
 ```
 
 > **Interactive animation:** `my-t49-q01`
@@ -33225,8 +32039,8 @@ def climb_stairs(n):
 print(climb_stairs(4))  # 5
 print(climb_stairs(5))  # 8
 
-# Time Complexity: O(N) - A single loop runs from 3 to N with O(1) work per iteration.
-# Space Complexity: O(1) - Only a fixed number of variables (`prev2`, `prev1`, `curr`) are used.
+# Time Complexity: O(n) - Iterates once from step 3 to n, computing curr = prev1 + prev2 in O(1) time per step.
+# Space Complexity: O(1) - Tracks only three rolling scalar variables (prev2, prev1, curr) instead of an O(n) DP list.
 ```
 
 ```javascript
@@ -33297,19 +32111,8 @@ function climbStairs(n) {
 // Execute the function with a test case of 4 stairs.
 console.log(climbStairs(4)); // output: 5
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * Time Complexity: O(n)
- * - The algorithm runs a single loop from i = 2 to n.
- * - The operations inside the loop (addition and variable assignment) are constant time O(1).
- * - Therefore, the time required grows linearly with the input n.
- *
- * Space Complexity: O(1)
- * - We are not using any data structures (like arrays) that grow with the input size.
- * - We only use a fixed number of variables (prev1, prev2, current, i) regardless of how large n is.
- * - This is an improvement over the standard Dynamic Programming approach which usually takes O(n) space.
- */
+// Time Complexity: O(n) - Single for loop runs i from 2 to n, updating current, prev2, and prev1 in O(1) time per iteration.
+// Space Complexity: O(1) - Uses only four scalar variables (prev2, prev1, current, i) with constant auxiliary memory.
 ```
 
 > **Interactive animation:** `my-t49-q02`
@@ -33425,8 +32228,8 @@ def num_squares_memo(n):
 print(num_squares_memo(12))  # 3 (4 + 4 + 4)
 print(num_squares_memo(13))  # 2 (4 + 9)
 
-# Time Complexity: O(N * sqrt(N)) - At most N unique subproblems, each iterating up to sqrt(N) squares.
-# Space Complexity: O(N) - For the `memo` dictionary and recursion call stack depth up to N.
+# Time Complexity: O(n * sqrt(n)) - Evaluates at most n distinct states num in 1..n cached in memo, each iterating i while i * i <= num (up to sqrt(n) steps).
+# Space Complexity: O(n) - memo stores up to n integer keys and solve(num - 1) recursion reaches up to O(n) call-stack depth.
 ```
 
 ```javascript
@@ -33505,16 +32308,8 @@ console.log(minSquaresMemoized(12)); // output: 3, since 12 = 4 + 4 + 4, 2^2 + 2
 console.log(minSquaresMemoized(13)); // output: 2 , since 13 = 9 + 4, 3^2 + 2^2
 console.log(minSquaresMemoized(27)); // output: 3 , since 27 = 9 + 9 + 9, 3^2 + 3^2 + 3^2
 
-/*
- * Time Complexity: O(n * sqrt(n))
- * - There are 'n' unique subproblems (states) from 1 to n.
- * - For each subproblem 'num', the for-loop runs 'sqrt(num)' times (since i*i <= num).
- * - Total operations roughly sum up to n * sqrt(n).
- *
- * Space Complexity: O(n)
- * - We use an array 'storage' of size 'n + 1' to store the results.
- * - Additionally, the recursion stack depth can go up to 'n' in the worst case (e.g., summing 1+1+1...).
- */
+// Time Complexity: O(n * sqrt(n)) - Computes at most n cached subproblems in storage, each looping i from 1 up to floor(sqrt(num)).
+// Space Complexity: O(n) - Allocates the storage array of size n + 1 plus up to O(n) recursion stack depth along i = 1 transitions.
 ```
 
 #### 2. Bottom-Up (Tabulation)
@@ -33577,9 +32372,8 @@ def num_squares_tab(n):
 print(num_squares_tab(12))  # 3 (4 + 4 + 4)
 print(num_squares_tab(13))  # 2 (4 + 9)
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N * sqrt(N)) - Outer loop runs N times; inner loop runs up to sqrt(i) times.
-# Space Complexity: O(N) - Linear space for the `dp` list of size N + 1.
+# Time Complexity: O(n * sqrt(n)) - Outer loop runs i from 1 to n and inner while loop tests floor(sqrt(i)) squares j * j <= i per state.
+# Space Complexity: O(n) - Allocates a 1D dp list of length n + 1 storing the minimum square count for every target 0..n.
 ```
 
 ```javascript
@@ -33653,18 +32447,8 @@ function minSquaresTabulated(n) {
 console.log(minSquaresTabulated(12)); // output: 3
 console.log(minSquaresTabulated(13)); // output: 2
 
-/*
- * COMPLEXITY ANALYSIS:
- *
- * 1. Time Complexity: O(n * sqrt(n))
- * - The outer loop runs 'n' times (from 1 to n).
- * - The inner loop runs 'sqrt(i)' times because j*j <= i implies j <= sqrt(i).
- * - Summing sqrt(i) for i=1 to n results in an upper bound of O(n * sqrt(n)).
- *
- * 2. Space Complexity: O(n)
- * - We allocate an array `dpTable` of size `n + 1` to store the sub-problems.
- * - This linear space is required for the tabulation approach.
- */
+// Time Complexity: O(n * sqrt(n)) - Outer loop iterates i from 1 to n while inner loop checks j from 1 to floor(sqrt(i)), summing to Theta(n * sqrt(n)) steps.
+// Space Complexity: O(n) - Allocates dpTable of length n + 1 to store optimal counts for subproblems 0..n.
 ```
 
 > **Interactive animation:** `my-t49-q03`
@@ -33778,8 +32562,8 @@ def rob_tabulation(nums):
 print(rob_tabulation([1, 2, 3, 1]))  # 4 (rob house 0 and house 2: 1 + 3)
 print(rob_tabulation([2, 7, 9, 3, 1]))  # 12 (rob houses 0, 2, and 4: 2 + 9 + 1)
 
-# Time Complexity: O(N) - Single pass through the `nums` list.
-# Space Complexity: O(N) - For storing the `dp` list of length N.
+# Time Complexity: O(n) - Single for loop visits each house index i from 2 to len(nums) - 1, performing O(1) max and addition operations.
+# Space Complexity: O(n) - Allocates a 1D dp list of size n = len(nums) storing maximum loot up to each house.
 ```
 
 ```javascript
@@ -33834,8 +32618,8 @@ console.log(houseRobberTabulation(houses1)); // Expected output: 12
 const houses2 = [10, 9, 7, 100];
 console.log(houseRobberTabulation(houses2)); // Expected output: 110
 
-// Time Complexity: O(N) because we iterate through the array once.
-// Space Complexity: O(N) for the DP array.
+// Time Complexity: O(n) - Iterates once through houseMoney from i = 2 to n - 1 with O(1) Math.max transitions per house.
+// Space Complexity: O(n) - Allocates the dp array of length n = houseMoney.length initialized with zeros.
 ```
 
 #### 2. Space Optimized DP
@@ -33880,8 +32664,8 @@ def rob(nums):
 print(rob([1, 2, 3, 1]))     # 4 (rob house 0 and house 2: 1 + 3)
 print(rob([2, 7, 9, 3, 1]))  # 12 (rob houses 0, 2, and 4: 2 + 9 + 1)
 
-# Time Complexity: O(N) - Single pass through the `nums` list.
-# Space Complexity: O(1) - Only constant extra variables (`prev2`, `prev1`, `curr`) are used.
+# Time Complexity: O(n) - Single pass over indices 2..len(nums) - 1 computing curr = max(prev1, prev2 + nums[i]) in O(1) time.
+# Space Complexity: O(1) - Maintains only three scalar variables (prev2, prev1, curr) with no auxiliary list.
 ```
 
 ```javascript
@@ -33934,13 +32718,13 @@ console.log(houseRobberSpaceOptimized(houses3)); // Expected output: 12
 const houses4 = [10, 9, 7, 100];
 console.log(houseRobberSpaceOptimized(houses4)); // Expected output: 110
 
-// Time Complexity: O(N) because we iterate through the array once.
-// Space Complexity: O(1) because we only use a few variables to store state.
+// Time Complexity: O(n) - Iterates once from i = 2 to n - 1 across houseMoney, updating rolling variables in O(1) time per house.
+// Space Complexity: O(1) - Uses only fixed scalar variables (n, prev2, prev1, currentMax, i) regardless of input length.
 ```
 
 > **Interactive animation:** `my-t50-q01`
 
-2. Unique Paths in a Grid | Memoization | 2D DP (Tabulation) **T(N * M), S(N * M)**
+2. Unique Paths in a Grid | Recursion **T(2^(N + M)), S(N + M)** | Memoization & 2D DP (Tabulation) **T(N * M), S(N * M)**
 
 ```text
 Given an `n x m` matrix, find the total number of unique paths from the top-left corner (0, 0) to the bottom-right corner (n-1, m-1). You can only move one step down or one step right at a time.
@@ -34037,8 +32821,8 @@ def unique_paths_recursive(m, n):
 # Note: This brute-force approach becomes very slow for larger grids due to overlapping subproblems.
 print(unique_paths_recursive(3, 7))  # 28
 
-# Time Complexity: O(2^(M + N)) - Exponential, as many subproblems are recomputed.
-# Space Complexity: O(M + N) - Maximum depth of the recursion call stack.
+# Time Complexity: O(2^(m + n)) - Unmemoized count_paths(i, j) branches into down and right calls at every cell, exploring Theta(C(m + n - 2, m - 1)) = O(2^(m + n)) paths.
+# Space Complexity: O(m + n) - Maximum recursion call-stack depth along any path from (0, 0) to out-of-bounds or (m - 1, n - 1) is m + n.
 ```
 
 ```javascript
@@ -34069,8 +32853,8 @@ function uniquePathsRecursive(n, m) {
 console.log(uniquePathsRecursive(3, 3)); // Expected output: 6
 // Note: This is very slow for larger grids due to re-computation.
 
-// Time Complexity: O(2^(n+m)) - Exponential, as many subproblems are re-solved.
-// Space Complexity: O(n+m) - For the recursion stack depth.
+// Time Complexity: O(2^(n + m)) - Brute-force countPaths(row, col) branches two ways (row - 1 and col - 1) without caching, recomputing overlapping cells exponentially.
+// Space Complexity: O(n + m) - Recursion call stack reaches at most n + m - 1 frames from (n - 1, m - 1) down to row === 0 or col === 0.
 ```
 
 #### 2. Memoization (Top-down DP)
@@ -34111,8 +32895,8 @@ def unique_paths_memo(m, n):
 # Example usage:
 print(unique_paths_memo(3, 7))  # 28
 
-# Time Complexity: O(M * N) - Each grid cell (i, j) is computed at most once.
-# Space Complexity: O(M * N) - For the `memo` dictionary and recursion call stack.
+# Time Complexity: O(m * n) - Each of the m * n grid coordinates (i, j) is computed at most once and cached in memo for O(1) average lookup.
+# Space Complexity: O(m * n) - memo dictionary stores up to m * n coordinate keys, dominating the O(m + n) recursion call-stack depth.
 ```
 
 ```javascript
@@ -34153,8 +32937,8 @@ function uniquePathsMemoization(n, m) {
 // Example usage:
 console.log(uniquePathsMemoization(3, 7)); // Expected output: 28
 
-// Time Complexity: O(n * m) - Each cell is computed only once.
-// Space Complexity: O(n * m) - For the memoization table and recursion stack.
+// Time Complexity: O(n * m) - Each cell (row, col) in the n x m grid is evaluated once and returned in O(1) from memo[row][col] thereafter.
+// Space Complexity: O(n * m) - Allocates an n x m 2D memo array plus O(n + m) recursion call-stack frames.
 ```
 
 #### 3. Tabulation (Bottom-up DP)
@@ -34188,8 +32972,8 @@ def unique_paths(m, n):
 print(unique_paths(3, 7))  # 28
 print(unique_paths(3, 2))  # 3
 
-# Time Complexity: O(M * N) - We iterate through every cell in the m x n grid.
-# Space Complexity: O(M * N) - For storing the 2D `dp` table.
+# Time Complexity: O(m * n) - Initializes the m x n table and runs nested loops over rows 1..m - 1 and columns 1..n - 1 doing O(1) additions.
+# Space Complexity: O(m * n) - Allocates an m x n 2D dp list storing path counts for every grid cell.
 ```
 
 ```javascript
@@ -34226,8 +33010,8 @@ function uniquePathsTabulation(n, m) {
 // Example usage:
 console.log(uniquePathsTabulation(3, 3)); // Expected output: 6
 
-// Time Complexity: O(n * m) - We iterate through the entire grid.
-// Space Complexity: O(n * m) - For the 2D DP array.
+// Time Complexity: O(n * m) - Nested loops visit every cell (row, col) in the n x m grid once, doing O(1) work per cell.
+// Space Complexity: O(n * m) - Allocates an n x m 2D dp array to store path counts across the entire grid.
 ```
 
 > **Interactive animation:** `my-t50-q02`
@@ -34325,8 +33109,8 @@ def count_digit_sum_memo(A, B):
 # Valid 2-digit numbers with digit sum 4: 13, 22, 31, 40
 print(count_digit_sum_memo(2, 4))  # Expected Output: 4 (13, 22, 31, 40)
 
-# Time Complexity: O(A * B * 10)  # Simplified: O(A * B)
-# Space Complexity: O(A * B)      # Memo dictionary + O(A) recursion call stack
+# Time Complexity: O(A * B) - Solves at most A * (B + 1) distinct (digits_left, sum_left) states cached in memo, each trying up to 10 digits (0..9).
+# Space Complexity: O(A * B) - memo dictionary stores up to A * (B + 1) state tuples plus O(A) recursion call-stack depth.
 ```
 
 ```javascript
@@ -34395,8 +33179,8 @@ function solution(A, B) {
 
 console.log(solution(2, 4)); // Expected Output: 4
 
-// Time Complexity: O(A * B)
-// Space Complexity: O(A * B)
+// Time Complexity: O(A * B) - Fills at most A * (B + 1) states in memo via countWays(len, target), looping over 10 digits (0..9) per unique state.
+// Space Complexity: O(A * B) - Allocates an (A + 1) x (B + 1) 2D memo array plus O(A) recursion call-stack depth.
 ```
 
 #### 2. Iterative DP with Space Optimization (Bottom-Up)
@@ -34461,8 +33245,8 @@ def count_digit_sum_iterative(A, B):
 # Valid 2-digit numbers with digit sum 4: 13, 22, 31, 40
 print(count_digit_sum_iterative(2, 4))  # Expected Output: 4
 
-# Time Complexity: O(A * B)
-# Space Complexity: O(B)
+# Time Complexity: O(A * B) - Outer loop runs A - 1 times and inner loop scans B + 1 sums, trying 10 digits (0..9) per reachable sum (10 * A * B operations).
+# Space Complexity: O(B) - Maintains only two 1D lists (dp and next_dp) of length B + 1 instead of a full 2D table.
 ```
 
 ```javascript
@@ -34509,8 +33293,8 @@ function solution(A, B) {
 
 console.log(solution(2, 4)); // Expected Output: 4
 
-// Time Complexity: O(A * B)
-// Space Complexity: O(B)
+// Time Complexity: O(A * B) - Nested loops run i from 2 to A, s from 0 to B, and d from 0 to 9, performing at most 10 * A * (B + 1) constant-time updates.
+// Space Complexity: O(B) - Keeps only two rolling 1D arrays (prev and curr) of length B + 1 at any iteration.
 ```
 
 > **Interactive animation:** `my-t50-q03`
@@ -34576,8 +33360,8 @@ def catalan_number(n):
 print(catalan_number(4))  # Expected Output: 14 (C_4)
 print(catalan_number(5))  # Expected Output: 42 (C_5)
 
-# Time Complexity: O(N^2) - Due to the nested loops.
-# Space Complexity: O(N) - For the DP array.
+# Time Complexity: O(n^2) - Outer loop runs i from 2 to n and inner loop sums j over 0..i - 1, executing n * (n + 1) / 2 - 1 multiplications.
+# Space Complexity: O(n) - Allocates a 1D dp list of length n + 1 storing Catalan values C_0 through C_n.
 ```
 
 ```javascript
@@ -34613,11 +33397,13 @@ console.log(`C_0: ${calculateCatalan(0)}`); // Expected output: 1
 console.log(`C_3: ${calculateCatalan(3)}`); // Expected output: 5
 console.log(`C_5: ${calculateCatalan(5)}`); // Expected output: 42
 
-// Time Complexity: O(N^2) - Due to the nested loops.
-// Space Complexity: O(N) - For the DP array.
+// Time Complexity: O(n^2) - Nested for loops iterate i from 2 to n and j from 0 to i - 1, performing Theta(n^2) multiply-accumulate steps.
+// Space Complexity: O(n) - Allocates the 1D catalan array of size n + 1 to store C_0..C_n.
 ```
 
 #### 2. Using Combinatorial Formula (Iterative)
+
+The Python implementation computes `C_n` in **O(N)** arithmetic steps and **O(1)** auxiliary variables via the multiplicative binomial recurrence `C(i) = C(i - 1) * (4 * i - 2) // (i + 1)`, whereas the JavaScript implementation demonstrates an alternative two-pointer (`p1`, `p2`) bottom-up DP summation taking **O(N^2)** time and **O(N)** space.
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -34657,13 +33443,8 @@ def catalan_formula(n):
 print(catalan_formula(4))  # Expected output: 14
 print(catalan_formula(5))  # Expected output: 42
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N)
-#   The loop runs n times, performing a constant number of arithmetic
-#   operations per iteration (assuming fixed-size integer ops; Python
-#   arbitrary-precision integers grow with C(n)).
-# Space Complexity: O(1)
-#   Only a single running accumulator variable 'c' and loop counter 'i' are used.
+# Time Complexity: O(n) - Single loop runs i from 1 to n applying c = c * (4 * i - 2) // (i + 1) (O(n) arithmetic ops; O(n^2) bit-ops as big-int C(n) grows to Theta(n) bits).
+# Space Complexity: O(1) - Uses only scalar accumulator c and loop variable i (O(1) auxiliary variables; O(n) bits to represent the big-integer result C(n)).
 ```
 
 ```javascript
@@ -34728,16 +33509,8 @@ console.log(getCatalanNumber(3)); // 5
 console.log(getCatalanNumber(5)); // 42
 console.log(getCatalanNumber(8)); // 1430
 
-/**
- * COMPLEXITY ANALYSIS:
- * * Time Complexity: O(n^2)
- * The outer loop runs (n-1) times. For every iteration 'i', the inner while loop
- * runs 'i' times. This results in a summation: 2 + 3 + ... + n, which simplifies
- * to quadratic time.
- * * Space Complexity: O(n)
- * We allocate a single-dimensional array 'c' of size (n + 1) to store the
- * intermediate results of the Catalan sequence.
-*/
+// Time Complexity: O(n^2) - Outer loop runs i from 2 to n and inner while (p2 >= 0) loop runs i times per step, totaling Theta(n^2) products.
+// Space Complexity: O(n) - Allocates a 1D array c of size n + 1 to store Catalan numbers C_0 through C_n.
 ```
 
 > **Interactive animation:** `my-t50-q04`
@@ -34838,12 +33611,8 @@ def num_trees(n):
 print(num_trees(3))  # Expected output: 5
 print(num_trees(4))  # Expected output: 14
 
-# COMPLEXITY ANALYSIS:
-# Time Complexity: O(N^2)
-#   The outer loop runs from 2 to n, and for each i the inner loop runs i times,
-#   resulting in O(N^2) total iterations.
-# Space Complexity: O(N)
-#   The 'dp' list stores (n + 1) intermediate Catalan / BST counts.
+# Time Complexity: O(n^2) - Outer loop runs i from 2 to n and inner loop tries all i root positions j in 1..i, performing Theta(n^2) steps.
+# Space Complexity: O(n) - Allocates the 1D dp list of length n + 1 storing unique BST counts for 0..n nodes.
 ```
 
 ```javascript
@@ -34891,8 +33660,8 @@ console.log(countUniqueBsts(0)); // Expected output: 1
 console.log(countUniqueBsts(1)); // Expected output: 1
 console.log(countUniqueBsts(4)); // Expected output: 14
 
-// Time Complexity: O(N^2)
-// Space Complexity: O(N)
+// Time Complexity: O(n^2) - Outer loop iterates i from 2 to n while inner loop sums over j in 0..i - 1 left-subtree sizes in Theta(n^2) total steps.
+// Space Complexity: O(n) - Allocates a 1D dp array of length n + 1 holding BST counts for 0..n nodes.
 ```
 
 > **Interactive animation:** `my-t50-q05`
@@ -34971,9 +33740,8 @@ print(count_unique_bsts(1))  # Output: 1
 print(count_unique_bsts(2))  # Output: 2
 print(count_unique_bsts(3))  # Output: 5
 
-# COMPLEXITY ANALYSIS (via num_trees):
-# Time Complexity: O(N^2) — nested loops over all left/right subtree partitions up to n
-# Space Complexity: O(N)  — DP list storing Catalan numbers for 0..n nodes
+# Time Complexity: O(n^2) - count_unique_bsts(n) delegates to num_trees(n), whose nested loops over i in 1..n and j in 0..i - 1 run n * (n + 1) / 2 iterations.
+# Space Complexity: O(n) - num_trees(n) allocates a 1D dp list of size n + 1 to store Catalan counts C_0..C_n.
 ```
 
 ```javascript
@@ -35028,13 +33796,13 @@ console.log(countUniqueBSTs(1)); // expected output: 1
 console.log(countUniqueBSTs(2)); // expected output: 2
 console.log(countUniqueBSTs(3)); // expected output: 5
 
-// Time Complexity: O(n^2)
-// Space Complexity: O(n)
+// Time Complexity: O(n^2) - Outer loop runs size from 1 to n and inner loop iterates leftSize from 0 to size - 1, doing Theta(n^2) operations.
+// Space Complexity: O(n) - Allocates the catalan array of size n + 1 storing counts for 0..n keys.
 ```
 
 > **Interactive animation:** `my-t50-q06`
 
-7. Max Sum Without Adjacent Elements | Dynamic Programming (House Robber on Column Max) **T(N), S(1)**
+7. Max Sum Without Adjacent Elements | Dynamic Programming (House Robber on Column Max) **T(N), S(N)** (Compressed Array) | **T(N), S(1)** (In-Place Rolling DP)
 
 ```text
 You are given a 2 × N grid of positive integers A.
@@ -35142,6 +33910,9 @@ def max_sum_adjacent(matrix):
 # Example usage:
 # col_max = [2, 3, 4, 5] -> best non-adjacent picks are column 1 (3) and column 3 (5) = 8
 print(max_sum_adjacent([[1, 2, 3, 4], [2, 3, 4, 5]]))  # 8 (3 + 5)
+
+# Time Complexity: O(n) - Builds col_max in one O(n) list comprehension over n columns and runs one O(n) House Robber pass from index 2 to n - 1.
+# Space Complexity: O(n) - Allocates the compressed col_max list of length n (while the rolling DP variables prev2, prev1, curr use O(1) extra space).
 ```
 
 ```javascript
@@ -35248,8 +34019,8 @@ const grid2 = [
 ];
 console.log(maxSumWithoutAdjacentIn2xNGrid(grid2)); // expected output: 8
 
-// Time Complexity: O(N)
-// Space Complexity: O(1)
+// Time Complexity: O(n) - Single loop scans columns col from 2 to numCols - 1, computing each column maximum and DP transition in O(1) time.
+// Space Complexity: O(1) - Computes per-column maxima on the fly using only scalar variables (prev2, prev1, bestHere, take, skip, current).
 ```
 
 > **Interactive animation:** `my-t50-q07`
@@ -35346,6 +34117,9 @@ def count_numbers_with_sum(A, B):
 # Example usage
 print(count_numbers_with_sum(2, 4))  # Output: 4
 print(count_numbers_with_sum(1, 3))  # Output: 1
+
+# Time Complexity: O(A * B) - Outer loop runs A - 1 times; each iteration builds prefix of length B + 1 and computes next_dp via O(1) range-sum lookups in O(B) time.
+# Space Complexity: O(B) - Maintains 1D lists dp, prefix, and next_dp each of size B + 1 rather than an A x B table.
 ```
 
 ```javascript
@@ -35446,8 +34220,8 @@ function countNDigitNumbersWithSum(totalDigits, targetSum) {
 console.log(countNDigitNumbersWithSum(2, 4)); // expected output: 4 (22, 31, 13, 40)
 console.log(countNDigitNumbersWithSum(1, 3)); // expected output: 1 (3)
 
-// Time Complexity: O(A * B)
-// Space Complexity: O(B)
+// Time Complexity: O(A * B) - Iterates pos from 2 to A, building prefix and dp_next across B + 1 sums in two O(B) passes per digit position.
+// Space Complexity: O(B) - Allocates 1D rolling arrays dp_prev, prefix, and dp_next of length B + 1.
 ```
 
 > **Interactive animation:** `my-t50-q08`
@@ -35469,13 +34243,13 @@ There are several variations of this problem:
 
 ### Questions
 
-1. Target Sum / Subset Sum Problem | Recursion **T(2^N), S(N)** | 2D DP **T(N * Target), S(N * Target)** | 1D DP **T(N * Target), S(Target)**
+1. Target Sum / Subset Sum Problem | Recursion **T(2^N), S(N)** | Memoization & 2D DP **T(N * Target), S(N * Target)** | 1D DP **T(N * Target), S(Target)**
 
 ```text
 You are given a set of non-negative integers and a target sum. The task is to determine whether there exists a subset of the given set whose sum is equal to the target sum.
 ```
 
-#### 1. Recursive (Brute-force)
+#### 1. Recursive (Brute-force & Top-Down Memoization)
 
 ```python
 # Determines if a subset of `arr` with sum equal to `target` exists using plain recursion.
@@ -35510,6 +34284,9 @@ def subset_sum_recursive(arr, target):
 
 # Example usage: subset [4, 5] or [3, 4, 2] sums to 9 -> True
 print(subset_sum_recursive([3, 34, 4, 12, 5, 2], 9))  # True
+
+# Time Complexity: O(2^n) - solve(idx, curr_sum) branches into two recursive calls (include or exclude arr[idx]) across up to n = len(arr) elements.
+# Space Complexity: O(n) - Maximum recursion call-stack depth is n frames from idx = 0 down to len(arr).
 ```
 
 ```javascript
@@ -35602,6 +34379,9 @@ function targetSumMemoized(arr, target) {
 const arr = [3, 34, 12, 4, 5, 2];
 const targetSum = 41;
 console.log("Memoized Recursive:", targetSumMemoized(arr, targetSum)); // true
+
+// Time Complexity: O(2^n) recursive, O(n * target) memoized - targetSumRecursive explores up to 2^n subsets without caching; targetSumMemoized caches each (index, currentSum) key in memo so at most n * target states run.
+// Space Complexity: O(n) recursive, O(n * target) memoized - targetSumRecursive uses O(n) call-stack depth; targetSumMemoized stores up to n * target entries in the memo Map plus O(n) recursion stack depth.
 ```
 
 #### 2. Dynamic Programming (Tabulation)
@@ -35647,6 +34427,9 @@ def subset_sum_tabulation(arr, target):
 
 # Example usage: subset [4, 5] or [3, 4, 2] sums to 9 -> True
 print(subset_sum_tabulation([3, 34, 4, 12, 5, 2], 9))  # True
+
+# Time Complexity: O(n * target) - Nested loops over i in 1..n and j in 1..target fill all n * target cells of the DP table in O(1) time per cell.
+# Space Complexity: O(n * target) - Allocates an (n + 1) x (target + 1) 2D boolean dp table.
 ```
 
 ```javascript
@@ -35696,6 +34479,9 @@ console.log(`Can sum to ${target4}?`, targetSumTabulation(arr4, target4)); // tr
 
 const target5 = 30;
 console.log(`Can sum to ${target5}?`, targetSumTabulation(arr4, target5)); // false
+
+// Time Complexity: O(n * target) - Initializes column 0 in O(n) and runs nested loops for i = 1..n and j = 1..target with O(1) boolean transitions.
+// Space Complexity: O(n * target) - Allocates an (n + 1) x (target + 1) 2D boolean dp array.
 ```
 
 #### 3. Space-Optimized Dynamic Programming
@@ -35736,8 +34522,8 @@ def subset_sum_space_optimized(arr, target):
 # Example usage: subset [4, 5] or [3, 4, 2] sums to 9 -> True
 print(subset_sum_space_optimized([3, 34, 4, 12, 5, 2], 9))  # True
 
-# Time Complexity: O(N * target)
-# Space Complexity: O(target)
+# Time Complexity: O(n * target) - Outer loop iterates over n elements in arr and inner reverse loop runs j from target down to num (at most target steps each).
+# Space Complexity: O(target) - Uses a single 1D boolean dp list of length target + 1 updated in place.
 ```
 
 ```javascript
@@ -35777,11 +34563,14 @@ console.log(`Can sum to ${target6}?`, targetSumSpaceOptimized(arr6, target6)); /
 
 const target7 = 30;
 console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); // false
+
+// Time Complexity: O(n * target) - Outer loop scans n elements and inner backwards loop updates j from target down to currentElement in O(1) per sum.
+// Space Complexity: O(target) - Allocates a single 1D boolean dp array of size target + 1.
 ```
 
 > **Interactive animation:** `my-t51-q01`
 
-2. Customized Shopping Recommendations | 0-1 Knapsack | Recursion **T(2^N), S(N)** | 2D DP **T(N * W), S(N * W)**
+2. Customized Shopping Recommendations | 0-1 Knapsack | Recursion **T(2^N), S(N)** | Memoization & 2D DP **T(N * W), S(N * W)**
 
 ```text
 Problem Statement: Given the Budget of the user and cost and happiness value of N items of the desired product. Compute the maximum happiness value you can get if you buy some products optimally, staying within the budget.
@@ -35884,6 +34673,9 @@ def knapsack_01_recursive(values, weights, capacity):
 # Items: (value=60, weight=10), (value=100, weight=20), (value=120, weight=30); capacity = 50
 # Optimal choice: item 1 (100, 20) + item 2 (120, 30) -> total weight 50, total value 220
 print(knapsack_01_recursive([60, 100, 120], [10, 20, 30], 50))  # 220
+
+# Time Complexity: O(2^n) - solve(idx, rem_cap) branches into exclude and include recursive calls for each of the n = len(values) items.
+# Space Complexity: O(n) - Recursion call stack reaches at most n frames from idx = 0 to len(values).
 ```
 
 ```javascript
@@ -35927,6 +34719,9 @@ const happiness1 = [39, 57, 13, 44, 24];
 const budget1 = 200;
 // Optimal: item 3 (50, 13) + item 4 (120, 44) = cost 170, happiness 57
 console.log("Max Happiness (Recursive):", maxHappinessRecursive(costs1, happiness1, budget1)); // 57
+
+// Time Complexity: O(2^n) - solve(index, currentBudget) explores up to two recursive branches (reject and select) for each of the n = costs.length items.
+// Space Complexity: O(n) - Recursion call-stack depth grows linearly up to n frames from index = n - 1 down to -1.
 ```
 
 #### 2. Memoization (Top-down DP)
@@ -35975,15 +34770,15 @@ def knapsack_01_memo(values, weights, capacity):
 # Optimal choice: items with weights 20 and 30 -> total weight 50, total value 100 + 120 = 220
 print(knapsack_01_memo([60, 100, 120], [10, 20, 30], 50))  # 220
 
-# Time Complexity: O(N * W)
-# Space Complexity: O(N * W)
+# Time Complexity: O(n * W) - Each unique (idx, rem_cap) pair across n = len(values) items and W = capacity is solved at most once and cached in memo.
+# Space Complexity: O(n * W) - memo dictionary stores up to n * (W + 1) state tuples plus O(n) recursion call-stack depth.
 ```
 
 ```javascript
 /**
  * Solves the 0-1 knapsack problem using memoization to avoid recomputing subproblems.
  * Time:  O(n * budget) - Each state (index, currentBudget) is computed only once.
- * Space: O(n * budget) - For the memoization table (cache).
+ * Space: O(n * budget) - For the n x (budget + 1) memoization table plus O(n) recursion stack depth.
  */
 function maxHappinessMemoized(costs, happiness, budget) {
   const n = costs.length;
@@ -36023,6 +34818,9 @@ const costs2 = [110, 180, 50, 120, 100];
 const happiness2 = [39, 57, 13, 44, 24];
 const budget2 = 200;
 console.log("Max Happiness (Memoized):", maxHappinessMemoized(costs2, happiness2, budget2)); // 57
+
+// Time Complexity: O(n * W) - Evaluates at most n * (W + 1) states (where W = budget) once, returning cached values from memo[index][currentBudget] in O(1).
+// Space Complexity: O(n * W) - Allocates an n x (budget + 1) 2D memo array (W = budget) plus O(n) recursion call-stack depth.
 ```
 
 #### 3. Tabulation (Bottom-up DP)
@@ -36066,8 +34864,8 @@ def knapsack_01_tabulation(values, weights, capacity):
 # Optimal choice: items with weights 20 and 30 -> total value 100 + 120 = 220
 print(knapsack_01_tabulation([60, 100, 120], [10, 20, 30], 50))  # 220
 
-# Time Complexity: O(N * W)
-# Space Complexity: O(N * W)
+# Time Complexity: O(n * W) - Nested loops over i in 1..n and w in 1..capacity (W = capacity) compute each dp[i][w] cell in O(1) time.
+# Space Complexity: O(n * W) - Allocates an (n + 1) x (capacity + 1) 2D dp table where W = capacity.
 ```
 
 ```javascript
@@ -36113,6 +34911,9 @@ const costs3 = [110, 180, 50, 120, 100];
 const happiness3 = [39, 57, 13, 44, 24];
 const budget3 = 200;
 console.log("Max Happiness (Tabulation):", maxHappinessTabulation(costs3, happiness3, budget3)); // 57
+
+// Time Complexity: O(n * W) - Nested loops iterate i from 1 to n and j from 0 to budget (W = budget), doing O(1) work per cell.
+// Space Complexity: O(n * W) - Allocates an (n + 1) x (budget + 1) 2D dp array where W = budget.
 ```
 
 > **Interactive animation:** `my-t51-q02`
@@ -36203,8 +35004,8 @@ def fractional_knapsack(values, weights, capacity):
 # and 20/30 of item 2 (20 * 4.0 -> 80) = 240.0 total value.
 print(fractional_knapsack([60, 100, 120], [10, 20, 30], 50))  # 240.0
 
-# Time Complexity: O(N log N)
-# Space Complexity: O(N)
+# Time Complexity: O(n log n) - Builds n ratio tuples in O(n), sorts items descending by ratio via Timsort in O(n log n), and packs greedily in O(n).
+# Space Complexity: O(n) - Allocates the items list of n (ratio, val, wt) tuples (plus O(n) Timsort auxiliary space).
 ```
 
 ```javascript
@@ -36276,11 +35077,14 @@ The calculation in the PDF seems to arrive at the same result.
 */
 
 console.log("Max Value (Fractional Knapsack):", fractionalKnapsack(weights, values, capacity)); // 826
+
+// Time Complexity: O(n log n) - Constructs n item objects in O(n), sorts items by ratio in O(n log n) time, and scans sorted items once in O(n).
+// Space Complexity: O(n) - Allocates the items array of n {weight, value, ratio} objects (plus sorting auxiliary memory).
 ```
 
 > **Interactive animation:** `my-t51-q03`
 
-4. Unbounded Knapsack / 0-N Knapsack | Memoization & Tabulation **T(N * W), S(W)**
+4. Unbounded Knapsack / 0-N Knapsack | 1D DP **T(N * W), S(W)** | 2D DP **T(N * W), S(N * W)**
 
 ```text
 Given N toys with their happiness and weight. Find maximum total happiness that can be kept in a bag with capacity W. Division of toys are not allowed and infinite toys of each type are available.
@@ -36323,7 +35127,9 @@ For each item `i`:
 The DP state transition for tabulation becomes:
 `dp[i][j] = max(dp[i-1][j], values[i] + dp[i][j - weights[i]])`
 
-#### 1. 2D DP (Memoization)
+#### 1. Top-Down DP (Memoization)
+
+Because items have unlimited supply, Python memoizes 1D remaining capacity states (`O(N * W)` time, `O(W)` space), while JavaScript memoizes 2D `(index, capacity)` states (`O(N * W)` time, `O(N * W)` space).
 
 ```python
 # Solves the Unbounded Knapsack problem using top-down memoization.
@@ -36371,15 +35177,15 @@ def unbounded_knapsack_memo(values, weights, capacity):
 # Optimal choice: weight 3 (40) + weight 5 (70) = weight 8, value 110
 print(unbounded_knapsack_memo([10, 40, 50, 70], [1, 3, 4, 5], 8))  # 110
 
-# Time Complexity: O(N * W)
-# Space Complexity: O(W)
+# Time Complexity: O(n * W) - Solves at most W = capacity distinct rem_cap states cached in memo, each looping over all n = len(values) items.
+# Space Complexity: O(W) - 1D memo dictionary caches at most W capacities and recursion call stack reaches at most O(W) depth (when min weight is 1).
 ```
 
 ```javascript
 /**
  * Solves the Unbounded Knapsack problem using memoization.
  * Time:  O(n * capacity) - Each state is computed once.
- * Space: O(n * capacity) - For the memoization cache.
+ * Space: O(n * capacity) - For the n x (capacity + 1) memoization table plus O(n + capacity) recursion stack depth.
  */
 function unboundedKnapsackMemoized(weights, values, capacity) {
   const n = weights.length;
@@ -36425,9 +35231,14 @@ const weights2 = [3, 4, 7];
 const values2 = [2, 5, 1];
 const capacity2 = 8;
 console.log("Max Value (Unbounded Memoized):", unboundedKnapsackMemoized(weights2, values2, capacity2)); // 10 (4+4)
+
+// Time Complexity: O(n * W) - Computes at most n * (W + 1) states (where W = capacity) in memo[index][currentCapacity] with O(1) work per state.
+// Space Complexity: O(n * W) - Allocates an n x (capacity + 1) 2D memo array (W = capacity) plus up to O(n + W) recursion call-stack depth.
 ```
 
-#### 2. 2D DP (Tabulation)
+#### 2. Bottom-Up DP (Tabulation)
+
+Python fills a space-optimized 1D `dp[w]` list (`O(N * W)` time, `O(W)` space), while JavaScript fills the full 2D `dp[i][j]` table (`O(N * W)` time, `O(N * W)` space).
 
 ```python
 # Solves the Unbounded Knapsack problem using 1D bottom-up tabulation.
@@ -36463,8 +35274,8 @@ def unbounded_knapsack_tabulation(values, weights, capacity):
 # Optimal choice: weight 3 (40) + weight 5 (70) = weight 8, value 110
 print(unbounded_knapsack_tabulation([10, 40, 50, 70], [1, 3, 4, 5], 8))  # 110
 
-# Time Complexity: O(N * W)
-# Space Complexity: O(W)
+# Time Complexity: O(n * W) - Outer loop runs w from 1 to W = capacity and inner loop checks all n = len(values) items in O(1) per pair.
+# Space Complexity: O(W) - Allocates a single 1D dp list of length capacity + 1 (W = capacity).
 ```
 
 ```javascript
@@ -36511,6 +35322,9 @@ const weights4 = [3, 4, 7];
 const values4 = [2, 5, 1];
 const capacity4 = 8;
 console.log("Max Value (Unbounded Tabulation):", unboundedKnapsackTabulation(weights4, values4, capacity4)); // 10
+
+// Time Complexity: O(n * W) - Nested loops iterate i over 1..n items and j over 0..capacity (W = capacity), doing O(1) transitions per cell.
+// Space Complexity: O(n * W) - Allocates an (n + 1) x (capacity + 1) 2D dp table where W = capacity.
 ```
 
 > **Interactive animation:** `my-t51-q04`
@@ -36747,7 +35561,7 @@ Graph Adjacency Matrix (Edges):
 #   directed - if False (default), adds symmetric edges for an undirected graph;
 #              if True, adds only the directed edge `u -> v`
 #
-# Time Complexity:  O(N^2) - Initializing the (n + 1) x (n + 1) matrix (plus O(E) for edges).
+# Time Complexity:  O(N^2 + E) - Initializing the (n + 1) x (n + 1) matrix takes O(N^2) plus O(E) to mark edges (O(N^2) for simple graphs).
 # Space Complexity: O(N^2) - To store the 2D adjacency matrix.
 def create_adj_matrix(n, edges, directed=False):
     # Using 1-based indexing: allocate an (n + 1) x (n + 1) matrix initialized with 0s
@@ -36779,8 +35593,8 @@ for row in adj_matrix[1:]:
 # [0, 1, 1, 1, 0, 0]
 # [0, 0, 0, 1, 0, 0]
 
-# Time Complexity: O(N^2)
-# Space Complexity: O(N^2)
+# Time Complexity: O(V^2 + E) - Allocating and zero-filling the (n + 1) x (n + 1) matrix takes O(V^2) time (where V = n), followed by O(E) iterations over edges to set matrix[u][v] (simplifying to O(V^2) for simple graphs).
+# Space Complexity: O(V^2) - Stores the returned (n + 1) x (n + 1) 2D adjacency matrix of integers (O(1) auxiliary working variables beyond the output matrix).
 ```
 
 ```javascript
@@ -36789,8 +35603,8 @@ for row in adj_matrix[1:]:
  * @param {number[][]} edges - A list of edges, where each edge is [u, v].
  * @param {number} numVertices - The total number of vertices in the graph (1-based).
  * @returns {number[][]} - The adjacency matrix.
- * Time: O(E) to build, where E is the number of edges. Querying for an edge is O(1).
- * Space: O(V*V) where V is the number of vertices.
+ * Time: O(V^2 + E) to allocate/zero-fill the (V+1)x(V+1) matrix and insert E edges (O(V^2) for simple graphs). Querying an edge is O(1).
+ * Space: O(V^2) where V is the number of vertices.
  */
 function createGraphAdjacencyMatrix(edges, numVertices) {
   // Initialize an (n+1)x(n+1) matrix with zeros for 1-based indexing.
@@ -36815,8 +35629,8 @@ const edges = [[1, 3], [1, 2], [3, 4], [3, 5], [2, 5], [4, 5], [4, 6]];
 const n = 6;
 console.log(createGraphAdjacencyMatrix(edges, n));
 
-// Time Complexity to create: O(E) where E is the number of edges.
-// Space Complexity: O(V^2) where V is the number of vertices.
+// Time Complexity: O(V^2 + E) - Initializing the (numVertices + 1) x (numVertices + 1) zero-filled 2D array via Array.fill().map() takes O(V^2) time, and iterating through edges.length takes O(E) time (O(V^2) for simple graphs).
+// Space Complexity: O(V^2) - Allocates and returns the (numVertices + 1) x (numVertices + 1) 2D adjacency matrix graph, using O(1) extra scalar variables.
 ```
 
 **Advantages:**
@@ -36886,8 +35700,8 @@ from collections import defaultdict
 #   directed - if False (default), adds edges in both directions (undirected);
 #              if True, adds only `u -> v`
 #
-# Time Complexity:  O(V + E) - Processes each of the E edges in O(1) amortized time.
-# Space Complexity: O(V + E) - Stores adjacency entries for vertices and edges.
+# Time Complexity:  O(E) - Processes each of the E edges with O(1) amortized dict/list appends (O(V + E) across V active vertices).
+# Space Complexity: O(E) - Stores at most 2E neighbor entries across active vertex keys in defaultdict (O(V + E) with V active vertices).
 def create_adj_list(edges, directed=False):
     # Map each vertex to a list of its neighbors (or `(neighbor, wt)` tuples if weighted).
     adj = defaultdict(list)
@@ -36916,8 +35730,8 @@ weighted_edges = [(1, 2, 5), (1, 3, 7), (3, 4, 9)]
 print(dict(create_adj_list(weighted_edges)))
 # Output: {1: [(2, 5), (3, 7)], 2: [(1, 5)], 3: [(1, 7), (4, 9)], 4: [(3, 9)]}
 
-# Time Complexity: O(V + E)
-# Space Complexity: O(V + E)
+# Time Complexity: O(E) - Iterates once over the E input edges, performing 1 (directed) or 2 (undirected) O(1) amortized defaultdict(list) lookups and list appends per edge (O(V + E) when counting V active vertices).
+# Space Complexity: O(E) - The defaultdict(list) adj stores only vertices with incident edges (up to 2E keys) and at most 2E neighbor entries (equivalently O(V + E) across V active vertices).
 ```
 
 ```javascript
@@ -36965,8 +35779,8 @@ const numNodes = 4;
 const adjList = createGraphAdjacencyList(weightedEdges, numNodes);
 console.log(JSON.stringify(adjList));
 
-// Time Complexity: O(V + E)
-// Space Complexity: O(V + 2E) for undirected graphs, which simplifies to O(V + E).
+// Time Complexity: O(V + E) - Allocating numVertices + 1 empty neighbor arrays takes O(V) time, and looping through edges.length pushes two Pair objects per undirected edge in O(E) time.
+// Space Complexity: O(V + E) - The returned adjacency list graph holds V + 1 array buckets and 2E Pair instances representing both directions of every undirected edge.
 ```
 
 > **Interactive animation:** `my-t52-q02`
@@ -37057,8 +35871,8 @@ adj = {
 }
 print(dfs_traversal(adj, 1, 7))  # Output: [1, 2, 3, 5, 4, 6, 7]
 
-# Time Complexity: O(V + E) - Every reachable vertex is visited once and every incident edge is inspected once (or twice in an undirected graph).
-# Space Complexity: O(V) - For the visited array, traversal result list, and recursion call stack depth in the worst case (skewed graph).
+# Time Complexity: O(V + E) - Allocating visited of size num_nodes + 1 takes O(V), and recursive dfs() visits each reachable vertex at most once while scanning its adj[node] neighbor list once (at most 2E edge checks).
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the visited boolean list and recursion call stack (up to O(V) depth on a linear chain), plus O(V) for the returned traversal list (excluding input adj).
 ```
 
 ```javascript
@@ -37126,16 +35940,16 @@ for (const edge of dfsEdges) {
 
 traverseGraph(dfsGraph, dfsNumVertices);
 
-// Time Complexity: O(V + 2E) because every vertex is visited once and every edge is visited twice.
-// Space Complexity: O(V) for the visited array and the recursion stack depth in the worst case (for a skewed graph).
+// Time Complexity: O(V + E) - Both traversal options in traverseGraph (disconnected full-vertex loop and connected DFS from node 0) visit each vertex once and inspect each undirected adjacency entry twice in O(V + E) time.
+// Space Complexity: O(V) - Allocates visitedDisconnected and visitedConnected boolean arrays of length V plus up to O(V) DFS recursion call-stack depth (excluding the O(V + E) input graph built in the driver).
 ```
 
 > **Interactive animation:** `my-t52-q03`
 
-4. Detect Cycle in a directed graph **T(V + E), S(V)**
+4. Detect Cycle in a directed graph | Brute-force Backtracking **T(2^V), S(V)** | Optimized 3-State DFS **T(V + E), S(V)**
 
 #### 1. Brute-force Backtracking
-This approach, suggested in the notes, involves running a full cycle check from every single node and using a single `visited` array which is reset for different paths by backtracking. This leads to a very high time complexity as many paths are re-explored.
+This approach, suggested in the notes, involves running a full cycle check from every single node and using a single `visited` array which is reset for different paths by backtracking. Because cycle-free subgraphs are not memoized across branches, it can re-explore exponentially many simple paths in a dense DAG (**Time: O(2^V)**, **Space: O(V)** for the path array and recursion call stack; note that the Python snippet below demonstrates standard undirected DFS cycle detection in **O(V + E)** time and **O(V)** space).
 
 ```python
 # Detects whether an undirected graph contains a cycle using Depth-First Search (DFS).
@@ -37184,8 +35998,8 @@ print(has_cycle_undirected(adj_cyclic, 3))  # Output: True
 adj_acyclic = {1: [2], 2: [1, 3], 3: [2]}
 print(has_cycle_undirected(adj_acyclic, 3))  # Output: False
 
-# Time Complexity: O(V + E) - Each vertex is visited once and each undirected edge is examined at most twice.
-# Space Complexity: O(V) - For the visited array and the recursion call stack in the worst case.
+# Time Complexity: O(V + E) - Loops across 1..num_nodes and runs dfs(node, parent) on unvisited components; every vertex is marked visited once and each undirected edge is inspected at most twice.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the visited list of length num_nodes + 1 and up to O(V) recursion call-stack frames in dfs() (excluding the input adjacency dictionary adj).
 ```
 
 ```javascript
@@ -37197,8 +36011,8 @@ print(has_cycle_undirected(adj_acyclic, 3))  # Output: False
  * @param {boolean[]} visitedInPath - Tracks nodes visited in the current path.
  * @param {Array<Array<{neighbor: number}>>} graph - The adjacency list of the graph.
  * @returns {boolean} - True if a cycle is found, otherwise false.
- * Time: O(V * (V+E)) - Inefficient because it can re-explore paths.
- * Space: O(V) for recursion stack and visited array.
+ * Time: O(2^V) - Resetting visitedInPath on backtrack without memoizing safe nodes can explore exponentially many simple paths in a dense DAG.
+ * Space: O(V) for the visitedInPath array and recursion call stack.
  */
 function checkCycleInefficient(src, visitedInPath, graph) {
   // Go through all neighbors of the source node.
@@ -37266,8 +36080,8 @@ const graph2 = [
 ];
 console.log("Graph 2 has cycle:", hasCycleInefficient(5, graph2)); // Output: false
 
-// Time Complexity: O(V * (V+E)) - Very high due to repeated computations.
-// Space Complexity: O(V) for the visited array and recursion stack.
+// Time Complexity: O(2^V) - Because checkCycleInefficient resets visitedInPath[neighbor] = false upon backtracking without memoizing cycle-free nodes, it enumerates all simple directed paths from each start vertex (up to 2^V - 1 paths in a dense DAG, plus O(V^2) array allocations).
+// Space Complexity: O(V) - Each outer-loop iteration allocates a visitedInPath boolean array of length V, and the recursive DFS path reaches at most O(V) call-stack depth before repeating a vertex or hitting a sink.
 ```
 
 #### 2. Optimized DFS with 2 Visited Arrays (3 states)
@@ -37320,8 +36134,8 @@ print(has_cycle_directed_colors(adj_cyclic, 5))  # Output: True
 adj_acyclic = {1: [2, 3], 2: [4, 5], 3: [4], 4: [], 5: []}
 print(has_cycle_directed_colors(adj_acyclic, 5))  # Output: False
 
-# Time Complexity: O(V + E) - Each vertex and directed edge is processed at most once.
-# Space Complexity: O(V) - For the state array and the recursion call stack depth in the worst case.
+# Time Complexity: O(V + E) - Each vertex transitions from state 0 (unvisited) to 1 (visiting) to 2 (visited) at most once across the 1..num_nodes loop, and each outgoing edge in adj[node] is checked at most once.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the 3-color state array of size num_nodes + 1 and the DFS recursion call stack of depth up to O(V) (excluding input adj).
 ```
 
 ```javascript
@@ -37401,8 +36215,8 @@ console.log("Graph 1 has cycle:", hasCycle(5, cyclicEdges)); // Expected: true
 const acyclicEdges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 3]];
 console.log("Graph 2 has cycle:", hasCycle(5, acyclicEdges)); // Expected: false
 
-// Time Complexity: O(V + E) - Each vertex and edge is processed once.
-// Space Complexity: O(V) - For the visited arrays and recursion stack.
+// Time Complexity: O(V + E) - hasCycle builds the adjacency list from edges in O(V + E) time and runs detectCycleUtil across all V vertices, visiting each vertex and directed edge at most once.
+// Space Complexity: O(V + E) - hasCycle allocates the adjacency list graph storing V buckets and E edge objects (O(V + E)), alongside O(V) space for visited, recursionStack, and the DFS call stack.
 ```
 
 > **Interactive animation:** `my-t52-q04`
@@ -37484,8 +36298,8 @@ print(detect_cycle_dfs(adj1, 5))  # Output: True
 adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
 print(detect_cycle_dfs(adj2, 5))  # Output: False
 
-# Time Complexity: O(V + E) - Each vertex and directed edge is visited once.
-# Space Complexity: O(V) - For the visited array, rec_stack array, and recursion call stack depth.
+# Time Complexity: O(V + E) - Iterates over vertices 1..num_nodes and runs dfs() only on unvisited nodes; each vertex is visited once and each directed edge in adj[node] is examined at most once.
+# Space Complexity: O(V) - Allocates visited and rec_stack boolean lists of size num_nodes + 1 and uses up to O(V) recursion call-stack depth (excluding the input adjacency list adj).
 ```
 
 ```javascript
@@ -37568,10 +36382,8 @@ const A2 = 5;
 const B2 = [ [1, 2], [2, 3], [3, 4], [4, 5] ];
 console.log(`Cycle detected in graph 2: ${hasCycleDFS(A2, B2)}`); // Expected output: 0
 
-// Time Complexity: O(A + M), where A is the number of vertices and M is the number of edges.
-// Each vertex and edge is visited once.
-// Space Complexity: O(A + M). O(A + M) for the adjacency list and O(A) for the visited arrays
-// and the recursion stack depth.
+// Time Complexity: O(V + E) - Constructs the adjacency list adj from edge matrix B in O(V + E) time (where V = A and E = B.length) and visits every vertex and directed edge at most once during detectCycle.
+// Space Complexity: O(V + E) - Stores the constructed adjacency list adj of size O(V + E), plus visited and recursionStack arrays of length V + 1 and up to O(V) DFS call-stack frames.
 ```
 
 #### 2. Using BFS (Kahn's Topological Sort Algorithm)
@@ -37646,10 +36458,8 @@ print(detect_cycle_kahns(adj1, 5))  # Output: True
 adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
 print(detect_cycle_kahns(adj2, 5))  # Output: False
 
-# Time Complexity: O(V + E), where V = num_nodes and E is the number of edges.
-# Computing in-degrees and processing each vertex and edge in the BFS loop each take O(V + E).
-# Space Complexity: O(V) auxiliary space for the in_degree list and the BFS deque
-# (excluding the input adjacency list adj, which takes O(V + E)).
+# Time Complexity: O(V + E) - Computes in-degrees across adj in O(V + E), seeds the deque in O(V), and pops each zero-in-degree vertex in O(1) via deque.popleft() while decrementing each directed edge once.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the in_degree list of size num_nodes + 1 and the collections.deque queue holding at most V vertices (excluding input adj).
 ```
 
 ```javascript
@@ -37718,10 +36528,8 @@ const A4 = 5;
 const B4 = [ [1, 2], [2, 3], [3, 4], [4, 5] ];
 console.log(`Cycle detected in graph 2: ${hasCycleBFS(A4, B4)}`); // Expected output: 0
 
-
-// Time Complexity: O(A + M), where A is the number of vertices and M is the number of edges.
-// Building adj list and in-degrees is O(A+M). The while loop processes each vertex and edge once.
-// Space Complexity: O(A + M). O(A + M) for the adjacency list and O(A) for the in-degree array and the queue.
+// Time Complexity: O(V^2 + E) - Building adj and inDegree takes O(V + E) (where V = A, E = B.length), but dequeuing up to V vertices with queue.shift() on a JS array costs O(V) per pop for O(V^2 + E) total time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V + E) - Allocates O(V + E) space for the adjacency list adj plus O(V) space for the inDegree array and BFS queue.
 ```
 
 A path can be found using any standard graph traversal algorithm, like **Breadth-First Search (BFS)** or **Depth-First Search (DFS)**. Both methods start at the source node (`1`) and explore its neighbors, and then their neighbors, and so on, until the destination node (`A`) is found or all reachable nodes have been visited.
@@ -37798,10 +36606,8 @@ print(has_path_bfs(adj1, 1, 5, 5))  # Output: False
 adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
 print(has_path_bfs(adj2, 1, 5, 5))  # Output: True
 
-# Time Complexity: O(V + E), where V = num_nodes and E is the number of edges.
-# In the worst case, BFS visits every vertex and explores every outgoing edge reachable from source.
-# Space Complexity: O(V) auxiliary space for the visited list and the BFS deque
-# (excluding the input adjacency list adj, which takes O(V + E)).
+# Time Complexity: O(V + E) - Initializes visited in O(V) and explores each reachable vertex at most once using O(1) deque.popleft() operations while scanning each outgoing edge in adj[curr] at most once.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the visited boolean list of size num_nodes + 1 and the BFS deque holding at most V vertices (excluding input adj).
 ```
 
 ```javascript
@@ -37810,7 +36616,7 @@ print(has_path_bfs(adj2, 1, 5, 5))  # Output: True
  * @param {number} A The total number of nodes (and the destination node).
  * @param {number[][]} B The matrix of directed edges.
  * @returns {number} 1 if a path exists, 0 otherwise.
- * Time:  O(A + M)
+ * Time:  O(A^2 + M) due to Array.shift() taking O(A) per dequeue (O(A + M) with an O(1) queue)
  * Space: O(A + M)
  */
 function findPathBFS(A, B) {
@@ -37865,10 +36671,8 @@ function findPathBFS(A, B) {
 console.log(findPathBFS(5, [ [1, 2], [4, 1], [2, 4], [3, 4], [5, 2], [1, 3] ])); // 0
 console.log(findPathBFS(5, [ [1, 2], [2, 3], [3, 4], [4, 5] ])); // 1
 
-// Time Complexity: O(A + M), where A is the number of nodes and M is the number of edges.
-// In the worst case, we visit every node and edge in the connected component of the source.
-// Space Complexity: O(A + M). This includes O(A + M) for the adjacency list and O(A) for the
-// queue and visited array.
+// Time Complexity: O(V^2 + E) - Builds adj in O(V + E) time (V = A, E = B.length), and in the worst case dequeues up to V vertices via queue.shift() at O(V) array-shift cost each, yielding O(V^2 + E) time (O(V + E) with a pointer-based queue).
+// Space Complexity: O(V + E) - Stores the constructed adjacency list adj in O(V + E) space along with O(V) space for the visited array and BFS queue.
 ```
 
 #### 2. Using Depth-First Search (DFS)
@@ -37927,10 +36731,8 @@ print(has_path_dfs(adj1, 1, 5, 5))  # Output: False
 adj2 = {1: [2], 2: [3], 3: [4], 4: [5], 5: []}
 print(has_path_dfs(adj2, 1, 5, 5))  # Output: True
 
-# Time Complexity: O(V + E), where V = num_nodes and E = total number of edges in `adj`.
-# Each node and outgoing edge is explored at most once.
-# Space Complexity: O(V) for the `visited` list and the recursion call stack in the worst case
-# (e.g., a long linear chain of V nodes), excluding the input adjacency list `adj`.
+# Time Complexity: O(V + E) - Allocates visited of size num_nodes + 1 in O(V) and recursively explores each vertex and outgoing edge reachable from source at most once.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the visited boolean list and up to O(V) recursion call-stack frames on a deep path (excluding input adj).
 ```
 
 ```javascript
@@ -37987,10 +36789,8 @@ function findPathDFS(A, B) {
 console.log(findPathDFS(5, [ [1, 2], [4, 1], [2, 4], [3, 4], [5, 2], [1, 3] ])); // 0
 console.log(findPathDFS(5, [ [1, 2], [2, 3], [3, 4], [4, 5] ])); // 1
 
-// Time Complexity: O(A + M), where A is the number of nodes and M is the number of edges.
-// Each node and edge is visited at most once.
-// Space Complexity: O(A + M). O(A + M) for the adjacency list, O(A) for the visited array,
-// and O(A) for the recursion stack in the worst-case (a long chain).
+// Time Complexity: O(V + E) - Constructs adj from edge list B in O(V + E) time (V = A, E = B.length) and visits each reachable node and directed edge at most once in recursive canReach().
+// Space Complexity: O(V + E) - Allocates O(V + E) space for the adjacency list adj, plus O(V) space for the visited array and recursion call stack.
 ```
 
 > **Interactive animation:** `my-t52-q06`
@@ -38110,8 +36910,8 @@ adj_list = [
 print(bfs_traversal(adj_list, 3, 7))
 # Output: [(3, 0), (1, 1), (2, 1), (4, 1), (5, 1), (0, 2), (6, 2), (7, 2)]
 
-# Time Complexity: O(V + E), where V is the number of vertices and E is the number of edges.
-# Space Complexity: O(V) for the `visited` list, `queue`, and `traversal` output list.
+# Time Complexity: O(V + E) - Allocates visited in O(V) and processes each reachable vertex once via O(1) deque.popleft(), scanning each vertex's adjacency list adj[node] once across at most 2E edge entries.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the visited array and BFS deque, plus O(V) output space for the returned traversal list of (node, dist) tuples (excluding input adj).
 ```
 
 ```javascript
@@ -38133,7 +36933,7 @@ class BfsPair {
  * Performs Breadth-First Search on a graph.
  * @param {number[][]} graph - The adjacency list representation of the graph.
  * @param {number} source - The starting vertex for the traversal.
- * Time:  O(V + E) where V is the number of vertices and E is the number of edges.
+ * Time:  O(V^2 + E) using Array.shift() on queue (O(V + E) with a pointer-based O(1) queue).
  * Space: O(V) for the visited array and the queue.
  */
 function breadthFirstSearch(graph, source) {
@@ -38191,13 +36991,13 @@ const adjList = [
 console.log("BFS starting from source 3:");
 breadthFirstSearch(adjList, 3);
 
-// Time Complexity: O(V + E)
-// Space Complexity: O(V)
+// Time Complexity: O(V^2 + E) - Marks each vertex visited at most once and scans all adjacency lists in O(E), but queue.shift() on a JS array shifts up to O(V) elements across up to V dequeues for O(V^2 + E) time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V) - Uses O(V) auxiliary space for the visited boolean array and the BFS queue of BfsPair objects (excluding the input adjacency list graph).
 ```
 
 > **Interactive animation:** `my-t53-q01`
 
-2. Multisource BFS **T(R * C), S(R * C)**
+2. Multisource BFS | General Graph **T(V + E), S(V)** | Grid **T(R * C), S(R * C)**
 
 ```text
 There are N number of nodes and multiple source nodes (S1, S2, S3, ...). We need to find the length of the shortest path from a given destination node to *any one* of the source nodes.
@@ -38278,8 +37078,8 @@ sources = [(0, 0), (2, 2)]
 print(multisource_bfs(grid, sources))
 # Output: [[0, 1, 2], [1, 2, 1], [2, 1, 0]]
 
-# Time Complexity: O(R * C), where R = rows and C = cols, as each cell is visited at most once.
-# Space Complexity: O(R * C) for the `dist` matrix and the BFS `queue` in the worst case.
+# Time Complexity: O(R * C) - Initializes the R x C dist matrix, seeds all unique source cells, and dequeues each grid cell at most once in O(1) via deque.popleft() while checking 4 cardinal neighbors.
+# Space Complexity: O(R * C) - Uses O(R * C) auxiliary space for the BFS deque in the worst case plus O(R * C) output space for the returned dist matrix.
 ```
 
 ```javascript
@@ -38303,7 +37103,7 @@ class BfsPair {
  * @param {number[]} sources - An array of source vertices.
  * @param {number} destination - The destination vertex.
  * @returns {number} The shortest distance, or -1 if unreachable.
- * Time: O(V + E)
+ * Time: O(V^2 + E) using Array.shift() on queue (O(V + E) with an O(1) deque/pointer queue)
  * Space: O(V)
  */
 function multiSourceBfs(graph, sources, destination) {
@@ -38376,8 +37176,8 @@ const destination = 8;
 const shortestDist = multiSourceBfs(multiSourceGraph, sources, destination);
 console.log(`Shortest distance to destination ${destination + 1} is: ${shortestDist}`); // Expected output: 2
 
-// Time Complexity: O(V + E)
-// Space Complexity: O(V)
+// Time Complexity: O(V^2 + E) - Enqueues each of the V vertices at most once and scans incident edges in O(E), while queue.shift() on a JS array takes up to O(V) per pop across V pops for O(V^2 + E) time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V) - Uses O(V) auxiliary space for the visited array of length numVertices and the queue storing at most V BfsPair instances (excluding input graph).
 ```
 
 > **Interactive animation:** `my-t53-q02`
@@ -38461,8 +37261,8 @@ def oranges_rotting(grid):
 # Rot spreads outward 1 step per minute, reaching the bottom-right corner at minute 4.
 print(oranges_rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))  # 4
 
-# Time Complexity: O(R * C), where R = rows and C = cols; each cell is processed at most once.
-# Space Complexity: O(R * C) for the BFS `queue` in the worst case when all cells are rotten.
+# Time Complexity: O(R * C) - Scans the R x C grid once to enqueue rotten oranges and count fresh ones, then pops each rotten cell at most once in O(1) via deque.popleft() and checks 4 neighbors.
+# Space Complexity: O(R * C) - The BFS deque holds up to O(R * C) (row, col, minute) tuples in the worst case, while grid cells are mutated in-place to mark newly rotted oranges.
 ```
 
 ```javascript
@@ -38486,7 +37286,7 @@ class Orange {
  * Calculates the minimum time required to rot all oranges.
  * @param {number[][]} grid - The grid of oranges.
  * @returns {number} The minimum time, or -1 if impossible.
- * Time: O(m * n) - Each cell is visited at most once.
+ * Time: O((m * n)^2) in the worst case due to Array.shift() on a queue of up to O(m * n) cells (O(m * n) with an O(1) queue).
  * Space: O(m * n) - In the worst case, the queue can hold all the cells.
  */
 function orangesRotting(grid) {
@@ -38544,13 +37344,13 @@ function orangesRotting(grid) {
 const grid1 = [[2,1,1],[1,1,0],[0,1,1]];
 console.log(`Time to rot all oranges: ${orangesRotting(grid1)}`); // Expected output: 4
 
-// Time Complexity: O(m * n)
-// Space Complexity: O(m * n)
+// Time Complexity: O((R * C)^2) - When O(R * C) oranges are queued simultaneously, repeated queue.shift() calls on the JS array cost O(R * C) per dequeue across up to R * C pops, taking O((R * C)^2) worst-case time (O(R * C) with an O(1) queue).
+// Space Complexity: O(R * C) - Stores up to R * C Orange objects in queue in the worst case while mutating grid in-place to mark newly rotten cells.
 ```
 
 > **Interactive animation:** `my-t53-q03`
 
-4. Cost of Construction of Bridges / Flipkart's Logistics Challenge | Minimum Spanning Tree (MST) | Kruskal's Algorithm **T(E log V), S(V + E)**
+4. Cost of Construction of Bridges / Flipkart's Logistics Challenge | Minimum Spanning Tree (MST) | Prim's Algorithm **T(E log V), S(V + E)**
 
 ```text
 Scenario: A company (like Flipkart) has N local distribution centers across a city. You are given the possible connections (bridges/roads) that can be built between these centers and the cost associated with each one.
@@ -38640,9 +37440,8 @@ edges = [
 ]
 print(prim_mst(6, edges))  # Output: 20
 
-# Time Complexity: O(E log V), where V = num_nodes and E = len(edges).
-# Each edge is pushed/popped at most once per direction in the binary heap (`O(E log E) = O(E log V)`).
-# Space Complexity: O(V + E) for the adjacency list `adj`, `visited` array, and `min_heap`.
+# Time Complexity: O(E log V) - Builds adj in O(E) and initializes visited in O(V), then pushes and pops at most 2E candidate edges in heapq where each heap operation costs O(log E) = O(log V) for connected simple graphs (O((V + E) log E) in general).
+# Space Complexity: O(V + E) - Stores 2E (weight, neighbor) tuples in defaultdict adj, V + 1 booleans in visited, and up to O(E) candidate edges in min_heap.
 ```
 
 ```javascript
@@ -38690,8 +37489,8 @@ class PriorityQueue {
  * Finds the minimum cost to connect all centers using Prim's algorithm.
  * @param {NeighborPair[][]} graph - Adjacency list representing centers and road costs.
  * @returns {number} The minimum cost to build the network.
- * Time: O(E * log V) with an efficient priority queue.
- * Space: O(V + E) for the graph representation, visited array, and priority queue.
+ * Time: O(V + E^2 log E) because PriorityQueue.add() re-sorts up to O(E) edges and remove() shifts in O(E) (O(E log V) with a binary min-heap).
+ * Space: O(V + E) auxiliary space for the visited array and priority queue (given the O(V + E) input adjacency list).
  */
 function findMinConstructionCost(graph) {
   const numVertices = graph.length;
@@ -38746,15 +37545,8 @@ centersGraph[5].push(new NeighborPair(2, 5), new NeighborPair(4, 5)); // Center 
 const minCost = findMinConstructionCost(centersGraph);
 console.log(`Minimum cost to construct the bridges: ${minCost}`); // 20
 
-// Time Complexity: O(M log M + M * α(N))
-// The dominant part is sorting the M edges, which takes O(M log M).
-// The DSU operations (find and union) take nearly constant time, O(α(N)),
-// where α is the Inverse Ackermann function. We perform O(M) such operations.
-// So, the total time is dominated by sorting.
-
-// Space Complexity: O(N + M)
-// We need O(M) space for the augmented edges array and the result array.
-// The DSU data structure requires O(N) space for its parent and size arrays.
+// Time Complexity: O(V + E^2 log E) - Initializes visited in O(V) and inserts up to E candidate edges into PriorityQueue, where each add() re-sorts items in O(E log E) time and each remove() calls items.shift() in O(E) time (O(E log V) with a binary min-heap).
+// Space Complexity: O(V + E) - Uses O(V) auxiliary space for visited and up to O(E) space for Edge objects in pq.items (plus sort buffer), excluding the O(V + E) input adjacency list graph.
 ```
 
 > **Interactive animation:** `my-t53-q04`
@@ -38870,13 +37662,8 @@ print(kruskal_mst(4, edges2))  # Output: 6
 # Sorted by weight: [1, 2, 1], [4, 3, 2], [1, 4, 3], [2, 3, 4], [1, 3, 10]
 # Takes (1,2,1), (4,3,2), (1,4,3) -> 3 edges (= 4 - 1) -> stops early with mst_cost = 6.
 
-# Time Complexity: O(E log E)
-# - Sorting the E edges takes O(E log E) time and dominates the runtime.
-# - Iterating through edges performs up to E union/find calls, each taking amortized O(alpha(V))
-#   (nearly constant time, where alpha is the inverse Ackermann function).
-# Space Complexity: O(V)
-# - The DSU stores parent and rank lists of size num_nodes + 1 (O(V) auxiliary space).
-#   (Note: Python's Timsort uses up to O(E) temporary space when sorting edges in place.)
+# Time Complexity: O(E log E) - Sorting the E edges in-place by weight takes O(E log E) time (equivalently O(E log V) for simple graphs), dominating O(V) DSU initialization and up to E union-find calls taking O(E * alpha(V)) amortized time.
+# Space Complexity: O(V + E) - DSU allocates parent and rank lists of size V + 1 (plus O(log V) find recursion depth), while Python's edges.sort(key=...) allocates an O(E) key array and Timsort merge buffer.
 ```
 
 ```javascript
@@ -38994,14 +37781,8 @@ const A2 = 4;
 const B2 = [ [1, 2, 1], [2, 3, 2], [3, 4, 4], [1, 4, 3] ];
 console.log(`Minimal cost for Example 2: ${solveCommutableIslandsKruskal(A2, B2)}`); // Expected output: 6
 
-// Time Complexity: O(M log M)
-// The dominant operation is sorting the M bridges, which takes O(M log M) time.
-// The loop iterates up to M times, and each DSU operation (find and union) with optimizations
-// is nearly constant time, amortized O(α(A)), where α is the very slow-growing inverse Ackermann function.
-// Thus, the total time is dominated by the sort.
-
-// Space Complexity: O(A)
-// The DSU data structure requires two arrays of size A+1 to store the parent and rank for each island.
+// Time Complexity: O(E log E) - Sorting the M = E bridges in B by cost takes O(E log E) time (O(E log V) on simple connected graphs), dominating O(V) DSU setup (V = A) and up to E union/find operations in O(E * alpha(V)) time.
+// Space Complexity: O(V + E) - DSU stores parent and rank arrays of length V + 1 (with O(log V) find call-stack depth), and V8's Timsort in B.sort() uses up to O(E) temporary auxiliary space.
 ```
 
 #### 2. Prim's Algorithm
@@ -39093,6 +37874,9 @@ def commutable_islands(A, B):
 # Example usage
 print(commutable_islands(4, [[1, 2, 1], [2, 3, 4], [1, 4, 3], [4, 3, 2], [1, 3, 10]]))  # Output: 6
 print(commutable_islands(4, [[1, 2, 1], [2, 3, 2], [3, 4, 4], [1, 4, 3]]))  # Output: 6
+
+# Time Complexity: O(E log V) - commutable_islands delegates to prim_mst, building adj in O(E), allocating visited in O(V) (V = A, E = len(B)), and performing up to 2E binary min-heap pushes/pops in O(E log E) = O(E log V) time.
+# Space Complexity: O(V + E) - Allocates O(V + E) space across defaultdict adj (2E entries), visited list (A + 1 booleans), and min_heap (up to 2E candidate tuples).
 ```
 
 ```javascript
@@ -39263,18 +38047,8 @@ function solveCommutableIslandsPrim(A, B) {
 console.log(`Minimal cost for Example 1 (Prim's): ${solveCommutableIslandsPrim(A1, B1)}`); // Expected output: 6
 console.log(`Minimal cost for Example 2 (Prim's): ${solveCommutableIslandsPrim(A2, B2)}`); // Expected output: 6
 
-// Time Complexity: O(M log A)
-// We build an adjacency list in O(M). The main loop can run up to A times.
-// In the worst case, every edge might be added to the priority queue once.
-// An enqueue or dequeue operation on the priority queue (implemented as a binary heap) takes O(log K),
-// where K is the size of the queue. The queue size can be at most M edges, but more tightly bounded by A vertices in some versions.
-// In this specific implementation, we can add multiple edges for the same vertex, so the PQ size can go up to M.
-// The complexity is O(M log M). However, a standard analysis of Prim's with a binary heap gives O((A+M)log A),
-// which simplifies to O(M log A) for a connected graph.
-
-// Space Complexity: O(A + M)
-// The adjacency list requires O(A + M) space. The `visited` array takes O(A) space.
-// The priority queue can, in the worst case, store an edge for every vertex not in the MST, taking O(M) space.
+// Time Complexity: O(E log V) - Builds adj in O(V + E) (V = A, E = B.length) and uses a binary-heap MinPriorityQueue where at most 2E edge enqueues and dequeues each run in O(log E) = O(log V) time on a connected simple graph.
+// Space Complexity: O(V + E) - Stores V + 1 adjacency lists with 2E neighbor objects in adj, V + 1 booleans in visited, and up to 2E [cost, node] pairs in pq.heap.
 ```
 
 > **Interactive animation:** `my-t53-q05`
@@ -39430,11 +38204,8 @@ print(shortest_path_unweighted(adj, 1, 5, 6))  # Output: 3
 # Suppose edges are (1-2), (2-4), (4-5), (2-3), (3-5), and a weight-2 edge (1-4) split via dummy node 6:
 # 1 -> 2 -> 4 -> 5 gives shortest_path_unweighted(adj, 1, 5, 6) == 3 (or 2 without dummy split on 1->2->4 if dest=4).
 
-# Time Complexity: O(V + E)
-# - Every vertex is enqueued and dequeued at most once (O(V)), and each adjacency list
-#   is scanned at most once (O(E)).
-# Space Complexity: O(V)
-# - The dist array and the BFS deque each hold at most O(V) elements.
+# Time Complexity: O(V + E) - Allocates dist of size num_nodes + 1 in O(V) and visits each vertex in the pre-transformed unweighted graph adj at most once via O(1) deque.popleft(), inspecting each adjacency entry once.
+# Space Complexity: O(V) - Uses O(V) auxiliary space for the dist list and BFS deque on V = num_nodes vertices (excluding input adj; if V includes E_0 split dummy nodes, O(V_0 + E_0)).
 ```
 
 ```javascript
@@ -39460,9 +38231,8 @@ class Pair {
  * @param {number} src - The source vertex.
  * @param {number} dest - The destination vertex.
  * @returns {number} The minimum weight of the path, or -1 if no path exists.
- * Time: O(V + E) where V is the number of vertices and E is the number of edges in the *new* graph.
- * In the worst case, V = n + E, and E_new = 2*E. So, O(n + E).
- * Space: O(V + E) for the adjacency list and queue. So, O(n + E).
+ * Time: O((n + E)^2) in the worst case because queue.shift() takes O(n + E) across up to n + E vertices in the transformed graph (O(n + E) with an O(1) queue).
+ * Space: O(n + E) for the transformed adjacency list (up to n + E vertices and 2*E undirected edges), visited array, and queue.
  */
 function findShortestPathWithWeights12(n, edges, src, dest) {
   // The graph is represented by an adjacency list.
@@ -39550,8 +38320,9 @@ const destination = 5;
 const adjusted_edges = edge_list.map(([u,v,w]) => [u-1, v-1, w]);
 
 console.log(`Shortest path from ${source} to ${destination}:`, findShortestPathWithWeights12(n_vertices, adjusted_edges, source - 1, destination - 1)); // expected output: 2 (path 1->2->4->5)
-// Time Complexity: O(N + E)
-// Space Complexity: O(N + E)
+
+// Time Complexity: O((V + E)^2) - Splitting weight-2 edges creates up to V + E vertices and 2E undirected edges in O(V + E) time, but dequeuing up to V + E vertices via queue.shift() takes O(V + E) per shift for O((V + E)^2) worst-case time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V + E) - Allocates the transformed adjacency list graph of length n + E holding up to 4E neighbor entries, plus visited and queue of size up to n + E.
 ```
 
 > **Interactive animation:** `my-t54-q01`
@@ -39686,12 +38457,8 @@ print(dijkstra(num_cities, city_connections, 0)[:num_cities])
 # edges = [[0, 1, 10], [0, 3, 40], [1, 2, 10], [2, 3, 10], [3, 4, 2], [4, 5, 3], [4, 6, 8], [5, 6, 3]]
 # Shortest distances for nodes 0..6: [0, 10, 20, 30, 32, 35, 38] (plus inf at unused index 7).
 
-# Time Complexity: O((V + E) log V)
-# - Building the adjacency list takes O(V + E).
-# - Each edge relaxation can push a pair onto min_heap (up to O(E) entries), and each
-#   heappop/heappush takes O(log E) = O(log V) time.
-# Space Complexity: O(V + E)
-# - O(V + E) for the adjacency list adj, O(V) for dist, and up to O(E) for min_heap.
+# Time Complexity: O((V + E) log V) - Builds adj in O(E) and dist in O(V), then performs lazy-deletion Dijkstra with heapq where up to 2E relaxations push/pop (distance, node) tuples in O(log E) = O(log V) time each.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for defaultdict adj (2E entries) and min_heap (up to O(E) entries), plus O(V) for the returned dist list.
 ```
 
 ```javascript
@@ -39724,8 +38491,8 @@ class PriorityQueue {
  * @param {number[][]} edges - An array of edges [u, v, weight].
  * @param {number} src - The source vertex.
  * @returns {number[]} An array of shortest distances from the source.
- * Time: O(E log V) with an efficient priority queue (min-heap). With array-based sort, it's O(V*E) or worse.
- * Space: O(V + E) for the adjacency list, distance array, and priority queue.
+ * Time: O(V + E^2 log E) with the array-sorted PriorityQueue below (up to E enqueues each sorting O(E) entries, plus O(E) shifts); O((V + E) log V) with a binary min-heap.
+ * Space: O(V + E) for the adjacency list, distances/visited arrays, and priority queue.
  */
 function dijkstra(n, edges, src) {
   // Create an adjacency list to represent the graph.
@@ -39796,8 +38563,8 @@ const shortestDistances = dijkstra(numCities, cityConnections, startCity);
 console.log("Shortest distances from city 0:", shortestDistances);
 // Expected Output: [0, 10, 20, 30, 32, 35, 38]
 
-// Time Complexity: O(E log V)
-// Space Complexity: O(V + E)
+// Time Complexity: O(V + E^2 log E) - Builds graph and arrays in O(V + E), and across up to E edge relaxations PriorityQueue.enqueue() re-sorts up to O(E) elements in O(E log E) time while dequeue() shifts in O(E) time (O((V + E) log V) with a binary min-heap).
+// Space Complexity: O(V + E) - Allocates O(V + E) for the adjacency list graph, O(V) for visited and the returned distances array, and up to O(E) entries in pq.elements.
 ```
 
 > **Interactive animation:** `my-t54-q02`
@@ -39951,9 +38718,8 @@ def topological_sort_kahns(num_nodes, edges):
 print(topological_sort_kahns(5, [(2, 1), (3, 1), (4, 2), (4, 3)]))  # Output: [4, 5, 2, 3, 1]
 print(topological_sort_kahns(4, [(2, 1), (1, 3), (3, 2), (3, 4)]))  # Output: []
 
-# Time Complexity: O(V + E), where V = num_nodes and E = len(edges).
-#   Building the graph takes O(V + E), and each vertex and edge is processed once in BFS.
-# Space Complexity: O(V + E) for the adjacency list, in_degree array, queue, and output list.
+# Time Complexity: O(V + E) - Builds adj and in_degree in O(V + E), initializes the zero-in-degree deque in O(V), and pops each vertex once via O(1) deque.popleft() while decrementing each directed edge once.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for defaultdict adj (E edges), in_degree (V + 1 ints), and queue (up to V nodes), plus O(V) for the returned topo_order list.
 ```
 
 ```javascript
@@ -39962,8 +38728,8 @@ print(topological_sort_kahns(4, [(2, 1), (1, 3), (3, 2), (3, 4)]))  # Output: []
  * @param {number} n - The number of vertices (courses).
  * @param {number[][]} prerequisites - An array of prerequisite pairs [u, v], meaning u must be taken before v.
  * @returns {number[] | string} The topological order if possible, otherwise a message indicating a cycle.
- * Time: O(V + E) where V is vertices and E is edges.
- * Space: O(V + E) for the graph, in-degree array, and queue.
+ * Time: O(V^2 + E) using Array.shift() on queue (O(V + E) with an O(1) pointer/deque queue), where V = n and E = prerequisites.length.
+ * Space: O(V + E) for the graph, in-degree array, queue, and result array.
  */
 function topologicalSort(n, prerequisites) {
   // Step 1: Build the graph and the in-degree array.
@@ -40026,8 +38792,8 @@ const numCourses_cycle = 4;
 const prereqs_cycle = [[1, 0], [0, 2], [2, 1], [2, 3]]; // Cycle: 1->0->2->1
 console.log("Topological Order (with cycle):", topologicalSort(numCourses_cycle, prereqs_cycle));
 
-// Time Complexity: O(V + E)
-// Space Complexity: O(V + E)
+// Time Complexity: O(V^2 + E) - Builds graph and inDegree in O(V + E) (V = n, E = prerequisites.length), but dequeuing up to V vertices with queue.shift() costs O(V) per pop for O(V^2 + E) worst-case time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V + E) - Allocates O(V + E) for the adjacency list graph alongside O(V) arrays for inDegree, queue, and the returned result ordering.
 ```
 
 #### 2. DFS-based Algorithm
@@ -40112,10 +38878,8 @@ def topological_sort_dfs(num_nodes, edges):
 print(topological_sort_dfs(5, [(2, 1), (3, 1), (4, 2), (4, 3)]))  # Output: [5, 4, 3, 2, 1]
 print(topological_sort_dfs(4, [(2, 1), (1, 3), (3, 2), (3, 4)]))  # Output: []
 
-# Time Complexity: O(V + E), where V = num_nodes and E = len(edges).
-#   Each vertex and directed edge is visited once across all DFS calls.
-# Space Complexity: O(V + E) for the adjacency list, visited/rec_stack arrays,
-#   result stack, and recursion call stack (up to O(V) depth).
+# Time Complexity: O(V + E) - Builds adj in O(E), visits each vertex and directed edge at most once across the 1..num_nodes DFS loop, and reverses stack[::-1] in O(V) time.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for adj, visited, rec_stack, post-order stack, and up to O(V) DFS recursion depth, plus O(V) for the reversed return slice.
 ```
 
 ```javascript
@@ -40188,13 +38952,14 @@ function topologicalSortDFS(n, prerequisites) {
 // Example usage
 console.log("Topological Order (DFS):", topologicalSortDFS(numCourses, prereqs));
 console.log("Topological Order (DFS with cycle):", topologicalSortDFS(numCourses_cycle, prereqs_cycle));
-// Time Complexity: O(V + E)
-// Space Complexity: O(V + E)
+
+// Time Complexity: O(V + E) - Builds graph in O(V + E), visits each vertex and directed edge once using O(1) average Set lookups/updates in recursive dfs(), and reverses resultStack in-place in O(V).
+// Space Complexity: O(V + E) - Allocates O(V + E) for graph plus O(V) for the visited and recursionStack Sets, DFS recursion call stack, and returned resultStack array.
 ```
 
 > **Interactive animation:** `my-t54-q03`
 
-4. Possibility of Finishing | BFS (Khan's Algorithm) | DFS (Cycle Detection) **T(V + E), S(V + E)**
+4. Possibility of Finishing | BFS (Kahn's Algorithm) | DFS (Cycle Detection) **T(V + E), S(V + E)**
 
 ```text
 There are a total of A courses you have to take, labeled from 1 to A.
@@ -40270,9 +39035,8 @@ print(can_finish_courses_bfs(2, [[1, 0]]))          # True
 # Example 2: 2 courses with mutual dependency (0 -> 1 and 1 -> 0). Forms a cycle.
 print(can_finish_courses_bfs(2, [[1, 0], [0, 1]]))  # False
 
-# Time Complexity: O(V + E), where V = num_courses and E = len(prerequisites).
-#   Building the graph takes O(V + E), and BFS visits each vertex and edge at most once.
-# Space Complexity: O(V + E) for the adjacency list (O(E)), in_degree array (O(V)), and queue (O(V)).
+# Time Complexity: O(V + E) - Populates adj and in_degree in O(V + E) (V = num_courses, E = len(prerequisites)) and processes each course at most once with O(1) deque.popleft() while relaxing each prerequisite edge once.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for defaultdict adj (E edges), in_degree list (V ints), and BFS deque queue (up to V courses).
 ```
 
 ```javascript
@@ -40356,10 +39120,8 @@ console.log(`Can finish courses for Example 1? ${canFinishCoursesBFS(A1, B1, C1)
 const A2 = 2, B2 = [1, 2], C2 = [2, 1];
 console.log(`Can finish courses for Example 2? ${canFinishCoursesBFS(A2, B2, C2)}`); // Expected output: 0
 
-// Time Complexity: O(A + E), where A is the number of courses (vertices) and E is the number of prerequisites (edges).
-// We iterate through all edges to build the graph and in-degree array. Then, we visit each vertex and edge once during the BFS traversal.
-// Space Complexity: O(A + E).
-// We use an adjacency list (O(E)), an in-degree array (O(A)), and a queue (O(A) in the worst case).
+// Time Complexity: O(V^2 + E) - Builds adj and inDegree in O(V + E) (V = A, E = B.length), while queue.shift() on the JS array runs up to V times at O(V) shift cost each for O(V^2 + E) worst-case time (O(V + E) with an O(1) queue).
+// Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for the adjacency list adj of size A + 1 with E edges, plus O(V) for inDegree and queue.
 ```
 
 #### 2. DFS (Depth-First Search) Cycle Detection
@@ -40433,10 +39195,8 @@ def can_finish_courses_dfs(num_courses, prerequisites):
 # Example: 2 courses where course 1 requires course 0 (0 -> 1). No cycle exists.
 print(can_finish_courses_dfs(2, [[1, 0]]))  # True
 
-# Time Complexity: O(V + E), where V = num_courses and E = len(prerequisites).
-#   Each vertex and edge is explored once across all DFS traversals.
-# Space Complexity: O(V + E) for the adjacency list (O(E)), `visited` state array (O(V)),
-#   and the DFS recursion stack (O(V) in the worst case).
+# Time Complexity: O(V + E) - Builds adj in O(E) and runs 3-color DFS across 0..num_courses - 1; each course transitions 0 -> 1 -> 2 at most once and each prerequisite edge is traversed at most once.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for defaultdict adj (E edges), the 3-state visited list of size V, and up to O(V) recursion call-stack depth.
 ```
 
 ```javascript
@@ -40521,15 +39281,13 @@ console.log(`Can finish courses for Example 1? ${canFinishCoursesDFS(A1_dfs, B1_
 const A2_dfs = 2, B2_dfs = [1, 2], C2_dfs = [2, 1];
 console.log(`Can finish courses for Example 2? ${canFinishCoursesDFS(A2_dfs, B2_dfs, C2_dfs)}`); // Expected output: 0
 
-// Time Complexity: O(A + E), where A is the number of courses (vertices) and E is the number of prerequisites (edges).
-// Each vertex and edge is visited exactly once across all DFS calls.
-// Space Complexity: O(A + E).
-// We use an adjacency list (O(E)), visited and recursionStack arrays (O(A)), and the system's recursion stack (O(A) in the worst case for a long chain).
+// Time Complexity: O(V + E) - Constructs adj in O(V + E) (V = A, E = B.length) and explores each course and dependent edge at most once across all hasCycle() DFS calls.
+// Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for adj alongside O(V) boolean arrays visited and recursionStack and up to O(V) DFS call-stack frames.
 ```
 
 > **Interactive animation:** `my-t54-q04`
 
-5. Topological Sort | Kahn's Algorithm with Min-Heap **T((V + E) log V), S(V + E)**
+5. Topological Sort | Kahn's Algorithm with Min-Heap **T(V log V + E), S(V + E)**
 
 ```text
 Given an directed acyclic graph having A nodes. A matrix B of size M x 2 is given which represents the M edges such that there is a edge directed from node B[i][0] to node B[i][1].
@@ -40616,10 +39374,8 @@ print(topological_sort_lexicographical(6, [(6, 3), (6, 1), (5, 1), (5, 2), (3, 4
 # Output: [5, 6, 1, 3, 4, 2]
 print(topological_sort_lexicographical(3, [(1, 2), (2, 3), (3, 1)]))  # Output: []
 
-# Time Complexity: O(V log V + E log V) (equivalently O((V + E) log V)),
-#   where V = num_nodes and E = len(edges). Building the graph and heapify take O(V + E),
-#   while each node is popped once (O(V log V)) and up to E edges trigger heap pushes (O(E log V)).
-# Space Complexity: O(V + E) for the adjacency list (O(E)), in_degree array, min_heap, and result (O(V)).
+# Time Complexity: O(V log V + E) - Builds adj/in_degree in O(V + E) and heapifies initial 0-in-degree nodes in O(V); each vertex hits in-degree 0 at most once (at most V heappush and V heappop calls at O(log V) each) while E edge decrements take O(1) each.
+# Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for defaultdict adj, in_degree, and min_heap (holding at most V nodes), plus O(V) for the returned result list.
 ```
 
 ```javascript
@@ -40710,7 +39466,7 @@ class MinPriorityQueue {
 
 /**
  * Generates the lexicographically smallest topological sort of a directed graph.
- * Time:  O((A + M) * log A)
+ * Time:  O(A log A + M) — each of the A nodes is enqueued/dequeued at most once (O(log A) per heap op) and each of the M edges decrements inDegree once in O(1).
  * Space: O(A + M)
  * @param {number} A The number of nodes (numbered 1 to A).
  * @param {number[][]} B A matrix representing the directed edges [from, to].
@@ -40777,11 +39533,8 @@ const A2 = 3;
 const B2 = [ [1, 2], [2, 3], [3, 1] ];
 console.log(solution(A2, B2)); // expected output: []
 
-// Time Complexity: O((A + M) * log A)
-// Building the graph takes O(A + M). The main loop can run up to A times (for each node). Each edge M results in an in-degree update. In the worst case, every node or edge update could lead to a heap operation (enqueue/dequeue), which costs O(log A). Therefore, the complexity is dominated by heap operations.
-
-// Space Complexity: O(A + M)
-// The adjacency list requires O(A + M) space. The in-degree array and result array require O(A) space. The min-heap can store up to O(A) nodes.
+// Time Complexity: O(V log V + E) - Builds adj and inDegree in O(V + E) (V = A, E = B.length); each vertex is enqueued and dequeued from MinPriorityQueue at most once in O(log V) time, and each of the E edges decrements inDegree[v] once in O(1) time.
+// Space Complexity: O(V + E) - Uses O(V + E) auxiliary space for adj, inDegree, minHeap (up to V nodes, plus O(log V) recursive siftDown stack), and O(V) for the returned result array.
 ```
 
 > **Interactive animation:** `my-t54-q05`
@@ -40856,15 +39609,9 @@ print(min_cost_ropes_insertion([1, 2, 3, 4, 5]))  # Output: 33
 #   Step 2: 4 + 5 = 9 (cost = 5 + 9 = 14), ropes = [6, 9]
 #   Step 3: 6 + 9 = 15 (cost = 14 + 15 = 29), ropes = [15]
 # min_cost_ropes_insertion([1, 2, 3, 4, 5]) -> 33
-#
-# TIME COMPLEXITY: O(N^2)
-# - Initial `ropes.sort()` takes O(N log N).
-# - The `while` loop runs N - 1 times; each iteration performs `pop(0)` (O(N)),
-#   a linear scan to find the insertion index (O(N)), and `insert(i, c)` (O(N)),
-#   resulting in O(N^2) overall time.
-#
-# SPACE COMPLEXITY: O(1) auxiliary space (modifies `ropes` in-place; note that
-# Python's Timsort in `ropes.sort()` may use up to O(N) temporary buffer internally).
+
+# Time Complexity: O(N^2) - Initial ropes.sort() takes O(N log N), and each of the N - 1 merge iterations performs two O(N) ropes.pop(0) shifts plus an O(N) linear scan and ropes.insert(i, c), totaling O(N^2) time.
+# Space Complexity: O(N) - The greedy merge loop mutates ropes in-place with O(1) extra variables, while Python's Timsort in ropes.sort() uses up to O(N) temporary auxiliary memory in the worst case.
 ```
 
 ```javascript
@@ -40941,15 +39688,8 @@ const ropes2 = [1, 2, 3, 4, 5];
 console.log("Minimum cost for [1, 2, 3, 4, 5]:", minCostToConnectRopes(ropes2));
 // Expected: 33
 
-/**
- * TIME COMPLEXITY: O(N^2)
- * The initial insertion sort takes O(N^2). Inside the while loop (which runs N-1 times),
- * we perform another insertion sort. While insertion sort is O(N) for a nearly sorted
- * array (which we have here), the cumulative complexity results in O(N^2).
- * * SPACE COMPLEXITY: O(1)
- * The algorithm sorts the array in-place (or modifies the existing array) and uses
- * a few auxiliary variables, requiring no extra space proportional to the input size.
- */
+// Time Complexity: O(N^2) - Initial insertionSort(ropes) takes O(N^2) time, and each of the N - 1 while-loop iterations performs two O(N) shift() calls, push(), and an O(N) insertionSort pass where only the newly pushed last element is out of order.
+// Space Complexity: O(1) - Mutates and sorts the input ropes array in-place using custom insertionSort and constant scalar variables without allocating auxiliary arrays.
 ```
 
 #### 2. Priority Queue
@@ -41018,6 +39758,9 @@ print(min_cost_ropes_pq([2, 2, 3, 3]))           # Output: 20
 #   and each iteration performs two `heappop` calls and one `heappush` call in O(log n).
 # - Space Complexity: O(1) auxiliary space beyond the input list `lengths`
 #   (since `heapify` mutates `lengths` in-place; O(n) total including the input).
+
+# Time Complexity: O(N log N) - heapq.heapify(lengths) builds the min-heap in O(N) time, and the while loop runs N - 1 times performing two heappop() calls and one heappush() call at O(log N) each.
+# Space Complexity: O(1) - Uses O(1) auxiliary space because heapq.heapify and heap operations mutate the input lengths list in-place (O(N) total memory including the input list).
 ```
 
 ```javascript
@@ -41208,11 +39951,14 @@ console.log(minCostToConnectRopes([2, 2, 3, 3])); // 20
  * * Space Complexity: O(n)
  * - We store all n rope lengths in the priority queue (heap).
  */
+
+// Time Complexity: O(N log N) - Inserting all N rope lengths into PriorityQueue via pq.add() takes O(N log N), followed by N - 1 merge iterations each doing two O(log N) poll() calls and one O(log N) add() call.
+// Space Complexity: O(N) - Allocates an array-based binary min-heap pq.heap storing up to N rope lengths.
 ```
 
 > **Interactive animation:** `my-t55-q01`
 
-2. Target Sum / Subset Sum Problem | Recursion **T(2^N), S(N)** | 2D DP **T(N * Target), S(N * Target)** | 1D DP **T(N * Target), S(Target)**
+2. Target Sum / Subset Sum Problem | Recursion **T(2^N), S(N)** | Memoization / 2D DP **T(N * Target), S(N * Target)** | 1D DP **T(N * Target), S(Target)**
 
 ```text
 You are given a set of non-negative integers and a target sum. The task is to determine whether there exists a subset of the given set whose sum is equal to the target sum.
@@ -41256,6 +40002,9 @@ print(target_sum_rec(arr, 30))  # Output: False
 # target_sum_rec(arr, 41) -> True  (subset: 34 + 5 + 2)
 # target_sum_rec(arr, 9)  -> True  (subset: 4 + 5 or 3 + 4 + 2)
 # target_sum_rec(arr, 30) -> False (no subset sums to 30)
+
+# Time Complexity: O(2^N) - At each index i from 0 to N - 1, dfs(i, s) branches into up to two recursive calls (include arr[i] or exclude arr[i]), exploring up to O(2^N) states in the worst case.
+# Space Complexity: O(N) - Uses O(N) auxiliary space for the recursion call stack, whose maximum depth is N = len(arr).
 ```
 
 ```javascript
@@ -41348,6 +40097,9 @@ function targetSumMemoized(arr, target) {
 const arr = [3, 34, 12, 4, 5, 2];
 const targetSum = 41;
 console.log("Memoized Recursive:", targetSumMemoized(arr, targetSum)); // true
+
+// Time Complexity: O(2^N) recursive; O(N * Target) memoized - targetSumRecursive explores up to 2^N include/exclude branches without caching, whereas targetSumMemoized caches each (index, currentSum) key in a Map so at most N * Target states are computed once in O(1) work each.
+// Space Complexity: O(N) recursive; O(N * Target) memoized - targetSumRecursive uses O(N) recursion call-stack depth, while targetSumMemoized stores up to O(N * Target) state keys in the memo Map plus O(N) recursion stack frames.
 ```
 
 #### 2. Dynamic Programming (Tabulation)
@@ -41390,6 +40142,9 @@ print(target_sum_tab(arr, 30))  # Output: False
 # Example traces (arr = [3, 34, 12, 4, 5, 2]):
 # target_sum_tab(arr, 41) -> True  (34 + 5 + 2)
 # target_sum_tab(arr, 30) -> False (no subset sums to 30)
+
+# Time Complexity: O(N * Target) - Allocates and fills the (n + 1) x (target + 1) boolean table dp via nested loops over i = 1..n and j = 1..target with O(1) transitions per cell.
+# Space Complexity: O(N * Target) - Allocates the (n + 1) x (target + 1) 2D boolean list dp to store subproblem states.
 ```
 
 ```javascript
@@ -41439,6 +40194,9 @@ console.log(`Can sum to ${target4}?`, targetSumTabulation(arr4, target4)); // tr
 
 const target5 = 30;
 console.log(`Can sum to ${target5}?`, targetSumTabulation(arr4, target5)); // false
+
+// Time Complexity: O(N * Target) - Initializes the (n + 1) x (target + 1) 2D array dp and evaluates each cell in O(1) time across nested loops i = 1..n and j = 1..target.
+// Space Complexity: O(N * Target) - Stores all boolean subproblem answers in the (n + 1) x (target + 1) 2D array dp.
 ```
 
 #### 3. Space-Optimized Dynamic Programming
@@ -41475,6 +40233,9 @@ print(target_sum_space_opt(arr, 30))  # Output: False
 # Example traces (arr = [3, 34, 12, 4, 5, 2]):
 # target_sum_space_opt(arr, 41) -> True  (34 + 5 + 2)
 # target_sum_space_opt(arr, 30) -> False (no subset sums to 30)
+
+# Time Complexity: O(N * Target) - Iterates over each of the N elements x in arr and sweeps j backwards from target down to x (up to Target iterations per element) doing O(1) boolean updates.
+# Space Complexity: O(Target) - Allocates a single 1D boolean list dp of length target + 1 updated in-place across rows.
 ```
 
 ```javascript
@@ -41514,6 +40275,9 @@ console.log(`Can sum to ${target6}?`, targetSumSpaceOptimized(arr6, target6)); /
 
 const target7 = 30;
 console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); // false
+
+// Time Complexity: O(N * Target) - Loops over all n elements in arr and sweeps j backwards from target down to currentElement (at most target steps per element) with O(1) work per step.
+// Space Complexity: O(Target) - Uses a single 1D boolean array dp of length target + 1 to track reachable subset sums.
 ```
 
 > **Interactive animation:** `my-t55-q02`
@@ -41541,7 +40305,7 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
 > **Interactive animation:** `my-t56-q03`
 
 
-4. Minimum Window Substring | Sliding Window + Frequency Maps **T(N + M), S(M)**
+4. Minimum Window Substring | Sliding Window + Frequency Maps **T(N + M), S(K)** (where K is distinct characters; O(1) for fixed ASCII)
 
 > **Interactive animation:** `my-t56-q04`
 
@@ -41556,22 +40320,22 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
 > **Interactive animation:** `my-t56-q06`
 
 
-7. Meeting Rooms II | Two-Pointer Sweep over Sorted Start/End Times **T(N log N), S(N)**
+7. Meeting Rooms II | Min-Heap | Two-Pointer Sweep over Sorted Start/End Times **T(N log N), S(N)**
 
 > **Interactive animation:** `my-t56-q07`
 
 
-8. Minimum Window Substring | Sliding Window + Frequency Counts **T(N + M), S(M)**
+8. Minimum Window Substring | Sliding Window + Frequency Counts (128-ASCII Array) **T(N + M), S(1)**
 
 > **Interactive animation:** `my-t56-q08`
 
 
-9. Number of Islands | DFS | BFS **T(N * M), S(N * M)**
+9. Number of Islands | In-Place DFS **T(N * M), S(N * M)** | In-Place BFS **T(N * M), S(min(N, M))**
 
 > **Interactive animation:** `my-t56-q09`
 
 
-10. Shortest Distance in a Maze | BFS (Dijkstra's on unweighted graph) **T(N * M), S(N * M)**
+10. Shortest Distance in a Maze (Rolling Ball) | BFS Relaxation **T(N * M * max(N, M)), S(N * M)**
 
 > **Interactive animation:** `my-t56-q10`
 
@@ -41611,12 +40375,12 @@ console.log(`Can sum to ${target7}?`, targetSumSpaceOptimized(arr6, target7)); /
 > **Interactive animation:** `my-t56-q17`
 
 
-18. Shortest Distance in a Maze | Dijkstra's Algorithm **T(N * M log(N * M)), S(N * M)**
+18. Shortest Distance in a Maze (Rolling Ball) | Dijkstra's Algorithm **T(N * M * (max(N, M) + log(N * M))), S(N * M)**
 
 > **Interactive animation:** `my-t56-q18`
 
 
-19. Number of Islands | DFS | BFS **T(N * M), S(N * M)**
+19. Number of Islands (In-Place Sinking) | DFS **T(N * M), S(N * M)** | BFS **T(N * M), S(min(N, M))**
 
 > **Interactive animation:** `my-t56-q19`
 
