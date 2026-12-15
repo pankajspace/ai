@@ -16391,68 +16391,59 @@ console.log(queue.size()); // 0
 - Front: Return the first element of the array without removing it. O(1)
 - IsEmpty: Check if the array is empty. O(1)
 - Size: Return the length of the array. O(1)</div>
-                                <h4 id="36-queues-q2-solution" class="theory-subheading">Singly Linked List using tail pointer<a class="headerlink" href="#36-queues-q2-solution" title="Permanent link">#</a></h4>
+                                <h4 id="36-queues-q2-solution" class="theory-subheading">Singly Linked List with tail pointer (JS) | collections.deque (Python)<a class="headerlink" href="#36-queues-q2-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
-# Singly linked list node storing a value and a reference to the next node.
-class Node:
-    def __init__(self, data=0, next=None):
-        self.data = data  # Payload value stored in this node
-        self.next = next  # Pointer to the next Node in the queue (or None)
+from collections import deque
 
 
-# FIFO Queue implemented using a singly linked list with head (front) and tail (rear) pointers.
-# Maintaining both pointers and a _size counter gives O(1) enqueue, dequeue, and is_empty.
-class LinkedListQueue:
+# FIFO Queue backed by Python's collections.deque (C-implemented doubly linked list of blocks).
+# Provides strict O(1) worst-case enqueue (append) at the rear and dequeue (popleft) from the front.
+class Queue:
     def __init__(self):
-        self.head = None  # Front of the queue (where elements are dequeued)
-        self.tail = None  # Rear of the queue (where new elements are enqueued)
-        self._size = 0    # Tracks current number of elements in O(1)
+        self.queue = deque()  # Underlying linked-block deque
 
     # Add a new element to the rear of the queue - O(1)
     def enqueue(self, data):
-        new_node = Node(data)
-        if not self.tail:
-            # Queue is empty: new_node becomes both head and tail
-            self.head = self.tail = new_node
-        else:
-            # Link the current rear node to new_node and advance the tail pointer
-            self.tail.next = new_node
-            self.tail = new_node
-        self._size += 1
+        self.queue.append(data)
 
     # Remove and return the front element, or None if the queue is empty - O(1)
     def dequeue(self):
-        if not self.head:
+        if self.is_empty():
             return None
-        # Save front value and advance head to the next node
-        val = self.head.data
-        self.head = self.head.next
-        # Edge case: if the queue just became empty, clear tail as well
-        if not self.head:
-            self.tail = None
-        self._size -= 1
-        return val
+        return self.queue.popleft()
+
+    # Return the front element without removing it, or None if empty - O(1)
+    def front(self):
+        if self.is_empty():
+            return None
+        return self.queue[0]
 
     # Check whether the queue is empty - O(1)
     def is_empty(self):
-        return self._size == 0
+        return len(self.queue) == 0
+
+    # Return the number of elements in the queue - O(1)
+    def size(self):
+        return len(self.queue)
 
 
-q = LinkedListQueue()
+q = Queue()
 for val in [10, 20, 30, 40]:
     q.enqueue(val)
+print(q.front())     # Output: 10
 print(q.dequeue())   # Output: 10
 print(q.dequeue())   # Output: 20
+print(q.size())      # Output: 2
 print(q.is_empty())  # Output: False
 q.enqueue(50)
 while not q.is_empty():
     print(q.dequeue())  # Output: 30, 40, 50
 print(q.is_empty())  # Output: True
 
-# Time Complexity: O(1) per operation - Maintaining self.head, self.tail, and self._size allows enqueue, dequeue, and is_empty to update pointers and counters in O(1) worst-case time.
-# Space Complexity: O(N) - Allocates one Node per queued element for O(N) total storage across N items, using O(1) auxiliary space per method call.
+# Time Complexity: O(1) worst-case per operation - deque.append(), deque.popleft(), self.queue[0], and len() all run in strict O(1) time without shifting elements or array resize spikes.
+# Space Complexity: O(N) - Stores N queued elements inside collections.deque with O(1) auxiliary space per method call.
 </code></pre>
                                     </div>
                                     <div class="tab-pane" data-lang="javascript">
