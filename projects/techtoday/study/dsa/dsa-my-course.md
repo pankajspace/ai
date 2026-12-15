@@ -12052,7 +12052,166 @@ stack.display(); // 10 20 30 40
 
 > **Interactive animation:** `my-t35-q02`
 
-3. Balanced Parenthesis. **T(N), S(N)**
+3. Implementation of Stack using DLL (JS). **T(1) worst-case per op, S(N)**
+
+```javascript
+// Node in a Doubly Linked List (stores value, prev pointer, and next pointer)
+class DLLNode {
+  constructor(val) {
+    this.val = val;   // Data stored in this node
+    this.prev = null; // Pointer to the previous node (below in stack)
+    this.next = null; // Pointer to the next node (above in stack)
+  }
+}
+
+// Stack (LIFO) backed by a Doubly Linked List — strict O(1) push and pop with no array resize spikes
+class Stack {
+  constructor() {
+    this.head = null; // Bottom of the stack
+    this.tail = null; // Top of the stack
+    this.length = 0;  // Number of elements currently in the stack
+  }
+
+  // Push a new element onto the top (tail) of the stack in O(1)
+  push(val) {
+    const node = new DLLNode(val);
+    if (this.isEmpty()) {
+      this.head = node;
+      this.tail = node;
+    } else {
+      node.prev = this.tail; // Link new node back to current top
+      this.tail.next = node; // Link current top forward to new node
+      this.tail = node;      // Advance top pointer to new node
+    }
+    this.length++;
+  }
+
+  // Remove and return the top (tail) element in O(1), or null if empty
+  pop() {
+    if (this.isEmpty()) {
+      console.log("Stack Underflow");
+      return null;
+    }
+    const popped = this.tail.val;
+    if (this.length === 1) {
+      this.head = null;
+      this.tail = null;
+    } else {
+      this.tail = this.tail.prev; // Move top pointer one step back
+      this.tail.next = null;      // Detach removed node for GC
+    }
+    this.length--;
+    return popped;
+  }
+
+  // Return the top element without removing it in O(1)
+  peek() {
+    if (this.isEmpty()) {
+      console.log("Stack is empty");
+      return null;
+    }
+    return this.tail.val;
+  }
+
+  // Return the current number of elements in O(1)
+  size() {
+    return this.length;
+  }
+
+  // Check whether the stack is empty in O(1)
+  isEmpty() {
+    return this.length === 0;
+  }
+
+  // Display elements from bottom (head) to top (tail) in O(N)
+  display() {
+    if (this.isEmpty()) {
+      console.log("Stack is empty");
+      return;
+    }
+    const out = [];
+    let curr = this.head;
+    while (curr) {
+      out.push(curr.val);
+      curr = curr.next;
+    }
+    console.log(out.join(" "));
+  }
+}
+
+const stack = new Stack();
+stack.push(10);
+stack.push(20);
+stack.push(30);
+stack.push(40);
+stack.push(50);
+stack.push(60);
+console.log(stack.size()); // 6
+console.log(stack.pop());  // 60
+console.log(stack.pop());  // 50
+console.log(stack.peek()); // 40
+console.log(stack.size()); // 4
+stack.display();           // 10 20 30 40
+
+// Time Complexity: O(1) worst-case per stack op (push, pop, peek, size, isEmpty), O(N) display - push and pop only relink tail.prev/next pointers with no dynamic array resizing, while display() traverses all N nodes from head to tail.
+// Space Complexity: O(N) - Stores N DLLNode objects (each holding val, prev, next) with O(1) auxiliary space per stack operation (display() builds an O(N) output array/string).
+```
+
+> **Interactive animation:** `my-t35-q09`
+
+4. Implementation of Stack using deque (Python). **T(1) worst-case per op, S(N)**
+
+```python
+from collections import deque
+
+# Stack (LIFO) backed by collections.deque — strict O(1) worst-case push and pop (no list resize spikes)
+class DequeStack:
+    # Initialize an empty stack using a C-implemented doubly linked list of blocks (deque)
+    def __init__(self):
+        self.stack = deque()
+
+    # Push a new element onto the top (right end) of the stack in strict O(1)
+    def push(self, val):
+        self.stack.append(val)            # Add element to the right end of the deque
+
+    # Remove and return the top element in strict O(1), or None if empty
+    def pop(self):
+        if self.is_empty():
+            return None                   # Guard against IndexError on an empty stack
+        return self.stack.pop()           # Remove and return the rightmost element
+
+    # Return the top element without removing it in O(1), or None if empty
+    def peek(self):
+        if self.is_empty():
+            return None                   # No top element exists when stack is empty
+        return self.stack[-1]             # Access the rightmost element (top of stack)
+
+    # Check whether the stack is empty in O(1)
+    def is_empty(self):
+        return len(self.stack) == 0       # True if deque has zero elements
+
+    # Return the current number of elements in O(1)
+    def size(self):
+        return len(self.stack)            # Length maintained in O(1) by deque
+
+
+stack = DequeStack()
+for val in [10, 20, 30, 40, 50, 60]:
+    stack.push(val)
+print(stack.size())      # Output: 6
+print(stack.pop())       # Output: 60
+print(stack.pop())       # Output: 50
+print(stack.size())      # Output: 4
+print(stack.peek())      # Output: 40
+print(stack.is_empty())  # Output: False
+
+# Time Complexity: O(1) worst-case per operation - deque.append(), deque.pop(), self.stack[-1], len(), and is_empty() all run in strict O(1) time without dynamic array reallocation spikes.
+# Space Complexity: O(N) - Stores N elements in a collections.deque (doubly linked list of fixed-size memory blocks) with O(1) auxiliary space per operation.
+```
+
+> **Interactive animation:** `my-t35-q10`
+
+5. Balanced Parenthesis. **T(N), S(N)**
 
 ```text
 Check whether the given sequence of parentheses is valid or not.
@@ -12161,7 +12320,7 @@ console.log(isValidParentheses("{[]}"));   // true
 
 > **Interactive animation:** `my-t35-q03`
 
-4. Evaluate Postfix Expression. **T(N), S(N)**
+6. Evaluate Postfix Expression. **T(N), S(N)**
 
 ```text
 Given a postfix expression, evaluate and calculate its value.
@@ -12258,7 +12417,7 @@ console.log(evaluatePostfix("3 5 + 2 - 2 5 * -")); // -4
 
 > **Interactive animation:** `my-t35-q04`
 
-5. Nearest Smaller Element Index on Left. **T(N), S(N)**
+7. Nearest Smaller Element Index on Left. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest smaller element on the left for all i index in A[].
@@ -12336,7 +12495,7 @@ console.log(nextSmallerIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, 0, -1, 2, 2, -
 
 > **Interactive animation:** `my-t35-q05`
 
-6. Nearest Greater Element Index on Left. **T(N), S(N)**
+8. Nearest Greater Element Index on Left. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest greater element on the left for all i index in A[].
@@ -12407,7 +12566,7 @@ console.log(nextGreaterIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, -1, 1, -1, 3, 
 
 > **Interactive animation:** `my-t35-q06`
 
-7. Nearest Smaller Element Index on Right. **T(N), S(N)**
+9. Nearest Smaller Element Index on Right. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest smaller element on the right for all i index in A[].
@@ -12480,7 +12639,7 @@ console.log(nextSmallerIndexOnRight([4, 5, 2, 10, 8, 2])); // [2, 2, -1, 4, 5, -
 
 > **Interactive animation:** `my-t35-q07`
 
-8. Nearest Greater Element Index on Right. **T(N), S(N)**
+10. Nearest Greater Element Index on Right. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest greater element on the right for all i index in A[].

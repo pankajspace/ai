@@ -15995,6 +15995,192 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
+    /* ---- T35-Q09: Implementation of Stack using DLL (JS) ---- */
+    VIZ["my-t35-q09"] = {
+        title: "Doubly Linked List Stack (JS): strict O(1) push/pop at tail via prev/next",
+        legend: [
+            ["lg-act", "new / top node (tail)"],
+            ["lg-cmp", "previous tail / peeked"],
+            ["lg-done", "linked stack node"],
+            ["lg-out", "popped / empty guard"],
+        ],
+        build() {
+            const frames = [];
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([], { doubly: true, headLabel: "head / tail" }),
+                    rowHTML("state", chipsHTML(["head = null", "tail = null", "length = 0"]))
+                ),
+                note: `<code>new Stack()</code>: initialize empty DLL with <code>head = null</code>, <code>tail = null</code>, and <code>length = 0</code>. No fixed capacity and no array resizing!`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10], { doubly: true, states: { 0: "n-act" }, ptrs: { 0: "head / tail" } }),
+                    rowHTML("state", chipsHTML(["push(10)", "head = 10", "tail = 10", "length = 1"], { 0: "is-act", 2: "is-act" }))
+                ),
+                note: `<code>push(10)</code> on empty stack: <code>node(10)</code> becomes both <code>head</code> (bottom) and <code>tail</code> (top) in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20], { doubly: true, states: { 0: "n-cmp", 1: "n-act" }, ptrs: { 0: "head", 1: "tail (top)" }, edgeStates: { 0: "e-act" } }),
+                    rowHTML("state", chipsHTML(["push(20)", "20.prev = 10", "10.next = 20", "tail = 20", "length = 2"], { 0: "is-act", 3: "is-done" }))
+                ),
+                note: `<code>push(20)</code>: link <code>node.prev = tail</code> and <code>tail.next = node</code>, then move <code>tail = node</code> in strict <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20, 30], { doubly: true, states: { 0: "n-done", 1: "n-cmp", 2: "n-act" }, ptrs: { 0: "head", 2: "tail (top)" }, edgeStates: { 0: "e-done", 1: "e-act" } }),
+                    rowHTML("state", chipsHTML(["push(30)", "30.prev = 20", "20.next = 30", "tail = 30", "length = 3"], { 0: "is-act", 3: "is-done" }))
+                ),
+                note: `<code>push(30)</code>: attach <code>30</code> after <code>20</code> with bidirectional links <code>20 ⇄ 30</code> and update <code>tail = 30</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20, 30], { doubly: true, states: { 0: "n-done", 1: "n-done", 2: "n-cmp" }, ptrs: { 0: "head", 2: "tail (peek)" }, edgeStates: { 0: "e-done", 1: "e-done" } }),
+                    rowHTML("state", chipsHTML(["peek() → 30", "tail.val = 30", "length = 3"], { 0: "is-cmp", 1: "is-cmp" }))
+                ),
+                note: `<code>peek()</code>: directly reads <code>this.tail.val = 30</code> in <code>O(1)</code> without modifying any pointers.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20], { doubly: true, states: { 0: "n-done", 1: "n-act" }, ptrs: { 0: "head", 1: "tail (new top)" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("state", chipsHTML(["pop() → 30", "tail = tail.prev (20)", "20.next = null", "length = 2"], { 0: "is-out", 1: "is-act", 2: "is-done" }))
+                ),
+                note: `<code>pop()</code>: save <code>30</code>, step back via <code>tail = tail.prev</code> (possible in <code>O(1)</code> thanks to <code>prev</code>!), and set <code>tail.next = null</code> to detach <code>30</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10], { doubly: true, states: { 0: "n-done" }, ptrs: { 0: "head / tail" } }),
+                    rowHTML("state", chipsHTML(["pop() → 20", "tail = 10", "length = 1"], { 0: "is-out", 1: "is-done" }))
+                ),
+                note: `<b>Conclusion.</b> Every stack operation (<code>push</code>, <code>pop</code>, <code>peek</code>, <code>size</code>, <code>isEmpty</code>) runs in strict worst-case <code>O(1)</code> time with zero array reallocation spikes; <code>N</code> nodes use <code>O(N)</code> space.`,
+            });
+
+            return frames;
+        },
+    };
+
+    /* ---- T35-Q10: Implementation of Stack using deque (Python) ---- */
+    VIZ["my-t35-q10"] = {
+        title: "collections.deque Stack (Python): strict O(1) append/pop at right end",
+        legend: [
+            ["lg-act", "top of stack (deque[-1])"],
+            ["lg-done", "stored elements"],
+            ["lg-cmp", "peeked element"],
+            ["lg-out", "popped / empty guard"],
+        ],
+        build() {
+            const frames = [];
+
+            const render = (stk, opLabel, statusCls, topCls, note) => {
+                const cMarks = {};
+                const cTags = {};
+                for (let i = 0; i < stk.length; i += 1) {
+                    cMarks[i] = i === stk.length - 1 ? (topCls || "is-active") : "is-done";
+                }
+                if (stk.length > 0) cTags[stk.length - 1] = "deque[-1]";
+
+                const panes = [
+                    {
+                        title: `DequeStack (size=${stk.length})`,
+                        stack: true,
+                        empty: "deque([]) (is_empty = True)",
+                        items: stackPaneItems(stk, topCls === "is-cmp" ? "is-cmp" : "is-act", "is-done"),
+                    },
+                    {
+                        title: "Method Call",
+                        items: [
+                            { text: opLabel, cls: statusCls },
+                            { text: `len(self.stack) = ${stk.length}`, cls: "is-cmp" },
+                            { text: "backing = C block-DLL (no resize)", cls: "" },
+                        ],
+                    },
+                ];
+
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("deque", stk.length ? cellsHTML(stk.slice(), cMarks, cTags) : chipsHTML(["deque([]) — empty"])),
+                        panesHTML(panes)
+                    ),
+                    note,
+                });
+            };
+
+            render(
+                [],
+                "__init__() → deque()",
+                "is-act",
+                "is-active",
+                `Initialize <code>self.stack = deque()</code>. In CPython, <code>deque</code> is a doubly linked list of fixed-size memory blocks, giving strict <code>O(1)</code> operations at both ends without dynamic array copy spikes.`
+            );
+
+            render(
+                [10],
+                "push(10) → deque.append(10)",
+                "is-act",
+                "is-active",
+                `<code>push(10)</code> calls <code>self.stack.append(10)</code> in strict <code>O(1)</code>; <code>deque[-1]</code> is now <code>10</code>.`
+            );
+
+            render(
+                [10, 20],
+                "push(20) → deque.append(20)",
+                "is-act",
+                "is-active",
+                `<code>push(20)</code> appends <code>20</code> to the right end in strict <code>O(1)</code>.`
+            );
+
+            render(
+                [10, 20, 30],
+                "push(30) → deque.append(30)",
+                "is-act",
+                "is-active",
+                `<code>push(30)</code> appends <code>30</code>; even across block boundaries, <code>deque</code> allocates a new block in <code>O(1)</code> without copying existing elements.`
+            );
+
+            render(
+                [10, 20, 30],
+                "peek() → deque[-1] = 30",
+                "is-cmp",
+                "is-cmp",
+                `<code>peek()</code> reads <code>self.stack[-1] = 30</code> in <code>O(1)</code> without removing it.`
+            );
+
+            render(
+                [10, 20],
+                "pop() → 30",
+                "is-out",
+                "is-active",
+                `<code>pop()</code> calls <code>self.stack.pop()</code> to remove and return <code>30</code> from the right end in strict <code>O(1)</code>; new top is <code>20</code>.`
+            );
+
+            render(
+                [],
+                "pop() → 20, pop() → 10",
+                "is-out",
+                "is-active",
+                `Popping <code>20</code> and <code>10</code> leaves <code>deque([])</code> (<code>is_empty() == True</code>).`
+            );
+
+            render(
+                [],
+                "pop() on empty → None",
+                "is-done",
+                "is-active",
+                `<b>Conclusion.</b> Empty guard returns <code>None</code> instead of raising <code>IndexError</code>. <code>collections.deque</code> delivers strict worst-case <code>O(1)</code> for <code>push</code>, <code>pop</code>, <code>peek</code>, <code>size</code>, and <code>is_empty</code> in <code>O(N)</code> space.`
+            );
+
+            return frames;
+        },
+    };
+
     /* ---- T35-Q03: Balanced Parenthesis ---- */
     VIZ["my-t35-q03"] = {
         title: "Balanced Parentheses Checker: LIFO matching of ({[ and )}]",
