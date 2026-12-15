@@ -12726,7 +12726,7 @@ console.log(nextGreaterIndexOnRight([4, 5, 2, 10, 8, 2])); // [1, 3, 3, -1, -1, 
 
 ### Questions
 
-1. Implementation of queue | JavaScript Dynamic Array. **T(1) per op, S(N)**
+1. Implementation of Queue using dynamic array (JS) / deque (Python). **T(1) per op, S(N)**
 
 ```text
 Implement a Queue using a dynamic array (or Python `collections.deque`).
@@ -12850,7 +12850,7 @@ console.log(queue.size()); // 0
 
 > **Interactive animation:** `my-t36-q01`
 
-2. Implementation of queue | Singly Linked List using tail pointer. **T(1) per op, S(N)**
+2. Implementation of Queue using Singly Linked List (with tail pointer). **T(1) per op, S(N)**
 
 ```text
 Implent a Queue using Singly Linked List.
@@ -13052,7 +13052,7 @@ console.log(`Queue size: ${q.size()}`); // 0
 
 > **Interactive animation:** `my-t36-q02`
 
-3. Implementation of queue | Stack (push efficient approach). **T(1) push / T(1) amortized pop, S(N)**
+3. Implementation of Queue using Stack (push efficient). **T(1) push / T(1) amortized pop, S(N)**
 
 ```text
 Implent a Queue using Stack.
@@ -13267,7 +13267,7 @@ console.log(q.isEmpty());  // false
 
 > **Interactive animation:** `my-t36-q03`
 
-4. Implementation of queue | Stack (pop efficient approach). **T(N) push / T(1) pop, S(N)**
+4. Implementation of Queue using Stack (pop efficient). **T(N) push / T(1) pop, S(N)**
 
 ```text
 Implent a Queue using Stack.
