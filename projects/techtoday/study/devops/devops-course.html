@@ -243,7 +243,7 @@ docker buildx imagetools create \
             </div>
             <div class="part-body" id="body-2-git-workflow-questions">
 <div class="worked">
-<b>Q2</b>
+<b>Q1</b>
 <p class="worked-q">Your CI pipeline currently builds a fresh Docker image on the <code>staging</code> branch and another fresh image when code merges to <code>prod</code>. A bug appears only in production even though the Git diff is empty. How could that happen?</p>
 <p>Two separate builds at different times are not the same artifact. Between the staging build and the production build, an unpinned base image (<code>python:3.12-slim</code>), an unlocked transitive dependency, or a system package (<code>apt-get upgrade</code>) changed upstream. The fix is to build once on <code>main</code>, record the immutable <code>sha256</code> digest, run tests against that digest, and deploy that exact digest to staging and production with only runtime environment variables changed.</p>
 <div class="code-tabs" data-label="Answer — compare immutable promotion vs rebuild-per-env">
@@ -333,7 +333,7 @@ print(&quot;Short hash:&quot;, actual_sha256[:12])                 # Short hash:
             </div>
             <div class="part-body" id="body-3-dependencies-lockfiles-questions">
 <div class="worked">
-<b>Q3</b>
+<b>Q1</b>
 <p class="worked-q">Why does <code>npm ci</code> delete <code>node_modules</code> and fail if <code>package.json</code> doesn&#x27;t match <code>package-lock.json</code>, whereas <code>npm install</code> silently updates the lockfile?</p>
 <p><code>npm install</code> is a developer convenience for adding or resolving dependencies locally. In CI, silently mutating the lockfile means CI is no longer testing the exact dependency graph the developer committed — and a compromised or broken minor release can slip in unnoticed. <code>npm ci</code> enforces reproducibility by installing strictly from the lockfile hashes and failing fast if the manifest and lockfile have drifted.</p>
 <div class="code-tabs" data-label="Answer — verify lockfile freshness in Python">
@@ -421,7 +421,7 @@ docker run --rm --memory=256m alpine cat /sys/fs/cgroup/memory.max
             </div>
             <div class="part-body" id="body-4-containers-questions">
 <div class="worked">
-<b>Q4</b>
+<b>Q1</b>
 <p class="worked-q">A teammate asks: &quot;Why use Docker when we already have VMs — aren&#x27;t VMs more secure?&quot; How do you answer?</p>
 <p>VMs <em>do</em> provide a stronger isolation boundary (a hypervisor plus separate kernels), which is why untrusted multi-tenant workloads use microVMs like Firecracker or gVisor. As an application developer, though, you adopt containers for <strong>packaging and speed</strong>: a 60 MB artifact described by a code-reviewed <code>Dockerfile</code> that boots in 50 ms so CI can spin up your service plus Postgres in seconds. In production, most teams get the best of both worlds by running containers <em>inside</em> cloud VMs.</p>
 <div class="code-tabs" data-label="Answer — inspect container vs host identity in Python">
@@ -521,7 +521,7 @@ docker build -t acme/api:dev .
             </div>
             <div class="part-body" id="body-5-images-dockerfile-questions">
 <div class="worked">
-<b>Q5</b>
+<b>Q1</b>
 <p class="worked-q">Your teammate writes <code>COPY . .</code> at the top of the Dockerfile, followed by <code>RUN npm ci</code>. Every time they edit one line of <code>app.js</code>, CI spends 3 minutes reinstalling npm packages. Why, and how do you fix it?</p>
 <p>Because <code>COPY . .</code> hashes every file in the build context. Editing <code>app.js</code> changes that layer&#x27;s cache key, invalidating <code>RUN npm ci</code> underneath it. Fix it by copying only <code>package.json</code> and <code>package-lock.json</code> first, running <code>RUN npm ci</code>, and only then running <code>COPY src/ ./src/</code>. Now <code>npm ci</code> only re-runs when dependencies actually change.</p>
 <div class="code-tabs" data-label="Answer — simulate Docker layer cache invalidation">
@@ -628,7 +628,7 @@ docker images --format &quot;{{.Repository}}:{{.Tag}} {{.Size}}&quot; acme/web
             </div>
             <div class="part-body" id="body-6-multi-stage-builds-questions">
 <div class="worked">
-<b>Q6</b>
+<b>Q1</b>
 <p class="worked-q">Why does a Go or Rust service often shrink from 1.1 GB to under 20 MB with a multi-stage build, while Python and Node shrink less dramatically?</p>
 <p>Go and Rust compile to self-contained static binaries, so the final stage can use <code>scratch</code> or <code>gcr.io/distroless/static</code> (0–2 MB) with no runtime interpreter at all. Python and Node still need their interpreter (<code>python:3.12-slim</code> or <code>node:22-alpine</code>) plus runtime libraries, though multi-stage builds still strip out <code>gcc</code>, <code>build-essential</code>, <code>pip</code> caches, TypeScript compilers, and dev dependencies — typically cutting 60–80% of the image size.</p>
 <div class="code-tabs" data-label="Answer — inspect image size reduction">
@@ -752,7 +752,7 @@ docker compose down
             </div>
             <div class="part-body" id="body-7-ports-volumes-compose-questions">
 <div class="worked">
-<b>Q7</b>
+<b>Q1</b>
 <p class="worked-q">Your FastAPI container is running (<code>docker ps</code> shows <code>Up 2 minutes</code> and <code>0.0.0.0:8000-&gt;8000/tcp</code>), yet <code>curl http://localhost:8000/health</code> returns <code>Empty reply from server</code> or <code>Connection reset by peer</code>. What is the most likely bug?</p>
 <p>The server inside the container is almost certainly listening on <code>127.0.0.1:8000</code> (the default for many dev servers like Flask, Vite, and uvicorn) instead of <code>0.0.0.0:8000</code>. Because the container has its own network namespace, Docker&#x27;s port forwarder arrives on the container&#x27;s <code>eth0</code> interface, which <code>127.0.0.1</code> rejects. Binding to <code>0.0.0.0</code> fixes it immediately.</p>
 <div class="code-tabs" data-label="Answer — verify container bind address">
@@ -856,7 +856,7 @@ docker run --rm -it --entrypoint /bin/sh acme/api:dev
             </div>
             <div class="part-body" id="body-8-docker-debugging-questions">
 <div class="worked">
-<b>Q8</b>
+<b>Q1</b>
 <p class="worked-q">Every time you deploy your Node.js app, <code>docker stop</code> takes exactly 10 seconds before exiting with code 137, and users see 502 errors. What are the two things you check first?</p>
 <p>First, check the <code>Dockerfile</code> <code>CMD</code>/<code>ENTRYPOINT</code>: if it uses shell form (<code>CMD npm start</code> or <code>CMD node server.js</code>), <code>/bin/sh</code> or <code>npm</code> is PID 1 and swallows <code>SIGTERM</code>. Switch to exec form (<code>CMD [&quot;node&quot;, &quot;server.js&quot;]</code>). Second, check whether the Node process actually registers a <code>process.on(&quot;SIGTERM&quot;, ...)</code> listener that calls <code>server.close()</code> and closes open keep-alive sockets before exiting with <code>0</code>.</p>
 <div class="code-tabs" data-label="Answer — Node.js graceful shutdown handler">
@@ -968,7 +968,7 @@ kubectl rollout status deployment/checkout-api --timeout=120s
             </div>
             <div class="part-body" id="body-9-k8s-reconcile-questions">
 <div class="worked">
-<b>Q9</b>
+<b>Q1</b>
 <p class="worked-q">You run <code>kubectl apply -f deployment.yaml</code> and it exits with code 0. Does that mean your new code is serving live traffic?</p>
 <p>No. Exit code 0 only means the API server authenticated you, validated the YAML schema, and persisted your <code>spec</code> into <code>etcd</code>. From there, the Deployment controller creates a ReplicaSet, the ReplicaSet controller creates Pods, the Scheduler assigns them to nodes, and the <code>kubelet</code> pulls the image and runs readiness probes. Any of those asynchronous steps can fail. Always verify convergence with <code>kubectl rollout status</code>.</p>
 <div class="code-tabs" data-label="Answer — model a reconciliation loop in Python">
@@ -1076,7 +1076,7 @@ kubectl rollout undo deployment/orders-api
             </div>
             <div class="part-body" id="body-10-pods-deployments-questions">
 <div class="worked">
-<b>Q10</b>
+<b>Q1</b>
 <p class="worked-q">With <code>replicas: 4</code>, <code>maxSurge: 1</code>, and <code>maxUnavailable: 0</code>, what is the maximum number of Pods running during a rolling update, and what happens if the first new Pod never becomes Ready?</p>
 <p>At most <code>4 + 1 = 5</code> Pods run simultaneously (<code>4</code> old Ready Pods plus <code>1</code> new Pod starting up). If the new Pod fails its readiness probe, the rollout <strong>freezes right there</strong>: Kubernetes refuses to terminate any of the 4 healthy old Pods, so production stays 100% available while your CI/CD pipeline times out and alerts you.</p>
 <div class="code-tabs" data-label="Answer — compute rolling update bounds">
@@ -1181,7 +1181,7 @@ kubectl describe pod orders-api-7f9b6c-x2k9p | grep -A 5 &quot;Last State&quot;
             </div>
             <div class="part-body" id="body-11-probes-resources-questions">
 <div class="worked">
-<b>Q11</b>
+<b>Q1</b>
 <p class="worked-q">What is the difference between <code>/healthz</code> (liveness) and <code>/readyz</code> (readiness) in your application code?</p>
 <p><code>/healthz</code> should be cheap and local: it returns <code>200 OK</code> if the event loop / process itself is alive and not deadlocked. <code>/readyz</code> returns <code>200 OK</code> only when the app has finished warming caches, loaded config, can reach critical dependencies, and is <em>not</em> currently draining after <code>SIGTERM</code>. Returning <code>503</code> from <code>/readyz</code> gracefully pulls the Pod out of rotation without restarting it.</p>
 <div class="code-tabs" data-label="Answer — separate `/healthz` and `/readyz` logic">
@@ -1301,7 +1301,7 @@ kubectl create configmap api-config --from-literal=LOG_LEVEL=info --dry-run=clie
             </div>
             <div class="part-body" id="body-12-k8s-config-networking-questions">
 <div class="worked">
-<b>Q12</b>
+<b>Q1</b>
 <p class="worked-q">You updated a ConfigMap key <code>FEATURE_TIMEOUT_MS</code> from <code>2000</code> to <code>5000</code> with <code>kubectl apply</code>, but your Python pods still see <code>2000</code> in <code>os.environ</code>. Why?</p>
 <p>Linux processes inherit environment variables once at process startup; the kernel never mutates a running process&#x27;s <code>environ</code> when a Kubernetes ConfigMap changes. To pick up the new value, roll the Deployment (<code>kubectl rollout restart deployment/orders-api</code>), or use a tool like Kustomize <code>configMapGenerator</code> which appends a content hash to the ConfigMap name so every config edit automatically triggers a rolling update.</p>
 <div class="code-tabs" data-label="Answer — decode Kubernetes base64 Secret values safely">
@@ -1401,7 +1401,7 @@ ruff check . &amp;&amp; pytest -q
             </div>
             <div class="part-body" id="body-13-ci-pipelines-questions">
 <div class="worked">
-<b>Q13</b>
+<b>Q1</b>
 <p class="worked-q">Your team&#x27;s CI pipeline takes 38 minutes per pull request, so developers batch huge PRs and stop running tests early. What three changes cut that time in half without losing test coverage?</p>
 <ol>
 <li><strong>Fail fast and run in parallel</strong>: split lint, unit tests, and frontend/backend suites into parallel jobs so total wall-clock time equals the slowest single job, not the sum.</li>
@@ -1497,7 +1497,7 @@ kubectl port-forward pod/orders-api-6d8f7b9c4-k2p9m 8080:8000 -n prod
             </div>
             <div class="part-body" id="body-14-kubectl-debugging-questions">
 <div class="worked">
-<b>Q14</b>
+<b>Q1</b>
 <p class="worked-q">A Pod shows <code>STATUS: Running</code>, <code>READY: 0/1</code>, and <code>RESTARTS: 0</code>. Users get <code>503 Service Unavailable</code>. What is happening and how do you confirm it?</p>
 <p>The container process is alive and not crashing (hence <code>Running</code> and <code>RESTARTS: 0</code>), so its liveness probe is passing — or not set. However, its <strong>readiness probe is failing</strong>, which keeps <code>READY</code> at <code>0/1</code> and removes the Pod IP from the Service&#x27;s <code>Endpoints</code>, causing the Ingress to return <code>503</code>. Confirm with <code>kubectl describe pod &lt;name&gt;</code> (look for <code>Warning Unhealthy Readiness probe failed</code>) and test the probe endpoint directly via <code>kubectl port-forward</code>.</p>
 <div class="code-tabs" data-label="Answer — map Pod status to the first debugging command">
@@ -1585,7 +1585,7 @@ log_event(&quot;INFO&quot;, &quot;order_created&quot;, request_id=&quot;req_8f2a
             </div>
             <div class="part-body" id="body-15-observability-basics-questions">
 <div class="worked">
-<b>Q15</b>
+<b>Q1</b>
 <p class="worked-q">Why do production teams alert on metrics rather than logs, and when do you switch from metrics to logs during an outage?</p>
 <p>Metrics are pre-aggregated numbers that are cheap to query every 15 seconds and mathematically reliable for thresholds (e.g., &quot;5xx error rate &gt; 1% for 5 minutes&quot;). Logs are expensive to scan in real time and miss silent failures where nothing was logged. During an outage, <strong>metrics</strong> page you and tell you <em>which service and endpoint</em> degraded; <strong>traces</strong> show <em>which downstream call</em> failed; and <strong>logs</strong> give you the exact stack trace and <code>request_id</code> to fix the code.</p>
 <div class="code-tabs" data-label="Answer — compute RED summary from request records">
@@ -1736,7 +1736,7 @@ grep &quot;Max open files&quot; /proc/1/limits
             </div>
             <div class="part-body" id="body-17-linux-foundations-questions">
 <div class="worked">
-<b>Q16</b>
+<b>Q1</b>
 <p class="worked-q">Your Go microservice suddenly logs <code>accept tcp [::]:8080: accept4: too many open files</code> under peak load, while CPU is at 15% and RAM is at 30%. What caused it and how do you investigate?</p>
 <p>The service exhausted its per-process file descriptor limit (<code>RLIMIT_NOFILE</code>), usually because outbound HTTP responses weren&#x27;t closed (<code>defer resp.Body.Close()</code>), a DB pool wasn&#x27;t bounded, or <code>ulimit -n</code> was left at a tiny default like <code>1024</code>. Inspect <code>ls /proc/&lt;pid&gt;/fd | wc -l</code> and <code>ss -s</code> to see whether leaked sockets are stuck in <code>ESTABLISHED</code> or <code>CLOSE_WAIT</code>, fix the leak in app code, and verify container <code>nofile</code> limits.</p>
 <div class="code-tabs" data-label="Answer — inspect FD pressure threshold in Python">
@@ -1826,7 +1826,7 @@ cat /sys/fs/cgroup/cpu.stat
             </div>
             <div class="part-body" id="body-18-container-internals-questions">
 <div class="worked">
-<b>Q17</b>
+<b>Q1</b>
 <p class="worked-q">You run <code>rm -rf /tmp/huge-cache</code> in a new <code>RUN</code> step of your Dockerfile, yet the final image size does not decrease by a single byte. Explain why using OverlayFS.</p>
 <p>Each <code>RUN</code> instruction commits a new read-only layer. In OverlayFS, removing a file that exists in a lower layer does not erase it from that lower layer; it creates a tiny whiteout entry (a <code>0/0</code> character device) in the upper layer that hides the file from the merged view. The bytes remain in the lower layer and are still pushed and pulled over the network.</p>
 <div class="code-tabs" data-label="Answer — inspect OverlayFS whiteout effect">
@@ -1908,7 +1908,7 @@ docker buildx imagetools inspect ghcr.io/acme/api:1.4.2
             </div>
             <div class="part-body" id="body-19-registries-digests-questions">
 <div class="worked">
-<b>Q18</b>
+<b>Q1</b>
 <p class="worked-q">You built an image on your M3 MacBook (<code>docker build -t acme/api:1.0 .</code>), pushed it to ECR, and deployed it to an x86_64 EKS cluster. The Pod immediately enters <code>CrashLoopBackOff</code> with <code>exec /app/server: exec format error</code>. Why?</p>
 <p><code>docker build</code> defaulted to your host&#x27;s architecture (<code>linux/arm64</code>). When the x86_64 Linux kernel tried to execute an ARM64 ELF binary, it rejected it with <code>ENOEXEC</code> (<code>exec format error</code>). Fix it by building with <code>docker buildx build --platform linux/amd64,linux/arm64 --push</code> (and preferably building all production images in CI, not on developer laptops).</p>
 <div class="code-tabs" data-label="Answer — validate image reference pins a digest">
@@ -2023,7 +2023,7 @@ docker compose --profile observability up -d jaeger
             </div>
             <div class="part-body" id="body-20-local-microservices-questions">
 <div class="worked">
-<b>Q19</b>
+<b>Q1</b>
 <p class="worked-q">In a Compose stack with <code>gateway</code> and <code>orders</code>, <code>gateway</code> fails with <code>ECONNREFUSED 127.0.0.1:8000</code>, even though <code>orders</code> exposes port <code>8000</code>. Why?</p>
 <p><code>gateway</code> is calling <code>localhost:8000</code> (<code>127.0.0.1</code>), which loops back to <code>gateway</code>&#x27;s own network namespace. Because each container gets its own network namespace, <code>gateway</code> must call <code>http://orders:8000</code> using Compose&#x27;s embedded DNS server.</p>
 <div class="code-tabs" data-label="Answer — resolve service URL from environment with safe fallback">
@@ -2125,7 +2125,7 @@ trivy image --severity HIGH,CRITICAL --exit-code 1 ghcr.io/acme/api:1.4.2
             </div>
             <div class="part-body" id="body-21-production-containers-questions">
 <div class="worked">
-<b>Q20</b>
+<b>Q1</b>
 <p class="worked-q">You enabled <code>readOnlyRootFilesystem: true</code> on your Python FastAPI Pod and it now crashes with <code>OSError: [Errno 30] Read-only file system: &#x27;/tmp/tmp8a3f&#x27;</code>. Should you revert <code>readOnlyRootFilesystem</code>?</p>
 <p>No. Keep <code>readOnlyRootFilesystem: true</code> so the container binary and OS directories remain immutable, and mount a size-limited <code>emptyDir</code> volume at <code>/tmp</code> (with <code>sizeLimit: 100Mi</code>). That gives temporary scratch space to Python/libraries while still preventing attackers from modifying <code>/app</code> or <code>/usr/bin</code> and capping disk usage.</p>
 <div class="code-tabs" data-label="Answer — audit a container spec against the 4 hardening rules">
@@ -2228,7 +2228,7 @@ kubectl get pods -l app=api -w
             </div>
             <div class="part-body" id="body-22-k8s-architecture-questions">
 <div class="worked">
-<b>Q21</b>
+<b>Q1</b>
 <p class="worked-q">A Pod is stuck in <code>Terminating</code> for 30 seconds on every deploy and then exits with code 137. Walk through the timeline of what happened.</p>
 <p>At <code>t=0s</code>, Kubernetes sets <code>deletionTimestamp</code> and sends <code>SIGTERM</code> to PID 1. Either PID 1 is <code>/bin/sh</code> (shell-form <code>CMD</code>) which ignores <code>SIGTERM</code>, or the application didn&#x27;t register a <code>SIGTERM</code> handler (or hung waiting for an idle DB connection). At <code>t=30s</code> (<code>terminationGracePeriodSeconds</code>), <code>kubelet</code> gives up and sends <code>SIGKILL</code>, resulting in exit code <code>137</code>.</p>
 <div class="code-tabs" data-label="Answer — calculate total shutdown budget">
@@ -2330,7 +2330,7 @@ kubectl logs job/manual-test-1
             </div>
             <div class="part-body" id="body-23-k8s-workloads-questions">
 <div class="worked">
-<b>Q22</b>
+<b>Q1</b>
 <p class="worked-q">Why shouldn&#x27;t you run a database schema migration as an <code>initContainer</code> on a 10-replica <code>Deployment</code>?</p>
 <p>All 10 Pods start simultaneously and run the <code>initContainer</code> in parallel, causing lock contention or race conditions on the migration table. Worse, every future Pod scale-up or node restart re-runs the migration script. Run migrations once per release as a dedicated <strong>Kubernetes Job</strong> (e.g., a Helm <code>pre-upgrade</code> hook or Argo CD <code>PreSync</code> hook) before the Deployment rolls out.</p>
 <div class="code-tabs" data-label="Answer — select the right Kubernetes workload controller">
@@ -2433,7 +2433,7 @@ kubectl run netshoot --rm -it --image=nicolaka/netshoot -- nslookup orders-api.p
             </div>
             <div class="part-body" id="body-24-k8s-networking-deep-questions">
 <div class="worked">
-<b>Q23</b>
+<b>Q1</b>
 <p class="worked-q">You added a <code>NetworkPolicy</code> to restrict egress on your API Pods to Postgres only, and suddenly every external HTTP call fails with <code>Could not resolve host</code>. What did you forget to allow?</p>
 <p>DNS! Blocking all egress without explicitly allowing UDP/TCP port <code>53</code> to <code>kube-dns</code> (CoreDNS in <code>kube-system</code>) prevents Pods from resolving any hostname — internal or external.</p>
 <div class="code-tabs" data-label="Answer — inspect `ndots: 5` DNS search expansion">
@@ -2533,7 +2533,7 @@ kubectl get pdb
             </div>
             <div class="part-body" id="body-25-k8s-storage-scheduling-questions">
 <div class="worked">
-<b>Q24</b>
+<b>Q1</b>
 <p class="worked-q">Your StatefulSet Pod with an AWS EBS <code>PersistentVolumeClaim</code> is stuck in <code>Pending</code> after a node failure, even though the cluster has 10 idle nodes. What is the most likely reason?</p>
 <p>EBS volumes are pinned to a single Availability Zone (e.g., <code>us-east-1a</code>). If the 10 idle nodes are in <code>us-east-1b</code> and <code>us-east-1c</code>, the scheduler cannot bind the Pod there because the volume cannot attach across zones (<code>volume node affinity conflict</code>). Ensure your StorageClass uses <code>volumeBindingMode: WaitForFirstConsumer</code> and that your node group can autoscale in every AZ where stateful Pods run.</p>
 <div class="code-tabs" data-label="Answer — validate a PDB won&#x27;t block node drains">
@@ -2619,7 +2619,7 @@ for attempt in range(1, 5):
             </div>
             <div class="part-body" id="body-26-k8s-microservices-questions">
 <div class="worked">
-<b>Q25</b>
+<b>Q1</b>
 <p class="worked-q">Service A calls Service B (with 3 retries), and Service B calls Service C (with 3 retries). Service C starts timing out. How many attempts hit Service C for a single incoming user request?</p>
 <p>Up to <code>4 × 4 = 16</code> attempts (<code>1 initial + 3 retries</code> at each layer)! Across 3 layers, that explodes to <code>4³ = 64x</code> load amplification — a classic retry storm. Only retry at <em>one</em> layer (or enforce a strict retry budget of ≤10% extra traffic) and propagate request deadlines downward.</p>
 <div class="code-tabs" data-label="Answer — compute retry amplification across service hops">
@@ -2720,7 +2720,7 @@ kubectl get hpa orders-api-hpa
             </div>
             <div class="part-body" id="body-27-k8s-scaling-questions">
 <div class="worked">
-<b>Q26</b>
+<b>Q1</b>
 <p class="worked-q">Your HPA formula is <code>desiredReplicas = ceil(currentReplicas * (currentMetric / targetMetric))</code>. You currently have 4 Pods averaging <code>130%</code> of their CPU request, and the HPA target is <code>65%</code>. How many Pods will HPA request?</p>
 <p><code>ceil(4 * (130 / 65)) = ceil(4 * 2) = 8</code> Pods (clamped to <code>maxReplicas</code>). Note that if <code>currentMetric</code> is <code>130%</code>, your Pods were running above their CPU request (using spare node CPU), which is exactly why omitting CPU limits while keeping accurate requests lets apps absorb brief spikes while HPA spins up new replicas.</p>
 <div class="code-tabs" data-label="Answer — compute HPA desired replica count">
@@ -2819,7 +2819,7 @@ helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
             </div>
             <div class="part-body" id="body-28-helm-kustomize-questions">
 <div class="worked">
-<b>Q27</b>
+<b>Q1</b>
 <p class="worked-q">When would you choose Kustomize over Helm, and when would you choose Helm over Kustomize?</p>
 <p>Choose <strong>Kustomize</strong> for your own application&#x27;s deployment manifests across <code>dev</code>/<code>staging</code>/<code>prod</code>: it keeps manifests valid, readable YAML, needs no templating syntax, and works natively with <code>kubectl</code> and Argo CD. Choose <strong>Helm</strong> when distributing a reusable package to many teams or consuming third-party infrastructure charts (Redis, Prometheus, cert-manager) that expose clean <code>values.yaml</code> knobs. You can even combine them (render a Helm chart and patch it with Kustomize).</p>
 <div class="code-tabs" data-label="Answer — verify Kustomize overlay overrides base cleanly">
@@ -2906,7 +2906,7 @@ for name, count, sec_each, flake_p in layers:
             </div>
             <div class="part-body" id="body-29-ci-architecture-questions">
 <div class="worked">
-<b>Q28</b>
+<b>Q1</b>
 <p class="worked-q">Both PR #101 (renames helper <code>calc_tax</code> → <code>compute_tax</code>) and PR #102 (adds a new caller of <code>calc_tax</code>) passed CI against <code>main</code>. Both are merged within 2 minutes of each other. Why is <code>main</code> now broken, and how do you prevent this?</p>
 <p>Neither PR touched the same lines, so Git merged both without a textual conflict — yet semantically PR #102 now calls a function that PR #101 deleted. Enable a <strong>Merge Queue</strong> (or require branches to be up-to-date before merging) so CI tests the combined tree of <code>main + PR #101 + PR #102</code> <em>before</em> advancing <code>main</code>.</p>
 <div class="code-tabs" data-label="Answer — compute suite failure probability from per-test flake rate">
@@ -3021,7 +3021,7 @@ actionlint .github/workflows/ci.yml
             </div>
             <div class="part-body" id="body-30-github-actions-deep-questions">
 <div class="worked">
-<b>Q29</b>
+<b>Q1</b>
 <p class="worked-q">Why does <code>concurrency.cancel-in-progress</code> set to <code>true</code> on <code>pull_request</code> make sense, while setting it to <code>true</code> on <code>main</code> deployments is dangerous?</p>
 <p>On a pull request, pushing a new commit makes the previous test run obsolete, so cancelling it saves CI minutes and speeds up feedback. On <code>main</code>, cancelling an in-progress <code>terraform apply</code> or Kubernetes deploy mid-flight can leave state locks held or rollouts half-finished. On <code>main</code>, queue runs (<code>cancel-in-progress: false</code>) instead.</p>
 <div class="code-tabs" data-label="Answer — safe vs unsafe workflow expression handling">
@@ -3110,7 +3110,7 @@ terraform plan -out=tfplan
             </div>
             <div class="part-body" id="body-31-iac-terraform-questions">
 <div class="worked">
-<b>Q30</b>
+<b>Q1</b>
 <p class="worked-q">Why must <code>terraform.tfstate</code> be stored in a remote backend with locking (e.g., S3 + native lockfile/DynamoDB) rather than committed to Git?</p>
 <p>Two reasons: <strong>security</strong> (the state file stores sensitive attributes like database passwords and private keys in plaintext JSON) and <strong>concurrency</strong> (if two developers run <code>terraform apply</code> at the same time from local state files, they create duplicate resources and corrupt state). Remote state encrypts at rest and acquires an exclusive lock during every <code>apply</code>.</p>
 <div class="code-tabs" data-label="Answer — inspect Terraform plan diff symbols">
@@ -3206,7 +3206,7 @@ kubectl argo rollouts status checkout-api
             </div>
             <div class="part-body" id="body-32-deploy-strategies-questions">
 <div class="worked">
-<b>Q31</b>
+<b>Q1</b>
 <p class="worked-q">Your team runs a high-traffic checkout API (5,000 RPS) and wants to catch production-only latency regressions before affecting all customers. Which strategy do you pick, and what metrics gate promotion?</p>
 <p>Pick <strong>Canary</strong> (<code>5% → 25% → 100%</code>) with automated metric analysis comparing the canary Pods directly against the baseline Pods on three golden signals: <strong>5xx error rate</strong>, <strong>p99 latency</strong>, and <strong>business conversion rate</strong> (e.g., checkout completion rate). If any metric breaches its threshold for 2 consecutive minutes, abort automatically and route 100% back to baseline.</p>
 <div class="code-tabs" data-label="Answer — automated canary gate decision in Python">
@@ -3299,7 +3299,7 @@ argocd app get orders-prod --refresh | grep -E &quot;Sync Status|Health Status&q
             </div>
             <div class="part-body" id="body-33-gitops-questions">
 <div class="worked">
-<b>Q32</b>
+<b>Q1</b>
 <p class="worked-q">What happens when an engineer runs <code>kubectl scale deployment/orders-api --replicas=10</code> during an incident on a cluster managed by Argo CD with <code>selfHeal: true</code>?</p>
 <p>Within seconds, Argo CD detects that live cluster state (<code>replicas: 10</code>) differs from Git (<code>replicas: 6</code>) and <strong>automatically reverts it back to 6</strong>! During an incident, either commit the scale-up to Git (takes 30 seconds and stays permanent/audited) or explicitly pause auto-sync in Argo CD while mitigating, then commit the fix to Git.</p>
 <div class="code-tabs" data-label="Answer — simulate GitOps drift detection">
@@ -3380,7 +3380,7 @@ for uid in (&quot;user_101&quot;, &quot;user_102&quot;, &quot;user_103&quot;, &q
             </div>
             <div class="part-body" id="body-34-feature-flags-questions">
 <div class="worked">
-<b>Q33</b>
+<b>Q1</b>
 <p class="worked-q">Why must percentage rollouts hash <code>(flag_name + user_id)</code> rather than calling <code>random.random() &lt; 0.10</code>?</p>
 <p>Calling <code>random.random()</code> flips the feature on and off on every page reload for the same user, creating a broken, flickering UX and invalidating A/B metrics. Hashing <code>flag_name + user_id</code> makes bucket assignment <strong>sticky</strong> (consistent across reloads and Pods) while ensuring different flags don&#x27;t always hit the exact same 10% of users.</p>
 <div class="code-tabs" data-label="Answer — verify monotonic rollout (10% users stay enabled at 50%)">
@@ -3474,7 +3474,7 @@ print(user)   # {&#x27;id&#x27;: 7, &#x27;name&#x27;: &#x27;Ada Lovelace&#x27;, 
             </div>
             <div class="part-body" id="body-35-zero-downtime-migrations-questions">
 <div class="worked">
-<b>Q34</b>
+<b>Q1</b>
 <p class="worked-q">Why can <code>ALTER TABLE orders ADD COLUMN discount INT NOT NULL DEFAULT 0</code> lock a table in older databases, and why is <code>SET lock_timeout = &#x27;2s&#x27;</code> still essential in modern Postgres 16?</p>
 <p>Modern Postgres (11+) adds a column with a constant <code>DEFAULT</code> in O(1) metadata time without rewriting the table — <em>however</em>, <code>ALTER TABLE</code> still must acquire an <code>ACCESS EXCLUSIVE</code> lock briefly. If an open transaction is running a slow <code>SELECT</code> on <code>orders</code>, the <code>ALTER TABLE</code> waits in the lock queue, and every new <code>SELECT</code>/<code>INSERT</code> from your web servers queues <em>behind</em> the <code>ALTER TABLE</code>, causing a full site outage. Setting <code>lock_timeout = &#x27;2s&#x27;</code> makes the migration abort safely and retry instead of queueing production traffic.</p>
 <div class="code-tabs" data-label="Answer — batch backfill loop without locking the table">
@@ -3581,7 +3581,7 @@ gitleaks detect --source . --no-banner
             </div>
             <div class="part-body" id="body-36-secrets-config-questions">
 <div class="worked">
-<b>Q35</b>
+<b>Q1</b>
 <p class="worked-q">A developer accidentally pushed a Stripe production secret key to a private GitHub repo, noticed 30 seconds later, and ran <code>git commit --amend &amp;&amp; git push --force</code>. Is the key safe?</p>
 <p>No. Treat any secret that ever touched a remote Git server as permanently compromised: CI webhooks, GitHub&#x27;s reflog/dangling commits, forks, or developer pulls may already have cached it. Immediately <strong>revoke and rotate</strong> the Stripe key first, then add pre-commit secret scanning (<code>gitleaks</code> / GitHub Push Protection) so it cannot happen again.</p>
 <div class="code-tabs" data-label="Answer — dual-key validation during rotation">
@@ -3671,7 +3671,7 @@ curl -s http://localhost:8000/metrics | grep &quot;^http_requests_total&quot; | 
             </div>
             <div class="part-body" id="body-37-logs-metrics-questions">
 <div class="worked">
-<b>Q36</b>
+<b>Q1</b>
 <p class="worked-q">Why can&#x27;t you average the p99 latencies of 10 Pods to get the fleet-wide p99 latency?</p>
 <p>Percentiles are not mathematically additive or averageable! If 9 idle Pods have 1 request/sec at 10 ms p99 and 1 hot Pod has 1,000 requests/sec at 900 ms p99, averaging the ten p99s gives 99 ms when almost every real user is experiencing 900 ms. You must sum the raw <strong>histogram buckets</strong> across all Pods first, then compute <code>histogram_quantile(0.99, ...)</code> on the aggregated distribution.</p>
 <div class="code-tabs" data-label="Answer — calculate label cardinality explosion">
@@ -3746,7 +3746,7 @@ print(&quot;Sampled flag:&quot;, parts[3] == &quot;01&quot;)   # Sampled flag: T
             </div>
             <div class="part-body" id="body-38-tracing-otel-questions">
 <div class="worked">
-<b>Q37</b>
+<b>Q1</b>
 <p class="worked-q">Why do high-traffic teams prefer tail-based sampling in the OpenTelemetry Collector over simple 1% head-based sampling?</p>
 <p>With 1% head sampling, the decision to drop a trace is made <em>before</em> you know whether the request will succeed or fail — meaning you throw away 99% of your rare 500 errors and p99 latency spikes! Tail-based sampling buffers spans briefly in the Collector, keeps <strong>100% of traces containing an error or high latency</strong>, and samples only the boring <code>200 OK</code> fast traces down to 1%.</p>
 <div class="code-tabs" data-label="Answer — tail-sampling filter rule in Python">
@@ -3838,7 +3838,7 @@ for slo in (99.0, 99.9, 99.95, 99.99):
             </div>
             <div class="part-body" id="body-39-slos-alerting-questions">
 <div class="worked">
-<b>Q38</b>
+<b>Q1</b>
 <p class="worked-q">What is the difference between an SLO and an SLA, and why should your internal SLO always be stricter than your external SLA?</p>
 <p>An <strong>SLA (Service Level Agreement)</strong> is a legal/business contract with customers that carries financial penalties (refunds/credits) if breached — e.g., <code>99.9%</code>. Your internal <strong>SLO</strong> should be stricter (e.g., <code>99.95%</code>) so your engineering team gets warned and fixes degradation <em>before</em> you ever breach customer contracts or owe refunds.</p>
 <div class="code-tabs" data-label="Answer — evaluate multi-window burn-rate alert">
@@ -3916,7 +3916,7 @@ print(f&quot;MTTD: {mttd}m | MTTR (user impact): {mttr}m&quot;)
             </div>
             <div class="part-body" id="body-40-incidents-postmortems-questions">
 <div class="worked">
-<b>Q39</b>
+<b>Q1</b>
 <p class="worked-q">At 2:14 PM you deploy v2.8.0 of <code>checkout-api</code>. At 2:18 PM your SLO burn-rate alert fires: 5xx rate jumped from 0.05% to 8%. Walk through your first 5 minutes.</p>
 <ol>
 <li><strong>Minute 0–1</strong>: Declare an incident in the team channel, acknowledge the page, and check recent deploys/config changes (v2.8.0 just landed 4 minutes ago).</li>
@@ -4009,7 +4009,7 @@ cosign verify ghcr.io/acme/orders@sha256:7d3e9f8c... \
             </div>
             <div class="part-body" id="body-41-supply-chain-security-questions">
 <div class="worked">
-<b>Q40</b>
+<b>Q1</b>
 <p class="worked-q">A new critical CVE (<code>CVE-2026-9999</code>) is announced in <code>openssl 3.0.12</code>. How does an organization with SBOMs and slim containers respond in 5 minutes vs one without?</p>
 <p>With SBOMs stored per deployed image digest, you query your SBOM index for <code>openssl==3.0.12</code>, get the exact list of affected services in seconds, bump the base image in their Dockerfiles, and let CI rebuild, re-scan, sign, and roll out cleanly. Without SBOMs, engineers have to manually inspect 40 repositories and SSH/exec into clusters guessing which containers include OpenSSL.</p>
 <div class="code-tabs" data-label="Answer — query an SBOM inventory for a vulnerable package">

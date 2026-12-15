@@ -263,7 +263,7 @@ print(spread)          # Counter({'us-east-1a': 3}) is the finding
             </div>
             <div class="part-body" id="body-2-iam-questions">
 <div class="worked">
-<b>Q2</b>
+<b>Q1</b>
 <p class="worked-q">A Lambda function gets <code>AccessDenied</code> writing to an S3 bucket. You attach <code>AdministratorAccess</code> to its execution role and it <em>still</em> fails. What is going on, and how do you find out?</p>
 <p>This is the one scenario that tells you an explicit <code>Deny</code> is involved, because adding permissions cannot defeat a Deny — the deny sweep happens before any Allow is read. There are only four places it can come from: a service control policy on the account's OU, the bucket's own resource policy, a permissions boundary on the role, or a VPC endpoint policy if the traffic goes through one. Check them in that order. In practice the two most common culprits are an SCP restricting Regions or unencrypted writes, and a bucket policy that denies anything not arriving through a specific VPC endpoint. The fastest tool is the IAM policy simulator, which will name the statement that produced the decision.</p>
 <div class="code-tabs" data-label="Debugging a denial — simulate, then read the actual identity">
@@ -466,7 +466,7 @@ eval $(aws sts assume-role --role-arn arn:aws:iam::123456789012:role/read-only \
             </div>
             <div class="part-body" id="body-4-vpc-questions">
 <div class="worked">
-<b>Q3</b>
+<b>Q1</b>
 <p class="worked-q">An EC2 instance in a private subnet cannot reach the internet. Walk through your diagnosis.</p>
 <p>Work outward from the instance, because that is the order the packet experiences things and each step rules out a whole class of cause. First, the <strong>route table</strong> associated with that subnet — is there a <code>0.0.0.0/0</code> route, and does it point at a NAT Gateway rather than an Internet Gateway? A private subnet routed to an IGW cannot work, because the instance has no public IP for return traffic. Second, the <strong>NAT Gateway itself</strong> — is it in a <em>public</em> subnet, and does <em>that</em> subnet route to the IGW? A NAT Gateway placed in a private subnet is a common and silent mistake. Third, the <strong>security group</strong> — outbound rules are usually wide open by default, but a hardened one may not allow 443. Fourth, the <strong>NACL</strong> — check both directions, including the ephemeral port range for return traffic. Finally DNS: <code>enableDnsSupport</code> and <code>enableDnsHostnames</code> on the VPC. VPC Reachability Analyzer will do this whole walk for you and name the blocking component.</p>
 <div class="code-tabs" data-label="Let AWS trace the path instead of guessing">
@@ -574,7 +574,7 @@ S3Endpoint:
             </div>
             <div class="part-body" id="body-5-cost-questions">
 <div class="worked">
-<b>Q4</b>
+<b>Q1</b>
 <p class="worked-q">Your bill jumped 40% this month with no traffic increase and no deployments. Where do you look first?</p>
 <p>Not at instance sizes. Open Cost Explorer, set the granularity to daily, and group by <strong>usage type</strong> rather than by service — grouping by service tells you "EC2 went up", which you already knew, while usage type tells you <em>which meter</em> moved. In practice the step-change causes cluster into a short list: <code>NatGateway-Bytes</code> (someone routed a large data flow through NAT instead of a VPC endpoint), <code>DataTransfer-Regional-Bytes</code> (a service moved and is now chatting across AZs), CloudWatch Logs ingestion (debug logging left on after an incident), unattached EBS volumes and snapshots accumulating from an autoscaling group that replaces instances, or a Savings Plan that quietly expired. AWS Cost Anomaly Detection will find most of these before you do, if you turn it on.</p>
 <div class="code-tabs" data-label="Find the meter that moved">
@@ -689,7 +689,7 @@ aws ec2 describe-snapshots --owner-ids self \
             </div>
             <div class="part-body" id="body-6-s3-questions">
 <div class="worked">
-<b>Q5</b>
+<b>Q1</b>
 <p class="worked-q">How do you let a browser upload a 2 GB video directly to S3 without the file passing through your server, and without making the bucket public?</p>
 <p>A <strong>presigned URL</strong>. Your backend, which holds credentials, generates a URL that embeds a signature and an expiry; the browser <code>PUT</code>s straight to S3 using it. Your server never handles the bytes, so it needs no bandwidth and no large request limits, and the bucket stays private because the signature carries the authorisation. For a file this size you would use a <strong>multipart upload</strong> — presign each part, upload them in parallel with retries per part, then complete. The subtleties worth mentioning: the URL inherits the permissions of whoever signed it, so sign with a narrowly scoped role; set a short expiry; and pin the content type and a maximum size in the signed conditions so nobody uploads a 40 GB file to the key you offered.</p>
 <div class="code-tabs" data-label="Presigned upload — generate on the server, use in the browser">
@@ -808,7 +808,7 @@ await fetch(url, {
             </div>
             <div class="part-body" id="body-7-compute-questions">
 <div class="worked">
-<b>Q6</b>
+<b>Q1</b>
 <p class="worked-q">A Lambda function processes S3 uploads. It works fine normally, but during a nightly batch of 5,000 files it starts timing out and the downstream API returns <code>ThrottlingException</code>. What is happening and how do you fix it?</p>
 <p>Two separate problems that look like one. First, 5,000 near-simultaneous S3 events mean Lambda creates thousands of concurrent sandboxes — most of them cold, all of them hammering the downstream API at once. Lambda scales <em>faster</em> than your dependencies, which is a liability as often as it is a feature. The fix is a buffer and a brake: put an SQS queue between S3 and the function so events are absorbed rather than amplified, then set the event source mapping's batch size and, critically, set <strong>reserved concurrency</strong> on the function to a number the downstream API can survive. Second, the timeouts: check whether the function is retrying internally without a total time budget, and whether the visibility timeout on the queue is at least six times the function timeout — if it is not, you are also doing duplicate work.</p>
 <div class="code-tabs" data-label="Buffer the spike, then cap the concurrency">
@@ -931,7 +931,7 @@ def handler(event, context):
             </div>
             <div class="part-body" id="body-8-databases-questions">
 <div class="worked">
-<b>Q7</b>
+<b>Q1</b>
 <p class="worked-q">Your PostgreSQL database on RDS is at 90% CPU. Reads are slow, writes are fine. List your options in order.</p>
 <p>Cheapest and most reversible first. <strong>Find the query</strong> — turn on Performance Insights, look at the top statements by total time, and check for a missing index or an accidental sequential scan; a single index has resolved more of these than every other option combined. <strong>Add a cache</strong> — if the same rows are read repeatedly, ElastiCache in front of the database removes the load entirely rather than absorbing it. <strong>Add a read replica</strong> and point reporting and analytics traffic at it, accepting that replica lag means it is eventually consistent. <strong>Scale up</strong> the instance class, which is a ten-minute failover and buys time but not a solution. And only then consider <strong>sharding or moving to Aurora</strong>, which are projects. Notice that "the database is too small" is the last hypothesis, not the first — it usually is not.</p>
 <div class="code-tabs" data-label="Read the pressure before you spend money on it">
@@ -1034,7 +1034,7 @@ print(res["Count"], res["ConsumedCapacity"] if "ConsumedCapacity" in res else ""
             </div>
             <div class="part-body" id="body-9-traffic-questions">
 <div class="worked">
-<b>Q8</b>
+<b>Q1</b>
 <p class="worked-q">Design the traffic path for a global web application with an API and a single-page front end. Where does each piece go?</p>
 <p>Put the front-end build in <strong>S3</strong> and serve it through <strong>CloudFront</strong> with an Origin Access Control, so the bucket stays private. Give static assets content-hashed filenames and a one-year <code>max-age</code>, and give <code>index.html</code> a short TTL — that combination makes deploys atomic and invalidations unnecessary. Put the API behind the <em>same</em> CloudFront distribution on a <code>/api/*</code> behaviour pointing at an <strong>ALB</strong>: one domain, no CORS preflight, and a single place to attach <strong>WAF</strong>. Terminate TLS with an <strong>ACM</strong> certificate (in <code>us-east-1</code> for CloudFront, which catches everyone once). Use <strong>Route 53</strong> with an alias record to the distribution — alias records are free to query and can point at an apex domain, which a CNAME cannot. If the API is multi-Region, add latency-based routing with health checks, and be honest in the interview that failover then takes a couple of minutes.</p>
 <div class="code-tabs" data-label="One distribution, two origins, one domain">
@@ -1145,7 +1145,7 @@ aws cloudfront create-invalidation \
             </div>
             <div class="part-body" id="body-10-messaging-questions">
 <div class="worked">
-<b>Q9</b>
+<b>Q1</b>
 <p class="worked-q">An order must trigger an email, a warehouse job and an analytics record. The email service is flaky. Design it.</p>
 <p>Publish one <strong>OrderPlaced</strong> event to EventBridge and stop — the order service's responsibility ends there, and it must not know that three consumers exist. Each consumer gets its own rule, and here is the important part: put an <strong>SQS queue between the rule and each consumer</strong> rather than invoking Lambda directly. That gives every consumer independent retries, independent backlog, and its own dead-letter queue, so the flaky email service builds a queue while the warehouse and analytics carry on untouched. Set <code>maxReceiveCount</code> so poison messages land in the DLQ instead of cycling, alarm on DLQ depth, and make each consumer idempotent on the order ID because redelivery is certain. If someone asks about ordering, that is the moment for a FIFO queue with the order ID as the message group — and the moment to ask whether you truly need global ordering or just per-order ordering, because they cost very different amounts.</p>
 <div class="code-tabs" data-label="Publish once; let the rules decide who cares">
@@ -1252,7 +1252,7 @@ EmailRule:
             </div>
             <div class="part-body" id="body-11-observability-questions">
 <div class="worked">
-<b>Q10</b>
+<b>Q1</b>
 <p class="worked-q">Users report the site is "sometimes slow". Your average latency dashboard looks fine. What do you do?</p>
 <p>The dashboard is the problem. An average of 120 ms is perfectly consistent with 5% of requests taking four seconds — and the 5% is what people report. Switch every latency panel and alarm to <strong>p99</strong>, or better, p50/p90/p99 side by side so you can see the spread rather than the centre. Then find the shape: query Logs Insights for the slow requests specifically and group by route, customer and time of day, because "sometimes" is usually a pattern — a particular endpoint, a particular tenant with more data, a cold start, a cron job contending for the database. If the request crosses services, turn on <strong>X-Ray</strong> and look at the service map: a trace showing 3.6 seconds waiting on one downstream call is an answer, and no amount of log reading gets you there as fast.</p>
 <div class="code-tabs" data-label="Percentiles first, then the shape of the slowness">
@@ -1358,7 +1358,7 @@ def log_request(route, tenant, duration_ms, status):
             </div>
             <div class="part-body" id="body-12-security-questions">
 <div class="worked">
-<b>Q11</b>
+<b>Q1</b>
 <p class="worked-q">A database password is in an environment variable in your task definition. Explain why that is a problem and what you would do instead.</p>
 <p>It is a problem for four separate reasons, and naming all four is the answer. It is <strong>visible</strong> to anyone with <code>ecs:DescribeTaskDefinition</code> — a read-only permission people hand out freely. It is <strong>durable</strong>: task definition revisions are immutable and kept forever, so the password remains readable in revision 14 long after you change it. It is <strong>unrotatable</strong> without a deployment, which in practice means it is never rotated. And it tends to be <strong>duplicated</strong> into CI variables, local <code>.env</code> files and someone's shell history. The replacement is <strong>Secrets Manager</strong> with the secret ARN in the task definition instead of the value: ECS fetches it at task start using the task's execution role, so the value never appears in the definition, access is logged in CloudTrail, and automatic rotation becomes a configuration rather than a project. For non-secret configuration, SSM Parameter Store does the same job for free.</p>
 <div class="code-tabs" data-label="Reference the secret, never the value">
@@ -1469,7 +1469,7 @@ creds = get_secret("prod/db")
             </div>
             <div class="part-body" id="body-13-iac-questions">
 <div class="worked">
-<b>Q12</b>
+<b>Q1</b>
 <p class="worked-q">You need to deploy a new version of a service with no downtime and a fast way back. Compare rolling, blue/green and canary.</p>
 <p><strong>Rolling</strong> replaces instances or tasks a few at a time. It needs no extra capacity beyond a small overhead, it is the ECS and Kubernetes default, and its weakness is that during the roll you are running two versions simultaneously — so the new version must be backward compatible with the old one's database schema and message formats. Rollback means rolling forward to the previous revision, which takes as long again. <strong>Blue/green</strong> stands up a complete second environment, tests it, and switches traffic at the load balancer. Rollback is instantaneous because the old environment is still there, and the cost is double capacity during the switch plus real difficulty when there is a stateful database behind both. <strong>Canary</strong> sends a small percentage to the new version, watches the error rate and latency, and either proceeds or aborts automatically — the safest of the three and the only one that catches problems your tests did not, at the price of needing good enough metrics to make the decision on. In practice: canary for anything user-facing, rolling for internal services, blue/green when an instant rollback is worth the duplicate capacity. And in all three, decouple schema changes from code changes — expand, migrate, contract — because no deployment strategy saves you from a migration that only the new version understands.</p>
 <div class="code-tabs" data-label="Deployment safety, declared">
@@ -1570,7 +1570,7 @@ aws cloudformation describe-stack-resource-drifts --stack-name prod-api \
             </div>
             <div class="part-body" id="body-14-resilience-questions">
 <div class="worked">
-<b>Q13</b>
+<b>Q1</b>
 <p class="worked-q">Design a payment endpoint that is safe to retry.</p>
 <p>The requirement is <strong>idempotency</strong>: the same logical request submitted twice must charge once. Have the client generate an idempotency key — a UUID it creates before the first attempt and reuses for every retry of that same intent. On the server, write that key to DynamoDB with <code>attribute_not_exists(pk)</code> as a condition <em>before</em> doing any work. If the write succeeds you are the first attempt: perform the charge, then store the result against the key. If the write fails with a conditional check exception you are a duplicate: return the stored result rather than charging again. The details that separate a good answer from a great one are the failure cases — put the record in a <code>PENDING</code> state first so a crash mid-charge does not let a retry double-charge; give the record a TTL so the table does not grow forever; and make sure the key is scoped per customer so two customers cannot collide. Then layer the ordinary hygiene on top: a timeout on the downstream call, retries with jitter, a circuit breaker so a dead payment provider fails fast instead of consuming every worker thread.</p>
 <div class="code-tabs" data-label="Idempotency key, conditional write, stored result">
@@ -3003,7 +3003,7 @@ print(rag["citations"][0]["retrievedReferences"][0]["location"]["s3Location"]["u
             </div>
             <div class="part-body" id="body-40-bedrock-genai-questions">
 <div class="worked">
-<b>Q14</b>
+<b>Q1</b>
 <p class="worked-q">Your customer-support RAG assistant on Bedrock works in staging, but in production it occasionally hallucinates refund policies and hits <code>ThrottlingException</code> during Monday morning peaks. What three architectural changes do you make?</p>
 <p>First, attach a <strong>Bedrock Guardrail</strong> with contextual grounding enabled so answers not supported by the retrieved S3 chunks are blocked or rewritten before reaching the user. Second, switch from a single-Region model ID to a <strong>Cross-Region Inference Profile</strong> (e.g., <code>us.</code> or <code>eu.</code>) — or buy Provisioned Throughput for baseline TPS — and configure standard adaptive retries in the SDK. Third, enable <strong>Prompt Caching</strong> for the static system prompt and policy rubric to cut token processing load and tail latency.</p>
 <p><strong>Answer — resilient Converse call with Guardrail &amp; Cross-Region profile</strong></p>
@@ -3033,7 +3033,7 @@ print(response["output"]["message"]["content"][0]["text"])
 </code></pre>
 </div>
 <div class="worked">
-<b>Q15</b>
+<b>Q2</b>
 <p class="worked-q">A team wants to run nightly sentiment analysis over 2 million customer reviews using Bedrock. They built a Lambda loop calling <code>Converse</code> concurrently and are hitting rate limits and high costs. How do you redesign it?</p>
 <p>Replace the synchronous Lambda loop with <strong>Bedrock Batch Inference</strong>. Write the 2 million prompts as JSONL files into S3, submit a single <code>create_model_invocation_job</code>, and let Bedrock process them asynchronously with its own managed throughput pool. It eliminates throttling headaches, removes Lambda execution cost, and cuts per-token inference pricing roughly in half.</p>
 <p><strong>Answer — submitting an offline Bedrock Batch Inference job</strong></p>
@@ -3203,7 +3203,7 @@ print("Traffic shifted to us-west-2 via ARC data plane")
             </div>
             <div class="part-body" id="body-43-multi-region-dr-questions">
 <div class="worked">
-<b>Q16</b>
+<b>Q1</b>
 <p class="worked-q">Your payment API runs in <code>us-east-1</code> with an RPO of &lt; 1 minute and an RTO of &lt; 10 minutes. Management wants to survive a full Region outage without paying double for full Active-Active compute. What architecture do you propose?</p>
 <p>Use <strong>Warm Standby</strong> (or <strong>Pilot Light</strong> if compute boot time is proven under 5 minutes) backed by an <strong>Aurora Global Database</strong> replicating asynchronously to <code>us-west-2</code> (&lt; 1 second typical lag, meeting the &lt; 1 min RPO). Run a minimal ECS Fargate footprint in <code>us-west-2</code> (2 tasks) with pre-approved service quotas, replicated Secrets Manager secrets, and Route 53 ARC routing controls + 60 s health-checked DNS. During an outage, promote Aurora (<code>failover-global-cluster</code> &lt; 1 min), scale ECS via Application Auto Scaling, and flip the ARC switch.</p>
 <p><strong>Answer — verifying Aurora Global Database replication lag before a GameDay</strong></p>
@@ -3218,7 +3218,7 @@ aws cloudwatch get-metric-statistics   --namespace AWS/RDS   --metric-name Auror
 </code></pre>
 </div>
 <div class="worked">
-<b>Q17</b>
+<b>Q2</b>
 <p class="worked-q">Why might a Route 53 failover record still send 20% of mobile app users to a failed Region for 15 minutes after health checks turn red, and how do you fix it?</p>
 <p>Recursive DNS resolvers and mobile OS/JVM caches do not always honour short DNS TTLs. If you need deterministic sub-minute failover without depending on client DNS caches, put <strong>AWS Global Accelerator</strong> in front of your regional ALBs: clients connect to two static anycast IP addresses, and Global Accelerator shifts traffic to the healthy Region at the AWS edge within ~30 seconds.</p>
 <p><strong>Answer — checking Global Accelerator endpoint group health</strong></p>

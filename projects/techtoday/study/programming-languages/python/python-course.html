@@ -295,7 +295,7 @@ print(str(42) + &quot;px&quot;)                          # 42px
                         </div>
                         <div class="part-body" id="body-2-variables-and-types-questions">
 <div class="worked">
-    <b>Q2</b>
+    <b>Q1</b>
     <p class="worked-q">What does the following code print, and why do the two cases behave differently?</p>
 <p>Integers are immutable, so <code>b = b + 1</code> creates a new <code>int</code> object and rebinds <code>b</code>, leaving <code>a</code> untouched. Lists are mutable, so <code>y.append(3)</code> modifies the shared list object in place, which both <code>x</code> and <code>y</code> still reference.</p>
 <pre><code data-lang="python">
@@ -397,7 +397,7 @@ if (n := len(data)) &gt; 3:
                         </div>
                         <div class="part-body" id="body-3-operators-questions">
 <div class="worked">
-    <b>Q3</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>bool(&quot;False&quot;)</code> evaluate to <code>True</code>, and what values are falsy in Python?</p>
 <p>In Python, truthiness is based on whether a value is &quot;empty&quot; or zero, not on its English meaning. The falsy built-in values are <code>False</code>, <code>None</code>, numeric zero (<code>0</code>, <code>0.0</code>, <code>0j</code>), and any empty collection (<code>&quot;&quot;</code>, <code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code>). Because <code>&quot;False&quot;</code> is a non-empty string of length 5, it is truthy.</p>
 <pre><code data-lang="python">
@@ -483,7 +483,7 @@ print(f&quot;{qty=}, {price=}&quot;)             # qty=3, price=19.5
                         </div>
                         <div class="part-body" id="body-4-strings-questions">
 <div class="worked">
-    <b>Q4</b>
+    <b>Q1</b>
     <p class="worked-q">How do you reverse a string and check if a phrase is a palindrome ignoring case and spaces?</p>
 <p>Normalize the string once (filter alphanumeric characters and lowercase them), then compare the cleaned string with its reverse slice <code>[::-1]</code>. Both steps run in <code>O(n)</code> time and <code>O(n)</code> space.</p>
 <pre><code data-lang="python">
@@ -589,7 +589,7 @@ print(handle_cmd(&quot;halt&quot;))   # Engine off
                         </div>
                         <div class="part-body" id="body-5-control-flow-questions">
 <div class="worked">
-    <b>Q5</b>
+    <b>Q1</b>
     <p class="worked-q">Refactor a deeply nested validation function using guard clauses.</p>
 <p>Guard clauses invert each failure condition and return early, keeping the happy path unindented at the bottom. This cuts nesting depth from three levels to one and makes failure reasons scannable.</p>
 <pre><code data-lang="python">
@@ -694,7 +694,7 @@ else:
                         </div>
                         <div class="part-body" id="body-6-loops-questions">
 <div class="worked">
-    <b>Q6</b>
+    <b>Q1</b>
     <p class="worked-q">Why does removing items from a list while iterating over it skip elements, and how do you fix it?</p>
 <p>A list iterator tracks a hidden index (<code>0, 1, 2...</code>). When you remove index <code>0</code>, every remaining element shifts left by one, so the old index <code>1</code> moves into slot <code>0</code> while the iterator advances to slot <code>1</code> — skipping it completely. Build a new list with a comprehension instead.</p>
 <pre><code data-lang="python">
@@ -794,7 +794,7 @@ print(type(single).__name__, type(not_a_tuple).__name__)   # tuple int
                         </div>
                         <div class="part-body" id="body-7-lists-and-tuples-questions">
 <div class="worked">
-    <b>Q7</b>
+    <b>Q1</b>
     <p class="worked-q">Can you mutate a list stored inside a tuple? What happens when you try <code>t[0].append(3)</code>?</p>
 <p>Yes. A tuple&#x27;s immutability means its <strong>references</strong> cannot be rebound to different objects — it does not freeze the objects those references point to. Mutating an inner list succeeds, though it also makes that tuple unhashable (unable to be a dict key).</p>
 <pre><code data-lang="python">
@@ -890,7 +890,7 @@ print(sorted(a ^ b))   # [1, 2, 4, 5]
                         </div>
                         <div class="part-body" id="body-8-dicts-and-sets-questions">
 <div class="worked">
-    <b>Q8</b>
+    <b>Q1</b>
     <p class="worked-q">Given a list of integers and a target sum, return the indices of two numbers that add up to the target in <code>O(n)</code> time.</p>
 <p>As you scan the list once, store each number&#x27;s index in a <code>seen</code> dictionary. For every <code>num</code>, check if <code>target - num</code> is already in <code>seen</code> (<code>O(1)</code> lookup). If so, you found the pair without nested loops.</p>
 <pre><code data-lang="python">
@@ -994,7 +994,7 @@ print(flat)                                      # [1, 2, 3, 4]
                         </div>
                         <div class="part-body" id="body-9-comprehensions-questions">
 <div class="worked">
-    <b>Q9</b>
+    <b>Q1</b>
     <p class="worked-q">Invert a dictionary <code>{key: value}</code> into <code>{value: key}</code>, assuming values are unique, using a single comprehension.</p>
 <p>Iterate over <code>d.items()</code> and swap the key/value positions in a dict comprehension.</p>
 <pre><code data-lang="python">
@@ -1088,7 +1088,7 @@ print([u[&quot;name&quot;] for u in by_age])          # [&#x27;Ana&#x27;, &#x27;
                         </div>
                         <div class="part-body" id="body-10-functions-questions">
 <div class="worked">
-    <b>Q10</b>
+    <b>Q1</b>
     <p class="worked-q">What does this buggy function print on two consecutive calls, and how do you fix it?</p>
 <p>Because <code>items=[]</code> is created once at function definition time, both calls mutate the exact same list object. Replacing the default with <code>None</code> and creating a fresh list inside the function fixes it.</p>
 <pre><code data-lang="python">
@@ -1208,7 +1208,7 @@ print(acct.currency)   # USD
                         </div>
                         <div class="part-body" id="body-11-classes-basics-questions">
 <div class="worked">
-    <b>Q11</b>
+    <b>Q1</b>
     <p class="worked-q">What is the difference between <code>__str__</code> and <code>__repr__</code>?</p>
 <p><code>__repr__</code> is for developers and debugging (aimed at being unambiguous, ideally valid Python code like <code>Point(1, 2)</code>), used by the REPL and <code>repr()</code>. <code>__str__</code> is for end-user display, used by <code>print()</code> and <code>str()</code>. If you implement only one, implement <code>__repr__</code>, because <code>str()</code> falls back to <code>__repr__</code> automatically.</p>
 <pre><code data-lang="python">
@@ -1317,7 +1317,7 @@ except InsufficientFundsError as err:
                         </div>
                         <div class="part-body" id="body-12-error-handling-questions">
 <div class="worked">
-    <b>Q12</b>
+    <b>Q1</b>
     <p class="worked-q">When does the <code>else</code> block of a <code>try</code> statement execute, and why not just put that code at the end of <code>try</code>?</p>
 <p><code>else</code> executes only if the <code>try</code> block raised <strong>no</strong> exception. Putting follow-up code in <code>else</code> keeps the <code>try</code> block tiny so you don&#x27;t accidentally catch an exception raised by the follow-up code instead of the risky operation you meant to guard.</p>
 <pre><code data-lang="python">
@@ -1410,7 +1410,7 @@ if __name__ == &quot;__main__&quot;:
                         </div>
                         <div class="part-body" id="body-13-modules-and-imports-questions">
 <div class="worked">
-    <b>Q13</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>if __name__ == &quot;__main__&quot;:</code> matter when writing reusable modules?</p>
 <p>Python executes all top-level code in a file when it is imported. Without the <code>__name__ == &quot;__main__&quot;</code> guard, importing a helper function from <code>script.py</code> would immediately execute <code>script.py</code>&#x27;s CLI logic, network calls, or prints. With the guard, those statements only run when <code>python3 script.py</code> is invoked directly.</p>
 <pre><code data-lang="python">
@@ -1504,7 +1504,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         </div>
                         <div class="part-body" id="body-14-file-io-questions">
 <div class="worked">
-    <b>Q14</b>
+    <b>Q1</b>
     <p class="worked-q">How would you count the lines containing <code>&quot;ERROR&quot;</code> in a 5 GB log file without running out of memory?</p>
 <p>Never call <code>f.read()</code> or <code>f.readlines()</code>, which load the entire file into RAM. Stream lines lazily with a generator expression inside <code>sum()</code>, keeping memory usage <code>O(1)</code>.</p>
 <pre><code data-lang="python">
@@ -1594,7 +1594,7 @@ pip install -r requirements.txt
                         </div>
                         <div class="part-body" id="body-15-virtual-environments-questions">
 <div class="worked">
-    <b>Q15</b>
+    <b>Q1</b>
     <p class="worked-q">Why do experienced Python developers often run <code>python3 -m pip install ...</code> instead of bare <code>pip install ...</code>?</p>
 <p>On machines with multiple Python versions, the <code>pip</code> executable on your <code>PATH</code> can point to a different interpreter than <code>python3</code>. Running <code>python3 -m pip</code> guarantees packages install into the exact <code>python3</code> interpreter you are running.</p>
 </div>
@@ -1781,7 +1781,7 @@ s.z = 3   # AttributeError: &#x27;SlottedPoint&#x27; object has no attribute &#x
                         </div>
                         <div class="part-body" id="body-17-object-model-and-memory-questions">
 <div class="worked">
-    <b>Q16</b>
+    <b>Q1</b>
     <p class="worked-q">Why should you never rely on <code>__del__</code> to close files or database connections?</p>
 <p>CPython does not guarantee when (or even whether, at interpreter shutdown) <code>__del__</code> runs if an object is part of a reference cycle or if a traceback frame still holds a reference to it. Always use a context manager (<code>with</code>) for deterministic resource release.</p>
 <pre><code data-lang="python">
@@ -1801,7 +1801,7 @@ print(&quot;Cycle collected:&quot;, collected &gt;= 2)   # Cycle collected: True
 </div>
 
 <div class="worked">
-    <b>Q17</b>
+    <b>Q2</b>
     <p class="worked-q">When does <code>copy.deepcopy()</code> fail or surprise you?</p>
 <p><code>deepcopy()</code> handles cycles via an internal <code>memo</code> dict, but it cannot copy open file handles, locks, or sockets (raising <code>TypeError</code>), and it is orders of magnitude slower than shallow copying or constructing new immutable dataclasses.</p>
 <pre><code data-lang="python">
@@ -1921,7 +1921,7 @@ print([fn() for fn in fixed_fns])   # [0, 1, 2]
                         </div>
                         <div class="part-body" id="body-18-scope-and-closures-questions">
 <div class="worked">
-    <b>Q18</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>[fn() for fn in [lambda: i for i in range(3)]]</code> print <code>[2, 2, 2]</code>, and what are two ways to fix it?</p>
 <p>All three lambdas share the same enclosing cell for <code>i</code>, which ends at <code>2</code> when the comprehension finishes. Fix it either by binding the value eagerly as a default parameter (<code>lambda i=i: i</code>) or with <code>functools.partial</code>.</p>
 <pre><code data-lang="python">
@@ -1933,7 +1933,7 @@ print([fn() for fn in fns])   # [0, 10, 20]
 </div>
 
 <div class="worked">
-    <b>Q19</b>
+    <b>Q2</b>
     <p class="worked-q">What happens if you shadow a built-in like <code>list = [1, 2, 3]</code> in a module or function?</p>
 <p>Because Local and Global scopes are searched before Built-ins (LEGB), <code>list</code> now resolves to your variable instead of the built-in <code>list</code> constructor, causing <code>TypeError: &#x27;list&#x27; object is not callable</code> when you later call <code>list(...)</code>. Never name variables <code>list</code>, <code>dict</code>, <code>id</code>, <code>str</code>, or <code>type</code>.</p>
 <pre><code data-lang="python">
@@ -2060,7 +2060,7 @@ print(summarize(&quot;hi&quot;))        # other: hi
                         </div>
                         <div class="part-body" id="body-19-advanced-functions-questions">
 <div class="worked">
-    <b>Q20</b>
+    <b>Q1</b>
     <p class="worked-q">What is the exact required order of parameter kinds in a Python function definition?</p>
 <p>From left to right: (1) positional-only (<code>/</code>), (2) positional-or-keyword, (3) <code>*args</code> (or bare <code>*</code>), (4) keyword-only, (5) <code>**kwargs</code>. Violating this order is a <code>SyntaxError</code>.</p>
 <pre><code data-lang="python">
@@ -2072,7 +2072,7 @@ print(valid(1, 2, 3, 4, 5, d=6, extra=7))   # (1, 2, 3, (4, 5), 6, 1, {&#x27;ext
 </div>
 
 <div class="worked">
-    <b>Q21</b>
+    <b>Q2</b>
     <p class="worked-q">Write a forwarding wrapper that logs every call to any function regardless of its signature.</p>
 <p>Accept <code>(*args, **kwargs)</code> and forward them with <code>fn(*args, **kwargs)</code>.</p>
 <pre><code data-lang="python">
@@ -2193,7 +2193,7 @@ print(describe([&quot;exit&quot;, &quot;--force&quot;]))                        
                         </div>
                         <div class="part-body" id="body-20-unpacking-and-matching-questions">
 <div class="worked">
-    <b>Q22</b>
+    <b>Q1</b>
     <p class="worked-q">How do you swap two variables or rotate three variables in Python without a temporary variable?</p>
 <p>Tuple packing and unpacking evaluate the entire right-hand side into a tuple before binding the left-hand targets, so swaps happen atomically in one line.</p>
 <pre><code data-lang="python">
@@ -2204,7 +2204,7 @@ print(a, b, c)   # 3 1 2
 </div>
 
 <div class="worked">
-    <b>Q23</b>
+    <b>Q2</b>
     <p class="worked-q">Why does <code>case {&quot;a&quot;: x}:</code> match <code>{&quot;a&quot;: 1, &quot;b&quot;: 2}</code> while <code>case [x]:</code> does not match <code>[1, 2]</code>?</p>
 <p>Mapping patterns in PEP 634 perform <strong>partial matching</strong> (extra keys are ignored unless you capture them with <code>**rest</code>), because real JSON/event dicts often carry metadata keys. Sequence patterns match exact length unless a starred target (<code>[x, *rest]</code>) is included.</p>
 <pre><code data-lang="python">
@@ -2305,7 +2305,7 @@ b&quot;hello&quot; + &quot; world&quot;   # TypeError: can&#x27;t concat str to 
                         </div>
                         <div class="part-body" id="body-21-strings-and-encoding-questions">
 <div class="worked">
-    <b>Q24</b>
+    <b>Q1</b>
     <p class="worked-q">How do you safely decode bytes from an untrusted network source that might contain invalid UTF-8 sequences?</p>
 <p>Pass <code>errors=&quot;replace&quot;</code> (substitutes `<code>) or </code>errors=&quot;ignore&quot;<code> to </code>.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)<code> so malformed bytes don&#x27;t crash your parser with </code>UnicodeDecodeError`.</p>
 <pre><code data-lang="python">
@@ -2315,7 +2315,7 @@ print(corrupt.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;))   # ok-�-
 </div>
 
 <div class="worked">
-    <b>Q25</b>
+    <b>Q2</b>
     <p class="worked-q">Why do raw strings (<code>r&quot;...&quot;</code>) exist, and what is the one thing a raw string cannot end with?</p>
 <p>Raw strings treat backslashes as literal characters — essential for regexes (<code>r&quot;\d+\s+&quot;</code>) and Windows paths. However, a raw string cannot end with an <strong>odd number of backslashes</strong> (<code>r&quot;C:\&quot;</code> is a <code>SyntaxError</code>) because the trailing <code>\&quot;</code> still escapes the closing quote during lexing.</p>
 <pre><code data-lang="python">
@@ -2456,7 +2456,7 @@ Notifier()   # TypeError: Can&#x27;t instantiate abstract class Notifier without
                         </div>
                         <div class="part-body" id="body-22-oop-in-depth-questions">
 <div class="worked">
-    <b>Q26</b>
+    <b>Q1</b>
     <p class="worked-q">Why does calling <code>Parent.__init__(self)</code> directly break cooperative multiple inheritance?</p>
 <p>Calling <code>Parent.__init__(self)</code> bypasses the MRO, causing the shared base class (<code>Base.__init__</code>) to be invoked twice in a diamond hierarchy (or skipping sibling mixins entirely). Using <code>super().__init__(...)</code> walks the C3 MRO cleanly so every class runs once.</p>
 <pre><code data-lang="python">
@@ -2484,7 +2484,7 @@ print(D().log)   # [&#x27;A&#x27;, &#x27;C&#x27;, &#x27;B&#x27;, &#x27;D&#x27;]
 </div>
 
 <div class="worked">
-    <b>Q27</b>
+    <b>Q2</b>
     <p class="worked-q">How does Python handle &quot;private&quot; attributes (<code>_x</code> vs <code>__x</code>)?</p>
 <p>A single leading underscore (<code>_x</code>) is a convention meaning &quot;internal API — don&#x27;t rely on this&quot;. A double leading underscore (<code>__x</code>, without trailing underscores) triggers <strong>name mangling</strong> to <code>_ClassName__x</code>, which prevents accidental name collisions in subclasses (not true security encapsulation).</p>
 <pre><code data-lang="python">
@@ -2606,7 +2606,7 @@ print({v1: &quot;start&quot;}[Vector(1, 2)])   # start
                         </div>
                         <div class="part-body" id="body-23-dunder-methods-questions">
 <div class="worked">
-    <b>Q28</b>
+    <b>Q1</b>
     <p class="worked-q">Make a custom <code>Playlist</code> class work with <code>len()</code>, indexing, slicing, <code>in</code>, and <code>for</code> loops.</p>
 <p>Implementing <code>__len__</code> and <code>__getitem__</code> is enough for all of those — Python even falls back to sequential <code>__getitem__</code> for iteration and <code>in</code> if <code>__iter__</code> / <code>__contains__</code> are absent.</p>
 <pre><code data-lang="python">
@@ -2624,7 +2624,7 @@ print(len(pl), pl[1], &quot;Outro&quot; in pl)   # 3 Chorus True
 </div>
 
 <div class="worked">
-    <b>Q29</b>
+    <b>Q2</b>
     <p class="worked-q">What does <code>__call__</code> enable, and when would you use it over a plain function?</p>
 <p>Implementing <code>__call__</code> makes an instance callable like a function (<code>obj(x)</code>), which is useful when you want a callable that carries inspectable mutable state, configuration, or multiple helper methods (such as ML layers, rate limiters, or stateful validators).</p>
 <pre><code data-lang="python">
@@ -2745,7 +2745,7 @@ o.qty = -2   # ValueError: qty must be &gt; 0, got -2
                         </div>
                         <div class="part-body" id="body-24-descriptors-questions">
 <div class="worked">
-    <b>Q30</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>@functools.cached_property</code> compute a value only once, while <code>@property</code> recomputes on every access?</p>
 <p><code>@property</code> is a <strong>data descriptor</strong> (it defines <code>__set__</code>), so it always takes priority over <code>obj.__dict__</code>. <code>@functools.cached_property</code> is a <strong>non-data descriptor</strong> (only <code>__get__</code>): on first access it computes the value and stores it in <code>obj.__dict__[name]</code>. Every subsequent access hits <code>obj.__dict__</code> directly at <code>O(1)</code> speed, bypassing the descriptor!</p>
 <pre><code data-lang="python">
@@ -2767,7 +2767,7 @@ print(r.total, r.total, r.computes)   # 60 60 1
 </div>
 
 <div class="worked">
-    <b>Q31</b>
+    <b>Q2</b>
     <p class="worked-q">What happens when a descriptor is accessed on the class itself (<code>Order.price</code>) instead of an instance (<code>o.price</code>)?</p>
 <p><code>__get__(self, obj, objtype)</code> is called with <code>obj=None</code> and <code>objtype=Order</code>. By convention, descriptors return <code>self</code> when <code>obj is None</code> so callers can introspect the descriptor object itself.</p>
 <pre><code data-lang="python">
@@ -2898,7 +2898,7 @@ print(Role(&quot;editor&quot;) is Role.EDITOR)       # True
                         </div>
                         <div class="part-body" id="body-25-dataclasses-and-enums-questions">
 <div class="worked">
-    <b>Q32</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>@dataclass</code> raise <code>ValueError: mutable default &lt;class &#x27;list&#x27;&gt; for field items is not allowed</code>?</p>
 <p>To save you from the classic shared-mutable-class-attribute bug (§11). Using <code>field(default_factory=list)</code> calls <code>list()</code> inside the generated <code>__init__</code>, giving every instance its own fresh list.</p>
 <pre><code data-lang="python">
@@ -2915,7 +2915,7 @@ print(sorted(a.tags), sorted(b.tags))   # [&#x27;python&#x27;] []
 </div>
 
 <div class="worked">
-    <b>Q33</b>
+    <b>Q2</b>
     <p class="worked-q">How does <code>Enum</code> differ from a plain class with uppercase constants?</p>
 <p><code>Enum</code> members are singletons compared with <code>is</code>, cannot be accidentally reassigned, support reverse lookup by value (<code>Role(&quot;editor&quot;)</code>), can be iterated, and work cleanly with <code>match</code>/<code>case</code> value patterns and static exhaustiveness checks.</p>
 <pre><code data-lang="python">
@@ -3041,7 +3041,7 @@ next(gen)   # StopIteration:
                         </div>
                         <div class="part-body" id="body-26-iterators-and-generators-questions">
 <div class="worked">
-    <b>Q34</b>
+    <b>Q1</b>
     <p class="worked-q">Write a lazy <code>chunked(iterable, size)</code> generator that yields slices of length <code>size</code> from any iterable (including generators).</p>
 <p>Use <code>itertools.islice</code> inside a <code>while</code> loop with the walrus operator so it works on arbitrary iterators without converting the whole input to a list.</p>
 <pre><code data-lang="python">
@@ -3057,7 +3057,7 @@ print(list(chunked(range(7), 3)))   # [[0, 1, 2], [3, 4, 5], [6]]
 </div>
 
 <div class="worked">
-    <b>Q35</b>
+    <b>Q2</b>
     <p class="worked-q">How do you get the first matching item from a sequence with a fallback default without building a list?</p>
 <p>Combine <code>next()</code> with a generator expression and a default second argument. It stops scanning the instant it finds a match (<code>O(1)</code> extra memory).</p>
 <pre><code data-lang="python">
@@ -3176,7 +3176,7 @@ print(fib(30), fib.cache_info().hits &gt; 0)   # 832040 True
                         </div>
                         <div class="part-body" id="body-27-decorators-questions">
 <div class="worked">
-    <b>Q36</b>
+    <b>Q1</b>
     <p class="worked-q">Write a <code>@retry(max_attempts=3)</code> decorator that retries a function when it raises <code>ValueError</code>.</p>
 <p>Use a 3-layer parameterized decorator with <code>@wraps(fn)</code>, looping up to <code>max_attempts</code> and re-raising the last error if all attempts fail.</p>
 <pre><code data-lang="python">
@@ -3209,7 +3209,7 @@ print(flaky())   # succeeded on try 3
 </div>
 
 <div class="worked">
-    <b>Q37</b>
+    <b>Q2</b>
     <p class="worked-q">In what order do <code>@A</code> and <code>@B</code> execute when stacked on <code>def f(): ...</code>?</p>
 <p>At definition time: <code>B(f)</code> runs first, then <code>A(result)</code> runs second. At call time: <code>A</code>&#x27;s wrapper runs before <code>B</code>&#x27;s wrapper, which runs before <code>f</code>.</p>
 <pre><code data-lang="python">
@@ -3337,7 +3337,7 @@ print(&quot;Continued cleanly&quot;)    # Continued cleanly
                         </div>
                         <div class="part-body" id="body-28-context-managers-questions">
 <div class="worked">
-    <b>Q38</b>
+    <b>Q1</b>
     <p class="worked-q">How do you open a dynamic number of files (e.g. from a list of paths) inside a single <code>with</code> statement?</p>
 <p>Use <code>contextlib.ExitStack()</code>, which lets you call <code>stack.enter_context(cm)</code> inside a loop and guarantees every entered context manager exits in reverse (LIFO) order.</p>
 <pre><code data-lang="python">
@@ -3353,7 +3353,7 @@ print(all(s.closed for s in streams))   # True
 </div>
 
 <div class="worked">
-    <b>Q39</b>
+    <b>Q2</b>
     <p class="worked-q">What is the async equivalent of <code>__enter__</code>/<code>__exit__</code>?</p>
 <p><code>__aenter__</code> and <code>__aexit__</code> (or <code>@contextlib.asynccontextmanager</code>), used with <code>async with</code> for async network clients, connection pools, and <code>asyncio.TaskGroup</code>.</p>
 </div>
@@ -3440,7 +3440,7 @@ print(sorted(rows, key=itemgetter(&quot;score&quot;), reverse=True))
                         </div>
                         <div class="part-body" id="body-29-functional-tools-questions">
 <div class="worked">
-    <b>Q40</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>list(map(int, [&quot;1&quot;, &quot;2&quot;]))</code> work in Python 3, while <code>map(int, [&quot;1&quot;, &quot;2&quot;])[0]</code> raises <code>TypeError</code>?</p>
 <p>In Python 3, <code>map()</code> returns a lazy <code>map</code> iterator (not a <code>list</code>), so it doesn&#x27;t support indexing until materialized with <code>list()</code> or consumed with <code>next()</code>.</p>
 <pre><code data-lang="python">
@@ -3550,7 +3550,7 @@ print(first_or_none([&quot;a&quot;, &quot;b&quot;]), first_or_none([]))   # a No
                         </div>
                         <div class="part-body" id="body-30-type-hints-questions">
 <div class="worked">
-    <b>Q41</b>
+    <b>Q1</b>
     <p class="worked-q">What is the difference between <code>Any</code> and <code>object</code> in Python type hints?</p>
 <p><code>Any</code> disables static type checking (compatible with every type in both directions — you can call <code>.foo()</code> on it without error). <code>object</code> is the top of the type hierarchy (accepts any value, but the checker forbids calling methods until you narrow it with <code>isinstance()</code>).</p>
 <pre><code data-lang="python">
@@ -3680,7 +3680,7 @@ print(list(it.combinations([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], 2)))  
                         </div>
                         <div class="part-body" id="body-31-collections-and-itertools-questions">
 <div class="worked">
-    <b>Q42</b>
+    <b>Q1</b>
     <p class="worked-q">Why can <code>defaultdict(list)</code> cause a subtle bug if you check a missing key with <code>d[k]</code> instead of <code>k in d</code>?</p>
 <p>Reading <code>d[missing_key]</code> on a <code>defaultdict</code> <strong>inserts</strong> <code>missing_key: []</code> into the dictionary as a side effect, inflating <code>len(d)</code> and polluting future iterations. Use <code>if k in d:</code> or <code>d.get(k)</code> when you only want to inspect without mutating.</p>
 <pre><code data-lang="python">
@@ -3778,7 +3778,7 @@ print(re.sub(r&quot;\d+&quot;, lambda m: str(int(m.group()) * 2), &quot;a1 b20&q
                         </div>
                         <div class="part-body" id="body-32-regular-expressions-questions">
 <div class="worked">
-    <b>Q43</b>
+    <b>Q1</b>
     <p class="worked-q">Extract all <code>#hashtags</code> from a social post without capturing trailing punctuation.</p>
 <p>Use a word-character class <code>\w+</code> after <code>#</code> inside <code>re.findall</code>.</p>
 <pre><code data-lang="python">
@@ -3875,7 +3875,7 @@ datetime(2026, 12, 8, 12, 0) &lt; utc_dt   # TypeError: can&#x27;t compare offse
                         </div>
                         <div class="part-body" id="body-33-datetime-questions">
 <div class="worked">
-    <b>Q44</b>
+    <b>Q1</b>
     <p class="worked-q">Why did Python 3.12 deprecate <code>datetime.utcnow()</code>?</p>
 <p>Because it returned a <strong>naive</strong> <code>datetime</code> object (<code>tzinfo=None</code>) that claimed to be UTC only in the programmer&#x27;s head — leading to silent timezone bugs and <code>TypeError</code> when mixed with aware datetimes. <code>datetime.now(timezone.utc)</code> returns a properly timezone-aware UTC object.</p>
 <pre><code data-lang="python">
@@ -3986,7 +3986,7 @@ print(log_stream.getvalue().strip())               # INFO orders.service: Proces
                         </div>
                         <div class="part-body" id="body-34-files-serialization-logging-questions">
 <div class="worked">
-    <b>Q45</b>
+    <b>Q1</b>
     <p class="worked-q">How do you write a file atomically so readers never see a half-written file if the process crashes?</p>
 <p>Write to a temporary file in the <strong>same directory</strong> (same filesystem), flush it, and call <code>os.replace(tmp_path, target_path)</code>, which is an atomic rename on POSIX filesystems.</p>
 <pre><code data-lang="python">
@@ -4109,7 +4109,7 @@ asyncio.run(main())
                         </div>
                         <div class="part-body" id="body-35-asyncio-questions">
 <div class="worked">
-    <b>Q46</b>
+    <b>Q1</b>
     <p class="worked-q">Why does <code>asyncio.TaskGroup</code> improve over <code>asyncio.gather</code>?</p>
 <p><code>TaskGroup</code> enforces <strong>structured concurrency</strong>: if any task inside the <code>async with asyncio.TaskGroup()</code> block raises an exception, all sibling tasks are automatically cancelled and awaited before exiting the block, preventing leaked background tasks.</p>
 <pre><code data-lang="python">
@@ -4220,7 +4220,7 @@ print(results, counter)   # [100, 100, 100, 100] 400
                         </div>
                         <div class="part-body" id="body-36-concurrency-and-gil-questions">
 <div class="worked">
-    <b>Q47</b>
+    <b>Q1</b>
     <p class="worked-q">Why must <code>multiprocessing</code> code on Windows and macOS be placed inside <code>if __name__ == &quot;__main__&quot;:</code>?</p>
 <p>Windows and macOS use the <code>spawn</code> start method, which launches a fresh Python interpreter and <strong>imports</strong> your main module in each worker process. Without the <code>__name__ == &quot;__main__&quot;</code> guard, every worker would recursively spawn more workers in a fork bomb (raising <code>RuntimeError</code>).</p>
 </div>
@@ -4327,7 +4327,7 @@ pytest                    # run test suite
                         </div>
                         <div class="part-body" id="body-37-packaging-and-tooling-questions">
 <div class="worked">
-    <b>Q48</b>
+    <b>Q1</b>
     <p class="worked-q">What does <code>pip install -e .</code> (editable install) do?</p>
 <p>Instead of copying your package files into <code>.venv/lib/python.../site-packages/</code>, an editable install links directly to your working <code>src/</code> directory. Edits you save to <code>.py</code> files take effect immediately when running tests or scripts without re-installing.</p>
 </div>
@@ -4447,7 +4447,7 @@ def test_invalid_raises():
                         </div>
                         <div class="part-body" id="body-38-testing-and-debugging-questions">
 <div class="worked">
-    <b>Q49</b>
+    <b>Q1</b>
     <p class="worked-q">How do you test that a function raises a specific exception with a specific message in <code>pytest</code>?</p>
 <p>Use <code>with pytest.raises(ValueError, match=&quot;expected substring&quot;):</code> — if no exception is raised (or the message doesn&#x27;t match), the test fails immediately.</p>
 </div>
@@ -4542,7 +4542,7 @@ print(timeout)   # 30
                         </div>
                         <div class="part-body" id="body-39-pythonic-idioms-questions">
 <div class="worked">
-    <b>Q50</b>
+    <b>Q1</b>
     <p class="worked-q">What sorting algorithm does Python&#x27;s <code>sorted()</code> / <code>list.sort()</code> use, and is it stable?</p>
 <p>Python uses <strong>Timsort</strong> — a hybrid of Merge Sort and Insertion Sort invented by Tim Peters. It runs in <code>O(n log n)</code> worst-case, <code>O(n)</code> on already-sorted or nearly-sorted data, and is <strong>guaranteed stable</strong> (equal keys preserve their original relative order, which lets you sort by secondary key first and primary key second).</p>
 <pre><code data-lang="python">

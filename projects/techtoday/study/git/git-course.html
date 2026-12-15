@@ -290,7 +290,7 @@ git cat-file -p HEAD
         </div>
         <div class="part-body" id="body-2-commits-and-hashes-questions">
 <div class="worked">
-<b>Q2</b>
+<b>Q1</b>
 <p class="worked-q">If Git stores a full snapshot on every commit instead of diffs, why doesn&#x27;t a repository with 50,000 commits and 1,000 files grow to 50 million copies of those files?</p>
 <p>Two reasons. First, deduplication via content-addressing: if 999 files are untouched in a new commit, the new tree points to the exact same 999 existing blob hashes &mdash; zero extra bytes are stored for them. Second, during garbage collection (<code>git gc</code>, covered in §39), Git compresses similar blobs into packfiles using delta compression on disk while keeping the logical model pure snapshots.</p>
 <p><strong>Answer &mdash; prove two identical files share one blob hash</strong></p>
@@ -375,7 +375,7 @@ git rev-parse --short main feat/login
         </div>
         <div class="part-body" id="body-3-branches-and-head-questions">
 <div class="worked">
-<b>Q3</b>
+<b>Q1</b>
 <p class="worked-q">You checked out a release tag <code>v1.2.0</code> to reproduce a bug, fixed it, and made two commits before realising <code>git status</code> says <code>HEAD detached from v1.2.0</code>. How do you save those two commits without losing them?</p>
 <p>Since <code>HEAD</code> already points to your second commit, creating a branch right now simply writes <code>HEAD</code>&#x27;s current hash into a new branch file and attaches <code>HEAD</code> to it. Nothing is lost and no commits need to be redone.</p>
 <p><strong>Answer &mdash; rescue commits made on a detached HEAD</strong></p>
@@ -485,7 +485,7 @@ git check-ignore -v .env
         </div>
         <div class="part-body" id="body-4-setup-and-ignoring-questions">
 <div class="worked">
-<b>Q4</b>
+<b>Q1</b>
 <p class="worked-q">You added <code>config/local.json</code> to <code>.gitignore</code>, yet <code>git status</code> still shows <code>modified: config/local.json</code> every time you edit it. Why, and how do you fix it without deleting your local file?</p>
 <p><code>.gitignore</code> only filters <em>untracked</em> files. Because <code>config/local.json</code> was previously committed, it already lives in the index, and Git continues tracking changes to it. Running <code>git rm --cached config/local.json</code> removes it from the index (so the next commit stops tracking it) while leaving your working-tree copy untouched.</p>
 <p><strong>Answer &mdash; untrack a file while keeping it on disk</strong></p>
@@ -586,7 +586,7 @@ git commit --amend --no-edit
         </div>
         <div class="part-body" id="body-5-staging-and-committing-questions">
 <div class="worked">
-<b>Q5</b>
+<b>Q1</b>
 <p class="worked-q">You modified a single file <code>billing.py</code> in two places: line 12 fixes a rounding bug and line 180 adds a new invoice export function. How do you put those two edits into two separate commits?</p>
 <p>Use <code>git add -p billing.py</code>. Git presents the line-12 hunk first &mdash; press <code>y</code> to stage it. Next it presents the line-180 hunk &mdash; press <code>n</code> to leave it in the working tree. Commit the rounding fix, then stage the remaining hunk and commit the export feature.</p>
 <p><strong>Answer &mdash; split one file into two commits</strong></p>
@@ -685,7 +685,7 @@ git log --oneline --decorate --graph -n 4
         </div>
         <div class="part-body" id="body-6-reading-history-and-diffs-questions">
 <div class="worked">
-<b>Q6</b>
+<b>Q1</b>
 <p class="worked-q">You want to see every commit on your <code>feat/auth</code> branch that is not yet on <code>main</code>, along with the list of files each commit touched. What single command prints that?</p>
 <p>Use <code>git log</code> with the two-dot range <code>main..feat/auth</code> (commits reachable from <code>feat/auth</code> excluding those reachable from <code>main</code>) and <code>--stat</code> to show per-commit file summaries. (In §22 you will dive deep into two-dot vs three-dot revision ranges.)</p>
 <p><strong>Answer &mdash; inspect commits unique to a feature branch</strong></p>
@@ -771,7 +771,7 @@ git log --oneline -n 3
         </div>
         <div class="part-body" id="body-7-undoing-safely-questions">
 <div class="worked">
-<b>Q7</b>
+<b>Q1</b>
 <p class="worked-q">You made a commit on your local feature branch, then realised you committed to the wrong branch (<code>main</code> instead of a new feature branch) before pushing. How do you move that commit onto a new branch and restore <code>main</code> cleanly?</p>
 <p>First create the new branch while <code>HEAD</code> is still on the commit (so the commit stays anchored), then switch back to <code>main</code> and move <code>main</code> back one commit with <code>git reset --hard HEAD~1</code> (safe because you have not pushed and your working tree is clean).</p>
 <p><strong>Answer &mdash; move an unpushed commit off <code>main</code> onto a feature branch</strong></p>
@@ -866,7 +866,7 @@ git branch -d feat/health
         </div>
         <div class="part-body" id="body-8-branching-and-merging-questions">
 <div class="worked">
-<b>Q8</b>
+<b>Q1</b>
 <p class="worked-q">Why does Git perform a three-way merge using the common ancestor instead of just comparing the two branch tips directly?</p>
 <p>Comparing only the two tips cannot tell whether a line that exists on Branch A and is absent on Branch B was <em>added</em> by A or <em>deleted</em> by B. Checking the common ancestor (merge base) resolves the ambiguity immediately: if the line was absent in the base, A added it (keep it); if it was present in the base, B deleted it (remove it).</p>
 <p><strong>Answer &mdash; inspect the merge base before merging</strong></p>
@@ -951,7 +951,7 @@ git commit --no-edit
         </div>
         <div class="part-body" id="body-9-merge-conflicts-questions">
 <div class="worked">
-<b>Q9</b>
+<b>Q1</b>
 <p class="worked-q">You started a merge, ran into 15 conflicted files, and realise you merged the wrong branch. How do you cleanly cancel the merge without leaving half-merged files behind?</p>
 <p>Run <code>git merge --abort</code>. Git resets the index and working tree back to <code>HEAD</code> and clears <code>.git/MERGE_HEAD</code>, leaving the repository exactly as it was before you ran <code>git merge</code>.</p>
 <p><strong>Answer &mdash; abort a merge cleanly</strong></p>
@@ -1025,7 +1025,7 @@ git rebase main
         </div>
         <div class="part-body" id="body-10-rebase-vs-merge-questions">
 <div class="worked">
-<b>Q10</b>
+<b>Q1</b>
 <p class="worked-q">During a rebase of 4 commits onto <code>main</code>, you hit a conflict on commit #2 and notice <code>HEAD</code> in the conflict markers shows <code>main</code>&#x27;s code, while the incoming side shows your feature branch&#x27;s code. Why are &quot;ours&quot; and &quot;theirs&quot; flipped compared to <code>git merge</code>?</p>
 <p>Because <code>git rebase main</code> first checks out <code>main</code> (so <code>HEAD</code> <em>is</em> <code>main</code>) and then cherry-picks your feature commits on top one by one. Therefore, during a rebase, <code>HEAD</code> (&quot;ours&quot;) is the upstream branch you are rebasing onto, and the incoming patch (&quot;theirs&quot;) is your own commit being replayed.</p>
 <p><strong>Answer &mdash; resolve or abort a paused rebase</strong></p>
@@ -1114,7 +1114,7 @@ git cherry-pick -x 7c201d4
         </div>
         <div class="part-body" id="body-11-stash-and-cherry-pick-questions">
 <div class="worked">
-<b>Q11</b>
+<b>Q1</b>
 <p class="worked-q">You ran <code>git stash pop</code>, hit a merge conflict while applying the stash, and resolved it. Why is the stash entry still showing up in <code>git stash list</code>?</p>
 <p>When <code>git stash pop</code> encounters a conflict, Git intentionally refuses to drop the stash entry so you do not lose the original snapshot if your conflict resolution goes wrong. Once you resolve the conflict and stage the result, drop it manually with <code>git stash drop</code>.</p>
 <p><strong>Answer &mdash; inspect and drop a stash after conflict resolution</strong></p>
@@ -1202,7 +1202,7 @@ git pull --ff-only
         </div>
         <div class="part-body" id="body-12-remotes-fetch-pull-push-questions">
 <div class="worked">
-<b>Q12</b>
+<b>Q1</b>
 <p class="worked-q">You run <code>git push</code> and Git rejects it with <code>! [rejected] main -&gt; main (fetch first)</code>. What happened, and how should you resolve it?</p>
 <p>Someone else pushed commits to <code>origin/main</code> since your last fetch, so the remote cannot fast-forward <code>main</code> to your commit without losing their work. Fetch the remote changes and integrate them locally &mdash; either <code>git pull --rebase</code> (replays your local unpushed commits on top of <code>origin/main</code>) or <code>git pull</code> (merges them) &mdash; then run <code>git push</code> again.</p>
 <p><strong>Answer &mdash; resolve a non-fast-forward push rejection</strong></p>
@@ -1287,7 +1287,7 @@ git push origin v1.0.0
         </div>
         <div class="part-body" id="body-13-tags-and-releases-questions">
 <div class="worked">
-<b>Q13</b>
+<b>Q1</b>
 <p class="worked-q">Why should you use <code>git tag -a</code> instead of <code>git tag</code> for production releases?</p>
 <p>Annotated tags create a real Git object with metadata (tagger, timestamp, release note, optional GPG/SSH signature), are recognised by <code>git describe</code> by default, and are automatically pushed by <code>push.followTags = true</code>. Lightweight tags are meant only for private, temporary bookmarks.</p>
 <p><strong>Answer &mdash; generate a build version from the nearest annotated tag</strong></p>
@@ -1363,7 +1363,7 @@ git switch -c rescue 9c4e2d1
         </div>
         <div class="part-body" id="body-14-reflog-and-rescue-questions">
 <div class="worked">
-<b>Q14</b>
+<b>Q1</b>
 <p class="worked-q">You finished a messy <code>git rebase main</code> on your feature branch, realised the conflict resolutions broke three tests, and want to undo the entire rebase cleanly back to before you started. How do you do it?</p>
 <p>Check <code>git reflog</code> for the entry right before <code>rebase (start)</code> (for example <code>HEAD@{6}</code>), or use <code>ORIG_HEAD</code>, and reset the branch back to that commit hash.</p>
 <p><strong>Answer &mdash; undo a completed rebase via reflog</strong></p>
@@ -1531,7 +1531,7 @@ git --git-dir=/tmp/demo-origin.git config --get core.bare
         </div>
         <div class="part-body" id="body-16-repository-on-disk-questions">
 <div class="worked">
-<b>Q15</b>
+<b>Q1</b>
 <p class="worked-q">How does Git know it is in the middle of a merge, a rebase, or a cherry-pick when you run <code>git status</code>?</p>
 <p>Git checks for transient sentinel files inside <code>.git/</code>: <code>MERGE_HEAD</code> for an in-progress merge, <code>CHERRY_PICK_HEAD</code> for a cherry-pick, <code>REVERT_HEAD</code> for a revert, and a <code>rebase-merge/</code> (or <code>rebase-apply/</code>) directory for a rebase. Removing or completing the operation deletes those sentinels.</p>
 <p><strong>Answer &mdash; inspect in-progress state files</strong></p>
@@ -1542,7 +1542,7 @@ git rev-parse --verify MERGE_HEAD 2&gt;&amp;1
 </code></pre>
 </div>
 <div class="worked">
-<b>Q16</b>
+<b>Q2</b>
 <p class="worked-q">Where can you put personal ignore patterns (like <code>.idea/</code> or <code>scratch.py</code>) for a single repository without editing the shared <code>.gitignore</code> file?</p>
 <p>Put them in <code>.git/info/exclude</code>. It follows the exact same pattern syntax as <code>.gitignore</code>, applies only to your local clone, and is never committed or pushed.</p>
 <p><strong>Answer &mdash; add a local-only exclude rule</strong></p>
@@ -1626,7 +1626,7 @@ git fsck --full
         </div>
         <div class="part-body" id="body-17-blobs-and-content-addressing-questions">
 <div class="worked">
-<b>Q17</b>
+<b>Q1</b>
 <p class="worked-q">Why does Git split <code>.git/objects/</code> into 256 two-character subdirectories (<code>11/b15b1a...</code>) instead of placing all loose objects in one flat directory?</p>
 <p>Filesystems slow down sharply when a single directory holds tens of thousands of entries. Sharding by the first byte (2 hex characters = 256 buckets) keeps each directory small and lookup times near <code>O(1)</code> across filesystems.</p>
 <p><strong>Answer &mdash; inspect the loose object path on disk</strong></p>
@@ -1636,7 +1636,7 @@ ls .git/objects/11
 </code></pre>
 </div>
 <div class="worked">
-<b>Q18</b>
+<b>Q2</b>
 <p class="worked-q">What happens if you run <code>git cat-file -p</code> on a hash that does not exist in <code>.git/objects</code>?</p>
 <p>Git checks loose objects first, then packfile indexes (<code>.idx</code>), and exits non-zero with a fatal error.</p>
 <p><strong>Answer &mdash; missing object error</strong></p>
@@ -1716,7 +1716,7 @@ git ls-files --stage
         </div>
         <div class="part-body" id="body-18-trees-and-index-format-questions">
 <div class="worked">
-<b>Q19</b>
+<b>Q1</b>
 <p class="worked-q">How do you make a shell script executable in Git from Windows (where <code>chmod +x</code> does not update POSIX bits natively)?</p>
 <p>Update the mode directly in the index with <code>git update-index --chmod=+x &lt;file&gt;</code>, then commit.</p>
 <p><strong>Answer &mdash; set executable bit directly in the index</strong></p>
@@ -1727,7 +1727,7 @@ git ls-files --stage scripts/deploy.sh
 </code></pre>
 </div>
 <div class="worked">
-<b>Q20</b>
+<b>Q2</b>
 <p class="worked-q">How can you inspect the exact &quot;ours&quot; version of a conflicted file without digging through conflict markers?</p>
 <p>Read stage <code>2</code> directly from the index using <code>git show :2:&lt;path&gt;</code> (and <code>:1:&lt;path&gt;</code> for base, <code>:3:&lt;path&gt;</code> for theirs).</p>
 <p><strong>Answer &mdash; read conflict stages from the index</strong></p>
@@ -1815,7 +1815,7 @@ git rev-parse HEAD HEAD^{tree}
         </div>
         <div class="part-body" id="body-19-commits-parents-and-dag-questions">
 <div class="worked">
-<b>Q21</b>
+<b>Q1</b>
 <p class="worked-q">You want to revert a merge commit <code>M</code> that merged a feature branch into <code>main</code>. Why does <code>git revert M</code> fail with <code>error: commit M is a merge but no -m option was given</code>, and what flag do you pass?</p>
 <p>A merge commit has two parents, so Git does not know which parent represents the &quot;mainline&quot; you want to keep. Passing <code>-m 1</code> tells Git to keep parent #1 (<code>main</code>) and undo all changes introduced by parent #2 (the merged feature branch).</p>
 <p><strong>Answer &mdash; revert a merge commit safely</strong></p>
@@ -1825,7 +1825,7 @@ git revert -m 1 &lt;merge-commit-hash&gt;
 </code></pre>
 </div>
 <div class="worked">
-<b>Q22</b>
+<b>Q2</b>
 <p class="worked-q">What happens when you re-merge that same feature branch later after reverting its merge commit?</p>
 <p>Because the original feature commits are still ancestors of <code>main</code>, Git considers them &quot;already merged&quot; and will skip them unless you either revert the revert commit first or rebase the feature branch to create fresh commit hashes.</p>
 <p><strong>Answer &mdash; inspect first-parent mainline history</strong></p>
@@ -1904,7 +1904,7 @@ git symbolic-ref HEAD
         </div>
         <div class="part-body" id="body-20-refs-packed-refs-and-detached-head-questions">
 <div class="worked">
-<b>Q23</b>
+<b>Q1</b>
 <p class="worked-q">How does Git distinguish between a branch named <code>v1.0</code> and a tag named <code>v1.0</code> if both exist?</p>
 <p>They live in separate namespaces: <code>refs/heads/v1.0</code> vs <code>refs/tags/v1.0</code>. Passing bare <code>v1.0</code> prints <code>warning: refname &#x27;v1.0&#x27; is ambiguous</code>, and you disambiguate by passing the full ref name (<code>refs/heads/v1.0</code> or <code>refs/tags/v1.0</code>).</p>
 <p><strong>Answer &mdash; disambiguate a ref with its full namespace</strong></p>
@@ -1914,7 +1914,7 @@ git rev-parse refs/heads/main
 </code></pre>
 </div>
 <div class="worked">
-<b>Q24</b>
+<b>Q2</b>
 <p class="worked-q">You are in detached HEAD state and run <code>git symbolic-ref HEAD</code>. What happens?</p>
 <p><code>git symbolic-ref</code> exits non-zero with <code>fatal: ref HEAD is not a symbolic ref</code> &mdash; which is actually the cleanest way for shell scripts to test whether <code>HEAD</code> is detached.</p>
 <p><strong>Answer &mdash; detect detached HEAD in a script</strong></p>
@@ -2009,7 +2009,7 @@ package-lock.json linguist-generated=true -diff
         </div>
         <div class="part-body" id="body-21-pathspecs-and-ignore-precedence-questions">
 <div class="worked">
-<b>Q25</b>
+<b>Q1</b>
 <p class="worked-q">You want to inspect <code>git log --stat</code> for <code>src/</code>, excluding all generated <code>*_pb2.py</code> files. What single command does this cleanly?</p>
 <p>Use <code>--</code> followed by the included path <code>src/</code> and an exclude pathspec <code>&#x27;:(exclude)*_pb2.py&#x27;</code>.</p>
 <p><strong>Answer &mdash; filter log with exclude pathspec</strong></p>
@@ -2021,7 +2021,7 @@ git log --oneline --stat -- src/ &#x27;:(exclude)*_pb2.py&#x27;
 </code></pre>
 </div>
 <div class="worked">
-<b>Q26</b>
+<b>Q2</b>
 <p class="worked-q">After adding <code>* text=auto eol=lf</code> to <code>.gitattributes</code>, existing files in the repo still have CRLF stored in Git&#x27;s object database. How do you normalize them in one clean commit?</p>
 <p>Run <code>git add --renormalize .</code>, inspect <code>git status</code>, and commit the normalized line endings.</p>
 <p><strong>Answer &mdash; renormalize line endings across a repository</strong></p>
@@ -2101,7 +2101,7 @@ git log --oneline --left-right --cherry-pick main...feat/rate
         </div>
         <div class="part-body" id="body-22-log-revision-ranges-and-filtering-questions">
 <div class="worked">
-<b>Q27</b>
+<b>Q1</b>
 <p class="worked-q">How do you find every commit between <code>v1.0.0</code> and <code>v2.0.0</code> that touched <code>src/auth/</code>, formatted as <code>&lt;short-hash&gt; &lt;date&gt; &lt;author&gt; &lt;subject&gt;</code>?</p>
 <p>Combine a two-dot range, <code>--pretty=format</code>, <code>--date=short</code>, and <code>-- src/auth/</code>.</p>
 <p><strong>Answer &mdash; generate a scoped release changelog</strong></p>
@@ -2111,7 +2111,7 @@ git log v1.0.0..v2.0.0 --date=short --pretty=format:&quot;%h %ad %an — %s&quot
 </code></pre>
 </div>
 <div class="worked">
-<b>Q28</b>
+<b>Q2</b>
 <p class="worked-q">You want to see every commit on <code>feat/payments</code> that has NOT yet been applied to <code>main</code>, even if some commits were cherry-picked onto <code>main</code> earlier.</p>
 <p>Use <code>git log --cherry-pick --right-only --no-merges main...feat/payments</code>. Git computes each commit&#x27;s patch-id and suppresses matching patches automatically.</p>
 <p><strong>Answer &mdash; find unmerged commits ignoring cherry-picked duplicates</strong></p>
@@ -2189,7 +2189,7 @@ git range-diff origin/main..origin/feat/rate main..feat/rate
         </div>
         <div class="part-body" id="body-23-four-diffs-and-diff-algorithms-questions">
 <div class="worked">
-<b>Q29</b>
+<b>Q1</b>
 <p class="worked-q">How do you diff a single file using the histogram algorithm and ignore whitespace-only indentation changes?</p>
 <p>Pass <code>--diff-algorithm=histogram</code> and <code>-w</code> (<code>--ignore-all-space</code>).</p>
 <p><strong>Answer &mdash; whitespace-insensitive histogram diff</strong></p>
@@ -2206,7 +2206,7 @@ git diff --diff-algorithm=histogram -w main -- src/tax.py
 </code></pre>
 </div>
 <div class="worked">
-<b>Q30</b>
+<b>Q2</b>
 <p class="worked-q">You renamed <code>tax.py</code> to <code>vat.py</code> and edited 30% of its lines. Why does <code>git diff</code> sometimes show a full delete + add instead of a rename, and how do you tune rename detection?</p>
 <p>Git detects renames dynamically at diff time using a similarity threshold (default <code>50%</code>). Pass <code>-M30%</code> (e.g., <code>git diff -M30%</code>) to lower the similarity threshold when a file was heavily edited during a rename.</p>
 <p><strong>Answer &mdash; tune rename similarity threshold</strong></p>
@@ -2292,7 +2292,7 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
         </div>
         <div class="part-body" id="body-24-blame-pickaxe-and-show-questions">
 <div class="worked">
-<b>Q31</b>
+<b>Q1</b>
 <p class="worked-q">Someone moved a 50-line helper function from <code>utils.py</code> to <code>auth.py</code>, so plain <code>git blame auth.py</code> attributes every line to the mover. How do you see the original authors?</p>
 <p>Pass <code>-w -C -C -C</code> to <code>git blame</code>: <code>-w</code> ignores whitespace changes, and triple <code>-C</code> detects lines moved or copied from any other file in any earlier commit.</p>
 <p><strong>Answer &mdash; trace code across file moves and whitespace edits</strong></p>
@@ -2301,7 +2301,7 @@ git blame -w -C -C -C src/auth.py
 </code></pre>
 </div>
 <div class="worked">
-<b>Q32</b>
+<b>Q2</b>
 <p class="worked-q">How do you view the contents of <code>src/tax.py</code> as it existed at commit <code>e82015d</code> without checking out that commit or touching your working tree?</p>
 <p>Use <code>git show &lt;commit&gt;:&lt;path&gt;</code>.</p>
 <p><strong>Answer &mdash; read a historical file directly from the object database</strong></p>
@@ -2382,7 +2382,7 @@ git clean -fd
         </div>
         <div class="part-body" id="body-25-reset-and-clean-in-depth-questions">
 <div class="worked">
-<b>Q33</b>
+<b>Q1</b>
 <p class="worked-q">You want to squash your last 3 unpushed local commits into a single fresh commit without opening an interactive rebase editor. How can you do it in two commands?</p>
 <p>Run <code>git reset --soft HEAD~3</code> (moves the branch pointer back 3 commits while keeping all combined changes staged in the index), then run <code>git commit -m &quot;...&quot;</code>.</p>
 <p><strong>Answer &mdash; instant squash with <code>reset --soft</code></strong></p>
@@ -2392,7 +2392,7 @@ git commit -m &quot;feat: implement complete tax calculator&quot;
 </code></pre>
 </div>
 <div class="worked">
-<b>Q34</b>
+<b>Q2</b>
 <p class="worked-q">Why does <code>git clean</code> refuse to run when you invoke it with no flags?</p>
 <p>By default <code>clean.requireForce</code> is <code>true</code>, so bare <code>git clean</code> refuses to delete anything unless you explicitly pass <code>-f</code> (<code>--force</code>), <code>-n</code> (<code>--dry-run</code>), or <code>-i</code> (<code>--interactive</code>).</p>
 <p><strong>Answer &mdash; default safety refusal of <code>git clean</code></strong></p>
@@ -2476,7 +2476,7 @@ git commit -m &quot;feat: configure port 3000&quot;
         </div>
         <div class="part-body" id="body-26-merge-strategies-and-ort-questions">
 <div class="worked">
-<b>Q35</b>
+<b>Q1</b>
 <p class="worked-q">How can a CI script check whether <code>feat/a</code> merges cleanly into <code>main</code> without modifying the working tree or index?</p>
 <p>Use <code>git merge-tree --write-tree main feat/a</code> (Git 2.38+). Exit code <code>0</code> means a clean merge; exit code <code>1</code> means conflicts and prints the conflicting paths.</p>
 <p><strong>Answer &mdash; dry-run merge in memory</strong></p>
@@ -2486,7 +2486,7 @@ git merge-tree --write-tree main feat/a
 </code></pre>
 </div>
 <div class="worked">
-<b>Q36</b>
+<b>Q2</b>
 <p class="worked-q">What is a criss-cross merge, and how does <code>ort</code> handle it?</p>
 <p>When two branches repeatedly merge subsets of each other, they end up with <em>two</em> equally recent common ancestors. <code>ort</code> recursively merges those two ancestors first into a temporary virtual merge base, then runs the three-way merge against that virtual base.</p>
 <p><strong>Answer &mdash; check if two branches have multiple merge bases</strong></p>
@@ -2586,7 +2586,7 @@ git rerere diff
         </div>
         <div class="part-body" id="body-27-rerere-and-conflict-styles-questions">
 <div class="worked">
-<b>Q37</b>
+<b>Q1</b>
 <p class="worked-q">You enabled <code>rerere</code>, resolved a conflict incorrectly during a rebase, aborted the rebase, and now every time you retry the rebase Git auto-applies your bad resolution. How do you clear it?</p>
 <p>When paused on the conflict, run <code>git rerere forget &lt;path&gt;</code> to erase the cached resolution for that conflict fingerprint, then re-resolve it cleanly.</p>
 <p><strong>Answer &mdash; erase a bad rerere resolution</strong></p>
@@ -2596,7 +2596,7 @@ git checkout --conflict=zdiff3 cfg.txt
 </code></pre>
 </div>
 <div class="worked">
-<b>Q38</b>
+<b>Q2</b>
 <p class="worked-q">Can you temporarily view <code>zdiff3</code> markers on a single conflicted file even if you haven&#x27;t set <code>merge.conflictStyle = zdiff3</code> globally?</p>
 <p>Yes &mdash; run <code>git checkout --conflict=zdiff3 &lt;file&gt;</code> (or <code>git restore --conflict=zdiff3 --merge &lt;file&gt;</code>) to rewrite the file&#x27;s conflict markers from the index stages <code>:1:</code>, <code>:2:</code>, and <code>:3:</code>.</p>
 <p><strong>Answer &mdash; re-render conflict markers with base context</strong></p>
@@ -2681,7 +2681,7 @@ git rebase main --exec &quot;pytest -q&quot;
         </div>
         <div class="part-body" id="body-28-interactive-rebase-and-autosquash-questions">
 <div class="worked">
-<b>Q39</b>
+<b>Q1</b>
 <p class="worked-q">How do you split commit #2 of a 4-commit unpushed branch into two separate commits?</p>
 <p>Run <code>git rebase -i HEAD~4</code>, change commit #2&#x27;s verb from <code>pick</code> to <code>edit</code>, save and close. When Git pauses at commit #2, run <code>git reset HEAD~1</code> (keeps its edits in the working tree), stage and commit the first half, stage and commit the second half, and run <code>git rebase --continue</code>.</p>
 <p><strong>Answer &mdash; split a historical commit mid-rebase</strong></p>
@@ -2694,7 +2694,7 @@ git rebase --continue
 </code></pre>
 </div>
 <div class="worked">
-<b>Q40</b>
+<b>Q2</b>
 <p class="worked-q">What does <code>git commit --fixup=amend:&lt;hash&gt;</code> (Git 2.32+) do differently from <code>git commit --fixup=&lt;hash&gt;</code>?</p>
 <p>Plain <code>--fixup</code> discards the fixup commit&#x27;s message during <code>--autosquash</code>. <code>--fixup=amend:&lt;hash&gt;</code> (or <code>reword:&lt;hash&gt;</code>) replaces the target commit&#x27;s message too when <code>--autosquash</code> runs.</p>
 <p><strong>Answer &mdash; enable autosquash by default</strong></p>
@@ -2777,7 +2777,7 @@ git rebase main
         </div>
         <div class="part-body" id="body-29-rebase-onto-and-update-refs-questions">
 <div class="worked">
-<b>Q41</b>
+<b>Q1</b>
 <p class="worked-q">Before running <code>git rebase --onto main feat/api feat/ui</code>, how do you preview the exact commits that will be moved?</p>
 <p>Run <code>git log --oneline feat/api..feat/ui</code>. That two-dot range is the exact set of commits <code>--onto</code> will replay.</p>
 <p><strong>Answer &mdash; preview commits before transplanting</strong></p>
@@ -2788,7 +2788,7 @@ git log --oneline feat/api..feat/ui
 </code></pre>
 </div>
 <div class="worked">
-<b>Q42</b>
+<b>Q2</b>
 <p class="worked-q">How do you preserve merge commits inside a branch when rebasing it onto a new base?</p>
 <p>Pass <code>--rebase-merges</code> (<code>git rebase --rebase-merges main</code>). Without it, <code>rebase</code> linearizes and flattens merge commits.</p>
 <p><strong>Answer &mdash; rebase while keeping internal merge topology</strong></p>
@@ -2865,7 +2865,7 @@ git apply --check changes.diff
         </div>
         <div class="part-body" id="body-30-patches-format-patch-and-am-questions">
 <div class="worked">
-<b>Q43</b>
+<b>Q1</b>
 <p class="worked-q">You want to send a teammate all commits on your <code>feat/fix</code> branch that are not on <code>main</code> as numbered <code>.patch</code> files inside a <code>patches/</code> directory. What command creates them?</p>
 <p>Run <code>git format-patch main..feat/fix -o patches/</code>.</p>
 <p><strong>Answer &mdash; export a branch range as numbered patch files</strong></p>
@@ -2875,7 +2875,7 @@ git format-patch main..feat/fix -o patches/
 </code></pre>
 </div>
 <div class="worked">
-<b>Q44</b>
+<b>Q2</b>
 <p class="worked-q">You ran <code>git am</code> on a 3-patch series and patch #2 failed with a conflict. How do you finish or abort?</p>
 <p>Either resolve the conflict, <code>git add</code> the file, and run <code>git am --continue</code>, or cancel the entire series with <code>git am --abort</code>.</p>
 <p><strong>Answer &mdash; continue or abort <code>git am</code></strong></p>
@@ -2954,7 +2954,7 @@ grep -rn &quot;retry_backoff&quot; .git/lost-found/other/
         </div>
         <div class="part-body" id="body-31-reflog-internals-and-dangling-recovery-questions">
 <div class="worked">
-<b>Q45</b>
+<b>Q1</b>
 <p class="worked-q">How do you recover a branch you accidentally force-deleted with <code>git branch -D feat/x</code>?</p>
 <p>Look up its last commit hash in <code>git reflog</code> (or <code>git fsck --lost-found</code> if the reflog expired) and recreate the branch pointer with <code>git switch -c feat/x &lt;hash&gt;</code>.</p>
 <p><strong>Answer &mdash; recreate a force-deleted branch</strong></p>
@@ -2967,7 +2967,7 @@ git switch -c feat/x 4160422
 </code></pre>
 </div>
 <div class="worked">
-<b>Q46</b>
+<b>Q2</b>
 <p class="worked-q">Where on disk does Git store the reflog for a specific branch like <code>main</code>?</p>
 <p>In <code>.git/logs/refs/heads/main</code> (and <code>HEAD</code>&#x27;s global trail in <code>.git/logs/HEAD</code>), which you can read with <code>git reflog show main</code>.</p>
 <p><strong>Answer &mdash; inspect branch-specific reflog</strong></p>
@@ -3060,7 +3060,7 @@ git fetch --prune          # or set: git config --global fetch.prune true
         </div>
         <div class="part-body" id="body-32-remote-model-and-refspecs-questions">
 <div class="worked">
-<b>Q47</b>
+<b>Q1</b>
 <p class="worked-q">You work on an open-source fork where <code>origin</code> is your fork and <code>upstream</code> is the original repository. How do you sync your local <code>main</code> with <code>upstream/main</code> cleanly?</p>
 <p>Add <code>upstream</code>, fetch it, fast-forward your local <code>main</code> to <code>upstream/main</code>, and push to <code>origin</code>.</p>
 <p><strong>Answer &mdash; sync a fork with upstream</strong></p>
@@ -3073,7 +3073,7 @@ git push origin main
 </code></pre>
 </div>
 <div class="worked">
-<b>Q48</b>
+<b>Q2</b>
 <p class="worked-q">How do you inspect all branches and tags currently on a remote server without downloading any commit objects?</p>
 <p>Run <code>git ls-remote origin</code>.</p>
 <p><strong>Answer &mdash; list remote refs without fetching</strong></p>
@@ -3154,7 +3154,7 @@ git config --get-regexp &#x27;^branch\.main\.&#x27;
         </div>
         <div class="part-body" id="body-33-tracking-branches-and-push-policies-questions">
 <div class="worked">
-<b>Q49</b>
+<b>Q1</b>
 <p class="worked-q">You created a local branch <code>feat/search</code> and want to push it to <code>origin</code> without typing <code>-u origin feat/search</code> every time. What single Git 2.37+ config setting automates this?</p>
 <p>Set <code>git config --global push.autoSetupRemote true</code>.</p>
 <p><strong>Answer &mdash; enable automatic upstream tracking on first push</strong></p>
@@ -3164,7 +3164,7 @@ git push   # automatically creates origin/feat/search and sets upstream
 </code></pre>
 </div>
 <div class="worked">
-<b>Q50</b>
+<b>Q2</b>
 <p class="worked-q">How do you check how many commits your local branch is ahead of and behind its upstream in a machine-readable way?</p>
 <p>Use <code>git rev-list --left-right --count HEAD...@{upstream}</code>.</p>
 <p><strong>Answer &mdash; count ahead/behind commits</strong></p>
@@ -3237,7 +3237,7 @@ git rev-list --left-right --count HEAD...@{upstream}
         </div>
         <div class="part-body" id="body-34-branching-strategies-and-pr-workflows-questions">
 <div class="worked">
-<b>Q51</b>
+<b>Q1</b>
 <p class="worked-q">Your team ships an on-premise enterprise product where customers run <code>v1.8</code> and <code>v1.9</code> simultaneously. A security bug is found in <code>v1.8</code>. Should you fix it on <code>release/1.8</code> first or on <code>main</code> first?</p>
 <p>Fix it on <code>main</code> first (&quot;upstream-first&quot;), then <code>git cherry-pick -x</code> the fix into <code>release/1.9</code> and <code>release/1.8</code>. Fixing on <code>release/1.8</code> first risks forgetting to port it to <code>main</code>, causing the vulnerability to reappear in <code>v2.0</code>!</p>
 <p><strong>Answer &mdash; upstream-first backport workflow</strong></p>
@@ -3248,7 +3248,7 @@ git cherry-pick -x 9a1b2c3
 </code></pre>
 </div>
 <div class="worked">
-<b>Q52</b>
+<b>Q2</b>
 <p class="worked-q">Why should you delete a feature branch immediately after squash-merging it into <code>main</code>?</p>
 <p>Because squash-merging creates a single new commit on <code>main</code> with no parent link to the feature branch. If someone keeps committing on the old feature branch and merges it again later, Git replays all previously squashed changes and triggers severe conflicts.</p>
 <p><strong>Answer &mdash; prune merged branches locally</strong></p>
@@ -3326,7 +3326,7 @@ cat .githooks/pre-commit
         </div>
         <div class="part-body" id="body-35-hooks-and-automation-questions">
 <div class="worked">
-<b>Q53</b>
+<b>Q1</b>
 <p class="worked-q">Can client-side Git hooks guarantee that no secrets or unformatted code ever reach <code>main</code>?</p>
 <p>No. Client hooks are not automatically installed on <code>git clone</code> and can be skipped anytime with <code>git commit --no-verify</code> or <code>git push --no-verify</code>. Real enforcement must happen server-side (GitHub/GitLab branch protection + required CI checks, or <code>pre-receive</code> server hooks).</p>
 <p><strong>Answer &mdash; test a commit while explicitly bypassing local hooks (emergency only)</strong></p>
@@ -3335,7 +3335,7 @@ git commit --no-verify -m &quot;wip: checkpoint before travel&quot;
 </code></pre>
 </div>
 <div class="worked">
-<b>Q54</b>
+<b>Q2</b>
 <p class="worked-q">How do you make a hook script executable in Git so teammates who clone the repo don&#x27;t have to run <code>chmod +x</code> manually?</p>
 <p>Commit it with mode <code>100755</code> (<code>chmod +x .githooks/pre-commit &amp;&amp; git add .githooks/pre-commit</code>), which Git preserves across clones.</p>
 <p><strong>Answer &mdash; verify hook executable mode in Git</strong></p>
@@ -3435,7 +3435,7 @@ git bisect reset
         </div>
         <div class="part-body" id="body-36-bisect-and-automated-bug-hunting-questions">
 <div class="worked">
-<b>Q55</b>
+<b>Q1</b>
 <p class="worked-q">You want to find which commit in the last 6 months <em>fixed</em> a memory leak (so the old commits are broken and <code>HEAD</code> is fixed). How do you use <code>git bisect</code> when &quot;bad&quot; is older than &quot;good&quot;?</p>
 <p>Use custom terms (<code>--term-old=broken --term-new=fixed</code>) so you don&#x27;t have to mentally invert <code>good</code>/<code>bad</code>.</p>
 <p><strong>Answer &mdash; bisect for a fix using custom terms</strong></p>
@@ -3446,7 +3446,7 @@ git bisect broken v1.0.0
 </code></pre>
 </div>
 <div class="worked">
-<b>Q56</b>
+<b>Q2</b>
 <p class="worked-q">You already know the regression only affects files under <code>src/billing/</code>. How do you make <code>git bisect</code> test far fewer commits?</p>
 <p>Pass pathspecs to <code>git bisect start</code>: <code>git bisect start HEAD v1.0.0 -- src/billing/</code>. Git skips commits that never touched <code>src/billing/</code>.</p>
 <p><strong>Answer &mdash; path-scoped bisect</strong></p>
@@ -3522,7 +3522,7 @@ git worktree remove ../wt-hotfix
         </div>
         <div class="part-body" id="body-37-worktrees-questions">
 <div class="worked">
-<b>Q57</b>
+<b>Q1</b>
 <p class="worked-q">You deleted a worktree directory manually with <code>rm -rf ../wt-hotfix</code>, and now Git refuses to let you check out <code>hotfix/1</code> because it thinks it is still checked out there. How do you fix it?</p>
 <p>Run <code>git worktree prune</code> to clean up stale administrative metadata in <code>.git/worktrees/</code>.</p>
 <p><strong>Answer &mdash; prune deleted worktree metadata</strong></p>
@@ -3532,7 +3532,7 @@ git worktree prune -v
 </code></pre>
 </div>
 <div class="worked">
-<b>Q58</b>
+<b>Q2</b>
 <p class="worked-q">How do you open a second worktree at <code>main</code> just to run benchmarks without creating a throwaway branch?</p>
 <p>Pass <code>--detach</code> (<code>git worktree add --detach ../wt-bench main</code>).</p>
 <p><strong>Answer &mdash; detached benchmark worktree</strong></p>
@@ -3619,7 +3619,7 @@ git lfs track &quot;*.psd&quot; &quot;*.onnx&quot;
         </div>
         <div class="part-body" id="body-38-submodules-subtrees-and-monorepos-questions">
 <div class="worked">
-<b>Q59</b>
+<b>Q1</b>
 <p class="worked-q">When should you choose <code>git subtree</code> over <code>git submodule</code>?</p>
 <p>Choose <code>git subtree</code> when downstream contributors should be able to <code>git clone</code> and build with zero extra submodule commands and you rarely push changes back upstream. Choose <code>git submodule</code> when strict version pinning and independent repo lifecycles matter.</p>
 <p><strong>Answer &mdash; pull an external repo into a subdirectory with subtree</strong></p>
@@ -3628,7 +3628,7 @@ git subtree add --prefix=vendor/lib https://github.com/org/lib.git main --squash
 </code></pre>
 </div>
 <div class="worked">
-<b>Q60</b>
+<b>Q2</b>
 <p class="worked-q">How does a Git LFS pointer file look inside <code>.git/objects</code>?</p>
 <p>It is a tiny 3-line text file holding the LFS spec version, the SHA-256 of the real binary, and its byte size &mdash; so Git commits stay fast even for 2 GB model weights.</p>
 <p><strong>Answer &mdash; inspect a Git LFS pointer</strong></p>
@@ -3724,7 +3724,7 @@ git commit-graph write --reachable --changed-paths
         </div>
         <div class="part-body" id="body-39-packfiles-gc-and-maintenance-questions">
 <div class="worked">
-<b>Q61</b>
+<b>Q1</b>
 <p class="worked-q">How do you find the 5 largest blobs ever committed to your repository (for example, to diagnose why <code>.git/</code> grew to 2 GB)?</p>
 <p>Walk <code>git rev-list --objects --all</code> piped into <code>git cat-file --batch-check</code> sorted by size.</p>
 <p><strong>Answer &mdash; list the largest blobs in repo history</strong></p>
@@ -3735,7 +3735,7 @@ git rev-list --objects --all \
 </code></pre>
 </div>
 <div class="worked">
-<b>Q62</b>
+<b>Q2</b>
 <p class="worked-q">What does <code>git fsck</code> check, and when should you run it?</p>
 <p><code>git fsck</code> verifies the cryptographic hash and structural integrity of every object in <code>.git/objects</code> and every packfile, and reports corrupted objects or dangling unreachable objects. Run it after a disk crash or when rescuing lost work.</p>
 <p><strong>Answer &mdash; verify full repository integrity</strong></p>
@@ -3828,7 +3828,7 @@ git push --force --tags
         </div>
         <div class="part-body" id="body-40-security-signing-and-scrubbing-questions">
 <div class="worked">
-<b>Q63</b>
+<b>Q1</b>
 <p class="worked-q">Why does <code>git rm .env &amp;&amp; git commit</code> fail to remove a leaked secret from a repository?</p>
 <p>Because commits are immutable snapshots (§2). The new commit removes <code>.env</code> from <code>HEAD</code>, but the earlier commit containing <code>.env</code> is still intact in <code>.git/objects</code> and readable via <code>git log -p</code> or <code>git show &lt;old-hash&gt;:.env</code>.</p>
 <p><strong>Answer &mdash; prove a &quot;deleted&quot; file is still readable in history</strong></p>
@@ -3837,7 +3837,7 @@ git log --all --full-history -- .env
 </code></pre>
 </div>
 <div class="worked">
-<b>Q64</b>
+<b>Q2</b>
 <p class="worked-q">What is the difference between <code>git commit -s</code> (<code>--signoff</code>) and <code>git commit -S</code> (<code>--gpg-sign</code>)?</p>
 <p>Lowercase <code>-s</code> merely appends a plain-text <code>Signed-off-by: Name &lt;email&gt;</code> trailer (Developer Certificate of Origin &mdash; no cryptography). Uppercase <code>-S</code> attaches a real cryptographic GPG or SSH signature to the commit object.</p>
 <p><strong>Answer &mdash; sign a single commit cryptographically</strong></p>

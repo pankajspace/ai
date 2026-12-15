@@ -286,7 +286,7 @@ const key = Symbol.for("payments");                     // 5: same symbol for th
                             </div>
                             <div class="part-body" id="body-2-coupling-and-cohesion-questions">
 <div class="worked">
-<b>Q2</b>
+<b>Q1</b>
 <p class="worked-q">A function <code>export(rows, fmt, compress=False, legacy_dates=False)</code> has eleven call sites, each passing a different mix of flags. What's wrong with it, and how would you fix it?</p>
 <p>It's <strong>control coupling</strong>. Every caller has to know the function's internal decision tree to choose the right flags. Every new requirement adds another flag, and the number of combinations to test doubles each time. The function also has low cohesion: date formatting, serialisation and compression are three jobs that change for three different reasons. The fix is to split it into small functions that each do one job, and let callers <em>compose</em> them. The callers already know what they want, so they might as well say it directly. If formats must be chosen at runtime, say from a config file, a registry of serialiser functions (a Strategy) replaces the <code>fmt</code> string. Notice that the new code has <em>more</em> functions but <em>less</em> coupling, because no caller depends on a branch it doesn't use.</p>
 <div class="code-tabs" data-label="Answer — from flags to composition">
@@ -543,7 +543,7 @@ console.log(fixed.added); // 3, whatever Collection.addAll does inside
                             </div>
                             <div class="part-body" id="body-3-composition-and-delegation-questions">
 <div class="worked">
-<b>Q3</b>
+<b>Q1</b>
 <p class="worked-q">When is inheritance the right choice? Give concrete criteria, and show a base class that is designed to be extended.</p>
 <p>Use inheritance when <strong>all</strong> of these hold. <strong>One:</strong> the subclass really <em>is</em> a kind of the parent in every context, and LSP holds, so it can be used anywhere the parent can. <strong>Two:</strong> the parent is <strong>designed for extension</strong>. Its author decided which methods subclasses may override (the <em>hooks</em>), documented when they're called, and doesn't call overridable methods in surprising places. <strong>Three:</strong> the hierarchy stays <strong>shallow</strong>, one or two levels deep. <strong>Four:</strong> you need polymorphism <em>and</em> shared behaviour together, which an interface alone can't give you. Exception hierarchies satisfy all four. So do framework classes like <code>unittest.TestCase</code> and HTTP handler base classes. A base designed for extension usually looks like a Template Method (section 25): one public method that subclasses don't override, which calls protected hooks that they do.</p>
 <div class="code-tabs" data-label="Answer — inheritance done on purpose">
@@ -757,7 +757,7 @@ export class Settings {
                             </div>
                             <div class="part-body" id="body-4-singleton-questions">
 <div class="worked">
-<b>Q4</b>
+<b>Q1</b>
 <p class="worked-q">Implement a lazily initialised singleton database client in an async TypeScript service, where the first request triggers the connection. What race condition do most implementations have, and how do you fix it?</p>
 <p>The naive version checks <code>if (!client) client = await connect()</code>. JavaScript has no threads here, but it does have <strong>interleaving at every <code>await</code></strong>. Two requests arrive together. Both see <code>client</code> as undefined, both call <code>connect()</code>, and both <code>await</code>. Now there are two connection pools, and one of them is never closed. The fix is to <strong>cache the promise, not the result</strong>. The first caller stores the pending <code>connect()</code> promise, and every later caller, including ones that arrive while it's still connecting, awaits <em>the same promise</em>. If the connection attempt fails, clear the cached promise so the next caller can retry, instead of every future caller inheriting the same rejection forever. Python's <code>asyncio</code> has the same race, and the same fix: share one task, or hold an <code>asyncio.Lock</code> while creating.</p>
 <div class="code-tabs" data-label="Answer — cache the in-flight creation">
@@ -1041,7 +1041,7 @@ console.assert(a.uow.db === c.uow.db); // singleton: shared by everyone
                             </div>
                             <div class="part-body" id="body-5-dependency-injection-questions">
 <div class="worked">
-<b>Q5</b>
+<b>Q1</b>
 <p class="worked-q">What is a captive dependency, and how would a container detect it?</p>
 <p>A <strong>captive dependency</strong> is a longer-lived object holding on to a shorter-lived one. The classic case is a <em>singleton</em> that receives a <em>scoped</em> object, such as a per-request database session, in its constructor. The singleton is created once, during the first request, so it captures <em>that request's</em> session and keeps it for the life of the process. Every later request then talks through a session that belongs to a finished request. That leads to stale data, "session is closed" errors, or, worst of all, data from one user's transaction leaking into another's. A container can detect it while it resolves the graph. It keeps the chain of types currently being built, and if a scoped type is requested while any singleton is in that chain, it fails at startup, as the <code>resolve</code> method above does. The fix is to make the outer object scoped too, or to have the singleton depend on a <strong>factory</strong> and open a fresh scoped object per call.</p>
 <div class="code-tabs" data-label="Answer — the failure, and the factory fix">
@@ -1328,7 +1328,7 @@ console.log(new JsonLinesReportJob().run(rows));
                             </div>
                             <div class="part-body" id="body-6-factory-method-questions">
 <div class="worked">
-<b>Q6</b>
+<b>Q1</b>
 <p class="worked-q">Your <code>HttpClient</code> base class creates <code>Connection</code> objects internally. A team needs connections that trust a custom certificate authority. How do you allow that without editing <code>HttpClient</code>, and what's the composition alternative?</p>
 <p>The inheritance answer is a <strong>factory method</strong>. <code>HttpClient</code> calls <code>self.create_connection(host)</code> wherever it needs a connection, and the default implementation returns a plain <code>Connection</code>. The team subclasses it as <code>CustomCaHttpClient</code> and overrides only that one method. The composition answer, usually the better one in Python and TypeScript, is to <strong>inject a factory</strong>: a constructor parameter <code>connection_factory</code>, defaulting to the plain <code>Connection</code> constructor. Callers pass a function that builds the special connection, with no subclass needed, and the choice can differ per instance. Choose inheritance when the subclass also overrides other hooks. Choose injection when picking the product is the only variation.</p>
 <div class="code-tabs" data-label="Answer — both versions side by side">
@@ -1643,7 +1643,7 @@ console.log(new ReportDirector().build(new HtmlBuilder(), sales));
                             </div>
                             <div class="part-body" id="body-7-builder-questions">
 <div class="worked">
-<b>Q7</b>
+<b>Q1</b>
 <p class="worked-q">Tests in your codebase each build an <code>Order</code> with fifteen fields, and most tests care about only one or two of them. Write a test data builder that fixes this, and make it safe to reuse.</p>
 <p>This is the <strong>test data builder</strong> that Nat Pryce described, and it may be the most valuable use of Builder in a real codebase. The builder starts with <em>valid, boring defaults</em> for every field, so a test only states what it cares about: <code>an_order().with_status("shipped").build()</code>. That makes each test say <em>why</em> it exists. When <code>Order</code> gains a sixteenth field, only the builder's defaults change, not two hundred tests. The "safe to reuse" part matters. If each <code>with_</code> method returned <code>self</code> after mutating it, a shared base builder would leak changes between tests. So make every step return a <strong>new builder</strong> (copy-on-write). Python's <code>dataclasses.replace</code> and TypeScript's object spread make that a one-liner per step.</p>
 <div class="code-tabs" data-label="Answer — an immutable test data builder">
@@ -1913,7 +1913,7 @@ console.log(await gateway.charge(4250, "USD")); // { reference: 'LP-4250', amoun
                             </div>
                             <div class="part-body" id="body-8-adapter-questions">
 <div class="worked">
-<b>Q8</b>
+<b>Q1</b>
 <p class="worked-q">A legacy library offers <code>fetch_user(user_id, on_done, on_error)</code>, calling one of the two callbacks later, possibly from another thread. Adapt it so modern code can write <code>user = await fetch_user(user_id)</code>.</p>
 <p>This adapts an entire API <em>style</em>, callbacks, to another, awaitables. The structure is the same: implement the target shape by calling the adaptee. In TypeScript, wrap the call in a <code>new Promise</code> whose <code>resolve</code> and <code>reject</code> <em>are</em> the two callbacks. That's what Node's <code>util.promisify</code> does for its own callback convention. In Python, create a <code>Future</code> on the running event loop, and have the callbacks complete it. If the library calls back <strong>from another thread</strong>, the callbacks must hand the result to the loop with <code>loop.call_soon_threadsafe</code>, because asyncio objects aren't thread-safe. Also guard against libraries that call back <em>twice</em>: a future can only be completed once, so check <code>done()</code> first.</p>
 <div class="code-tabs" data-label="Answer — adapting callbacks to async/await">
@@ -2168,7 +2168,7 @@ console.log(await facade.publish("chan-9", "v-123", new Uint8Array(64)));
                             </div>
                             <div class="part-body" id="body-9-facade-questions">
 <div class="worked">
-<b>Q9</b>
+<b>Q1</b>
 <p class="worked-q">Your <code>CheckoutFacade</code> has grown to 40 methods, and three teams edit it every week. What went wrong, and how do you fix it without breaking callers?</p>
 <p>Two things went wrong. First, the facade became the <strong>only door</strong> into the subsystem, so every new capability was added to it, including ones used by a single caller. Second, it started to hold <strong>business rules</strong>, like discount eligibility and stock reservation policy, instead of only coordinating calls. Those rules belong to the domain objects. The fix is to split the facade <strong>by use case</strong>. Each operation, such as <code>PlaceOrder</code>, <code>CancelOrder</code> or <code>ApplyCoupon</code>, becomes its own small application-service class with one public method. Shared rules move down into the domain. The old facade can stay temporarily as a thin layer that delegates to the new classes, so callers migrate one at a time, and it's deleted when nobody uses it.</p>
 <div class="code-tabs" data-label="Answer — from one big facade to one class per use case">
@@ -2458,7 +2458,7 @@ console.log("csv sha256:", sink.sha256.digest("hex"));  // csv sha256: fb4e9b18d
                             </div>
                             <div class="part-body" id="body-10-decorator-questions">
 <div class="worked">
-<b>Q10</b>
+<b>Q1</b>
 <p class="worked-q">Write a <code>ttl_cache(seconds)</code> decorator for methods that caches results per instance and per arguments. What goes wrong with the obvious <code>functools.lru_cache</code> approach?</p>
 <p><code>@functools.lru_cache</code> on a method looks right, but the cache lives on the <em>function</em>, which belongs to the class, and the key includes <code>self</code>. So every instance that ever called the method is <strong>kept alive by the cache</strong> until it's evicted. With an unbounded cache, that's never: a memory leak in a long-running service. Linters warn about it (flake8-bugbear's B019). It also can't expire entries by age. The fix is to keep a separate cache <strong>per instance</strong>, stored in a <code>WeakKeyDictionary</code> (Python) or a <code>WeakMap</code> (TypeScript), so an instance's cache disappears when the instance does. Each entry stores its timestamp, so it can expire. Use a monotonic clock, because wall-clock time can jump backwards. Arguments must be hashable, or serialisable for the key.</p>
 <div class="code-tabs" data-label="Answer — a per-instance TTL cache decorator">
@@ -2689,7 +2689,7 @@ console.log(encoding, payload.length);  // gzip 43
                             </div>
                             <div class="part-body" id="body-11-strategy-questions">
 <div class="worked">
-<b>Q11</b>
+<b>Q1</b>
 <p class="worked-q">Route each card payment to the cheapest provider that supports its card network and country, and fall back to the next cheapest when a provider is down. Design it with Strategy.</p>
 <p>There are two separate variations here, so use two strategies. Each <strong>provider</strong> is a strategy for <em>how</em> to charge, behind one <code>charge()</code> interface. The <strong>routing policy</strong> is a strategy for <em>which</em> providers to try, and in what order. It's a function from a payment to a ranked list, and you might swap "cheapest first" for "highest approval rate first" in an experiment. The fallback behaviour is itself a strategy that <em>composes</em> others: a <code>FallbackGateway</code> implements <code>charge()</code> by trying each ranked provider until one succeeds. That's the same move as <code>FreeOver</code> wrapping another rule (a decorator-like strategy). The checkout only ever sees one <code>PaymentGateway</code>. Retry only on errors that mean "provider unavailable". A decline is a real answer, and retrying it elsewhere can double-charge the customer.</p>
 <div class="code-tabs" data-label="Answer — provider strategies, a routing strategy, and a composite fallback">
@@ -2955,7 +2955,7 @@ price.set(799); // nobody is listening any more
                             </div>
                             <div class="part-body" id="body-12-observer-questions">
 <div class="worked">
-<b>Q12</b>
+<b>Q1</b>
 <p class="worked-q">While a subject is notifying its observers, one observer publishes another event on the same bus, and another observer unsubscribes itself. What can go wrong, and how do you make dispatch safe?</p>
 <p>Three things go wrong with naive, re-entrant dispatch. <strong>Ordering:</strong> the nested event is delivered <em>in the middle</em> of the outer one, so some observers see event B before they've seen event A. <strong>Mutation during iteration:</strong> an observer that unsubscribes changes the list being looped over, so the next observer can be skipped, or the language raises an error. <strong>Unbounded recursion:</strong> two observers that each publish in response to the other loop until the stack overflows. The fix is a <strong>dispatch queue</strong>. <code>publish</code> appends to a queue. If no dispatch is running, it drains the queue in order, and each event is delivered to a <em>snapshot</em> of the subscribers taken when it's dispatched. Events published during dispatch wait in the queue, so every observer sees events in the order they were published. A cap on events per drain turns runaway loops into a clear error.</p>
 <div class="code-tabs" data-label="Answer — a re-entrancy-safe dispatcher">
@@ -3256,7 +3256,7 @@ try {
                             </div>
                             <div class="part-body" id="body-13-command-questions">
 <div class="worked">
-<b>Q13</b>
+<b>Q1</b>
 <p class="worked-q">Background jobs are commands put on a queue and run by workers. The queue delivers at least once, so a job can run twice. Design the command format and the handler so retries are safe.</p>
 <p>First, the command on the queue must be <strong>plain data</strong>, never a pickled object or a closure: a type name, a schema version, the arguments as IDs and values, and a unique <strong>command ID</strong>. Workers look up a handler for the type in a registry. That keeps producers and consumers independent, and lets you deploy new handler code without losing queued jobs. Second, because delivery is at least once, every handler must be <strong>idempotent</strong>. Before doing the work, the handler records the command ID in a table with a <em>unique constraint</em>, inside the same database transaction as the work itself. A redelivered command fails that insert and is acknowledged without being run again. Third, distinguish errors: a transient failure is re-raised so the queue retries it, and a permanent one, like a validation error, goes to a dead-letter queue instead of retrying forever.</p>
 <div class="code-tabs" data-label="Answer — serialisable commands with idempotent handlers">
@@ -3507,7 +3507,7 @@ console.log(sub.state, sub.log); // cancelled ['welcome email', 'dunning email',
                             </div>
                             <div class="part-body" id="body-14-state-questions">
 <div class="worked">
-<b>Q14</b>
+<b>Q1</b>
 <p class="worked-q">Model an order lifecycle: pending → paid → shipped → delivered. An order can be cancelled only before it ships (cancelling a paid order refunds it), and a delivered order can be refunded.</p>
 <p>Draw the diagram first; the code follows from it. Each state class implements only the events that are legal from that state. A base class implements every event as "reject", so an illegal move like shipping an unpaid order fails in one place with a clear message. The rule lives in the <em>structure</em>, not in an <code>if</code> someone might forget. The <code>Order</code> (the <em>context</em>) holds the current state, forwards each event to it, and exposes <code>status</code> as the state's name for storage. A lookup from name to class rebuilds the state when the order is loaded from the database.</p>
 <div class="code-tabs" data-label="Answer — an order whose state decides what it can do">
@@ -3741,7 +3741,7 @@ order.cancel(); // InvalidTransition: cannot cancel an order that is shipped
 </div>
 </div>
 <div class="worked">
-<b>Q15</b>
+<b>Q2</b>
 <p class="worked-q">How do you test a state machine thoroughly, so that adding a transition can't silently allow something it shouldn't?</p>
 <p>Test <strong>every pair</strong>, not just the happy path. A machine with <em>S</em> states and <em>E</em> events has exactly <em>S × E</em> <code>(state, event)</code> pairs, and each one is either a specified transition or an error. Write the expected behaviour as its own small table in the test, listing only the <em>legal</em> pairs and their targets. Then loop over the full cross-product. For legal pairs, assert the new state. For everything else, assert that <code>InvalidTransition</code> is raised. Because the test enumerates the whole product, a transition added to the production table without being added to the expected table fails the build. Guards get extra cases, one with the guard true and one with it false. Generating a diagram from the table, for example as Mermaid text, gives reviewers something they can actually check.</p>
 <div class="code-tabs" data-label="Answer — exhaustive pair testing">
@@ -3974,7 +3974,7 @@ describe("subscription state machine", () =&gt; {
                             </div>
                             <div class="part-body" id="body-16-reading-uml-questions">
 <div class="worked">
-<b>Q16</b>
+<b>Q1</b>
 <p class="worked-q">Draw the class diagram for this: an Order has one or more OrderLines; each line refers to a Product from the catalogue; an Order is paid with a PaymentMethod, which is either a Card or a Wallet. Then show the code for each relationship.</p>
 <p>Go through the nouns and decide how long each relationship lasts. Lines are <strong>created by</strong> the order and mean nothing without it, so that's <strong>composition</strong> (a filled diamond on <code>Order</code>, multiplicity <code>1..*</code>). Products exist in the catalogue whether or not anyone orders them, so a line <strong>refers to</strong> a product: a plain <strong>association</strong>. <code>PaymentMethod</code> is abstract, and <code>Card</code> and <code>Wallet</code> <strong>inherit</strong> from it, so hollow triangles point up at it. The order <strong>holds</strong> whichever payment method was chosen, which is another association, to the abstract type. That's what lets either kind be used. In code, composition shows up as the whole <em>constructing</em> its parts. Association shows up as a field <em>passed in</em>.</p>
 <div class="ascii">                       «abstract»
@@ -4326,7 +4326,7 @@ console.log(engine.price({ subtotalPence: 12_000, items: 3, firstOrder: true }))
                             </div>
                             <div class="part-body" id="body-17-srp-and-ocp-questions">
 <div class="worked">
-<b>Q17</b>
+<b>Q1</b>
 <p class="worked-q">An <code>Employee</code> class has <code>calculate_pay()</code>, used by finance, <code>report_hours()</code>, used by operations, and <code>save()</code>, used by the database team. Both <code>calculate_pay</code> and <code>report_hours</code> call a private helper, <code>regular_hours()</code>. Finance asks for a change to how regular hours are counted. What goes wrong, and how should the class be split?</p>
 <p>This is Martin's own example. The developer changes <code>regular_hours()</code> for finance, and finance's tests pass. But operations' <code>report_hours()</code> silently starts reporting different numbers, because it shared the helper. Nobody in operations asked for a change, and nobody on the finance side knew operations depended on it. The cause is <strong>two actors sharing one module</strong>. The fix is to give each actor its own class: a <code>PayCalculator</code> and an <code>HoursReporter</code>, each with its own copy of the regular-hours rule, which is free to drift. They share only the plain employee <em>data</em>. If callers want one convenient object, an <code>Employee</code> facade can delegate to both. The apparent duplication is deliberate: the two rules look the same today, but they belong to different people.</p>
 <div class="code-tabs" data-label="Answer — one class per actor, shared data only">
@@ -4562,7 +4562,7 @@ export class InMemoryReportStore implements ReportStore {
                             </div>
                             <div class="part-body" id="body-18-lsp-isp-dip-questions">
 <div class="worked">
-<b>Q18</b>
+<b>Q1</b>
 <p class="worked-q">A <code>ReadOnlyList</code> class extends <code>list</code> and overrides <code>append</code> to raise an error. Is that an LSP violation? How do Python and TypeScript model read-only collections instead?</p>
 <p>Yes. Code that accepts a <code>list</code> is allowed to call <code>append</code>, because that's part of <code>list</code>'s contract. Passing it a <code>ReadOnlyList</code> makes that code fail at runtime, so <code>ReadOnlyList</code> has <strong>strengthened a precondition</strong>: "you may call append" became "you may not". The fix is to flip the hierarchy. The <em>read-only</em> interface is the <strong>supertype</strong>, and the mutable one extends it, because a mutable list can do everything a read-only list can, plus more. That's exactly how both standard libraries are built. Python's <code>collections.abc.Sequence</code> has no mutating methods, and <code>MutableSequence</code> extends it. A function that only reads should accept <code>Sequence</code>. In TypeScript, <code>ReadonlyArray&lt;T&gt;</code> has no <code>push</code>, and a normal <code>T[]</code> can be passed anywhere a <code>readonly T[]</code> is expected, but not the other way round. This is ISP and LSP working together: callers ask for the narrowest interface they need.</p>
 <div class="code-tabs" data-label="Answer — the read-only type is the supertype">
@@ -4921,7 +4921,7 @@ export class AwsFactory implements CloudFactory {
                             </div>
                             <div class="part-body" id="body-19-abstract-factory-questions">
 <div class="worked">
-<b>Q19</b>
+<b>Q1</b>
 <p class="worked-q">Where should the choice of factory happen, and how do you stop the rest of the code from creating products some other way?</p>
 <p>The choice happens <strong>once</strong>, in the composition root, based on configuration such as an environment variable. Everything below that receives a <code>CloudFactory</code>, or better, only the specific products it needs, already created. Two habits keep families from being mixed. First, <strong>the concrete product classes aren't imported outside the factory module</strong>. Many teams enforce that with a lint rule or by not exporting the classes. Second, <strong>application code depends on the interfaces</strong> (<code>BlobStore</code>, <code>Queue</code>), never on <code>S3BlobStore</code>. Then the only way to get a queue is from the factory, so the only queues that exist come from the chosen family. Tests use <code>LocalFactory</code> and get a full, consistent, in-memory world without touching the network.</p>
 <div class="code-tabs" data-label="Answer — choosing the family once, at the root">
@@ -5159,7 +5159,7 @@ console.assert(acme.templates === shared); // the expensive part is shared on pu
                             </div>
                             <div class="part-body" id="body-20-prototype-questions">
 <div class="worked">
-<b>Q20</b>
+<b>Q1</b>
 <p class="worked-q">Each tenant's config is created by copying a template config. After a support engineer turns on a beta flag for one tenant, other tenants start seeing the beta feature too. What happened, and what are two fixes?</p>
 <p>The copy was <strong>shallow</strong>. <code>copy.copy(template)</code>, <code>dict(template)</code>, <code>{ ...template }</code> and <code>Object.assign({}, template)</code> all create a new <em>outer</em> object, but nested dicts and lists are still the <em>same objects</em> as the template's. Setting <code>tenant.features["beta"] = True</code> writes into the shared <code>features</code> dict, which changes the template and every tenant copied from it. The first fix is to <strong>deep-copy</strong> the mutable parts, with <code>copy.deepcopy</code> or <code>structuredClone</code>, or by copying each nested field yourself as <code>TenantConfig.clone()</code> does. The second fix, usually the better one, is to make the config <strong>immutable</strong>. When nothing can be changed in place, sharing is safe, copies are never needed, and "change a flag" becomes "create a new config with a new flags mapping".</p>
 <div class="code-tabs" data-label="Answer — the bug, and both fixes">
@@ -5418,7 +5418,7 @@ new Digest(new EmailChannel(), ["3 new orders", "1 refund"]).notify("ops@example
                             </div>
                             <div class="part-body" id="body-21-bridge-questions">
 <div class="worked">
-<b>Q21</b>
+<b>Q1</b>
 <p class="worked-q">Product asks for WhatsApp (1,000-character limit, no subject line) and for a new notification type, <code>Escalation</code>, which repeats an alert to a manager. How many classes change in the Bridge design, and how is Bridge different from Strategy and Adapter?</p>
 <p><strong>Zero existing classes change.</strong> WhatsApp is one new implementor, and <code>Escalation</code> is one new abstraction that composes existing behaviour. Both work with everything already there, and that's the whole payoff: two additions instead of the seven a subclass-per-combination design would need. On the comparison: <strong>Strategy</strong> has the same shape, an object holding a swappable collaborator, but the collaborator is one <em>algorithm</em> inside one class. <strong>Bridge</strong> splits a whole design into <em>two hierarchies</em>, each expected to grow, and connects them through a set of primitives. <strong>Adapter</strong> is the after-the-fact cousin. You use it when two existing interfaces don't fit, whereas Bridge is designed in from the start so that they never have to be adapted.</p>
 <div class="code-tabs" data-label="Answer — two additions, no edits">
@@ -5644,7 +5644,7 @@ console.log([...kit.leaves()].map((p) =&gt; p.name)); // ['Keyboard', 'Headset',
                             </div>
                             <div class="part-body" id="body-22-composite-questions">
 <div class="worked">
-<b>Q22</b>
+<b>Q1</b>
 <p class="worked-q">Compute the total size of a directory tree that can be 50,000 levels deep (a generated build artefact). Why does the obvious recursive Composite fail, and what do you do instead?</p>
 <p>The recursive version, <code>size = sum(child.size() for child in children)</code>, uses one stack frame per level. Python's default recursion limit is about 1,000 frames (<code>sys.getrecursionlimit()</code>), and a JavaScript engine typically allows around ten thousand frames before throwing <code>RangeError: Maximum call stack size exceeded</code>. So a deep but otherwise ordinary tree crashes the program. The fix keeps the Composite <em>structure</em> but changes the <em>traversal</em>: walk the tree <strong>iteratively, with an explicit stack</strong> that lives on the heap. That needs a post-order traversal, because a folder's size is known only after all its children are. One clean way is two passes. First collect the nodes in pre-order with a stack, then process that list in reverse, which visits every child before its parent. Track visited nodes as well, because real file systems contain symlink cycles.</p>
 <div class="code-tabs" data-label="Answer — iterative post-order over a composite">
@@ -5853,7 +5853,7 @@ console.log(draw(markers[7].style, markers[7].lat, markers[7].lon, markers[7].la
                             </div>
                             <div class="part-body" id="body-23-flyweight-questions">
 <div class="worked">
-<b>Q23</b>
+<b>Q1</b>
 <p class="worked-q">A map shows two million markers, each an object holding its own icon bitmap, colour, font and coordinates. The browser tab uses 3 GB and stutters when panning. Redesign the data.</p>
 <p>Find the <strong>intrinsic</strong> state: the icon, colour and font repeat across almost every marker, because there are only a handful of marker <em>kinds</em>. Make those a few shared, frozen style objects from a factory. That alone removes the bitmaps from two million objects. Then look at the <strong>extrinsic</strong> state: latitude, longitude and a style choice per marker. At two million entries, even small objects carry overhead per object. So store the extrinsic state as <strong>columns</strong> instead of objects: one <code>Float64Array</code> of latitudes, one of longitudes, and a <code>Uint8Array</code> of style indexes into the style table. That's 17 bytes per marker, and it's cache-friendly to iterate when deciding what's on screen. The flyweights handle what's shared, and the column layout handles what isn't.</p>
 <div class="code-tabs" data-label="Answer — flyweight styles plus columnar extrinsic state">
@@ -6075,7 +6075,7 @@ console.log(new ReportAccessProxy(report, new Set(["reports:export"])).exportPdf
                             </div>
                             <div class="part-body" id="body-24-proxy-questions">
 <div class="worked">
-<b>Q24</b>
+<b>Q1</b>
 <p class="worked-q">A page lists 50 orders with their customer names and takes two seconds. The ORM's SQL log shows 51 queries. Explain what's happening and fix it.</p>
 <p>This is the <strong>N+1 query problem</strong>, and lazy-loading proxies cause it. The first query loads 50 orders. Each <code>order.customer</code> is a virtual proxy, and the template touches <code>order.customer.name</code> 50 times, so each access triggers <em>one more query</em> to load that customer: 1 + 50 = 51 round trips. Each query is fast, but the latency adds up. The fix is to tell the ORM, <strong>at query time</strong>, which relationships you'll need, so it can load them in bulk. Load them with a <code>JOIN</code>, or with one extra <code>IN (...)</code> query for all 50 customers at once. In SQLAlchemy that's <code>selectinload</code> or <code>joinedload</code>, and in Prisma it's <code>include</code>. Where you can't change the query, for example in GraphQL resolvers, a <em>DataLoader</em> collects the IDs requested in one tick and fetches them in a single batch. As a guardrail, add a test that counts queries per page, or turn on the ORM's warnings for lazy loads.</p>
 <div class="code-tabs" data-label="Answer — from 51 queries to 2">
@@ -6302,7 +6302,7 @@ console.log(await new PriceImport(["A-1,9.99", "bad row", "B-2,4.50"]).run());
                             </div>
                             <div class="part-body" id="body-25-template-method-questions">
 <div class="worked">
-<b>Q25</b>
+<b>Q1</b>
 <p class="worked-q">Rewrite <code>BatchJob</code> using composition instead of inheritance. When is the inheritance version the better choice?</p>
 <p>Turn each step into a <strong>parameter</strong>. The skeleton becomes a function, or a small class, that takes <code>fetch</code> and <code>process</code> as functions and the hooks as optional functions with defaults. That's the "pass the steps" form, which is Strategy applied to every step. Now steps from different jobs can be combined freely, each step can be tested as a plain function, and nothing needs to subclass anything. The inheritance version is still better when the steps <strong>share state</strong>: a subclass's <code>fetch</code> and <code>process</code> can share fields, such as an open file or a cursor, through <code>self</code>, while separate functions would need that state threaded through them. It's also better when a framework <em>expects</em> you to subclass, so users can discover the hooks with "go to definition". Use composition when steps vary independently, and inheritance when they form one coherent unit.</p>
 <div class="code-tabs" data-label="Answer — the same skeleton, with steps passed in">
@@ -6509,7 +6509,7 @@ console.log(chain.handle({ employee: "ana", amountPence: 1_200_000, category: "g
                             </div>
                             <div class="part-body" id="body-26-chain-of-responsibility-questions">
 <div class="worked">
-<b>Q26</b>
+<b>Q1</b>
 <p class="worked-q">In Express, an error thrown in any middleware skips the remaining normal middleware and goes to error-handling middleware. Implement that behaviour in a small pipeline.</p>
 <p>The pipeline has <strong>two kinds of handler</strong>. Express tells them apart by arity: a function with four parameters, <code>(err, req, res, next)</code>, is an error handler. The runner walks the list with an index, and <em>what it's carrying</em> decides which kind runs next. While there's no error, it calls only normal handlers and skips error handlers. When a normal handler throws, or passes an error to <code>next</code>, the runner switches to carrying that error. From then on it skips normal handlers and offers the error to error handlers, each of which can either respond or pass it on. If the error reaches the end of the chain, a final default handler turns it into a 500, so nothing is ever silently swallowed. The version below makes the two kinds explicit instead of counting parameters.</p>
 <div class="code-tabs" data-label="Answer — a pipeline with an error-handling lane">
@@ -6766,7 +6766,7 @@ for (const key of tree) {
                             </div>
                             <div class="part-body" id="body-27-iterator-questions">
 <div class="worked">
-<b>Q27</b>
+<b>Q1</b>
 <p class="worked-q">An API returns customers 100 per page with a <code>next_cursor</code>. Write an iterator that yields customers one at a time, fetches pages only when needed, and stops making requests as soon as the consumer stops.</p>
 <p>A generator is the right tool, because the pagination state, the current cursor, becomes ordinary local variables. Loop: fetch a page, <code>yield</code> each customer, and if the response has no <code>next_cursor</code>, return. Because generators are lazy, a consumer that breaks out after 30 customers causes exactly <strong>one</strong> request, and pages that are never needed are never fetched. In TypeScript, use an <em>async generator</em> consumed with <code>for await</code>. The fetch happens at the <code>await</code>, and breaking out of the loop calls the generator's <code>return()</code>, which ends it cleanly. Add a guard against cursors that repeat, because a buggy API can otherwise send you into an infinite loop.</p>
 <div class="code-tabs" data-label="Answer — lazy pagination">
@@ -6994,7 +6994,7 @@ console.log(form.postcode.error); // not a valid US postcode
                             </div>
                             <div class="part-body" id="body-28-mediator-questions">
 <div class="worked">
-<b>Q28</b>
+<b>Q1</b>
 <p class="worked-q">Your checkout mediator's <code>changed()</code> method is now 400 lines of <code>if sender is ...</code> branches. How do you keep a mediator manageable?</p>
 <p>Keep the mediator's <em>role</em>, being the only place that knows about interactions, but stop writing the interactions as one long method. Turn each interaction into a small, named <strong>rule</strong> that declares <em>what it listens to</em> and <em>what it does</em>, and make the mediator a dispatcher over a table of rules. A new interaction then becomes a new rule, which is open/closed applied to the mediator itself. Each rule can be tested alone by firing one event at a form. The dispatcher also becomes the natural place for loop protection: track which rules are running, and refuse to re-enter one. If the rules start forming chains of their own, that's a sign the form has a lifecycle, and a state machine (section 14) may describe it better.</p>
 <div class="code-tabs" data-label="Answer — a rule-table mediator">
@@ -7268,7 +7268,7 @@ console.log(String(editor)); // Editor("Hello", cursor=5)
                             </div>
                             <div class="part-body" id="body-29-memento-questions">
 <div class="worked">
-<b>Q29</b>
+<b>Q1</b>
 <p class="worked-q">Your design tool snapshots the whole document, 50 MB, before every change, and memory runs out after a few hundred edits. How do you keep snapshot-based undo without copying everything?</p>
 <p>Make the document <strong>immutable and structurally shared</strong>. Instead of editing the document in place and copying it to snapshot it, every edit creates a <em>new</em> document value that <strong>reuses every part that didn't change</strong>. Move one shape on one page, and the new document is a new root, a new page and a new shape list, all pointing at the same objects as the old document for everything else. A snapshot is then just <em>a reference to the previous root</em>: constant time to take, and its memory cost is only the parts that actually changed. Undo means swapping the root reference back. This is how persistent data structures, Git's trees and Redux-style stores make history cheap. Bound the history anyway, and checkpoint per <em>user action</em> rather than per mouse-move event.</p>
 <div class="code-tabs" data-label="Answer — snapshots as references to immutable states">
@@ -7533,7 +7533,7 @@ console.log(expr.accept(new Show()), "=", expr.accept(new Evaluate({ x: 4 }))); 
                             </div>
                             <div class="part-body" id="body-30-visitor-questions">
 <div class="worked">
-<b>Q30</b>
+<b>Q1</b>
 <p class="worked-q">You add a <code>Neg</code> (unary minus) node. Show what has to change in the Visitor design, and compare it with a closed union plus pattern matching. Which do modern Python and TypeScript favour?</p>
 <p>In the Visitor design, you add the <code>Neg</code> class with an <code>accept</code>, add <code>visit_neg</code> to the <code>Visitor</code> interface, and then implement it in <strong>every</strong> visitor. The type checker flags each visitor that's missing the method, which is the pattern's safety net. With a <strong>closed union</strong>, such as a TypeScript discriminated union or a Python union of dataclasses, an operation is just a function with a <code>switch</code> or <code>match</code> over the node type, and there's no <code>accept</code> at all. Adding <code>Neg</code> means adding it to the union, and an <strong>exhaustiveness check</strong> makes the compiler list every operation that hasn't handled it. That's <code>never</code> in TypeScript, or <code>typing.assert_never</code> with mypy or pyright in Python. You get the same safety net with less ceremony, and plain data nodes. Modern code in both languages favours the union-plus-match form. Classic Visitor is still useful when the element hierarchy is open to plugins, or when you need to dispatch on classes you don't own.</p>
 <div class="code-tabs" data-label="Answer — the closed-union version, with an exhaustiveness check">
@@ -7772,7 +7772,7 @@ console.log(rule.evaluate({ plan: "pro", seats: 3, trial: true })); // false
                             </div>
                             <div class="part-body" id="body-31-interpreter-questions">
 <div class="worked">
-<b>Q31</b>
+<b>Q1</b>
 <p class="worked-q">Let product managers write feature-flag rules like <code>plan == "pro" and seats &gt; 5</code>. Someone suggests evaluating them with <code>eval</code>. Explain why not, and write the parser that turns the text into the AST above.</p>
 <p><code>eval</code> executes <strong>arbitrary code</strong> in your process. A "rule" like <code>__import__("os").system("...")</code> would run with your service's permissions. Restricting the globals doesn't fix it, because Python's object model lets determined input escape any sandbox you build around <code>eval</code>. JavaScript's <code>eval</code> and <code>new Function</code> have the same problem. A dedicated parser for a <strong>tiny grammar</strong> is safer by construction, because it can only ever produce the node types you defined. It's also <em>better</em>: it can validate field names against an allow-list, report errors with positions, and cap length and depth. The parser has two parts. A <strong>tokenizer</strong> uses one regular expression to split the text into tokens. Then a <strong>recursive-descent parser</strong> has one function per grammar rule, and the precedence (<code>not</code> binds tighter than <code>and</code>, which binds tighter than <code>or</code>) comes from which function calls which.</p>
 <div class="code-tabs" data-label="Answer — tokenizer and recursive-descent parser">
@@ -8115,7 +8115,7 @@ console.log(String(checkoutTotal(Money.of("80", "GBP")))); // 80.00 GBP
                             </div>
                             <div class="part-body" id="body-32-small-patterns-questions">
 <div class="worked">
-<b>Q32</b>
+<b>Q1</b>
 <p class="worked-q">A promotion applies to customers who are new or in the gold loyalty tier, and who are not in a sanctioned country. Marketing changes these rules every month. Model them so the rules can be combined, reused and tested on their own.</p>
 <p>Each condition is a <strong>Specification</strong>: an object with <code>is_satisfied_by(customer)</code>. <code>IsNew</code>, <code>TierAtLeast("gold")</code> and <code>CountryIn(sanctioned)</code> are small, separately testable classes. Combinators <em>compose</em> them, so the promotion rule is literally <code>(IsNew() | TierAtLeast("gold")) &amp; ~CountryIn(SANCTIONED)</code>. In Python, overload <code>&amp;</code>, <code>|</code> and <code>~</code>, the operators <code>pandas</code> and SQLAlchemy also use for combining conditions. TypeScript has no operator overloading, so use <code>.and()</code>, <code>.or()</code> and <code>.not()</code> methods. Marketing's monthly change becomes a new combination of existing specifications. Each spec can also produce a description of itself, which is useful for "why wasn't I eligible?" messages and for logs.</p>
 <div class="code-tabs" data-label="Answer — composable specifications">
@@ -8431,7 +8431,7 @@ console.log([...store.values()]); // [{ id: 'a', balance: 70 }, { id: 'b', balan
                             </div>
                             <div class="part-body" id="body-33-repository-and-unit-of-work-questions">
 <div class="worked">
-<b>Q33</b>
+<b>Q1</b>
 <p class="worked-q">A teammate proposes a generic <code>Repository[T]</code> with <code>find(predicate)</code>, <code>find_all()</code>, <code>save(entity)</code> and <code>delete(entity)</code> for every table. Is that a good idea?</p>
 <p>Usually not. A generic repository looks reusable, but it gives up what makes the pattern worthwhile. First, <code>find(predicate)</code> either <strong>leaks the query language</strong>, so callers pass SQL fragments or ORM expressions and are coupled to the database again, or it loads everything and filters in memory, which works in tests and collapses in production. Second, "one per table" ignores <strong>aggregates</strong>. An <code>Order</code> and its <code>OrderLine</code>s should be loaded and saved as one unit, with one repository, so their invariants hold. Third, it exposes operations the domain shouldn't use, like deleting an order that has shipped. Prefer <strong>one repository per aggregate</strong>, with <strong>intention-revealing methods</strong> named in the domain's language. Sharing <em>implementation</em> code between repositories behind the scenes is fine. Sharing a generic <em>interface</em> isn't.</p>
 <div class="code-tabs" data-label="Answer — from a generic interface to an intention-revealing one">
@@ -8601,7 +8601,7 @@ console.log(["3", "0", "abc"].map((t) =&gt; describe(parseQuantity(t)))); // ['3
                             </div>
                             <div class="part-body" id="body-34-functional-patterns-questions">
 <div class="worked">
-<b>Q34</b>
+<b>Q1</b>
 <p class="worked-q">A nightly job loads subscriptions, works out who needs a renewal reminder (7 days before renewal, unless they already got one, and never for cancelled plans), sends emails and records what it sent. It's one 150-line function full of database and email calls, and it has no tests. Restructure it.</p>
 <p>Split it into <strong>decide</strong> and <strong>do</strong>. The <em>core</em> is a pure function: <code>reminders_due(subscriptions, already_sent, today) -&gt; list[Reminder]</code>. Every business rule, including the 7-day window, the "already sent" check and the cancelled-plan exclusion, lives there and takes plain data, including <code>today</code>, so tests never need to fake a clock. The <em>shell</em> is a short function that loads subscriptions and the sent log from the database, calls the core, sends each reminder, and records it. Now the rules can be tested exhaustively with plain values, the shell is too simple to hide bugs, and a "dry run" mode is just calling the core and printing its output.</p>
 <div class="code-tabs" data-label="Answer — functional core, imperative shell">
@@ -8850,7 +8850,7 @@ export const sendWelcome = (smtp: { send(to: string, body: string): Promise&lt;v
                             </div>
                             <div class="part-body" id="body-35-anti-patterns-questions">
 <div class="worked">
-<b>Q35</b>
+<b>Q1</b>
 <p class="worked-q">Your <code>Order</code> class is a bag of fields, and an <code>OrderService</code> with 2,000 lines holds every rule: adding lines, applying discounts, cancelling. A bug let someone add a line to a shipped order. What's the anti-pattern, and what does the fix look like?</p>
 <p>It's the <strong>anemic domain model</strong>, a name Martin Fowler gave it in 2003. The objects <em>look</em> like domain objects, but they have no behaviour, so nothing protects their <strong>invariants</strong>. Any code holding an <code>Order</code> can set <code>status = "cancelled"</code> or append to <code>lines</code> without the checks, and the bug happened because one code path skipped the service. The fix is to move each rule <strong>next to the data it protects</strong>. <code>Order</code> gets methods like <code>add_line()</code> and <code>cancel()</code> that enforce the rules, keeps its fields private or read-only, and <em>computes</em> derived values like the total instead of storing them. The service shrinks to coordination: load, call a domain method, save. Now there's exactly one way to add a line, and it always checks the status.</p>
 <div class="code-tabs" data-label="Answer — from a bag of fields to an object that protects itself">
@@ -9116,7 +9116,7 @@ export function cost(method: string, weightKg: number): number {
                             </div>
                             <div class="part-body" id="body-36-refactoring-to-patterns-questions">
 <div class="worked">
-<b>Q36</b>
+<b>Q1</b>
 <p class="worked-q">You inherit a 600-line <code>calculate_fee()</code> with nested conditionals on provider, country, currency and amount, and no tests. Product wants a new provider next sprint. How do you change it safely?</p>
 <p>Don't start by restructuring. Start by <strong>pinning down current behaviour</strong> with a <em>golden master</em> test, a kind of characterisation test. Generate a large, deterministic set of inputs, using a seeded random generator over every provider, country, currency and a spread of amounts including the edges. Run them through the current function, and save the outputs, including exceptions, to a file. The test then reruns those inputs and compares the results with the file. Any behavioural change, intended or not, fails loudly. With that net in place, refactor in small steps, such as extracting a per-provider fee strategy, <em>without</em> adding the new provider, with the golden master passing after each step. Only then add the new provider as a new strategy, in a separate commit, and add <em>its</em> expected outputs to the golden file deliberately.</p>
 <div class="code-tabs" data-label="Answer — a golden master test">
@@ -9374,7 +9374,7 @@ test("reminder with a mock", () =&gt; {
                             </div>
                             <div class="part-body" id="body-37-patterns-and-testing-questions">
 <div class="worked">
-<b>Q37</b>
+<b>Q1</b>
 <p class="worked-q">Your tests use an in-memory fake of the storage interface, and production uses a database-backed implementation. How do you make sure the fake doesn't drift from the real thing?</p>
 <p>Write one suite of <strong>contract tests</strong> against the <em>interface</em>, and run that same suite against <strong>every implementation</strong>: the fake and the real adapter. The contract captures the behaviour callers rely on. For example: <code>get</code> after <code>put</code> returns the same bytes, a missing key raises <code>KeyNotFound</code> rather than returning <code>None</code>, and <code>put</code> overwrites. The real adapter runs the suite in an integration job against a disposable database or container, and the fake runs it in milliseconds. If someone changes the real adapter's behaviour, or adds a fake shortcut that the database doesn't honour, the shared suite fails for whichever one diverged. Then every <em>other</em> test that uses the fake inherits that guarantee. In pytest this is a parametrised fixture. In Vitest or Jest it's <code>describe.each</code> over factory functions.</p>
 <div class="code-tabs" data-label="Answer — one contract, every implementation">
