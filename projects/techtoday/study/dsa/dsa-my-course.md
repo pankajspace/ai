@@ -4232,7 +4232,7 @@ decimalToBinary(13) // 1101
 
 1. Find sum of all subarrays sums
 
-#### 1. Find sum of all subarrays sums | Brute Force Approach: **T(N^3), S(1)**
+#### 1. Find sum of all subarrays sums | Brute Force Approach
 
 ```javascript
 function sumOfAllSubarrays(A) {
@@ -4254,7 +4254,7 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 // Space Complexity: O(1)
 ```
 
-#### 2. Find sum of all subarrays sums | Prefix Sum: **T(N^2), S(N)**
+#### 2. Find sum of all subarrays sums | Prefix Sum
 
 ```javascript
 function sumOfAllSubarrays(A) {
@@ -4287,7 +4287,7 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 // Space Complexity: O(N)
 ```
 
-#### 3. Find sum of all subarrays sums | Carry Forward Technique: **T(N^2), S(1)**
+#### 3. Find sum of all subarrays sums | Carry Forward Technique
 
 ```javascript
 function sumOfAllSubarrays(A) {
@@ -4311,7 +4311,7 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 // Space Complexity: O(1)
 ```
 
-#### 4. Find sum of all subarrays sums | Contribution Technique: **T(N), S(1)**
+#### 4. Find sum of all subarrays sums | Contribution Technique
 
 ```javascript
 function sumOfAllSubarrays(A) {
@@ -4342,7 +4342,7 @@ console.log(sumOfAllSubarrays([1, 2, 3, 4])); // 50
 
 2. Find maximum subarray sum of length K
 
-#### 1. Find maximum subarray sum of length K | Brute Force Approach: **T(N*K), S(1)**
+#### 1. Find maximum subarray sum of length K | Brute Force Approach
 
 ```javascript
 function maxSubarraySum(A, K) {
@@ -4372,7 +4372,7 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 // Space Complexity: O(1)
 ```
 
-#### 2. Find maximum subarray sum of length K | Prefix Sum: **T(N), S(N)**
+#### 2. Find maximum subarray sum of length K | Prefix Sum
 
 ```javascript
 function maxSubarraySum(A, K) {
@@ -4407,7 +4407,7 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 // Space Complexity: O(N)
 ```
 
-#### 3. Find maximum subarray sum of length K | Sliding Window Fixed: **T(N), S(1)**
+#### 3. Find maximum subarray sum of length K | Sliding Window Fixed
 
 ```javascript
 function maxSubarraySum(A, K) {
@@ -4441,9 +4441,9 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
 3. Find maximum subarray sum less than or equal to sum K
 
-#### 1. Positive Numbers Only | Sliding Window Dynamic **T(N), S(1)**
+#### 1. Positive Numbers Only | Sliding Window Dynamic
 
-#### 2. With Negative Numbers | Balanced BST **T(N log N), S(N)**
+#### 2. With Negative Numbers | Balanced BST
 
 > **Interactive animation:** `my-t16-q03`
 
@@ -4457,13 +4457,13 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
 5. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
 
-#### 1. Using Brute Force T(n^2), S(1)
+#### 1. Using Brute Force
 
-#### 2. Using Binary Search T(n log n), S(1)
+#### 2. Using Binary Search
 
-#### 3. Using Hash Set T(n), S(n)
+#### 3. Using Hash Set
 
-#### 4. Using Two Pointers T(n), S(1)
+#### 4. Using Two Pointers
 
 > **Interactive animation:** `my-t16-q05`
 
@@ -4481,13 +4481,13 @@ console.log(maxSubarraySum([1, 2, 3, 4, 5], 3)); // 12
 
 7. Check pair with given sum exists in a sorted array having distinct elements | Brute Force | Binary Search | Hash Set | Two Pointers
 
-#### 1. Using Brute Force T(n^2), S(1)
+#### 1. Using Brute Force
 
-#### 2. Using Binary Search T(n log n), S(1)
+#### 2. Using Binary Search
 
-#### 3. Using Hash Set T(n), S(n)
+#### 3. Using Hash Set
 
-#### 4. Using Two Pointers T(n), S(1)
+#### 4. Using Two Pointers
 
 > **Interactive animation:** `my-t16-q07`
 
@@ -6131,7 +6131,7 @@ console.log(isEven(5)); // false // 0101 & 0001 = 0001
 
 2. Power of Left Shift Operator
 
-#### 1. Set ith bit | **T(1), S(1)**
+#### 1. Set ith bit
 
 ```python
 # Set the i-th bit (0-indexed from the least significant bit) of integer n to 1.
@@ -6158,9 +6158,12 @@ console.log(setBit(5, 0)); // 5  // 0101 | 0001 = 0101
 console.log(setBit(5, 1)); // 7  // 0101 | 0010 = 0111
 console.log(setBit(5, 2)); // 5  // 0101 | 0100 = 0101
 console.log(setBit(5, 3)); // 13 // 0101 | 1000 = 1101
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
-#### 2. Toggle ith bit | **T(1), S(1)**
+#### 2. Toggle ith bit
 
 ```python
 def toggle_bit(n, i):
@@ -6185,9 +6188,12 @@ console.log(toggleBit(5, 0)); // 4 // 5 in binary is 0101, toggling 0th bit give
 console.log(toggleBit(5, 1)); // 7 // 5 in binary is 0101, toggling 1st bit gives us 0111 which is 7
 console.log(toggleBit(5, 2)); // 1 // 5 in binary is 0101, toggling 2nd bit gives us 0001 which is 1
 console.log(toggleBit(5, 3)); // 13 // 5 in binary is 0101, toggling 3rd bit gives us 1101 which is 13
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
-#### 3. Check ith bit | **T(1), S(1)**
+#### 3. Check ith bit
 
 ```python
 # Check whether the i-th bit (0-indexed from the LSB) of integer n is set (1).
@@ -6216,9 +6222,12 @@ console.log(isBitSet(5, 0)); // true // 5 in binary is 0101, 0th bit is set
 console.log(isBitSet(5, 1)); // false // 5 in binary is 0101, 1st bit is unset
 console.log(isBitSet(5, 2)); // true // 5 in binary is 0101, 2nd bit is set
 console.log(isBitSet(5, 3)); // false // 5 in binary is 0101, 3rd bit is unset
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
-#### 4. Unset ith bit | **T(1), S(1)**
+#### 4. Unset ith bit
 
 ```python
 # Unset (clear to 0) the i-th bit (0-indexed from the LSB) of integer n.
@@ -6254,6 +6263,9 @@ function unsetBit(n, i) {
   n = n & ~(1 << i);
   return n;
 }
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
 > **Interactive animation:** `my-t23-q02`
@@ -6291,6 +6303,9 @@ function singleNumber(nums) {
 }
 console.log(singleNumber([4, 1, 2, 1, 2])); // 4
 console.log(singleNumber([2, 2, 1])); // 1
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
 > **Interactive animation:** `my-t23-q03`
@@ -6414,6 +6429,9 @@ console.log(singleNumber([1, 1, 1, 4, 3, 3, 3, 5, 5, 5], 3)); // 4
 // Bit 2 (i=2): count of 1s = 1 (from 4) + 3 (from 5s) = 4. 4 % 3 !== 0. Result bit 2 becomes 1. Result = 4 (binary 100)
 // Bits 3 to 31: count of 1s = 0. Result remains 4. (binary 100)
 // Final Result = 4
+
+// Time Complexity: O(1)
+// Space Complexity: O(1)
 ```
 
 > **Interactive animation:** `my-t23-q04`
@@ -16701,7 +16719,7 @@ Multi-pointer techniques, backtracking explorations, loop detection, Morris trav
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
 ```
 
-#### 1. Using Brute Force T(n^2), S(1)
+#### 1. Using Brute Force
 
 ```python
 # Using Brute Force:
@@ -16726,7 +16744,7 @@ print(check_pair_sum_brute_force([1, 2, 3, 4, 5], 10)) # False
 // Space Complexity: O(1)
 ```
 
-#### 2. Using Binary Search T(n log n), S(1)
+#### 2. Using Binary Search
 
 ```python
 # Using Binary Search:
@@ -16763,7 +16781,7 @@ print(check_pair_sum_binary_search([1, 2, 3, 4, 5], 10)) # False
 // Space Complexity: O(1)
 ```
 
-#### 3. Using Hash Set T(n), S(n)
+#### 3. Using Hash Set
 
 ```python
 # Using Hash Set:
@@ -16789,7 +16807,7 @@ print(check_pair_sum_hash_set([1, 2, 3, 4, 5], 10)) # False
 // Space Complexity: O(n)
 ```
 
-#### 4. Using Two Pointers T(n), S(1)
+#### 4. Using Two Pointers
 
 ```python
 # Using Two Pointers
@@ -27805,7 +27823,7 @@ printPascalOptimized(5);
 Given an integer sorted array A and an integer k, find any pair (i, j) such that A[i] + A[j] = k, i != j.
 ```
 
-#### 1. Using Brute Force T(n^2), S(1)
+#### 1. Using Brute Force
 
 ```python
 # Algorithm Explanation (Brute Force Pair Sum):
@@ -27850,7 +27868,7 @@ print(pair_sum_brute([3], 6))               # Output: False
 // Space Complexity: O(1)
 ```
 
-#### 2. Using Binary Search T(n log n), S(1)
+#### 2. Using Binary Search
 
 ```python
 # ALGORITHM EXPLANATION (Binary Search):
@@ -27918,7 +27936,7 @@ print(pair_sum_bs([3], 6))               # Output: False
 // Space Complexity: O(1)
 ```
 
-#### 3. Using Hash Set T(n), S(n)
+#### 3. Using Hash Set
 
 ```python
 # ALGORITHM EXPLANATION (Hash Set):
@@ -27975,7 +27993,7 @@ print(pair_sum_set([3], 6))               # Output: False
 // Space Complexity: O(n)
 ```
 
-#### 4. Using Two Pointers T(n), S(1)
+#### 4. Using Two Pointers
 
 ```python
 # ALGORITHM EXPLANATION (Two Pointers):
