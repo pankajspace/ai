@@ -203,7 +203,7 @@ node app.js
                         </div>
                         <div class="part-body" id="body-1-what-javascript-is-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q1</b>
     <p class="worked-q">What is the difference between ECMAScript, V8, and Node.js?</p>
 <p>ECMAScript is the written language specification maintained by TC39. V8 is a C++ engine that implements ECMAScript (parsing, bytecode interpretation, JIT compilation, and garbage collection). Node.js is a server-side runtime that embeds V8 alongside <code>libuv</code> (an event loop and OS thread pool) and APIs like <code>fs</code>, <code>http</code>, and <code>process</code> that do not exist in ECMAScript itself.</p>
 </div>
@@ -286,7 +286,7 @@ console.log(Array.isArray([1, 2]), Array.isArray({}));
                         </div>
                         <div class="part-body" id="body-2-values-and-types-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q2</b>
     <p class="worked-q">How do you reliably check if a value <code>x</code> is a plain non-null object (not <code>null</code> and not an array)?</p>
 <p>Because <code>typeof null === &quot;object&quot;</code> and <code>typeof [] === &quot;object&quot;</code>, you must rule out both <code>null</code> and arrays explicitly.</p>
 <pre><code data-lang="javascript">
@@ -372,7 +372,7 @@ console.log(user.name);    // Grace
                         </div>
                         <div class="part-body" id="body-3-variables-and-scope-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q3</b>
     <p class="worked-q">Why does <code>for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 0)</code> print <code>3, 3, 3</code>, whereas changing <code>var</code> to <code>let</code> prints <code>0, 1, 2</code>?</p>
 <p>Because <code>var</code> creates a single function-scoped binding <code>i</code> shared by all three callbacks; by the time the timers fire, the loop has finished and <code>i</code> is <code>3</code>. With <code>let</code>, JavaScript creates a fresh block-scoped binding <code>i</code> on every iteration, so each callback closes over its own iteration&#x27;s value (<code>0</code>, <code>1</code>, <code>2</code>).</p>
 <pre><code data-lang="javascript">
@@ -456,7 +456,7 @@ console.log(cfg.retry?.count, cfg.timeout?.ms);   // 0 undefined
                         </div>
                         <div class="part-body" id="body-4-operators-and-equality-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q4</b>
     <p class="worked-q">When is <code>x == null</code> actually idiomatic in JavaScript, and why?</p>
 <p>In the ECMAScript spec, <code>null</code> and <code>undefined</code> are loosely equal to each other and to <em>nothing else</em>. So <code>x == null</code> is a concise, safe check for &quot;is <code>x</code> either <code>null</code> or <code>undefined</code>?&quot; — equivalent to <code>x === null || x === undefined</code>. For every other comparison, use <code>===</code>.</p>
 <pre><code data-lang="javascript">
@@ -536,7 +536,7 @@ console.log(9007199254740991n + 2n);                   // 9007199254740993n
                         </div>
                         <div class="part-body" id="body-5-strings-and-numbers-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q5</b>
     <p class="worked-q">Why should you pass radix <code>10</code> to <code>parseInt(str, 10)</code>, or prefer <code>Number(str)</code>?</p>
 <p><code>parseInt(&quot;42px&quot;, 10)</code> parses leading digits and silently ignores trailing garbage (<code>&quot;px&quot;</code>), whereas <code>Number(&quot;42px&quot;)</code> returns <code>NaN</code> — making <code>Number()</code> safer for validating user input. Passing radix <code>10</code> to <code>parseInt</code> also avoids hex parsing surprises on strings starting with <code>&quot;0x&quot;</code>.</p>
 <pre><code data-lang="javascript">
@@ -617,7 +617,7 @@ for (const [k, v] of Object.entries(obj)) {
                         </div>
                         <div class="part-body" id="body-6-control-flow-and-loops-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q6</b>
     <p class="worked-q">Why can&#x27;t you exit an <code>Array.prototype.forEach()</code> loop early with <code>break</code> or <code>return</code>?</p>
 <p><code>forEach</code> invokes a separate callback function for every element. <code>break</code> is a syntax error inside a callback, and <code>return</code> only exits that single callback invocation (acting like <code>continue</code>). If you need early exit, use <code>for...of</code>, <code>.some()</code>, <code>.every()</code>, or <code>.find()</code>.</p>
 <pre><code data-lang="javascript">
@@ -703,7 +703,7 @@ console.log(Object.keys(account));     // [ &#x27;name&#x27;, &#x27;role&#x27;, 
                         </div>
                         <div class="part-body" id="body-7-objects-and-references-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q7</b>
     <p class="worked-q">What does <code>{ a: 1 } === { a: 1 }</code> evaluate to, and how do you compare two objects by value?</p>
 <p>It evaluates to <code>false</code> because each <code>{ a: 1 }</code> allocates a distinct object in heap memory with a different reference. To compare by value, compare their keys and values recursively (or use a library like <code>node:util</code>&#x27;s <code>isDeepStrictEqual</code> / <code>lodash.isEqual</code>).</p>
 <pre><code data-lang="javascript">
@@ -789,7 +789,7 @@ console.log(grouped);
                         </div>
                         <div class="part-body" id="body-8-arrays-and-methods-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q8</b>
     <p class="worked-q">Why does <code>[10, 2, 30, 4].sort()</code> return <code>[10, 2, 30, 4]</code> instead of <code>[2, 4, 10, 30]</code>?</p>
 <p>Without a comparator function, <code>Array.prototype.sort</code> converts each element to a UTF-16 string and sorts alphabetically — <code>&quot;10&quot;</code> comes before <code>&quot;2&quot;</code> because <code>&quot;1&quot; &lt; &quot;2&quot;</code>. Passing <code>(a, b) =&gt; a - b</code> tells the engine to compare numerically (negative means <code>a</code> before <code>b</code>).</p>
 <pre><code data-lang="javascript">
@@ -862,7 +862,7 @@ console.log(sumAll(1, 2, 3, 4));      // 10
                         </div>
                         <div class="part-body" id="body-9-functions-and-arrows-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q9</b>
     <p class="worked-q">What is the difference between a function declaration and a function expression (or arrow function) when called before its line in the file?</p>
 <p>A function declaration (<code>function f() {}</code>) is fully hoisted — both its name and its body are available from the top of its scope. A <code>const</code> arrow function or function expression is in the Temporal Dead Zone until its assignment executes, so calling it earlier throws a <code>ReferenceError</code>.</p>
 <pre><code data-lang="javascript">
@@ -945,7 +945,7 @@ console.log(merged);                 // { a: 1, b: 99, c: 3 }
                         </div>
                         <div class="part-body" id="body-10-destructuring-rest-spread-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q10</b>
     <p class="worked-q">How can you swap two variables <code>a</code> and <code>b</code> without a temporary variable, and how do you omit a property <code>password</code> from an object without mutating it?</p>
 <p>Array destructuring swaps variables in one line (<code>[a, b] = [b, a]</code>), and object destructuring with rest creates a shallow copy excluding specific keys.</p>
 <pre><code data-lang="javascript">
@@ -1029,7 +1029,7 @@ console.log(wrapped.message, &quot;&lt;-&quot;, wrapped.cause.message);
                         </div>
                         <div class="part-body" id="body-11-errors-and-exceptions-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q11</b>
     <p class="worked-q">What happens if a <code>finally</code> block executes a <code>return</code> statement while an error was thrown in <code>try</code>?</p>
 <p>A <code>return</code> inside <code>finally</code> overrides both the normal return value of <code>try</code>/<code>catch</code> AND silently suppresses any uncaught exception! Never put <code>return</code> inside <code>finally</code>.</p>
 <pre><code data-lang="javascript">
@@ -1126,7 +1126,7 @@ loadDashboard();
                         </div>
                         <div class="part-body" id="body-12-promises-and-async-basics-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q12</b>
     <p class="worked-q">Why is <code>const a = await fetchA(); const b = await fetchB();</code> slower than <code>const [a, b] = await Promise.all([fetchA(), fetchB()]);</code>?</p>
 <p>In the first version, <code>fetchB()</code> does not even <em>start</em> until <code>fetchA()</code> finishes — total time is <code>time(A) + time(B)</code>. With <code>Promise.all()</code>, both requests launch concurrently, so total time is <code>max(time(A), time(B))</code>.</p>
 </div>
@@ -1204,7 +1204,7 @@ console.log(double(5), area(2).toFixed(2), PI);
                         </div>
                         <div class="part-body" id="body-13-modules-basics-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q13</b>
     <p class="worked-q">What is the difference between <code>import { foo } from &quot;./mod.js&quot;</code> and <code>import foo from &quot;./mod.js&quot;</code>?</p>
 <p>Curly braces <code>{ foo }</code> import a <strong>named export</strong> whose exact exported identifier is <code>foo</code> (you can rename it with <code>as</code>). Without braces, <code>import foo</code> imports the module&#x27;s <strong>default export</strong>, and you can choose any local variable name you like.</p>
 </div>
@@ -1279,7 +1279,7 @@ list.addEventListener(&quot;click&quot;, (event) =&gt; {
                         </div>
                         <div class="part-body" id="body-14-dom-and-events-basics-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q14</b>
     <p class="worked-q">What is the difference between <code>event.target</code> and <code>event.currentTarget</code> inside an event listener?</p>
 <p><code>event.target</code> is the deepest element where the event originally occurred (e.g., an <code>&lt;span&gt;</code> icon inside a <code>&lt;button&gt;</code>). <code>event.currentTarget</code> is the element to which the currently executing <code>addEventListener</code> was attached (e.g., the <code>&lt;ul&gt;</code> or <code>&lt;button&gt;</code>).</p>
 </div>
@@ -1362,7 +1362,7 @@ async function createTask(title) {
                         </div>
                         <div class="part-body" id="body-15-fetch-and-json-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q15</b>
     <p class="worked-q">Why does <code>fetch()</code> require two <code>await</code> calls (<code>const res = await fetch(url); const data = await res.json();</code>)?</p>
 <p>The first <code>await</code> resolves as soon as the server sends the HTTP status line and headers — before the response body has finished streaming over the network. That lets you inspect <code>res.status</code> or <code>res.headers</code> immediately (or stream large bodies) before deciding whether to buffer and parse the body with <code>res.json()</code>.</p>
 </div>
@@ -1501,13 +1501,13 @@ console.log(a + b);       // 3
                         </div>
                         <div class="part-body" id="body-17-syntax-and-asi-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q16</b>
     <p class="worked-q">Why does <code>const x = 1\n[1, 2, 3].forEach(console.log)</code> throw a <code>TypeError</code> when semicolons are omitted?</p>
 <p>Without a semicolon after <code>1</code>, the parser joins the two lines into <code>const x = 1[1, 2, 3].forEach(...)</code>. The comma operator <code>(1, 2, 3)</code> evaluates to <code>3</code>, <code>1[3]</code> evaluates to <code>undefined</code>, and calling <code>.forEach</code> on <code>undefined</code> throws <code>TypeError: Cannot read properties of undefined</code>.</p>
 </div>
 
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q17</b>
     <p class="worked-q">What three silent bugs does <code>&quot;use strict&quot;</code> turn into thrown errors?</p>
 <ol>
     <li>Assigning to an undeclared variable throws <code>ReferenceError</code> instead of creating a global property. 2. Assigning to a non-writable property or deleting a non-configurable property throws <code>TypeError</code> instead of failing silently. 3. Standalone function calls have <code>this === undefined</code> instead of silently binding <code>this</code> to <code>globalThis</code>.</li>
@@ -1584,13 +1584,13 @@ console.log(first());   // 42
                         </div>
                         <div class="part-body" id="body-18-execution-contexts-and-call-stack-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q18</b>
     <p class="worked-q">Does JavaScript optimize tail-recursive functions (Proper Tail Calls) in Node.js and Chrome?</p>
 <p>Even though ES6 specified Proper Tail Calls in strict mode, V8 (Chrome and Node.js) and SpiderMonkey (Firefox) intentionally do <strong>not</strong> implement them (only Safari/JavaScriptCore does) because they complicate stack traces and DevTools debugging. Always use an iterative loop or explicit stack for unbounded depth.</p>
 </div>
 
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q19</b>
     <p class="worked-q">Why does a <code>setTimeout(fn, 0)</code> callback never interrupt a currently running synchronous loop?</p>
 <p>Because JavaScript has run-to-completion semantics on its single call stack. The event loop can only push a queued callback onto the call stack once the stack is completely empty.</p>
 </div>
@@ -1670,7 +1670,7 @@ console.log(c.inc(), c.inc(), c.get());   // 11 12 12
                         </div>
                         <div class="part-body" id="body-19-scope-chain-and-closures-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q20</b>
     <p class="worked-q">Write a <code>once(fn)</code> utility using a closure so <code>fn</code> runs at most one time and returns the cached result on all subsequent calls.</p>
 <p>Keep a <code>called</code> boolean and <code>result</code> variable inside <code>once</code>&#x27;s lexical environment so callers cannot tamper with them.</p>
 <pre><code data-lang="javascript">
@@ -1692,7 +1692,7 @@ console.log(init(3), init(99));   // 30 30
 </div>
 
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q21</b>
     <p class="worked-q">If <code>outer()</code> declares <code>const huge = new Array(1e6)</code> and <code>const small = 42</code>, and returns <code>() =&gt; small</code>, does V8 keep <code>huge</code> in memory?</p>
 <p>Modern engines like V8 perform <strong>scope analysis</strong> and only allocate a Context slot for variables actually referenced by at least one inner closure — so <code>huge</code> is normally collected. However, if <em>any</em> sibling closure in the same scope references <code>huge</code> (or if <code>eval()</code> is present), the shared context keeps <code>huge</code> alive for all closures in that scope!</p>
 </div>
@@ -1782,13 +1782,13 @@ console.log(new Person(&quot;Lin&quot;).name);               // Lin
                         </div>
                         <div class="part-body" id="body-20-this-binding-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q22</b>
     <p class="worked-q">Why does defining an object method as an arrow function (<code>const obj = { name: &quot;Ada&quot;, greet: () =&gt; this.name }</code>) fail?</p>
 <p>An object literal <code>{ ... }</code> does <strong>not</strong> create a lexical scope! So the arrow function inherits <code>this</code> from the surrounding module or global scope (<code>undefined</code> in ESM), <em>not</em> <code>obj</code>. Use method shorthand (<code>greet() { return this.name; }</code>) for object methods.</p>
 </div>
 
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q23</b>
     <p class="worked-q">What is the difference between <code>call</code>, <code>apply</code>, and <code>bind</code>?</p>
 <p><code>call</code> and <code>apply</code> invoke the function immediately with the specified <code>this</code> (<code>call</code> takes comma-separated arguments, <code>apply</code> takes an array of arguments). <code>bind</code> does <strong>not</strong> invoke the function — it returns a new function with <code>this</code> (and optional leading arguments) permanently bound.</p>
 </div>
@@ -1885,7 +1885,7 @@ console.log(box.value);                      // 25
                         </div>
                         <div class="part-body" id="body-21-property-descriptors-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q24</b>
     <p class="worked-q">Why doesn&#x27;t <code>array.length</code> appear when you run <code>Object.keys([10, 20])</code>?</p>
 <p>Because <code>length</code> is defined on arrays with <code>enumerable: false</code>. <code>Object.keys()</code> only returns own <strong>enumerable</strong> string keys, whereas <code>Object.getOwnPropertyNames([10, 20])</code> returns <code>[&#x27;0&#x27;, &#x27;1&#x27;, &#x27;length&#x27;]</code>.</p>
 </div>
@@ -1957,7 +1957,7 @@ console.log(Object.getPrototypeOf(dev) === proto);         // true
                         </div>
                         <div class="part-body" id="body-22-prototypes-and-chain-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q25</b>
     <p class="worked-q">What four steps happen when you execute <code>new Person(&quot;Ada&quot;)</code>?</p>
 <ol>
     <li>A brand-new empty object is created. 2. Its <code>[[Prototype]]</code> is linked to <code>Person.prototype</code>. 3. <code>Person</code> is called with <code>this</code> bound to that new object. 4. If <code>Person</code> does not explicitly return a non-null object, the newly created object is returned automatically.</li>
@@ -1965,7 +1965,7 @@ console.log(Object.getPrototypeOf(dev) === proto);         // true
 </div>
 
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q26</b>
     <p class="worked-q">Why is <code>Object.hasOwn(obj, key)</code> preferred over <code>obj.hasOwnProperty(key)</code>?</p>
 <p>If <code>obj</code> was created with <code>Object.create(null)</code> (like <code>Object.groupBy()</code> returns), <code>obj.hasOwnProperty</code> does not exist and throws a <code>TypeError</code>. <code>Object.hasOwn(obj, key)</code> is a static method that works safely on every object, including null-prototype objects.</p>
 </div>
@@ -2041,7 +2041,7 @@ console.log(acc.owner, acc.balance, Object.keys(acc));
                         </div>
                         <div class="part-body" id="body-23-classes-and-private-fields-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q27</b>
     <p class="worked-q">Can a subclass access a parent class&#x27;s <code>#privateField</code>?</p>
 <p>No! <code>#privateField</code> is strictly private to the lexical class body that declared it — not even subclasses can read it. Expose a getter/setter or a protected convention if subclasses need controlled access.</p>
 </div>
@@ -2119,7 +2119,7 @@ console.log(Object.is(NaN, NaN), Object.is(+0, -0));   // true false
                         </div>
                         <div class="part-body" id="body-24-copying-and-immutability-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q28</b>
     <p class="worked-q">What happens if you pass an object containing a function to <code>structuredClone()</code>?</p>
 <p><code>structuredClone()</code> throws a <code>DataCloneError</code> (<code>DOMException</code>), because functions and closures cannot be serialized by the structured clone algorithm. Strip or rebuild functions separately if you need to clone a hybrid object.</p>
 </div>
@@ -2203,7 +2203,7 @@ try {
                         </div>
                         <div class="part-body" id="body-25-proxy-and-reflect-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q29</b>
     <p class="worked-q">How can you implement Python-style negative array indexing (<code>arr[-1]</code>) using a <code>Proxy</code>?</p>
 <p>Intercept <code>get</code>: if the property is a negative integer string, convert it to <code>target.length + index</code> before calling <code>Reflect.get</code>.</p>
 <pre><code data-lang="javascript">
@@ -2297,7 +2297,7 @@ console.log([...a.union(b)], [...a.intersection(b)], [...a.difference(b)]);
                         </div>
                         <div class="part-body" id="body-26-map-set-weak-collections-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q30</b>
     <p class="worked-q">How do you deduplicate an array of primitives in one line while preserving insertion order?</p>
 <p>Pass the array to <code>new Set(arr)</code> and spread it back into an array: <code>[...new Set(arr)]</code>. Both <code>Set</code> and <code>Map</code> strictly preserve insertion order.</p>
 <pre><code data-lang="javascript">
@@ -2379,7 +2379,7 @@ console.log([...range]);                  // [ 1, 2, 3 ]
                         </div>
                         <div class="part-body" id="body-27-symbols-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q31</b>
     <p class="worked-q">Why doesn&#x27;t <code>JSON.stringify({ [Symbol(&quot;a&quot;)]: 1, b: 2 })</code> include the symbol property?</p>
 <p>JSON only supports string keys. By specification, <code>JSON.stringify</code> completely skips all symbol-keyed properties (just as it skips <code>undefined</code> and function values).</p>
 </div>
@@ -2452,7 +2452,7 @@ console.log(gen.next().value, gen.next().value, gen.next().value);
                         </div>
                         <div class="part-body" id="body-28-iterators-and-generators-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q32</b>
     <p class="worked-q">Write a generator <code>take(iterable, n)</code> that lazily yields at most <code>n</code> items from any iterable (including an infinite generator).</p>
 <p>Loop with <code>for...of</code> and <code>return</code> as soon as <code>n</code> items have been yielded — stopping pulls no further items from the source.</p>
 <pre><code data-lang="javascript">
@@ -2534,7 +2534,7 @@ console.log(bytes[0], bytes[1], bytes.byteLength);           // 255 0 4
                         </div>
                         <div class="part-body" id="body-29-numbers-bigint-typedarrays-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q33</b>
     <p class="worked-q">What is the difference between <code>Uint8Array</code> and <code>Uint8ClampedArray</code>?</p>
 <p>When you assign <code>256</code> or <code>-5</code> to a <code>Uint8Array</code>, it wraps around modulo 256 (<code>0</code> and <code>251</code>). <code>Uint8ClampedArray</code> (used by HTML <code>&lt;canvas&gt;</code> pixel <code>ImageData</code>) clamps out-of-range values to <code>0</code> and <code>255</code>, preventing colour wraparound glitches.</p>
 </div>
@@ -2609,7 +2609,7 @@ console.log([...&quot;a1 b22 c333&quot;.matchAll(/\d+/g)].map((x) =&gt; x[0]));
                         </div>
                         <div class="part-body" id="body-30-regular-expressions-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q34</b>
     <p class="worked-q">What is the difference between greedy (<code>.*</code>) and lazy (<code>.*?</code>) quantifiers?</p>
 <p>Greedy <code>.*</code> consumes as many characters as possible and backtracks only if needed (<code>&quot;&lt;b&gt;hi&lt;/b&gt;&lt;b&gt;ok&lt;/b&gt;&quot;.match(/&lt;b&gt;.*&lt;\/b&gt;/)[0]</code> matches the <em>entire</em> string). Lazy <code>.*?</code> stops at the <em>first</em> possible closing match (<code>&quot;&lt;b&gt;hi&lt;/b&gt;&quot;</code>).</p>
 </div>
@@ -2747,7 +2747,7 @@ setTimeout(() =&gt; console.log(order.join(&quot;, &quot;)), 20);
                         </div>
                         <div class="part-body" id="body-32-event-loop-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q35</b>
     <p class="worked-q">What does <code>setTimeout(fn, 0)</code> actually mean? Does it run after 0 milliseconds?</p>
 <p>No — <code>0</code> is a <strong>minimum delay</strong>, not a guarantee. The callback is queued as a macrotask and can only execute after the current synchronous stack empties, all microtasks drain, and any earlier queued macrotasks finish (plus browsers clamp nested <code>setTimeout</code> chains beyond depth 5 to at least 4 ms).</p>
 </div>
@@ -2879,7 +2879,7 @@ Promise.resolve(1)
                         </div>
                         <div class="part-body" id="body-34-promises-in-depth-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q36</b>
     <p class="worked-q">Why does <code>new Promise((resolve) =&gt; { resolve(1); resolve(2); throw new Error(&quot;ignored&quot;); })</code> still fulfill with <code>1</code>?</p>
 <p>A Promise settles <strong>at most once</strong>. The first <code>resolve(1)</code> locks its state to <code>fulfilled</code> with value <code>1</code>; every subsequent <code>resolve</code>, <code>reject</code>, or <code>throw</code> inside the executor is silently ignored.</p>
 </div>
@@ -2962,7 +2962,7 @@ buggyCatch().catch((e) =&gt; console.log(&quot;buggy:&quot;, e.message)); // bug
                         </div>
                         <div class="part-body" id="body-35-async-await-internals-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q37</b>
     <p class="worked-q">Why does <code>[1, 2, 3].forEach(async (n) =&gt; { await work(n); })</code> finish before any <code>work(n)</code> completes?</p>
 <p><code>Array.prototype.forEach</code> ignores the Promises returned by its <code>async</code> callback and never awaits them. Use <code>for (const n of [1, 2, 3]) await work(n)</code> for sequential execution, or <code>await Promise.all([1, 2, 3].map(work))</code> for parallel execution.</p>
 </div>

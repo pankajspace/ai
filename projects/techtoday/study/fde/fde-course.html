@@ -1467,7 +1467,7 @@ DO        take the run_id from the UI footer, add it to evals/cases.jsonl
                         </div>
                         <div class="part-body" id="body-14-the-decomposition-interview-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q1</b>
     <p class="worked-q">"A logistics firm wants an AI agent that reroutes delayed shipments. They have SAP data, a weather API and 500 warehouse managers. How do you build the eval suite so the agent does not overspend while holding a 99% delivery rate?"</p>
 <p>The question has a trap in it: it sounds like it is about evals, but the two numbers — cost and delivery rate — are in tension, and nobody has told you the exchange rate between them. Find that first, then the eval design writes itself. Answer out loud in this order.</p>
 <p><strong>The structure of a passing answer</strong></p>
@@ -2075,7 +2075,7 @@ for m in prune_tool_outputs(history, keep_last=1):
                         </div>
                         <div class="part-body" id="body-20-context-engineering-and-prompt-caching-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q2</b>
     <p class="worked-q">A claims triage assistant sends a 12,000-token static prefix (system prompt + 18 tool schemas + policy summary), plus 800 dynamic tokens and 300 output tokens per turn over a 10-turn session. Input tokens cost $3.00/M, output tokens cost $15.00/M, cache writes cost 1.25× input, and cache reads cost 0.10× input. Compute the session cost with and without prefix caching, and the percentage saved.</p>
 <p>Write out the arithmetic explicitly: without caching, you pay full input price on all 12,800 input tokens on every one of the 10 turns (128,000 input tokens). With a stable static-first prefix, turn 1 pays 1.25× on the 12,000 prefix tokens (a cold write), turns 2–10 pay only 0.10× on those 12,000 prefix tokens (9 cache hits), and all 10 turns pay full price on the 800 dynamic input tokens and 300 output tokens. Notice that output tokens are unaffected by input caching, so as output length grows, total savings shrink — which is why conciseness in the prompt still matters.</p>
     <div class="code-tabs" data-label="Answer — estimating cached vs. uncached session cost">
@@ -2117,7 +2117,7 @@ console.log(estimateCachedCost({ prefixTokens: 12000, dynamicTokens: 800, output
     </div>
 </div>
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q3</b>
     <p class="worked-q">Your customer's 15-turn enterprise agent keeps forgetting constraints stated in turn 1 and its tool calls slow down sharply after turn 6. They suggest "just switch to a 1M-token model." How do you diagnose and fix this?</p>
 <p>Switching to a larger context window rarely fixes attention dilution — it just raises the bill while the model still drowns in 40k tokens of stale JSON tool dumps from turns 2–5. First, inspect a full trace (§46) and break down tokens by role (<code>system</code>, <code>tools</code>, <code>tool_results</code>, <code>user</code>, <code>assistant</code>). In almost every enterprise agent, <code>tool_results</code> accounts for 70–85% of the window. Second, keep system instructions and tool schemas immutable at the top for prefix caching, offload raw tool payloads over ~2 KB to an external store keyed by reference ID, and introduce a structured compaction pass whenever history crosses 60% of the working budget (preserving verified entity IDs and hard constraints in a dedicated schema). Only after context hygiene is in place should you evaluate whether a larger window is actually needed.</p>
 </div>
@@ -6518,7 +6518,7 @@ Where they do not:
                         </div>
                         <div class="part-body" id="body-59-getting-hired-questions">
 <div class="worked">
-    <b>Interview question</b>
+    <b>Q4</b>
     <p class="worked-q">"A hospital group wants to use AI to reduce patients missing outpatient appointments. They have the appointment system, patient demographics, and two years of history. You have an hour."</p>
 <p>The trap is that this reads as a prediction problem, and prediction is the part that will not survive contact with the ward. Notice where the answer spends its time: almost all of it on scoping, and the model appears in the last third as an option rather than a plan.</p>
 <p><strong>Sixty minutes, out loud</strong></p>

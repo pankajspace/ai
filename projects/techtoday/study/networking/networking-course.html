@@ -195,7 +195,7 @@
                         </div>
                         <div class="part-body" id="body-1-what-a-network-is-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q1</b>
 <p class="worked-q">Your service can reach a database by IP but not by hostname. Which layer is broken, and why does that immediately tell you where to look?</p>
 <p>Reaching it by IP proves the link, network and transport layers are fine — frames leave, routing works, the port is open. Only the <em>name to address</em> step failed, and that is DNS, an application-layer service. So the fault is in the resolver configuration, the DNS server, or the record itself — never in routing or firewalls. Layering turns "the network is broken" into a two-line diagnosis.</p>
 <div class="code-tabs" data-label="Prove it, layer by layer">
@@ -292,7 +292,7 @@ with socket.create_connection(("10.0.4.21", 5432), timeout=2) as s:
                         </div>
                         <div class="part-body" id="body-2-the-link-layer-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q2</b>
 <p class="worked-q">Two machines on the same switch, same subnet, cannot ping each other. What do you check, in what order?</p>
 <p>Because they are on the same subnet, <em>no routing is involved at all</em> — so the gateway, the routing table and the firewall's forwarding rules are all irrelevant. That leaves three possibilities, and the ARP cache distinguishes them immediately. If the ARP entry is <code>INCOMPLETE</code>, the ARP request itself is not getting a reply — physical link, VLAN mismatch, or a host-level firewall blocking ARP. If the ARP entry <em>resolves</em> but ping still fails, the frames are arriving and ICMP is being dropped by a host firewall. If the two machines disagree about the mask, one thinks the other is remote and sends via the gateway.</p>
 <div class="code-tabs" data-label="Answer — inspect the layer-2 state">
@@ -386,7 +386,7 @@ print(is_local("10.0.0.7", "10.0.0.130", 25))  # False -&gt; sent to the gateway
                         </div>
                         <div class="part-body" id="body-3-ip-addresses-and-subnets-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q3</b>
 <p class="worked-q">You need to carve <code>10.20.0.0/16</code> into subnets for three availability zones, each with a public and a private subnet. What do you allocate, and what goes wrong if you make them too small?</p>
 <p>Six subnets means borrowing three bits (2³ = 8 blocks, two spare for growth), giving six <code>/19</code>s of 8,190 hosts each. The reason to be generous is that <strong>a subnet cannot be resized after it has resources in it</strong> — you would have to rebuild. The reason not to use the whole /16 is that you will eventually peer this network with another one, and overlapping ranges cannot be peered at all. Allocate a large block, subnet it sparsely, and leave gaps.</p>
 <div class="code-tabs" data-label="Answer — subnet arithmetic in code">
@@ -496,7 +496,7 @@ console.table(subnets("10.20.0.0/16", 3).slice(0, 6));
                         </div>
                         <div class="part-body" id="body-4-routing-and-nat-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q4</b>
 <p class="worked-q">A long-lived worker connection to a database "goes stale" every night, and only in the cloud environment. Why, and what fixes it?</p>
 <p>Between the worker and the database sits a NAT gateway (or a load balancer) with an idle timeout — commonly 350 seconds on cloud NAT. Overnight the connection is idle past that, and the mapping is silently deleted. Neither end is told, so both still believe the connection is <code>ESTABLISHED</code>. The next query is sent into a void and blocks until the TCP retransmission timer eventually gives up, minutes later. The fix is to send traffic more often than the timeout: <strong>TCP keep-alives set well below the idle timer</strong>, or an application-level ping, or a connection pool that recycles idle connections. Retries alone do not help, because the first query after the gap is always lost.</p>
 <div class="code-tabs" data-label="Answer — keep the mapping alive">
@@ -593,7 +593,7 @@ ss -tino state established '( dport = :5432 )'
                         </div>
                         <div class="part-body" id="body-5-ports-and-transports-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q5</b>
 <p class="worked-q">Write a TCP client that reads a length-prefixed message correctly. Why can you not just call <code>recv(n)</code> once?</p>
 <p>Because <code>recv(n)</code> means "give me <em>up to</em> n bytes" — it returns whatever has arrived, which may be 1 byte or 3 of the 4 header bytes. The stream has no memory of your message boundaries, so the reader must loop until it has exactly what it needs. This is the code every protocol library has at its core.</p>
 <div class="code-tabs" data-label="Answer — frame a byte stream">
@@ -704,7 +704,7 @@ readMessages(socket, (msg) =&gt; console.log("message:", msg.toString()));
                         </div>
                         <div class="part-body" id="body-6-the-tcp-connection-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q6</b>
 <p class="worked-q">Under load your service logs "cannot assign requested address" when calling an internal API. Nothing is wrong with the API. What is happening?</p>
 <p>Your process is opening a new TCP connection per request and closing it. Each close leaves a <code>TIME_WAIT</code> holding that four-tuple for around a minute. Since the destination IP and port are fixed, the only variable is your source port, and Linux offers roughly 28,000 of them — so at more than about 470 new connections per second you run out. The right fix is <strong>connection pooling / keep-alive</strong>, which turns 470 connections per second into a handful held open. Widening <code>ip_local_port_range</code> is a stopgap that buys you a small multiple, not a solution.</p>
 <div class="code-tabs" data-label="Answer — pool the connections">
@@ -840,7 +840,7 @@ sysctl -w net.ipv4.ip_local_port_range="10240 65535"
                         </div>
                         <div class="part-body" id="body-8-flow-and-congestion-control-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q7</b>
 <p class="worked-q">Two data centres are connected by a 1 Gbit/s link with 80 ms RTT. A single <code>scp</code> transfer only reaches 6 Mbit/s. The link is not busy. Why?</p>
 <p>Compute the bandwidth-delay product: 1 Gbit/s × 0.08 s = 10 MB. To keep that pipe full a sender must have <strong>10 MB in flight</strong>. A default 64 KB window gives 64 KB ÷ 0.08 s ≈ 6.5 Mbit/s — which matches the observed number exactly. Nothing is broken; the window is the bottleneck. Fix it by enabling window scaling and raising the socket buffer limits, or sidestep it with parallel streams. Note also that a <em>single</em> lost packet on such a path is brutal: recovering a large window one segment per 80 ms RTT takes minutes.</p>
 <div class="code-tabs" data-label="Answer — size the window to the pipe">
@@ -937,7 +937,7 @@ ss -ti dst 10.20.0.9 | grep -E 'cwnd|rtt|send'
                         </div>
                         <div class="part-body" id="body-9-dns-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q8</b>
 <p class="worked-q">You point a domain at a new server. Some users reach it immediately, others get the old one for hours. Nothing is wrong with either server. Explain.</p>
 <p>Caching, at several independent levels. Each resolver holds the old record until <em>its</em> copy's TTL expires, and its countdown started whenever <em>it</em> asked — so different users expire at different moments. Some clients are worse: an old JVM caches successful lookups forever by default, and browsers keep their own cache. This is why "DNS propagation" is a misleading phrase; nothing propagates, records simply expire at different times. The fix is planning, not force: lower the TTL in advance and <strong>keep the old server running until the longest TTL has passed</strong>.</p>
 <div class="code-tabs" data-label="Answer — see exactly what each layer believes">
@@ -1064,7 +1064,7 @@ for _ in range(3):
                         </div>
                         <div class="part-body" id="body-11-tls-and-https-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q9</b>
 <p class="worked-q">A certificate works in your browser but your service rejects it with "unable to get local issuer certificate". Both machines trust the same CA. What is different?</p>
 <p>The server is not sending the full chain. Browsers hide this: when an intermediate is missing they quietly fetch it using the AIA extension, so the page loads. Most libraries do not — they check the chain exactly as presented and fail. So the certificate is fine and the trust store is fine; the <strong>server's bundle is incomplete</strong>. Fix it on the server by concatenating the leaf and every intermediate (never the root) into the chain file, and verify with a client that does not do you any favours.</p>
 <div class="code-tabs" data-label="Answer — inspect the chain as presented">
@@ -1204,7 +1204,7 @@ with socket.create_connection(("example.com", 443), timeout=3) as raw:
                         </div>
                         <div class="part-body" id="body-13-debugging-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q10</b>
 <p class="worked-q">"The API is slow." Give the sequence of commands that narrows this to a layer in under two minutes.</p>
 <p>Work upward, and let each answer eliminate a whole class of causes. Name resolution first, because a slow DNS lookup is invisible in application logs. Then reachability and RTT, to separate network latency from server time. Then the port itself, to distinguish refused from filtered. Then a full HTTP timing breakdown, which splits DNS, connect, TLS and server processing into separate numbers — and at that point the answer is usually obvious. Only then look at retransmissions.</p>
 <div class="code-tabs" data-label="Answer — the two-minute ladder">

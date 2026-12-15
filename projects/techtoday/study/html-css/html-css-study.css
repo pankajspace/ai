@@ -406,6 +406,11 @@ blockquote p:last-child {
     color: #f1f5f9;
 }
 
+.worked > b:first-child + .worked-q {
+    display: inline;
+    margin-inline-start: 0.5em;
+}
+
 .worked p,
 .worked ol,
 .worked ul {

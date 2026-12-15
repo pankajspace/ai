@@ -207,7 +207,7 @@ print(&quot;bytes written:&quot;, written)      # bytes written: 19
                         </div>
                         <div class="part-body" id="body-1-what-an-os-does-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q1</b>
 <p class="worked-q">Why is <code>write()</code> of 1 byte in a loop 1,000 times dramatically slower than one <code>write()</code> of 1,000 bytes?</p>
 <p>Every <code>write()</code> syscall traps from user mode (ring 3) into kernel mode (ring 0), validates the file descriptor and buffer pointer, copies bytes into the page cache, and returns. Doing that 1,000 times pays the ~1–2 µs privilege-crossing tax 1,000 times instead of once. Standard libraries (<code>stdio</code> in C, <code>BufferedWriter</code> in Python) batch small writes in user-space RAM and flush them in one syscall.</p>
 <div class="code-tabs" data-label="Answer — measuring buffered vs unbuffered writes">
@@ -300,7 +300,7 @@ strace -c echo hello
                         </div>
                         <div class="part-body" id="body-2-processes-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q2</b>
 <p class="worked-q">What does a <code>fork()</code> + <code>exec()</code> + <code>wait()</code> program print, and why does <code>fork()</code> return twice?</p>
 <p><code>fork()</code> duplicates the calling process&#x27;s execution context, so it returns once in the parent (with the child&#x27;s positive PID) and once in the child (with <code>0</code>). Both halves resume from the exact next line. The child calls <code>execvp</code> to replace its image with the target program; the parent calls <code>waitpid</code> to block until the child exits and reap its status.</p>
 <div class="code-tabs" data-label="Answer — fork, exec and wait">
@@ -400,7 +400,7 @@ int main(void) {
                         </div>
                         <div class="part-body" id="body-3-threads-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q3</b>
 <p class="worked-q">Two threads each increment a shared counter 100,000 times. What is the final value, and how do you guarantee 200,000?</p>
 <p>Without a lock, almost never 200,000. <code>counter += 1</code> is not one instruction — it is load, add, store, and a thread can be preempted between any two of them. Both threads read the same old value, both add one, both write the same new value, and one increment vanishes. Wrapping the critical section in a mutex makes the three steps indivisible.</p>
 <div class="code-tabs" data-label="Answer — the race, and the fix">
@@ -524,7 +524,7 @@ print(&quot;SJF  avg wait:&quot;, avg_wait(sorted(jobs, key=lambda x: x[1])))  #
                         </div>
                         <div class="part-body" id="body-4-cpu-scheduling-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q4</b>
 <p class="worked-q">Your service&#x27;s p99 latency is terrible but every CPU sits at 40%. Where is the time going?</p>
 <p>Idle CPU with bad latency means your requests are not waiting for the CPU — they are in <strong>waiting</strong>, not <strong>ready</strong>. Something blocking is in the path: a synchronous disk write, a downstream call, a lock held across I/O, or a connection pool with fewer slots than concurrent requests. The scheduler is not your problem; find the blocking call.</p>
 <div class="code-tabs" data-label="Answer — looking at thread states on Linux">
@@ -630,7 +630,7 @@ demo()
                         </div>
                         <div class="part-body" id="body-5-address-space-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q5</b>
 <p class="worked-q">Why is address <code>0x0</code> (<code>NULL</code>) deliberately left unmapped in every process&#x27;s address space?</p>
 <p>So that dereferencing an uninitialised or null pointer immediately causes a hardware page fault that the kernel turns into <code>SIGSEGV</code>, crashing loudly at the exact bug site instead of silently reading or corrupting valid code or data at address zero.</p>
 <div class="code-tabs" data-label="Answer — viewing a process&#x27;s real memory segments on Linux">
@@ -717,7 +717,7 @@ print(f&quot;vpn={hex(vpn)} offset={hex(offset)}&quot;)   # vpn=0x12 offset=0x34
                         </div>
                         <div class="part-body" id="body-6-virtual-memory-and-paging-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q6</b>
 <p class="worked-q">Your process shows 12 GB of virtual memory (<code>VSZ</code>) but the machine has 8 GB of RAM and is not swapping. How?</p>
 <p>Because virtual size (<code>VSZ</code>) counts <em>reservations</em>, and resident size (<code>RSS</code>) counts real physical frames currently mapped in RAM. Allocated-but-untouched pages, memory-mapped files, and shared libraries all inflate <code>VSZ</code>. Only <code>RSS</code> consumes RAM — and even <code>RSS</code> over-counts shared pages, which is why <code>PSS</code> (Proportional Set Size) is more accurate.</p>
 <div class="code-tabs" data-label="Answer — proving lazy allocation with `mmap`">
@@ -815,7 +815,7 @@ print(&quot;row_sum:&quot;, row_sum)        # row_sum: 10000
                         </div>
                         <div class="part-body" id="body-7-memory-hierarchy-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q7</b>
 <p class="worked-q">Why can iterating over a 2D array column-by-column be 5–10× slower than row-by-row in C?</p>
 <p>In C, 2D arrays are stored in row-major order, so <code>a[r][c]</code> and <code>a[r][c+1]</code> sit side by side inside the same 64-byte cache line. Scanning row-by-row gets 15 free cache hits after every 1 miss. Scanning column-by-column jumps by an entire row stride on every step, causing a cache miss on almost every single element.</p>
 <div class="code-tabs" data-label="Answer — inspecting cache sizes on Linux">
@@ -916,7 +916,7 @@ print(&quot;handled:&quot;, done)           # handled: [0, 1, 2, 3]
                         </div>
                         <div class="part-body" id="body-8-synchronisation-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q8</b>
 <p class="worked-q">Why must a producer–consumer queue be bounded — why not let the producer run free?</p>
 <p>Because an unbounded queue converts a throughput mismatch into a memory leak. If the producer is even 1% faster than the consumer, the queue grows without limit until the OOM killer terminates the process — far from the actual bug. A bounded buffer turns that into <strong>back-pressure</strong>: the producer blocks, the slowdown propagates upstream, and the system degrades gracefully instead of collapsing.</p>
 <div class="code-tabs" data-label="Answer — bounded buffer with back-pressure in C">
@@ -1039,7 +1039,7 @@ print(&quot;ordered:&quot;, transfer(lock_b, lock_a))   # ordered: ok
                         </div>
                         <div class="part-body" id="body-9-deadlock-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q9</b>
 <p class="worked-q">How do you debug a deadlocked production service, and what are the four classic strategies for dealing with deadlock?</p>
 <p>First capture a thread dump to see the wait-for cycle. The four strategies are: (1) <strong>Prevention</strong> — break one Coffman condition (e.g., global lock ordering breaks circular wait); (2) <strong>Avoidance</strong> — Banker&#x27;s algorithm checks safety before granting (§28); (3) <strong>Detection &amp; recovery</strong> — let it happen, find the cycle, abort a victim (used by databases); (4) <strong>Ostrich algorithm</strong> — ignore rare deadlocks and let the operator restart (used by general-purpose OSes).</p>
 <div class="code-tabs" data-label="Answer — deadlock-free lock acquisition with `try_lock` backoff">
@@ -1130,7 +1130,7 @@ os.close(r)
                         </div>
                         <div class="part-body" id="body-10-ipc-basics-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q10</b>
 <p class="worked-q">What actually happens when you type <code>ls | wc -l</code> in a shell?</p>
 <p>The shell calls <code>pipe()</code> to allocate a kernel buffer with read and write descriptors, then forks twice. In child 1 it calls <code>dup2(w, 1)</code> so <code>stdout</code> points to the pipe, closes both pipe descriptors, and <code>exec</code>s <code>ls</code>. In child 2 it calls <code>dup2(r, 0)</code> so <code>stdin</code> points to the pipe, closes both, and <code>exec</code>s <code>wc -l</code>. Finally, the parent closes both ends and <code>wait</code>s on both children.</p>
 <div class="code-tabs" data-label="Answer — building a pipeline by hand">
@@ -1251,7 +1251,7 @@ with tempfile.TemporaryDirectory() as d:
                         </div>
                         <div class="part-body" id="body-11-files-and-file-systems-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q11</b>
 <p class="worked-q">You delete a 40 GB log file with <code>rm</code>, but <code>df</code> still shows the disk 100% full. Why, and how do you reclaim the space?</p>
 <p>Because <code>rm</code> removes a directory entry (name), dropping the inode&#x27;s link count to 0, while the daemon&#x27;s open file descriptor keeps the inode&#x27;s in-memory reference count above 0. Restart or signal the daemon to reopen its logs — or, if you cannot restart it, truncate the open descriptor via <code>/proc/&lt;pid&gt;/fd/&lt;n&gt;</code>.</p>
 <div class="code-tabs" data-label="Answer — finding and reclaiming deleted-but-open files on Linux">
@@ -1343,7 +1343,7 @@ sel.close(); os.close(r); os.close(w)
                         </div>
                         <div class="part-body" id="body-12-io-and-interrupts-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q12</b>
 <p class="worked-q">Why can a single-threaded <code>nginx</code> or Node.js server handle 100,000 concurrent connections when a thread-per-connection server struggles?</p>
 <p>Because most connections are idle (waiting on network bytes). With <code>epoll</code>/<code>kqueue</code>, one thread registers all 100,000 sockets with the kernel and sleeps until the kernel hands back only the handful of sockets that actually have bytes ready — avoiding 100,000 thread stacks and constant context switching.</p>
 <div class="code-tabs" data-label="Answer — checking interrupt rates on Linux">
@@ -1464,7 +1464,7 @@ unshare --fork --pid --mount-proc bash -c &#x27;echo &quot;My PID inside namespa
                         </div>
                         <div class="part-body" id="body-13-vms-and-containers-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q13</b>
 <p class="worked-q">Why is a container not a security boundary in the same way a VM is?</p>
 <p>Because every container on a host makes syscalls directly to the <em>same host kernel</em>. One kernel vulnerability reachable through a syscall is a route out of every container on that machine. A VM guest would have to break its guest kernel <em>and</em> escape the hypervisor. That is why Firecracker microVMs, Kata Containers, and gVisor exist for untrusted multi-tenant workloads (§44).</p>
 <div class="code-tabs" data-label="Answer — inspecting a container&#x27;s namespaces and cgroup limit on Linux">

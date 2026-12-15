@@ -187,7 +187,7 @@ print(f&quot;monthly downtime:   {downtime_mins:.1f} min&quot;)   # monthly down
             </div>
             <div class="part-body" id="body-1-the-third-outcome-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q1</b>
 <p class="worked-q">A checkout service calls four downstream microservices synchronously, each with a 99.9% SLA. Product asks why checkout only hit 99.6% availability this month. Explain why and what you would change.</p>
 <p>When calls are chained synchronously, availability multiplies: <code>0.999^4 = 99.60%</code>, turning 43 minutes of monthly downtime per service into 172.5 minutes for the user. Worse, tail latencies add: a user&#x27;s request is slow whenever <em>any</em> of the four hits its p99. The fix is architectural, not tuning timeouts: remove non-critical dependencies (recommendations, analytics, email) from the synchronous request path by publishing an event or degrading gracefully with cached defaults.</p>
 </div>
@@ -253,7 +253,7 @@ print(&quot;async (user_wait, bg_work):&quot;, async_checkout({&quot;charge&quot
             </div>
             <div class="part-body" id="body-2-sync-vs-async-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q2</b>
 <p class="worked-q">A user uploads a profile photo. What happens synchronously, and what happens asynchronously?</p>
 <p>Split by what the user must see before the request can return. They must see that the upload <em>succeeded</em> — so storing the original file in object storage, updating the user record to <code>processing</code>, and returning <code>202 Accepted</code> with the original URL is synchronous. Everything derived from it is asynchronous: generating five thumbnail sizes, running content moderation, stripping EXIF metadata, and notifying followers. The key product decision is the intermediate state: serve the original scaled in CSS or show a shimmer until the thumbnail event lands.</p>
 <div class="code-tabs" data-label="Answer — synchronous upload fast-path with async fan-out">
@@ -393,7 +393,7 @@ query {
             </div>
             <div class="part-body" id="body-3-rest-grpc-graphql-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q3</b>
 <p class="worked-q">You are building a new e-commerce platform with a web storefront, mobile apps, public partner webhooks/APIs, and 12 internal backend services. Which API style goes where?</p>
 <p>Use <strong>REST + JSON</strong> for the public partner API (universal tooling, HTTP caching, no SDK required). Use <strong>gRPC + Protobuf</strong> for internal east-west calls between the 12 backend services (strict contracts, low serialization CPU, built-in deadline propagation, streaming). Put a <strong>GraphQL</strong> (or BFF) aggregation layer at the edge for the web and mobile clients if their screen data shapes diverge rapidly, backed by DataLoader and query-depth limits.</p>
 </div>
@@ -461,7 +461,7 @@ print(&quot;least-conn pick:&quot;, pick_least_conn(pool))   # least-conn pick: 
             </div>
             <div class="part-body" id="body-4-discovery-and-load-balancing-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q4</b>
 <p class="worked-q">Your p50 latency is healthy after a deploy, but p99 tripled. Every instance passes its health check. What is your first hypothesis?</p>
 <p>One instance (or a small subset) is <em>grey failing</em> — alive enough to pass a shallow <code>/healthz</code>, but slow due to noisy neighbours, CPU throttling, or a degraded connection pool. With round robin, that single instance receives <code>1/N</code> of all requests, leaving the median untouched while spiking p99. Check per-instance latency histograms, switch from round robin to least-connections (or EWMA), and add <strong>outlier detection</strong> to eject instances whose latency or error rate diverges from peers.</p>
 </div>
@@ -534,7 +534,7 @@ print(call_hop(&quot;shipping&quot;, 100, deadline_ms=500, now_ms=470))  # shipp
             </div>
             <div class="part-body" id="body-5-timeouts-and-deadlines-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q5</b>
 <p class="worked-q">Service A has a 500 ms timeout calling Service B. Service B has a 2,000 ms timeout calling the database. During a DB slowdown, B&#x27;s CPU spikes to 100% even though A is returning 504s in 500 ms. Why?</p>
 <p>Service B does not know A gave up at 500 ms. For the remaining 1,500 ms, B keeps holding DB connections, running queries, and serializing responses for a dead socket — while A&#x27;s retries pile new requests on top. Fix it by propagating A&#x27;s remaining budget (<code>grpc-timeout</code> or <code>X-Request-Deadline-Ms</code>), cancelling DB queries when the context cancels, and ensuring downstream timeouts are strictly shorter than upstream ones.</p>
 </div>
@@ -604,7 +604,7 @@ for attempt in range(4):
             </div>
             <div class="part-body" id="body-6-retries-and-backoff-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q6</b>
 <p class="worked-q">Write a retry helper that implements exponential backoff with full jitter and refuses to retry non-retryable HTTP status codes.</p>
 <p>Check the status code against an explicit allow-list (<code>408, 429, 500, 502, 503, 504</code>), honour <code>Retry-After</code> if present, compute <code>window = min(cap, base * 2 ** attempt)</code>, and sleep <code>random(0, window)</code>.</p>
 <div class="code-tabs" data-label="Answer — retry helper with full jitter and status guard">
@@ -710,7 +710,7 @@ print(create_charge(&quot;k-101&quot;, {&quot;amount&quot;: 900}))   # (422, &#x
             </div>
             <div class="part-body" id="body-7-idempotency-keys-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q7</b>
 <p class="worked-q">Why is <code>UPDATE accounts SET balance = balance - 10</code> dangerous under retries, and how do you make it safe?</p>
 <p>A relative delta is non-idempotent: if the first call commits and the response drops, the retry subtracts another 10. Make it safe either by using an idempotency key inserted atomically into a <code>ledger_entries (idempotency_key UNIQUE)</code> table in the same transaction as the balance update, or by deriving balances from an immutable ledger keyed by unique transaction IDs.</p>
 </div>
@@ -784,7 +784,7 @@ print(cb.record(False), cb.record(False), cb.record(True))   # CLOSED OPEN CLOSE
             </div>
             <div class="part-body" id="body-8-circuit-breakers-and-bulkheads-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q8</b>
 <p class="worked-q">Your recommendations service is down, and now the entire product page is timing out. Walk through the four layers that should have prevented this.</p>
 <p>First, a <strong>short timeout</strong> (e.g. 200 ms) so hanging calls release workers quickly. Second, a <strong>bulkhead</strong> capping recommendations at ~20% of the worker/connection pool so it can never starve checkout or product details. Third, a <strong>circuit breaker</strong> that opens once failure rates spike, stopping traffic to the sick service. Fourth, a <strong>fallback</strong> (cached popular items or hiding the carousel) — because recommendations is a <em>non-critical</em> dependency and should be structurally incapable of breaking a critical page.</p>
 </div>
@@ -859,7 +859,7 @@ print(&quot;topic subs:&quot;, topic_subs)         # topic subs: {&#x27;billing&
             </div>
             <div class="part-body" id="body-9-queues-and-topics-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q9</b>
 <p class="worked-q">You have an <code>order.placed</code> event that must trigger billing, warehouse picking, and analytics. Should you use one queue, three queues behind a topic, or a log?</p>
 <p>Never use a single shared queue — the three services would steal messages from each other. Use either <strong>pub/sub fan-out</strong> (one topic fanning into three per-service queues, such as SNS → SQS) or a <strong>log</strong> (one Kafka topic with three distinct consumer groups). Each service then scales its own competing consumers independently without affecting the others.</p>
 </div>
@@ -948,7 +948,7 @@ print(&quot;dlq:&quot;, dlq)   # dlq: [&#x27;m1&#x27;]
             </div>
             <div class="part-body" id="body-10-delivery-and-ordering-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q10</b>
 <p class="worked-q">A Kafka consumer crashes every time it reads a malformed JSON message at offset 9,412, halting the entire partition. How do you prevent one bad message from stalling 100,000 good ones?</p>
 <p>Classify errors into <strong>transient</strong> (network/DB blip → retry with bounded backoff) and <strong>permanent</strong> (deserialization/schema error → never retry in-place). After <code>N</code> attempts (or immediately on permanent errors), publish the raw bytes, headers, and stack trace to a <strong>Dead Letter Topic</strong> and commit the offset so the partition advances. Alert on DLQ depth &gt; 0 and provide a redrive tool once the bug is fixed.</p>
 </div>
@@ -1014,7 +1014,7 @@ print(&quot;orders:&quot;, len(db_orders), &quot;unpublished outbox:&quot;, sum(
             </div>
             <div class="part-body" id="body-11-dual-write-and-outbox-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q11</b>
 <p class="worked-q">Why can&#x27;t you wrap a Postgres <code>INSERT</code> and a Kafka <code>produce()</code> in a single <code>try/except</code> block to keep them consistent?</p>
 <p>Because <code>try/except</code> only catches exceptions inside a live process; it cannot survive a SIGKILL, OOM, or network timeout after the first system commits. If Postgres commits and the pod dies before Kafka acks, the event is lost. If Kafka acks first and Postgres rolls back, downstream services act on phantom data. The <strong>Transactional Outbox</strong> collapses both writes into one local Postgres transaction.</p>
 </div>
@@ -1091,7 +1091,7 @@ print(run_saga(&quot;book_courier&quot;), log)
             </div>
             <div class="part-body" id="body-12-sagas-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q12</b>
 <p class="worked-q">In an e-commerce checkout saga (reserve inventory, authorize payment, send confirmation email), what order should the steps run in and why?</p>
 <p>Put <strong>reserve inventory</strong> first (easy to release), <strong>authorize/charge payment</strong> second (the pivot transaction — once charged, you can still refund if needed, or retry fulfillment), and <strong>send confirmation email</strong> last (non-compensatable; you can never un-send an email). Every step and compensation must be idempotent so retries on timeout never double-charge or double-release.</p>
 </div>
@@ -1163,7 +1163,7 @@ print(replay_sse(1))   # [&#x27;id: 2\ndata: picked_up\n&#x27;, &#x27;id: 3\ndat
             </div>
             <div class="part-body" id="body-13-polling-sse-websockets-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q13</b>
 <p class="worked-q">A food-delivery app shows live order status (&quot;preparing&quot;, &quot;picked up&quot;, &quot;2 minutes away&quot;) to 2 million concurrent users. Would you choose polling, SSE, or WebSockets?</p>
 <p>Choose <strong>SSE</strong>. Traffic is strictly server → client, so WebSockets add unnecessary protocol complexity (custom heartbeats, acks, reconnect logic), while 5-second polling would create 400,000 req/s of mostly empty responses. Assign each order event a monotonic <code>id</code>, keep a short backlog for <code>Last-Event-ID</code> resume when phones enter tunnels, fan out across nodes via a pub/sub backplane, send <code>: keepalive</code> comments every 15 s, and jitter the <code>retry:</code> delay so deploys do not cause a thundering herd.</p>
 </div>
@@ -1231,7 +1231,7 @@ print(start_job(&quot;stmt-2026-u9&quot;))   # (202, {&#x27;job_id&#x27;: &#x27;
             </div>
             <div class="part-body" id="body-14-webhooks-and-async-request-reply-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q14</b>
 <p class="worked-q">A &quot;Download Annual Statement&quot; endpoint takes 3 minutes to generate a PDF, times out at the load balancer, and causes duplicate jobs when users click twice. Redesign it.</p>
 <p>Split submission from completion: <code>POST /statements</code> requires an <code>Idempotency-Key</code>, creates a durable job row + outbox event in one transaction, and immediately returns <code>202 Accepted</code> with <code>Location: /jobs/{id}</code> and <code>Retry-After: 5</code>. A background worker builds the PDF and uploads it to object storage. <code>GET /jobs/{id}</code> returns progress until done, then responds <code>303 See Other</code> pointing to a signed download URL.</p>
 <div class="code-tabs" data-label="Answer — idempotent job submission + status endpoint">
@@ -1394,7 +1394,7 @@ print(&quot;broker event:&quot;, classify_call(False, False, False)) # broker ev
             </div>
             <div class="part-body" id="body-16-coupling-spectrum-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q15</b>
 <p class="worked-q">Service A publishes an event to Kafka and then blocks polling a Redis key until Service B processes it and writes a result. What coupling did this actually remove?</p>
 <p>Almost none. Spatial coupling is slightly looser, but temporal and failure coupling are still 100% present — if Service B is down or lagging, Service A still times out and fails. Worse, you added broker latency, Redis polling load, and harder tracing. If the caller genuinely cannot proceed without the answer, a direct synchronous RPC with a strict deadline is simpler and faster.</p>
 </div>
@@ -1467,7 +1467,7 @@ print(&quot;HTTP/2 total &amp; first-small:&quot;, simulate_http2([200, 10, 10, 
             </div>
             <div class="part-body" id="body-17-transports-deep-dive-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q16</b>
 <p class="worked-q">You migrated an internal service from REST/HTTP/1.1 to gRPC/HTTP/2 on Kubernetes. After autoscaling from 4 pods to 12 during peak traffic, the 8 new pods sit at 0% CPU while the original 4 melt down. Why?</p>
 <p>Kubernetes <code>ClusterIP</code> services use <code>iptables</code>/IPVS at Layer 4 (per-TCP-connection load balancing). HTTP/1.1 opened new connections frequently enough to spread load; HTTP/2 opens one persistent TCP connection per client and multiplexes thousands of RPCs over it. The 8 new pods never get existing connections. Fix it by using a headless service with client-side gRPC round-robin, an L7 mesh/proxy (Envoy), or configuring gRPC <code>MaxConnectionAge</code> (e.g. 5 minutes) with jitter so clients smoothly rebalance.</p>
 </div>
@@ -1540,7 +1540,7 @@ print(&quot;varint(150000):&quot;, encode_varint(150000).hex())# varint(150000):
             </div>
             <div class="part-body" id="body-18-serialization-formats-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q17</b>
 <p class="worked-q">When would you pick Avro over Protobuf, and when would you pick FlatBuffers over both?</p>
 <p>Pick <strong>Avro</strong> for append-only analytical event streams (Kafka → Parquet/Iceberg) where you already run a Schema Registry and want dynamic schema resolution without generating code for every Hadoop/Spark consumer. Pick <strong>FlatBuffers</strong> (or Cap&#x27;n Proto) when parsing latency and GC allocations are the bottleneck — e.g. game servers, high-frequency trading, or reading one field out of a 5 MB cached object without deserializing the whole blob.</p>
 </div>
@@ -1608,7 +1608,7 @@ print(check_backward({&quot;id&quot;, &quot;total&quot;}, {&quot;id&quot;, &quot
             </div>
             <div class="part-body" id="body-19-schema-evolution-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q18</b>
 <p class="worked-q">You need to rename <code>user_name</code> (string) to <code>full_name</code> (string) on a high-traffic Kafka topic with 14 downstream consumer teams. How do you ship this with zero downtime?</p>
 <p>Run an <strong>Expand-and-Contract</strong> migration across three deploys: (1) Expand the schema by adding optional <code>full_name</code> and update producers to dual-write both <code>user_name</code> and <code>full_name</code>; (2) Migrate all 14 consumer teams to read <code>full_name</code> (falling back to <code>user_name</code> during replay); (3) Once metrics confirm zero readers depend on <code>user_name</code> and retention has aged out old records, stop writing <code>user_name</code> and reserve its tag.</p>
 </div>
@@ -1677,7 +1677,7 @@ print(deprecation_headers(&quot;Wed, 01 Jul 2027 00:00:00 GMT&quot;, &quot;/v2/o
             </div>
             <div class="part-body" id="body-20-api-versioning-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q19</b>
 <p class="worked-q">How do you sunset <code>/v1/orders</code> when 3% of traffic still calls it and you don&#x27;t know which partner integrations own those keys?</p>
 <p>First, attribute every <code>v1</code> request to an API key / client ID in metrics and logs. Second, attach <code>Deprecation: true</code>, <code>Sunset</code>, and <code>Link</code> headers to every <code>v1</code> response and email the mapped account owners 90/60/30 days out. Third, run announced 15-minute <strong>scream tests</strong> (returning <code>410 Gone</code> during business hours with a migration link) so unmonitored scripts surface while engineers are awake, before permanently disabling <code>v1</code>.</p>
 </div>
@@ -1753,7 +1753,7 @@ print(&quot;N+1 queries:&quot;, fetch_without_loader(orders), &quot;DataLoader q
             </div>
             <div class="part-body" id="body-21-rest-grpc-graphql-internals-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q20</b>
 <p class="worked-q">Why does gRPC send its status code in HTTP/2 trailers instead of the HTTP status line?</p>
 <p>In server-streaming or bidirectional-streaming RPCs, the server sends HTTP <code>200 OK</code> headers as soon as the stream opens and begins emitting messages. If the database fails on message #400, it is too late to change the HTTP status header — so HTTP/2 <strong>trailers</strong> carry <code>grpc-status</code> and <code>grpc-message</code> at the very end of the stream.</p>
 </div>
@@ -1822,7 +1822,7 @@ print(&quot;user:99 -&gt;&quot;, ring_lookup(nodes, &quot;user:99&quot;))   # us
             </div>
             <div class="part-body" id="body-22-discovery-and-lb-internals-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q21</b>
 <p class="worked-q">Explain why Power of Two Choices (P2C) often outperforms global least-connections in a distributed microservices fleet.</p>
 <p>Global least-connections requires either a central proxy that sees every request or stale metrics shared across clients; when 200 callers independently pick the &quot;least loaded&quot; pod, they all stampede onto the same newly-booted pod simultaneously. P2C picks two candidates at random per request and chooses the less loaded one, eliminating herd stampedes while still avoiding slow or overloaded pods in <code>O(1)</code> time.</p>
 </div>
@@ -1889,7 +1889,7 @@ print(&quot;full keys:&quot;, len(full_product), &quot;mobile keys:&quot;, len(m
             </div>
             <div class="part-body" id="body-23-gateways-bff-mesh-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q22</b>
 <p class="worked-q">A 12-person startup with 6 Node.js services asks if they should adopt Istio for their service mesh. What do you advise?</p>
 <p>Advise <strong>no</strong> for now. With 6 services in a single language, a shared 200-line internal HTTP/gRPC client library + Kubernetes Ingress/API Gateway gives 90% of the benefits (timeouts, tracing, retries) with almost zero operational overhead. Adopt a service mesh when you have polyglot services, strict compliance mandates for automated east-west mTLS rotation, or enough teams that upgrading client libraries across the fleet becomes impossible.</p>
 </div>
@@ -1968,7 +1968,7 @@ print(&quot;93.184.216.34 safe?&quot;, is_safe_webhook_ip(&quot;93.184.216.34&qu
             </div>
             <div class="part-body" id="body-24-service-security-zero-trust-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q23</b>
 <p class="worked-q">Your webhook delivery service checks that the user-supplied URL starts with <code>https://</code> and does not contain <code>localhost</code> or <code>169.254.169.254</code>. A penetration tester still reads your AWS IAM role credentials. How did they bypass it, and how do you fix it?</p>
 <p>String-matching URLs is trivially bypassed via HTTP <code>302</code> redirects to <code>http://169.254.169.254</code>, IPv6/decimal IP encodings (<code>http://2852039166/</code>), or a custom domain (<code>evil.example</code>) whose DNS A-record points to <code>169.254.169.254</code>. Fix it at the network layer: run webhook workers in an isolated egress subnet/proxy with zero route to VPC/metadata IPs, disable automatic redirects (or re-validate every hop), enforce IMDSv2 on cloud instances, and validate the <em>resolved</em> IP right before opening the socket.</p>
 </div>
@@ -2035,7 +2035,7 @@ print(f&quot;100 shards slow prob: {fanout_slow_prob(100):.1%}&quot;)   # 100 sh
             </div>
             <div class="part-body" id="body-25-deadline-propagation-hedging-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q24</b>
 <p class="worked-q">Your search endpoint queries 40 shards in parallel. Every shard has p50 = 15 ms and p99 = 180 ms, yet the aggregate search p99 is 210 ms and p50 is 85 ms. How do you bring p99 down?</p>
 <p>Combine three techniques: (1) <strong>Hedged requests</strong> fired at shard p95 (~40 ms) to a secondary replica, gated by a 5% hedge budget; (2) <strong>Partial results</strong> — return the top documents from the 39 shards that answered within 100 ms rather than blocking on the 1 straggler; (3) <strong>Canary/pre-warm</strong> connections and use P2C/EWMA load balancing to avoid GC-paused replicas.</p>
 </div>
@@ -2115,7 +2115,7 @@ print(&quot;healthy:&quot;, aimd_limit(10, 30), &quot;congested:&quot;, aimd_lim
             </div>
             <div class="part-body" id="body-26-retry-budgets-and-shedding-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q25</b>
 <p class="worked-q">A 15-second database lock stall caused your API service to saturate. The database recovered 20 minutes ago, yet your API is still stuck at 100% CPU and 95% timeouts. Explain this metastable failure and how to break it.</p>
 <p>During the 15-second stall, clients timed out and retried, filling the API&#x27;s queues and connection pools. Once the DB recovered, the API kept spending 100% of its CPU processing <em>already-timed-out</em> requests from the back of its FIFO queue while fresh retries refilled the queue — a self-sustaining metastable state. Short-term fix: shed 50% of traffic at the gateway for 30 seconds to drain queues. Permanent fix: propagate deadlines, enforce a 10% retry budget, and add adaptive concurrency + CoDel queue shedding.</p>
 </div>
@@ -2190,7 +2190,7 @@ print(begin_op(&quot;k1&quot;))                                  # REPLAY:ch_99
             </div>
             <div class="part-body" id="body-27-idempotency-internals-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q26</b>
 <p class="worked-q">Your payment handler crashes right after Stripe charges the card, before saving <code>COMPLETED</code> to your local idempotency table. Walk through what happens when the client retries 5 seconds later.</p>
 <p>If the lease has expired (or after the lease expires), the retry sees <code>IN_PROGRESS</code> with an expired lease, re-acquires the lease, and calls Stripe again with the <strong>exact same <code>Idempotency-Key</code></strong>. Stripe recognizes the key, returns the original <code>ch_...</code> charge object without charging a second time, and your handler saves <code>COMPLETED</code> and returns <code>200 OK</code> to the client.</p>
 </div>
@@ -2253,7 +2253,7 @@ print(f&quot;error rate: {err_rate:.0%}, trip? {err_rate &gt;= 0.5}&quot;)   # e
             </div>
             <div class="part-body" id="body-28-breakers-and-health-checks-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q27</b>
 <p class="worked-q">During a 10-second Redis failover, all 40 pods of your stateless API entered <code>CrashLoopBackOff</code> and stayed down for 8 minutes after Redis recovered. What caused it?</p>
 <p>The API&#x27;s <code>livenessProbe</code> pinged Redis. When Redis failed over, all 40 pods failed liveness and Kubernetes killed them simultaneously. When they restarted, 40 cold JVM/Python processes hit the database and Redis at once, exhausting CPU and failing startup probes repeatedly. Remove Redis from <code>livenessProbe</code> (keep liveness strictly local to the process event loop) and handle Redis unavailability via circuit breakers and fallbacks.</p>
 </div>
@@ -2332,7 +2332,7 @@ print(&quot;5 consumers:&quot;, assign_partitions(4, [&quot;c1&quot;, &quot;c2&q
             </div>
             <div class="part-body" id="body-29-log-based-streaming-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q28</b>
 <p class="worked-q">Your Kafka topic has 12 partitions, 12 consumers, and consumer lag is growing steadily. Scaling from 12 to 24 pods did nothing. Why, and what are your options?</p>
 <p>Each partition can only be owned by one consumer in a consumer group, so pods 13–24 are idle. Your options: (1) Increase partition count (note: changing partition count breaks key-to-partition hashing for in-flight ordering, so do it carefully); (2) Parallelize <em>within</em> a consumer by partitioning work in-memory by key across worker goroutines/threads while committing offsets only after contiguous sequences finish (the Confluent Parallel Consumer pattern); (3) Optimize batching/I/O per record.</p>
 </div>
@@ -2403,7 +2403,7 @@ print(consume_credit(&quot;ev-1&quot;, 50))   # (150, &#x27;deduped&#x27;)
             </div>
             <div class="part-body" id="body-30-delivery-ordering-replay-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q29</b>
 <p class="worked-q">A team enabled Kafka <code>isolation.level=read_committed</code> and <code>enable.idempotence=true</code>, believing their payment consumer now has end-to-end exactly-once processing with Stripe. Why are customers still getting double-charged occasionally?</p>
 <p>Kafka&#x27;s transactional EOS only spans writes <em>inside</em> Kafka. Stripe is an external system outside the Kafka transaction: if the consumer calls Stripe (succeeds) and crashes before committing its Kafka offset, the next consumer reads the same offset and calls Stripe again. Fix it by passing <code>event_id</code> (or <code>order_id</code>) as Stripe&#x27;s <code>Idempotency-Key</code>.</p>
 </div>
@@ -2474,7 +2474,7 @@ print(s.send(&quot;a&quot;), s.send(&quot;b&quot;), s.send(&quot;c&quot;))   # S
             </div>
             <div class="part-body" id="body-31-backpressure-flow-control-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q30</b>
 <p class="worked-q">Your Node.js Kafka consumer uses <code>forEach</code> with unawaited async calls to process messages faster. Under a traffic spike, the pod OOM-kills every 4 minutes. Why?</p>
 <p>Firing unawaited promises inside the message callback returns control to the Kafka consumer immediately, telling it the consumer is ready for more batches. Thousands of in-flight HTTP/DB promises pile up in V8 heap memory until OOM — and worse, offsets get committed before promises finish. Fix it by awaiting bounded concurrency (e.g. a worker pool of size 16) and pausing partition consumption (<code>consumer.pause()</code>) when the in-flight queue hits its high-water mark.</p>
 </div>
@@ -2546,7 +2546,7 @@ print(&quot;claimed unlocked rows:&quot;, claimed)   # claimed unlocked rows: [2
             </div>
             <div class="part-body" id="body-32-outbox-and-cdc-internals-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q31</b>
 <p class="worked-q">You adopted Debezium on Postgres for your outbox table. Over the weekend, Kafka had a 6-hour outage and your primary Postgres database crashed with &quot;No space left on device&quot; even though table sizes barely grew. What happened?</p>
 <p>Because Kafka was unreachable, Debezium stopped advancing its Postgres logical replication slot LSN. Postgres retained every WAL segment generated during those 6 hours so Debezium wouldn&#x27;t miss data — filling the disk. Prevent this by setting <code>max_slot_wal_keep_size</code> in Postgres, alerting on replication slot lag (bytes retained), and keeping a runbook to drop/resnapshot stalled slots if necessary.</p>
 </div>
@@ -2615,7 +2615,7 @@ print(&quot;read model:&quot;, read_model)   # read model: {&#x27;o1&#x27;: {&#x
             </div>
             <div class="part-body" id="body-33-eda-and-cqrs-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q32</b>
 <p class="worked-q">When should you NOT use Event Sourcing?</p>
 <p>Do not use Event Sourcing for standard CRUD apps where only current state matters, where schemas churn weekly, or where GDPR &quot;right to erasure&quot; requires deleting user PII cleanly (erasing fields inside an immutable append-only log requires crypto-shredding per-user encryption keys). Reserve Event Sourcing for domains where history <em>is</em> the product — financial ledgers, medical/compliance audit trails, and collaborative document state.</p>
 </div>
@@ -2688,7 +2688,7 @@ print(&quot;actually executed on replay:&quot;, executed)
             </div>
             <div class="part-body" id="body-34-sagas-2pc-durable-execution-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q33</b>
 <p class="worked-q">Why must durable workflow code avoid calling <code>time.time()</code> or <code>uuid.uuid4()</code> directly outside of an activity?</p>
 <p>Because recovery works by <strong>replaying</strong> the workflow function from the beginning against its recorded event history. If a branch depends on <code>time.time()</code> or generates a fresh <code>uuid4()</code> during replay, the replayed execution can take a different branch or issue a different command than what is in the history log, causing a non-determinism error. Durable engines provide deterministic wrappers (<code>workflow.now()</code>, <code>workflow.uuid4()</code>) whose values are recorded once and replayed identically.</p>
 </div>
@@ -2772,7 +2772,7 @@ print(get_with_singleflight(&quot;hot-sku&quot;), get_with_singleflight(&quot;ho
             </div>
             <div class="part-body" id="body-35-composition-and-caching-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q34</b>
 <p class="worked-q">Every day at 00:00 UTC your homepage cache expires and your Postgres CPU pegs at 100% for 90 seconds. Give two immediate fixes.</p>
 <p>First, add <strong>random TTL jitter</strong> (e.g. <code>±15%</code>) so keys expire gradually instead of simultaneously. Second, add <strong>singleflight coalescing</strong> (or probabilistic early expiration / stale-while-revalidate) so only one worker refreshes an expired key while concurrent readers either share that single in-flight fetch or receive the stale value during the 20 ms refresh.</p>
 </div>
@@ -2844,7 +2844,7 @@ print(poll_since(103, &quot;v103&quot;, client_etag=&quot;v103&quot;))  # (304, 
             </div>
             <div class="part-body" id="body-36-polling-and-long-polling-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q35</b>
 <p class="worked-q">Why do timestamp cursors (<code>?since=2026-05-01T12:00:00Z</code>) silently drop events in distributed systems?</p>
 <p>Two events can commit within the same millisecond, or an older transaction with an earlier timestamp can commit <em>after</em> a newer transaction has already been read by the poller. Use a database-assigned monotonic sequence (<code>BIGSERIAL</code> / Kafka offset) or an opaque composite cursor <code>(committed_seq, id)</code> instead.</p>
 </div>
@@ -2912,7 +2912,7 @@ print(&quot;jittered retry ms:&quot;, retry_ms)   # jittered retry ms: 3663
             </div>
             <div class="part-body" id="body-37-sse-internals-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q36</b>
 <p class="worked-q">Users complain that opening 7 tabs of your live dashboard freezes the entire web app — even clicking logout hangs. What is happening?</p>
 <p>Your site is serving SSE over HTTP/1.1. Browsers enforce a hard cap of 6 concurrent HTTP/1.1 connections per origin; 6 open SSE tabs consume all 6 slots, starving every subsequent <code>fetch()</code> call. Fix it by enabling <strong>HTTP/2</strong> (multiplexing streams on one connection) and/or sharing a single SSE stream across tabs using a browser <code>BroadcastChannel</code> or <code>SharedWorker</code>.</p>
 </div>
@@ -2985,7 +2985,7 @@ print(broadcast_room({&quot;u1&quot;, &quot;u3&quot;}, &quot;hello&quot;))
             </div>
             <div class="part-body" id="body-38-websockets-at-scale-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q37</b>
 <p class="worked-q">How do you handle 1 million concurrent WebSockets across 50 gateway pods when a user on Pod 4 sends a chat message to a 200-person channel spread across all 50 pods?</p>
 <p>Keep gateway pods thin and stateless aside from the open sockets. Each pod maintains a local map <code>room_id → set[socket]</code> and subscribes on a pub/sub backplane (Redis Pub/Sub, NATS, or Kafka) <em>once per room</em> that has at least one local member (not once per socket). When Pod 4 receives a message for <code>room:99</code>, it persists the message to the database, publishes it to <code>room:99</code> on the backplane, and only pods subscribed to <code>room:99</code> fan it out locally to their attached sockets.</p>
 </div>
@@ -3050,7 +3050,7 @@ print(&quot;total retry span (hours):&quot;, round(sum(schedule_min) / 60, 1))  
             </div>
             <div class="part-body" id="body-39-webhooks-and-async-reply-prod-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q38</b>
 <p class="worked-q">Your webhook receiver processes Stripe <code>invoice.paid</code> events by generating a PDF and emailing the customer before returning <code>200 OK</code>. Sometimes the email takes 25 seconds, Stripe times out and retries, and customers get 3 duplicate emails. How do you fix it?</p>
 <p>Decouple receipt from processing: (1) Verify Stripe&#x27;s HMAC signature; (2) Insert <code>event.id</code> into a Postgres <code>processed_webhooks (event_id UNIQUE)</code> + outbox/job table in one fast transaction (&lt; 20 ms) and immediately return <code>200 OK</code> (if <code>event.id</code> already exists, return <code>200 OK</code> right away); (3) Let a background worker generate the PDF and send the email asynchronously with its own idempotency guard.</p>
 </div>
@@ -3136,7 +3136,7 @@ print(write_with_fence(33, &quot;zombie&quot;))   # REJECTED_STALE_LEADER
             </div>
             <div class="part-body" id="body-40-consensus-quorums-raft-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q39</b>
 <p class="worked-q">Why do production etcd and ZooKeeper clusters almost always run 3 or 5 nodes — never 2 or 4?</p>
 <p>A cluster of <code>N</code> nodes needs a strict majority <code>⌊N/2⌋ + 1</code> to form a quorum. For <code>N = 2</code>, majority is 2 — losing <em>either</em> node halts the entire cluster (worse availability than 1 node!). For <code>N = 4</code>, majority is 3, which tolerates only 1 failure — identical to <code>N = 3</code>, except you pay for 4 machines and have a higher probability of a second node failing. Always deploy odd sizes (<code>3</code> for 1 failure, <code>5</code> for 2 failures).</p>
 </div>
@@ -3210,7 +3210,7 @@ print(&quot;final clocks (a, b):&quot;, (a, b))   # final clocks (a, b): (4, 3)
             </div>
             <div class="part-body" id="body-41-time-clocks-causality-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q40</b>
 <p class="worked-q">Two users edit the same document on different regional replicas within 20 ms. Your system uses Last-Write-Wins (LWW) based on each server&#x27;s <code>UTC</code> wall clock. What can go wrong, and what are two better approaches?</p>
 <p>If Replica B&#x27;s clock is 50 ms behind Replica A&#x27;s clock, a genuinely <em>newer</em> edit on Replica B gets an earlier timestamp and is silently discarded by LWW. Better approaches: (1) Use <strong>optimistic concurrency control</strong> (monotonic entity version <code>WHERE version = $expected</code>, returning <code>409 Conflict</code> on mismatch); or (2) Use <strong>CRDTs</strong> / version vectors that preserve concurrent edits and merge them deterministically.</p>
 </div>
@@ -3278,7 +3278,7 @@ print(&quot;same trace?&quot;, child_tp.split(&quot;-&quot;)[1] == trace_id, &qu
             </div>
             <div class="part-body" id="body-42-observability-tracing-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q41</b>
 <p class="worked-q">Why are averages (mean latency) misleading for distributed APIs, and why can&#x27;t you average p99 across 10 servers?</p>
 <p>Latency distributions are heavily right-skewed: 99 requests at 10 ms and 1 request at 10,000 ms have a deceptive mean of 110 ms while 1 in 100 users waits 10 seconds. Likewise, averaging per-server p99s is mathematically invalid (you cannot average percentiles); emit <strong>histograms</strong> (HDR/OpenTelemetry buckets) from each instance and aggregate the buckets at query time to compute true fleet-wide p99.</p>
 </div>
@@ -3348,7 +3348,7 @@ print(verify_contract({&quot;id&quot;: &quot;ord-1&quot;, &quot;total_minor&quot
             </div>
             <div class="part-body" id="body-43-testing-contracts-chaos-questions">
 <div class="worked">
-<b>Interview question</b>
+<b>Q42</b>
 <p class="worked-q">Your team wants to run its first Chaos Engineering experiment on checkout. What is a safe, high-signal first experiment?</p>
 <p>Inject a <strong>2-second delay and 100% <code>503</code>s</strong> exclusively on requests carrying a synthetic test header (<code>X-Chaos-Test: recs-down</code>) or on 1% of traffic to a <em>non-critical</em> dependency like Recommendations, while monitoring checkout conversion, p99 latency, and thread-pool saturation. Verify that the bulkhead isolates pools, the circuit breaker opens, and the fallback carousel renders — with an immediate abort switch if checkout error rate moves by &gt; 0.1%.</p>
 </div>
