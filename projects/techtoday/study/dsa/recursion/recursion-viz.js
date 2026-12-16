@@ -2183,4 +2183,1137 @@
             }));
         },
     };
+
+    /* ======================================================================
+       CONCEPT-MAPPED QUESTION ANIMATIONS — BATCH 1 (Basic + Backtracking)
+       ====================================================================== */
+
+    /* N1. q-count-nested */
+    VIZ["q-count-nested"] = {
+        title: "Count Occurrences of 1 in [1, [2, [1, 3], 1], 4]",
+        legend: [["lg-act", "exploring container"], ["lg-done", "matched target 1"]],
+        build() {
+            const nodes = {
+                L0: { x: 260, y: 28, label: "[1, [...], 4]" },
+                L1: { x: 260, y: 92, label: "[2, [1,3], 1]" },
+                L2: { x: 260, y: 158, label: "[1, 3]" },
+            };
+            const edges = [["L0", "L1"], ["L1", "L2"]];
+            return [
+                { stage: treeSVG(520, 198, nodes, edges, { L0: "n-act" }, {}, { L0: "1 match (+1)" }, 26), note: "Outer list matches scalar <code>1</code> (<code>total=1</code>), then recurses into sublist <code>L1</code>." },
+                { stage: treeSVG(520, 198, nodes, edges, { L0: "n-cmp", L1: "n-act" }, { "L0>L1": "e-act" }, { L1: "skip 2 -> dive" }, 26), note: "Inside <code>L1</code>: skips <code>2</code>, dives into inner sublist <code>[1, 3]</code>." },
+                { stage: treeSVG(520, 198, nodes, edges, { L0: "n-cmp", L1: "n-cmp", L2: "n-done" }, { "L1>L2": "e-done" }, { L2: "ret 1" }, 26), note: "<code>[1, 3]</code> matches <code>1</code> -> returns <code>1</code> back to <code>L1</code>." },
+                { stage: treeSVG(520, 198, nodes, edges, { L0: "n-done", L1: "n-done", L2: "n-done" }, { "L0>L1": "e-done", "L1>L2": "e-done" }, { L0: "ret 3", L1: "ret 2", L2: "1" }, 26), note: "<b>Conclusion.</b> <code>L1</code> adds its own <code>1</code> (returns <code>2</code>); outer <code>L0</code> sums <code>1 + 2 = 3</code>!" },
+            ];
+        },
+    };
+
+    /* N2. q-euclidean-gcd */
+    VIZ["q-euclidean-gcd"] = {
+        title: "Euclidean GCD(48, 18): Strict Shrinkage via Modulo",
+        legend: [["lg-act", "a % b step"], ["lg-done", "base b == 0"]],
+        build() {
+            const chain = ["(48, 18)", "(18, 12)", "(12, 6)", "(6, 0)"];
+            return [
+                { stage: cellsHTML(chain, { 0: "is-active" }, { 0: "48%18=12" }), note: "Start <code>gcd(48, 18)</code>: <code>48 % 18 = 12 &lt; 18</code> (strictly smaller!)." },
+                { stage: cellsHTML(chain, { 0: "is-dim", 1: "is-active" }, { 1: "18%12=6" }), note: "Call <code>gcd(18, 12)</code>: <code>18 % 12 = 6 &lt; 12</code>." },
+                { stage: cellsHTML(chain, { 0: "is-dim", 1: "is-dim", 2: "is-active" }, { 2: "12%6=0" }), note: "Call <code>gcd(12, 6)</code>: <code>12 % 6 = 0</code>." },
+                { stage: cellsHTML(chain, { 3: "is-done" }, { 3: "ret 6" }), note: "<b>Conclusion.</b> Base case <code>b == 0</code> returns <code>6</code> in <code>O(log min(a, b))</code> steps!" },
+            ];
+        },
+    };
+
+    /* N3. q-frame-isolation */
+    VIZ["q-frame-isolation"] = {
+        title: "Private Local Variable Isolation Across 3 Stacked Frames",
+        legend: [["lg-act", "active frame local"], ["lg-cmp", "preserved paused local"], ["lg-done", "resumed intact"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: "Frame 3: localVal = 30", cls: "is-act" }], "Log", ["enter:30"]), note: "Frame 3 binds private <code>localVal = 30</code> and calls <code>isolate(2)</code>." },
+                { stage: makeStackPanes([{ text: "Frame 3: localVal = 30", cls: "is-cmp" }, { text: "Frame 2: localVal = 20", cls: "is-act" }], "Log", ["enter:30", "enter:20"]), note: "Frame 2 binds its OWN <code>localVal = 20</code> — Frame 3's <code>30</code> is untouched!" },
+                { stage: makeStackPanes([{ text: "Frame 3: localVal = 30", cls: "is-cmp" }, { text: "Frame 2: localVal = 20", cls: "is-cmp" }, { text: "Frame 1: localVal = 10", cls: "is-done" }], "Log", ["enter:30", "enter:20", "enter:10", "exit:10"]), note: "Frame 1 logs <code>enter:10</code> and <code>exit:10</code>, then pops." },
+                { stage: makeStackPanes([{ text: "Frame 3: localVal = 30 -> exit:30", cls: "is-done" }], "Log", ["enter:30", "enter:20", "enter:10", "exit:10", "exit:20", "exit:30"]), note: "<b>Conclusion.</b> Frame 2 resumes with <code>20</code> and Frame 3 resumes with <code>30</code> — every stack frame owns private local memory." },
+            ];
+        },
+    };
+
+    /* N4. q-depth-guard-overflow */
+    VIZ["q-depth-guard-overflow"] = {
+        title: "Depth-Bounded Recursion Guarding Against Stack Overflow",
+        legend: [["lg-act", "checking depth <= max"], ["lg-done", "safe sum"], ["lg-out", "blocked by max_depth"]],
+        build() {
+            return [
+                { stage: cellsHTML(["d=0 root", "d=1 src", "d=2 util", "d=3 math"], { 0: "is-active" }, { 0: "limit=1" }), note: "Start at root <code>depth=0</code> with tight guard <code>max_depth=1</code>." },
+                { stage: cellsHTML(["d=0 root", "d=1 src", "d=2 util", "d=3 math"], { 0: "is-done", 1: "is-active" }, { 1: "1 <= 1 OK" }), note: "Descend to <code>src</code> (<code>depth=1 &lt;= 1</code>) — still within safe depth." },
+                { stage: cellsHTML(["d=0 root", "d=1 src", "d=2 util", "d=3 math"], { 0: "is-done", 1: "is-done", 2: "is-out" }, { 2: "2 > 1 STOP!" }), note: "Enter <code>util</code> at <code>depth=2 &gt; max_depth(1)</code> -> raises clean <code>ValueError</code> immediately!" },
+                { stage: cellsHTML(["d=0 root", "d=1 src", "d=2 util", "d=3 math"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "limit=4 -> 50" }), note: "<b>Conclusion.</b> With <code>max_depth=4</code>, sums safely to <code>50</code>. Explicit depth guards stop stack-overflow crashes cleanly." },
+            ];
+        },
+    };
+
+    /* N5. q-sort-stack-leap */
+    VIZ["q-sort-stack-leap"] = {
+        title: "Sorting Stack [3, 1, 4, 2] Recursively via Two Contracts",
+        legend: [["lg-act", "held in frame"], ["lg-done", "sorted prefix"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Stack", stack: true, items: ["3", "1", "4", "2"] }, { title: "Held Frames", stack: true, items: [] }]), note: "Unsorted stack <code>[3, 1, 4, 2]</code>. Pop elements down to base size 1." },
+                { stage: panesHTML([{ title: "Stack", stack: true, items: [{ text: "3", cls: "is-done" }] }, { title: "Held Frames", stack: true, items: ["top=2", "top=4", { text: "top=1", cls: "is-act" }] }]), note: "Base <code>[3]</code> is sorted! Unwind: <code>insert_sorted([3], 1)</code> slides <code>1</code> below <code>3</code> -> <code>[1, 3]</code>." },
+                { stage: panesHTML([{ title: "Stack", stack: true, items: [{ text: "1", cls: "is-done" }, { text: "3", cls: "is-done" }, { text: "4", cls: "is-done" }] }, { title: "Held Frames", stack: true, items: [{ text: "top=2", cls: "is-act" }] }]), note: "<code>insert_sorted([1, 3], 4)</code> pushes <code>4</code> on top -> <code>[1, 3, 4]</code>." },
+                { stage: panesHTML([{ title: "Stack", stack: true, items: [{ text: "1", cls: "is-done" }, { text: "2", cls: "is-done" }, { text: "3", cls: "is-done" }, { text: "4", cls: "is-done" }] }, { title: "Held Frames", stack: true, items: [] }]), note: "<b>Conclusion.</b> <code>insert_sorted([1, 3, 4], 2)</code> places <code>2</code> between <code>1</code> and <code>3</code> -> sorted <code>[1, 2, 3, 4]</code>!" },
+            ];
+        },
+    };
+
+    /* N6. q-power-of-two-boxes */
+    VIZ["q-power-of-two-boxes"] = {
+        title: "Call Stack Box Chain: is_power_of_two(16) vs (12)",
+        legend: [["lg-act", "dividing by 2"], ["lg-done", "hit base 1 -> True"], ["lg-out", "odd != 1 -> False"]],
+        options: [
+            { value: "yes", label: "n = 16 (True)" },
+            { value: "no", label: "n = 12 (False)" },
+        ],
+        build(opt = "yes") {
+            if (opt === "no") {
+                return [
+                    { stage: cellsHTML(["12", "6", "3"], { 0: "is-active" }, { 0: "even -> /2" }), note: "<code>12</code> is even -> recurse on <code>6</code>." },
+                    { stage: cellsHTML(["12", "6", "3"], { 0: "is-dim", 1: "is-active" }, { 1: "even -> /2" }), note: "<code>6</code> is even -> recurse on <code>3</code>." },
+                    { stage: cellsHTML(["12", "6", "3"], { 2: "is-out" }, { 2: "3 % 2 != 0!" }), note: "<code>3</code> is odd and not <code>1</code> -> returns <code>False</code>!" },
+                    { stage: cellsHTML(["False", "False", "False"], { 0: "is-out", 1: "is-out", 2: "is-out" }), note: "<b>Conclusion.</b> <code>False</code> unwinds cleanly up the call stack in <code>O(log N)</code>." },
+                ];
+            }
+            const c = ["16", "8", "4", "2", "1"];
+            return [
+                { stage: cellsHTML(c, { 0: "is-active" }, { 0: "/2" }), note: "<code>16</code> even -> call <code>f(8)</code>." },
+                { stage: cellsHTML(c, { 0: "is-dim", 1: "is-active", 2: "is-cmp" }, { 1: "/2" }), note: "<code>8 -&gt; 4 -&gt; 2</code> all divide cleanly by 2." },
+                { stage: cellsHTML(c, { 4: "is-done" }, { 4: "base=1!" }), note: "Reaches exact base case <code>n == 1</code> -> returns <code>True</code>!" },
+                { stage: cellsHTML(c, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "True" }), note: "<b>Conclusion.</b> Single straight stack chain solves power-of-two in <code>O(log N)</code> time and space." },
+            ];
+        },
+    };
+
+    /* N7. q-box-reduction-product */
+    VIZ["q-box-reduction-product"] = {
+        title: "Box Reduction: Peel Head * Trusted Suffix on [2, 3, 4, 5]",
+        legend: [["lg-act", "head element"], ["lg-cmp", "trusted black box"], ["lg-done", "combined product"]],
+        build() {
+            return [
+                { stage: cellsHTML(["2", "3", "4", "5"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "head", 2: "trust suffix" }), note: "Peel <code>2</code> off front; trust <code>product([3, 4, 5])</code> to return <code>60</code>." },
+                { stage: cellsHTML(["2", "3", "4", "5", "1"], { 4: "is-done" }, { 4: "empty->1" }), note: "Base case at <code>i == 4</code> returns multiplicative identity <code>1</code>." },
+                { stage: cellsHTML(["2", "3", "20", "5", "1"], { 2: "is-done", 3: "is-done", 4: "is-done" }, { 2: "4*5=20" }), note: "Unwind: <code>5 * 1 = 5</code>, then <code>4 * 5 = 20</code>, then <code>3 * 20 = 60</code>." },
+                { stage: cellsHTML(["120", "60", "20", "5", "1"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "2*60=120" }), note: "<b>Conclusion.</b> Root combines <code>2 * 60 = 120</code> in <code>O(N)</code> time and stack depth." },
+            ];
+        },
+    };
+
+    /* N8. q-count-zeros-edge */
+    VIZ["q-count-zeros-edge"] = {
+        title: "Count Zeros in 10205 & Edge Case n = 0 (Single-Digit Base Guard)",
+        legend: [["lg-done", "zero digit (+1)"], ["lg-act", "peeling n % 10"]],
+        build() {
+            return [
+                { stage: cellsHTML(["1", "0", "2", "0", "5"], { 4: "is-active" }, { 4: "5!=0 (+0)" }), note: "<code>10205 % 10 = 5</code> -> <code>+0</code>, shrink to <code>1020</code>." },
+                { stage: cellsHTML(["1", "0", "2", "0", "5"], { 3: "is-done" }, { 3: "0==0 (+1)" }), note: "<code>1020 % 10 = 0</code> -> <code>+1</code>, shrink to <code>102</code> -> skips <code>2</code> -> shrink to <code>10</code>." },
+                { stage: cellsHTML(["1", "0", "2", "0", "5"], { 1: "is-done", 3: "is-done", 0: "is-cmp" }, { 0: "base 1<10 -> 0" }), note: "<code>10 % 10 = 0</code> -> <code>+1</code>, then base <code>1 &lt; 10</code> returns <code>0</code> (stops before 0!)." },
+                { stage: panesHTML([{ title: "count_zeros(10205)", items: [{ text: "2 zeros", cls: "is-done" }] }, { title: "Edge: count_zeros(0)", items: [{ text: "0 < 10 && 0 == 0 -> 1!", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Stopping at <code>n &lt; 10</code> handles BOTH multi-digit numbers AND the tricky top-level <code>n = 0</code> edge case cleanly!" },
+            ];
+        },
+    };
+
+    /* N9. q-sandwich-mirror */
+    VIZ["q-sandwich-mirror"] = {
+        title: "Sandwich Work (Pre + Post) Building [3, 2, 1, 1, 2, 3]",
+        legend: [["lg-act", "pre-work emit"], ["lg-done", "post-work emit"]],
+        build() {
+            return [
+                { stage: rowHTML("Output", [{ t: "3", c: "is-act" }]), note: "Enter <code>n=3</code>: Pre-Work appends <code>3</code>, then dives to <code>n=2</code>." },
+                { stage: rowHTML("Output", ["3", { t: "2", c: "is-act" }, { t: "1", c: "is-act" }]), note: "Pre-Work appends <code>2</code> and <code>1</code>; hits base <code>n=0</code> and turns around." },
+                { stage: rowHTML("Output", ["3", "2", "1", { t: "1", c: "is-done" }, { t: "2", c: "is-done" }]), note: "Unwind <code>n=1</code> and <code>n=2</code>: Post-Work appends <code>1</code> and <code>2</code>." },
+                { stage: rowHTML("Output", ["3", "2", "1", "1", "2", "3"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Unwind <code>n=3</code> appends final <code>3</code> -> exact mirror <code>[3, 2, 1, 1, 2, 3]</code> in one pass!" },
+            ];
+        },
+    };
+
+    /* N10. q-read-list-reverse */
+    VIZ["q-read-list-reverse"] = {
+        title: "Non-Mutating Reverse Read of 10 -> 20 -> 30 via Post-Work",
+        legend: [["lg-act", "diving to tail"], ["lg-done", "appended on unwind"]],
+        build() {
+            return [
+                { stage: stackHTML(cellsHTML(["10", "20", "30"], { 0: "is-active" }, { 0: "dive" }), rowHTML("out[]", [{ t: "(empty)", c: "is-ghost" }])), note: "Dive past <code>10 -&gt; 20 -&gt; 30 -&gt; None</code> without altering any <code>.next</code> pointer." },
+                { stage: stackHTML(cellsHTML(["10", "20", "30"], { 2: "is-done" }, { 2: "unwind!" }), rowHTML("out[]", [{ t: "30", c: "is-done" }])), note: "Base <code>None</code> returns; frame <code>30</code> resumes and appends <code>30</code>." },
+                { stage: stackHTML(cellsHTML(["10", "20", "30"], { 1: "is-done", 2: "is-done" }, { 1: "unwind!" }), rowHTML("out[]", [{ t: "30", c: "is-done" }, { t: "20", c: "is-done" }])), note: "Frame <code>20</code> appends <code>20</code>." },
+                { stage: stackHTML(cellsHTML(["10", "20", "30"], { 0: "is-done", 1: "is-done", 2: "is-done" }), rowHTML("out[]", [{ t: "30", c: "is-done" }, { t: "20", c: "is-done" }, { t: "10", c: "is-done" }])), note: "<b>Conclusion.</b> Frame <code>10</code> appends <code>10</code> -> <code>[30, 20, 10]</code> while keeping original list pointers 100% intact!" },
+            ];
+        },
+    };
+
+    /* N11. q-all-indices-styles */
+    VIZ["q-all-indices-styles"] = {
+        title: "Collect All Indices of 2 in [5, 2, 7, 2, 9, 2]",
+        legend: [["lg-act", "scanning index"], ["lg-done", "matched index recorded"]],
+        options: [
+            { value: "param", label: "Parameterized Shared acc[] O(N)" },
+            { value: "func", label: "Functional [i] + rest Copies" },
+        ],
+        build(opt = "param") {
+            const arr = [5, 2, 7, 2, 9, 2];
+            if (opt === "func") {
+                return [
+                    { stage: cellsHTML(arr, { 5: "is-done" }, { 5: "[5]" }), note: "Dive to end first; unwind at <code>i=5</code> returns <code>[5]</code>." },
+                    { stage: cellsHTML(arr, { 3: "is-done", 5: "is-done" }, { 3: "[3,5]" }), note: "Unwind at <code>i=3</code> allocates fresh list <code>[3] + [5] = [3, 5]</code>." },
+                    { stage: cellsHTML(arr, { 1: "is-done", 3: "is-done", 5: "is-done" }, { 1: "[1,3,5]" }), note: "Unwind at <code>i=1</code> allocates fresh list <code>[1] + [3, 5] = [1, 3, 5]</code>." },
+                    { stage: cellsHTML(arr, { 1: "is-done", 3: "is-done", 5: "is-done" }, { 0: "ret [1,3,5]" }), note: "<b>Conclusion.</b> Functional return is pure, but repeated list prepends cost <code>O(N^2)</code> when matches are dense!" },
+                ];
+            }
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-active" }, { 0: "5!=2" }), rowHTML("acc", [{ t: "[]", c: "is-ghost" }])), note: "<code>i=0</code>: no match, recurse with shared <code>acc</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 1: "is-done" }, { 1: "match!" }), rowHTML("acc", [{ t: "1", c: "is-done" }])), note: "<code>i=1</code>: O(1) push <code>1</code> into shared <code>acc</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 1: "is-done", 3: "is-done" }, { 3: "match!" }), rowHTML("acc", [{ t: "1", c: "is-done" }, { t: "3", c: "is-done" }])), note: "<code>i=3</code>: O(1) push <code>3</code> into shared <code>acc</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 1: "is-done", 3: "is-done", 5: "is-done" }), rowHTML("acc", ["1", "3", "5"].map((x) => ({ t: x, c: "is-done" })))), note: "<b>Conclusion.</b> Parameterized shared accumulator collects <code>[1, 3, 5]</code> in guaranteed <code>O(N)</code> time!" },
+            ];
+        },
+    };
+
+    /* N12. q-min-cost-functional */
+    VIZ["q-min-cost-functional"] = {
+        title: "Min Cost Climbing Stairs [10, 15, 20]: Pure Functional Memo",
+        legend: [["lg-act", "solving dfs(i)"], ["lg-done", "cached memo[i]"]],
+        build() {
+            const c = [10, 15, 20];
+            return [
+                { stage: cellsHTML(c, { 2: "is-done" }, { 2: "memo[2]=20" }), note: "Step 2: <code>20 + min(dfs(3)=0, dfs(4)=0) = 20</code>." },
+                { stage: cellsHTML(c, { 1: "is-done", 2: "is-done" }, { 1: "memo[1]=15" }), note: "Step 1: <code>15 + min(dfs(2)=20, dfs(3)=0) = 15</code>." },
+                { stage: cellsHTML(c, { 0: "is-active", 1: "is-done", 2: "is-done" }, { 0: "10+min(15,20)" }), note: "Step 0 reads cached <code>memo[1]=15</code> and <code>memo[2]=20</code> in O(1) -> <code>25</code>." },
+                { stage: cellsHTML(["25", "15", "20"], { 1: "is-done" }, { 1: "min(25,15)=15" }), note: "<b>Conclusion.</b> Answer = <code>min(dfs(0), dfs(1)) = 15</code>. Functional return (no running sum param) makes memoization a 1-liner!" },
+            ];
+        },
+    };
+
+    /* N13. q-reverse-array-2ptr */
+    VIZ["q-reverse-array-2ptr"] = {
+        title: "In-Place Two-Pointer Array Reversal on [1, 2, 3, 4, 5]",
+        legend: [["lg-act", "swapping L <-> R"], ["lg-done", "finalized position"]],
+        build() {
+            return [
+                { stage: cellsHTML([1, 2, 3, 4, 5], { 0: "is-active", 4: "is-active" }, { 0: "L=0", 4: "R=4" }), note: "Swap <code>arr[0]=1</code> and <code>arr[4]=5</code>, then recurse on <code>(1, 3)</code>." },
+                { stage: cellsHTML([5, 2, 3, 4, 1], { 0: "is-done", 4: "is-done", 1: "is-active", 3: "is-active" }, { 1: "L=1", 3: "R=3" }), note: "Swap <code>arr[1]=2</code> and <code>arr[3]=4</code>, then recurse on <code>(2, 2)</code>." },
+                { stage: cellsHTML([5, 4, 3, 2, 1], { 0: "is-done", 1: "is-done", 2: "is-active", 3: "is-done", 4: "is-done" }, { 2: "L=R=2" }), note: "Base case <code>L &gt;= R</code> reached at middle element <code>3</code>." },
+                { stage: cellsHTML([5, 4, 3, 2, 1], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }), note: "<b>Conclusion.</b> Reversed in-place to <code>[5, 4, 3, 2, 1]</code> with zero array allocations in <code>O(N)</code> time." },
+            ];
+        },
+    };
+
+    /* N14. q-replace-pi-index */
+    VIZ["q-replace-pi-index"] = {
+        title: "Zero-Slicing Replace 'pi' -> '3.14' on 'xpipix'",
+        legend: [["lg-act", "inspecting index"], ["lg-done", "matched 'pi' (+2 jump)"]],
+        build() {
+            const s = ["x", "p", "i", "p", "i", "x"];
+            return [
+                { stage: stackHTML(cellsHTML(s, { 0: "is-active" }, { 0: "i=0" }), rowHTML("out", [{ t: "x", c: "is-cmp" }])), note: "<code>i=0 ('x')</code>: not 'pi' -> push <code>'x'</code>, advance <code>i + 1 = 1</code>." },
+                { stage: stackHTML(cellsHTML(s, { 1: "is-done", 2: "is-done" }, { 1: "pi -> +2" }), rowHTML("out", ["x", { t: "3.14", c: "is-done" }])), note: "<code>s[1..2] == 'pi'</code> -> push <code>'3.14'</code> and jump straight to <code>i + 2 = 3</code>!" },
+                { stage: stackHTML(cellsHTML(s, { 3: "is-done", 4: "is-done" }, { 3: "pi -> +2" }), rowHTML("out", ["x", "3.14", { t: "3.14", c: "is-done" }])), note: "<code>s[3..4] == 'pi'</code> -> push <code>'3.14'</code> and jump to <code>i + 2 = 5</code>." },
+                { stage: stackHTML(cellsHTML(s, { 5: "is-done" }), rowHTML("Joined", [{ t: "x3.143.14x", c: "is-done" }])), note: "<b>Conclusion.</b> Push <code>'x'</code> and join buffer once -> <code>\"x3.143.14x\"</code> in strict <code>O(N)</code> time!" },
+            ];
+        },
+    };
+
+    /* N15. q-tribonacci-3way */
+    VIZ["q-tribonacci-3way"] = {
+        title: "Tribonacci(5): 3-Way Tree O(3^N) vs Memo DAG O(N)",
+        legend: [["lg-act", "3-way sum"], ["lg-done", "cached state"]],
+        options: [
+            { value: "memo", label: "Memoized DAG O(N)" },
+            { value: "naive", label: "Pure 3-Way Tree O(3^N)" },
+        ],
+        build(opt = "memo") {
+            if (opt === "naive") {
+                return [
+                    { stage: barsHTML([1, 1, 1, 4], { 3: "is-act" }), note: "<code>T(3)</code> spawns 3 calls -> 4 total nodes." },
+                    { stage: barsHTML([1, 4, 7, 13], { 3: "is-act" }), note: "<code>T(5)</code> spawns 13 calls; <code>T(6)</code> hits 25." },
+                    { stage: barsHTML([4, 13, 49, 175], { 3: "is-out" }), note: "Call counts triple rapidly as <code>N</code> grows (<code>~1.84^N</code> bounded by <code>3^N</code>)." },
+                    { stage: barsHTML([4, 13, 49, 175], { 2: "is-out", 3: "is-out" }), note: "<b>Conclusion.</b> Uncached 3-way branching explodes exponentially while stack height remains only <code>O(N)</code>." },
+                ];
+            }
+            return [
+                { stage: cellsHTML(["0", "1", "1", "?", "?", "?"], { 0: "is-done", 1: "is-done", 2: "is-done" }), note: "Seed base cases <code>memo = {0: 0, 1: 1, 2: 1}</code>." },
+                { stage: cellsHTML(["0", "1", "1", "2", "?", "?"], { 3: "is-done" }, { 3: "0+1+1" }), note: "<code>T(3) = 0 + 1 + 1 = 2</code> cached." },
+                { stage: cellsHTML(["0", "1", "1", "2", "4", "?"], { 4: "is-done" }, { 4: "1+1+2" }), note: "<code>T(4) = 1 + 1 + 2 = 4</code> cached." },
+                { stage: cellsHTML(["0", "1", "1", "2", "4", "7"], { 5: "is-done" }, { 5: "1+2+4=7" }), note: "<b>Conclusion.</b> <code>T(5) = 7</code> (and <code>T(7) = 24</code>) solved in strict <code>O(N)</code> via memoization!" },
+            ];
+        },
+    };
+
+    /* N16. q-leaf-copy-cost */
+    VIZ["q-leaf-copy-cost"] = {
+        title: "Hidden Leaf-Copy Cost in Subsets: O(N * 2^N) vs O(2^N)",
+        legend: [["lg-cmp", "tree nodes (~2*2^N)"], ["lg-out", "copied elements (N*2^(N-1))"]],
+        build() {
+            const rows = [
+                ["N = 3", "15 nodes", "12 copied elems"],
+                ["N = 4", "31 nodes", "32 copied elems (passes nodes!)"],
+                ["N = 5", "63 nodes", "80 copied elems"],
+                ["N = 10", "2,047 nodes", "5,120 copied elems = O(N * 2^N)"],
+            ];
+            return rows.map((r, i) => ({
+                stage: dataGridHTML(rows, { [`${i},1`]: "is-cmp", [`${i},2`]: i >= 1 ? "is-act" : "is-done" }),
+                note: i === 3
+                    ? "<b>Conclusion.</b> Copying <code>path[:]</code> at every leaf adds an extra factor of <code>N</code> -> true Time Complexity is <code>O(N * 2^N)</code> while auxiliary stack stays <code>O(N)</code>!"
+                    : `At <code>${r[0]}</code>: <code>${r[1]}</code> vs <code>${r[2]}</code>.`,
+            }));
+        },
+    };
+
+    /* N17. q-swap-list-pairs */
+    VIZ["q-swap-list-pairs"] = {
+        title: "Swap Adjacent List Pairs: 1->2->3->4 ==> 2->1->4->3",
+        legend: [["lg-act", "swapping pair"], ["lg-done", "new head returned"]],
+        build() {
+            return [
+                { stage: cellsHTML(["1", "2", "3", "4"], { 0: "is-active", 1: "is-active" }, { 0: "first", 1: "second" }), note: "Isolate pair <code>(1, 2)</code> and delegate <code>swap_pairs(3 -> 4)</code>." },
+                { stage: cellsHTML(["1", "2", "4->3", "None"], { 2: "is-done" }, { 2: "returns 4" }), note: "Inner call swaps <code>(3, 4)</code> into <code>4 -&gt; 3 -&gt; None</code> and returns new head <code>4</code>." },
+                { stage: cellsHTML(["2->1", "4->3"], { 0: "is-active", 1: "is-done" }, { 0: "1.next=4, 2.next=1" }), note: "Outer frame rewires <code>1.next = 4</code> and <code>2.next = 1</code>." },
+                { stage: cellsHTML(["2", "1", "4", "3"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 0: "newHead=2" }), note: "<b>Conclusion.</b> Returns <code>2</code> -> <code>2 -&gt; 1 -&gt; 4 -&gt; 3</code> in <code>O(N)</code> time!" },
+            ];
+        },
+    };
+
+    /* N18. q-remove-list-val */
+    VIZ["q-remove-list-val"] = {
+        title: "Post-Work Linked-List Filtering: Remove 6 From 6->1->6->3->6",
+        legend: [["lg-out", "deleted (return head.next)"], ["lg-done", "kept node"]],
+        build() {
+            return [
+                { stage: cellsHTML(["6", "1", "6", "3", "6"], { 4: "is-out" }, { 4: "drop -> None" }), note: "Dive to tail first: <code>6</code> matches target -> returns <code>None</code>." },
+                { stage: cellsHTML(["6", "1", "6", "3"], { 3: "is-done", 2: "is-out" }, { 2: "drop -> 3" }), note: "Node <code>3</code> kept (<code>3-&gt;None</code>); node <code>6</code> dropped -> returns <code>3</code>." },
+                { stage: cellsHTML(["6", "1", "3"], { 1: "is-done", 2: "is-done", 0: "is-out" }, { 0: "drop head -> 1" }), note: "Node <code>1</code> connects <code>1-&gt;3</code>; original head <code>6</code> dropped -> returns <code>1</code>!" },
+                { stage: cellsHTML(["1", "3"], { 0: "is-done", 1: "is-done" }, { 0: "newHead=1" }), note: "<b>Conclusion.</b> Assigning <code>head.next = remove(head.next)</code> handles even head deletion cleanly with zero dummy node!" },
+            ];
+        },
+    };
+
+    /* N19. q-invert-binary-tree */
+    VIZ["q-invert-binary-tree"] = {
+        title: "Inverting Binary Tree [4, 2, 7, 1, 3, 6, 9] Bottom-Up",
+        legend: [["lg-act", "swapping children"], ["lg-done", "mirrored subtree"]],
+        build() {
+            const n0 = { r: { x: 260, y: 26, label: "4" }, l: { x: 155, y: 88, label: "2" }, ri: { x: 365, y: 88, label: "7" }, a: { x: 100, y: 154, label: "1" }, b: { x: 210, y: 154, label: "3" }, c: { x: 310, y: 154, label: "6" }, d: { x: 420, y: 154, label: "9" } };
+            const n1 = { ...n0, a: { x: 100, y: 154, label: "3" }, b: { x: 210, y: 154, label: "1" }, c: { x: 310, y: 154, label: "9" }, d: { x: 420, y: 154, label: "6" } };
+            const n2 = { r: { x: 260, y: 26, label: "4" }, l: { x: 155, y: 88, label: "7" }, ri: { x: 365, y: 88, label: "2" }, a: { x: 100, y: 154, label: "9" }, b: { x: 210, y: 154, label: "6" }, c: { x: 310, y: 154, label: "3" }, d: { x: 420, y: 154, label: "1" } };
+            const edges = [["r", "l"], ["r", "ri"], ["l", "a"], ["l", "b"], ["ri", "c"], ["ri", "d"]];
+            return [
+                { stage: treeSVG(520, 194, n0, edges, { r: "n-act" }), note: "Original BST with in-order <code>[1, 2, 3, 4, 6, 7, 9]</code>." },
+                { stage: treeSVG(520, 194, n1, edges, { l: "n-done", ri: "n-done", a: "n-done", b: "n-done", c: "n-done", d: "n-done" }), note: "Children of <code>2</code> swap (<code>3, 1</code>) and children of <code>7</code> swap (<code>9, 6</code>)." },
+                { stage: treeSVG(520, 194, n2, edges, { r: "n-act", l: "n-done", ri: "n-done" }, { "r>l": "e-act", "r>ri": "e-act" }), note: "Now root <code>4</code> swaps its entire left (<code>2</code>) and right (<code>7</code>) subtrees!" },
+                { stage: treeSVG(520, 194, n2, edges, { r: "n-done", l: "n-done", ri: "n-done", a: "n-done", b: "n-done", c: "n-done", d: "n-done" }), note: "<b>Conclusion.</b> In-order is now exact mirror <code>[9, 7, 6, 4, 3, 2, 1]</code> in <code>O(N)</code> time!" },
+            ];
+        },
+    };
+
+    /* N20. q-validate-bst-bounds */
+    VIZ["q-validate-bst-bounds"] = {
+        title: "Top-Down BST Validation Catching Hidden Violation (4 in Right of 5)",
+        legend: [["lg-done", "within (low, high)"], ["lg-out", "violates ancestor bound!"]],
+        build() {
+            const nodes = { n5: { x: 260, y: 26, label: "5" }, n1: { x: 160, y: 90, label: "1" }, n7: { x: 360, y: 90, label: "7" }, n4: { x: 310, y: 156, label: "4" }, n8: { x: 410, y: 156, label: "8" } };
+            const edges = [["n5", "n1"], ["n5", "n7"], ["n7", "n4"], ["n7", "n8"]];
+            return [
+                { stage: treeSVG(520, 196, nodes, edges, { n5: "n-done" }, {}, { n5: "(-inf,+inf)" }), note: "Root <code>5</code> passes <code>(-inf, +inf)</code> -> sends <code>(5, +inf)</code> down to right child <code>7</code>." },
+                { stage: treeSVG(520, 196, nodes, edges, { n5: "n-done", n1: "n-done" }, { "n5>n1": "e-done" }, { n1: "(-inf,5) OK" }), note: "Left child <code>1</code> satisfies <code>-inf &lt; 1 &lt; 5</code> -> True." },
+                { stage: treeSVG(520, 196, nodes, edges, { n5: "n-done", n1: "n-done", n7: "n-done" }, { "n5>n7": "e-done" }, { n7: "(5,+inf) OK" }), note: "Right child <code>7</code> satisfies <code>5 &lt; 7 &lt; +inf</code> -> narrows left-child bound to <code>(5, 7)</code>!" },
+                { stage: treeSVG(520, 196, nodes, edges, { n5: "n-done", n7: "n-done", n4: "n-out" }, { "n7>n4": "e-act" }, { n4: "4 not in (5,7)!" }), note: "<b>Conclusion.</b> Even though <code>4 &lt; 7</code> locally, top-down bound <code>(5, 7)</code> catches <code>4 &lt;= 5</code> immediately -> returns <code>False</code>!" },
+            ];
+        },
+    };
+
+    /* N21. q-quicksort-divide */
+    VIZ["q-quicksort-divide"] = {
+        title: "QuickSort Pre-Work Partition on [10, 7, 8, 9, 1, 5]",
+        legend: [["lg-act", "pivot placed"], ["lg-cmp", "subproblem partition"], ["lg-done", "locked final slot"]],
+        build() {
+            return [
+                { stage: cellsHTML([10, 7, 8, 9, 1, 5], { 2: "is-active" }, { 2: "pivot=8" }), note: "Pick middle pivot <code>8</code> and partition BEFORE recursing (Pre-Work)." },
+                { stage: cellsHTML([7, 1, 5, 8, 10, 9], { 3: "is-done", 0: "is-cmp", 1: "is-cmp", 2: "is-cmp" }, { 3: "pivot 8 locked" }), note: "Elements <code>&lt;= 8</code> sit left <code>[7, 1, 5]</code>; <code>&gt; 8</code> sit right <code>[10, 9]</code>." },
+                { stage: cellsHTML([1, 5, 7, 8, 9, 10], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-active", 5: "is-active" }, { 1: "left sorted" }), note: "Left half partitions to <code>[1, 5, 7]</code>; right half partitions <code>[10, 9] -&gt; [9, 10]</code>." },
+                { stage: cellsHTML([1, 5, 7, 8, 9, 10], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-done" }), note: "<b>Conclusion.</b> Zero combine work needed! QuickSort does <code>O(N)</code> work in Divide and <code>O(1)</code> in Combine." },
+            ];
+        },
+    };
+
+    /* N22. q-find-peak-dnc */
+    VIZ["q-find-peak-dnc"] = {
+        title: "Finding Peak Element in [1, 2, 1, 3, 5, 6, 4] via Slope Halving",
+        legend: [["lg-act", "comparing mid & mid+1"], ["lg-done", "peak found"], ["lg-idle", "discarded half"]],
+        build() {
+            const arr = [1, 2, 1, 3, 5, 6, 4];
+            return [
+                { stage: cellsHTML(arr, { 3: "is-active", 4: "is-cmp" }, { 0: "lo", 3: "mid=3<5", 6: "hi" }), note: "<code>arr[3]=3 &lt; arr[4]=5</code> (rising slope) -> a peak MUST exist in right half <code>[4..6]</code>!" },
+                { stage: cellsHTML(arr, { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 5: "is-active", 6: "is-cmp" }, { 4: "lo", 5: "mid=6>4", 6: "hi" }), note: "<code>arr[5]=6 &gt; arr[6]=4</code> (falling slope) -> recurse left into <code>[4..5]</code>." },
+                { stage: cellsHTML(arr, { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 4: "is-active", 5: "is-cmp", 6: "is-dim" }, { 4: "mid=5<6", 5: "hi" }), note: "<code>arr[4]=5 &lt; arr[5]=6</code> -> recurse right into <code>[5..5]</code>." },
+                { stage: cellsHTML(arr, { 5: "is-done" }, { 5: "PEAK=6!" }), note: "<b>Conclusion.</b> Base <code>lo == hi == 5</code> returns peak index <code>5</code> in <code>O(log N)</code>!" },
+            ];
+        },
+    };
+
+    /* N23. q-bug-missing-return */
+    VIZ["q-bug-missing-return"] = {
+        title: "Missing 'return' Bug: Dropping Child Result vs Propagating Up",
+        legend: [["lg-out", "dropped -> returns None"], ["lg-done", "returned all the way up"]],
+        options: [
+            { value: "fixed", label: "Fixed: return search(...)" },
+            { value: "bug", label: "Buggy: search(...) without return" },
+        ],
+        build(opt = "fixed") {
+            if (opt === "bug") {
+                return [
+                    { stage: makeStackPanes([{ text: "search(0,4): calls search(3,4)", cls: "is-act" }], "Returned", []), note: "Parent calls <code>search(3, 4)</code> WITHOUT writing <code>return</code>!" },
+                    { stage: makeStackPanes([{ text: "search(0,4) [no return!]", cls: "is-out" }, { text: "search(3,4) -> returns 3!", cls: "is-done" }], "Returned", ["3"]), note: "Child finds target at index <code>3</code> and returns <code>3</code>." },
+                    { stage: makeStackPanes([{ text: "search(0,4) discards 3!", cls: "is-out" }], "Returned", [{ text: "None (dropped!)", cls: "is-out" }]), note: "Parent ignores the returned <code>3</code>, falls off function end, and returns <code>None</code>!" },
+                    { stage: panesHTML([{ title: "Final Caller Receives", items: [{ text: "None (BUG!)", cls: "is-out" }] }]), note: "<b>Conclusion.</b> Always write <code>return</code> before every recursive call whose value you need to pass upward!" },
+                ];
+            }
+            return [
+                { stage: makeStackPanes([{ text: "search(0,4): return search(3,4)", cls: "is-act" }], "Returned", []), note: "Parent explicitly writes <code>return search(mid + 1, hi)</code>." },
+                { stage: makeStackPanes([{ text: "search(0,4)", cls: "is-cmp" }, { text: "search(3,4) -> returns 3", cls: "is-done" }], "Returned", ["3"]), note: "Child hits <code>arr[3] == 12</code> and returns <code>3</code>." },
+                { stage: makeStackPanes([{ text: "search(0,4) -> returns 3", cls: "is-done" }], "Returned", [{ text: "3", cls: "is-done" }]), note: "Parent immediately forwards <code>3</code> upward." },
+                { stage: panesHTML([{ title: "Final Caller Receives", items: [{ text: "3 (exact index!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Explicit <code>return</code> propagation preserves the base-case answer all the way back to the caller." },
+            ];
+        },
+    };
+
+    /* N24. q-bug-mutable-default */
+    VIZ["q-bug-mutable-default"] = {
+        title: "Python Mutable Default Argument Bug (out=[]) vs Safe (out=None)",
+        legend: [["lg-out", "leaked state across calls"], ["lg-done", "fresh list per call"]],
+        options: [
+            { value: "safe", label: "Safe: out=None" },
+            { value: "bug", label: "Buggy: out=[]" },
+        ],
+        build(opt = "safe") {
+            if (opt === "bug") {
+                return [
+                    { stage: panesHTML([{ title: "Shared Default Object #0x1", items: [{ text: "[]", cls: "is-cmp" }] }]), note: "Python creates ONE default list object when <code>def</code> executes." },
+                    { stage: panesHTML([{ title: "Call 1: [1, 2, 4]", items: [{ text: "[2, 4]", cls: "is-act" }] }]), note: "Call 1 mutates default list #0x1 to <code>[2, 4]</code>." },
+                    { stage: panesHTML([{ title: "Call 2: [3, 6]", items: [{ text: "[2, 4, 6] (LEAK!)", cls: "is-out" }] }]), note: "Call 2 reuses THE SAME list #0x1, silently keeping <code>[2, 4]</code> from Call 1!" },
+                    { stage: panesHTML([{ title: "Bug Result", items: [{ text: "Expected [6], got [2, 4, 6]!", cls: "is-out" }] }]), note: "<b>Conclusion.</b> Never put mutable defaults like <code>=[]</code> or <code>={}</code> in Python function signatures!" },
+                ];
+            }
+            return [
+                { stage: panesHTML([{ title: "Call 1: [1, 2, 4]", items: [{ text: "out=None -> fresh []", cls: "is-act" }] }]), note: "Call 1 sees <code>out is None</code> and allocates fresh list A." },
+                { stage: panesHTML([{ title: "Call 1 Result", items: [{ text: "[2, 4]", cls: "is-done" }] }]), note: "Call 1 returns <code>[2, 4]</code> cleanly." },
+                { stage: panesHTML([{ title: "Call 2: [3, 6]", items: [{ text: "out=None -> fresh []", cls: "is-act" }] }]), note: "Call 2 allocates brand-new list B with zero leftover elements." },
+                { stage: panesHTML([{ title: "Call 2 Result", items: [{ text: "[6] (100% isolated!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Using <code>out=None</code> (or an inner helper) guarantees complete isolation between top-level calls." },
+            ];
+        },
+    };
+
+    /* N25. q-mutable-vs-immutable-path */
+    VIZ["q-mutable-vs-immutable-path"] = {
+        title: "Mutable Shared path[] (append/pop) vs Immutable String Copies",
+        legend: [["lg-done", "1 shared buffer O(k)"], ["lg-out", "intermediate copies O(k^2)"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Mutable path[]", items: [{ text: "['a']", cls: "is-done" }] }, { title: "Immutable prefixes", items: [{ text: '"" -> "a" (new str)', cls: "is-cmp" }] }]), note: "Depth 1: mutable pushes <code>'a'</code> in place; immutable allocates <code>\"a\"</code>." },
+                { stage: panesHTML([{ title: "Mutable path[]", items: [{ text: "['a','a'] -> join!", cls: "is-done" }] }, { title: "Immutable prefixes", items: [{ text: '""', cls: "is-out" }, { text: '"a"', cls: "is-out" }, { text: '"aa" (3 live copies)', cls: "is-act" }] }]), note: "Depth 2: mutable holds ONE list; immutable holds <code>k</code> live prefix strings on the stack." },
+                { stage: panesHTML([{ title: "Mutable Unchoose", items: [{ text: "path.pop() -> ['a']", cls: "is-act" }] }, { title: "Immutable Unwind", items: [{ text: "No undo line needed!", cls: "is-cmp" }] }]), note: "Trade-off: mutable needs symmetric <code>pop()</code>; immutable avoids undo bugs at higher allocation cost." },
+                { stage: panesHTML([{ title: "Output (Identical)", items: [{ text: "['aa', 'ab', 'ba', 'bb']", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Prefer mutable <code>append/pop</code> for performance on deeper trees; immutable passing is fine for tiny depths." },
+            ];
+        },
+    };
+
+    /* N26. q-letter-case-branch */
+    VIZ["q-letter-case-branch"] = {
+        title: "Letter Case Permutation on 'a1b': Branch on Letters, Pass Digits",
+        legend: [["lg-act", "2-way letter branch"], ["lg-cmp", "1-way digit pass"], ["lg-done", "leaf result"]],
+        build() {
+            const nodes = { r: { x: 260, y: 24, label: '""' }, a: { x: 155, y: 80, label: '"a1"' }, A: { x: 365, y: 80, label: '"A1"' }, ab: { x: 100, y: 146, label: '"a1b"' }, aB: { x: 210, y: 146, label: '"a1B"' }, Ab: { x: 310, y: 146, label: '"A1b"' }, AB: { x: 420, y: 146, label: '"A1B"' } };
+            const edges = [["r", "a"], ["r", "A"], ["a", "ab"], ["a", "aB"], ["A", "Ab"], ["A", "AB"]];
+            return [
+                { stage: treeSVG(520, 186, nodes, edges, { r: "n-act" }), note: "Index 0 is letter <code>'a'</code> -> branches 2 ways (<code>'a'</code>, <code>'A'</code>)." },
+                { stage: treeSVG(520, 186, nodes, edges, { a: "n-cmp", A: "n-cmp" }, { "r>a": "e-act", "r>A": "e-act" }, { a: "digit '1' no split", A: "digit '1' no split" }), note: "Index 1 is digit <code>'1'</code> -> passes straight through with ZERO extra branching!" },
+                { stage: treeSVG(520, 186, nodes, edges, { a: "n-done", ab: "n-done", aB: "n-done" }, { "a>ab": "e-done", "a>aB": "e-done" }), note: "Index 2 is letter <code>'b'</code> -> left subtree records <code>\"a1b\"</code> and <code>\"a1B\"</code>." },
+                { stage: treeSVG(520, 186, nodes, edges, { r: "n-done", a: "n-done", A: "n-done", ab: "n-done", aB: "n-done", Ab: "n-done", AB: "n-done" }, { "A>Ab": "e-done", "A>AB": "e-done" }), note: "<b>Conclusion.</b> Total leaves = <code>2^L = 4</code> (only branching on the <code>L = 2</code> letters, not digits)!" },
+            ];
+        },
+    };
+
+    /* N27. q-subsets-ii-dedup */
+    VIZ["q-subsets-ii-dedup"] = {
+        title: "Subsets II on [1, 2, 2]: j == start Allowed vs j > start Skipped",
+        legend: [["lg-done", "unique subset"], ["lg-out", "duplicate sibling skipped"]],
+        build() {
+            return [
+                { stage: cellsHTML([1, 2, 2], { 0: "is-active" }, { 0: "sorted!" }), note: "Sort input to <code>[1, 2, 2]</code>. Record <code>[]</code>, pick <code>1</code> -> <code>[1]</code>." },
+                { stage: cellsHTML([1, 2, 2], { 0: "is-done", 1: "is-done", 2: "is-done" }, { 2: "j==start OK" }), note: "Inside <code>[1, 2]</code>, <code>start=2</code> -> <code>j=2</code> has <code>j == start</code> so <code>[1, 2, 2]</code> IS allowed!" },
+                { stage: cellsHTML([1, 2, 2], { 1: "is-done", 2: "is-out" }, { 2: "j>start SKIP!" }), note: "At root (<code>start=0</code>): <code>j=2 ('2')</code> equals <code>nums[1]</code> with <code>j &gt; start</code> -> skipped!" },
+                { stage: rowHTML("6 Unique Subsets", ["[]", "[1]", "[1,2]", "[1,2,2]", "[2]", "[2,2]"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Sorting + <code>if j &gt; start and arr[j] == arr[j-1]: continue</code> deduplicates cleanly with zero hash sets!" },
+            ];
+        },
+    };
+
+    /* N28. q-subsets-k-sum */
+    VIZ["q-subsets-k-sum"] = {
+        title: "Size-3 Subsets of [1,2,3,4,5] Summing to 9 (Dual Pruning)",
+        legend: [["lg-act", "exploring"], ["lg-done", "valid hit"], ["lg-out", "pruned early"]],
+        build() {
+            const arr = [1, 2, 3, 4, 5];
+            return [
+                { stage: cellsHTML(arr, { 0: "is-active", 1: "is-active", 2: "is-active" }, { 2: "sum=6 != 9" }), note: "Path <code>[1, 2, 3]</code> has <code>k=3</code> but sum 6 (not 9); <code>[1, 2, 5]</code> sums to 8." },
+                { stage: cellsHTML(arr, { 0: "is-done", 2: "is-done", 4: "is-done" }, { 4: "HIT [1,3,5]!" }), note: "Path <code>[1, 3, 5]</code> hits <code>need == 0</code> and <code>rem == 0</code> -> recorded!" },
+                { stage: cellsHTML(arr, { 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "HIT [2,3,4]!" }), note: "Path <code>[2, 3, 4]</code> hits exact sum <code>9</code> -> recorded!" },
+                { stage: cellsHTML(arr, { 3: "is-out", 4: "is-out" }, { 3: "only 2 left < 3!" }), note: "<b>Conclusion.</b> At <code>start=3</code>, fewer than <code>k=3</code> items remain -> pruned immediately! Returns <code>[[1,3,5], [2,3,4]]</code>." },
+            ];
+        },
+    };
+
+    /* N29. q-combinations-k-prune */
+    VIZ["q-combinations-k-prune"] = {
+        title: "k-Combinations (n=4, k=2): Upper-Bound Pruning j <= n - need + 1",
+        legend: [["lg-done", "valid combination"], ["lg-out", "impossible start pruned"]],
+        build() {
+            const nums = [1, 2, 3, 4];
+            return [
+                { stage: cellsHTML(nums, { 0: "is-active" }, { 0: "need=2, limit=3" }), note: "At root (<code>need=2</code>): loop runs ONLY <code>j = 1..3</code> (starting at 4 can never pick 2 numbers!)." },
+                { stage: cellsHTML(nums, { 0: "is-done", 1: "is-done" }, { 1: "[1,2],[1,3],[1,4]" }), note: "<code>j=1</code> pairs with <code>2, 3, 4</code> -> 3 valid combinations." },
+                { stage: cellsHTML(nums, { 1: "is-done", 2: "is-done", 3: "is-out" }, { 3: "4 pruned!" }), note: "<code>j=2</code> yields <code>[2,3], [2,4]</code>; <code>j=3</code> yields <code>[3,4]</code>; <code>j=4</code> NEVER entered!" },
+                { stage: rowHTML("All 6 Combinations", ["[1,2]", "[1,3]", "[1,4]", "[2,3]", "[2,4]", "[3,4]"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Upper-bound pruning <code>n - need + 1</code> eliminates 100% of dead-end tail calls!" },
+            ];
+        },
+    };
+
+    /* N30. q-comb-sum-iii */
+    VIZ["q-comb-sum-iii"] = {
+        title: "Combination Sum III (k=3, n=9 from 1..9)",
+        legend: [["lg-done", "valid triple"], ["lg-out", "j > rem break"]],
+        build() {
+            const d = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            return [
+                { stage: cellsHTML(d, { 0: "is-done", 1: "is-done", 5: "is-done" }, { 5: "[1,2,6]=9" }), note: "Path <code>[1, 2]</code> leaves <code>rem=6</code> -> picks <code>6</code> -> HIT <code>[1, 2, 6]</code>!" },
+                { stage: cellsHTML(d, { 0: "is-done", 2: "is-done", 4: "is-done" }, { 4: "[1,3,5]=9" }), note: "Path <code>[1, 3]</code> leaves <code>rem=5</code> -> picks <code>5</code> -> HIT <code>[1, 3, 5]</code>!" },
+                { stage: cellsHTML(d, { 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "[2,3,4]=9" }), note: "Path <code>[2, 3]</code> leaves <code>rem=4</code> -> picks <code>4</code> -> HIT <code>[2, 3, 4]</code>!" },
+                { stage: cellsHTML(d, { 3: "is-out", 4: "is-out", 5: "is-out" }, { 3: "3+4+5=12>9" }), note: "<b>Conclusion.</b> Starting at <code>j &gt;= 3</code> exceeds <code>rem=9</code> and breaks immediately -> 3 exact solutions!" },
+            ];
+        },
+    };
+
+    /* N31. q-permute-ii-dedup */
+    VIZ["q-permute-ii-dedup"] = {
+        title: "Permutations II on [1, 1, 2]: Enforcing Left-to-Right Duplicate Order",
+        legend: [["lg-done", "unique perm"], ["lg-out", "blocked: !used[i-1]"]],
+        build() {
+            return [
+                { stage: cellsHTML(["1a", "1b", "2"], { 0: "is-active" }, { 0: "used[0]=T" }), note: "Sort to <code>[1a, 1b, 2]</code>. Lock <code>1a</code> first -> allows <code>1b</code> deeper because <code>used[0] == True</code>." },
+                { stage: rowHTML("Branch 1a", [{ t: "[1, 1, 2]", c: "is-done" }, { t: "[1, 2, 1]", c: "is-done" }]), note: "Subtree starting at <code>1a</code> yields <code>[1, 1, 2]</code> and <code>[1, 2, 1]</code>." },
+                { stage: cellsHTML(["1a", "1b", "2"], { 1: "is-out" }, { 1: "!used[0] SKIP!" }), note: "Back at root: <code>i=1 (1b)</code> sees <code>arr[1]==arr[0]</code> AND <code>not used[0]</code> -> skips entire duplicate subtree!" },
+                { stage: rowHTML("All 3 Unique", ["[1, 1, 2]", "[1, 2, 1]", "[2, 1, 1]"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Branch <code>2</code> adds <code>[2, 1, 1]</code> -> all 3 unique permutations with zero duplicate work!" },
+            ];
+        },
+    };
+
+    /* N32. q-k-permutations */
+    VIZ["q-k-permutations"] = {
+        title: "k-Permutations of [1, 2, 3] with k = 2 (P(3, 2) = 6)",
+        legend: [["lg-act", "filling depth 0..1"], ["lg-done", "stopped early at k=2"]],
+        build() {
+            return [
+                { stage: rowHTML("Slot 0 = 1", [{ t: "[1, 2]", c: "is-done" }, { t: "[1, 3]", c: "is-done" }]), note: "Lock <code>1</code> -> pick any unused second element -> stop immediately at <code>len(path) == 2</code>!" },
+                { stage: rowHTML("Slot 0 = 2", [{ t: "[2, 1]", c: "is-done" }, { t: "[2, 3]", c: "is-done" }]), note: "Lock <code>2</code> -> yields ordered pairs <code>[2, 1]</code> and <code>[2, 3]</code>." },
+                { stage: rowHTML("Slot 0 = 3", [{ t: "[3, 1]", c: "is-done" }, { t: "[3, 2]", c: "is-done" }]), note: "Lock <code>3</code> -> yields ordered pairs <code>[3, 1]</code> and <code>[3, 2]</code>." },
+                { stage: rowHTML("All 6 Pairs", ["[1,2]", "[1,3]", "[2,1]", "[2,3]", "[3,1]", "[3,2]"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Depth cap <code>len(path) == k</code> generates all <code>P(n, k) = 6</code> ordered arrangements cleanly!" },
+            ];
+        },
+    };
+
+    /* N33. q-gen-parentheses */
+    VIZ["q-gen-parentheses"] = {
+        title: "Generate Parentheses (n = 3): 5 Valid Catalan Strings",
+        legend: [["lg-act", "enforcing close < open"], ["lg-done", "valid balanced string"]],
+        build() {
+            return [
+                { stage: rowHTML("Prefix '('", [{ t: "open=1, close=0", c: "is-act" }]), note: "Always starts with <code>'('</code> because <code>close &lt; open</code> blocks <code>')'</code> at <code>(0,0)</code>." },
+                { stage: rowHTML("Deepest Nest", [{ t: "((()))", c: "is-done" }]), note: "Opening 3 times then closing 3 times yields <code>\"((()))\"</code>." },
+                { stage: rowHTML("Mid Branches", [{ t: "(()())", c: "is-done" }, { t: "(())()", c: "is-done" }, { t: "()(())", c: "is-done" }]), note: "Alternating valid closes when <code>close &lt; open</code> yields the middle 3 strings." },
+                { stage: rowHTML("All 5 Catalan Strings", ["((()))", "(()())", "(())()", "()(())", "()()()"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Two simple guards (<code>open &lt; n</code>, <code>close &lt; open</code>) guarantee 100% valid leaves!" },
+            ];
+        },
+    };
+
+    /* N34. q-restore-ip-cuts */
+    VIZ["q-restore-ip-cuts"] = {
+        title: "Restore IPv4 Cuts on '25525511135'",
+        legend: [["lg-done", "valid octet 0..255"], ["lg-out", "pruned (>255 or bad len)"]],
+        build() {
+            return [
+                { stage: rowHTML("Octet 1", [{ t: "255 (valid)", c: "is-done" }, { t: "2 / 25 -> rem too long!", c: "is-out" }]), note: "1-digit <code>\"2\"</code> leaves 10 digits for 3 octets (max 9) -> length guard prunes instantly!" },
+                { stage: rowHTML("Octet 2", [{ t: "255.255", c: "is-done" }]), note: "Second octet must also be <code>\"255\"</code> to keep remaining 5 digits within <code>[2..6]</code>." },
+                { stage: rowHTML("Octet 3 & 4 Split A", [{ t: "255.255.11.135", c: "is-done" }]), note: "Cut 2 digits <code>\"11\"</code> + 3 digits <code>\"135\"</code> -> valid IPv4 #1!" },
+                { stage: rowHTML("Both Valid IPs", [{ t: "255.255.11.135", c: "is-done" }, { t: "255.255.111.35", c: "is-done" }]), note: "<b>Conclusion.</b> Cut 3 digits <code>\"111\"</code> + 2 digits <code>\"35\"</code> -> valid IPv4 #2! At most <code>3^4 = 81</code> paths checked." },
+            ];
+        },
+    };
+
+    /* N35. q-sudoku-4x4-csp */
+    VIZ["q-sudoku-4x4-csp"] = {
+        title: "4x4 Sudoku Solver With O(1) Row/Col/Box Sets",
+        legend: [["lg-act", "trying digit 1..4"], ["lg-done", "locked & verified"]],
+        build() {
+            const g0 = [["1", "", "", "4"], ["", "4", "1", ""], ["", "1", "", "3"], ["4", "", "", "1"]];
+            const g1 = [["1", "2", "3", "4"], ["", "4", "1", ""], ["", "1", "", "3"], ["4", "", "", "1"]];
+            const g2 = [["1", "2", "3", "4"], ["3", "4", "1", "2"], ["2", "1", "4", "3"], ["4", "", "", "1"]];
+            const g3 = [["1", "2", "3", "4"], ["3", "4", "1", "2"], ["2", "1", "4", "3"], ["4", "3", "2", "1"]];
+            return [
+                { stage: gridHTML(g0, { "0,1": "is-act" }), note: "Start at first empty cell <code>(0,1)</code>: sets block 1 and 4 -> try <code>2</code>!" },
+                { stage: gridHTML(g1, { "0,1": "is-done", "0,2": "is-done", "1,0": "is-act" }), note: "Row 0 filled cleanly <code>[1, 2, 3, 4]</code>; advance to row 1 empty cell <code>(1,0)</code>." },
+                { stage: gridHTML(g2, { "1,0": "is-done", "1,3": "is-done", "2,0": "is-done", "2,2": "is-done", "3,1": "is-act" }), note: "Rows 1 and 2 lock cleanly via O(1) row/col/box sets!" },
+                { stage: gridHTML(g3, { "3,1": "is-done", "3,2": "is-done", "0,1": "is-done", "0,2": "is-done" }), note: "<b>Conclusion.</b> Final cells <code>(3,1)=3, (3,2)=2</code> hit base case and short-circuit <code>return True</code> without undoing!" },
+            ];
+        },
+    };
+
+    /* N36. q-graph-m-coloring */
+    VIZ["q-graph-m-coloring"] = {
+        title: "Graph M-Coloring (m = 3) on 4-Node Graph With Triangle",
+        legend: [["lg-act", "trying color"], ["lg-done", "valid assignment"]],
+        build() {
+            const nodes = { v0: { x: 110, y: 45, w: 68, h: 36, label: "v0" }, v1: { x: 250, y: 45, w: 68, h: 36, label: "v1" }, v2: { x: 180, y: 120, w: 68, h: 36, label: "v2" }, v3: { x: 360, y: 120, w: 68, h: 36, label: "v3" } };
+            const edges = [{ a: "v0", b: "v1" }, { a: "v1", b: "v2" }, { a: "v0", b: "v2" }, { a: "v2", b: "v3" }];
+            return [
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-act" }, sub: { v0: "color=1" } }), note: "Assign <code>v0 = color 1</code> (no colored neighbors)." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-done", v1: "n-act" }, sub: { v0: "c=1", v1: "skip 1 -> c=2" } }), note: "<code>v1</code> touches <code>v0(1)</code> -> proactively skips 1, assigns <code>color 2</code>." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-done", v1: "n-done", v2: "n-act" }, sub: { v0: "c=1", v1: "c=2", v2: "c=3" } }), note: "<code>v2</code> touches <code>1</code> and <code>2</code> -> assigns <code>color 3</code> (with <code>m=2</code> this fails!)." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-done", v1: "n-done", v2: "n-done", v3: "n-done" }, sub: { v0: "c=1", v1: "c=2", v2: "c=3", v3: "c=1" } }), note: "<b>Conclusion.</b> <code>v3</code> only touches <code>v2(3)</code> -> reuses <code>color 1</code> -> valid coloring <code>[1, 2, 3, 1]</code>!" },
+            ];
+        },
+    };
+
+
+    /* ======================================================================
+       CONCEPT-MAPPED QUESTION ANIMATIONS — BATCH 2 (Grids, Trees, DP, Internals)
+       ====================================================================== */
+
+    /* N37. q-max-island-area */
+    VIZ["q-max-island-area"] = {
+        title: "Max Island Area: Permanent Flood-Fill Return (1 + 4 Neighbors)",
+        legend: [["lg-act", "expanding flood"], ["lg-done", "permanently sunk (counted)"]],
+        build() {
+            const g0 = [["1", "1", "0", "0"], ["1", "0", "0", "1"], ["0", "0", "1", "1"]];
+            const g1 = [["0", "0", "0", "0"], ["0", "0", "0", "1"], ["0", "0", "1", "1"]];
+            const g2 = [["0", "0", "0", "0"], ["0", "0", "0", "0"], ["0", "0", "0", "0"]];
+            return [
+                { stage: gridHTML(g0, { "0,0": "is-act" }), note: "Start Flood Fill at <code>(0,0)</code>: sinks <code>(0,0)</code> permanently to <code>0</code>." },
+                { stage: gridHTML(g1, { "0,0": "is-done", "0,1": "is-done", "1,0": "is-done" }), note: "Island #1 returns <code>1 + 1 + 1 = 3</code> (best = 3). Never unmarked!" },
+                { stage: gridHTML(g1, { "1,3": "is-act", "2,2": "is-cmp", "2,3": "is-cmp" }), note: "Scan hits Island #2 at <code>(1,3)</code> -> expands Down to <code>(2,3)</code> and Left to <code>(2,2)</code>." },
+                { stage: gridHTML(g2, { "1,3": "is-done", "2,2": "is-done", "2,3": "is-done" }), note: "<b>Conclusion.</b> Island #2 also has area <code>3</code> -> max area = <code>3</code> in guaranteed <code>O(R * C)</code> time!" },
+            ];
+        },
+    };
+
+    /* N38. q-rat-in-maze */
+    VIZ["q-rat-in-maze"] = {
+        title: "Rat in a Maze: Temporary Lock & Restore Finding ['DRDR', 'RDDR']",
+        legend: [["lg-done", "path cells"], ["lg-act", "restored cell reused by Path 2!"]],
+        build() {
+            const g = [["1", "1", "0"], ["1", "1", "0"], ["0", "1", "1"]];
+            return [
+                { stage: gridHTML(g, { "0,0": "is-act" }), note: "Start at <code>(0,0)</code>, goal at <code>(2,2)</code>. Lock <code>(0,0) = 0</code> on current path." },
+                { stage: gridHTML(g, { "0,0": "is-done", "1,0": "is-done", "1,1": "is-done", "2,1": "is-done", "2,2": "is-done" }), note: "Path #1 (<code>DRDR</code>) reaches goal <code>(2,2)</code>! Record <code>\"DRDR\"</code>." },
+                { stage: gridHTML(g, { "0,0": "is-done", "1,1": "is-act", "2,1": "is-act" }), note: "Backtracking RESTORES <code>(1,1)</code> and <code>(2,1)</code> back to <code>1</code> so another route can walk through them!" },
+                { stage: gridHTML(g, { "0,0": "is-done", "0,1": "is-done", "1,1": "is-done", "2,1": "is-done", "2,2": "is-done" }), note: "<b>Conclusion.</b> Path #2 (<code>RDDR</code>) reuses restored <code>(1,1) -&gt; (2,1) -&gt; (2,2)</code> -> finds both paths!" },
+            ];
+        },
+    };
+
+    /* N39. q-tree-lca-split */
+    VIZ["q-tree-lca-split"] = {
+        title: "LCA(5, 1) on Binary Tree: Split-Point Return Contract",
+        legend: [["lg-act", "target hit (return self)"], ["lg-done", "both sides non-null -> LCA!"]],
+        build() {
+            const nodes = { n3: { x: 260, y: 26, label: "3" }, n5: { x: 155, y: 88, label: "5" }, n1: { x: 365, y: 88, label: "1" }, n6: { x: 100, y: 154, label: "6" }, n2: { x: 210, y: 154, label: "2" }, n0: { x: 310, y: 154, label: "0" }, n8: { x: 420, y: 154, label: "8" } };
+            const edges = [["n3", "n5"], ["n3", "n1"], ["n5", "n6"], ["n5", "n2"], ["n1", "n0"], ["n1", "n8"]];
+            return [
+                { stage: treeSVG(520, 194, nodes, edges, { n3: "n-act" }), note: "Start <code>lca(3, p=5, q=1)</code>: ask both left and right subtrees." },
+                { stage: treeSVG(520, 194, nodes, edges, { n3: "n-cmp", n5: "n-act" }, { "n3>n5": "e-act" }, { n5: "hit p=5!" }), note: "Left child hits <code>5 == p</code> -> immediately returns node <code>5</code> upward!" },
+                { stage: treeSVG(520, 194, nodes, edges, { n3: "n-cmp", n5: "n-done", n1: "n-act" }, { "n3>n1": "e-act" }, { n5: "ret 5", n1: "hit q=1!" }), note: "Right child hits <code>1 == q</code> -> immediately returns node <code>1</code> upward!" },
+                { stage: treeSVG(520, 194, nodes, edges, { n3: "n-done", n5: "n-done", n1: "n-done" }, { "n3>n5": "e-done", "n3>n1": "e-done" }, { n3: "L & R -> LCA=3!" }), note: "<b>Conclusion.</b> At node <code>3</code>, BOTH <code>left=5</code> and <code>right=1</code> are non-null -> <code>3</code> is the exact LCA in <code>O(N)</code>!" },
+            ];
+        },
+    };
+
+    /* N40. q-tree-max-path-sum */
+    VIZ["q-tree-max-path-sum"] = {
+        title: "Max Path Sum [-10, 9, 20, null, null, 15, 7]: Bent Path vs Upward Arm",
+        legend: [["lg-done", "bent-path best = 42"], ["lg-act", "single arm returned"]],
+        build() {
+            const nodes = { r: { x: 260, y: 26, label: "-10" }, l: { x: 160, y: 90, label: "9" }, ri: { x: 360, y: 90, label: "20" }, a: { x: 305, y: 156, label: "15" }, b: { x: 415, y: 156, label: "7" } };
+            const edges = [["r", "l"], ["r", "ri"], ["ri", "a"], ["ri", "b"]];
+            return [
+                { stage: treeSVG(520, 194, nodes, edges, { l: "n-done", a: "n-done", b: "n-done" }, {}, { l: "ret 9", a: "ret 15", b: "ret 7" }), note: "Leaves return their positive gains: <code>9</code>, <code>15</code>, and <code>7</code>." },
+                { stage: treeSVG(520, 194, nodes, edges, { ri: "n-done", a: "n-done", b: "n-done" }, { "ri>a": "e-done", "ri>b": "e-done" }, { ri: "bent=42!" }), note: "At node <code>20</code>: bent path = <code>15 + 20 + 7 = 42</code> -> updates global <code>best = 42</code>!" },
+                { stage: treeSVG(520, 194, nodes, edges, { ri: "n-act", a: "n-done" }, { "ri>a": "e-act" }, { ri: "ret 20+15=35" }), note: "CRITICAL: node <code>20</code> returns ONLY ONE arm upward: <code>20 + max(15, 7) = 35</code> (paths cannot fork!)." },
+                { stage: treeSVG(520, 194, nodes, edges, { r: "n-cmp", l: "n-done", ri: "n-done", a: "n-done", b: "n-done" }, { "ri>a": "e-done", "ri>b": "e-done" }, { r: "9-10+35=34 < 42" }), note: "<b>Conclusion.</b> Root bent path is <code>34 &lt; 42</code> -> global maximum stays <code>42</code> (path <code>15 -&gt; 20 -&gt; 7</code>)!" },
+            ];
+        },
+    };
+
+    /* N41. q-undirected-cycle-parent */
+    VIZ["q-undirected-cycle-parent"] = {
+        title: "Undirected Cycle DFS Passing parent (nei != parent)",
+        legend: [["lg-act", "exploring with parent"], ["lg-out", "cycle: visited != parent"]],
+        build() {
+            const nodes = { v0: { x: 110, y: 45, w: 68, h: 36, label: "0" }, v1: { x: 255, y: 45, w: 68, h: 36, label: "1" }, v2: { x: 182, y: 120, w: 68, h: 36, label: "2" }, v3: { x: 355, y: 120, w: 68, h: 36, label: "3" } };
+            const edges = [{ a: "v0", b: "v1", id: "e01" }, { a: "v1", b: "v2", id: "e12" }, { a: "v2", b: "v0", id: "e20" }, { a: "v2", b: "v3", id: "e23" }];
+            return [
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-act" }, sub: { v0: "parent=-1" } }), note: "Start <code>dfs(0, parent=-1)</code>: mark <code>0</code> visited." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-done", v1: "n-act" }, e: { e01: "e-act" }, sub: { v1: "parent=0" } }), note: "Move to <code>1</code> (<code>parent=0</code>): sees neighbor <code>0 == parent</code> -> safely IGNORED (not a cycle!)." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-done", v1: "n-done", v2: "n-act" }, e: { e01: "e-done", e12: "e-act" }, sub: { v2: "parent=1" } }), note: "Move to <code>2</code> (<code>parent=1</code>): ignores <code>1 == parent</code>, then inspects neighbor <code>0</code>." },
+                { stage: scene(520, 175, nodes, edges, { n: { v0: "n-out", v1: "n-done", v2: "n-out" }, e: { e20: "e-act" }, sub: { v0: "visited!", v2: "0 != parent(1)!" } }), note: "<b>Conclusion.</b> Neighbor <code>0</code> is already visited AND <code>0 != parent(1)</code> -> undirected cycle detected in <code>O(V + E)</code>!" },
+            ];
+        },
+    };
+
+    /* N42. q-topo-sort-postorder */
+    VIZ["q-topo-sort-postorder"] = {
+        title: "Course Schedule II: Post-Order Unwind Reversal on 4-Course DAG",
+        legend: [["lg-act", "unwinding BLACK"], ["lg-done", "reversed topo order"]],
+        build() {
+            return [
+                { stage: stackHTML(rowHTML("Graph", ["0->1", "0->2", "1->3", "2->3"]), rowHTML("postOrder[]", [{ t: "(diving...)", c: "is-ghost" }])), note: "Dive from <code>0 -&gt; 1 -&gt; 3</code>. Node <code>3</code> has zero dependents -> finishes first!" },
+                { stage: stackHTML(rowHTML("Unwind 3, then 1", [{ t: "3 finished", c: "is-done" }, { t: "1 finished", c: "is-done" }]), rowHTML("postOrder[]", [{ t: "3", c: "is-act" }, { t: "1", c: "is-act" }])), note: "Append <code>3</code> then <code>1</code> in Post-Work." },
+                { stage: stackHTML(rowHTML("Unwind 2, then 0", [{ t: "2 finished", c: "is-done" }, { t: "0 finished", c: "is-done" }]), rowHTML("postOrder[]", ["3", "1", "2", "0"].map((x) => ({ t: x, c: "is-cmp" })))), note: "Visit <code>2</code> (skips finished <code>3</code>), append <code>2</code>, then finally append root <code>0</code>!" },
+                { stage: rowHTML("Reversed Topo Order", ["0", "2", "1", "3"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Reversing <code>[3, 1, 2, 0]</code> gives valid schedule <code>[0, 2, 1, 3]</code> — every prerequisite comes before its course!" },
+            ];
+        },
+    };
+
+    /* N43. q-quickselect-kth */
+    VIZ["q-quickselect-kth"] = {
+        title: "QuickSelect for 2nd Largest (target index 4) in [3, 2, 1, 5, 6, 4]",
+        legend: [["lg-act", "pivot landed"], ["lg-idle", "entire side discarded!"], ["lg-done", "exact target found"]],
+        build() {
+            return [
+                { stage: cellsHTML([3, 2, 1, 5, 6, 4], { 2: "is-active" }, { 2: "pivot=1", 4: "want idx 4" }), note: "2nd largest of 6 elements is 0-indexed <code>target = 6 - 2 = 4</code>. Partition around pivot <code>1</code>." },
+                { stage: cellsHTML([1, 2, 4, 5, 6, 3], { 0: "is-dim", 3: "is-active" }, { 0: "store=0 < 4", 3: "pivot=5" }), note: "<code>store=0 &lt; 4</code> -> DISCARD left! Recurse ONLY right <code>[1..5]</code> with pivot <code>5</code>." },
+                { stage: cellsHTML([1, 2, 4, 3, 5, 6], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 4: "is-done", 5: "is-dim" }, { 4: "store==4!" }), note: "Pivot <code>5</code> lands directly at <code>store = 4 == target</code>!" },
+                { stage: cellsHTML([1, 2, 4, 3, 5, 6], { 4: "is-done" }, { 4: "ANS = 5" }), note: "<b>Conclusion.</b> Recursing on ONE side only gives expected <code>O(N)</code> time (<code>N + N/2 + N/4... = 2N</code>) without full sorting!" },
+            ];
+        },
+    };
+
+    /* N44. q-max-subarray-dnc */
+    VIZ["q-max-subarray-dnc"] = {
+        title: "Cross-Boundary Max Subarray on [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+        legend: [["lg-cmp", "left / right best"], ["lg-done", "cross-mid winner = 6"]],
+        build() {
+            const arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+            return [
+                { stage: cellsHTML(arr, { 4: "is-active" }, { 4: "mid=4" }), note: "Split at <code>mid = 4</code> into left <code>[-2,1,-3,4,-1]</code> and right <code>[2,1,-5,4]</code>." },
+                { stage: cellsHTML(arr, { 3: "is-cmp", 5: "is-cmp", 6: "is-cmp", 8: "is-cmp" }, { 3: "leftBest=4", 8: "rightBest=4" }), note: "Recursive calls return <code>leftBest = 4</code> (<code>[4]</code>) and <code>rightBest = 4</code> (<code>[4]</code>)." },
+                { stage: cellsHTML(arr, { 3: "is-done", 4: "is-done", 5: "is-done", 6: "is-done" }, { 3: "bestL=3", 6: "bestR=3" }), note: "Cross-mid combine: best suffix ending at 4 is <code>[4,-1] = 3</code>; best prefix from 5 is <code>[2,1] = 3</code> -> <code>3 + 3 = 6</code>!" },
+                { stage: cellsHTML(arr, { 3: "is-done", 4: "is-done", 5: "is-done", 6: "is-done" }, { 4: "max(4,4,6)=6" }), note: "<b>Conclusion.</b> Cross-boundary subarray <code>[4, -1, 2, 1]</code> wins with sum <code>6</code> in <code>O(N log N)</code>!" },
+            ];
+        },
+    };
+
+    /* N45. q-calc-precedence-descent */
+    VIZ["q-calc-precedence-descent"] = {
+        title: "Precedence Descent Evaluating '-(2 + 3) * 4 + 10 / 2'",
+        legend: [["lg-act", "active rule"], ["lg-done", "reduced value"]],
+        build() {
+            return [
+                { stage: cellsHTML(["-(2+3)", "*", "4", "+", "10/2"], { 0: "is-active" }, { 0: "parse_factor" }), note: "Unary <code>'-'</code> inside <code>parse_factor</code> recurses into <code>(2 + 3) = 5</code> -> returns <code>-5</code>!" },
+                { stage: cellsHTML(["-5", "*", "4", "+", "10/2"], { 0: "is-done", 1: "is-active", 2: "is-active" }, { 1: "parse_term" }), note: "<code>parse_term</code> multiplies <code>-5 * 4 = -20</code> BEFORE seeing outer <code>'+'</code>." },
+                { stage: cellsHTML(["-20", "+", "10", "/", "2"], { 2: "is-active", 3: "is-active", 4: "is-active" }, { 3: "parse_term=5" }), note: "Right side of <code>'+'</code> calls <code>parse_term</code> -> evaluates <code>10 / 2 = 5</code>." },
+                { stage: cellsHTML(["-20 + 5 = -15"], { 0: "is-done" }, { 0: "parse_expr" }), note: "<b>Conclusion.</b> Top-level <code>parse_expr</code> adds <code>-20 + 5 = -15</code> in one single <code>O(N)</code> cursor pass!" },
+            ];
+        },
+    };
+
+    /* N46. q-bool-prefix-parser */
+    VIZ["q-bool-prefix-parser"] = {
+        title: "Prefix Boolean Descent on '|(&(t,f,t),!(f))'",
+        legend: [["lg-act", "parsing sub-expr"], ["lg-done", "evaluated boolean"]],
+        build() {
+            const nodes = { r: { x: 260, y: 26, label: "| (OR)" }, a: { x: 155, y: 92, label: "&(t,f,t)" }, b: { x: 365, y: 92, label: "!(f)" } };
+            const edges = [["r", "a"], ["r", "b"]];
+            return [
+                { stage: treeSVG(520, 148, nodes, edges, { r: "n-act" }), note: "See <code>'|'</code> and consume <code>'('</code> -> parse comma-separated child expressions." },
+                { stage: treeSVG(520, 148, nodes, edges, { r: "n-cmp", a: "n-done" }, { "r>a": "e-done" }, { a: "AND->False" }), note: "Child 1: <code>&amp;(t, f, t)</code> parses <code>[True, False, True]</code> -> returns <code>False</code>." },
+                { stage: treeSVG(520, 148, nodes, edges, { r: "n-cmp", a: "n-done", b: "n-done" }, { "r>b": "e-done" }, { a: "False", b: "NOT->True" }), note: "Child 2: <code>!(f)</code> parses <code>[False]</code> -> returns <code>True</code>." },
+                { stage: treeSVG(520, 148, nodes, edges, { r: "n-done", a: "n-done", b: "n-done" }, { "r>a": "e-done", "r>b": "e-done" }, { r: "OR -> True!" }), note: "<b>Conclusion.</b> Outer <code>any([False, True])</code> returns <code>True</code> in a single <code>O(N)</code> cursor pass!" },
+            ];
+        },
+    };
+
+    /* N47. q-mutual-and-mccarthy */
+    VIZ["q-mutual-and-mccarthy"] = {
+        title: "Mutual Parity (is_even <-> is_odd) & Nested McCarthy 91",
+        legend: [["lg-act", "alternating / nested call"], ["lg-done", "converged answer"]],
+        build() {
+            return [
+                { stage: cellsHTML(["even(4)", "odd(3)", "even(2)", "odd(1)", "even(0)"], { 0: "is-active", 1: "is-cmp" }), note: "<b>Mutual recursion:</b> <code>even</code> and <code>odd</code> hand off <code>n - 1</code> back and forth until <code>n == 0</code>." },
+                { stage: cellsHTML(["even(4)", "odd(3)", "even(2)", "odd(1)", "True!"], { 4: "is-done" }), note: "Hits <code>even(0) = True</code> -> returns <code>True</code> cleanly up the alternating call chain." },
+                { stage: cellsHTML(["M(99)", "M(M(110))", "M(100)", "M(M(111))", "M(101)"], { 0: "is-active", 1: "is-cmp" }), note: "<b>Nested McCarthy 91:</b> <code>M(99) = M(M(110)) = M(100) = M(M(111)) = M(101)</code>." },
+                { stage: cellsHTML(["M(101) = 101 - 10 = 91!"], { 0: "is-done" }), note: "<b>Conclusion.</b> <code>M(n)</code> returns <code>91</code> for EVERY integer <code>n &lt;= 100</code> via nested self-composition!" },
+            ];
+        },
+    };
+
+    /* N48. q-cycle-safe-clone */
+    VIZ["q-cycle-safe-clone"] = {
+        title: "Cycle-Safe Deep Clone With seen Map (a.self = a)",
+        legend: [["lg-act", "register BEFORE recursing"], ["lg-done", "cycle safely resolved!"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "orig (#1)", items: ["val: 42", "self -> #1"] }, { title: "seen Map", items: [] }]), note: "Naive structural recursion on <code>orig.self === orig</code> crashes with stack overflow!" },
+                { stage: panesHTML([{ title: "clone (#2)", items: [{ text: "created empty {}", cls: "is-act" }] }, { title: "seen Map", items: [{ text: "#1 -> #2 (FIRST!)", cls: "is-done" }] }]), note: "CRITICAL: register <code>seen[#1] = #2</code> BEFORE recursing into any child properties!" },
+                { stage: panesHTML([{ title: "clone (#2)", items: ["val: 42", { text: "cloning self -> sees #1 in seen!", cls: "is-act" }] }, { title: "seen Map", items: [{ text: "HIT: return #2", cls: "is-done" }] }]), note: "When cloning <code>orig.self (#1)</code>, <code>seen</code> hits immediately and returns <code>#2</code>!" },
+                { stage: panesHTML([{ title: "clone (#2)", items: [{ text: "val: 42", cls: "is-done" }, { text: "self -> #2 (exact cycle!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> <code>clone !== orig</code> AND <code>clone.self === clone</code> — exact cyclic graph preserved in <code>O(V + E)</code>!" },
+            ];
+        },
+    };
+
+    /* N49. q-master-case2-vs-case3 */
+    VIZ["q-master-case2-vs-case3"] = {
+        title: "Empirical Work Growth: Case 2 (n log n) vs Case 3 (2n)",
+        legend: [["lg-out", "Case 2: 2T(n/2)+n"], ["lg-done", "Case 3: 1T(n/2)+n"]],
+        build() {
+            return [
+                { stage: barsHTML([80, 31], { 0: "is-out", 1: "is-done" }), note: "At <code>N = 16</code>: Case 2 = <code>80</code> (16 × 5 levels) vs Case 3 = <code>31</code> (&lt; 2×16)." },
+                { stage: barsHTML([448, 127], { 0: "is-out", 1: "is-done" }), note: "At <code>N = 64</code>: Case 2 = <code>448</code> (64 × 7) vs Case 3 = <code>127</code> (&lt; 2×64)." },
+                { stage: barsHTML([2304, 511], { 0: "is-out", 1: "is-done" }), note: "At <code>N = 256</code>: Case 2 = <code>2304</code> vs Case 3 = <code>511</code> (4.5× less work!)." },
+                { stage: panesHTML([{ title: "Why Case 3 Is Linear O(N)", items: [{ text: "N + N/2 + N/4 + ... < 2N", cls: "is-done" }] }, { title: "Why Case 2 Is O(N log N)", items: [{ text: "N + N + N + ... (log N times)", cls: "is-cmp" }] }]), note: "<b>Conclusion.</b> Dropping one recursive half turns <code>O(N log N)</code> (Merge Sort) into linear <code>O(N)</code> (QuickSelect)!" },
+            ];
+        },
+    };
+
+    /* N50. q-unequal-split-tree */
+    VIZ["q-unequal-split-tree"] = {
+        title: "Unequal Split T(n) = T(n/3) + T(2n/3) + n (Recursion Tree)",
+        legend: [["lg-act", "level sum <= N"], ["lg-done", "still O(N log N)!"]],
+        build() {
+            const rows = [
+                ["Level 0", "n", "sum = n"],
+                ["Level 1", "n/3 + 2n/3", "sum = n"],
+                ["Level 2", "n/9 + 2n/9 + 2n/9 + 4n/9", "sum = n"],
+                ["Depth", "longest spine = log_(3/2)(n)", "Total = O(n log n)!"],
+            ];
+            return rows.map((r, i) => ({
+                stage: dataGridHTML(rows, { [`${i},0`]: "is-act", [`${i},2`]: i === 3 ? "is-done" : "is-act" }),
+                note: i === 3
+                    ? "<b>Conclusion.</b> Even without Master Theorem, because fractions sum to <code>1/3 + 2/3 = 1</code>, total work is still <code>O(N log N)</code>!"
+                    : `<b>${r[0]}:</b> nodes <code>${r[1]}</code> -> <code>${r[2]}</code>.`,
+            }));
+        },
+    };
+
+    /* N51. q-coin-change-memo */
+    VIZ["q-coin-change-memo"] = {
+        title: "Coin Change([1, 3, 4], 6): Memoized DAG Beating Greedy",
+        legend: [["lg-act", "solving rem"], ["lg-done", "optimal cached coins"]],
+        build() {
+            return [
+                { stage: cellsHTML(["0", "1", "2", "1", "?", "?", "?"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }), note: "Base & small states cached: <code>memo[0]=0, [1]=1, [2]=2, [3]=1</code>." },
+                { stage: cellsHTML(["0", "1", "2", "1", "1", "2", "?"], { 4: "is-done", 5: "is-done" }), note: "<code>memo[4]=1</code> (coin 4), <code>memo[5]=2</code> (4+1)." },
+                { stage: cellsHTML(["0", "1", "2", "1", "1", "2", "?"], { 6: "is-active", 3: "is-cmp" }, { 3: "dfs(3)=1!", 6: "1+min(2,1,2)" }), note: "<code>dfs(6)</code> checks coins <code>1, 3, 4</code> -> coin <code>3</code> hits cached <code>memo[3] = 1</code>!" },
+                { stage: cellsHTML(["0", "1", "2", "1", "1", "2", "2"], { 6: "is-done" }, { 6: "2 coins (3+3)" }), note: "<b>Conclusion.</b> Optimal answer is <code>2</code> coins (<code>3 + 3</code>), beating greedy (<code>4 + 1 + 1 = 3</code>), in <code>O(A * C)</code>!" },
+            ];
+        },
+    };
+
+    /* N52. q-grid-obstacles-memo */
+    VIZ["q-grid-obstacles-memo"] = {
+        title: "Grid Unique Paths With Obstacle at (1,1) Using 2D Memo",
+        legend: [["lg-out", "obstacle -> 0"], ["lg-done", "cached paths"]],
+        build() {
+            return [
+                { stage: gridHTML([["?", "?", "?"], ["?", "X", "?"], ["?", "?", "1"]], { "1,1": "is-cmp", "2,2": "is-done" }), note: "Obstacle at <code>(1,1)</code> immediately returns <code>0</code>; goal <code>(2,2)</code> returns <code>1</code>." },
+                { stage: gridHTML([["?", "?", "1"], ["?", "0", "1"], ["1", "1", "1"]], { "0,2": "is-done", "1,2": "is-done", "2,0": "is-done", "2,1": "is-done" }), note: "Border cells cache <code>1</code>; obstacle cell <code>(1,1)</code> blocks all paths through center (<code>0</code>)." },
+                { stage: gridHTML([["?", "1", "1"], ["1", "0", "1"], ["1", "1", "1"]], { "0,1": "is-done", "1,0": "is-done" }), note: "<code>dfs(0,1) = 0 + 1 = 1</code> and <code>dfs(1,0) = 1 + 0 = 1</code>." },
+                { stage: gridHTML([["2", "1", "1"], ["1", "0", "1"], ["1", "1", "1"]], { "0,0": "is-done" }), note: "<b>Conclusion.</b> <code>dfs(0,0) = 1 + 1 = 2</code> unique paths around the obstacle in <code>O(M * N)</code>!" },
+            ];
+        },
+    };
+
+    /* N53. q-bitmask-assign-state */
+    VIZ["q-bitmask-assign-state"] = {
+        title: "Bitmask Assignment: Packing Used Tasks Into 1 Integer Key",
+        legend: [["lg-act", "setting bit (mask | 1<<t)"], ["lg-done", "optimal assignment = 9"]],
+        build() {
+            return [
+                { stage: cellsHTML(["000 (w=0)", "010 (w=1)", "011 (w=2)", "111 (done)"], { 0: "is-active" }, { 0: "t1: +2" }), note: "<code>mask=000</code> (0 bits set -> Worker 0): picks Task 1 (cost <code>2</code>) -> <code>mask=010</code>." },
+                { stage: cellsHTML(["000 (w=0)", "010 (w=1)", "011 (w=2)", "111 (done)"], { 0: "is-done", 1: "is-active" }, { 1: "t0: +6" }), note: "<code>mask=010</code> (1 bit set -> Worker 1): picks Task 0 (cost <code>6</code>) -> <code>mask=011</code>." },
+                { stage: cellsHTML(["000 (w=0)", "010 (w=1)", "011 (w=2)", "111 (done)"], { 0: "is-done", 1: "is-done", 2: "is-active" }, { 2: "t2: +1" }), note: "<code>mask=011</code> (2 bits set -> Worker 2): picks Task 2 (cost <code>1</code>) -> <code>mask=111</code>." },
+                { stage: cellsHTML(["000", "010 (+2)", "011 (+6)", "111 (+1)=9"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }), note: "<b>Conclusion.</b> Total minimum cost = <code>2 + 6 + 1 = 9</code> with ONLY <code>2^N</code> single-integer cache keys!" },
+            ];
+        },
+    };
+
+    /* N54. q-target-sum-minimal */
+    VIZ["q-target-sum-minimal"] = {
+        title: "Target Sum on [1, 1, 1, 1, 1] -> 3: Merging Equal (i, cur_sum)",
+        legend: [["lg-cmp", "2 paths merge to 1 state!"], ["lg-done", "5 total ways"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Two Different Sign Histories", items: [{ text: "+1 - 1 = 0 at i=2", cls: "is-cmp" }, { text: "-1 + 1 = 0 at i=2", cls: "is-cmp" }] }]), note: "Both <code>+1 - 1</code> and <code>-1 + 1</code> arrive at the EXACT same future state <code>(i=2, sum=0)</code>!" },
+                { stage: panesHTML([{ title: "Merged State Cache", items: [{ text: "memo[(2, 0)] computed ONCE!", cls: "is-done" }] }]), note: "Dropping the sign string history lets <code>memo[(i, cur_sum)]</code> reuse the answer in O(1)!" },
+                { stage: cellsHTML(["(0,0)", "(1,+1)", "(2,0)", "(3,+1)", "(5,3)"], { 2: "is-active", 4: "is-done" }), note: "Only <code>N * S</code> unique <code>(i, cur_sum)</code> pairs exist instead of <code>2^N</code> sign strings." },
+                { stage: rowHTML("5 Valid Expressions", ["+1+1+1+1-1", "+1+1+1-1+1", "+1+1-1+1+1", "+1-1+1+1+1", "-1+1+1+1+1"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Minimal state <code>(i, cur_sum)</code> counts all <code>5</code> ways in <code>O(N * S)</code> time!" },
+            ];
+        },
+    };
+
+    /* N55. q-partition-equal-sum */
+    VIZ["q-partition-equal-sum"] = {
+        title: "Partition Equal Subset Sum on [1, 5, 11, 5] (total=22 -> target=11)",
+        legend: [["lg-act", "searching target=11"], ["lg-done", "subset sum = 11 hit!"]],
+        build() {
+            const arr = [1, 5, 11, 5];
+            return [
+                { stage: cellsHTML(arr, {}, { 0: "sum=22 (even!)" }), note: "Total sum is <code>22</code> (even) -> reduces cleanly to Subset Sum for <code>target = 11</code>!" },
+                { stage: cellsHTML(arr, { 0: "is-active" }, { 0: "take 1 -> r=10" }), note: "<code>i=0</code>: take <code>1</code> -> remaining target <code>10</code>." },
+                { stage: cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-dim", 3: "is-active" }, { 1: "+5", 3: "+5 -> r=0!" }), note: "Take <code>5</code> (<code>r=5</code>), skip <code>11</code> (<code>&gt; 5</code>), take final <code>5</code> -> <code>rem == 0</code>!" },
+                { stage: panesHTML([{ title: "Subset A", items: [{ text: "[1, 5, 5] = 11", cls: "is-done" }] }, { title: "Subset B", items: [{ text: "[11] = 11", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Returns <code>True</code>! Memoized <code>(i, rem)</code> solves equal partitioning in <code>O(N * S)</code>." },
+            ];
+        },
+    };
+
+    /* N56. q-coin-change-ii-unbounded */
+    VIZ["q-coin-change-ii-unbounded"] = {
+        title: "Coin Change II (coins=[1,2,5], amount=5): Unbounded dfs(i, rem)",
+        legend: [["lg-act", "take stays at i"], ["lg-done", "4 unique combinations"]],
+        build() {
+            return [
+                { stage: cellsHTML([1, 2, 5], { 0: "is-active" }, { 0: "stay at i=0" }), note: "Take coin <code>1</code> stays at <code>i = 0</code> (unlimited reuse); skip moves to <code>i = 1</code> forever." },
+                { stage: cellsHTML([1, 2, 5], { 1: "is-active" }, { 1: "2+2+1" }), note: "Passing index <code>i</code> guarantees sorted order (never double-counting <code>1+2+2</code> and <code>2+1+2</code>!)." },
+                { stage: cellsHTML([1, 2, 5], { 2: "is-done" }, { 2: "5 -> rem=0!" }), note: "Skip <code>1</code> and <code>2</code>, take single coin <code>5</code> -> hits <code>rem == 0</code> (+1 way)." },
+                { stage: rowHTML("All 4 Combinations", ["5", "2+2+1", "2+1+1+1", "1+1+1+1+1"].map((x) => ({ t: x, c: "is-done" }))), note: "<b>Conclusion.</b> Unbounded Knapsack <code>dfs(i, rem - c) + dfs(i + 1, rem)</code> counts <code>4</code> combinations in <code>O(N * A)</code>!" },
+            ];
+        },
+    };
+
+    /* N57. q-burst-balloons-interval */
+    VIZ["q-burst-balloons-interval"] = {
+        title: "Burst Balloons [3, 1, 5, 8]: Picking LAST Balloon k in (l, r)",
+        legend: [["lg-cmp", "fixed boundary l & r"], ["lg-done", "optimal burst order = 167"]],
+        build() {
+            return [
+                { stage: cellsHTML([1, 3, 1, 5, 8, 1], { 0: "is-cmp", 5: "is-cmp" }, { 0: "pad 1", 5: "pad 1" }), note: "Pad boundaries with <code>1</code>. Instead of popping first, pick which balloon <code>k</code> pops <b>LAST</b>!" },
+                { stage: cellsHTML([1, 3, 1, 5, 8, 1], { 0: "is-cmp", 4: "is-active", 5: "is-cmp" }, { 4: "k=8 LAST!" }), note: "If <code>8</code> pops LAST in <code>(0, 5)</code>, its neighbors are guaranteed to be boundaries <code>1</code> and <code>1</code> (<code>1*8*1 = 8</code>)!" },
+                { stage: cellsHTML([1, 3, 1, 5, 8, 1], { 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-cmp" }, { 2: "15+120+24=159" }), note: "Left subproblem <code>(0, 4)</code> is now 100% independent and yields <code>159</code> coins!" },
+                { stage: cellsHTML(["1*3*5=15", "3*5*8=120", "1*3*8=24", "1*8*1=8", "Sum=167"], { 4: "is-done" }), note: "<b>Conclusion.</b> Total = <code>159 + 8 = 167</code>! Reverse last-balloon perspective makes intervals independent in <code>O(N^3)</code>." },
+            ];
+        },
+    };
+
+    /* N58. q-nim-win-lose */
+    VIZ["q-nim-win-lose"] = {
+        title: "Subtraction Game (Take 1, 2, or 3): Win/Lose Negamax States",
+        legend: [["lg-done", "W (winning state)"], ["lg-out", "L (losing state: multiples of 4!)"]],
+        build() {
+            return [
+                { stage: cellsHTML(["0:L", "1:W", "2:W", "3:W", "4:?", "5:?"], { 0: "is-out", 1: "is-done", 2: "is-done", 3: "is-done" }), note: "<code>0</code> is Losing (no stones left). From <code>1, 2, 3</code> you can move directly to <code>0 (L)</code> -> all Winning!" },
+                { stage: cellsHTML(["0:L", "1:W", "2:W", "3:W", "4:L", "5:?"], { 4: "is-out" }, { 4: "all -> W!" }), note: "At <code>4</code>: taking 1, 2, or 3 leaves <code>3, 2, or 1</code> (ALL Winning for opponent!) -> <code>4</code> is Losing!" },
+                { stage: cellsHTML(["0:L", "1:W", "2:W", "3:W", "4:L", "5:W"], { 5: "is-done", 4: "is-out" }, { 5: "take 1 -> 4(L)!" }), note: "At <code>5</code>: take 1 stone to force opponent onto <code>4 (L)</code> -> <code>5</code> is Winning!" },
+                { stage: cellsHTML(["1:W", "2:W", "3:W", "4:L", "5:W", "6:W", "7:W", "8:L"], { 3: "is-out", 7: "is-out", 0: "is-done", 4: "is-done" }), note: "<b>Conclusion.</b> Boolean Negamax discovers the winning invariant automatically: lose iff <code>n % 4 == 0</code>!" },
+            ];
+        },
+    };
+
+    /* N59. q-predict-winner-negamax */
+    VIZ["q-predict-winner-negamax"] = {
+        title: "Predict the Winner on [1, 5, 233, 7] via Memoized diff(l, r)",
+        legend: [["lg-act", "taking edge"], ["lg-done", "Player 1 dominates (+222)"]],
+        build() {
+            const a = [1, 5, 233, 7];
+            return [
+                { stage: cellsHTML(a, { 0: "is-active", 3: "is-active" }, { 0: "L=0", 3: "R=3" }), note: "P1 chooses between taking <code>1</code> (leaving <code>[5, 233, 7]</code>) or taking <code>7</code> (leaving <code>[1, 5, 233]</code>)." },
+                { stage: cellsHTML(a, { 0: "is-done", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "P1 takes 1!" }), note: "If P1 takes <code>1</code>, P2 faces <code>[5, 233, 7]</code> — whichever end P2 takes, P2 exposes <code>233</code> to P1!" },
+                { stage: cellsHTML(a, { 0: "is-done", 2: "is-done", 3: "is-out" }, { 2: "P1 grabs 233!" }), note: "Optimal subgame <code>diff(1, 3) = -221</code> -> P1 net advantage = <code>1 - (-221) = +222</code>!" },
+                { stage: cellsHTML(["diff(0,3) = +222 >= 0 -> TRUE!"], { 0: "is-done" }), note: "<b>Conclusion.</b> Zero-sum Negamax + <code>(l, r)</code> memoization evaluates all ranges in <code>O(N^2)</code>!" },
+            ];
+        },
+    };
+
+    /* N60. q-rob-3stage-bridge */
+    VIZ["q-rob-3stage-bridge"] = {
+        title: "House Robber [2, 7, 9, 3, 1]: Table -> O(1) Rolling Variables",
+        legend: [["lg-act", "cur = max(val+next2, next1)"], ["lg-done", "O(1) final answer = 12"]],
+        options: [
+            { value: "roll", label: "O(1) Rolling Variables" },
+            { value: "table", label: "Bottom-Up 1D Table" },
+        ],
+        build(opt = "roll") {
+            if (opt === "table") {
+                return [
+                    { stage: cellsHTML(["?", "?", "?", "?", "1", "0", "0"], { 4: "is-done", 5: "is-done", 6: "is-done" }), note: "Base padding <code>dp[5]=dp[6]=0</code>; <code>dp[4] = max(1+0, 0) = 1</code>." },
+                    { stage: cellsHTML(["?", "?", "10", "3", "1", "0", "0"], { 2: "is-done", 3: "is-done" }), note: "Loop backward: <code>dp[3]=3</code>, <code>dp[2]=max(9+1, 3)=10</code>." },
+                    { stage: cellsHTML(["?", "10", "10", "3", "1", "0", "0"], { 1: "is-done" }), note: "<code>dp[1] = max(7 + 3, 10) = 10</code>." },
+                    { stage: cellsHTML(["12", "10", "10", "3", "1", "0", "0"], { 0: "is-done" }, { 0: "ANS=12" }), note: "<b>Conclusion.</b> <code>dp[0] = max(2 + 10, 10) = 12</code> iteratively with zero call stack!" },
+                ];
+            }
+            return [
+                { stage: cellsHTML(["val=1", "next1=1", "next2=0"], { 1: "is-active" }), note: "Start backward at <code>1</code>: <code>cur = max(1+0, 0) = 1</code> -> shift <code>(next2=0, next1=1)</code>." },
+                { stage: cellsHTML(["val=3", "next1=3", "next2=1"], { 1: "is-active" }), note: "At <code>3</code>: <code>cur = max(3+0, 1) = 3</code> -> shift <code>(next2=1, next1=3)</code>." },
+                { stage: cellsHTML(["val=9,7", "next1=10", "next2=10"], { 1: "is-active" }), note: "At <code>9</code> -> <code>10</code>; at <code>7</code> -> <code>max(7+3, 10) = 10</code>." },
+                { stage: cellsHTML(["val=2", "next1=12!", "next2=10"], { 1: "is-done" }, { 1: "O(1) space!" }), note: "<b>Conclusion.</b> At <code>2</code>: <code>max(2+10, 10) = 12</code> using only TWO scalar variables (<code>O(1)</code> space)!" },
+            ];
+        },
+    };
+
+    /* N61. q-coin-change-bottomup */
+    VIZ["q-coin-change-bottomup"] = {
+        title: "Coin Change Bottom-Up Tabulation dp[0..6] (coins = [1, 3, 4])",
+        legend: [["lg-act", "filling dp[a] forward"], ["lg-done", "finalized dp cell"]],
+        build() {
+            return [
+                { stage: cellsHTML(["0", "∞", "∞", "∞", "∞", "∞", "∞"], { 0: "is-done" }, { 0: "base=0" }), note: "Seed <code>dp[0] = 0</code> and initialize <code>dp[1..6] = INF</code>." },
+                { stage: cellsHTML(["0", "1", "2", "1", "∞", "∞", "∞"], { 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "coin 3!" }), note: "Forward loop <code>a = 1..3</code>: <code>dp[1]=1, dp[2]=2, dp[3]=1</code>." },
+                { stage: cellsHTML(["0", "1", "2", "1", "1", "2", "∞"], { 4: "is-done", 5: "is-done" }, { 4: "coin 4!" }), note: "<code>a = 4</code> hits <code>1 + dp[0] = 1</code>; <code>a = 5</code> hits <code>1 + dp[1] = 2</code>." },
+                { stage: cellsHTML(["0", "1", "2", "1", "1", "2", "2"], { 6: "is-done", 3: "is-cmp" }, { 6: "1+dp[3]=2!" }), note: "<b>Conclusion.</b> <code>dp[6] = min(1+dp[5], 1+dp[3], 1+dp[2]) = 2</code> iteratively — zero stack overflow even at <code>amount = 100,000</code>!" },
+            ];
+        },
+    };
+
+    /* N62. q-tail-list-reverse */
+    VIZ["q-tail-list-reverse"] = {
+        title: "Tail-Recursive Linked-List Reversal (Flip Link BEFORE Recursing)",
+        legend: [["lg-act", "cur.next = prev (pre-work)"], ["lg-done", "reversed chain"]],
+        build() {
+            return [
+                { stage: cellsHTML(["prev=None", "cur=1", "2", "3"], { 1: "is-active" }), note: "Call <code>rev(cur=1, prev=None)</code>: flip <code>1 -&gt; None</code> BEFORE tail call!" },
+                { stage: cellsHTML(["1->None", "cur=2", "3"], { 0: "is-done", 1: "is-active" }), note: "Tail call <code>rev(cur=2, prev=1)</code>: flip <code>2 -&gt; 1</code> BEFORE next tail call!" },
+                { stage: cellsHTML(["2->1->None", "cur=3"], { 0: "is-done", 1: "is-active" }), note: "Tail call <code>rev(cur=3, prev=2)</code>: flip <code>3 -&gt; 2</code>, tail call <code>rev(None, 3)</code>." },
+                { stage: cellsHTML(["3", "2", "1", "None"], { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "ret prev=3" }), note: "<b>Conclusion.</b> Base <code>cur == None</code> returns <code>prev = 3</code> directly — zero post-work after the recursive call!" },
+            ];
+        },
+    };
+
+    /* N63. q-tail-reverse-str */
+    VIZ["q-tail-reverse-str"] = {
+        title: "Tail String Reverse ('code') -> 1-to-1 Manual TCO Loop",
+        legend: [["lg-act", "index i walking backward"], ["lg-done", "reversed buffer"]],
+        build() {
+            const s = ["c", "o", "d", "e"];
+            return [
+                { stage: stackHTML(cellsHTML(s, { 3: "is-active" }, { 3: "i=3" }), rowHTML("buf", [{ t: "e", c: "is-done" }])), note: "Start <code>i = 3</code>: push <code>'e'</code>, tail call <code>step(2)</code> (or <code>i--</code> in loop)." },
+                { stage: stackHTML(cellsHTML(s, { 2: "is-active" }, { 2: "i=2" }), rowHTML("buf", ["e", { t: "d", c: "is-done" }])), note: "<code>i = 2</code>: push <code>'d'</code>, tail step to <code>i = 1</code>." },
+                { stage: stackHTML(cellsHTML(s, { 1: "is-active" }, { 1: "i=1" }), rowHTML("buf", ["e", "d", { t: "o", c: "is-done" }])), note: "<code>i = 1</code>: push <code>'o'</code>, tail step to <code>i = 0</code>." },
+                { stage: stackHTML(cellsHTML(s, { 0: "is-done" }), rowHTML("Joined", [{ t: "edoc", c: "is-done" }])), note: "<b>Conclusion.</b> <code>i = 0</code> pushes <code>'c'</code>; <code>i &lt; 0</code> joins to <code>\"edoc\"</code> — translating mechanically to an <code>O(1)</code>-stack <code>while</code> loop!" },
+            ];
+        },
+    };
+
+    /* N64. q-cps-factorial-chain */
+    VIZ["q-cps-factorial-chain"] = {
+        title: "CPS Factorial(4): Packing Pending '* n' Into Continuation k",
+        legend: [["lg-act", "wrapping continuation k"], ["lg-done", "invoking chain from base 1"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Call (strictly TAIL!)", items: [{ text: "fact_cps(4, id)", cls: "is-act" }] }, { title: "Heap Continuation k", items: ["k0 = x => x"] }]), note: "Start with identity continuation <code>k0 = x =&gt; x</code>." },
+                { stage: panesHTML([{ title: "Tail Call", items: [{ text: "fact_cps(3, k1)", cls: "is-act" }] }, { title: "Heap Continuation k", items: ["k1(r) = k0(4 * r)"] }]), note: "Pack pending <code>4 * ?</code> inside closure <code>k1</code> and pass it downward in tail position!" },
+                { stage: panesHTML([{ title: "Tail Call Base", items: [{ text: "fact_cps(1, k3)", cls: "is-done" }] }, { title: "Heap Chain Built", items: ["k3(r) -> k2(2*r) -> k1(3*r) -> k0(4*r)"] }]), note: "Base <code>n == 1</code> invokes <code>k3(1)</code> -> triggers <code>2 * 1 = 2 -&gt; 3 * 2 = 6 -&gt; 4 * 6 = 24</code>!" },
+                { stage: panesHTML([{ title: "Final Return", items: [{ text: "24", cls: "is-done" }] }]), note: "<b>Conclusion.</b> CPS converts ANY non-tail post-work into tail calls by storing pending operations as heap closures!" },
+            ];
+        },
+    };
+
+    /* N65. q-cps-trampoline-tree */
+    VIZ["q-cps-trampoline-tree"] = {
+        title: "CPS + Trampoline Summing 2,500-Deep Skewed Tree at Stack Depth = 1",
+        legend: [["lg-act", "bouncing heap thunk"], ["lg-done", "hardware stack O(1)"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Hardware Call Stack", items: [{ text: "trampoline() [depth 1]", cls: "is-done" }] }, { title: "Heap Continuations", items: [{ text: "1 node -> thunk", cls: "is-act" }] }]), note: "Normal recursion on 2,500-node skewed tree crashes Python (limit 1,000)!" },
+                { stage: panesHTML([{ title: "Hardware Call Stack", items: [{ text: "trampoline() [depth 1!]", cls: "is-done" }] }, { title: "Heap Continuations", items: [{ text: "1,250 closures on HEAP", cls: "is-cmp" }] }]), note: "Each node returns a thunk closure -> hardware call stack pops back to depth 1 every bounce!" },
+                { stage: panesHTML([{ title: "Hardware Call Stack", items: [{ text: "trampoline() [depth 1!]", cls: "is-done" }] }, { title: "Heap Continuations", items: [{ text: "2,500 closures unwinding via thunks", cls: "is-act" }] }]), note: "Bottom leaf returns <code>() =&gt; k(0)</code>; heap continuations sum upward one thunk bounce at a time." },
+                { stage: panesHTML([{ title: "Final Sum (1..2500)", items: [{ text: "3126250 (0 stack overflows!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> CPS + Trampoline moves arbitrary branching recursion off the tiny call stack onto gigabytes of heap!" },
+            ];
+        },
+    };
+
+    /* N66. q-preorder-explicit-stack */
+    VIZ["q-preorder-explicit-stack"] = {
+        title: "Iterative Pre-Order on [4, 2, 6, 1, 3]: Push Right BEFORE Left",
+        legend: [["lg-act", "popped & emitted"], ["lg-done", "Pre-Order output"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: "4", cls: "is-act" }], "Pre-Order", []), note: "Pop <code>4</code>, emit <code>4</code>, push <b>right (6)</b> THEN <b>left (2)</b> so 2 sits on top!" },
+                { stage: makeStackPanes([{ text: "6" }, { text: "2", cls: "is-act" }], "Pre-Order", [{ text: "4", cls: "is-done" }]), note: "Pop <code>2</code>, emit <code>2</code>, push right <code>3</code> then left <code>1</code>." },
+                { stage: makeStackPanes([{ text: "6" }, { text: "3" }, { text: "1", cls: "is-act" }], "Pre-Order", ["4", "2"]), note: "Pop <code>1</code> (emit), then pop <code>3</code> (emit)." },
+                { stage: makeStackPanes([], "Pre-Order", ["4", "2", "1", "3", "6"].map((x) => ({ text: x, cls: "is-done" }))), note: "<b>Conclusion.</b> Finally pop <code>6</code> -> exact Pre-Order <code>[4, 2, 1, 3, 6]</code> using a plain heap stack!" },
+            ];
+        },
+    };
+
+    /* N67. q-hanoi-explicit-stack */
+    VIZ["q-hanoi-explicit-stack"] = {
+        title: "Iterative Tower of Hanoi (n = 2) Using Phase-Tagged Heap Stack",
+        legend: [["lg-act", "expanding sub-task"], ["lg-done", "direct move emitted"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: "(expand, 2, A, B, C)", cls: "is-act" }], "Moves", []), note: "Pop <code>(expand, 2, A,B,C)</code> -> push 3 tasks in exact REVERSE order!" },
+                { stage: makeStackPanes([{ text: "(exp,1,B,A,C)" }, { text: "(MOVE,2,A->C)" }, { text: "(exp,1,A,C,B)", cls: "is-act" }], "Moves", []), note: "Top is <code>(exp, 1, A,C,B)</code> -> expands to direct move <code>D1: A-&gt;B</code>." },
+                { stage: makeStackPanes([{ text: "(exp,1,B,A,C)" }, { text: "(MOVE,2,A->C)", cls: "is-done" }], "Moves", [{ text: "D1:A->B", cls: "is-done" }, { text: "D2:A->C", cls: "is-done" }]), note: "Pop <code>(MOVE, 2, A-&gt;C)</code> -> emits <code>D2:A-&gt;C</code>!" },
+                { stage: makeStackPanes([], "Moves", ["D1:A->B", "D2:A->C", "D1:B->C"].map((x) => ({ text: x, cls: "is-done" }))), note: "<b>Conclusion.</b> Final task emits <code>D1:B-&gt;C</code> — exact same sequence as recursive Hanoi with zero call stack!" },
+            ];
+        },
+    };
+
+    /* N68. q-cache-leak-profile */
+    VIZ["q-cache-leak-profile"] = {
+        title: "Request-Scoped Inner Memo Cache: 0 Memory Leaks + Hit Profiling",
+        legend: [["lg-done", "GC'd cleanly on return"], ["lg-act", "cache hits"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "solver.ways(15) starts", items: [{ text: "Allocates local memo inside call", cls: "is-act" }] }]), note: "Creates fresh inner cache scoped strictly to this single <code>ways(15)</code> invocation." },
+                { stage: panesHTML([{ title: "During ways(15)", items: [{ text: "misses = 16 (states 0..15)", cls: "is-cmp" }, { text: "hits = 13 (O(1) reuse!)", cls: "is-done" }] }]), note: "Cache hits eliminate exponential re-computation -> returns <code>987</code> instantly." },
+                { stage: panesHTML([{ title: "After ways(15) returns", items: [{ text: "Local cache refcount = 0 -> FREED!", cls: "is-done" }] }]), note: "Unlike <code>@lru_cache</code> on a method (which retains <code>self</code> forever), local cache frees 100% of RAM!" },
+                { stage: panesHTML([{ title: "Second call ways(10)", items: [{ text: "ans=89, hits=8, misses=11 (clean!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Always put unbounded memo caches on local inner helpers to prevent long-lived server memory leaks!" },
+            ];
+        },
+    };
+
+    /* N69. q-untrusted-depth-guard */
+    VIZ["q-untrusted-depth-guard"] = {
+        title: "Defensive max_depth Guard Against Deep Untrusted JSON Payloads",
+        legend: [["lg-done", "safe within limit"], ["lg-out", "DoS payload rejected cleanly"]],
+        build() {
+            return [
+                { stage: cellsHTML(["depth 0", "depth 1", "depth 2", "depth 3"], { 0: "is-done", 1: "is-done" }, { 1: "limit=1" }), note: "Untrusted payload arrives; defensive guard checks <code>if depth &gt; max_depth</code> BEFORE recursing." },
+                { stage: cellsHTML(["depth 0", "depth 1", "depth 2", "depth 3"], { 2: "is-out" }, { 2: "2 > 1 REJECT!" }), note: "With <code>max_depth=1</code>, descending to <code>b: [1, 2]</code> immediately raises a controlled <code>ValueError</code>!" },
+                { stage: cellsHTML(["depth 0", "depth 1", "depth 2", "depth 3"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "limit=4 OK" }), note: "With <code>max_depth=4</code>, all 3 scalar leaves (<code>1, 2, 3</code>) are counted safely." },
+                { stage: panesHTML([{ title: "Production Benefit", items: [{ text: "Controlled 400 Bad Request instead of SIGSEGV / crash!", cls: "is-done" }] }]), note: "<b>Conclusion.</b> Always enforce an explicit <code>max_depth</code> parameter whenever recursing over external JSON or ASTs!" },
+            ];
+        },
+    };
+
+    /* N70. q-fold-left-vs-right */
+    VIZ["q-fold-left-vs-right"] = {
+        title: "Non-Associative Grouping: fold_left (Top-Down) vs fold_right (Bottom-Up)",
+        legend: [["lg-act", "fold_left (tail/acc)"], ["lg-done", "fold_right (post-work)"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "fold_left step 1", items: [{ text: "acc = (0-a)", cls: "is-act" }] }, { title: "fold_right dive", items: ["waiting for fold_right(['b','c'])"] }]), note: "<code>fold_left</code> combines immediately on the way DOWN (tail recursion)." },
+                { stage: panesHTML([{ title: "fold_left step 2", items: [{ text: "acc = ((0-a)-b)", cls: "is-act" }] }, { title: "fold_right base", items: [{ text: "tail -> (c-0)", cls: "is-done" }] }]), note: "<code>fold_right</code> dives to the end first, combining from the right: <code>(c-0)</code>." },
+                { stage: panesHTML([{ title: "fold_left done", items: [{ text: "(((0-a)-b)-c)", cls: "is-act" }] }, { title: "fold_right unwind", items: [{ text: "(b-(c-0))", cls: "is-done" }] }]), note: "<code>fold_left</code> finishes left-associated; <code>fold_right</code> unwinds right-associated." },
+                { stage: panesHTML([{ title: "fold_left Result", items: [{ text: "(((0-a)-b)-c)", cls: "is-done" }] }, { title: "fold_right Result", items: [{ text: "(a-(b-(c-0)))", cls: "is-done" }] }]), note: "<b>Conclusion.</b> <code>fold_left</code> = Top-Down Tail Recursion; <code>fold_right</code> = Bottom-Up Post-Work Recursion!" },
+            ];
+        },
+    };
+
+    /* N71. q-unfold-and-zcomb */
+    VIZ["q-unfold-and-zcomb"] = {
+        title: "Unfold Anamorphism (Collatz Seed 6) & Nameless Z-Combinator pow2(8)",
+        legend: [["lg-act", "unfolding next seed"], ["lg-done", "emitted stream / Z-result"]],
+        build() {
+            return [
+                { stage: rowHTML("Unfold Seed 6", [{ t: "6", c: "is-act" }, { t: "even -> 3", c: "is-cmp" }]), note: "<code>unfold(6, collatz_step)</code> emits <code>6</code> and lazily recurses on seed <code>3</code>." },
+                { stage: rowHTML("Collatz Stream", ["6", "3", "10", "5", "16"].map((x, i) => ({ t: x, c: i === 4 ? "is-act" : "is-done" }))), note: "Odd <code>3 -&gt; 10</code>, even <code>10 -&gt; 5</code>, odd <code>5 -&gt; 16</code>." },
+                { stage: rowHTML("Collatz Complete", ["6", "3", "10", "5", "16", "8", "4", "2", "1"].map((x) => ({ t: x, c: "is-done" }))), note: "<code>16 -&gt; 8 -&gt; 4 -&gt; 2 -&gt; 1 -&gt; None</code> halts the lazy generator cleanly." },
+                { stage: panesHTML([{ title: "Anonymous Z-Combinator", items: [{ text: "Z(self => n => n===0 ? 1 : 2*self(n-1))", cls: "is-cmp" }, { text: "pow2(8) = 256 (0 named self-calls!)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> <code>unfold</code> generates structures from seeds, and the Z-combinator proves recursion needs no named function!" },
+            ];
+        },
+    };
+
 });

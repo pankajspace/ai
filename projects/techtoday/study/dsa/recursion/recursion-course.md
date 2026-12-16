@@ -289,6 +289,101 @@ console.log(sumDigits(4729));  // 22
 
 > **Interactive animation:** `q-sum-digits`
 
+3. Count Occurrences of Target in Arbitrarily Nested Lists (Self-Similar Reduction)
+
+```text
+Given a nested list containing integers and arbitrary sublists, count how many times
+target appears at any depth.
+Example: nested = [1, [2, [1, 3], 1], 4], target = 1 -> 3
+```
+
+#### 1. Self-Similar Element Dispatch **T(N), S(D)**
+
+Each element is either a smaller nested list (delegate recursively) or a scalar integer (base check against `target`).
+
+```python
+# Approach: Self-Similar Structural Reduction
+# Contract: count_nested(items, target) returns total occurrences of target at any depth.
+def count_nested(items, target):
+    total = 0
+    for elem in items:
+        if isinstance(elem, list):
+            total += count_nested(elem, target)
+        elif elem == target:
+            total += 1
+    return total
+
+
+print(count_nested([1, [2, [1, 3], 1], 4], 1))  # 3
+print(count_nested([[], [[5]], 5], 5))          # 2
+
+# Time Complexity: O(N) - visits every scalar and sublist container once.
+# Space Complexity: O(D) - call stack depth equals maximum nesting depth D.
+```
+
+```javascript
+// Approach: Self-Similar Structural Reduction
+function countNested(items, target) {
+    let total = 0;
+    for (const elem of items) {
+        if (Array.isArray(elem)) total += countNested(elem, target);
+        else if (elem === target) total++;
+    }
+    return total;
+}
+
+console.log(countNested([1, [2, [1, 3], 1], 4], 1));  // 3
+console.log(countNested([[], [[5]], 5], 5));          // 2
+
+// Time Complexity: O(N) - inspects every item once.
+// Space Complexity: O(D) - stack depth equals nesting depth D.
+```
+
+> **Interactive animation:** `q-count-nested`
+
+4. Greatest Common Divisor via Euclidean Algorithm (Strict Progress Invariant)
+
+```text
+Given two non-negative integers a and b (not both zero), return their greatest common divisor.
+Example: a = 48, b = 18 -> 6
+```
+
+#### 1. Euclidean Remainder Reduction **T(log min(a,b)), S(log min(a,b))**
+
+Every recursive call replaces `(a, b)` with `(b, a % b)`. Because `0 <= a % b < b`, the second argument strictly decreases toward the base case `b == 0`, guaranteeing termination in logarithmic steps.
+
+```python
+# Approach: Euclidean Remainder Reduction
+# Contract: gcd(a, b) returns the greatest common divisor of a and b.
+def gcd(a, b):
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+
+print(gcd(48, 18))  # 6
+print(gcd(1071, 462))  # 21
+
+# Time Complexity: O(log min(a, b)) - remainder shrinks by at least half every 2 steps.
+# Space Complexity: O(log min(a, b)) - logarithmic call stack depth.
+```
+
+```javascript
+// Approach: Euclidean Remainder Reduction
+function gcd(a, b) {
+    if (b === 0) return a;
+    return gcd(b, a % b);
+}
+
+console.log(gcd(48, 18));    // 6
+console.log(gcd(1071, 462)); // 21
+
+// Time Complexity: O(log min(a, b)) - fast geometric shrinkage via modulo.
+// Space Complexity: O(log min(a, b)) - logarithmic recursion depth.
+```
+
+> **Interactive animation:** `q-euclidean-gcd`
+
 ---
 
 <a id="2-the-call-stack-and-stack-frames"></a>
@@ -492,6 +587,121 @@ console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
 ```
 
 > **Interactive animation:** `q-nested-depth`
+
+3. Verify Private Local Variable Isolation Across Stacked Frames
+
+```text
+Demonstrate that reassigning a local variable `x` inside a child frame does NOT overwrite
+`x` inside its paused parent frame when control returns upward.
+Example: isolate_trace(3) -> ["enter:3", "enter:2", "enter:1", "exit:1", "exit:2", "exit:3"]
+```
+
+#### 1. Per-Frame Local Copy Proof **T(N), S(N)**
+
+Mutates a local variable `local_tag` inside every call and logs it before and after recursing, proving each stack frame preserves its own private bindings.
+
+```python
+# Approach: Per-Frame Local Variable Isolation Demo
+# Goal: Confirm paused parent frames retain their own local values after child calls return.
+def isolate_trace(n, log=None):
+    if log is None:
+        log = []
+    local_val = n * 10  # Private to THIS stack frame only
+    log.append(f"enter:{local_val}")
+    if n > 1:
+        isolate_trace(n - 1, log)
+    # local_val here is STILL n * 10 — completely untouched by deeper frames!
+    log.append(f"exit:{local_val}")
+    return log
+
+
+print(isolate_trace(3))
+# ['enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30']
+
+# Time Complexity: O(N) - N frames pushed and popped.
+# Space Complexity: O(N) - N private frame bindings alive at peak depth.
+```
+
+```javascript
+// Approach: Per-Frame Local Variable Isolation Demo
+function isolateTrace(n, log = []) {
+    const localVal = n * 10;
+    log.push(`enter:${localVal}`);
+    if (n > 1) isolateTrace(n - 1, log);
+    log.push(`exit:${localVal}`);
+    return log;
+}
+
+console.log(isolateTrace(3));
+// [ 'enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30' ]
+
+// Time Complexity: O(N) - visits N frames.
+// Space Complexity: O(N) - N private lexical scopes on the call stack.
+```
+
+> **Interactive animation:** `q-frame-isolation`
+
+4. Safe Depth-Bounded Recursive Folder Size Sum (Preventing Stack Overflow)
+
+```text
+Given a nested dictionary representing a folder tree (integers = file sizes, dicts = subfolders),
+compute total size while raising a clear ValueError if nesting exceeds max_depth.
+Example: {"a": 10, "sub": {"b": 20}}, max_depth = 3 -> 30
+```
+
+#### 1. Depth-Guarded Structural Sum **T(N), S(min(D, max_depth))**
+
+Tracks `depth` downward and fails fast with a controlled error before OS/runtime stack overflow can ever happen.
+
+```python
+# Approach: Depth-Guarded Tree Aggregation
+# Contract: folder_size(node, depth, max_depth) sums file sizes safely up to max_depth.
+def folder_size(node, depth=0, max_depth=3):
+    if depth > max_depth:
+        raise ValueError(f"Nesting exceeded max_depth={max_depth}")
+    if isinstance(node, int):
+        return node
+    return sum(folder_size(child, depth + 1, max_depth) for child in node.values())
+
+
+fs = {"readme": 10, "src": {"main": 25, "util": {"math": 15}}}
+print(folder_size(fs, max_depth=4))  # 50
+try:
+    folder_size(fs, max_depth=1)
+except ValueError as err:
+    print(err)  # Nesting exceeded max_depth=1
+
+# Time Complexity: O(N) - visits every file and folder up to max_depth.
+# Space Complexity: O(min(D, max_depth)) - strictly capped call stack height.
+```
+
+```javascript
+// Approach: Depth-Guarded Tree Aggregation
+function folderSize(node, depth = 0, maxDepth = 3) {
+    if (depth > maxDepth) {
+        throw new Error(`Nesting exceeded maxDepth=${maxDepth}`);
+    }
+    if (typeof node === "number") return node;
+    let total = 0;
+    for (const child of Object.values(node)) {
+        total += folderSize(child, depth + 1, maxDepth);
+    }
+    return total;
+}
+
+const fs = { readme: 10, src: { main: 25, util: { math: 15 } } };
+console.log(folderSize(fs, 0, 4));  // 50
+try {
+    folderSize(fs, 0, 1);
+} catch (err) {
+    console.log(err.message);  // Nesting exceeded maxDepth=1
+}
+
+// Time Complexity: O(N) - sums all entries within safe depth.
+// Space Complexity: O(min(D, maxDepth)) - bounded stack depth.
+```
+
+> **Interactive animation:** `q-depth-guard-overflow`
 
 ---
 
@@ -729,6 +939,74 @@ console.log(s);  // [ 4, 3, 2, 1 ]
 
 > **Interactive animation:** `q-reverse-stack`
 
+3. Sort a Stack Recursively Using Only Push/Pop (Multi-Contract Leap of Faith)
+
+```text
+Given an unsorted stack (end = top), sort it in ascending order (largest on top) using
+only push/pop and recursion — no loops or auxiliary arrays.
+Example: [3, 1, 4, 2] -> [1, 2, 3, 4]
+```
+
+#### 1. Recursive Sort + Sorted-Insert Helper **T(N^2), S(N)**
+
+Pop `top`, trust `sort_stack` to sort the remaining `N - 1` items, and trust `insert_sorted` to slide `top` into its exact sorted slot.
+
+```python
+# Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
+def insert_sorted(stack, val):
+    if not stack or stack[-1] <= val:
+        stack.append(val)
+        return
+    higher = stack.pop()
+    insert_sorted(stack, val)
+    stack.append(higher)
+
+
+def sort_stack(stack):
+    if len(stack) <= 1:
+        return
+    top = stack.pop()
+    sort_stack(stack)           # Leap of faith: remaining N - 1 items are now sorted
+    insert_sorted(stack, top)   # Place popped element in sorted position
+
+
+stk = [3, 1, 4, 2]
+sort_stack(stk)
+print(stk)  # [1, 2, 3, 4]
+
+# Time Complexity: O(N^2) - N calls to O(N) insert_sorted.
+# Space Complexity: O(N) - call stack holds up to N popped values.
+```
+
+```javascript
+// Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
+function insertSorted(stack, val) {
+    if (stack.length === 0 || stack[stack.length - 1] <= val) {
+        stack.push(val);
+        return;
+    }
+    const higher = stack.pop();
+    insertSorted(stack, val);
+    stack.push(higher);
+}
+
+function sortStack(stack) {
+    if (stack.length <= 1) return;
+    const top = stack.pop();
+    sortStack(stack);
+    insertSorted(stack, top);
+}
+
+const stk = [3, 1, 4, 2];
+sortStack(stk);
+console.log(stk);  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N^2) - insertion sort behavior over stack frames.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-sort-stack-leap`
+
 ---
 
 <a id="4-four-ways-to-visualize-recursion"></a>
@@ -963,6 +1241,98 @@ console.log(climbStairsMemo(10));  // 89
 
 > **Interactive animation:** `q-climb-stairs`
 
+3. Check If Integer Is a Power of Two (Call Stack Boxes Lens)
+
+```text
+Given an integer n, return True if n is a power of two (n == 2^k for some k >= 0), else False.
+Example: n = 16 -> True; n = 12 -> False; n = 0 -> False
+```
+
+#### 1. Linear Halving Chain **T(log N), S(log N)**
+
+A single straight Call Stack Box chain divides `n` by `2` until hitting `1` (True) or an odd number / `<= 0` (False).
+
+```python
+# Approach: Linear Halving (Call Stack Box Lens)
+# Contract: is_power_of_two(n) returns True iff n == 2^k.
+def is_power_of_two(n):
+    if n == 1:
+        return True
+    if n <= 0 or n % 2 != 0:
+        return False
+    return is_power_of_two(n // 2)
+
+
+print(is_power_of_two(16))  # True
+print(is_power_of_two(12))  # False
+print(is_power_of_two(0))   # False
+
+# Time Complexity: O(log N) - divides by 2 each frame.
+# Space Complexity: O(log N) - call stack height log2(N).
+```
+
+```javascript
+// Approach: Linear Halving (Call Stack Box Lens)
+function isPowerOfTwo(n) {
+    if (n === 1) return true;
+    if (n <= 0 || n % 2 !== 0) return false;
+    return isPowerOfTwo(n / 2);
+}
+
+console.log(isPowerOfTwo(16));  // true
+console.log(isPowerOfTwo(12));  // false
+console.log(isPowerOfTwo(0));   // false
+
+// Time Complexity: O(log N) - halves n on every call.
+// Space Complexity: O(log N) - logarithmic stack depth.
+```
+
+> **Interactive animation:** `q-power-of-two-boxes`
+
+4. Product of All Array Elements (Box-Reduction Diagram Lens)
+
+```text
+Given a non-empty array of integers arr, compute the product of all elements by peeling
+arr[i] off the front and trusting the box-reduced suffix product(arr, i + 1).
+Example: arr = [2, 3, 4, 5] -> 120
+```
+
+#### 1. Box-Reduction Head + Suffix Product **T(N), S(N)**
+
+Separates index `i` from the trusted black box `arr[i+1:]` with empty-suffix identity `1`.
+
+```python
+# Approach: Box-Reduction Diagram (Head * Trusted Suffix)
+# Contract: array_product(arr, i) returns product of arr[i:].
+def array_product(arr, i=0):
+    if i == len(arr):
+        return 1  # Multiplicative identity for empty suffix
+    return arr[i] * array_product(arr, i + 1)
+
+
+print(array_product([2, 3, 4, 5]))  # 120
+print(array_product([7]))           # 7
+
+# Time Complexity: O(N) - visits each index once with O(1) multiplication.
+# Space Complexity: O(N) - call stack depth N.
+```
+
+```javascript
+// Approach: Box-Reduction Diagram (Head * Trusted Suffix)
+function arrayProduct(arr, i = 0) {
+    if (i === arr.length) return 1;
+    return arr[i] * arrayProduct(arr, i + 1);
+}
+
+console.log(arrayProduct([2, 3, 4, 5]));  // 120
+console.log(arrayProduct([7]));           // 7
+
+// Time Complexity: O(N) - one call per element.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-box-reduction-product`
+
 ---
 
 <a id="5-how-to-approach-any-recursion-problem"></a>
@@ -1173,6 +1543,53 @@ console.log(josephus(7, 3));  // 3
 ```
 
 > **Interactive animation:** `q-josephus`
+
+3. Count Zero Digits in a Non-Negative Integer (Edge Base-Case Verification)
+
+```text
+Given a non-negative integer n, count how many '0' digits appear in its decimal form.
+Watch the tricky edge case: n = 0 itself has ONE zero digit (not zero!).
+Example: n = 10205 -> 2; n = 0 -> 1
+```
+
+#### 1. Wrapper + Single-Digit Base Case (`n < 10`) **T(log10 N), S(log10 N)**
+
+Checking `if n < 10: return 1 if n == 0 else 0` cleanly handles BOTH `n = 0` at the top level and terminating recursion without falsely counting leading zero `0 // 10`!
+
+```python
+# Approach: 5-Step Blueprint With Single-Digit Base Guard
+# Contract: count_zeros(n) returns count of '0' digits in non-negative integer n.
+def count_zeros(n):
+    # Base case stops at a single digit so top-level n=0 returns 1, while n=5 returns 0
+    if n < 10:
+        return 1 if n == 0 else 0
+    return (1 if n % 10 == 0 else 0) + count_zeros(n // 10)
+
+
+print(count_zeros(10205))  # 2
+print(count_zeros(0))      # 1
+print(count_zeros(456))    # 0
+
+# Time Complexity: O(D) where D = number of base-10 digits.
+# Space Complexity: O(D) - stack depth equals digit count.
+```
+
+```javascript
+// Approach: 5-Step Blueprint With Single-Digit Base Guard
+function countZeros(n) {
+    if (n < 10) return n === 0 ? 1 : 0;
+    return (n % 10 === 0 ? 1 : 0) + countZeros(Math.floor(n / 10));
+}
+
+console.log(countZeros(10205));  // 2
+console.log(countZeros(0));      // 1
+console.log(countZeros(456));    // 0
+
+// Time Complexity: O(D) where D is decimal digit count.
+// Space Complexity: O(D) - recursion stack depth D.
+```
+
+> **Interactive animation:** `q-count-zeros-edge`
 
 <a id="unit-2"></a>
 
@@ -1406,6 +1823,120 @@ console.log(toBinary(13));  // 1101
 
 > **Interactive animation:** `q-to-binary`
 
+3. Build a Sandwiched Palindromic Sequence `[N..1, 1..N]` (Pre + Post Combined)
+
+```text
+Given a positive integer n, build the mirror sequence descending from n to 1 and ascending
+back from 1 to n in a single recursive pass.
+Example: n = 3 -> [3, 2, 1, 1, 2, 3]
+```
+
+#### 1. Sandwich Work Around One Recursive Call **T(N), S(N)**
+
+Appends `n` on descent (Pre-Work), recurses to `n - 1`, and appends `n` again on unwind (Post-Work).
+
+```python
+# Approach: Pre-Work + Post-Work Sandwich
+# Contract: mirror_seq(n, out) appends [n..1, 1..n] into out.
+def mirror_seq(n, out=None):
+    if out is None:
+        out = []
+    if n == 0:
+        return out
+    out.append(n)            # Pre-work: winding descent
+    mirror_seq(n - 1, out)
+    out.append(n)            # Post-work: unwinding ascent
+    return out
+
+
+print(mirror_seq(3))  # [3, 2, 1, 1, 2, 3]
+print(mirror_seq(1))  # [1, 1]
+
+# Time Complexity: O(N) - emits 2N values across N frames.
+# Space Complexity: O(N) - stack depth N + output list.
+```
+
+```javascript
+// Approach: Pre-Work + Post-Work Sandwich
+function mirrorSeq(n, out = []) {
+    if (n === 0) return out;
+    out.push(n);
+    mirrorSeq(n - 1, out);
+    out.push(n);
+    return out;
+}
+
+console.log(mirrorSeq(3));  // [ 3, 2, 1, 1, 2, 3 ]
+console.log(mirrorSeq(1));  // [ 1, 1 ]
+
+// Time Complexity: O(N) - 2N appends across N frames.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+> **Interactive animation:** `q-sandwich-mirror`
+
+4. Collect Singly Linked-List Values in Reverse Order Without Mutation (Post-Work)
+
+```text
+Given the head of a singly linked list, return an array of its values in reverse order
+WITHOUT reversing any next pointers.
+Example: 10 -> 20 -> 30 -> None  ==>  [30, 20, 10]
+```
+
+#### 1. Post-Work List Unwind **T(N), S(N)**
+
+Dives to `None` first, then appends `node.val` while unwinding — yielding exact reverse order without touching `.next` pointers!
+
+```python
+# Approach: Non-Mutating Post-Work Reverse Read
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def read_reverse(head, out=None):
+    if out is None:
+        out = []
+    if head is None:
+        return out
+    read_reverse(head.next, out)
+    out.append(head.val)  # Post-work runs tail-to-head!
+    return out
+
+
+lst = Node(10, Node(20, Node(30)))
+print(read_reverse(lst))  # [30, 20, 10]
+
+# Time Complexity: O(N) - visits each node once.
+# Space Complexity: O(N) - N stack frames replace an explicit stack.
+```
+
+```javascript
+// Approach: Non-Mutating Post-Work Reverse Read
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function readReverse(head, out = []) {
+    if (!head) return out;
+    readReverse(head.next, out);
+    out.push(head.val);
+    return out;
+}
+
+const lst = new Node(10, new Node(20, new Node(30)));
+console.log(readReverse(lst));  // [ 30, 20, 10 ]
+
+// Time Complexity: O(N) - visits every node once.
+// Space Complexity: O(N) - recursion stack depth N.
+```
+
+> **Interactive animation:** `q-read-list-reverse`
+
 ---
 
 <a id="7-accumulators-and-parameterized-vs-functional-recursion"></a>
@@ -1611,6 +2142,151 @@ console.log(reverseInt(5070));  // 705
 ```
 
 > **Interactive animation:** `q-reverse-int`
+
+3. Collect All Indices Matching Target (Parameterized Accumulator vs Functional List)
+
+```text
+Given an array arr and a target value, return all indices where arr[i] == target.
+Example: arr = [5, 2, 7, 2, 9, 2], target = 2 -> [1, 3, 5]
+```
+
+#### 1. Parameterized Shared Accumulator (`O(N)`) **T(N), S(N)**
+
+Carries one shared `acc` list downward so every match appends in `O(1)` — avoiding repeated list concatenation!
+
+```python
+# Approach: Parameterized Accumulator Collection (O(N))
+def all_indices_param(arr, target):
+    acc = []
+
+    def walk(i):
+        if i == len(arr):
+            return
+        if arr[i] == target:
+            acc.append(i)
+        walk(i + 1)
+
+    walk(0)
+    return acc
+
+
+print(all_indices_param([5, 2, 7, 2, 9, 2], 2))  # [1, 3, 5]
+
+# Time Complexity: O(N) - O(1) amortized append per match.
+# Space Complexity: O(N) - call stack depth N + accumulator list.
+```
+
+```javascript
+// Approach: Parameterized Accumulator Collection (O(N))
+function allIndicesParam(arr, target) {
+    const acc = [];
+    function walk(i) {
+        if (i === arr.length) return;
+        if (arr[i] === target) acc.push(i);
+        walk(i + 1);
+    }
+    walk(0);
+    return acc;
+}
+
+console.log(allIndicesParam([5, 2, 7, 2, 9, 2], 2));  // [ 1, 3, 5 ]
+
+// Time Complexity: O(N) - single pass with O(1) push.
+// Space Complexity: O(N) - stack depth N + result array.
+```
+
+#### 2. Pure Functional Return Assembly **T(N^2) worst, S(N)**
+
+Builds and returns sub-lists upward without mutating any external state — pure, but prepending `[i] + rest` allocates fresh lists on each match.
+
+```python
+# Approach: Pure Functional Return Assembly
+def all_indices_func(arr, target, i=0):
+    if i == len(arr):
+        return []
+    rest = all_indices_func(arr, target, i + 1)
+    return ([i] + rest) if arr[i] == target else rest
+
+
+print(all_indices_func([5, 2, 7, 2, 9, 2], 2))  # [1, 3, 5]
+
+# Time Complexity: O(N^2) worst-case if all elements match (list copies); O(N) for sparse matches.
+# Space Complexity: O(N) - call stack depth N.
+```
+
+```javascript
+// Approach: Pure Functional Return Assembly
+function allIndicesFunc(arr, target, i = 0) {
+    if (i === arr.length) return [];
+    const rest = allIndicesFunc(arr, target, i + 1);
+    return arr[i] === target ? [i, ...rest] : rest;
+}
+
+console.log(allIndicesFunc([5, 2, 7, 2, 9, 2], 2));  // [ 1, 3, 5 ]
+
+// Time Complexity: O(N^2) worst-case due to array spread copying per match.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-all-indices-styles`
+
+4. Minimum Cost Climbing Stairs — Why Functional Style Unlocks Memoization
+
+```text
+Each step i has a cost[i]. Starting at step 0 or 1, you can climb 1 or 2 steps at a time.
+Return the minimum total cost to reach past the last step.
+Example: cost = [10, 15, 20] -> 15 (start at index 1, pay 15, jump 2 to finish)
+```
+
+#### 1. Functional Return `min_cost(i)` (1-Line Memoizable!) **T(N), S(N)**
+
+Because `dfs(i)` returns the minimum cost *from index `i` to the top* with zero running-sum parameter, caching `memo[i]` works immediately in `O(N)`!
+
+```python
+# Approach: Functional Return Style (Directly Memoizable!)
+# Contract: dfs(i) returns min cost to reach top starting AT step i.
+def min_cost_stairs(cost):
+    memo = {}
+
+    def dfs(i):
+        if i >= len(cost):
+            return 0
+        if i not in memo:
+            memo[i] = cost[i] + min(dfs(i + 1), dfs(i + 2))
+        return memo[i]
+
+    return min(dfs(0), dfs(1))
+
+
+print(min_cost_stairs([10, 15, 20]))                        # 15
+print(min_cost_stairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]))  # 6
+
+# Time Complexity: O(N) - N unique index states cached cleanly.
+# Space Complexity: O(N) - memo table + call stack depth N.
+```
+
+```javascript
+// Approach: Functional Return Style (Directly Memoizable!)
+function minCostStairs(cost) {
+    const memo = new Array(cost.length).fill(-1);
+    function dfs(i) {
+        if (i >= cost.length) return 0;
+        if (memo[i] === -1) {
+            memo[i] = cost[i] + Math.min(dfs(i + 1), dfs(i + 2));
+        }
+        return memo[i];
+    }
+    return Math.min(dfs(0), dfs(1));
+}
+
+console.log(minCostStairs([10, 15, 20]));                         // 15
+console.log(minCostStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])); // 6
+
+// Time Complexity: O(N) - each step index solved once.
+// Space Complexity: O(N) - memo array + stack depth N.
+```
+
+> **Interactive animation:** `q-min-cost-functional`
 
 ---
 
@@ -1840,6 +2516,120 @@ console.log(dedupRuns("a"));          // a
 ```
 
 > **Interactive animation:** `q-dedup-runs`
+
+3. Reverse an Array In-Place Using Two-Pointer Recursion
+
+```text
+Given an array arr, reverse its elements in-place using two converging index pointers
+(left, right) without allocating any new array.
+Example: [1, 2, 3, 4, 5] -> [5, 4, 3, 2, 1]
+```
+
+#### 1. Converging Two-Pointer Swap **T(N), S(N)**
+
+Swaps `arr[left]` and `arr[right]` and recurses inward on `(left + 1, right - 1)` until `left >= right`.
+
+```python
+# Approach: Two-Pointer In-Place Recursive Swap
+# Contract: reverse_in_place(arr, l, r) reverses arr[l..r] in place.
+def reverse_in_place(arr, l=0, r=None):
+    if r is None:
+        r = len(arr) - 1
+    if l >= r:
+        return arr
+    arr[l], arr[r] = arr[r], arr[l]
+    return reverse_in_place(arr, l + 1, r - 1)
+
+
+nums = [1, 2, 3, 4, 5]
+print(reverse_in_place(nums))  # [5, 4, 3, 2, 1]
+
+# Time Complexity: O(N) - performs N / 2 in-place swaps.
+# Space Complexity: O(N) - N / 2 recursion frames (zero heap array copies).
+```
+
+```javascript
+// Approach: Two-Pointer In-Place Recursive Swap
+function reverseInPlace(arr, l = 0, r = arr.length - 1) {
+    if (l >= r) return arr;
+    [arr[l], arr[r]] = [arr[r], arr[l]];
+    return reverseInPlace(arr, l + 1, r - 1);
+}
+
+const nums = [1, 2, 3, 4, 5];
+console.log(reverseInPlace(nums));  // [ 5, 4, 3, 2, 1 ]
+
+// Time Complexity: O(N) - N / 2 swaps.
+// Space Complexity: O(N) - stack depth N / 2.
+```
+
+> **Interactive animation:** `q-reverse-array-2ptr`
+
+4. Replace All Occurrences of `'pi'` With `'3.14'` Without String Slicing
+
+```text
+Given a string s, replace every occurrence of substring "pi" with "3.14" using recursion
+and index pointers (no slicing copies and no built-in .replace()).
+Example: s = "xpipix" -> "x3.143.14x"
+```
+
+#### 1. Index-Pointer + Mutable Output Buffer **T(N), S(N)**
+
+Checks `s[i:i+2] == "pi"` by direct indexing (`s[i] == 'p' and s[i+1] == 'i'`), appends to a buffer, advances by `i + 2` (or `i + 1`), and joins once at the end.
+
+```python
+# Approach: Zero-Slicing Index Scan + Buffer Join
+# Contract: replace_pi(s) replaces every "pi" with "3.14" in O(N) time.
+def replace_pi(s):
+    out = []
+
+    def walk(i):
+        if i >= len(s):
+            return
+        if i + 1 < len(s) and s[i] == "p" and s[i + 1] == "i":
+            out.append("3.14")
+            walk(i + 2)
+        else:
+            out.append(s[i])
+            walk(i + 1)
+
+    walk(0)
+    return "".join(out)
+
+
+print(replace_pi("xpipix"))   # x3.143.14x
+print(replace_pi("pip"))      # 3.14p
+
+# Time Complexity: O(N) - single index pass + single O(N) join.
+# Space Complexity: O(N) - recursion stack + output buffer.
+```
+
+```javascript
+// Approach: Zero-Slicing Index Scan + Buffer Join
+function replacePi(s) {
+    const out = [];
+    function walk(i) {
+        if (i >= s.length) return;
+        if (i + 1 < s.length && s[i] === "p" && s[i + 1] === "i") {
+            out.push("3.14");
+            walk(i + 2);
+        } else {
+            out.push(s[i]);
+            walk(i + 1);
+        }
+    }
+    walk(0);
+    return out.join("");
+}
+
+console.log(replacePi("xpipix"));  // x3.143.14x
+console.log(replacePi("pip"));     // 3.14p
+
+// Time Complexity: O(N) - inspects each char once.
+// Space Complexity: O(N) - stack depth up to N + output array.
+```
+
+> **Interactive animation:** `q-replace-pi-index`
 
 ---
 
@@ -2073,6 +2863,87 @@ console.log(uniquePathsRec(2, 4));  // 4
 
 > **Interactive animation:** `q-grid-paths-tree`
 
+3. Tribonacci Numbers — 3-Way Branching Depth vs Total Calls
+
+```text
+Tribonacci is defined by T(0) = 0, T(1) = 1, T(2) = 1, and T(n) = T(n-1) + T(n-2) + T(n-3).
+Compare pure 3-way branching O(3^N) against memoized O(N) for n = 7.
+Example: n = 7 -> 24
+```
+
+#### 1. Pure 3-Way Branching Tree **T(3^N), S(N)**
+
+Each frame makes 3 recursive calls (`b = 3`), causing explosive `O(3^N)` time while peak call-stack depth remains `O(N)`.
+
+```python
+# Approach: Pure 3-Way Branching Recursion
+def tribonacci_naive(n):
+    if n == 0:
+        return 0
+    if n <= 2:
+        return 1
+    return tribonacci_naive(n - 1) + tribonacci_naive(n - 2) + tribonacci_naive(n - 3)
+
+
+print(tribonacci_naive(7))  # 24
+
+# Time Complexity: O(3^N) - ternary recursion tree without caching.
+# Space Complexity: O(N) - max stack depth along n-1 spine.
+```
+
+```javascript
+// Approach: Pure 3-Way Branching Recursion
+function tribonacciNaive(n) {
+    if (n === 0) return 0;
+    if (n <= 2) return 1;
+    return tribonacciNaive(n - 1) + tribonacciNaive(n - 2) + tribonacciNaive(n - 3);
+}
+
+console.log(tribonacciNaive(7));  // 24
+
+// Time Complexity: O(3^N) - 3-way exponential tree.
+// Space Complexity: O(N) - stack height N.
+```
+
+#### 2. Memoized 3-Way DAG **T(N), S(N)**
+
+Caches every state `0..n` so 3-way branching collapses from `O(3^N)` straight to `O(N)`.
+
+```python
+# Approach: Memoized Tribonacci DAG
+def tribonacci_memo(n, memo=None):
+    if memo is None:
+        memo = {0: 0, 1: 1, 2: 1}
+    if n not in memo:
+        memo[n] = tribonacci_memo(n - 1, memo) + tribonacci_memo(n - 2, memo) + tribonacci_memo(n - 3, memo)
+    return memo[n]
+
+
+print(tribonacci_memo(7))   # 24
+print(tribonacci_memo(25))  # 1389537
+
+# Time Complexity: O(N) - each state solved once.
+# Space Complexity: O(N) - memo cache + stack depth N.
+```
+
+```javascript
+// Approach: Memoized Tribonacci DAG
+function tribonacciMemo(n, memo = { 0: 0, 1: 1, 2: 1 }) {
+    if (!(n in memo)) {
+        memo[n] = tribonacciMemo(n - 1, memo) + tribonacciMemo(n - 2, memo) + tribonacciMemo(n - 3, memo);
+    }
+    return memo[n];
+}
+
+console.log(tribonacciMemo(7));   // 24
+console.log(tribonacciMemo(25));  // 1389537
+
+// Time Complexity: O(N) - linear unique states.
+// Space Complexity: O(N) - cache + recursion stack.
+```
+
+> **Interactive animation:** `q-tribonacci-3way`
+
 ---
 
 <a id="10-time-and-space-complexity-of-recursion"></a>
@@ -2277,6 +3148,83 @@ console.log(measureFib(8));  // [ 21, 67, 8 ]
 ```
 
 > **Interactive animation:** `q-measure-calls-depth`
+
+3. Measure Hidden Leaf-Copy Work in Subset Generation (`O(N * 2^N)` vs `O(2^N)`)
+
+```text
+Compute both (a) total recursive nodes visited and (b) total elements copied at leaves
+when generating all subsets of an array of size N.
+Example: N = 4 -> 16 subsets, 31 tree nodes, 32 total copied elements (= N * 2^(N-1) = O(N * 2^N))
+```
+
+#### 1. Leaf-Copy Cost Profiler **T(N * 2^N), S(N)**
+
+Demonstrates why copying `path[:]` at every leaf adds a factor of `N` to Time (`O(N * 2^N)`) while auxiliary stack space stays `O(N)`.
+
+```python
+# Approach: Empirical Leaf-Copy Work Counter
+def profile_subset_work(n):
+    stats = {"nodes": 0, "copied_elems": 0}
+    path = []
+
+    def dfs(i):
+        stats["nodes"] += 1
+        if i == n:
+            stats["copied_elems"] += len(path)
+            return
+        dfs(i + 1)
+        path.append(i)
+        dfs(i + 1)
+        path.pop()
+
+    dfs(0)
+    return stats["nodes"], stats["copied_elems"]
+
+
+for size in (3, 4, 5):
+    nodes, copied = profile_subset_work(size)
+    print(f"N={size}: nodes={nodes}, copied_elems={copied}")
+# N=3: nodes=15, copied_elems=12
+# N=4: nodes=31, copied_elems=32
+# N=5: nodes=63, copied_elems=80
+
+# Time Complexity: O(N * 2^N) - total copied elements = N * 2^(N - 1).
+# Space Complexity: O(N) - auxiliary stack + path (excluding output storage).
+```
+
+```javascript
+// Approach: Empirical Leaf-Copy Work Counter
+function profileSubsetWork(n) {
+    let nodes = 0, copiedElems = 0;
+    const path = [];
+    function dfs(i) {
+        nodes++;
+        if (i === n) {
+            copiedElems += path.length;
+            return;
+        }
+        dfs(i + 1);
+        path.push(i);
+        dfs(i + 1);
+        path.pop();
+    }
+    dfs(0);
+    return [nodes, copiedElems];
+}
+
+for (const size of [3, 4, 5]) {
+    const [nodes, copied] = profileSubsetWork(size);
+    console.log(`N=${size}: nodes=${nodes}, copiedElems=${copied}`);
+}
+// N=3: nodes=15, copiedElems=12
+// N=4: nodes=31, copiedElems=32
+// N=5: nodes=63, copiedElems=80
+
+// Time Complexity: O(N * 2^N) - leaf copying dominates node count by factor N.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-leaf-copy-cost`
 
 <a id="unit-3"></a>
 
@@ -2555,6 +3503,144 @@ console.log(res);  // [ 1, 2, 3, 4, 5, 6 ]
 ```
 
 > **Interactive animation:** `q-merge-sorted-lists`
+
+3. Swap Every Two Adjacent Nodes in a Linked List (Return-New-Head Contract)
+
+```text
+Given a linked list, swap every two adjacent nodes and return the new head
+(rewiring links, not modifying node values).
+Example: 1 -> 2 -> 3 -> 4  ==>  2 -> 1 -> 4 -> 3
+```
+
+#### 1. Pair-Swap Box Reduction **T(N), S(N)**
+
+Isolates `first = head` and `second = head.next`, trusts `swap_pairs(second.next)` for the rest of the list, rewires `first.next = swapped_rest` and `second.next = first`, and returns `second` as the new head!
+
+```python
+# Approach: Recursive Pair-Swap (Return-New-Head Contract)
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def swap_pairs(head):
+    if head is None or head.next is None:
+        return head
+    first = head
+    second = head.next
+    first.next = swap_pairs(second.next)
+    second.next = first
+    return second
+
+
+h = Node(1, Node(2, Node(3, Node(4))))
+cur = swap_pairs(h)
+out = []
+while cur:
+    out.append(cur.val)
+    cur = cur.next
+print(out)  # [2, 1, 4, 3]
+
+# Time Complexity: O(N) - visits each pair once.
+# Space Complexity: O(N) - N / 2 stack frames.
+```
+
+```javascript
+// Approach: Recursive Pair-Swap (Return-New-Head Contract)
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function swapPairs(head) {
+    if (!head || !head.next) return head;
+    const first = head;
+    const second = head.next;
+    first.next = swapPairs(second.next);
+    second.next = first;
+    return second;
+}
+
+const h = new Node(1, new Node(2, new Node(3, new Node(4))));
+let cur = swapPairs(h);
+const out = [];
+while (cur) { out.push(cur.val); cur = cur.next; }
+console.log(out);  // [ 2, 1, 4, 3 ]
+
+// Time Complexity: O(N) - linear pass over pairs.
+// Space Complexity: O(N) - recursion depth N / 2.
+```
+
+> **Interactive animation:** `q-swap-list-pairs`
+
+4. Remove All Nodes With Value `val` From a Linked List (Post-Work Filtering)
+
+```text
+Given the head of a linked list and an integer val, delete every node whose value equals val
+(including possibly the head itself) and return the new head.
+Example: 6 -> 1 -> 6 -> 3 -> 6, val = 6  ==>  1 -> 3
+```
+
+#### 1. Post-Work `head.next = remove(head.next)` **T(N), S(N)**
+
+Recursively cleans the tail first, then decides whether to keep `head` or return `head.next` — handling head deletion with zero dummy node!
+
+```python
+# Approach: Post-Work Linked-List Filtering
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def remove_elements(head, val):
+    if head is None:
+        return None
+    head.next = remove_elements(head.next, val)
+    return head.next if head.val == val else head
+
+
+h = Node(6, Node(1, Node(6, Node(3, Node(6)))))
+cur = remove_elements(h, 6)
+out = []
+while cur:
+    out.append(cur.val)
+    cur = cur.next
+print(out)  # [1, 3]
+
+# Time Complexity: O(N) - inspects every node once.
+# Space Complexity: O(N) - call stack depth N.
+```
+
+```javascript
+// Approach: Post-Work Linked-List Filtering
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function removeElements(head, val) {
+    if (!head) return null;
+    head.next = removeElements(head.next, val);
+    return head.val === val ? head.next : head;
+}
+
+const h = new Node(6, new Node(1, new Node(6, new Node(3, new Node(6)))));
+let cur = removeElements(h, 6);
+const out = [];
+while (cur) { out.push(cur.val); cur = cur.next; }
+console.log(out);  // [ 1, 3 ]
+
+// Time Complexity: O(N) - visits each node once.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-remove-list-val`
 
 ---
 
@@ -2853,6 +3939,158 @@ console.log(hasPathSum(t, 9));   // false
 
 > **Interactive animation:** `q-tree-path-sum`
 
+3. Invert (Mirror) a Binary Tree (Bottom-Up Subtree Swap)
+
+```text
+Given the root of a binary tree, invert the tree by swapping every node's left and right
+subtrees and return the root.
+Example: [4, 2, 7, 1, 3, 6, 9] -> in-order flips from [1,2,3,4,6,7,9] to [9,7,6,4,3,2,1]
+```
+
+#### 1. Recursive Mirror Swap **T(N), S(H)**
+
+Trusts `invert_tree(node.left)` and `invert_tree(node.right)` to mirror each child subtree, then swaps `node.left` and `node.right`.
+
+```python
+# Approach: Recursive Subtree Mirroring
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def invert_tree(node):
+    if node is None:
+        return None
+    left_inv = invert_tree(node.left)
+    right_inv = invert_tree(node.right)
+    node.left, node.right = right_inv, left_inv
+    return node
+
+
+def inorder(node, out):
+    if node:
+        inorder(node.left, out)
+        out.append(node.val)
+        inorder(node.right, out)
+    return out
+
+
+t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(7, TreeNode(6), TreeNode(9)))
+print(inorder(invert_tree(t), []))  # [9, 7, 6, 4, 3, 2, 1]
+
+# Time Complexity: O(N) - visits and swaps every node once.
+# Space Complexity: O(H) - call stack depth equals tree height H.
+```
+
+```javascript
+// Approach: Recursive Subtree Mirroring
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function invertTree(node) {
+    if (!node) return null;
+    const leftInv = invertTree(node.left);
+    const rightInv = invertTree(node.right);
+    node.left = rightInv;
+    node.right = leftInv;
+    return node;
+}
+
+function inorder(node, out = []) {
+    if (!node) return out;
+    inorder(node.left, out);
+    out.push(node.val);
+    inorder(node.right, out);
+    return out;
+}
+
+const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(7, new TreeNode(6), new TreeNode(9)));
+console.log(inorder(invertTree(t)));  // [ 9, 7, 6, 4, 3, 2, 1 ]
+
+// Time Complexity: O(N) - swaps every node once.
+// Space Complexity: O(H) - stack height H.
+```
+
+> **Interactive animation:** `q-invert-binary-tree`
+
+4. Validate a Binary Search Tree Using Top-Down `(low, high)` Bounds
+
+```text
+Given the root of a binary tree, determine if it is a valid BST where every node in a left
+subtree is strictly less than its ancestors and every right subtree node is strictly greater.
+Example: [5, 1, 7, null, null, 4, 8] -> False (4 is in the right subtree of 5!)
+```
+
+#### 1. Top-Down Ancestor Range Propagation **T(N), S(H)**
+
+Simply checking `left.val < node.val < right.val` is a famous trap! Passing narrowed `(low, high)` bounds **top-down** catches deep ancestor violations like `4 < 5` immediately.
+
+```python
+# Approach: Top-Down Ancestor Bounds Validation
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def is_valid_bst(root):
+    def dfs(node, low, high):
+        if node is None:
+            return True
+        if not (low < node.val < high):
+            return False
+        return dfs(node.left, low, node.val) and dfs(node.right, node.val, high)
+
+    return dfs(root, float("-inf"), float("inf"))
+
+
+valid = TreeNode(5, TreeNode(2), TreeNode(7, TreeNode(6), TreeNode(8)))
+tricky = TreeNode(5, TreeNode(1), TreeNode(7, TreeNode(4), TreeNode(8)))
+print(is_valid_bst(valid))   # True
+print(is_valid_bst(tricky))  # False
+
+# Time Complexity: O(N) - inspects every node at most once.
+# Space Complexity: O(H) - stack depth equals tree height H.
+```
+
+```javascript
+// Approach: Top-Down Ancestor Bounds Validation
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function isValidBST(root) {
+    function dfs(node, low, high) {
+        if (!node) return true;
+        if (node.val <= low || node.val >= high) return false;
+        return dfs(node.left, low, node.val) && dfs(node.right, node.val, high);
+    }
+    return dfs(root, -Infinity, Infinity);
+}
+
+const valid = new TreeNode(5, new TreeNode(2), new TreeNode(7, new TreeNode(6), new TreeNode(8)));
+const tricky = new TreeNode(5, new TreeNode(1), new TreeNode(7, new TreeNode(4), new TreeNode(8)));
+console.log(isValidBST(valid));   // true
+console.log(isValidBST(tricky));  // false
+
+// Time Complexity: O(N) - visits each node once.
+// Space Complexity: O(H) - recursion depth H.
+```
+
+> **Interactive animation:** `q-validate-bst-bounds`
+
 ---
 
 <a id="13-divide-and-conquer-fundamentals"></a>
@@ -3065,6 +4303,135 @@ console.log(firstPosition([1, 2, 2, 2, 3, 4], 5));  // -1
 ```
 
 > **Interactive animation:** `q-first-pos-bsearch`
+
+3. QuickSort — Work in Divide (Pre-Work Partition) vs Merge Sort Combine
+
+```text
+Sort an array in ascending order using in-place recursive QuickSort, where O(N) partition
+work happens BEFORE recursing (Pre-Work) and Combine is O(1).
+Example: [10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10]
+```
+
+#### 1. Lomuto In-Place Recursive QuickSort **T(N log N) avg, S(log N) avg**
+
+Places a middle pivot in its exact final index `store`, then recursively sorts `[lo..store - 1]` and `[store + 1..hi]` with zero post-work combine needed!
+
+```python
+# Approach: Divide-Heavy In-Place QuickSort (Pre-Work Partition, O(1) Combine)
+def quicksort(nums):
+    arr = nums[:]
+
+    def sort(lo, hi):
+        if lo >= hi:
+            return
+        mid = (lo + hi) // 2
+        arr[mid], arr[hi] = arr[hi], arr[mid]
+        pivot = arr[hi]
+        store = lo
+        for i in range(lo, hi):
+            if arr[i] <= pivot:
+                arr[store], arr[i] = arr[i], arr[store]
+                store += 1
+        arr[store], arr[hi] = arr[hi], arr[store]
+        sort(lo, store - 1)
+        sort(store + 1, hi)
+
+    sort(0, len(arr) - 1)
+    return arr
+
+
+print(quicksort([10, 7, 8, 9, 1, 5]))  # [1, 5, 7, 8, 9, 10]
+
+# Time Complexity: O(N log N) expected (O(N^2) worst-case on adversarial pivots).
+# Space Complexity: O(log N) average stack depth (in-place, no merge buffers!).
+```
+
+```javascript
+// Approach: Divide-Heavy In-Place QuickSort (Pre-Work Partition, O(1) Combine)
+function quicksort(nums) {
+    const arr = [...nums];
+    function sort(lo, hi) {
+        if (lo >= hi) return;
+        const mid = (lo + hi) >> 1;
+        [arr[mid], arr[hi]] = [arr[hi], arr[mid]];
+        const pivot = arr[hi];
+        let store = lo;
+        for (let i = lo; i < hi; i++) {
+            if (arr[i] <= pivot) {
+                [arr[store], arr[i]] = [arr[i], arr[store]];
+                store++;
+            }
+        }
+        [arr[store], arr[hi]] = [arr[hi], arr[store]];
+        sort(lo, store - 1);
+        sort(store + 1, hi);
+    }
+    sort(0, arr.length - 1);
+    return arr;
+}
+
+console.log(quicksort([10, 7, 8, 9, 1, 5]));  // [ 1, 5, 7, 8, 9, 10 ]
+
+// Time Complexity: O(N log N) expected.
+// Space Complexity: O(log N) average stack frames (in-place).
+```
+
+> **Interactive animation:** `q-quicksort-divide`
+
+4. Find Any Peak Element in `O(log N)` (Decrease & Conquer Halving)
+
+```text
+A peak element is strictly greater than its neighbors (boundaries count as -infinity).
+Return the index of any peak element in O(log N) using recursive halving.
+Example: [1, 2, 1, 3, 5, 6, 4] -> 5 (value 6)
+```
+
+#### 1. Recursive Slope-Climbing Binary Search **T(log N), S(log N)**
+
+Compares `arr[mid]` with `arr[mid + 1]`: if rising (`arr[mid] < arr[mid + 1]`), a peak is guaranteed to exist on the right `[mid + 1..hi]`; otherwise on the left `[lo..mid]`!
+
+```python
+# Approach: Decrease & Conquer Slope Halving
+# Contract: find_peak(arr, lo, hi) returns a valid peak index in arr[lo..hi].
+def find_peak(arr):
+    def search(lo, hi):
+        if lo == hi:
+            return lo
+        mid = (lo + hi) // 2
+        if arr[mid] < arr[mid + 1]:
+            return search(mid + 1, hi)
+        return search(lo, mid)
+
+    return search(0, len(arr) - 1)
+
+
+print(find_peak([1, 2, 1, 3, 5, 6, 4]))  # 5
+print(find_peak([1, 2, 3, 1]))           # 2
+
+# Time Complexity: O(log N) - discards half the array on every slope comparison.
+# Space Complexity: O(log N) - call stack height is log2(N).
+```
+
+```javascript
+// Approach: Decrease & Conquer Slope Halving
+function findPeak(arr) {
+    function search(lo, hi) {
+        if (lo === hi) return lo;
+        const mid = (lo + hi) >> 1;
+        if (arr[mid] < arr[mid + 1]) return search(mid + 1, hi);
+        return search(lo, mid);
+    }
+    return search(0, arr.length - 1);
+}
+
+console.log(findPeak([1, 2, 1, 3, 5, 6, 4]));  // 5
+console.log(findPeak([1, 2, 3, 1]));           // 2
+
+// Time Complexity: O(log N) - halves range each call.
+// Space Complexity: O(log N) - logarithmic stack depth.
+```
+
+> **Interactive animation:** `q-find-peak-dnc`
 
 ---
 
@@ -3291,6 +4658,113 @@ console.log(step2Sum(-3));  // 0
 ```
 
 > **Interactive animation:** `q-bug-base-guard`
+
+3. Fix the Missing `return` Keyword Bug in Recursive Binary Search
+
+```text
+A buggy binary search finds the target in the base case, yet returns None / undefined to
+the caller because the recursive call lines forgot `return`. Diagnose and fix it.
+Example: arr = [2, 5, 8, 12, 16], target = 12 -> 3 (not None!)
+```
+
+#### 1. Propagating Return Values Up Every Branch **T(log N), S(log N)**
+
+Every recursive branch must explicitly `return` the child call's result so the found index travels all the way back to the top-level caller.
+
+```python
+# Approach: Explicit Return Propagation Fix
+# Buggy version wrote: search(mid + 1, hi)  <-- discards the child's return value!
+def binary_search_fixed(arr, target):
+    def search(lo, hi):
+        if lo > hi:
+            return -1
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        if arr[mid] < target:
+            return search(mid + 1, hi)  # Must RETURN the child result!
+        return search(lo, mid - 1)      # Must RETURN the child result!
+
+    return search(0, len(arr) - 1)
+
+
+print(binary_search_fixed([2, 5, 8, 12, 16], 12))  # 3
+print(binary_search_fixed([2, 5, 8, 12, 16], 9))   # -1
+
+# Time Complexity: O(log N) - standard binary search halving.
+# Space Complexity: O(log N) - logarithmic recursion depth.
+```
+
+```javascript
+// Approach: Explicit Return Propagation Fix
+function binarySearchFixed(arr, target) {
+    function search(lo, hi) {
+        if (lo > hi) return -1;
+        const mid = (lo + hi) >> 1;
+        if (arr[mid] === target) return mid;
+        if (arr[mid] < target) return search(mid + 1, hi);
+        return search(lo, mid - 1);
+    }
+    return search(0, arr.length - 1);
+}
+
+console.log(binarySearchFixed([2, 5, 8, 12, 16], 12));  // 3
+console.log(binarySearchFixed([2, 5, 8, 12, 16], 9));   // -1
+
+// Time Complexity: O(log N) - halves search window each step.
+// Space Complexity: O(log N) - stack depth log2(N).
+```
+
+> **Interactive animation:** `q-bug-missing-return`
+
+4. Fix the Mutable Default Argument Trap Across Independent Calls
+
+```text
+Write collect_evens(nums) recursively so calling it twice on two different arrays
+never leaks results from the first call into the second call.
+Example: call 1 on [1, 2, 4] -> [2, 4]; call 2 on [3, 6] -> [6] (NOT [2, 4, 6]!)
+```
+
+#### 1. Fresh Sentinel `out=None` Initialization **T(N), S(N)**
+
+In Python, `def f(nums, out=[])` binds ONE list object at function-definition time and mutates it across every future call! Initializing `out=None` (or wrapping an inner helper) guarantees isolation on every call.
+
+```python
+# Approach: Safe None-Sentinel Initialization (Eliminates Cross-Call Leak)
+def collect_evens_safe(nums, i=0, out=None):
+    if out is None:
+        out = []  # Fresh list allocated per top-level call!
+    if i == len(nums):
+        return out
+    if nums[i] % 2 == 0:
+        out.append(nums[i])
+    return collect_evens_safe(nums, i + 1, out)
+
+
+print(collect_evens_safe([1, 2, 4]))  # [2, 4]
+print(collect_evens_safe([3, 6]))     # [6]
+
+# Time Complexity: O(N) - visits every element once.
+# Space Complexity: O(N) - call stack depth N + fresh output list.
+```
+
+```javascript
+// Approach: Fresh Default Allocation per Call
+// Note: JS re-evaluates `out = []` per call, unlike Python's single definition-time default!
+function collectEvensSafe(nums, i = 0, out = []) {
+    if (i === nums.length) return out;
+    if (nums[i] % 2 === 0) out.push(nums[i]);
+    return collectEvensSafe(nums, i + 1, out);
+}
+
+console.log(collectEvensSafe([1, 2, 4]));  // [ 2, 4 ]
+console.log(collectEvensSafe([3, 6]));     // [ 6 ]
+
+// Time Complexity: O(N) - linear pass.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-bug-mutable-default`
 
 ---
 
@@ -3571,6 +5045,190 @@ console.log(noConsecOnesProactive(3));  // [ '000', '001', '010', '100', '101' ]
 
 > **Interactive animation:** `q-proactive-vs-reactive`
 
+2. Generate All Length-`k` Words From an Alphabet (Mutable Path vs Immutable Copy)
+
+```text
+Given an array of distinct characters chars and an integer k, return all strings of length k
+formed by picking characters (repetition allowed).
+Example: chars = ["a", "b"], k = 2 -> ["aa", "ab", "ba", "bb"]
+```
+
+#### 1. Shared Mutable Path (Choose -> Explore -> Unchoose) **T(k * M^k), S(k)**
+
+Mutates one shared `path` buffer (`append` / `pop`) and copies only at valid length-`k` leaves, avoiding `O(k)` intermediate copies on every internal node.
+
+```python
+# Approach: Mutable Path Backtracking (Choose -> Explore -> Unchoose)
+def gen_words_mutable(chars, k):
+    res, path = [], []
+
+    def dfs():
+        if len(path) == k:
+            res.append("".join(path))
+            return
+        for ch in chars:
+            path.append(ch)
+            dfs()
+            path.pop()
+
+    dfs()
+    return res
+
+
+print(gen_words_mutable(["a", "b"], 2))  # ['aa', 'ab', 'ba', 'bb']
+
+# Time Complexity: O(k * M^k) where M = len(chars).
+# Space Complexity: O(k) - single shared path + stack depth k.
+```
+
+```javascript
+// Approach: Mutable Path Backtracking (Choose -> Explore -> Unchoose)
+function genWordsMutable(chars, k) {
+    const res = [], path = [];
+    function dfs() {
+        if (path.length === k) {
+            res.push(path.join(""));
+            return;
+        }
+        for (const ch of chars) {
+            path.push(ch);
+            dfs();
+            path.pop();
+        }
+    }
+    dfs();
+    return res;
+}
+
+console.log(genWordsMutable(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
+
+// Time Complexity: O(k * M^k) - M^k leaves joined in O(k).
+// Space Complexity: O(k) - stack depth k + shared path.
+```
+
+#### 2. Immutable Prefix Passing (Zero Unchoose Needed) **T(k * M^k), S(k^2)**
+
+Passes `prefix + ch` down by value — concise and immune to undo bugs, at the cost of allocating intermediate string copies on every internal node.
+
+```python
+# Approach: Immutable Prefix Passing
+def gen_words_immutable(chars, k):
+    res = []
+
+    def dfs(prefix):
+        if len(prefix) == k:
+            res.append(prefix)
+            return
+        for ch in chars:
+            dfs(prefix + ch)
+
+    dfs("")
+    return res
+
+
+print(gen_words_immutable(["a", "b"], 2))  # ['aa', 'ab', 'ba', 'bb']
+
+# Time Complexity: O(k * M^k) - copies prefix on every node.
+# Space Complexity: O(k^2) - live intermediate string prefixes across k frames.
+```
+
+```javascript
+// Approach: Immutable Prefix Passing
+function genWordsImmutable(chars, k) {
+    const res = [];
+    function dfs(prefix) {
+        if (prefix.length === k) {
+            res.push(prefix);
+            return;
+        }
+        for (const ch of chars) dfs(prefix + ch);
+    }
+    dfs("");
+    return res;
+}
+
+console.log(genWordsImmutable(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
+
+// Time Complexity: O(k * M^k).
+// Space Complexity: O(k^2) - live prefix strings across k frames.
+```
+
+> **Interactive animation:** `q-mutable-vs-immutable-path`
+
+3. Letter Case Permutation (Selective Branching on Letters Only)
+
+```text
+Given an alphanumeric string s, transform every letter individually to lowercase or uppercase
+to generate all possible strings (digits do NOT branch).
+Example: s = "a1b" -> ["a1b", "a1B", "A1b", "A1B"]
+```
+
+#### 1. Conditional-Branch Backtracking **T(N * 2^L), S(N)**
+
+Only creates 2 branches when `s[i]` is alphabetic (`L` letters total); digits take 1 straight step with zero wasted branching.
+
+```python
+# Approach: Selective-Branch Backtracking
+def letter_case_permutation(s):
+    res, path = [], []
+
+    def dfs(i):
+        if i == len(s):
+            res.append("".join(path))
+            return
+        if s[i].isalpha():
+            for ch in (s[i].lower(), s[i].upper()):
+                path.append(ch)
+                dfs(i + 1)
+                path.pop()
+        else:
+            path.append(s[i])
+            dfs(i + 1)
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(letter_case_permutation("a1b"))  # ['a1b', 'a1B', 'A1b', 'A1B']
+
+# Time Complexity: O(N * 2^L) where L is the count of letters in s.
+# Space Complexity: O(N) - call stack depth N + shared path.
+```
+
+```javascript
+// Approach: Selective-Branch Backtracking
+function letterCasePermutation(s) {
+    const res = [], path = [];
+    function dfs(i) {
+        if (i === s.length) {
+            res.push(path.join(""));
+            return;
+        }
+        if (/[a-zA-Z]/.test(s[i])) {
+            for (const ch of [s[i].toLowerCase(), s[i].toUpperCase()]) {
+                path.push(ch);
+                dfs(i + 1);
+                path.pop();
+            }
+        } else {
+            path.push(s[i]);
+            dfs(i + 1);
+            path.pop();
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(letterCasePermutation("a1b"));  // [ 'a1b', 'a1B', 'A1b', 'A1B' ]
+
+// Time Complexity: O(N * 2^L) where L is number of alphabetic chars.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+> **Interactive animation:** `q-letter-case-branch`
+
 ---
 
 <a id="17-subsets-and-power-set-patterns"></a>
@@ -3785,6 +5443,143 @@ console.log(subsetsLoop([1, 2, 3]));
 ```
 
 > **Interactive animation:** `q-subsets-compare`
+
+2. Subsets II — Unique Subsets With Duplicate Elements (Sort + `j > start` Dedup)
+
+```text
+Given an integer array nums that may contain duplicates, return all unique subsets
+(the solution set must not contain duplicate subsets).
+Example: nums = [1, 2, 2] -> [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+```
+
+#### 1. Sorted Start-Index Loop With Same-Level Skip **T(N * 2^N), S(N)**
+
+Sorts first so identical values sit adjacent, then skips `j > start and nums[j] == nums[j - 1]` to block duplicate sibling subtrees while still permitting `[2, 2]` along the same path!
+
+```python
+# Approach: Sorted Start-Index With Level Deduplication
+def subsets_ii(nums):
+    arr = sorted(nums)
+    res, path = [], []
+
+    def dfs(start):
+        res.append(path[:])
+        for j in range(start, len(arr)):
+            if j > start and arr[j] == arr[j - 1]:
+                continue
+            path.append(arr[j])
+            dfs(j + 1)
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsets_ii([1, 2, 2]))  # [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+
+# Time Complexity: O(N * 2^N) worst-case (all distinct).
+# Space Complexity: O(N) - call stack depth N + shared path.
+```
+
+```javascript
+// Approach: Sorted Start-Index With Level Deduplication
+function subsetsII(nums) {
+    const arr = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+    function dfs(start) {
+        res.push([...path]);
+        for (let j = start; j < arr.length; j++) {
+            if (j > start && arr[j] === arr[j - 1]) continue;
+            path.push(arr[j]);
+            dfs(j + 1);
+            path.pop();
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsII([1, 2, 2]));
+// [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 2 ], [ 2 ], [ 2, 2 ] ]
+
+// Time Complexity: O(N * 2^N) worst-case.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+> **Interactive animation:** `q-subsets-ii-dedup`
+
+3. Subsets of Exact Size `k` Summing to `target` (Depth + Sum Pruning)
+
+```text
+Given an array of positive distinct integers nums, size k, and target sum, return all subsets
+of exact length k whose elements add up to target.
+Example: nums = [1, 2, 3, 4, 5], k = 3, target = 9 -> [[1, 3, 5], [2, 3, 4]]
+```
+
+#### 1. Sorted Start-Index With Dual Length & Sum Pruning **T(C(N, k)), S(k)**
+
+Prunes whenever `len(path) == k`, remaining elements `< k - len(path)`, or `nums[j] > rem`!
+
+```python
+# Approach: Dual-Pruned Subset Search (Length + Sorted Sum Bound)
+def k_size_target_subsets(nums, k, target):
+    arr = sorted(nums)
+    res, path = [], []
+
+    def dfs(start, rem):
+        need = k - len(path)
+        if need == 0:
+            if rem == 0:
+                res.append(path[:])
+            return
+        limit = len(arr) - need + 1
+        for j in range(start, limit):
+            if arr[j] > rem:
+                break
+            path.append(arr[j])
+            dfs(j + 1, rem - arr[j])
+            path.pop()
+
+    dfs(0, target)
+    return res
+
+
+print(k_size_target_subsets([1, 2, 3, 4, 5], 3, 9))  # [[1, 3, 5], [2, 3, 4]]
+
+# Time Complexity: O(k * C(N, k)) upper bound, tightly pruned by sum & remaining-count guards.
+# Space Complexity: O(k) - recursion depth bounded by k.
+```
+
+```javascript
+// Approach: Dual-Pruned Subset Search (Length + Sorted Sum Bound)
+function kSizeTargetSubsets(nums, k, target) {
+    const arr = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+    function dfs(start, rem) {
+        const need = k - path.length;
+        if (need === 0) {
+            if (rem === 0) res.push([...path]);
+            return;
+        }
+        const limit = arr.length - need + 1;
+        for (let j = start; j < limit; j++) {
+            if (arr[j] > rem) break;
+            path.push(arr[j]);
+            dfs(j + 1, rem - arr[j]);
+            path.pop();
+        }
+    }
+    dfs(0, target);
+    return res;
+}
+
+console.log(kSizeTargetSubsets([1, 2, 3, 4, 5], 3, 9));  // [ [ 1, 3, 5 ], [ 2, 3, 4 ] ]
+
+// Time Complexity: O(k * C(N, k)) worst-case, sharply pruned.
+// Space Complexity: O(k) - call stack depth k.
+```
+
+> **Interactive animation:** `q-subsets-k-sum`
 
 ---
 
@@ -4021,6 +5816,142 @@ console.log(combinationSumUnique([10, 1, 2, 7, 6, 1, 5], 8));
 ```
 
 > **Interactive animation:** `q-comb-sum-dials`
+
+2. All `k`-Combinations From `1..n` With Upper-Bound Pruning
+
+```text
+Given two integers n and k, return all possible combinations of k numbers chosen from 1..n.
+Use the upper-bound formula `limit = n - (k - len(path)) + 1` to prune dead tail branches.
+Example: n = 4, k = 2 -> [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+```
+
+#### 1. Upper-Bound Pruned Combinations **T(k * C(n, k)), S(k)**
+
+Never starts a branch if fewer than `need = k - len(path)` numbers remain in `j..n`.
+
+```python
+# Approach: Upper-Bound Pruned k-Combinations
+def combinations_k(n, k):
+    res, path = [], []
+
+    def dfs(start):
+        need = k - len(path)
+        if need == 0:
+            res.append(path[:])
+            return
+        for j in range(start, n - need + 2):
+            path.append(j)
+            dfs(j + 1)
+            path.pop()
+
+    dfs(1)
+    return res
+
+
+print(combinations_k(4, 2))  # [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+
+# Time Complexity: O(k * C(n, k)) - zero dead-end branches explored!
+# Space Complexity: O(k) - stack depth k.
+```
+
+```javascript
+// Approach: Upper-Bound Pruned k-Combinations
+function combinationsK(n, k) {
+    const res = [], path = [];
+    function dfs(start) {
+        const need = k - path.length;
+        if (need === 0) {
+            res.push([...path]);
+            return;
+        }
+        for (let j = start; j <= n - need + 1; j++) {
+            path.push(j);
+            dfs(j + 1);
+            path.pop();
+        }
+    }
+    dfs(1);
+    return res;
+}
+
+console.log(combinationsK(4, 2));
+// [ [ 1, 2 ], [ 1, 3 ], [ 1, 4 ], [ 2, 3 ], [ 2, 4 ], [ 3, 4 ] ]
+
+// Time Complexity: O(k * C(n, k)) - exact count of valid combinations.
+// Space Complexity: O(k) - call stack height k.
+```
+
+> **Interactive animation:** `q-combinations-k-prune`
+
+3. Combination Sum III — `k` Distinct Digits `1..9` Summing to `n`
+
+```text
+Find all valid combinations of k distinct numbers from 1..9 that sum to n.
+Example: k = 3, n = 9 -> [[1, 2, 6], [1, 3, 5], [2, 3, 4]]
+```
+
+#### 1. Dual Upper-Bound & Remaining-Sum Pruning **T(C(9, k)), S(k)**
+
+Combines `j <= 9 - need + 1` with `if j > rem: break` to solve the fixed `1..9` search space in microseconds.
+
+```python
+# Approach: Dual-Pruned Digit Combinations (1..9)
+def combination_sum3(k, n):
+    res, path = [], []
+
+    def dfs(start, rem):
+        need = k - len(path)
+        if need == 0:
+            if rem == 0:
+                res.append(path[:])
+            return
+        for j in range(start, 10 - need + 1):
+            if j > rem:
+                break
+            path.append(j)
+            dfs(j + 1, rem - j)
+            path.pop()
+
+    dfs(1, n)
+    return res
+
+
+print(combination_sum3(3, 9))  # [[1, 2, 6], [1, 3, 5], [2, 3, 4]]
+print(combination_sum3(3, 7))  # [[1, 2, 4]]
+
+# Time Complexity: O(k * C(9, k)) <= O(1) constant ceiling (at most 126 subsets).
+# Space Complexity: O(k) - depth at most 9.
+```
+
+```javascript
+// Approach: Dual-Pruned Digit Combinations (1..9)
+function combinationSum3(k, n) {
+    const res = [], path = [];
+    function dfs(start, rem) {
+        const need = k - path.length;
+        if (need === 0) {
+            if (rem === 0) res.push([...path]);
+            return;
+        }
+        for (let j = start; j <= 9 - need + 1; j++) {
+            if (j > rem) break;
+            path.push(j);
+            dfs(j + 1, rem - j);
+            path.pop();
+        }
+    }
+    dfs(1, n);
+    return res;
+}
+
+console.log(combinationSum3(3, 9));  // [ [ 1, 2, 6 ], [ 1, 3, 5 ], [ 2, 3, 4 ] ]
+console.log(combinationSum3(3, 7));  // [ [ 1, 2, 4 ] ]
+
+// Time Complexity: O(k * C(9, k)) - tightly bounded.
+// Space Complexity: O(k) - stack depth k <= 9.
+```
+
+> **Interactive animation:** `q-comb-sum-iii`
 
 ---
 
@@ -4265,6 +6196,157 @@ console.log(permuteSwap([1, 2, 3]));
 
 > **Interactive animation:** `q-permute-compare`
 
+2. Permutations II — Unique Permutations With Duplicate Elements (`not used[i - 1]`)
+
+```text
+Given an array nums that may contain duplicates, return all unique permutations.
+Example: nums = [1, 1, 2] -> [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+```
+
+#### 1. Sorted `used[]` With Left-to-Right Duplicate Lock **T(N * N!), S(N)**
+
+Skips `nums[i]` whenever `nums[i] == nums[i - 1] and not used[i - 1]`, guaranteeing identical values are only chosen in strictly increasing index order per level.
+
+```python
+# Approach: Sorted used[] Array With Duplicate-Sibling Pruning
+def permute_ii(nums):
+    arr = sorted(nums)
+    res, path = [], []
+    used = [False] * len(arr)
+
+    def dfs():
+        if len(path) == len(arr):
+            res.append(path[:])
+            return
+        for i in range(len(arr)):
+            if used[i]:
+                continue
+            if i > 0 and arr[i] == arr[i - 1] and not used[i - 1]:
+                continue
+            used[i] = True
+            path.append(arr[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return res
+
+
+print(permute_ii([1, 1, 2]))  # [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+
+# Time Complexity: O(N * N! / prod(freq!)) - visits only unique permutations.
+# Space Complexity: O(N) - call stack + used[] + path.
+```
+
+```javascript
+// Approach: Sorted used[] Array With Duplicate-Sibling Pruning
+function permuteII(nums) {
+    const arr = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+    const used = new Array(arr.length).fill(false);
+    function dfs() {
+        if (path.length === arr.length) {
+            res.push([...path]);
+            return;
+        }
+        for (let i = 0; i < arr.length; i++) {
+            if (used[i]) continue;
+            if (i > 0 && arr[i] === arr[i - 1] && !used[i - 1]) continue;
+            used[i] = true;
+            path.push(arr[i]);
+            dfs();
+            path.pop();
+            used[i] = false;
+        }
+    }
+    dfs();
+    return res;
+}
+
+console.log(permuteII([1, 1, 2]));
+// [ [ 1, 1, 2 ], [ 1, 2, 1 ], [ 2, 1, 1 ] ]
+
+// Time Complexity: O(N * unique_perms).
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-permute-ii-dedup`
+
+3. `k`-Permutations (Ordered Arrangements of Length `k` From `n` Elements)
+
+```text
+Given an array of distinct elements nums and an integer k <= len(nums), return all ordered
+arrangements of length k (P(n, k) = n! / (n - k)!).
+Example: nums = [1, 2, 3], k = 2 -> [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
+```
+
+#### 1. Depth-Capped `used[]` Backtracking **T(k * P(n, k)), S(n)**
+
+Identical to full permutations except the base case stops early at `len(path) == k` instead of `len(nums)`.
+
+```python
+# Approach: Depth-Capped Permutation Backtracking
+def k_permutations(nums, k):
+    res, path = [], []
+    used = [False] * len(nums)
+
+    def dfs():
+        if len(path) == k:
+            res.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return res
+
+
+print(k_permutations([1, 2, 3], 2))
+# [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
+
+# Time Complexity: O(k * n! / (n - k)!) - stops immediately at depth k.
+# Space Complexity: O(n) - used[] of size n + stack depth k.
+```
+
+```javascript
+// Approach: Depth-Capped Permutation Backtracking
+function kPermutations(nums, k) {
+    const res = [], path = [];
+    const used = new Array(nums.length).fill(false);
+    function dfs() {
+        if (path.length === k) {
+            res.push([...path]);
+            return;
+        }
+        for (let i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            path.push(nums[i]);
+            dfs();
+            path.pop();
+            used[i] = false;
+        }
+    }
+    dfs();
+    return res;
+}
+
+console.log(kPermutations([1, 2, 3], 2));
+// [ [ 1, 2 ], [ 1, 3 ], [ 2, 1 ], [ 2, 3 ], [ 3, 1 ], [ 3, 2 ] ]
+
+// Time Complexity: O(k * P(n, k)).
+// Space Complexity: O(n) - used array + depth k stack.
+```
+
+> **Interactive animation:** `q-k-permutations`
+
 ---
 
 <a id="20-string-partitioning-and-generation"></a>
@@ -4453,6 +6535,159 @@ console.log(palindromePartition("aba"));  // [ [ 'a', 'b', 'a' ], [ 'aba' ] ]
 
 > **Interactive animation:** `q-palindrome-partition`
 
+2. Generate All Valid `n`-Pair Parentheses (Prefix Invariant Generation)
+
+```text
+Given n pairs of parentheses, generate all combinations of well-formed parentheses.
+Example: n = 3 -> ["((()))", "(()())", "(())()", "()(())", "()()()"]
+```
+
+#### 1. Open/Close Counter Invariant Backtracking **T(4^n / sqrt(n)), S(n)**
+
+Only appends `'('` when `opened < n` and only appends `')'` when `closed < opened`, ensuring 100% of generated paths are valid Catalan structures.
+
+```python
+# Approach: Constructive Invariant Backtracking (Zero Invalid Leaves)
+def gen_parentheses(n):
+    res, path = [], []
+
+    def dfs(opened, closed):
+        if len(path) == 2 * n:
+            res.append("".join(path))
+            return
+        if opened < n:
+            path.append("(")
+            dfs(opened + 1, closed)
+            path.pop()
+        if closed < opened:
+            path.append(")")
+            dfs(opened, closed + 1)
+            path.pop()
+
+    dfs(0, 0)
+    return res
+
+
+print(gen_parentheses(3))
+# ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^n / sqrt(n)) - exact Catalan number C_n valid strings.
+# Space Complexity: O(n) - stack depth 2n.
+```
+
+```javascript
+// Approach: Constructive Invariant Backtracking (Zero Invalid Leaves)
+function genParentheses(n) {
+    const res = [], path = [];
+    function dfs(opened, closed) {
+        if (path.length === 2 * n) {
+            res.push(path.join(""));
+            return;
+        }
+        if (opened < n) {
+            path.push("(");
+            dfs(opened + 1, closed);
+            path.pop();
+        }
+        if (closed < opened) {
+            path.push(")");
+            dfs(opened, closed + 1);
+            path.pop();
+        }
+    }
+    dfs(0, 0);
+    return res;
+}
+
+console.log(genParentheses(3));
+// [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^n / sqrt(n)) - Catalan growth, zero wasted invalid paths.
+// Space Complexity: O(n) - stack depth 2n.
+```
+
+> **Interactive animation:** `q-gen-parentheses`
+
+3. Restore All Valid IPv4 Addresses (Bounded 1–3 Digit Prefix-Cut Partitioning)
+
+```text
+Given a string s containing only digits, return all valid IPv4 addresses formed by inserting
+exactly 3 dots (4 octets, each 0..255 with no leading zeros like "01").
+Example: s = "25525511135" -> ["255.255.11.135", "255.255.111.35"]
+```
+
+#### 1. 4-Segment Bounded Prefix-Cut Backtracking **T(1) (at most 3^4=81), S(1)**
+
+Cuts 1, 2, or 3 digits per octet (`len <= 3`), rejects leading zeros or `> 255`, and prunes immediately if remaining digits cannot fit in the remaining octets!
+
+```python
+# Approach: Bounded 4-Segment Prefix-Cut Backtracking
+def restore_ip_addresses(s):
+    res, parts = [], []
+
+    def dfs(start):
+        if len(parts) == 4:
+            if start == len(s):
+                res.append(".".join(parts))
+            return
+        rem_segs = 4 - len(parts)
+        rem_chars = len(s) - start
+        if rem_chars < rem_segs or rem_chars > rem_segs * 3:
+            return  # Prune impossible remaining lengths!
+        for length in range(1, 4):
+            if start + length > len(s):
+                break
+            seg = s[start : start + length]
+            if (len(seg) > 1 and seg[0] == "0") or int(seg) > 255:
+                continue
+            parts.append(seg)
+            dfs(start + length)
+            parts.pop()
+
+    dfs(0)
+    return res
+
+
+print(restore_ip_addresses("25525511135"))  # ['255.255.11.135', '255.255.111.35']
+print(restore_ip_addresses("0000"))         # ['0.0.0.0']
+
+# Time Complexity: O(1) - bounded by at most 3^4 = 81 branches.
+# Space Complexity: O(1) - recursion depth strictly <= 4.
+```
+
+```javascript
+// Approach: Bounded 4-Segment Prefix-Cut Backtracking
+function restoreIpAddresses(s) {
+    const res = [], parts = [];
+    function dfs(start) {
+        if (parts.length === 4) {
+            if (start === s.length) res.push(parts.join("."));
+            return;
+        }
+        const remSegs = 4 - parts.length;
+        const remChars = s.length - start;
+        if (remChars < remSegs || remChars > remSegs * 3) return;
+        for (let len = 1; len <= 3 && start + len <= s.length; len++) {
+            const seg = s.slice(start, start + len);
+            if ((seg.length > 1 && seg[0] === "0") || Number(seg) > 255) continue;
+            parts.push(seg);
+            dfs(start + len);
+            parts.pop();
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(restoreIpAddresses("25525511135"));  // [ '255.255.11.135', '255.255.111.35' ]
+console.log(restoreIpAddresses("0000"));         // [ '0.0.0.0' ]
+
+// Time Complexity: O(1) - at most 81 candidate paths.
+// Space Complexity: O(1) - max depth 4.
+```
+
+> **Interactive animation:** `q-restore-ip-cuts`
+
 ---
 
 <a id="21-constraint-satisfaction-backtracking"></a>
@@ -4640,6 +6875,196 @@ solveNQueens(4).forEach((b, i) => console.log(`Board ${i + 1}:`, b));
 ```
 
 > **Interactive animation:** `q-n-queens-4x4`
+
+2. Mini Sudoku (`4x4`) Solver With `O(1)` Row/Col/Box Sets & Early Boolean Return
+
+```text
+Solve a 4x4 Sudoku board (digits 1..4 unique in every row, column, and 2x2 box; 0 = empty).
+Stop immediately once ONE valid solution is found by returning True up the call stack!
+Example: [[1,0,0,4],[0,4,1,0],[0,1,0,3],[4,0,0,1]] -> solved 4x4 grid
+```
+
+#### 1. O(1) Row/Col/Box Sets + Boolean Short-Circuit **T(4^E) worst, S(E)**
+
+Pre-collects empty cell coordinates, tracks `row_used[r]`, `col_used[c]`, and `box_used[(r//2)*2 + (c//2)]`, and propagates `return True` without undoing the winning board!
+
+```python
+# Approach: CSP Backtracking With O(1) Constraint Sets & Early Return
+def solve_sudoku_4x4(board):
+    rows = [set() for _ in range(4)]
+    cols = [set() for _ in range(4)]
+    boxes = [set() for _ in range(4)]
+    empties = []
+
+    for r in range(4):
+        for c in range(4):
+            v = board[r][c]
+            if v == 0:
+                empties.append((r, c))
+            else:
+                b = (r // 2) * 2 + (c // 2)
+                rows[r].add(v); cols[c].add(v); boxes[b].add(v)
+
+    def dfs(idx):
+        if idx == len(empties):
+            return True  # Found a complete valid board!
+        r, c = empties[idx]
+        b = (r // 2) * 2 + (c // 2)
+        for d in range(1, 5):
+            if d in rows[r] or d in cols[c] or d in boxes[b]:
+                continue
+            board[r][c] = d
+            rows[r].add(d); cols[c].add(d); boxes[b].add(d)
+            if dfs(idx + 1):
+                return True  # Short-circuit: keep winning placement!
+            board[r][c] = 0
+            rows[r].remove(d); cols[c].remove(d); boxes[b].remove(d)
+        return False
+
+    dfs(0)
+    return board
+
+
+puzzle = [
+    [1, 0, 0, 4],
+    [0, 4, 1, 0],
+    [0, 1, 0, 3],
+    [4, 0, 0, 1],
+]
+print(solve_sudoku_4x4(puzzle))
+# [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]
+
+# Time Complexity: O(4^E) worst-case where E = empty cells (instant with O(1) pruning).
+# Space Complexity: O(E) - recursion depth equals empty cell count.
+```
+
+```javascript
+// Approach: CSP Backtracking With O(1) Constraint Sets & Early Return
+function solveSudoku4x4(board) {
+    const rows = Array.from({ length: 4 }, () => new Set());
+    const cols = Array.from({ length: 4 }, () => new Set());
+    const boxes = Array.from({ length: 4 }, () => new Set());
+    const empties = [];
+
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+            const v = board[r][c];
+            if (v === 0) empties.push([r, c]);
+            else {
+                const b = Math.floor(r / 2) * 2 + Math.floor(c / 2);
+                rows[r].add(v); cols[c].add(v); boxes[b].add(v);
+            }
+        }
+    }
+
+    function dfs(idx) {
+        if (idx === empties.length) return true;
+        const [r, c] = empties[idx];
+        const b = Math.floor(r / 2) * 2 + Math.floor(c / 2);
+        for (let d = 1; d <= 4; d++) {
+            if (rows[r].has(d) || cols[c].has(d) || boxes[b].has(d)) continue;
+            board[r][c] = d;
+            rows[r].add(d); cols[c].add(d); boxes[b].add(d);
+            if (dfs(idx + 1)) return true;
+            board[r][c] = 0;
+            rows[r].delete(d); cols[c].delete(d); boxes[b].delete(d);
+        }
+        return false;
+    }
+
+    dfs(0);
+    return board;
+}
+
+const puzzle = [
+    [1, 0, 0, 4],
+    [0, 4, 1, 0],
+    [0, 1, 0, 3],
+    [4, 0, 0, 1],
+];
+console.log(solveSudoku4x4(puzzle));
+// [ [ 1, 2, 3, 4 ], [ 3, 4, 1, 2 ], [ 2, 1, 4, 3 ], [ 4, 3, 2, 1 ] ]
+
+// Time Complexity: O(4^E) worst-case, heavily pruned by O(1) sets.
+// Space Complexity: O(E) - call stack depth equals number of empty cells.
+```
+
+> **Interactive animation:** `q-sudoku-4x4-csp`
+
+3. Graph M-Coloring — Assign `m` Colors With No Adjacent Conflicts (General CSP)
+
+```text
+Given an undirected graph with n vertices and an integer m, return a valid coloring
+array (colors 1..m) so no two adjacent vertices share a color, or None if impossible.
+Example: triangle + 4th vertex [[1,2],[0,2],[0,1,3],[2]], m = 3 -> [1, 2, 3, 1]
+```
+
+#### 1. Vertex-by-Vertex Proactive CSP Backtracking **T(M^V), S(V)**
+
+Tries colors `1..m` for vertex `v`, checks all already-colored neighbors proactively before recursing, and short-circuits `True` on the first valid coloring.
+
+```python
+# Approach: General CSP Vertex-Coloring Backtracking
+def graph_m_coloring(adj, m):
+    n = len(adj)
+    color = [0] * n
+
+    def is_safe(u, c):
+        return all(color[nei] != c for nei in adj[u])
+
+    def dfs(u):
+        if u == n:
+            return True
+        for c in range(1, m + 1):
+            if is_safe(u, c):
+                color[u] = c
+                if dfs(u + 1):
+                    return True
+                color[u] = 0
+        return False
+
+    return color if dfs(0) else None
+
+
+g = [[1, 2], [0, 2], [0, 1, 3], [2]]
+print(graph_m_coloring(g, 3))  # [1, 2, 3, 1]
+print(graph_m_coloring(g, 2))  # None
+
+# Time Complexity: O(M^V) worst-case (pruned proactively by neighbor checks).
+# Space Complexity: O(V) - color array + call stack depth V.
+```
+
+```javascript
+// Approach: General CSP Vertex-Coloring Backtracking
+function graphMColoring(adj, m) {
+    const n = adj.length;
+    const color = new Array(n).fill(0);
+    const isSafe = (u, c) => adj[u].every((nei) => color[nei] !== c);
+
+    function dfs(u) {
+        if (u === n) return true;
+        for (let c = 1; c <= m; c++) {
+            if (isSafe(u, c)) {
+                color[u] = c;
+                if (dfs(u + 1)) return true;
+                color[u] = 0;
+            }
+        }
+        return false;
+    }
+
+    return dfs(0) ? color : null;
+}
+
+const g = [[1, 2], [0, 2], [0, 1, 3], [2]];
+console.log(graphMColoring(g, 3));  // [ 1, 2, 3, 1 ]
+console.log(graphMColoring(g, 2));  // null
+
+// Time Complexity: O(M^V) worst-case.
+// Space Complexity: O(V) - stack depth V + color array.
+```
+
+> **Interactive animation:** `q-graph-m-coloring`
 
 ---
 
@@ -4839,6 +7264,158 @@ console.log(wordExists(grid, "ABCB"));    // false
 ```
 
 > **Interactive animation:** `q-word-search-grid`
+
+2. Max Area of an Island (Permanent Mark Flood Fill — No Unchoose!)
+
+```text
+Given a binary grid where 1 = land and 0 = water, return the maximum area (cell count)
+of any 4-directionally connected island.
+Example: [[1,1,0,0],[1,0,0,1],[0,0,1,1]] -> 3
+```
+
+#### 1. Permanent-Mark Area Aggregation DFS **T(R * C), S(R * C)**
+
+Sinks each visited land cell permanently (`grid[r][c] = 0`, NEVER undone!) and returns `1 + sum(4 neighbors)`, guaranteeing every cell is processed at most once.
+
+```python
+# Approach: Permanent-Mark Flood-Fill DFS (Zero Unchoose!)
+def max_island_area(grid):
+    g = [row[:] for row in grid]
+    rows, cols = len(g), len(g[0])
+
+    def area(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or g[r][c] != 1:
+            return 0
+        g[r][c] = 0  # Permanent mark -> linear O(R * C) time!
+        return 1 + area(r - 1, c) + area(r + 1, c) + area(r, c - 1) + area(r, c + 1)
+
+    best = 0
+    for r in range(rows):
+        for c in range(cols):
+            if g[r][c] == 1:
+                best = max(best, area(r, c))
+    return best
+
+
+mat = [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]]
+print(max_island_area(mat))  # 3
+
+# Time Complexity: O(R * C) - each cell visited at most once.
+# Space Complexity: O(R * C) worst-case call stack on an all-land grid.
+```
+
+```javascript
+// Approach: Permanent-Mark Flood-Fill DFS (Zero Unchoose!)
+function maxIslandArea(grid) {
+    const g = grid.map((r) => [...r]);
+    const rows = g.length, cols = g[0].length;
+    function area(r, c) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] !== 1) return 0;
+        g[r][c] = 0;
+        return 1 + area(r - 1, c) + area(r + 1, c) + area(r, c - 1) + area(r, c + 1);
+    }
+    let best = 0;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (g[r][c] === 1) best = Math.max(best, area(r, c));
+        }
+    }
+    return best;
+}
+
+const mat = [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1]];
+console.log(maxIslandArea(mat));  // 3
+
+// Time Complexity: O(R * C) - permanent visited marking visits every cell once.
+// Space Complexity: O(R * C) worst-case recursion depth.
+```
+
+> **Interactive animation:** `q-max-island-area`
+
+3. Rat in a Maze — Find All Paths From `(0,0)` to `(N-1,N-1)` (Temporary Mark + Restore)
+
+```text
+Given an N x N binary maze (1 = open, 0 = blocked), return all valid paths from (0, 0)
+to (N - 1, N - 1) using moves 'D', 'L', 'R', 'U' without revisiting any cell on the same path.
+Example: [[1,0,0],[1,1,0],[0,1,1]] -> ["DRDR"]
+```
+
+#### 1. 4-Direction Grid Backtracking With Temporary Lock **T(3^(N^2)), S(N^2)**
+
+Because two different routes may share an open cell, marks `maze[r][c] = 0` on Choose and restores `maze[r][c] = 1` on Unchoose!
+
+```python
+# Approach: Temporary-Mark Grid Backtracking (Rat in a Maze)
+def rat_in_maze(maze):
+    n = len(maze)
+    if maze[0][0] == 0 or maze[n - 1][n - 1] == 0:
+        return []
+    g = [row[:] for row in maze]
+    res, path = [], []
+    dirs = [(1, 0, "D"), (0, -1, "L"), (0, 1, "R"), (-1, 0, "U")]
+
+    def dfs(r, c):
+        if r == n - 1 and c == n - 1:
+            res.append("".join(path))
+            return
+        g[r][c] = 0  # Temporary mark on current path
+        for dr, dc, move in dirs:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < n and 0 <= nc < n and g[nr][nc] == 1:
+                path.append(move)
+                dfs(nr, nc)
+                path.pop()
+        g[r][c] = 1  # Restore so OTHER paths can reuse (r, c)!
+
+    dfs(0, 0)
+    return res
+
+
+m = [[1, 1, 0], [1, 1, 0], [0, 1, 1]]
+print(rat_in_maze(m))  # ['DRDR', 'RDDR']
+
+# Time Complexity: O(3^(N^2)) worst-case open grid (all simple paths).
+# Space Complexity: O(N^2) - max path length and recursion depth.
+```
+
+```javascript
+// Approach: Temporary-Mark Grid Backtracking (Rat in a Maze)
+function ratInMaze(maze) {
+    const n = maze.length;
+    if (maze[0][0] === 0 || maze[n - 1][n - 1] === 0) return [];
+    const g = maze.map((r) => [...r]);
+    const res = [], path = [];
+    const dirs = [[1, 0, "D"], [0, -1, "L"], [0, 1, "R"], [-1, 0, "U"]];
+
+    function dfs(r, c) {
+        if (r === n - 1 && c === n - 1) {
+            res.push(path.join(""));
+            return;
+        }
+        g[r][c] = 0;
+        for (const [dr, dc, move] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && g[nr][nc] === 1) {
+                path.push(move);
+                dfs(nr, nc);
+                path.pop();
+            }
+        }
+        g[r][c] = 1;
+    }
+
+    dfs(0, 0);
+    return res;
+}
+
+const m = [[1, 1, 0], [1, 1, 0], [0, 1, 1]];
+console.log(ratInMaze(m));  // [ 'DRDR', 'RDDR' ]
+
+// Time Complexity: O(3^(N^2)) worst-case open grid.
+// Space Complexity: O(N^2) - recursion stack + path buffer.
+```
+
+> **Interactive animation:** `q-rat-in-maze`
 
 <a id="unit-5"></a>
 
@@ -5081,6 +7658,159 @@ console.log(diameterOptimal(root));  // 3
 
 > **Interactive animation:** `q-tree-diameter`
 
+2. Lowest Common Ancestor (LCA) of Two Nodes in a Binary Tree
+
+```text
+Given a binary tree and two distinct target values p and q present in the tree,
+return the value of their Lowest Common Ancestor (deepest node having both as descendants).
+Example: [3, 5, 1, 6, 2, 0, 8], p = 5, q = 1 -> 3; p = 5, q = 2 -> 5
+```
+
+#### 1. Split-Point Post-Order Return Contract **T(N), S(H)**
+
+`lca(node)` returns `node` immediately if `node.val in (p, q)`; otherwise asks left and right. If BOTH return non-null, `node` is the exact split point (LCA); else bubbles up whichever side is non-null!
+
+```python
+# Approach: Single-Pass Split-Point LCA Contract
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def find_lca(root, p, q):
+    def dfs(node):
+        if node is None or node.val == p or node.val == q:
+            return node
+        left = dfs(node.left)
+        right = dfs(node.right)
+        if left and right:
+            return node  # p and q live in opposite subtrees -> node is LCA!
+        return left if left else right
+
+    ans = dfs(root)
+    return ans.val if ans else None
+
+
+t = TreeNode(3, TreeNode(5, TreeNode(6), TreeNode(2)), TreeNode(1, TreeNode(0), TreeNode(8)))
+print(find_lca(t, 5, 1))  # 3
+print(find_lca(t, 5, 2))  # 5
+
+# Time Complexity: O(N) - visits each node at most once.
+# Space Complexity: O(H) - stack height H.
+```
+
+```javascript
+// Approach: Single-Pass Split-Point LCA Contract
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function findLCA(root, p, q) {
+    function dfs(node) {
+        if (!node || node.val === p || node.val === q) return node;
+        const left = dfs(node.left);
+        const right = dfs(node.right);
+        if (left && right) return node;
+        return left || right;
+    }
+    const ans = dfs(root);
+    return ans ? ans.val : null;
+}
+
+const t = new TreeNode(3, new TreeNode(5, new TreeNode(6), new TreeNode(2)), new TreeNode(1, new TreeNode(0), new TreeNode(8)));
+console.log(findLCA(t, 5, 1));  // 3
+console.log(findLCA(t, 5, 2));  // 5
+
+// Time Complexity: O(N) - single DFS traversal.
+// Space Complexity: O(H) - recursion depth equals tree height.
+```
+
+> **Interactive animation:** `q-tree-lca-split`
+
+3. Binary Tree Maximum Path Sum (Bent Path vs Single-Arm Return)
+
+```text
+Given a binary tree with positive and negative values, find the maximum sum of any non-empty
+path connecting any two nodes (a path cannot branch/fork).
+Example: [-10, 9, 20, null, null, 15, 7] -> 42 (15 -> 20 -> 7)
+```
+
+#### 1. Separate Global Bent-Path Update & Single-Arm Return **T(N), S(H)**
+
+Clamps negative child gains to `0` (`max(0, dfs(child))`), updates `best` with the bent path `left_gain + node.val + right_gain`, and returns **only one arm** (`node.val + max(left_gain, right_gain)`) upward!
+
+```python
+# Approach: Bent-Path Global Best + Single-Arm Upward Return
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def max_path_sum(root):
+    best = float("-inf")
+
+    def max_gain(node):
+        nonlocal best
+        if node is None:
+            return 0
+        left_gain = max(0, max_gain(node.left))
+        right_gain = max(0, max_gain(node.right))
+        # Candidate bent path passing through node
+        best = max(best, node.val + left_gain + right_gain)
+        # Value returned to parent can pick AT MOST ONE branch!
+        return node.val + max(left_gain, right_gain)
+
+    max_gain(root)
+    return best
+
+
+t = TreeNode(-10, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
+print(max_path_sum(t))  # 42
+
+# Time Complexity: O(N) - visits every node once.
+# Space Complexity: O(H) - recursion depth H.
+```
+
+```javascript
+// Approach: Bent-Path Global Best + Single-Arm Upward Return
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function maxPathSum(root) {
+    let best = -Infinity;
+    function maxGain(node) {
+        if (!node) return 0;
+        const leftGain = Math.max(0, maxGain(node.left));
+        const rightGain = Math.max(0, maxGain(node.right));
+        best = Math.max(best, node.val + leftGain + rightGain);
+        return node.val + Math.max(leftGain, rightGain);
+    }
+    maxGain(root);
+    return best;
+}
+
+const t = new TreeNode(-10, new TreeNode(9), new TreeNode(20, new TreeNode(15), new TreeNode(7)));
+console.log(maxPathSum(t));  // 42
+
+// Time Complexity: O(N) - single post-order sweep.
+// Space Complexity: O(H) - stack height H.
+```
+
+> **Interactive animation:** `q-tree-max-path-sum`
+
 ---
 
 <a id="24-graph-dfs-cycles-and-topological-sort"></a>
@@ -5266,6 +7996,163 @@ console.log(canFinish(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // true
 ```
 
 > **Interactive animation:** `q-course-schedule-cycle`
+
+2. Undirected Graph Cycle Detection Passing `parent`
+
+```text
+Given an undirected graph with n nodes and edge list, return True if the graph contains
+any cycle, else False. Remember: stepping immediately back along the edge you arrived from
+(nei == parent) is NOT a cycle!
+Example: n = 4, edges = [[0,1],[1,2],[2,0],[2,3]] -> True; [[0,1],[1,2],[2,3]] -> False
+```
+
+#### 1. Parent-Aware Undirected DFS **T(V + E), S(V + E)**
+
+Passes `parent` down into `dfs(u, parent)`: any already-visited neighbor `v != parent` proves a cycle in an undirected graph.
+
+```python
+# Approach: Parent-Aware Undirected Graph DFS
+def has_undirected_cycle(n, edges):
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    visited = [False] * n
+
+    def dfs(u, parent):
+        visited[u] = True
+        for v in adj[u]:
+            if not visited[v]:
+                if dfs(v, u):
+                    return True
+            elif v != parent:
+                return True  # Visited neighbor other than direct parent -> cycle!
+        return False
+
+    return any(not visited[i] and dfs(i, -1) for i in range(n))
+
+
+print(has_undirected_cycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]))  # True
+print(has_undirected_cycle(4, [[0, 1], [1, 2], [2, 3]]))          # False
+
+# Time Complexity: O(V + E) - visits each vertex and edge at most once.
+# Space Complexity: O(V + E) - adjacency list + visited[] + recursion stack.
+```
+
+```javascript
+// Approach: Parent-Aware Undirected Graph DFS
+function hasUndirectedCycle(n, edges) {
+    const adj = Array.from({ length: n }, () => []);
+    for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }
+    const visited = new Array(n).fill(false);
+
+    function dfs(u, parent) {
+        visited[u] = true;
+        for (const v of adj[u]) {
+            if (!visited[v]) {
+                if (dfs(v, u)) return true;
+            } else if (v !== parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    for (let i = 0; i < n; i++) {
+        if (!visited[i] && dfs(i, -1)) return true;
+    }
+    return false;
+}
+
+console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]));  // true
+console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 3]]));          // false
+
+// Time Complexity: O(V + E).
+// Space Complexity: O(V + E).
+```
+
+> **Interactive animation:** `q-undirected-cycle-parent`
+
+3. Course Schedule II — Return Valid Topological Ordering via Post-Order Unwind
+
+```text
+Given n courses and prerequisite pairs [course, prereq], return a valid order to take all
+courses (or [] if a cycle makes finishing impossible).
+Example: n = 4, prereqs = [[1,0],[2,0],[3,1],[3,2]] -> [0, 2, 1, 3]
+```
+
+#### 1. 3-Color Post-Order DFS Reversal **T(V + E), S(V + E)**
+
+Appends each node to `order` in **Post-Work** (only after all courses depending on it have finished), then reverses `order` so every prerequisite appears before its dependents!
+
+```python
+# Approach: 3-Color Post-Order Topological Sort
+def find_course_order(n, prerequisites):
+    adj = [[] for _ in range(n)]
+    for course, prereq in prerequisites:
+        adj[prereq].append(course)
+
+    state = [0] * n  # 0=white, 1=gray, 2=black
+    order = []
+
+    def dfs(u):
+        state[u] = 1
+        for v in adj[u]:
+            if state[v] == 1:
+                return False
+            if state[v] == 0 and not dfs(v):
+                return False
+        state[u] = 2
+        order.append(u)  # Post-work append
+        return True
+
+    for i in range(n):
+        if state[i] == 0 and not dfs(i):
+            return []
+    return order[::-1]
+
+
+print(find_course_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]]))  # [0, 2, 1, 3]
+print(find_course_order(2, [[1, 0], [0, 1]]))                  # []
+
+# Time Complexity: O(V + E) - single 3-color DFS pass + O(V) reverse.
+# Space Complexity: O(V + E) - graph + color state + stack.
+```
+
+```javascript
+// Approach: 3-Color Post-Order Topological Sort
+function findCourseOrder(n, prerequisites) {
+    const adj = Array.from({ length: n }, () => []);
+    for (const [course, prereq] of prerequisites) adj[prereq].push(course);
+    const state = new Array(n).fill(0);
+    const order = [];
+
+    function dfs(u) {
+        state[u] = 1;
+        for (const v of adj[u]) {
+            if (state[v] === 1) return false;
+            if (state[v] === 0 && !dfs(v)) return false;
+        }
+        state[u] = 2;
+        order.push(u);
+        return true;
+    }
+
+    for (let i = 0; i < n; i++) {
+        if (state[i] === 0 && !dfs(i)) return [];
+    }
+    return order.reverse();
+}
+
+console.log(findCourseOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // [ 0, 2, 1, 3 ]
+console.log(findCourseOrder(2, [[1, 0], [0, 1]]));                  // []
+
+// Time Complexity: O(V + E).
+// Space Complexity: O(V + E).
+```
+
+> **Interactive animation:** `q-topo-sort-postorder`
 
 ---
 
@@ -5491,6 +8378,160 @@ console.log(countInversionsDnc([5, 4, 3, 2, 1]));  // 10
 ```
 
 > **Interactive animation:** `q-count-inversions-compare`
+
+2. Kth Largest Element via QuickSelect (Prune-and-Search `O(N)` Expected)
+
+```text
+Given an unsorted integer array nums and integer k (1-indexed), find the k-th largest element
+without fully sorting the array.
+Example: nums = [3, 2, 1, 5, 6, 4], k = 2 -> 5
+```
+
+#### 1. Single-Branch Partition Recursion (`T(N) = T(N/2) + O(N)`) **T(N) avg, S(log N) avg**
+
+Converts `k`-th largest to `target_idx = len(nums) - k`, partitions around a pivot, and recurses ONLY into the half holding `target_idx`!
+
+```python
+# Approach: QuickSelect Prune-and-Search (One Branch Only!)
+def find_kth_largest(nums, k):
+    arr = nums[:]
+    target = len(arr) - k
+
+    def select(lo, hi):
+        mid = (lo + hi) // 2
+        arr[mid], arr[hi] = arr[hi], arr[mid]
+        pivot = arr[hi]
+        store = lo
+        for i in range(lo, hi):
+            if arr[i] <= pivot:
+                arr[store], arr[i] = arr[i], arr[store]
+                store += 1
+        arr[store], arr[hi] = arr[hi], arr[store]
+        if store == target:
+            return arr[store]
+        if target < store:
+            return select(lo, store - 1)
+        return select(store + 1, hi)
+
+    return select(0, len(arr) - 1)
+
+
+print(find_kth_largest([3, 2, 1, 5, 6, 4], 2))  # 5
+print(find_kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4))  # 4
+
+# Time Complexity: O(N) expected (N + N/2 + N/4 + ... = 2N).
+# Space Complexity: O(log N) average stack frames.
+```
+
+```javascript
+// Approach: QuickSelect Prune-and-Search (One Branch Only!)
+function findKthLargest(nums, k) {
+    const arr = [...nums];
+    const target = arr.length - k;
+    function select(lo, hi) {
+        const mid = (lo + hi) >> 1;
+        [arr[mid], arr[hi]] = [arr[hi], arr[mid]];
+        const pivot = arr[hi];
+        let store = lo;
+        for (let i = lo; i < hi; i++) {
+            if (arr[i] <= pivot) {
+                [arr[store], arr[i]] = [arr[i], arr[store]];
+                store++;
+            }
+        }
+        [arr[store], arr[hi]] = [arr[hi], arr[store]];
+        if (store === target) return arr[store];
+        return target < store ? select(lo, store - 1) : select(store + 1, hi);
+    }
+    return select(0, arr.length - 1);
+}
+
+console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));           // 5
+console.log(findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 4
+
+// Time Complexity: O(N) expected.
+// Space Complexity: O(log N) average stack depth.
+```
+
+> **Interactive animation:** `q-quickselect-kth`
+
+3. Maximum Subarray Sum via Cross-Boundary Divide & Conquer
+
+```text
+Given an integer array nums (may contain negatives), find the contiguous subarray with the
+largest sum using Divide & Conquer (left best, right best, and cross-mid best).
+Example: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6 ([4, -1, 2, 1])
+```
+
+#### 1. Split + `O(N)` Cross-Boundary Combine **T(N log N), S(log N)**
+
+Computes best suffix ending at `mid` + best prefix starting at `mid + 1` in `O(N)`, then returns `max(left_best, right_best, cross_best)`.
+
+```python
+# Approach: Cross-Boundary Divide & Conquer Max Subarray
+def max_subarray_dnc(nums):
+    def solve(lo, hi):
+        if lo == hi:
+            return nums[lo]
+        mid = (lo + hi) // 2
+        left_best = solve(lo, mid)
+        right_best = solve(mid + 1, hi)
+
+        # Cross-boundary best: max suffix ending at mid + max prefix starting at mid + 1
+        cur = 0
+        best_l = float("-inf")
+        for i in range(mid, lo - 1, -1):
+            cur += nums[i]
+            if cur > best_l:
+                best_l = cur
+        cur = 0
+        best_r = float("-inf")
+        for j in range(mid + 1, hi + 1):
+            cur += nums[j]
+            if cur > best_r:
+                best_r = cur
+        return max(left_best, right_best, best_l + best_r)
+
+    return solve(0, len(nums) - 1)
+
+
+print(max_subarray_dnc([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # 6
+
+# Time Complexity: O(N log N) - Master Theorem Case 2: T(N) = 2T(N/2) + O(N).
+# Space Complexity: O(log N) - balanced call stack height.
+```
+
+```javascript
+// Approach: Cross-Boundary Divide & Conquer Max Subarray
+function maxSubarrayDnc(nums) {
+    function solve(lo, hi) {
+        if (lo === hi) return nums[lo];
+        const mid = (lo + hi) >> 1;
+        const leftBest = solve(lo, mid);
+        const rightBest = solve(mid + 1, hi);
+        let cur = 0, bestL = -Infinity;
+        for (let i = mid; i >= lo; i--) {
+            cur += nums[i];
+            if (cur > bestL) bestL = cur;
+        }
+        cur = 0;
+        let bestR = -Infinity;
+        for (let j = mid + 1; j <= hi; j++) {
+            cur += nums[j];
+            if (cur > bestR) bestR = cur;
+        }
+        return Math.max(leftBest, rightBest, bestL + bestR);
+    }
+    return solve(0, nums.length - 1);
+}
+
+console.log(maxSubarrayDnc([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // 6
+
+// Time Complexity: O(N log N) - O(N) cross-boundary scan across log N levels.
+// Space Complexity: O(log N) - logarithmic call stack depth.
+```
+
+> **Interactive animation:** `q-max-subarray-dnc`
 
 ---
 
@@ -5719,6 +8760,198 @@ console.log(decodeString("2[abc]3[cd]ef"));  // abcabccdcdcdef
 
 > **Interactive animation:** `q-decode-string-descent`
 
+2. Basic Calculator Supporting `+`, `-`, `*`, `/`, Unary Minus & Parentheses
+
+```text
+Evaluate an arithmetic expression string containing non-negative integers, +, -, *, /,
+unary minus, spaces, and nested parentheses using Recursive Descent.
+Example: "-(2 + 3) * 4 + 10 / 2" -> -15
+```
+
+#### 1. Three-Level Precedence Ladder (`expr -> term -> factor`) **T(N), S(Depth)**
+
+Advances a single cursor `pos` across stripped tokens; unary `-` sits cleanly inside `parse_factor()`!
+
+```python
+# Approach: Precedence-Ladder Recursive Descent With Unary Minus
+def calculate(expr):
+    s = expr.replace(" ", "")
+    pos = 0
+
+    def parse_expr():
+        nonlocal pos
+        val = parse_term()
+        while pos < len(s) and s[pos] in "+-":
+            op = s[pos]; pos += 1
+            rhs = parse_term()
+            val = val + rhs if op == "+" else val - rhs
+        return val
+
+    def parse_term():
+        nonlocal pos
+        val = parse_factor()
+        while pos < len(s) and s[pos] in "*/":
+            op = s[pos]; pos += 1
+            rhs = parse_factor()
+            val = val * rhs if op == "*" else int(val / rhs)
+        return val
+
+    def parse_factor():
+        nonlocal pos
+        if s[pos] == "-":
+            pos += 1
+            return -parse_factor()
+        if s[pos] == "(":
+            pos += 1
+            val = parse_expr()
+            pos += 1
+            return val
+        num = 0
+        while pos < len(s) and s[pos].isdigit():
+            num = num * 10 + int(s[pos]); pos += 1
+        return num
+
+    return parse_expr()
+
+
+print(calculate("-(2 + 3) * 4 + 10 / 2"))  # -15
+print(calculate("3 + 2 * (1 + 3 * 2)"))    # 17
+
+# Time Complexity: O(N) - single linear cursor scan across all characters.
+# Space Complexity: O(Depth) - recursion stack bounded by parenthesis nesting.
+```
+
+```javascript
+// Approach: Precedence-Ladder Recursive Descent With Unary Minus
+function calculate(expr) {
+    const s = expr.replace(/\s+/g, "");
+    let pos = 0;
+
+    function parseExpr() {
+        let val = parseTerm();
+        while (pos < s.length && (s[pos] === "+" || s[pos] === "-")) {
+            const op = s[pos++];
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+        }
+        return val;
+    }
+
+    function parseTerm() {
+        let val = parseFactor();
+        while (pos < s.length && (s[pos] === "*" || s[pos] === "/")) {
+            const op = s[pos++];
+            const rhs = parseFactor();
+            val = op === "*" ? val * rhs : Math.trunc(val / rhs);
+        }
+        return val;
+    }
+
+    function parseFactor() {
+        if (s[pos] === "-") { pos++; return -parseFactor(); }
+        if (s[pos] === "(") {
+            pos++;
+            const val = parseExpr();
+            pos++;
+            return val;
+        }
+        let num = 0;
+        while (pos < s.length && s[pos] >= "0" && s[pos] <= "9") {
+            num = num * 10 + Number(s[pos++]);
+        }
+        return num;
+    }
+
+    return parseExpr();
+}
+
+console.log(calculate("-(2 + 3) * 4 + 10 / 2"));  // -15
+console.log(calculate("3 + 2 * (1 + 3 * 2)"));    // 17
+
+// Time Complexity: O(N) - single pass with shared cursor.
+// Space Complexity: O(Depth) - call stack equals nesting depth.
+```
+
+> **Interactive animation:** `q-calc-precedence-descent`
+
+3. Parse & Evaluate Nested Boolean Prefix Expressions (`&(...)`, `|(...)`, `!(...)`)
+
+```text
+Evaluate a boolean expression where 't'=True, 'f'=False, '!(e)'=NOT, '&(e1,e2,...)'=AND,
+and '|(e1,e2,...)'=OR.
+Example: "|(&(t,f,t),!(f))" -> True
+```
+
+#### 1. Shared-Cursor Prefix-AST Recursive Descent **T(N), S(Depth)**
+
+Dispatches on the operator character `s[pos]`, parses comma-separated child expressions until `')'`, and reduces them with `not` / `all` / `any`.
+
+```python
+# Approach: Single-Cursor Prefix Boolean Expression Parser
+def eval_bool_expr(expr):
+    pos = 0
+
+    def parse():
+        nonlocal pos
+        ch = expr[pos]
+        pos += 1
+        if ch == "t":
+            return True
+        if ch == "f":
+            return False
+        # ch is '!', '&', or '|' followed immediately by '('
+        pos += 1  # consume '('
+        vals = []
+        while True:
+            vals.append(parse())
+            if expr[pos] == ")":
+                pos += 1  # consume ')'
+                break
+            pos += 1  # consume ','
+        if ch == "!":
+            return not vals[0]
+        return all(vals) if ch == "&" else any(vals)
+
+    return parse()
+
+
+print(eval_bool_expr("|(&(t,f,t),!(f))"))  # True
+print(eval_bool_expr("&(t,|(f,!(t)))"))    # False
+
+# Time Complexity: O(N) - inspects every character exactly once.
+# Space Complexity: O(Depth) - recursion stack equals nesting depth.
+```
+
+```javascript
+// Approach: Single-Cursor Prefix Boolean Expression Parser
+function evalBoolExpr(expr) {
+    let pos = 0;
+    function parse() {
+        const ch = expr[pos++];
+        if (ch === "t") return true;
+        if (ch === "f") return false;
+        pos++; // consume '('
+        const vals = [];
+        while (true) {
+            vals.push(parse());
+            if (expr[pos] === ")") { pos++; break; }
+            pos++; // consume ','
+        }
+        if (ch === "!") return !vals[0];
+        return ch === "&" ? vals.every(Boolean) : vals.some(Boolean);
+    }
+    return parse();
+}
+
+console.log(evalBoolExpr("|(&(t,f,t),!(f))"));  // true
+console.log(evalBoolExpr("&(t,|(f,!(t)))"));    // false
+
+// Time Complexity: O(N) - linear single-cursor pass.
+// Space Complexity: O(Depth) - nesting depth.
+```
+
+> **Interactive animation:** `q-bool-prefix-parser`
+
 ---
 
 <a id="27-indirect-mutual-and-structural-recursion"></a>
@@ -5865,6 +9098,126 @@ console.log(deepEqual([1, true], [1, 1]));                            // false
 ```
 
 > **Interactive animation:** `q-deep-equal-structural`
+
+2. Mutual Recursion (`is_even` / `is_odd`) & McCarthy 91 Nested Recursion
+
+```text
+Implement:
+(a) Mutually recursive is_even(n) <-> is_odd(n) for non-negative integers, and
+(b) McCarthy's 91 function M(n) = n - 10 if n > 100 else M(M(n + 11)), verifying M(n) == 91 for all n <= 100.
+Example: is_even(6) -> True; mccarthy91(87) -> 91; mccarthy91(105) -> 95
+```
+
+#### 1. Mutual Pair + Nested Self-Composition **T(N), S(N)**
+
+Demonstrates both indirect recursion (`A -> B -> A`) and nested recursion (`M(M(n + 11))`) whose termination relies on the metric `101 - n`.
+
+```python
+# Approach: Mutual Recursion & Nested McCarthy 91 Function
+def is_even(n):
+    return True if n == 0 else is_odd(n - 1)
+
+
+def is_odd(n):
+    return False if n == 0 else is_even(n - 1)
+
+
+def mccarthy91(n):
+    if n > 100:
+        return n - 10
+    # Nested recursion: outer call receives the return value of inner call!
+    return mccarthy91(mccarthy91(n + 11))
+
+
+print(is_even(6), is_odd(6))               # True False
+print(mccarthy91(87), mccarthy91(105))     # 91 95
+
+# Time Complexity: O(N) for parity; O(101 - n) for McCarthy 91.
+# Space Complexity: O(N) stack frames for parity; O(101 - n) for McCarthy 91.
+```
+
+```javascript
+// Approach: Mutual Recursion & Nested McCarthy 91 Function
+function isEven(n) { return n === 0 ? true : isOdd(n - 1); }
+function isOdd(n) { return n === 0 ? false : isEven(n - 1); }
+function mccarthy91(n) { return n > 100 ? n - 10 : mccarthy91(mccarthy91(n + 11)); }
+
+console.log(isEven(6), isOdd(6));             // true false
+console.log(mccarthy91(87), mccarthy91(105)); // 91 95
+
+// Time Complexity: O(N) for parity; O(101 - n) for McCarthy 91.
+// Space Complexity: O(N) stack depth.
+```
+
+> **Interactive animation:** `q-mutual-and-mccarthy`
+
+3. Cycle-Safe Deep Clone of an Object Graph With Circular References
+
+```text
+Deep-clone an object/dict graph that may contain circular references (e.g. a["self"] = a)
+without infinite recursion, preserving the exact cyclic reference topology in the clone.
+Example: a = {"val": 1}; a["self"] = a -> clone is NOT a, yet clone["self"] IS clone!
+```
+
+#### 1. Structural Recursion With `seen` Memo Map **T(V + E), S(V)**
+
+Records `seen[id(obj)] = clone` *before* recursing into children so any back-reference returns the already-created clone in `O(1)`!
+
+```python
+# Approach: Cycle-Safe Structural Clone Using seen Map
+def deep_clone(obj, seen=None):
+    if seen is None:
+        seen = {}
+    if not isinstance(obj, (dict, list)):
+        return obj
+    oid = id(obj)
+    if oid in seen:
+        return seen[oid]  # Break cycle and preserve identical graph topology!
+    if isinstance(obj, list):
+        copy = []
+        seen[oid] = copy  # Register BEFORE recursing into children
+        for item in obj:
+            copy.append(deep_clone(item, seen))
+        return copy
+    copy = {}
+    seen[oid] = copy      # Register BEFORE recursing into values
+    for k, v in obj.items():
+        copy[k] = deep_clone(v, seen)
+    return copy
+
+
+orig = {"val": 42}
+orig["self"] = orig
+cloned = deep_clone(orig)
+print(cloned is not orig, cloned["self"] is cloned, cloned["val"])  # True True 42
+
+# Time Complexity: O(V + E) - every object and reference edge cloned once.
+# Space Complexity: O(V) - seen map + recursion stack.
+```
+
+```javascript
+// Approach: Cycle-Safe Structural Clone Using WeakMap
+function deepClone(obj, seen = new WeakMap()) {
+    if (obj === null || typeof obj !== "object") return obj;
+    if (seen.has(obj)) return seen.get(obj);
+    const copy = Array.isArray(obj) ? [] : {};
+    seen.set(obj, copy);  // Register BEFORE recursing into properties!
+    for (const key of Object.keys(obj)) {
+        copy[key] = deepClone(obj[key], seen);
+    }
+    return copy;
+}
+
+const orig = { val: 42 };
+orig.self = orig;
+const cloned = deepClone(orig);
+console.log(cloned !== orig, cloned.self === cloned, cloned.val);  // true true 42
+
+// Time Complexity: O(V + E) - visits each object once.
+// Space Complexity: O(V) - WeakMap + call stack.
+```
+
+> **Interactive animation:** `q-cycle-safe-clone`
 
 ---
 
@@ -6015,6 +9368,124 @@ for (const size of [8, 16, 64]) {
 ```
 
 > **Interactive animation:** `q-master-theorem-leaves`
+
+2. Verify Master Theorem Case 2 (Tie) vs Case 3 (Root Wins) Empirically
+
+```text
+Measure exact total work done across all recursion levels for:
+(a) Case 2 (Merge Sort): T(n) = 2*T(n/2) + n -> O(n log n)
+(b) Case 3 (QuickSelect): T(n) = 1*T(n/2) + n -> O(n)
+for N = 64.
+Example: N = 64 -> Case 2 work = 448 (= 64 * 7), Case 3 work = 127 (< 2 * 64)
+```
+
+#### 1. Recurrence Work Counter (Case 2 vs Case 3) **T(N), S(log N)**
+
+Sums the exact `O(n)` local work done at every node, showing why Case 3 converges to `< 2N` while Case 2 grows by `log2(N) + 1`.
+
+```python
+# Approach: Empirical Master Theorem Case 2 vs Case 3 Work Counter
+def work_case2(n):
+    if n <= 1:
+        return n
+    return n + work_case2(n // 2) + work_case2(n // 2)
+
+
+def work_case3(n):
+    if n <= 1:
+        return n
+    return n + work_case3(n // 2)
+
+
+for n in (16, 64, 256):
+    print(f"N={n:3d}: Case2(n log n)={work_case2(n):4d}, Case3(2n)={work_case3(n):3d}")
+# N= 16: Case2(n log n)=  80, Case3(2n)= 31
+# N= 64: Case2(n log n)= 448, Case3(2n)=127
+# N=256: Case2(n log n)=2304, Case3(2n)=511
+
+# Time Complexity: O(N) to simulate both recurrences.
+# Space Complexity: O(log N) - stack depth log2(N).
+```
+
+```javascript
+// Approach: Empirical Master Theorem Case 2 vs Case 3 Work Counter
+const workCase2 = (n) => (n <= 1 ? n : n + workCase2(n >> 1) + workCase2(n >> 1));
+const workCase3 = (n) => (n <= 1 ? n : n + workCase3(n >> 1));
+
+for (const n of [16, 64, 256]) {
+    console.log(`N=${n}: Case2=${workCase2(n)}, Case3=${workCase3(n)}`);
+}
+// N=16: Case2=80, Case3=31
+// N=64: Case2=448, Case3=127
+// N=256: Case2=2304, Case3=511
+
+// Time Complexity: O(N) simulation.
+// Space Complexity: O(log N) stack depth.
+```
+
+> **Interactive animation:** `q-master-case2-vs-case3`
+
+3. Unequal Split Recurrence `T(n) = T(n/3) + T(2n/3) + n` (When Master Theorem Doesn't Apply)
+
+```text
+Simulate total work and longest branch depth for the unequal-split recurrence
+T(n) = T(n // 3) + T(2 * n // 3) + n (common in unbalanced QuickSort).
+Example: N = 81 -> total work scales as O(N log N) because every full level sums to <= N!
+```
+
+#### 1. Unequal-Split Recursion-Tree Simulator **T(N log N), S(log N)**
+
+Confirms Akra-Bazzi / Recursion-Tree intuition: since `1/3 + 2/3 == 1`, work per level stays `<= N` across `log_{3/2}(N)` depth → still `O(N log N)`!
+
+```python
+# Approach: Unequal-Split Recursion Tree Work & Depth Simulator
+def unequal_split_stats(n):
+    def sim(k):
+        if k <= 1:
+            return k, 1
+        w1, d1 = sim(k // 3)
+        w2, d2 = sim((2 * k) // 3)
+        return k + w1 + w2, 1 + max(d1, d2)
+
+    return sim(n)
+
+
+for size in (27, 81, 243):
+    work, depth = unequal_split_stats(size)
+    print(f"N={size:3d}: total_work={work:4d}, max_depth={depth}")
+# N= 27: total_work= 139, max_depth=8
+# N= 81: total_work= 544, max_depth=10
+# N=243: total_work=2026, max_depth=13
+
+# Time Complexity: O(N log N) - work per level <= N across log_{3/2}(N) levels.
+# Space Complexity: O(log N) - longest spine follows 2/3 factor.
+```
+
+```javascript
+// Approach: Unequal-Split Recursion Tree Work & Depth Simulator
+function unequalSplitStats(n) {
+    function sim(k) {
+        if (k <= 1) return [k, 1];
+        const [w1, d1] = sim(Math.floor(k / 3));
+        const [w2, d2] = sim(Math.floor((2 * k) / 3));
+        return [k + w1 + w2, 1 + Math.max(d1, d2)];
+    }
+    return sim(n);
+}
+
+for (const size of [27, 81, 243]) {
+    const [work, depth] = unequalSplitStats(size);
+    console.log(`N=${size}: totalWork=${work}, maxDepth=${depth}`);
+}
+// N=27: totalWork=139, maxDepth=8
+// N=81: totalWork=544, maxDepth=10
+// N=243: totalWork=2026, maxDepth=13
+
+// Time Complexity: O(N log N) - Akra-Bazzi intuition: fractions sum to 1.
+// Space Complexity: O(log N) - longest spine depth.
+```
+
+> **Interactive animation:** `q-unequal-split-tree`
 
 <a id="unit-6"></a>
 
@@ -6221,6 +9692,128 @@ console.log(robMemo([2, 1, 1, 2]));     // 4
 
 > **Interactive animation:** `q-house-robber-memo`
 
+2. Coin Change — Minimum Coins to Make Amount (Memoized DAG `O(A * C)`)
+
+```text
+Given coin denominations coins[] and a target amount, return the fewest coins needed to make
+amount, or -1 if impossible. Notice greedy fails on coins=[1, 3, 4], amount=6!
+Example: coins = [1, 3, 4], amount = 6 -> 2 (3 + 3)
+```
+
+#### 1. Top-Down Memoized `dfs(rem)` **T(A * C), S(A)**
+
+Caches every remaining amount `0..amount` so the exponential tree collapses into `A` states × `C` transitions.
+
+```python
+# Approach: Memoized Top-Down Coin Change
+def coin_change_memo(coins, amount):
+    INF = float("inf")
+    memo = {}
+
+    def dfs(rem):
+        if rem == 0:
+            return 0
+        if rem < 0:
+            return INF
+        if rem not in memo:
+            memo[rem] = 1 + min(dfs(rem - c) for c in coins)
+        return memo[rem]
+
+    ans = dfs(amount)
+    return -1 if ans == INF else ans
+
+
+print(coin_change_memo([1, 3, 4], 6))  # 2
+print(coin_change_memo([2], 3))        # -1
+
+# Time Complexity: O(A * C) - A unique states, C coin transitions each.
+# Space Complexity: O(A) - memo dictionary + recursion depth up to A.
+```
+
+```javascript
+// Approach: Memoized Top-Down Coin Change
+function coinChangeMemo(coins, amount) {
+    const memo = new Map();
+    function dfs(rem) {
+        if (rem === 0) return 0;
+        if (rem < 0) return Infinity;
+        if (memo.has(rem)) return memo.get(rem);
+        let best = Infinity;
+        for (const c of coins) best = Math.min(best, 1 + dfs(rem - c));
+        memo.set(rem, best);
+        return best;
+    }
+    const ans = dfs(amount);
+    return ans === Infinity ? -1 : ans;
+}
+
+console.log(coinChangeMemo([1, 3, 4], 6));  // 2
+console.log(coinChangeMemo([2], 3));        // -1
+
+// Time Complexity: O(A * C).
+// Space Complexity: O(A) - cache + call stack.
+```
+
+> **Interactive animation:** `q-coin-change-memo`
+
+3. Unique Paths in a Grid With Obstacles (2D `(r, c)` Memoization)
+
+```text
+Given an m x n grid where 0 = open and 1 = obstacle, count unique Right/Down paths from
+(0, 0) to (m - 1, n - 1).
+Example: [[0,0,0],[0,1,0],[0,0,0]] -> 2
+```
+
+#### 1. 2D Coordinate Memoization `dfs(r, c)` **T(M * N), S(M * N)**
+
+Returns `0` immediately on obstacles or out-of-bounds and caches `(r, c)` so every grid cell is computed at most once.
+
+```python
+# Approach: 2D Grid Memoization With Obstacle Guards
+def unique_paths_obstacles(grid):
+    m, n = len(grid), len(grid[0])
+    memo = {}
+
+    def dfs(r, c):
+        if r >= m or c >= n or grid[r][c] == 1:
+            return 0
+        if r == m - 1 and c == n - 1:
+            return 1
+        if (r, c) not in memo:
+            memo[(r, c)] = dfs(r + 1, c) + dfs(r, c + 1)
+        return memo[(r, c)]
+
+    return dfs(0, 0)
+
+
+print(unique_paths_obstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]))  # 2
+
+# Time Complexity: O(M * N) - at most M * N coordinate states.
+# Space Complexity: O(M * N) - memo table + O(M + N) stack depth.
+```
+
+```javascript
+// Approach: 2D Grid Memoization With Obstacle Guards
+function uniquePathsObstacles(grid) {
+    const m = grid.length, n = grid[0].length;
+    const memo = Array.from({ length: m }, () => new Array(n).fill(-1));
+    function dfs(r, c) {
+        if (r >= m || c >= n || grid[r][c] === 1) return 0;
+        if (r === m - 1 && c === n - 1) return 1;
+        if (memo[r][c] === -1) memo[r][c] = dfs(r + 1, c) + dfs(r, c + 1);
+        return memo[r][c];
+    }
+    return dfs(0, 0);
+}
+
+console.log(uniquePathsObstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
+
+// Time Complexity: O(M * N).
+// Space Complexity: O(M * N).
+```
+
+> **Interactive animation:** `q-grid-obstacles-memo`
+
 ---
 
 <a id="30-designing-minimal-recursive-state"></a>
@@ -6398,6 +9991,136 @@ console.log(lcsLength("abc", "def"));    // 0
 
 > **Interactive animation:** `q-lcs-state-grid`
 
+2. Minimum Cost Worker-Task Assignment (Bitmask Compression Deriving `worker`)
+
+```text
+Given an N x N cost matrix where cost[w][t] is the cost for worker w to do task t,
+assign each worker a unique task to minimize total cost.
+Notice: worker = popcount(mask) is DERIVED, eliminating an entire O(N) state dimension!
+Example: [[9,2,7],[6,4,3],[5,8,1]] -> 9
+```
+
+#### 1. Compressed Single-Integer Bitmask State `dfs(mask)` **T(N * 2^N), S(2^N)**
+
+Packs the entire `used_tasks` boolean array into one integer `mask` and derives `worker` from set-bit count (`bit_count()`).
+
+```python
+# Approach: Single-Integer Bitmask DP (Eliminates Redundant worker Parameter)
+def min_worker_task_cost(cost):
+    n = len(cost)
+    memo = {}
+
+    def dfs(mask):
+        worker = mask.bit_count()
+        if worker == n:
+            return 0
+        if mask not in memo:
+            best = float("inf")
+            for task in range(n):
+                if not (mask & (1 << task)):
+                    best = min(best, cost[worker][task] + dfs(mask | (1 << task)))
+            memo[mask] = best
+        return memo[mask]
+
+    return dfs(0)
+
+
+print(min_worker_task_cost([[9, 2, 7], [6, 4, 3], [5, 8, 1]]))  # 9
+
+# Time Complexity: O(N * 2^N) - 2^N masks * N candidate tasks.
+# Space Complexity: O(2^N) - single-dimension memo dict + O(N) stack.
+```
+
+```javascript
+// Approach: Single-Integer Bitmask DP (Eliminates Redundant worker Parameter)
+function minWorkerTaskCost(cost) {
+    const n = cost.length;
+    const memo = new Map();
+    const popcount = (x) => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+
+    function dfs(mask) {
+        const worker = popcount(mask);
+        if (worker === n) return 0;
+        if (memo.has(mask)) return memo.get(mask);
+        let best = Infinity;
+        for (let task = 0; task < n; task++) {
+            if ((mask & (1 << task)) === 0) {
+                best = Math.min(best, cost[worker][task] + dfs(mask | (1 << task)));
+            }
+        }
+        memo.set(mask, best);
+        return best;
+    }
+
+    return dfs(0);
+}
+
+console.log(minWorkerTaskCost([[9, 2, 7], [6, 4, 3], [5, 8, 1]]));  // 9
+
+// Time Complexity: O(N * 2^N).
+// Space Complexity: O(2^N).
+```
+
+> **Interactive animation:** `q-bitmask-assign-state`
+
+3. Target Sum With `+` and `-` Signs (Dropping Path Expression to `(i, cur_sum)`)
+
+```text
+Given an integer array nums and a target, count ways to assign '+' or '-' before every
+number so the expression evaluates to target.
+Example: nums = [1, 1, 1, 1, 1], target = 3 -> 5
+```
+
+#### 1. Minimal 2-Parameter State `(i, cur_sum)` **T(N * S), S(N * S)**
+
+We do NOT care *which* signs produced `cur_sum` before index `i` — only `(i, cur_sum)` determines future valid completions!
+
+```python
+# Approach: Minimal State (i, cur_sum) Memoization
+def count_target_sum_ways(nums, target):
+    memo = {}
+
+    def dfs(i, cur_sum):
+        if i == len(nums):
+            return 1 if cur_sum == target else 0
+        if (i, cur_sum) not in memo:
+            memo[(i, cur_sum)] = dfs(i + 1, cur_sum + nums[i]) + dfs(i + 1, cur_sum - nums[i])
+        return memo[(i, cur_sum)]
+
+    return dfs(0, 0)
+
+
+print(count_target_sum_ways([1, 1, 1, 1, 1], 3))  # 5
+print(count_target_sum_ways([1], 1))              # 1
+
+# Time Complexity: O(N * S) where S = 2 * sum(nums) + 1 possible sums.
+# Space Complexity: O(N * S) - memo cache + O(N) call stack.
+```
+
+```javascript
+// Approach: Minimal State (i, curSum) Memoization
+function countTargetSumWays(nums, target) {
+    const memo = new Map();
+    function dfs(i, curSum) {
+        if (i === nums.length) return curSum === target ? 1 : 0;
+        const key = `${i},${curSum}`;
+        if (memo.has(key)) return memo.get(key);
+        const ways = dfs(i + 1, curSum + nums[i]) + dfs(i + 1, curSum - nums[i]);
+        memo.set(key, ways);
+        return ways;
+    }
+    return dfs(0, 0);
+}
+
+console.log(countTargetSumWays([1, 1, 1, 1, 1], 3));  // 5
+console.log(countTargetSumWays([1], 1));              // 1
+
+// Time Complexity: O(N * S) where S is range of achievable sums.
+// Space Complexity: O(N * S).
+```
+
+> **Interactive animation:** `q-target-sum-minimal`
+
 ---
 
 <a id="31-partition-interval-and-knapsack-recursion"></a>
@@ -6558,6 +10281,205 @@ console.log(knapsack01([1, 3, 4, 5], [1, 4, 5, 7], 7));  // 9
 ```
 
 > **Interactive animation:** `q-knapsack-01`
+
+2. Partition Equal Subset Sum (Reduction to Subset-Sum `target = total // 2`)
+
+```text
+Given a non-empty array of positive integers nums, return True if it can be partitioned
+into two subsets with equal sum, else False.
+Example: [1, 5, 11, 5] -> True ([1, 5, 5] and [11]); [1, 2, 3, 5] -> False
+```
+
+#### 1. Memoized Subset-Sum `dfs(i, rem)` **T(N * S), S(N * S)**
+
+If `sum(nums)` is odd, returns `False` immediately; otherwise runs standard 0/1 Pick-Skip memoization for `target = total // 2`.
+
+```python
+# Approach: Partition Reduction -> Memoized 0/1 Subset Sum
+def can_partition(nums):
+    total = sum(nums)
+    if total % 2 != 0:
+        return False
+    target = total // 2
+    memo = {}
+
+    def dfs(i, rem):
+        if rem == 0:
+            return True
+        if i == len(nums) or rem < 0:
+            return False
+        if (i, rem) not in memo:
+            memo[(i, rem)] = dfs(i + 1, rem - nums[i]) or dfs(i + 1, rem)
+        return memo[(i, rem)]
+
+    return dfs(0, target)
+
+
+print(can_partition([1, 5, 11, 5]))  # True
+print(can_partition([1, 2, 3, 5]))   # False
+
+# Time Complexity: O(N * total / 2) - memoized (i, rem) states.
+# Space Complexity: O(N * total / 2) - memo dictionary + O(N) stack.
+```
+
+```javascript
+// Approach: Partition Reduction -> Memoized 0/1 Subset Sum
+function canPartition(nums) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    if (total % 2 !== 0) return false;
+    const memo = new Map();
+    function dfs(i, rem) {
+        if (rem === 0) return true;
+        if (i === nums.length || rem < 0) return false;
+        const key = `${i},${rem}`;
+        if (!memo.has(key)) {
+            memo.set(key, dfs(i + 1, rem - nums[i]) || dfs(i + 1, rem));
+        }
+        return memo.get(key);
+    }
+    return dfs(0, total / 2);
+}
+
+console.log(canPartition([1, 5, 11, 5]));  // true
+console.log(canPartition([1, 2, 3, 5]));   // false
+
+// Time Complexity: O(N * S).
+// Space Complexity: O(N * S).
+```
+
+> **Interactive animation:** `q-partition-equal-sum`
+
+3. Coin Change II — Count Unique Combinations (Unbounded Knapsack Staying at `i`)
+
+```text
+Given coin denominations coins[] (unlimited supply of each) and a target amount, return the
+number of DISTINCT combinations (order does NOT matter) that make up amount.
+Example: coins = [1, 2, 5], amount = 5 -> 4 (5, 2+2+1, 2+1+1+1, 1+1+1+1+1)
+```
+
+#### 1. Unbounded Knapsack `dfs(i, rem)` (`take` stays at `i`!) **T(N * A), S(N * A)**
+
+Passing `i` (not `0`) prevents duplicate orderings like `1+2` vs `2+1`, while the **take** branch stays at `i` (`dfs(i, rem - coins[i])`) for unlimited reuse!
+
+```python
+# Approach: Unbounded Knapsack Memoized Recursion
+def change_combinations(amount, coins):
+    memo = {}
+
+    def dfs(i, rem):
+        if rem == 0:
+            return 1
+        if i == len(coins) or rem < 0:
+            return 0
+        if (i, rem) not in memo:
+            take = dfs(i, rem - coins[i])      # Stay at i (unlimited reuse)
+            skip = dfs(i + 1, rem)             # Move past coin i forever
+            memo[(i, rem)] = take + skip
+        return memo[(i, rem)]
+
+    return dfs(0, amount)
+
+
+print(change_combinations(5, [1, 2, 5]))  # 4
+print(change_combinations(3, [2]))        # 0
+
+# Time Complexity: O(N * A) - N coins * A remaining amounts.
+# Space Complexity: O(N * A) - memo table + O(N + A) call stack.
+```
+
+```javascript
+// Approach: Unbounded Knapsack Memoized Recursion
+function changeCombinations(amount, coins) {
+    const memo = Array.from({ length: coins.length }, () => new Array(amount + 1).fill(-1));
+    function dfs(i, rem) {
+        if (rem === 0) return 1;
+        if (i === coins.length || rem < 0) return 0;
+        if (memo[i][rem] === -1) {
+            memo[i][rem] = dfs(i, rem - coins[i]) + dfs(i + 1, rem);
+        }
+        return memo[i][rem];
+    }
+    return dfs(0, amount);
+}
+
+console.log(changeCombinations(5, [1, 2, 5]));  // 4
+console.log(changeCombinations(3, [2]));        // 0
+
+// Time Complexity: O(N * A).
+// Space Complexity: O(N * A).
+```
+
+> **Interactive animation:** `q-coin-change-ii-unbounded`
+
+4. Burst Balloons — Interval Split Choosing Which Balloon Pops LAST
+
+```text
+Given n balloons with numbers nums[], bursting balloon k yields nums[left] * nums[k] * nums[right]
+coins (out-of-bounds boundaries act as 1). Return the maximum coins obtainable.
+Example: nums = [3, 1, 5, 8] -> 167 (burst 1 -> 5 -> 3 -> 8)
+```
+
+#### 1. Reverse-Perspective Interval Split `dfs(l, r)` **T(N^3), S(N^2)**
+
+Pad `arr = [1] + nums + [1]`. Picking which balloon `k` bursts **LAST** inside open interval `(l, r)` guarantees its neighbors are fixed as `arr[l]` and `arr[r]`, keeping `(l, k)` and `(k, r)` completely independent!
+
+```python
+# Approach: Interval DP (Pick LAST Balloon k Inside Open Interval (l, r))
+def max_burst_coins(nums):
+    arr = [1] + nums + [1]
+    memo = {}
+
+    def dfs(l, r):
+        if r - l <= 1:
+            return 0  # No balloons strictly between l and r
+        if (l, r) not in memo:
+            best = 0
+            for k in range(l + 1, r):
+                coins = arr[l] * arr[k] * arr[r] + dfs(l, k) + dfs(k, r)
+                if coins > best:
+                    best = coins
+            memo[(l, r)] = best
+        return memo[(l, r)]
+
+    return dfs(0, len(arr) - 1)
+
+
+print(max_burst_coins([3, 1, 5, 8]))  # 167
+print(max_burst_coins([1, 5]))        # 10
+
+# Time Complexity: O(N^3) - O(N^2) intervals * O(N) choices of last balloon k.
+# Space Complexity: O(N^2) - memo table of interval pairs (l, r).
+```
+
+```javascript
+// Approach: Interval DP (Pick LAST Balloon k Inside Open Interval (l, r))
+function maxBurstCoins(nums) {
+    const arr = [1, ...nums, 1];
+    const n = arr.length;
+    const memo = Array.from({ length: n }, () => new Array(n).fill(-1));
+
+    function dfs(l, r) {
+        if (r - l <= 1) return 0;
+        if (memo[l][r] !== -1) return memo[l][r];
+        let best = 0;
+        for (let k = l + 1; k < r; k++) {
+            best = Math.max(best, arr[l] * arr[k] * arr[r] + dfs(l, k) + dfs(k, r));
+        }
+        memo[l][r] = best;
+        return best;
+    }
+
+    return dfs(0, n - 1);
+}
+
+console.log(maxBurstCoins([3, 1, 5, 8]));  // 167
+console.log(maxBurstCoins([1, 5]));        // 10
+
+// Time Complexity: O(N^3).
+// Space Complexity: O(N^2).
+```
+
+> **Interactive animation:** `q-burst-balloons-interval`
 
 ---
 
@@ -6781,6 +10703,123 @@ console.log(alphabetaEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 5 ]
 ```
 
 > **Interactive animation:** `q-minimax-vs-alphabeta`
+
+2. Subtraction Game (Take 1, 2, or 3 Stones) — Boolean Win/Lose Negamax
+
+```text
+Two players alternate removing 1, 2, or 3 stones from a pile of n stones. The player who
+takes the last stone wins. Return True if the current player can force a win with optimal play.
+Example: n = 4 -> False (every move leaves 1..3 for opponent); n = 5 -> True (take 1 -> leave 4!)
+```
+
+#### 1. Boolean Win/Lose Memoized Negamax **T(N), S(N)**
+
+Applies the golden game rule: `can_win(n)` is `True` iff **at least one** move `take in (1, 2, 3)` leaves `not can_win(n - take)`.
+
+```python
+# Approach: Boolean Win/Lose Negamax Recursion
+def can_win_nim(n):
+    memo = {0: False}
+
+    def dfs(stones):
+        if stones not in memo:
+            # I win iff there exists ANY move that forces opponent into a losing state!
+            memo[stones] = any(stones >= k and not dfs(stones - k) for k in (1, 2, 3))
+        return memo[stones]
+
+    return dfs(n)
+
+
+print([can_win_nim(k) for k in range(1, 9)])
+# [True, True, True, False, True, True, True, False]
+
+# Time Complexity: O(N) - N states * 3 moves each.
+# Space Complexity: O(N) - memo dict + stack depth N.
+```
+
+```javascript
+// Approach: Boolean Win/Lose Negamax Recursion
+function canWinNim(n) {
+    const memo = new Map([[0, false]]);
+    function dfs(stones) {
+        if (!memo.has(stones)) {
+            let win = false;
+            for (const k of [1, 2, 3]) {
+                if (stones >= k && !dfs(stones - k)) { win = true; break; }
+            }
+            memo.set(stones, win);
+        }
+        return memo.get(stones);
+    }
+    return dfs(n);
+}
+
+console.log([1, 2, 3, 4, 5, 6, 7, 8].map(canWinNim));
+// [ true, true, true, false, true, true, true, false ]
+
+// Time Complexity: O(N).
+// Space Complexity: O(N).
+```
+
+> **Interactive animation:** `q-nim-win-lose`
+
+3. Predict the Winner — Zero-Sum Score-Difference Negamax (`diff(l, r)`)
+
+```text
+Two players alternate taking a number from either end of nums[]. Each adds that number
+to their score. Return True if Player 1 can achieve score >= Player 2 under optimal play.
+Example: [1, 5, 2] -> False; [1, 5, 233, 7] -> True
+```
+
+#### 1. Zero-Sum Negamax Score Difference + Memo **T(N^2), S(N^2)**
+
+Defines `diff(l, r)` as (current player score − opponent score) on `nums[l..r]` — eliminating the `turn` flag completely!
+
+```python
+# Approach: Zero-Sum Score-Difference Negamax + Memoization
+def predict_winner(nums):
+    memo = {}
+
+    def diff(l, r):
+        if l == r:
+            return nums[l]
+        if (l, r) not in memo:
+            memo[(l, r)] = max(nums[l] - diff(l + 1, r), nums[r] - diff(l, r - 1))
+        return memo[(l, r)]
+
+    return diff(0, len(nums) - 1) >= 0
+
+
+print(predict_winner([1, 5, 2]))        # False
+print(predict_winner([1, 5, 233, 7]))   # True
+
+# Time Complexity: O(N^2) - N^2 unique (l, r) subranges.
+# Space Complexity: O(N^2) - memo cache + O(N) recursion stack.
+```
+
+```javascript
+// Approach: Zero-Sum Score-Difference Negamax + Memoization
+function predictWinner(nums) {
+    const n = nums.length;
+    const memo = Array.from({ length: n }, () => new Array(n).fill(null));
+    function diff(l, r) {
+        if (l === r) return nums[l];
+        if (memo[l][r] === null) {
+            memo[l][r] = Math.max(nums[l] - diff(l + 1, r), nums[r] - diff(l, r - 1));
+        }
+        return memo[l][r];
+    }
+    return diff(0, n - 1) >= 0;
+}
+
+console.log(predictWinner([1, 5, 2]));        // false
+console.log(predictWinner([1, 5, 233, 7]));   // true
+
+// Time Complexity: O(N^2).
+// Space Complexity: O(N^2).
+```
+
+> **Interactive animation:** `q-predict-winner-negamax`
 
 ---
 
@@ -7026,6 +11065,148 @@ console.log(editDistanceDP("intention", "execution"));  // 5
 
 > **Interactive animation:** `q-edit-distance-bridge`
 
+2. House Robber — Complete 3-Stage Conversion (Memo -> 1D Table -> `O(1)` Rolling)
+
+```text
+Convert recursive House Robber dfs(i) = max(nums[i] + dfs(i + 2), dfs(i + 1)) into:
+(1) Bottom-up 1D DP array, and (2) O(1)-space two-variable rolling DP.
+Example: [2, 7, 9, 3, 1] -> 12
+```
+
+#### 1. Bottom-Up 1D Table (`i` Backward From `N - 1` to `0`) **T(N), S(N)**
+
+Directly reverses the recursion direction `i -> i + 1, i + 2` into a backward loop filling `dp[i]`.
+
+```python
+# Approach: Mechanical Step 1-3 Bottom-Up 1D Table
+def rob_table(nums):
+    n = len(nums)
+    dp = [0] * (n + 2)  # Base cases: dp[n] = dp[n + 1] = 0
+    for i in range(n - 1, -1, -1):
+        dp[i] = max(nums[i] + dp[i + 2], dp[i + 1])
+    return dp[0]
+
+
+print(rob_table([2, 7, 9, 3, 1]))  # 12
+
+# Time Complexity: O(N) - single iterative loop.
+# Space Complexity: O(N) - 1D table, zero recursion stack!
+```
+
+```javascript
+// Approach: Mechanical Step 1-3 Bottom-Up 1D Table
+function robTable(nums) {
+    const n = nums.length;
+    const dp = new Array(n + 2).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+        dp[i] = Math.max(nums[i] + dp[i + 2], dp[i + 1]);
+    }
+    return dp[0];
+}
+
+console.log(robTable([2, 7, 9, 3, 1]));  // 12
+
+// Time Complexity: O(N).
+// Space Complexity: O(N) table, zero call stack.
+```
+
+#### 2. Step 4 Rolling-Variable Compression **T(N), S(1)**
+
+Since `dp[i]` reads only `dp[i + 1]` and `dp[i + 2]`, collapses the whole array into two scalars (`next1`, `next2`)!
+
+```python
+# Approach: Mechanical Step 4 Rolling-Variable O(1) Space DP
+def rob_o1(nums):
+    next1 = next2 = 0  # Correspond to dp[i + 1] and dp[i + 2]
+    for val in reversed(nums):
+        cur = max(val + next2, next1)
+        next2, next1 = next1, cur
+    return next1
+
+
+print(rob_o1([2, 7, 9, 3, 1]))  # 12
+print(rob_o1([2, 1, 1, 2]))     # 4
+
+# Time Complexity: O(N) - single pass.
+# Space Complexity: O(1) - two integer variables only!
+```
+
+```javascript
+// Approach: Mechanical Step 4 Rolling-Variable O(1) Space DP
+function robO1(nums) {
+    let next1 = 0, next2 = 0;
+    for (let i = nums.length - 1; i >= 0; i--) {
+        const cur = Math.max(nums[i] + next2, next1);
+        next2 = next1;
+        next1 = cur;
+    }
+    return next1;
+}
+
+console.log(robO1([2, 7, 9, 3, 1]));  // 12
+console.log(robO1([2, 1, 1, 2]));     // 4
+
+// Time Complexity: O(N).
+// Space Complexity: O(1).
+```
+
+> **Interactive animation:** `q-rob-3stage-bridge`
+
+3. Coin Change — Translating `dfs(rem)` Mechanically Into Bottom-Up `dp[0..amount]`
+
+```text
+Translate top-down Coin Change dfs(rem) = 1 + min(dfs(rem - c)) into an iterative bottom-up
+DP table that handles amount = 10,000+ safely without hitting recursion depth limits.
+Example: coins = [1, 3, 4], amount = 6 -> 2
+```
+
+#### 1. Bottom-Up Forward Tabulation `dp[1..amount]` **T(A * C), S(A)**
+
+Since `dfs(rem)` depends on *smaller* values `rem - c`, loops `a` **forward** from `1` up to `amount`, seeding `dp[0] = 0`.
+
+```python
+# Approach: Bottom-Up Forward Tabulation Translated From dfs(rem)
+def coin_change_dp(coins, amount):
+    INF = amount + 1
+    dp = [INF] * (amount + 1)
+    dp[0] = 0  # Base case: 0 coins needed to make amount 0
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a:
+                dp[a] = min(dp[a], 1 + dp[a - c])
+    return -1 if dp[amount] == INF else dp[amount]
+
+
+print(coin_change_dp([1, 3, 4], 6))  # 2
+print(coin_change_dp([2], 3))        # -1
+
+# Time Complexity: O(A * C) - zero function-call or hash-lookup overhead.
+# Space Complexity: O(A) - flat array only, zero call stack risk.
+```
+
+```javascript
+// Approach: Bottom-Up Forward Tabulation Translated From dfs(rem)
+function coinChangeDP(coins, amount) {
+    const INF = amount + 1;
+    const dp = new Array(amount + 1).fill(INF);
+    dp[0] = 0;
+    for (let a = 1; a <= amount; a++) {
+        for (const c of coins) {
+            if (c <= a) dp[a] = Math.min(dp[a], 1 + dp[a - c]);
+        }
+    }
+    return dp[amount] === INF ? -1 : dp[amount];
+}
+
+console.log(coinChangeDP([1, 3, 4], 6));  // 2
+console.log(coinChangeDP([2], 3));        // -1
+
+// Time Complexity: O(A * C).
+// Space Complexity: O(A) - iterative, safe for large amounts.
+```
+
+> **Interactive animation:** `q-coin-change-bottomup`
+
 <a id="unit-7"></a>
 
 ## Unit 7 — Runtime Internals, Tail Calls & Eliminating Recursion
@@ -7195,6 +11376,154 @@ console.log(fibTcoLoop(50));  // 12586269025
 
 > **Interactive animation:** `q-tail-fib-to-loop`
 
+2. Convert Array Sum & Linked-List Reversal to Accumulator-Passing Tail Form
+
+```text
+Rewrite two classic non-tail functions into strict tail-recursive form (zero work after the
+recursive call): (a) array sum, and (b) linked-list reversal passing `prev` as accumulator.
+Example: sum [4, 7, 2, 9] -> 22; reverse 1->2->3 -> [3, 2, 1]
+```
+
+#### 1. Tail-Positioned Accumulator Passing (`prev` & `acc`) **T(N), S(N) Py/JS (O(1) TCO)**
+
+Reverses each link **before** making the recursive tail call (`cur.next = prev`), leaving zero work after the call returns!
+
+```python
+# Approach: Accumulator-Passing Tail Recursion (Array Sum & Linked-List Reverse)
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def sum_tail(arr, i=0, acc=0):
+    if i == len(arr):
+        return acc
+    return sum_tail(arr, i + 1, acc + arr[i])  # Tail call!
+
+
+def reverse_list_tail(cur, prev=None):
+    if cur is None:
+        return prev
+    nxt = cur.next
+    cur.next = prev  # Do pointer flip BEFORE recursing!
+    return reverse_list_tail(nxt, cur)  # Strict tail call!
+
+
+print(sum_tail([4, 7, 2, 9]))  # 22
+h = reverse_list_tail(Node(1, Node(2, Node(3))))
+out = []
+while h:
+    out.append(h.val)
+    h = h.next
+print(out)  # [3, 2, 1]
+
+# Time Complexity: O(N) for both.
+# Space Complexity: O(1) in TCO compilers (O(N) in Python/V8, but 1-to-1 convertible to while!).
+```
+
+```javascript
+// Approach: Accumulator-Passing Tail Recursion (Array Sum & Linked-List Reverse)
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function sumTail(arr, i = 0, acc = 0) {
+    if (i === arr.length) return acc;
+    return sumTail(arr, i + 1, acc + arr[i]);
+}
+
+function reverseListTail(cur, prev = null) {
+    if (!cur) return prev;
+    const nxt = cur.next;
+    cur.next = prev;
+    return reverseListTail(nxt, cur);
+}
+
+console.log(sumTail([4, 7, 2, 9]));  // 22
+let h = reverseListTail(new Node(1, new Node(2, new Node(3))));
+const out = [];
+while (h) { out.push(h.val); h = h.next; }
+console.log(out);  // [ 3, 2, 1 ]
+
+// Time Complexity: O(N).
+// Space Complexity: O(1) with TCO (O(N) in V8).
+```
+
+> **Interactive animation:** `q-tail-list-reverse`
+
+3. Tail-Recursive String Reversal -> Exact `O(1)`-Stack Loop
+
+```text
+Write reverse_str_tail(s) accumulating characters into a buffer in tail position, then show
+its exact manual TCO while-loop translation.
+Example: "recursion" -> "noisrucer"
+```
+
+#### 1. Tail Buffer Accumulation -> Manual TCO Loop **T(N), S(N) output, O(1) stack**
+
+Walks index `i` from `len(s) - 1` down to `0` pushing into `buf` in tail position — translating directly into a zero-stack `while i >= 0` loop.
+
+```python
+# Approach: Tail-Recursive Index Reverse -> O(1)-Stack Manual TCO Loop
+def reverse_str_tail(s):
+    buf = []
+
+    def step(i):
+        if i < 0:
+            return "".join(buf)
+        buf.append(s[i])
+        return step(i - 1)  # Tail position
+
+    return step(len(s) - 1)
+
+
+def reverse_str_loop(s):
+    buf = []
+    i = len(s) - 1
+    while i >= 0:
+        buf.append(s[i])
+        i -= 1
+    return "".join(buf)
+
+
+print(reverse_str_tail("recursion"))  # noisrucer
+print(reverse_str_loop("recursion"))  # noisrucer
+
+# Time Complexity: O(N) - linear pass + O(N) join.
+# Space Complexity: O(1) stack frames for loop (O(N) output buffer).
+```
+
+```javascript
+// Approach: Tail-Recursive Index Reverse -> O(1)-Stack Manual TCO Loop
+function reverseStrTail(s) {
+    const buf = [];
+    function step(i) {
+        if (i < 0) return buf.join("");
+        buf.push(s[i]);
+        return step(i - 1);
+    }
+    return step(s.length - 1);
+}
+
+function reverseStrLoop(s) {
+    const buf = [];
+    for (let i = s.length - 1; i >= 0; i--) buf.push(s[i]);
+    return buf.join("");
+}
+
+console.log(reverseStrTail("recursion"));  // noisrucer
+console.log(reverseStrLoop("recursion"));  // noisrucer
+
+// Time Complexity: O(N).
+// Space Complexity: O(1) stack frames for loop.
+```
+
+> **Interactive animation:** `q-tail-reverse-str`
+
 ---
 
 <a id="35-continuation-passing-style-and-trampolines"></a>
@@ -7338,6 +11667,137 @@ console.log(trampoline(evenStep(5001)));  // false
 ```
 
 > **Interactive animation:** `q-trampoline-mutual`
+
+2. Continuation-Passing Style (CPS) Factorial — Putting Non-Tail Work Into `k`
+
+```text
+Rewrite factorial(n) in pure Continuation-Passing Style (CPS): fact_cps(n, k) passes
+"what to do with the result" as callback k so EVERY recursive call is strictly a tail call!
+Example: fact_cps(5, identity) -> 120
+```
+
+#### 1. Pure CPS Transformation **T(N), S(N) heap continuations**
+
+Instead of returning `n * fact(n - 1)`, wraps `n * res` inside a fresh continuation `lambda res: k(n * res)` passed downward!
+
+```python
+# Approach: Continuation-Passing Style (CPS) Factorial
+def fact_cps(n, k=lambda x: x):
+    if n <= 1:
+        return k(1)
+    # Every call is now in TAIL POSITION by packing pending `* n` into continuation k!
+    return fact_cps(n - 1, lambda res: k(n * res))
+
+
+print(fact_cps(5))  # 120
+print(fact_cps(6))  # 720
+
+# Time Complexity: O(N) - builds N nested continuation closures, then invokes chain.
+# Space Complexity: O(N) - continuation closures store paused `n` values.
+```
+
+```javascript
+// Approach: Continuation-Passing Style (CPS) Factorial
+function factCPS(n, k = (x) => x) {
+    if (n <= 1) return k(1);
+    return factCPS(n - 1, (res) => k(n * res));
+}
+
+console.log(factCPS(5));  // 120
+console.log(factCPS(6));  // 720
+
+// Time Complexity: O(N) - N continuation links built and invoked.
+// Space Complexity: O(N) - heap closures + stack (unless paired with a trampoline).
+```
+
+> **Interactive animation:** `q-cps-factorial-chain`
+
+3. CPS + Trampoline Sum of a Deep Skewed Binary Tree (2,500 Nodes — Zero Stack Overflow!)
+
+```text
+Sum all node values in a skewed binary tree of depth 2,500 (2.5x past Python's default
+1,000-frame recursion limit!) using CPS + Trampoline so hardware call-stack depth stays O(1).
+Example: chain 1 -> 2 -> ... -> 2500 -> sum = 3126250
+```
+
+#### 1. Trampolined CPS Tree Sum **T(N), S(1) call stack / O(D) heap**
+
+Combines CPS continuations (handling two-branch tree recursion cleanly!) with thunk returns driven by a 4-line trampoline loop!
+
+```python
+# Approach: CPS + Trampoline (Zero Hardware Stack Overflow on Depth 2,500!)
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def trampoline(res):
+    while callable(res):
+        res = res()
+    return res
+
+
+def tree_sum_cps(node, k):
+    if node is None:
+        return lambda: k(0)
+    # Evaluate left, then right, then invoke continuation k(node.val + lsum + rsum)
+    return lambda: tree_sum_cps(
+        node.left,
+        lambda lsum: lambda: tree_sum_cps(
+            node.right,
+            lambda rsum: lambda: k(node.val + lsum + rsum),
+        ),
+    )
+
+
+# Build skewed 2,500-node tree (normal recursion crashes with RecursionError!)
+root = None
+for v in range(2500, 0, -1):
+    root = Node(v, root, None)
+
+print(trampoline(tree_sum_cps(root, lambda ans: ans)))  # 3126250
+
+# Time Complexity: O(N) - visits each node once via heap thunks.
+# Space Complexity: O(1) hardware call stack, O(D) heap continuation chain!
+```
+
+```javascript
+// Approach: CPS + Trampoline (O(1) Call Stack on Deep Skewed Trees)
+class Node {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function trampoline(res) {
+    while (typeof res === "function") res = res();
+    return res;
+}
+
+function treeSumCPS(node, k) {
+    if (!node) return () => k(0);
+    return () => treeSumCPS(
+        node.left,
+        (lsum) => () => treeSumCPS(
+            node.right,
+            (rsum) => () => k(node.val + lsum + rsum)
+        )
+    );
+}
+
+let root = null;
+for (let v = 2500; v >= 1; v--) root = new Node(v, root, null);
+console.log(trampoline(treeSumCPS(root, (ans) => ans)));  // 3126250
+
+// Time Complexity: O(N).
+// Space Complexity: O(1) call stack, O(D) heap continuations.
+```
+
+> **Interactive animation:** `q-cps-trampoline-tree`
 
 ---
 
@@ -7595,6 +12055,147 @@ console.log(inorderPhaseStack(t));  // [ 1, 2, 3, 4, 6 ]
 
 > **Interactive animation:** `q-inorder-explicit-stack`
 
+2. Iterative Pre-Order Tree Traversal (Reverse-Child Push Stack)
+
+```text
+Convert recursive Pre-Order traversal (Root, Left, Right) into a simple explicit stack loop
+without needing phase booleans — pushing RIGHT before LEFT so LEFT pops first!
+Example: [4, 2, 6, 1, 3] -> [4, 2, 1, 3, 6]
+```
+
+#### 1. Simple Explicit Heap Stack (Push Right Then Left) **T(N), S(H)**
+
+Because Pre-Order visits the root immediately before its children, a plain node stack works cleanly as long as you push children in reverse order (`right`, then `left`).
+
+```python
+# Approach: Simple Explicit Stack Pre-Order (Reverse Child Push)
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def preorder_iterative(root):
+    if root is None:
+        return []
+    out, stack = [], [root]
+    while stack:
+        node = stack.pop()
+        out.append(node.val)
+        # Push right BEFORE left so LIFO stack pops left first!
+        if node.right:
+            stack.append(node.right)
+        if node.left:
+            stack.append(node.left)
+    return out
+
+
+t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+print(preorder_iterative(t))  # [4, 2, 1, 3, 6]
+
+# Time Complexity: O(N) - every node pushed and popped once.
+# Space Complexity: O(H) - heap stack bounded by tree height H.
+```
+
+```javascript
+// Approach: Simple Explicit Stack Pre-Order (Reverse Child Push)
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function preorderIterative(root) {
+    if (!root) return [];
+    const out = [], stack = [root];
+    while (stack.length) {
+        const node = stack.pop();
+        out.push(node.val);
+        if (node.right) stack.push(node.right);
+        if (node.left) stack.push(node.left);
+    }
+    return out;
+}
+
+const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
+console.log(preorderIterative(t));  // [ 4, 2, 1, 3, 6 ]
+
+// Time Complexity: O(N).
+// Space Complexity: O(H) heap stack.
+```
+
+> **Interactive animation:** `q-preorder-explicit-stack`
+
+3. Iterative Tower of Hanoi Using Explicit Phase Frames
+
+```text
+Convert recursive Tower of Hanoi (which makes TWO recursive calls with work in between)
+into a 100% iterative loop using explicit phase-tagged stack frames!
+Example: n = 3 -> 7 exact moves matching recursive hanoi(3, 'A', 'B', 'C')
+```
+
+#### 1. Explicit `(is_move, k, src, aux, dst)` Frame Stack **T(2^N), S(N)**
+
+Pushes the 3 sub-tasks in exact **reverse** order onto an explicit heap stack: `(False, k-1, aux, src, dst)`, `(True, k, src, aux, dst)`, `(False, k-1, src, dst, aux)`!
+
+```python
+# Approach: Universal Explicit-Frame Iterative Tower of Hanoi
+def hanoi_iterative(n, src="A", aux="B", dst="C"):
+    moves = []
+    # Frame: (direct_move_flag, disk_count, src, aux, dst)
+    stack = [(False, n, src, aux, dst)]
+    while stack:
+        direct, k, s, a, d = stack.pop()
+        if k == 0:
+            continue
+        if direct:
+            moves.append(f"D{k}:{s}->{d}")
+        else:
+            # Push in exact REVERSE of recursive execution order!
+            stack.append((False, k - 1, a, s, d))  # 3rd: move k-1 aux -> dst
+            stack.append((True, k, s, a, d))       # 2nd: move disk k src -> dst
+            stack.append((False, k - 1, s, d, a))  # 1st: move k-1 src -> aux
+    return moves
+
+
+print(hanoi_iterative(3))
+# ['D1:A->C', 'D2:A->B', 'D1:C->B', 'D3:A->C', 'D1:B->A', 'D2:B->C', 'D1:A->C']
+
+# Time Complexity: O(2^N) - emits all 2^N - 1 moves.
+# Space Complexity: O(N) - explicit heap stack depth bounded by 3N.
+```
+
+```javascript
+// Approach: Universal Explicit-Frame Iterative Tower of Hanoi
+function hanoiIterative(n, src = "A", aux = "B", dst = "C") {
+    const moves = [];
+    const stack = [[false, n, src, aux, dst]];
+    while (stack.length) {
+        const [direct, k, s, a, d] = stack.pop();
+        if (k === 0) continue;
+        if (direct) {
+            moves.push(`D${k}:${s}->${d}`);
+        } else {
+            stack.push([false, k - 1, a, s, d]);
+            stack.push([true, k, s, a, d]);
+            stack.push([false, k - 1, s, d, a]);
+        }
+    }
+    return moves;
+}
+
+console.log(hanoiIterative(3));
+// [ 'D1:A->C', 'D2:A->B', 'D1:C->B', 'D3:A->C', 'D1:B->A', 'D2:B->C', 'D1:A->C' ]
+
+// Time Complexity: O(2^N).
+// Space Complexity: O(N) heap stack.
+```
+
+> **Interactive animation:** `q-hanoi-explicit-stack`
+
 ---
 
 <a id="37-stack-limits-memory-overhead-and-performance"></a>
@@ -7743,6 +12344,133 @@ console.log(sumDnc(big));  // 12502500
 
 > **Interactive animation:** `q-linear-vs-log-stack`
 
+2. Leak-Free Inner-Function Memoization & Cache Hit-Rate Profiling
+
+```text
+Write a reusable solver class whose method uses an INNER local memo cache (garbage-collected
+after every call) instead of a leaking method-level cache, and report exact cache hits & misses.
+Example: solver.ways(15) -> (answer=987, hits=13, misses=16)
+```
+
+#### 1. Request-Scoped Local Cache With Hit/Miss Telemetry **T(N), S(N) transient**
+
+Keeping the cache strictly inside `ways(n)` ensures zero `self`-reference retention between requests while still delivering full `O(N)` memoization speedup.
+
+```python
+# Approach: Request-Scoped Inner Memo Cache (Zero Memory Leak!)
+from functools import lru_cache
+
+class StairSolver:
+    def ways(self, n):
+        # Local closure cache dies automatically when ways() returns!
+        @lru_cache(maxsize=None)
+        def dp(k):
+            if k <= 1:
+                return 1
+            return dp(k - 1) + dp(k - 2)
+
+        ans = dp(n)
+        info = dp.cache_info()
+        return ans, info.hits, info.misses
+
+
+solver = StairSolver()
+print(solver.ways(15))  # (987, 13, 16)
+print(solver.ways(10))  # (89, 8, 11)
+
+# Time Complexity: O(N) - linear unique states.
+# Space Complexity: O(N) transient during call; O(0) retained after return!
+```
+
+```javascript
+// Approach: Request-Scoped Inner Memo Cache (Zero Memory Leak!)
+class StairSolver {
+    ways(n) {
+        const memo = new Map();
+        let hits = 0, misses = 0;
+        function dp(k) {
+            if (memo.has(k)) { hits++; return memo.get(k); }
+            misses++;
+            const ans = k <= 1 ? 1 : dp(k - 1) + dp(k - 2);
+            memo.set(k, ans);
+            return ans;
+        }
+        return [dp(n), hits, misses];
+    }
+}
+
+const solver = new StairSolver();
+console.log(solver.ways(15));  // [ 987, 13, 16 ]
+console.log(solver.ways(10));  // [ 89, 8, 11 ]
+
+// Time Complexity: O(N).
+// Space Complexity: O(N) transient, immediately GC-eligible on return.
+```
+
+> **Interactive animation:** `q-cache-leak-profile`
+
+3. Guarding Structural Recursion Against Untrusted Deep JSON Payloads
+
+```text
+Validate an untrusted nested JSON-like object by rejecting any structure nested deeper than
+max_depth (preventing stack-overflow DoS attacks) while counting total scalar leaves.
+Example: {"a": {"b": [1, 2]}}, max_depth = 4 -> 2; max_depth = 1 -> error
+```
+
+#### 1. Explicit `max_depth` Defensive Guard **T(N), S(min(D, max_depth))**
+
+Checks `if depth > max_depth` BEFORE descending into child dicts/lists so malicious 5,000-deep payloads fail cleanly in microseconds instead of crashing the server!
+
+```python
+# Approach: Defensive max_depth Guard for Untrusted Nested Data
+def count_leaves_safe(obj, max_depth=16, depth=0):
+    if depth > max_depth:
+        raise ValueError(f"Payload too deep (limit={max_depth})")
+    if isinstance(obj, dict):
+        return sum(count_leaves_safe(v, max_depth, depth + 1) for v in obj.values())
+    if isinstance(obj, list):
+        return sum(count_leaves_safe(v, max_depth, depth + 1) for v in obj)
+    return 1
+
+
+payload = {"a": {"b": [1, 2]}, "c": 3}
+print(count_leaves_safe(payload, max_depth=4))  # 3
+try:
+    count_leaves_safe(payload, max_depth=1)
+except ValueError as e:
+    print(e)  # Payload too deep (limit=1)
+
+# Time Complexity: O(N) up to max_depth.
+# Space Complexity: O(min(D, max_depth)) - immune to stack-overflow DoS.
+```
+
+```javascript
+// Approach: Defensive maxDepth Guard for Untrusted Nested Data
+function countLeavesSafe(obj, maxDepth = 16, depth = 0) {
+    if (depth > maxDepth) throw new Error(`Payload too deep (limit=${maxDepth})`);
+    if (Array.isArray(obj)) {
+        return obj.reduce((acc, v) => acc + countLeavesSafe(v, maxDepth, depth + 1), 0);
+    }
+    if (obj !== null && typeof obj === "object") {
+        return Object.values(obj).reduce((acc, v) => acc + countLeavesSafe(v, maxDepth, depth + 1), 0);
+    }
+    return 1;
+}
+
+const payload = { a: { b: [1, 2] }, c: 3 };
+console.log(countLeavesSafe(payload, 4));  // 3
+try {
+    countLeavesSafe(payload, 1);
+} catch (e) {
+    console.log(e.message);  // Payload too deep (limit=1)
+}
+
+// Time Complexity: O(N) within safe depth.
+// Space Complexity: O(min(D, maxDepth)).
+```
+
+> **Interactive animation:** `q-untrusted-depth-guard`
+
 ---
 
 <a id="38-functional-recursion-patterns"></a>
@@ -7880,6 +12608,134 @@ console.log("All:    ", [...flattenGen(data)]);  // All:     [ 1, 2, 3, 4, 5, 6 
 ```
 
 > **Interactive animation:** `q-lazy-flatten-gen`
+
+2. Implement Recursive `fold_left` (Top-Down) & `fold_right` (Bottom-Up)
+
+```text
+Implement fold_left(fn, init, arr) and fold_right(fn, init, arr) recursively and compare
+their outputs on a non-associative operator like string grouping `f"({a}-{b})"`.
+Example: arr = ["a", "b", "c"], init = "0" -> fold_left: "(((0-a)-b)-c)", fold_right: "(a-(b-(c-0)))"
+```
+
+#### 1. Top-Down `fold_left` vs Bottom-Up `fold_right` **T(N), S(N)**
+
+Shows directly why `fold_left` is parameterized tail recursion (associating left-to-right) while `fold_right` is post-work functional recursion (associating right-to-left)!
+
+```python
+# Approach: Recursive Catamorphisms (fold_left vs fold_right)
+def fold_left(fn, acc, arr, i=0):
+    if i == len(arr):
+        return acc
+    return fold_left(fn, fn(acc, arr[i]), arr, i + 1)
+
+
+def fold_right(fn, init, arr, i=0):
+    if i == len(arr):
+        return init
+    return fn(arr[i], fold_right(fn, init, arr, i + 1))
+
+
+combine = lambda x, y: f"({x}-{y})"
+print("fold_left: ", fold_left(combine, "0", ["a", "b", "c"]))   # fold_left:  (((0-a)-b)-c)
+print("fold_right:", fold_right(combine, "0", ["a", "b", "c"]))  # fold_right: (a-(b-(c-0)))
+
+# Time Complexity: O(N) calls (O(N^2) for nested string demo, O(N) for arithmetic ops).
+# Space Complexity: O(N) - recursion depth N.
+```
+
+```javascript
+// Approach: Recursive Catamorphisms (foldLeft vs foldRight)
+function foldLeft(fn, acc, arr, i = 0) {
+    if (i === arr.length) return acc;
+    return foldLeft(fn, fn(acc, arr[i]), arr, i + 1);
+}
+
+function foldRight(fn, init, arr, i = 0) {
+    if (i === arr.length) return init;
+    return fn(arr[i], foldRight(fn, init, arr, i + 1));
+}
+
+const combine = (x, y) => `(${x}-${y})`;
+console.log("foldLeft: ", foldLeft(combine, "0", ["a", "b", "c"]));   // foldLeft:  (((0-a)-b)-c)
+console.log("foldRight:", foldRight(combine, "0", ["a", "b", "c"]));  // foldRight: (a-(b-(c-0)))
+
+// Time Complexity: O(N) recursive calls.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-fold-left-vs-right`
+
+3. Recursive `unfold` Generator & Anonymous Z-Combinator Power Function
+
+```text
+Implement:
+(a) a generic lazy recursive `unfold(seed, step)` generator producing the Collatz sequence from 6, and
+(b) an anonymous `pow2(n)` computing 2^n using the strict Z-combinator with ZERO named recursive calls!
+Example: unfold Collatz(6) -> [6, 3, 10, 5, 16, 8, 4, 2, 1]; Z-combinator pow2(8) -> 256
+```
+
+#### 1. Anamorphism `unfold` + Strict Z-Combinator **T(K), S(K)**
+
+Demonstrates both the exact dual of `fold` (`unfold`) and nameless recursion via self-application!
+
+```python
+# Approach: Recursive Unfold (Anamorphism) + Strict Z-Combinator
+def unfold(seed, step):
+    nxt = step(seed)
+    if nxt is None:
+        return
+    val, next_seed = nxt
+    yield val
+    yield from unfold(next_seed, step)
+
+
+def collatz_step(n):
+    if n is None:
+        return None
+    if n == 1:
+        return (1, None)
+    return (n, n // 2 if n % 2 == 0 else 3 * n + 1)
+
+
+print("Collatz(6):", list(unfold(6, collatz_step)))  # Collatz(6): [6, 3, 10, 5, 16, 8, 4, 2, 1]
+
+# Strict Z-combinator computing 2^n anonymously
+Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))
+pow2 = Z(lambda self_fn: lambda n: 1 if n == 0 else 2 * self_fn(n - 1))
+print("Z pow2(8):", pow2(8))  # Z pow2(8): 256
+
+# Time Complexity: O(K) where K is emitted stream length (O(N) for pow2).
+# Space Complexity: O(K) generator stack depth.
+```
+
+```javascript
+// Approach: Recursive Unfold (Anamorphism) + Strict Z-Combinator
+function* unfold(seed, step) {
+    const nxt = step(seed);
+    if (nxt === null) return;
+    const [val, nextSeed] = nxt;
+    yield val;
+    yield* unfold(nextSeed, step);
+}
+
+const collatzStep = (n) => {
+    if (n === null) return null;
+    if (n === 1) return [1, null];
+    return [n, n % 2 === 0 ? n / 2 : 3 * n + 1];
+};
+
+console.log("Collatz(6):", [...unfold(6, collatzStep)]);
+// Collatz(6): [ 6, 3, 10, 5, 16, 8, 4, 2, 1 ]
+
+const Z = (f) => ((x) => f((v) => x(x)(v)))((x) => f((v) => x(x)(v)));
+const pow2 = Z((selfFn) => (n) => (n === 0 ? 1 : 2 * selfFn(n - 1)));
+console.log("Z pow2(8):", pow2(8));  // Z pow2(8): 256
+
+// Time Complexity: O(K) for unfold stream; O(N) for pow2.
+// Space Complexity: O(K) generator frames.
+```
+
+> **Interactive animation:** `q-unfold-and-zcomb`
 
 <a id="unit-8"></a>
 
