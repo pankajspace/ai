@@ -203,7 +203,7 @@ console.log(countLayers([[[[]]]]));  // 4
             </div>
             <div class="part-body" id="body-1-what-is-recursion-and-self-similarity-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Compute Factorial of a Non-Negative Integer</p>
 <div class="ascii">Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 (with 0! = 1).
 Example: n = 5 -&gt; 120</div>
@@ -280,7 +280,7 @@ console.log(factorialIterative(5));  // 120
 <div class="viz" data-viz="q-factorial-compare"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Sum the Digits of a Positive Integer</p>
 <div class="ascii">Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
 Example: n = 4729 -&gt; 4 + 7 + 2 + 9 = 22</div>
@@ -425,7 +425,7 @@ console.log(&quot;Result:&quot;, traceStack(3));
             </div>
             <div class="part-body" id="body-2-the-call-stack-and-stack-frames-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Predict Exact Execution Order Around a Recursive Call</p>
 <div class="ascii">Given countdown_and_up(n), trace what lines execute before vs after the recursive call for n = 3.
 Example: n = 3 -&gt; [&quot;down:3&quot;, &quot;down:2&quot;, &quot;down:1&quot;, &quot;base:0&quot;, &quot;up:1&quot;, &quot;up:2&quot;, &quot;up:3&quot;]</div>
@@ -478,7 +478,7 @@ console.log(countdownAndUp(3));
 <div class="viz" data-viz="q-call-order-mirror"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Measure Maximum Stack Depth Reached by a Recursive Function</p>
 <div class="ascii">Given a nested list containing integers and sublists, compute its maximum nesting depth.
 An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.</div>
@@ -638,7 +638,7 @@ for (const step of hanoi(3, &quot;A&quot;, &quot;B&quot;, &quot;C&quot;)) {
             </div>
             <div class="part-body" id="body-3-the-leap-of-faith-mental-model-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Tower of Hanoi — Minimum Moves &amp; Sequence</p>
 <div class="ascii">Move n disks stacked in increasing size from peg A to peg C using helper peg B.
 Rules: move one disk at a time, and never place a larger disk on top of a smaller disk.
@@ -693,7 +693,7 @@ console.log(solveHanoi(4).length); // 15
 <div class="viz" data-viz="q-tower-of-hanoi"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Reverse a Stack Using Only Recursion (No Extra Data Structures)</p>
 <div class="ascii">Given a stack (Python list / JS array where the end is the top), reverse its elements in-place
 using only push/pop operations and recursion — no auxiliary arrays or loops.
@@ -856,7 +856,7 @@ console.log(&quot;Result:&quot;, fibTree(3));
             </div>
             <div class="part-body" id="body-4-four-ways-to-visualize-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Generate All Binary Strings of Length N (Decision Tree Mental Model)</p>
 <div class="ascii">Given an integer n, return all binary strings of length n in lexicographical order.
 Example: n = 2 -&gt; [&quot;00&quot;, &quot;01&quot;, &quot;10&quot;, &quot;11&quot;]</div>
@@ -914,7 +914,7 @@ console.log(binaryStrings(3));  // [ &#x27;000&#x27;, &#x27;001&#x27;, &#x27;010
 <div class="viz" data-viz="q-binary-strings-tree"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Climbing Stairs — Count Distinct Ways (Recursion Tree Mental Model)</p>
 <div class="ascii">You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
 Return the number of distinct ways to reach the top.
@@ -1080,7 +1080,7 @@ console.log(isSorted([]));            // true
             </div>
             <div class="part-body" id="body-5-how-to-approach-any-recursion-problem-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Power Function <code>x^n</code> (Integer Exponent, Including Negative Exponents)</p>
 <div class="ascii">Compute x raised to the integer power n (x^n), supporting positive, zero, and negative n.
 Example: x = 2.0, n = 10 -&gt; 1024.0; x = 2.0, n = -2 -&gt; 0.25</div>
@@ -1160,7 +1160,7 @@ console.log(fastPow(2, -2));  // 0.25
 <div class="viz" data-viz="q-fast-pow"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Josephus Problem — Find the Last Survivor in a Circle</p>
 <div class="ascii">n people numbered 0..n-1 stand in a circle. Starting at 0, every k-th person is eliminated
 until only one person remains. Return the 0-based index of the survivor.
@@ -1310,7 +1310,7 @@ console.log(&quot;Post-work (up): &quot;, b);  // Post-work (up):  [ 1, 2, 3, 4 
             </div>
             <div class="part-body" id="body-6-linear-recursion-pre-vs-post-work-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Find First and Last Occurrence of a Target in an Array</p>
 <div class="ascii">Given an integer array arr and a target value, find:
 (a) the FIRST index of target (using pre-work before recursing), and
@@ -1394,7 +1394,7 @@ console.log(lastIndex([4, 2, 7, 2, 9, 2], 5));  // -1
 <div class="viz" data-viz="q-first-last-index"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Convert a Positive Integer to Binary String</p>
 <div class="ascii">Given a positive integer n, return its binary representation as a string using recursion.
 Example: n = 13 -&gt; &quot;1101&quot;</div>
@@ -1524,7 +1524,7 @@ console.log(&quot;Bottom-up:&quot;, sumBottomUp(5));  // Bottom-up: 15
             </div>
             <div class="part-body" id="body-7-accumulators-and-parameterized-vs-functional-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Maximum Element in an Array (Top-Down vs Bottom-Up)</p>
 <div class="ascii">Given a non-empty array of integers arr, return its maximum value using recursion.
 Example: arr = [3, 9, 2, 14, 6] -&gt; 14</div>
@@ -1599,7 +1599,7 @@ console.log(maxBottomUp([-8, -3, -10]));     // -3
 <div class="viz" data-viz="q-max-two-styles"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Reverse an Integer&#x27;s Digits Without Strings</p>
 <div class="ascii">Given a non-negative integer n, return the integer formed by reversing its base-10 digits.
 Example: n = 1234 -&gt; 4321</div>
@@ -1726,7 +1726,7 @@ console.log(isPalindrome(&quot;robot&quot;));    // false
             </div>
             <div class="part-body" id="body-8-recursion-on-arrays-and-strings-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Check Whether a String Is a Palindrome (Slicing vs Two-Pointer Indices)</p>
 <div class="ascii">Given a string s, return True if s reads the same forward and backward, else False.
 Example: s = &quot;madam&quot; -&gt; True; s = &quot;hello&quot; -&gt; False</div>
@@ -1810,7 +1810,7 @@ console.log(isPalIndices(&quot;hello&quot;));  // false
 <div class="viz" data-viz="q-palindrome-compare"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Remove All Adjacent Duplicate Characters Recursively (Index + Output Stack)</p>
 <div class="ascii">Given a string s, remove every consecutive duplicate character so only one remains from each run.
 Example: s = &quot;aaabbcddd&quot; -&gt; &quot;abcd&quot;</div>
@@ -1963,7 +1963,7 @@ for (const k of [4, 6, 10]) {
             </div>
             <div class="part-body" id="body-9-binary-branching-and-recursion-trees-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Fibonacci Numbers — Naive Tree vs Linear Pair Recursion</p>
 <div class="ascii">Compute the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
 Example: n = 7 -&gt; 13</div>
@@ -2046,7 +2046,7 @@ console.log(fibFastRec(30));  // 832040
 <div class="viz" data-viz="q-fib-branch-vs-linear"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Count Ways to Reach Bottom-Right of a Grid (Right or Down Only)</p>
 <div class="ascii">Starting at (0, 0) in an m x n grid, you can move only Right or Down.
 Count the total unique paths to reach (m - 1, n - 1).
@@ -2199,7 +2199,7 @@ console.log(&quot;2*T(n-1)    calls:&quot;, countExp(n));          // 2*T(n-1)  
             </div>
             <div class="part-body" id="body-10-time-and-space-complexity-of-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Identify Time &amp; Space Complexity of Tricky Double-Call Bug</p>
 <div class="ascii">Compare two recursive implementations of finding the maximum of arr[l..r]:
 (a) Calling helper twice on the same subrange by mistake vs
@@ -2246,7 +2246,7 @@ console.log(maxDnc([5, 1, 9, 3, 7, 2, 8, 4]));  // 9
 <div class="viz" data-viz="q-complexity-dnc-max"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Count Total Nodes vs Maximum Stack Depth Dynamically</p>
 <div class="ascii">Instrument a branching function T(n) = T(n - 1) + T(n - 2) to measure both
 total calls (Time proxy) and peak simultaneous call stack depth (Space proxy) for n = 5.
@@ -2431,7 +2431,7 @@ console.log(toList(removeVal(fromList([1, 2, 6, 3, 6]), 6)));  // [ 1, 2, 3 ]
             </div>
             <div class="part-body" id="body-11-linked-list-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Reverse a Singly Linked List Recursively</p>
 <div class="ascii">Given the head of a singly linked list, reverse the list and return its new head.
 Example: 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; None  ==&gt;  4 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; None</div>
@@ -2504,7 +2504,7 @@ console.log(out);  // [ 4, 3, 2, 1 ]
 <div class="viz" data-viz="q-reverse-linked-list"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Merge Two Sorted Linked Lists</p>
 <div class="ascii">Given heads of two sorted linked lists l1 and l2, merge them into one sorted linked list
 by splicing existing nodes and return the merged head.
@@ -2695,7 +2695,7 @@ console.log(&quot;Post:&quot;, post);  // Post: [ 1, 3, 2, 6, 4 ]
             </div>
             <div class="part-body" id="body-12-binary-tree-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Maximum Depth of a Binary Tree (Bottom-Up vs Top-Down)</p>
 <div class="ascii">Given the root of a binary tree, return its maximum depth (number of nodes along the longest
 path from root down to the farthest leaf).
@@ -2816,7 +2816,7 @@ console.log(maxDepthTD(tree));  // 3
 <div class="viz" data-viz="q-tree-max-depth"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Check If a Binary Tree Has a Root-to-Leaf Path Sum</p>
 <div class="ascii">Given a binary tree and an integer target_sum, return True if there exists a root-to-leaf
 path whose node values add up to target_sum.
@@ -2974,7 +2974,7 @@ console.log(binarySearch(nums, 20));  // -1
             </div>
             <div class="part-body" id="body-13-divide-and-conquer-fundamentals-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Merge Sort — Classic Split-Solve-Combine</p>
 <div class="ascii">Sort an array of integers in ascending order using recursive Merge Sort.
 Example: [38, 27, 43, 3, 9, 82, 10] -&gt; [3, 9, 10, 27, 38, 43, 82]</div>
@@ -3040,7 +3040,7 @@ console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));  // [ 3, 9, 10, 27, 38, 43, 
 <div class="viz" data-viz="q-merge-sort-dnc"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Find First Position of Target in a Sorted Array with Duplicates</p>
 <div class="ascii">Given a sorted array with possible duplicate values and a target, find the leftmost (first)
 index of target using recursive Divide &amp; Conquer, or return -1 if not found.
@@ -3213,7 +3213,7 @@ console.log(&quot;Answer:&quot;, gcd(48, 18));
             </div>
             <div class="part-body" id="body-14-common-recursion-bugs-and-debugging-tips-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Spot &amp; Fix the Three Classic Bugs in a Recursive Subsets Builder</p>
 <div class="ascii">A buggy function tries to collect all subsets of [1, 2] using a shared `path` list,
 but it returns [[], [], [], []] instead of [[], [2], [1], [1, 2]].
@@ -3277,7 +3277,7 @@ console.log(subsetsFixed([1, 2]));  // [ [], [ 2 ], [ 1 ], [ 1, 2 ] ]
 <div class="viz" data-viz="q-bug-aliasing-fix"></div>
 </div>
 <div class="worked">
-    <b>Question 2</b>
+    <b>Q2</b>
     <p class="worked-q">Fix a Skipped-Base-Case Infinite Recursion in Step-2 Countdown</p>
 <div class="ascii">Given an integer n (even or odd), return the sum of every second positive integer
 starting at n: n + (n - 2) + (n - 4) + ... while &gt; 0.
@@ -3492,7 +3492,7 @@ console.log(kLengthWords([&quot;a&quot;, &quot;b&quot;], 2));  // [ &#x27;aa&#x2
             </div>
             <div class="part-body" id="body-16-the-backtracking-mental-model-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Binary Strings Without Consecutive Ones (Reactive vs Proactive Pruning)</p>
 <div class="ascii">Given an integer n, return all binary strings of length n that do NOT contain &quot;11&quot;.
 Example: n = 3 -&gt; [&quot;000&quot;, &quot;001&quot;, &quot;010&quot;, &quot;100&quot;, &quot;101&quot;]</div>
@@ -3727,7 +3727,7 @@ console.log(subsetsWithDup([1, 2, 2]));
             </div>
             <div class="part-body" id="body-17-subsets-and-power-set-patterns-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Generate All Subsets of Distinct Integers (Pick/Skip vs Start-Index)</p>
 <div class="ascii">Given an array of distinct integers nums, return all possible subsets (the power set).
 Example: nums = [1, 2, 3] -&gt; [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</div>
@@ -3950,7 +3950,7 @@ console.log(combineK(4, 2));
             </div>
             <div class="part-body" id="body-18-combinations-and-target-sum-patterns-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Combination Sum (Unlimited Reuse) &amp; Combination Sum II (Single Use + Duplicates)</p>
 <div class="ascii">Given positive candidates and a target:
 (a) Combination Sum I: candidates are distinct and each may be used unlimited times.
@@ -4201,7 +4201,7 @@ console.log(permuteUnique([1, 1, 2]));
             </div>
             <div class="part-body" id="body-19-permutations-and-swapping-trees-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Generate All Permutations of Distinct Integers (<code>used[]</code> vs In-Place Swap)</p>
 <div class="ascii">Given an array of distinct integers nums, return all N! permutations.
 Example: nums = [1, 2, 3] -&gt; [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]</div>
@@ -4438,7 +4438,7 @@ console.log(generateParens(3));
             </div>
             <div class="part-body" id="body-20-string-partitioning-and-generation-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Palindrome Partitioning (All Ways to Cut <code>s</code> into Palindromes)</p>
 <div class="ascii">Given a string s, partition s such that every substring of the partition is a palindrome.
 Return all possible palindrome partitionings of s.
@@ -4644,7 +4644,7 @@ for (const size of [1, 4, 5, 8]) {
             </div>
             <div class="part-body" id="body-21-constraint-satisfaction-backtracking-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">N-Queens — Return All Valid Board Placements</p>
 <div class="ascii">Place n queens on an n x n chessboard so no two queens attack each other
 (same row, column, or diagonal). Return every valid board configuration.
@@ -4830,7 +4830,7 @@ console.log(&quot;Islands:&quot;, countIslands(sample));  // Islands: 2
             </div>
             <div class="part-body" id="body-22-grid-and-matrix-dfs-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Word Search in a 2D Character Grid</p>
 <div class="ascii">Given an m x n character board and a string word, return True if word exists in the grid
 by moving horizontally or vertically to adjacent cells without reusing the same cell twice.
@@ -5039,7 +5039,7 @@ console.log(&quot;Max loot:&quot;, robTree(t));  // Max loot: 7
             </div>
             <div class="part-body" id="body-23-tree-dp-and-multi-value-returns-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Diameter of a Binary Tree (Naive <code>O(N^2)</code> vs Single-Pass <code>O(N)</code>)</p>
 <div class="ascii">The diameter of a binary tree is the length (number of edges) of the longest path
 between any two nodes in the tree (not necessarily passing through the root).
@@ -5285,7 +5285,7 @@ console.log(topoSortDfs(3, [[0, 1], [1, 2], [2, 0]]));          // []
             </div>
             <div class="part-body" id="body-24-graph-dfs-cycles-and-topological-sort-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Course Schedule — Detect If All Courses Can Be Finished</p>
 <div class="ascii">There are n courses labeled 0..n-1 and prerequisite pairs [course, prereq] meaning you must
 take prereq before course. Return True if all courses can be finished (no cycle), else False.
@@ -5470,7 +5470,7 @@ console.log(quickselect([7, 10, 4, 3, 20, 15], 2));  // 7
             </div>
             <div class="part-body" id="body-25-divide-and-conquer-advanced-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Count Inversions in an Array (<code>O(N^2)</code> vs <code>O(N log N)</code> Merge Sort D&amp;C)</p>
 <div class="ascii">An inversion is a pair of indices (i, j) such that i &lt; j and arr[i] &gt; arr[j].
 Return the total number of inversions in arr.
@@ -5734,7 +5734,7 @@ console.log(evalExpr(&quot;(10 - 2) * 3 / 4&quot;));   // 6
             </div>
             <div class="part-body" id="body-26-expression-parsing-and-recursive-descent-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Decode Nested String <code>k[encoded_string]</code></p>
 <div class="ascii">Given an encoded string like &quot;3[a2[c]]&quot;, where k[inner] means repeat inner k times,
 return the decoded string. Brackets may be arbitrarily nested.
@@ -5916,7 +5916,7 @@ console.log(flattenJson(payload));
             </div>
             <div class="part-body" id="body-27-indirect-mutual-and-structural-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Deep Equality Check for Arbitrarily Nested JSON Objects &amp; Arrays</p>
 <div class="ascii">Write deep_equal(a, b) using structural recursion to compare two nested values
 (primitives, lists/arrays, dicts/plain objects) for exact structural equality.
@@ -6073,7 +6073,7 @@ console.log(masterTheorem(3, 2, 1));  // Case 1 (Leaves win, log_2(3)=1.58): O(n
             </div>
             <div class="part-body" id="body-28-master-theorem-and-recurrence-solving-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Karatsuba-Style Recurrence Speedup: Compare 4 vs 3 Subproblems</p>
 <div class="ascii">Demonstrate how reducing the number of half-size recursive calls from 4 (schoolbook O(N^2))
 to 3 (Karatsuba O(N^1.585)) changes exact call counts for N = 64.
@@ -6249,7 +6249,7 @@ console.log(minCoins([2], 3));        // -1
             </div>
             <div class="part-body" id="body-29-overlapping-subproblems-and-memoization-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">House Robber — Maximum Non-Adjacent Sum (Naive Tree vs Memoized DAG)</p>
 <div class="ascii">Given an array nums representing money in houses along a street, you cannot rob two adjacent
 houses. Return the maximum amount of money you can rob.
@@ -6460,7 +6460,7 @@ console.log(&quot;Min cost:&quot;, minAssignmentCost(matrix));  // Min cost: 9
             </div>
             <div class="part-body" id="body-30-designing-minimal-recursive-state-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Longest Common Subsequence (LCS) — Minimal 2-Index State</p>
 <div class="ascii">Given two strings text1 and text2, return the length of their longest common subsequence.
 Example: text1 = &quot;abcde&quot;, text2 = &quot;ace&quot; -&gt; 3 (&quot;ace&quot;)</div>
@@ -6630,7 +6630,7 @@ console.log(&quot;Min multiplications:&quot;, matrixChainMin([10, 30, 5, 60])); 
             </div>
             <div class="part-body" id="body-31-partition-interval-and-knapsack-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">0/1 Knapsack — Maximum Value Within Weight Capacity</p>
 <div class="ascii">Given weights[], values[], and maximum capacity W, choose a subset of items (each at most once)
 to maximize total value without exceeding W.
@@ -6792,7 +6792,7 @@ console.log(canFirstPlayerWin([1, 5, 233, 7]));   // true
             </div>
             <div class="part-body" id="body-32-game-theory-and-minimax-recursion-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Minimax vs Alpha-Beta Pruning on a Game Tree</p>
 <div class="ascii">Given a complete binary game tree whose leaf scores are [3, 5, 6, 9, 1, 2, 0, -1]
 (root is MAX player, next level MIN, next level MAX), compute the optimal root value
@@ -7043,7 +7043,7 @@ console.log(waysMemo(10), waysTable(10), waysO1(10));  // 89 89 89
             </div>
             <div class="part-body" id="body-33-converting-memoized-recursion-to-bottom-up-dp-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Edit Distance (Levenshtein Distance) — Top-Down Memo vs Bottom-Up Space-Optimized DP</p>
 <div class="ascii">Given two strings word1 and word2, return the minimum number of operations
 (insert, delete, or replace a character) required to convert word1 into word2.
@@ -7269,7 +7269,7 @@ console.log(factNonTail(6), factTail(6));  // 720 720
             </div>
             <div class="part-body" id="body-34-tail-recursion-and-tco-internals-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Rewrite Fibonacci &amp; GCD in Tail-Recursive Form and Convert to <code>O(1)</code> Loop</p>
 <div class="ascii">Convert recursive Fibonacci F(n) into:
 (1) a tail-recursive function passing two rolling accumulators (a, b), and
@@ -7436,7 +7436,7 @@ console.log(trampoline(sumTrampolined, 5000));  // 12502500
             </div>
             <div class="part-body" id="body-35-continuation-passing-style-and-trampolines-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Deep Mutual Recursion (<code>is_even</code> / <code>is_odd</code>) via Trampoline</p>
 <div class="ascii">Write mutually recursive is_even(n) and is_odd(n) that work safely for n = 5000
 in Python and JavaScript without overflowing the call stack, using a Trampoline.
@@ -7612,7 +7612,7 @@ console.log(&quot;Iterative Post-order:&quot;, iterativePostorder(t));  // Itera
             </div>
             <div class="part-body" id="body-36-converting-recursion-to-iteration-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Convert Recursive In-Order Tree Traversal to Iterative Explicit Stack</p>
 <div class="ascii">Given a binary tree root, return its in-order traversal (Left, Root, Right)
 without using any recursive function calls.
@@ -7857,7 +7857,7 @@ console.log(&quot;Result, hits, misses:&quot;, safeCachedSolve(20));  // Result,
             </div>
             <div class="part-body" id="body-37-stack-limits-memory-overhead-and-performance-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Compare Memory &amp; Speed of Slicing vs Index Passing vs Iteration</p>
 <div class="ascii">Compute the sum of an array of integers using:
 (a) Index-based recursion (O(N) time, O(N) stack), and
@@ -7996,7 +7996,7 @@ console.log(&quot;Anonymous Z-combinator 5!:&quot;, factAnon(5));  // Anonymous 
             </div>
             <div class="part-body" id="body-38-functional-recursion-patterns-questions">
 <div class="worked">
-    <b>Question 1</b>
+    <b>Q1</b>
     <p class="worked-q">Lazy Recursive Generator to Flatten Arbitrarily Nested Lists on Demand</p>
 <div class="ascii">Write a recursive generator flatten_gen(nested) that yields scalar leaves lazily
 from arbitrarily nested arrays, allowing a caller to take just the first k values.
@@ -8445,7 +8445,7 @@ console.log(&quot;T6:&quot;, iterativeDfsTemplate({ val: 2, left: { val: 1 }, ri
 <li><strong><a href="../dsa-courses.html">DSA Courses Catalog</a>:</strong> Return to the Data Structures &amp; Algorithms hub to explore all DSA courses.</li>
 <li><strong><a href="../dsa-course.html">DSA Course</a>:</strong> Apply your recursion mastery directly inside full Trees, Graphs, Dynamic Programming, Divide &amp; Conquer, and Segment Tree units.</li>
 <li><strong><a href="../dsa-my-advanced-course.html">DSA My Advanced Course</a>:</strong> Practice dozens of full interview-grade Backtracking, Tree, Graph, and DP problem sets with multi-approach solutions.</li>
-<li><strong><a href="https://docs.python.org/3/library/functools.html" target="_blank" rel="noopener noreferrer">Python Documentation —  CODE0  &amp;  CODE1 </a>:</strong> Official reference on Python memoization caches, <code>cache_info()</code>, and interpreter recursion limits.</li>
+<li><strong><a href="https://docs.python.org/3/library/functools.html" target="_blank" rel="noopener noreferrer">Python Documentation &mdash; <code>functools.lru_cache</code> &amp; <code>sys.setrecursionlimit</code></a>:</strong> Official reference on Python memoization caches, <code>cache_info()</code>, and interpreter recursion limits.</li>
 <li><strong><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/" target="_blank" rel="noopener noreferrer">MIT OpenCourseWare 6.006 — Introduction to Algorithms</a>:</strong> Rigorous lectures covering Recursion Trees, the Master Theorem, Dynamic Programming DAGs, and Graph DFS.</li>
 <li><strong><a href="https://visualgo.net/" target="_blank" rel="noopener noreferrer">Visualgo — Recursion Tree &amp; DFS/Backtracking Visualizers</a>:</strong> Interactive step-by-step visual exploration of recursion trees, graph DFS, and sorting algorithms.</li>
 </ol>
