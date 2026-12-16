@@ -139,6 +139,19 @@ print(count_layers([]))          # 1
 print(count_layers([[[[]]]]))    # 4
 ```
 
+```javascript
+// Count nested boxes represented as nested arrays: [[[[]]]]
+function countLayers(box) {
+    // Base case: innermost empty array counts as 1 layer
+    if (box.length === 0) return 1;
+    // Recursive step: 1 for this box + layers inside the inner box
+    return 1 + countLayers(box[0]);
+}
+
+console.log(countLayers([]));        // 1
+console.log(countLayers([[[[]]]]));  // 4
+```
+
 - **Strength — Mirrors self-similar structure.** Trees, graphs, nested JSON, and grammar rules become 5-line definitions instead of tangled manual stacks.
 - **Weakness — Call-frame overhead.** Each active recursive call consumes stack memory (`O(depth)` space) and function-call overhead compared to a simple loop.
 
@@ -339,6 +352,30 @@ print("Result:", trace_stack(3))
 # Result: 6
 ```
 
+```javascript
+// Trace both winding (push) and unwinding (pop) phases explicitly
+function traceStack(n) {
+    console.log(`PUSH  frame n=${n}`);
+    if (n === 1) {
+        console.log("BASE  frame n=1 -> returns 1");
+        return 1;
+    }
+    const sub = traceStack(n - 1);
+    const ans = n + sub;
+    console.log(`POP   frame n=${n} -> received ${sub}, returns ${ans}`);
+    return ans;
+}
+
+console.log("Result:", traceStack(3));
+// PUSH  frame n=3
+// PUSH  frame n=2
+// PUSH  frame n=1
+// BASE  frame n=1 -> returns 1
+// POP   frame n=2 -> received 1, returns 3
+// POP   frame n=3 -> received 3, returns 6
+// Result: 6
+```
+
 - **Strength — Automatic state bookmarking.** The call stack remembers every paused variable and return address for you automatically.
 - **Weakness — Fixed depth ceiling.** Deep linear chains (like `N = 100,000` on a skewed linked list) will overflow the call stack even though the algorithm is `O(N)` time.
 
@@ -524,6 +561,32 @@ for step in hanoi(3, "A", "B", "C"):
 # Disk 1: B -> A
 # Disk 2: B -> C
 # Disk 1: A -> C
+```
+
+```javascript
+// Tower of Hanoi solved purely via the Leap of Faith
+function hanoi(n, src, aux, dst, moves = []) {
+    // Base case: 0 disks require 0 moves
+    if (n === 0) return moves;
+    // 1. Trust recursion to move top n - 1 disks to auxiliary peg
+    hanoi(n - 1, src, dst, aux, moves);
+    // 2. Move the largest disk directly to destination peg
+    moves.push(`Disk ${n}: ${src} -> ${dst}`);
+    // 3. Trust recursion to move n - 1 disks onto the largest disk
+    hanoi(n - 1, aux, src, dst, moves);
+    return moves;
+}
+
+for (const step of hanoi(3, "A", "B", "C")) {
+    console.log(step);
+}
+// Disk 1: A -> C
+// Disk 2: A -> B
+// Disk 1: C -> B
+// Disk 3: A -> C
+// Disk 1: B -> A
+// Disk 2: B -> C
+// Disk 1: A -> C
 ```
 
 - **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame instead of `2^n` frames.
@@ -724,6 +787,24 @@ print("Result:", fib_tree(3))
 #     |- fib(0)
 #   |- fib(1)
 # Result: 2
+```
+
+```javascript
+// A tiny reusable helper that prints a live Recursion Tree in your terminal!
+function fibTree(n, depth = 0) {
+    const indent = "  ".repeat(depth);
+    console.log(`${indent}|- fib(${n})`);
+    if (n <= 1) return n;
+    return fibTree(n - 1, depth + 1) + fibTree(n - 2, depth + 1);
+}
+
+console.log("Result:", fibTree(3));
+// |- fib(3)
+//   |- fib(2)
+//     |- fib(1)
+//     |- fib(0)
+//   |- fib(1)
+// Result: 2
 ```
 
 - **Strength — Eliminates guesswork.** Once you draw 2–3 levels of the right diagram on paper, the base case, parameters, and return value become visually obvious.
@@ -937,6 +1018,21 @@ print(is_sorted([2, 8, 7, 9]))  # False
 print(is_sorted([]))            # True
 ```
 
+```javascript
+// Implementing the exact 5-step blueprint for isSorted
+function isSorted(arr, i = 0) {
+    // Step 3: Base case (empty or last single element is trivially sorted)
+    if (i >= arr.length - 1) return true;
+    // Step 4: Local check + Leap of Faith on remaining suffix
+    if (arr[i] > arr[i + 1]) return false;
+    return isSorted(arr, i + 1);
+}
+
+console.log(isSorted([2, 5, 7, 9]));  // true
+console.log(isSorted([2, 8, 7, 9]));  // false
+console.log(isSorted([]));            // true
+```
+
 - **Strength — Works across every recursion family.** Linear, tree, backtracking, divide-and-conquer, and DP all follow the exact same five questions.
 - **Weakness — Tempting to skip Step 1.** Writing code before stating what `f(state)` returns is the fastest way to confuse yourself mid-implementation.
 
@@ -1146,6 +1242,27 @@ print("Pre-work (down):", a)  # Pre-work (down): [4, 3, 2, 1]
 print("Post-work (up): ", b)  # Post-work (up):  [1, 2, 3, 4]
 ```
 
+```javascript
+// Compare pre-work (descent) vs post-work (ascent) on the same range
+function collectDown(n, out) {
+    if (n === 0) return;
+    out.push(n);           // Pre-work: runs while descending
+    collectDown(n - 1, out);
+}
+
+function collectUp(n, out) {
+    if (n === 0) return;
+    collectUp(n - 1, out);
+    out.push(n);           // Post-work: runs while unwinding
+}
+
+const a = [], b = [];
+collectDown(4, a);
+collectUp(4, b);
+console.log("Pre-work (down):", a);  // Pre-work (down): [ 4, 3, 2, 1 ]
+console.log("Post-work (up): ", b);  // Post-work (up):  [ 1, 2, 3, 4 ]
+```
+
 - **Strength — Reverses traversal order for free.** You can visit a singly linked list in reverse without mutating pointers or creating an explicit stack.
 - **Weakness — Post-work prevents tail-call reuse.** Any operation waiting *after* the recursive call forces the frame to stay on the stack until return.
 
@@ -1346,6 +1463,22 @@ print("Top-down: ", sum_top_down(5))   # Top-down:  15
 print("Bottom-up:", sum_bottom_up(5))  # Bottom-up: 15
 ```
 
+```javascript
+// Parameterized (top-down accumulator) vs Functional (bottom-up return)
+function sumTopDown(n, acc = 0) {
+    if (n === 0) return acc;
+    return sumTopDown(n - 1, acc + n);
+}
+
+function sumBottomUp(n) {
+    if (n === 0) return 0;
+    return n + sumBottomUp(n - 1);
+}
+
+console.log("Top-down: ", sumTopDown(5));   // Top-down:  15
+console.log("Bottom-up:", sumBottomUp(5));  // Bottom-up: 15
+```
+
 - **Strength — Knowing both styles gives you architectural choice.** Use Functional for counting/optimization/DP and tree aggregations; use Parameterized for collecting root-to-leaf paths and tail-call conversion.
 - **Weakness — Mixing both styles accidentally.** Carrying an accumulator *and* trying to combine return values simultaneously is a classic source of double-counting bugs.
 
@@ -1533,6 +1666,21 @@ def is_palindrome(s, left=0, right=None):
 print(is_palindrome("racecar"))  # True
 print(is_palindrome("abba"))     # True
 print(is_palindrome("robot"))    # False
+```
+
+```javascript
+// Compare O(N) two-pointer recursion on strings (zero slicing)
+function isPalindrome(s, left = 0, right = s.length - 1) {
+    // Base case: 0 or 1 character left in the middle
+    if (left >= right) return true;
+    // Mismatch short-circuits immediately
+    if (s[left] !== s[right]) return false;
+    return isPalindrome(s, left + 1, right - 1);
+}
+
+console.log(isPalindrome("racecar"));  // true
+console.log(isPalindrome("abba"));     // true
+console.log(isPalindrome("robot"));    // false
 ```
 
 - **Strength — Index boundaries turn any slice view into O(1) state.** You also make the function ready for memoization using `(left, right)` integer keys.
@@ -1752,6 +1900,26 @@ for k in [4, 6, 10]:
 # fib(4) = 3, total calls = 9
 # fib(6) = 8, total calls = 25
 # fib(10) = 55, total calls = 177
+```
+
+```javascript
+// Count exact recursive calls made by naive Fibonacci
+let calls = 0;
+
+function fibCount(n) {
+    calls++;
+    if (n <= 1) return n;
+    return fibCount(n - 1) + fibCount(n - 2);
+}
+
+for (const k of [4, 6, 10]) {
+    calls = 0;
+    const val = fibCount(k);
+    console.log(`fib(${k}) = ${val}, total calls = ${calls}`);
+}
+// fib(4) = 3, total calls = 9
+// fib(6) = 8, total calls = 25
+// fib(10) = 55, total calls = 177
 ```
 
 - **Strength — Natural expression of choice & decomposition.** Binary trees, subsets, divide-and-conquer, and recurrence definitions all branch cleanly.
@@ -1976,6 +2144,20 @@ print("2*T(n/2)    calls:", count_tree_linear(n))  # 2*T(n/2)    calls: 31
 print("2*T(n-1)    calls:", count_exp(n))          # 2*T(n-1)    calls: 65535
 ```
 
+```javascript
+// Compare call counts across the 4 fundamental recurrence shapes for N = 16
+const countLinear = (n) => (n <= 1 ? 1 : 1 + countLinear(n - 1));
+const countLog = (n) => (n <= 1 ? 1 : 1 + countLog(Math.floor(n / 2)));
+const countTreeLinear = (n) => (n <= 1 ? 1 : 1 + countTreeLinear(Math.floor(n / 2)) + countTreeLinear(Math.floor(n / 2)));
+const countExp = (n) => (n <= 1 ? 1 : 1 + countExp(n - 1) + countExp(n - 1));
+
+const n = 16;
+console.log("T(n-1)      calls:", countLinear(n));       // T(n-1)      calls: 16
+console.log("T(n/2)      calls:", countLog(n));          // T(n/2)      calls: 5
+console.log("2*T(n/2)    calls:", countTreeLinear(n));   // 2*T(n/2)    calls: 31
+console.log("2*T(n-1)    calls:", countExp(n));          // 2*T(n-1)    calls: 65535
+```
+
 - **Strength — Visual tree summing works even when Master Theorem does not apply.** Uneven splits like `T(n) = T(n-1) + T(n-2)` or pruning trees can still be estimated cleanly by counting nodes per level.
 - **Weakness — Forgetting hidden work inside built-ins.** Slicing, string concatenation, or copying a subset inside a base case can quietly add a factor of `N`.
 
@@ -2170,6 +2352,40 @@ def remove_val(head, val):
 
 
 print(to_list(remove_val(from_list([1, 2, 6, 3, 6]), 6)))  # [1, 2, 3]
+```
+
+```javascript
+// Clean recursive linked-list node helper + remove all occurrences of val
+class ListNode {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function fromList(arr) {
+    let head = null;
+    for (let i = arr.length - 1; i >= 0; i--) head = new ListNode(arr[i], head);
+    return head;
+}
+
+function toList(head) {
+    const out = [];
+    while (head) {
+        out.push(head.val);
+        head = head.next;
+    }
+    return out;
+}
+
+// Contract: removeVal(head, val) returns new head with all `val` nodes removed
+function removeVal(head, val) {
+    if (!head) return null;
+    head.next = removeVal(head.next, val);
+    return head.val === val ? head.next : head;
+}
+
+console.log(toList(removeVal(fromList([1, 2, 6, 3, 6]), 6)));  // [ 1, 2, 3 ]
 ```
 
 - **Strength — Eliminates dummy-node & prev-pointer gymnastics.** Assigning `head.next = f(head.next)` makes deletion, merging, and reversal remarkably short.
@@ -2405,6 +2621,33 @@ traverse(root, pre, ino, post)
 print("Pre: ", pre)   # Pre:  [4, 2, 1, 3, 6]
 print("In:  ", ino)   # In:   [1, 2, 3, 4, 6]
 print("Post:", post)  # Post: [1, 3, 2, 6, 4]
+```
+
+```javascript
+// Three DFS traversals differ by moving ONE single line!
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function traverse(node, pre, ino, post) {
+    if (!node) return;
+    pre.push(node.val);                   // Pre-order slot
+    traverse(node.left, pre, ino, post);
+    ino.push(node.val);                   // In-order slot
+    traverse(node.right, pre, ino, post);
+    post.push(node.val);                  // Post-order slot
+}
+
+const root = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
+const pre = [], ino = [], post = [];
+traverse(root, pre, ino, post);
+console.log("Pre: ", pre);   // Pre:  [ 4, 2, 1, 3, 6 ]
+console.log("In:  ", ino);   // In:   [ 1, 2, 3, 4, 6 ]
+console.log("Post:", post);  // Post: [ 1, 3, 2, 6, 4 ]
 ```
 
 - **Strength — Cleanest possible tree algorithms.** Tree traversals, inversion, symmetry, and subtree queries take 4–8 lines of crystal-clear code.
@@ -2671,6 +2914,21 @@ print(binary_search(nums, 35))  # 4
 print(binary_search(nums, 20))  # -1
 ```
 
+```javascript
+// Classic Decrease & Conquer: Recursive Binary Search
+function binarySearch(arr, target, lo = 0, hi = arr.length - 1) {
+    if (lo > hi) return -1;
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] < target) return binarySearch(arr, target, mid + 1, hi);
+    return binarySearch(arr, target, lo, mid - 1);
+}
+
+const nums = [3, 9, 14, 21, 35, 48, 62];
+console.log(binarySearch(nums, 35));  // 4
+console.log(binarySearch(nums, 20));  // -1
+```
+
 - **Strength — Turns quadratic `O(N^2)` tasks into `O(N log N)` or `O(log N)`.** Balanced halving also keeps the call stack shallow (`O(log N)` frames — even for 1 billion elements, `log2(10^9) ≈ 30` frames!).
 - **Weakness — Unbalanced splits hurt.** If a partition splits `N` into `1` and `N - 1` (like worst-case QuickSort), stack depth degrades from `O(log N)` to `O(N)`.
 
@@ -2880,6 +3138,34 @@ print("Answer:", gcd(48, 18))
 # | <- 6
 # <- 6
 # Answer: 6
+```
+
+```javascript
+// Reusable debug tracer wrapper for ANY recursive function!
+function trace(name, fn) {
+    let depth = 0;
+    return function wrapped(...args) {
+        const indent = "| ".repeat(depth);
+        console.log(`${indent}-> ${name}(${args.join(", ")})`);
+        depth++;
+        const res = fn(wrapped, ...args);
+        depth--;
+        console.log(`${indent}<- ${res}`);
+        return res;
+    };
+}
+
+const gcd = trace("gcd", (self, a, b) => (b === 0 ? a : self(b, a % b)));
+console.log("Answer:", gcd(48, 18));
+// -> gcd(48, 18)
+// | -> gcd(18, 12)
+// | | -> gcd(12, 6)
+// | | | -> gcd(6, 0)
+// | | | <- 6
+// | | <- 6
+// | <- 6
+// <- 6
+// Answer: 6
 ```
 
 - **Strength — Indented tracing makes invisible stack frames visible.** You immediately spot skipped base cases, duplicated states, and missing returns.
@@ -3118,6 +3404,31 @@ def k_length_words(chars, k):
 print(k_length_words(["a", "b"], 2))  # ['aa', 'ab', 'ba', 'bb']
 ```
 
+```javascript
+// Canonical Choose -> Explore -> Unchoose template: all length-k strings from alphabet
+function kLengthWords(chars, k) {
+    const res = [];
+    const path = [];
+
+    function backtrack() {
+        if (path.length === k) {
+            res.push(path.join(""));
+            return;
+        }
+        for (const ch of chars) {
+            path.push(ch);      // 1. Choose
+            backtrack();        // 2. Explore
+            path.pop();         // 3. Unchoose
+        }
+    }
+
+    backtrack();
+    return res;
+}
+
+console.log(kLengthWords(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
+```
+
 - **Strength — Solves NP-hard search problems cleanly when `N` is small (`N <= 20–30`).** Pruning often reduces astronomical search trees by orders of magnitude.
 - **Weakness — Easy to forget one piece of Unchoose.** Forgetting to unmark a `visited` flag or restore a counter silently corrupts all subsequent sibling branches.
 
@@ -3324,6 +3635,31 @@ def subsets_with_dup(nums):
 print(subsets_with_dup([1, 2, 2]))  # [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
 ```
 
+```javascript
+// Model B (Start-Index) cleanly handles duplicates with `j > start && nums[j] === nums[j - 1]`
+function subsetsWithDup(nums) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+
+    function dfs(start) {
+        res.push([...path]);
+        for (let j = start; j < sorted.length; j++) {
+            // Skip duplicate value at the SAME decision level
+            if (j > start && sorted[j] === sorted[j - 1]) continue;
+            path.push(sorted[j]);
+            dfs(j + 1);
+            path.pop();
+        }
+    }
+
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsWithDup([1, 2, 2]));
+// [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 2 ], [ 2 ], [ 2, 2 ] ]
+```
+
 - **Strength — Start-index guarantees unordered uniqueness without sets.** Passing `j + 1` enforces sorted index order (`i1 < i2 < ...`) so permutations of the same subset never arise.
 - **Weakness — Forgetting to sort before applying the `j > start` rule.** Duplicate skipping relies completely on equal values sitting next to each other.
 
@@ -3511,6 +3847,34 @@ def combine_k(n, k):
 
 
 print(combine_k(4, 2))  # [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+```
+
+```javascript
+// Fixed-size k combinations from 1..n with upper-bound pruning
+function combineK(n, k) {
+    const res = [], path = [];
+
+    function dfs(start) {
+        const need = k - path.length;
+        if (need === 0) {
+            res.push([...path]);
+            return;
+        }
+        // Prune: must leave at least `need` numbers from j..n inclusive
+        const limit = n - need + 1;
+        for (let j = start; j <= limit; j++) {
+            path.push(j);
+            dfs(j + 1);
+            path.pop();
+        }
+    }
+
+    dfs(1);
+    return res;
+}
+
+console.log(combineK(4, 2));
+// [ [ 1, 2 ], [ 1, 3 ], [ 1, 4 ], [ 2, 3 ], [ 2, 4 ], [ 3, 4 ] ]
 ```
 
 - **Strength — One single 10-line template solves an entire family of LeetCode/interview problems.** Changing `j` vs `j + 1` and adding one `break` handles every variant.
@@ -3728,6 +4092,38 @@ def permute_unique(nums):
 print(permute_unique([1, 1, 2]))  # [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
 ```
 
+```javascript
+// Permutations II (with duplicates) using sorted + used[] guard
+function permuteUnique(nums) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+    const used = new Array(sorted.length).fill(false);
+
+    function dfs() {
+        if (path.length === sorted.length) {
+            res.push([...path]);
+            return;
+        }
+        for (let i = 0; i < sorted.length; i++) {
+            if (used[i]) continue;
+            // Only allow sorted[i] if its identical predecessor is already used in current path
+            if (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1]) continue;
+            used[i] = true;
+            path.push(sorted[i]);
+            dfs();
+            path.pop();
+            used[i] = false;
+        }
+    }
+
+    dfs();
+    return res;
+}
+
+console.log(permuteUnique([1, 1, 2]));
+// [ [ 1, 1, 2 ], [ 1, 2, 1 ], [ 2, 1, 1 ] ]
+```
+
 - **Strength — `used[]` preserves sorted lexicographic output and makes deduplication trivial.** In-place swapping avoids auxiliary `used`/`path` arrays.
 - **Weakness — Factorial growth (`10! = 3.6M`, `12! = 479M`).** Never attempt full permutation generation when `N > 10–11` unless heavy pruning or bitmask DP applies.
 
@@ -3933,6 +4329,36 @@ print(generate_parens(3))
 # ['((()))', '(()())', '(())()', '()(())', '()()()']
 ```
 
+```javascript
+// Constructive generation: all valid n-pair parentheses via open/close invariant
+function generateParens(n) {
+    const res = [], path = [];
+
+    function dfs(opened, closed) {
+        if (path.length === 2 * n) {
+            res.push(path.join(""));
+            return;
+        }
+        if (opened < n) {
+            path.push("(");
+            dfs(opened + 1, closed);
+            path.pop();
+        }
+        if (closed < opened) {
+            path.push(")");
+            dfs(opened, closed + 1);
+            path.pop();
+        }
+    }
+
+    dfs(0, 0);
+    return res;
+}
+
+console.log(generateParens(3));
+// [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+```
+
 - **Strength — Maintaining a prefix invariant guarantees zero wasted leaves.** Every leaf reached is an automatically valid answer.
 - **Weakness — Checking validity of `s[start..end]` repeatedly.** For long strings in Palindrome Partitioning, precomputing a 2D `is_pal[i][j]` boolean table turns every cut check from `O(N)` into `O(1)`.
 
@@ -4099,6 +4525,38 @@ for size in (1, 4, 5, 8):
 # N=8 -> 92 solutions
 ```
 
+```javascript
+// Count all valid N-Queens solutions using O(1) column & diagonal sets
+function totalNQueens(n) {
+    const cols = new Set(), d1 = new Set(), d2 = new Set();
+    let count = 0;
+
+    function placeRow(r) {
+        if (r === n) {
+            count++;
+            return;
+        }
+        for (let c = 0; c < n; c++) {
+            if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;
+            cols.add(c); d1.add(r - c); d2.add(r + c);        // Choose
+            placeRow(r + 1);                                   // Explore
+            cols.delete(c); d1.delete(r - c); d2.delete(r + c); // Unchoose
+        }
+    }
+
+    placeRow(0);
+    return count;
+}
+
+for (const size of [1, 4, 5, 8]) {
+    console.log(`N=${size} -> ${totalNQueens(size)} solutions`);
+}
+// N=1 -> 1 solutions
+// N=4 -> 2 solutions
+// N=5 -> 10 solutions
+// N=8 -> 92 solutions
+```
+
 - **Strength — O(1) constraint sets + row-level branching make `N = 8` run in under 1 millisecond.** Bitmask integers make it even faster in C/Python/JS.
 - **Weakness — Still exponential for large `N`.** N-Queens beyond `N ≈ 15` requires bitmask parallelism or symmetry halving.
 
@@ -4246,6 +4704,39 @@ sample = [
     ["0", "0", "1", "1"],
 ]
 print("Islands:", count_islands(sample))  # Islands: 2
+```
+
+```javascript
+// Type 1 (Permanent mark): Count connected islands of '1's in O(R * C)
+function countIslands(grid) {
+    const g = grid.map((row) => [...row]);
+    const rows = g.length, cols = g[0].length;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    function sink(r, c) {
+        if (r < 0 || r >= rows || c < 0 || c >= cols || g[r][c] !== "1") return;
+        g[r][c] = "0";  // Permanent mark: never undo!
+        for (const [dr, dc] of dirs) sink(r + dr, c + dc);
+    }
+
+    let islands = 0;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (g[r][c] === "1") {
+                islands++;
+                sink(r, c);
+            }
+        }
+    }
+    return islands;
+}
+
+const sample = [
+    ["1", "1", "0", "0"],
+    ["1", "0", "0", "1"],
+    ["0", "0", "1", "1"],
+];
+console.log("Islands:", countIslands(sample));  // Islands: 2
 ```
 
 - **Strength — Direction arrays `((-1,0),(1,0),(0,-1),(0,1))` keep code dry and bug-free.** In-place marking saves `O(R * C)` auxiliary matrix memory.
@@ -4420,6 +4911,33 @@ def rob_tree(root):
 
 t = TreeNode(3, TreeNode(2, None, TreeNode(3)), TreeNode(3, None, TreeNode(1)))
 print("Max loot:", rob_tree(t))  # Max loot: 7
+```
+
+```javascript
+// House Robber III: return [robNode, skipNode] in one single O(N) post-order pass
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function robTree(root) {
+    // Contract: dfs(node) returns [maxIfRobNode, maxIfSkipNode]
+    function dfs(node) {
+        if (!node) return [0, 0];
+        const [lRob, lSkip] = dfs(node.left);
+        const [rRob, rSkip] = dfs(node.right);
+        const robHere = node.val + lSkip + rSkip;
+        const skipHere = Math.max(lRob, lSkip) + Math.max(rRob, rSkip);
+        return [robHere, skipHere];
+    }
+    return Math.max(...dfs(root));
+}
+
+const t = new TreeNode(3, new TreeNode(2, null, new TreeNode(3)), new TreeNode(3, null, new TreeNode(1)));
+console.log("Max loot:", robTree(t));  // Max loot: 7
 ```
 
 - **Strength — Collapses `O(N^2)` double-recursion into clean `O(N)` single-pass Tree DP.** Zero memo dictionary even needed because a tree has no overlapping subproblems!
@@ -4634,6 +5152,36 @@ print(topo_sort_dfs(4, [(0, 1), (0, 2), (1, 3), (2, 3)]))  # [0, 2, 1, 3]
 print(topo_sort_dfs(3, [(0, 1), (1, 2), (2, 0)]))          # []
 ```
 
+```javascript
+// 3-Color DFS Topological Sort + Cycle Detection in O(V + E)
+function topoSortDfs(numNodes, edges) {
+    const adj = Array.from({ length: numNodes }, () => []);
+    for (const [u, v] of edges) adj[u].push(v);
+
+    const state = new Array(numNodes).fill(0); // 0=white, 1=gray(stack), 2=black(done)
+    const postOrder = [];
+
+    function dfs(u) {
+        state[u] = 1;
+        for (const v of adj[u]) {
+            if (state[v] === 1) return false;  // Back-edge -> cycle!
+            if (state[v] === 0 && !dfs(v)) return false;
+        }
+        state[u] = 2;
+        postOrder.push(u);
+        return true;
+    }
+
+    for (let node = 0; node < numNodes; node++) {
+        if (state[node] === 0 && !dfs(node)) return [];
+    }
+    return postOrder.reverse();
+}
+
+console.log(topoSortDfs(4, [[0, 1], [0, 2], [1, 3], [2, 3]]));  // [ 0, 2, 1, 3 ]
+console.log(topoSortDfs(3, [[0, 1], [1, 2], [2, 0]]));          // []
+```
+
 - **Strength — Detects directed cycles AND produces topological order in one `O(V + E)` pass.** Zero extra data structures beyond the `state` array.
 - **Weakness — Deep linear chains (`V = 50,000`) can exceed call stack limits.** Use iterative Kahn's Algorithm (BFS in-degrees) for massive DAGs in production.
 
@@ -4784,6 +5332,35 @@ def quickselect(nums, k):
 
 
 print(quickselect([7, 10, 4, 3, 20, 15], 2))  # 7 (3rd smallest: [3, 4, 7, 10, 15, 20])
+```
+
+```javascript
+// QuickSelect: find k-th smallest (0-indexed) in expected O(N) time by recursing on 1 side
+function quickselect(nums, k) {
+    const arr = [...nums];
+
+    function select(lo, hi) {
+        const mid = (lo + hi) >> 1;
+        [arr[mid], arr[hi]] = [arr[hi], arr[mid]];
+        const pivot = arr[hi];
+        let store = lo;
+        for (let i = lo; i < hi; i++) {
+            if (arr[i] <= pivot) {
+                [arr[store], arr[i]] = [arr[i], arr[store]];
+                store++;
+            }
+        }
+        [arr[store], arr[hi]] = [arr[hi], arr[store]];
+
+        if (store === k) return arr[store];
+        if (k < store) return select(lo, store - 1);
+        return select(store + 1, hi);
+    }
+
+    return select(0, arr.length - 1);
+}
+
+console.log(quickselect([7, 10, 4, 3, 20, 15], 2));  // 7
 ```
 
 - **Strength — Unlocks `O(N log N)` for pair-counting problems (`i < j` with condition) and `O(N)` for order statistics.**
@@ -4997,6 +5574,53 @@ print(eval_expr("2 + 3 * (4 + 5)"))  # 29
 print(eval_expr("(10 - 2) * 3 / 4"))  # 6
 ```
 
+```javascript
+// Clean O(N) Recursive Descent Evaluator supporting +, -, *, / and nested parentheses
+function evalExpr(s) {
+    const tokens = s.replace(/\s+/g, "");
+    let pos = 0;
+
+    function parseExpr() {
+        let val = parseTerm();
+        while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
+            const op = tokens[pos++];
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+        }
+        return val;
+    }
+
+    function parseTerm() {
+        let val = parseFactor();
+        while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
+            const op = tokens[pos++];
+            const rhs = parseFactor();
+            val = op === "*" ? val * rhs : Math.trunc(val / rhs);
+        }
+        return val;
+    }
+
+    function parseFactor() {
+        if (tokens[pos] === "(") {
+            pos++; // consume '('
+            const val = parseExpr();
+            pos++; // consume ')'
+            return val;
+        }
+        let num = 0;
+        while (pos < tokens.length && tokens[pos] >= "0" && tokens[pos] <= "9") {
+            num = num * 10 + Number(tokens[pos++]);
+        }
+        return num;
+    }
+
+    return parseExpr();
+}
+
+console.log(evalExpr("2 + 3 * (4 + 5)"));    // 29
+console.log(evalExpr("(10 - 2) * 3 / 4"));   // 6
+```
+
 - **Strength — Zero operator-stack bugs and exact `O(N)` linear speed.** Adding unary minus or exponentiation is just adding one tiny grammar level.
 - **Weakness — Left-recursive grammars (`expr -> expr + term`) cause infinite recursion!** Always rewrite left recursion as a `while` loop (`term ('+' term)*`).
 
@@ -5154,6 +5778,27 @@ print(flatten_json(payload))
 # {'user.name': 'Ada', 'user.tags[0]': 'ai', 'user.tags[1]': 'math', 'active': True}
 ```
 
+```javascript
+// Structural recursion: flatten arbitrarily nested JSON-like objects & arrays
+function flattenJson(data, prefix = "", out = {}) {
+    if (Array.isArray(data)) {
+        data.forEach((v, i) => flattenJson(v, `${prefix}[${i}]`, out));
+    } else if (data !== null && typeof data === "object") {
+        for (const [k, v] of Object.entries(data)) {
+            flattenJson(v, prefix ? `${prefix}.${k}` : k, out);
+        }
+    } else {
+        // Base case: leaf primitive
+        out[prefix] = data;
+    }
+    return out;
+}
+
+const payload = { user: { name: "Ada", tags: ["ai", "math"] }, active: true };
+console.log(flattenJson(payload));
+// { 'user.name': 'Ada', 'user.tags[0]': 'ai', 'user.tags[1]': 'math', active: true }
+```
+
 - **Strength — Structural recursion handles arbitrary nesting depth in 10 lines.** Ideal for JSON serializers, AST transformers, file-system walkers, and deep equality checks.
 - **Weakness — Untrusted deeply nested JSON can trigger stack overflow (DoS risk).** Production JSON parsers enforce a `max_depth` parameter (e.g. `if depth > 64: raise ValueError("too deep")`).
 
@@ -5283,6 +5928,26 @@ print(master_theorem(3, 2, 1))  # Karatsuba Multiplication
 # Case 2 (Tie, log_2(2)=1.00): O(n^1 log n)
 # Case 3 (Root wins, d=1 > 0.00): O(n^1)
 # Case 1 (Leaves win, log_2(3)=1.58): O(n^1.58)
+```
+
+```javascript
+// Programmatically evaluate Master Theorem case for T(n) = a*T(n/b) + O(n^d)
+function masterTheorem(a, b, d) {
+    const leafExp = Math.log(a) / Math.log(b);
+    if (Math.abs(d - leafExp) < 1e-9) {
+        const term = d > 0 ? `n^${d} log n` : "log n";
+        return `Case 2 (Tie, log_${b}(${a})=${leafExp.toFixed(2)}): O(${term})`;
+    }
+    if (d < leafExp) {
+        return `Case 1 (Leaves win, log_${b}(${a})=${leafExp.toFixed(2)}): O(n^${leafExp.toFixed(2)})`;
+    }
+    return `Case 3 (Root wins, d=${d} > ${leafExp.toFixed(2)}): O(n^${d})`;
+}
+
+console.log(masterTheorem(1, 2, 0));  // Case 2 (Tie, log_2(1)=0.00): O(log n)
+console.log(masterTheorem(2, 2, 1));  // Case 2 (Tie, log_2(2)=1.00): O(n^1 log n)
+console.log(masterTheorem(1, 2, 1));  // Case 3 (Root wins, d=1 > 0.00): O(n^1)
+console.log(masterTheorem(3, 2, 1));  // Case 1 (Leaves win, log_2(3)=1.58): O(n^1.58)
 ```
 
 - **Strength — Gives instant, rigorous bounds for any balanced Divide & Conquer recurrence.** Also explains *why* Karatsuba (`3` recursive multiplications instead of `4`) beats schoolbook `O(n^2)` multiplication!
@@ -5424,6 +6089,29 @@ def min_coins(coins, amount):
 
 print(min_coins([1, 3, 4], 6))   # 2 (3 + 3, beating greedy 4 + 1 + 1!)
 print(min_coins([2], 3))         # -1
+```
+
+```javascript
+// Coin Change (minimum coins to make amount): Tree O(C^A) -> Memo DAG O(A * C)
+function minCoins(coins, amount) {
+    const memo = new Map();
+
+    function dfs(rem) {
+        if (rem === 0) return 0;
+        if (rem < 0) return Infinity;
+        if (memo.has(rem)) return memo.get(rem);
+        let best = Infinity;
+        for (const c of coins) best = Math.min(best, 1 + dfs(rem - c));
+        memo.set(rem, best);
+        return best;
+    }
+
+    const ans = dfs(amount);
+    return ans === Infinity ? -1 : ans;
+}
+
+console.log(minCoins([1, 3, 4], 6));  // 2
+console.log(minCoins([2], 3));        // -1
 ```
 
 - **Strength — Turns exponential brute-force recursion into optimal DP in 3 lines.** Keeps the intuitive top-down mental model intact and computes only reachable states.
@@ -5597,6 +6285,44 @@ matrix = [
 print("Min cost:", min_assignment_cost(matrix))  # Min cost: 9 (worker0->task1=2, worker1->task0=6, worker2->task2=1)
 ```
 
+```javascript
+// Bitmask state compression: minimum cost to assign N workers to N tasks (N <= 15)
+function minAssignmentCost(cost) {
+    const n = cost.length;
+    const memo = new Map();
+
+    const popcount = (x) => {
+        let cnt = 0;
+        while (x) { x &= x - 1; cnt++; }
+        return cnt;
+    };
+
+    // Worker index is DERIVED from popcount(mask)! No need for dfs(worker, mask)!
+    function dfs(mask) {
+        const worker = popcount(mask);
+        if (worker === n) return 0;
+        if (memo.has(mask)) return memo.get(mask);
+        let best = Infinity;
+        for (let task = 0; task < n; task++) {
+            if ((mask & (1 << task)) === 0) {
+                best = Math.min(best, cost[worker][task] + dfs(mask | (1 << task)));
+            }
+        }
+        memo.set(mask, best);
+        return best;
+    }
+
+    return dfs(0);
+}
+
+const matrix = [
+    [9, 2, 7],
+    [6, 4, 3],
+    [5, 8, 1],
+];
+console.log("Min cost:", minAssignmentCost(matrix));  // Min cost: 9
+```
+
 - **Strength — Deriving `worker = mask.bit_count()` removes an entire `O(N)` dimension from the cache (`N * 2^N` → `2^N`).**
 - **Weakness — Bitmask states only scale to `N <= 20–22` (`2^20 ≈ 10^6`).** Always check the input constraint `N` before reaching for bitmasks.
 
@@ -5737,6 +6463,30 @@ def matrix_chain_min(dims):
 print("Min multiplications:", matrix_chain_min([10, 30, 5, 60]))  # Min multiplications: 4500
 ```
 
+```javascript
+// Interval Recursion: Matrix Chain Multiplication minimum scalar multiplications
+function matrixChainMin(dims) {
+    const n = dims.length - 1;
+    const memo = Array.from({ length: n }, () => new Array(n).fill(-1));
+
+    function dfs(l, r) {
+        if (l === r) return 0;  // Single matrix requires 0 multiplications
+        if (memo[l][r] !== -1) return memo[l][r];
+        let best = Infinity;
+        for (let k = l; k < r; k++) {
+            const cost = dfs(l, k) + dfs(k + 1, r) + dims[l] * dims[k + 1] * dims[r + 1];
+            if (cost < best) best = cost;
+        }
+        memo[l][r] = best;
+        return best;
+    }
+
+    return dfs(0, n - 1);
+}
+
+console.log("Min multiplications:", matrixChainMin([10, 30, 5, 60]));  // Min multiplications: 4500
+```
+
 - **Strength — Recognizable templates.** Once you see `[l..r]` merging or `(i, budget)` selection, the state and recurrence write themselves.
 - **Weakness — Forgetting the base case for empty/single intervals (`l >= r`).** Always test `n = 1` and `n = 2` on paper first.
 
@@ -5867,6 +6617,28 @@ def can_first_player_win(nums):
 
 print(can_first_player_win([1, 5, 2]))        # False (best diff = -2)
 print(can_first_player_win([1, 5, 233, 7]))   # True  (best diff = +222)
+```
+
+```javascript
+// Predict the Winner (zero-sum Negamax + memoization on [l..r])
+function canFirstPlayerWin(nums) {
+    const n = nums.length;
+    const memo = Array.from({ length: n }, () => new Array(n).fill(null));
+
+    function diff(l, r) {
+        if (l === r) return nums[l];
+        if (memo[l][r] !== null) return memo[l][r];
+        const takeLeft = nums[l] - diff(l + 1, r);
+        const takeRight = nums[r] - diff(l, r - 1);
+        memo[l][r] = Math.max(takeLeft, takeRight);
+        return memo[l][r];
+    }
+
+    return diff(0, n - 1) >= 0;
+}
+
+console.log(canFirstPlayerWin([1, 5, 2]));        // false
+console.log(canFirstPlayerWin([1, 5, 233, 7]));   // true
 ```
 
 - **Strength — Negamax collapses alternating `max`/`min` functions into a single recursive formula.** Alpha-Beta pruning returns the **exact same answer** as full Minimax while skipping massive subtrees.
@@ -6087,6 +6859,33 @@ def ways_o1(n):
 print(ways_memo(10), ways_table(10), ways_o1(10))  # 89 89 89
 ```
 
+```javascript
+// Mechanical 3-stage evolution on Climbing Stairs: Memo -> Tabulation -> O(1) Rolling
+function waysMemo(n) {
+    const memo = {};
+    function dfs(k) {
+        if (k <= 1) return 1;
+        if (!(k in memo)) memo[k] = dfs(k - 1) + dfs(k - 2);
+        return memo[k];
+    }
+    return dfs(n);
+}
+
+function waysTable(n) {
+    const dp = new Array(n + 1).fill(1);
+    for (let k = 2; k <= n; k++) dp[k] = dp[k - 1] + dp[k - 2];
+    return dp[n];
+}
+
+function waysO1(n) {
+    let prev2 = 1, prev1 = 1;
+    for (let k = 2; k <= n; k++) [prev2, prev1] = [prev1, prev1 + prev2];
+    return prev1;
+}
+
+console.log(waysMemo(10), waysTable(10), waysO1(10));  // 89 89 89
+```
+
 - **Strength — Eliminates stack overflow completely and unlocks `O(1)` / `O(N)` rolling-row space optimization.**
 - **Weakness — Bottom-up computes EVERY cell in the table even if only 10% of states are reachable.** When the state graph is sparse (like irregular jumps or bitmask subsets), top-down memoization can actually be faster!
 
@@ -6292,6 +7091,21 @@ def fact_tail(n, acc=1):
 print(fact_non_tail(6), fact_tail(6))  # 720 720
 ```
 
+```javascript
+// Converting non-tail factorial to tail-recursive form (note: V8/Node lacks TCO!)
+function factNonTail(n) {
+    if (n <= 1) return 1;
+    return n * factNonTail(n - 1);  // Pending `* n` keeps frame alive
+}
+
+function factTail(n, acc = 1) {
+    if (n <= 1) return acc;
+    return factTail(n - 1, acc * n);  // Tail position: zero work after call!
+}
+
+console.log(factNonTail(6), factTail(6));  // 720 720
+```
+
 - **Strength — Tail-recursive form is trivial to translate 1-to-1 into a `while` loop.** In Scheme, Erlang, or Kotlin `tailrec`, it runs infinitely without blowing the stack.
 - **Weakness — Assuming Python or Node.js optimizes tail calls.** Calling `fact_tail(5000)` in Python still raises `RecursionError`!
 
@@ -6438,6 +7252,25 @@ def sum_trampolined(n, acc=0):
 print(trampoline(sum_trampolined, 5000))  # 12502500
 ```
 
+```javascript
+// Trampoline running 5,000 recursive steps in JavaScript at O(1) call-stack depth!
+function trampoline(fn, ...args) {
+    let res = fn(...args);
+    while (typeof res === "function") {
+        res = res();
+    }
+    return res;
+}
+
+function sumTrampolined(n, acc = 0) {
+    if (n === 0) return acc;
+    // Return a thunk instead of calling directly -> pops current frame immediately!
+    return () => sumTrampolined(n - 1, acc + n);
+}
+
+console.log(trampoline(sumTrampolined, 5000));  // 12502500
+```
+
 - **Strength — Enables arbitrarily deep mutual or CPS recursion in Python/JS with zero stack overflow.** Essential in interpreters, parsers, and functional compilers.
 - **Weakness — Closure allocation overhead per step.** For simple linear loops, a plain `while` loop is still 5×–10× faster than allocating a closure per bounce.
 
@@ -6574,6 +7407,38 @@ def iterative_postorder(root):
 
 t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
 print("Iterative Post-order:", iterative_postorder(t))  # Iterative Post-order: [1, 3, 2, 6, 4]
+```
+
+```javascript
+// Universal [node, expanded] explicit stack: identical template for Pre, In, and Post-order!
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function iterativePostorder(root) {
+    if (!root) return [];
+    const out = [];
+    const stack = [[root, false]];
+    while (stack.length) {
+        const [node, expanded] = stack.pop();
+        if (expanded) {
+            out.push(node.val);  // Post-work executes after both children finished!
+        } else {
+            // Push in REVERSE of (Left, Right, Node): Node(T), Right(F), Left(F)
+            stack.push([node, true]);
+            if (node.right) stack.push([node.right, false]);
+            if (node.left) stack.push([node.left, false]);
+        }
+    }
+    return out;
+}
+
+const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
+console.log("Iterative Post-order:", iterativePostorder(t));  // Iterative Post-order: [ 1, 3, 2, 6, 4 ]
 ```
 
 - **Strength — One unified mental pattern converts *any* recursive function to safe heap-backed iteration.** Never freezes on skewed trees of 100,000 nodes.
@@ -6793,6 +7658,30 @@ def safe_cached_solve(n):
 print("Result, hits, misses:", safe_cached_solve(20))  # Result, hits, misses: (6765, 18, 21)
 ```
 
+```javascript
+// Measure actual V8/Node call stack limit and demonstrate leak-free inner-closure caching
+function safeCachedSolve(n) {
+    // Inner Map lives ONLY for this call -> automatically garbage-collected on return!
+    const memo = new Map();
+    let hits = 0, misses = 0;
+
+    function dp(k) {
+        if (memo.has(k)) {
+            hits++;
+            return memo.get(k);
+        }
+        misses++;
+        const ans = k <= 1 ? k : dp(k - 1) + dp(k - 2);
+        memo.set(k, ans);
+        return ans;
+    }
+
+    return [dp(n), hits, misses];
+}
+
+console.log("Result, hits, misses:", safeCachedSolve(20));  // Result, hits, misses: [ 6765, 18, 21 ]
+```
+
 - **Strength — Local inner `@lru_cache` gives instant memoization with automatic garbage collection.** Knowing `cache_info()` lets you profile cache hit rates directly.
 - **Weakness — Blind recursion on unbounded external data.** Always check worst-case depth (`N <= 500`? Safe in Python. `N = 100,000`? Use iteration or balanced D&C!).
 
@@ -6906,6 +7795,24 @@ print("Lazy leaves:", list(walk_leaves([1, [2, [3, 4]], 5])))  # Lazy leaves: [1
 Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))
 fact_anon = Z(lambda self_fn: lambda n: 1 if n <= 1 else n * self_fn(n - 1))
 print("Anonymous Z-combinator 5!:", fact_anon(5))  # Anonymous Z-combinator 5!: 120
+```
+
+```javascript
+// Lazy recursive generator (yield*) + Strict Z-combinator anonymous factorial
+function* walkLeaves(nested) {
+    if (Array.isArray(nested)) {
+        for (const item of nested) yield* walkLeaves(item);
+    } else {
+        yield nested;
+    }
+}
+
+console.log("Lazy leaves:", [...walkLeaves([1, [2, [3, 4]], 5])]);  // Lazy leaves: [ 1, 2, 3, 4, 5 ]
+
+// Strict Z-combinator: recursion using ZERO named recursive references!
+const Z = (f) => ((x) => f((v) => x(x)(v)))((x) => f((v) => x(x)(v)));
+const factAnon = Z((selfFn) => (n) => (n <= 1 ? 1 : n * selfFn(n - 1)));
+console.log("Anonymous Z-combinator 5!:", factAnon(5));  // Anonymous Z-combinator 5!: 120
 ```
 
 - **Strength — `yield from` / `yield*` lets you stop searching a million-node tree after finding the first 3 matches!** Folds eliminate boilerplate recursion across lists and trees.
@@ -7172,6 +8079,99 @@ print("T3:", permute_template([1, 2]))                                     # T3:
 print("T4:", grid_template([["1", "1"], ["#", "1"]], 0, 0))                # T4: 3
 print("T5:", memo_dp_template(7))                                          # T5: 13
 print("T6:", iterative_dfs_template({"val": 2, "left": {"val": 1}, "right": {"val": 3}}))  # T6: [1, 3, 2]
+```
+
+```javascript
+// --- Template 1: Linear Index / Two-Pointer (O(N) time, O(N) stack, ZERO slicing) ---
+function linearIndex(arr, i = 0) {
+    if (i === arr.length) return 0;
+    return arr[i] + linearIndex(arr, i + 1);
+}
+
+// --- Template 2: Subsets / Combinations (Start-Index Loop + Duplicate Skip) ---
+function subsetsTemplate(nums) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    const res = [], path = [];
+    function dfs(start) {
+        res.push([...path]);
+        for (let j = start; j < sorted.length; j++) {
+            if (j > start && sorted[j] === sorted[j - 1]) continue;
+            path.push(sorted[j]);
+            dfs(j + 1);  // Use dfs(j) for unlimited reuse!
+            path.pop();
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+// --- Template 3: Permutations (used[] array + Duplicate Skip) ---
+function permuteTemplate(nums) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    const res = [], path = [], used = new Array(sorted.length).fill(false);
+    function dfs() {
+        if (path.length === sorted.length) {
+            res.push([...path]);
+            return;
+        }
+        for (let i = 0; i < sorted.length; i++) {
+            if (used[i] || (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1])) continue;
+            used[i] = true; path.push(sorted[i]);
+            dfs();
+            path.pop(); used[i] = false;
+        }
+    }
+    dfs();
+    return res;
+}
+
+// --- Template 4: Grid DFS (Uncomment restore line for Word Search; omit for Flood Fill) ---
+function gridTemplate(grid, r, c) {
+    if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length || grid[r][c] === "#") return 0;
+    const saved = grid[r][c];
+    grid[r][c] = "#";
+    let total = 1;
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        total += gridTemplate(grid, r + dr, c + dc);
+    }
+    // grid[r][c] = saved; // <-- Uncomment ONLY for backtracking path search!
+    return total;
+}
+
+// --- Template 5: Memoized Top-Down DP (Minimal State) ---
+function memoDpTemplate(n) {
+    const memo = {};
+    function dfs(state) {
+        if (state <= 1) return state;
+        if (!(state in memo)) memo[state] = dfs(state - 1) + dfs(state - 2);
+        return memo[state];
+    }
+    return dfs(n);
+}
+
+// --- Template 6: Universal Iterative Explicit Stack (Zero RangeError!) ---
+function iterativeDfsTemplate(root) {
+    if (!root) return [];
+    const out = [], stack = [[root, false]];
+    while (stack.length) {
+        const [node, expanded] = stack.pop();
+        if (expanded) {
+            out.push(node.val);
+        } else {
+            stack.push([node, true]);
+            if (node.right) stack.push([node.right, false]);
+            if (node.left) stack.push([node.left, false]);
+        }
+    }
+    return out;
+}
+
+console.log("T1:", linearIndex([1, 2, 3, 4]));                                        // T1: 10
+console.log("T2:", subsetsTemplate([1, 2]));                                          // T2: [ [], [ 1 ], [ 1, 2 ], [ 2 ] ]
+console.log("T3:", permuteTemplate([1, 2]));                                          // T3: [ [ 1, 2 ], [ 2, 1 ] ]
+console.log("T4:", gridTemplate([["1", "1"], ["#", "1"]], 0, 0));                     // T4: 3
+console.log("T5:", memoDpTemplate(7));                                                // T5: 13
+console.log("T6:", iterativeDfsTemplate({ val: 2, left: { val: 1 }, right: { val: 3 } }));  // T6: [ 1, 3, 2 ]
 ```
 
 #### 3. Complexity Quick-Lookup Reference
