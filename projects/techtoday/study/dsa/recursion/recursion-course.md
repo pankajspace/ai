@@ -1,0 +1,7239 @@
+<!--
+Source: recursion-course.html
+Title: Recursion Course | TechToday
+Description: A complete Recursion course from core mental models, call stacks, visualization techniques, and the 5-step solving blueprint to backtracking, trees, graphs, memoization, tail calls, trampolines, and decision playbooks.
+Theme-color: #0b0d10
+Stylesheets: recursion-study.css, ../../../site-header.css
+Scripts: recursion-viz.js, recursion-study.js
+Back-href: ../dsa-courses.html
+Back-label: DSA Courses
+Footer: Recursion Course
+-->
+
+Navigation: [TechToday](../../../index.html) · [← DSA Courses](../dsa-courses.html)
+
+<a id="recursion-course"></a>
+
+# Recursion
+
+Start with **Basic** (Topics 1–15) to build rock-solid mental models, visualize call stacks and recursion trees effortlessly, and solve linear, array, list, tree, and divide-and-conquer problems with a repeatable 5-step blueprint. Continue into **Advanced** (Topics 16–43) to master backtracking decision trees, graph/tree DP, recursive descent parsing, memoization-to-DP conversion, tail-call internals, trampolines, and a complete pattern-recognition playbook.
+
+<a id="table-of-contents"></a>
+
+## Table of Contents
+
+**Basic**
+
+1. [What Is Recursion & Self-Similarity](#1-what-is-recursion-and-self-similarity)
+2. [The Call Stack & Stack Frames](#2-the-call-stack-and-stack-frames)
+3. [The Leap of Faith Mental Model](#3-the-leap-of-faith-mental-model)
+4. [Four Ways to Visualize Recursion](#4-four-ways-to-visualize-recursion)
+5. [How to Approach Any Recursion Problem: 5-Step Blueprint](#5-how-to-approach-any-recursion-problem)
+6. [Linear Recursion: Pre-Work vs Post-Work](#6-linear-recursion-pre-vs-post-work)
+7. [Parameterized (Top-Down) vs Functional (Bottom-Up) Recursion](#7-accumulators-and-parameterized-vs-functional-recursion)
+8. [Recursion on Arrays & Strings](#8-recursion-on-arrays-and-strings)
+9. [Binary Branching & Recursion Trees](#9-binary-branching-and-recursion-trees)
+10. [Time & Space Complexity of Recursion](#10-time-and-space-complexity-of-recursion)
+11. [Recursion on Linked Lists](#11-linked-list-recursion)
+12. [Recursion on Binary Trees](#12-binary-tree-recursion)
+13. [Divide & Conquer Fundamentals](#13-divide-and-conquer-fundamentals)
+14. [Common Recursion Bugs, Debugging Tips & Tracing Tricks](#14-common-recursion-bugs-and-debugging-tips)
+15. [Basic Recap](#15-basic-recap)
+
+**Advanced**
+
+16. [The Backtracking Mental Model: Choose, Explore, Unchoose](#16-the-backtracking-mental-model)
+17. [Subsets & Include/Exclude Decision Trees](#17-subsets-and-power-set-patterns)
+18. [Combinations & Target-Sum Patterns](#18-combinations-and-target-sum-patterns)
+19. [Permutations: Visited Array vs In-Place Swapping](#19-permutations-and-swapping-trees)
+20. [String Partitioning & Valid Structure Generation](#20-string-partitioning-and-generation)
+21. [Constraint Satisfaction Backtracking: N-Queens & Sudoku](#21-constraint-satisfaction-backtracking)
+22. [Grid & Matrix DFS Recursion](#22-grid-and-matrix-dfs-recursion)
+23. [Advanced Tree Recursion: Multi-Value Returns & Rerooting](#23-tree-dp-and-multi-value-returns)
+24. [Graph Recursion: Cycles, 3-Color DFS & Topological Sort](#24-graph-dfs-cycles-and-topological-sort)
+25. [Advanced Divide & Conquer](#25-divide-and-conquer-advanced)
+26. [Recursive Descent Parsing & AST Evaluation](#26-expression-parsing-and-recursive-descent)
+27. [Mutual, Indirect & Structural Recursion](#27-indirect-mutual-and-structural-recursion)
+28. [Solving Recurrences & The Master Theorem](#28-master-theorem-and-recurrence-solving)
+29. [Overlapping Subproblems: Turning Trees into DAGs](#29-overlapping-subproblems-and-memoization)
+30. [Designing Minimal Recursive State](#30-designing-minimal-recursive-state)
+31. [Knapsack, Interval & Partition Recursion](#31-partition-interval-and-knapsack-recursion)
+32. [Game Theory Recursion: Minimax & Alpha-Beta Pruning](#32-game-theory-and-minimax-recursion)
+33. [Bridging Top-Down Recursion to Bottom-Up DP](#33-converting-memoized-recursion-to-bottom-up-dp)
+34. [Tail Recursion & Tail Call Optimization (TCO)](#34-tail-recursion-and-tco-internals)
+35. [Continuation-Passing Style (CPS) & Trampolines](#35-continuation-passing-style-and-trampolines)
+36. [Systematic Recursion-to-Iteration Conversion](#36-converting-recursion-to-iteration)
+37. [Stack Limits, Memory Overhead & Performance Profiling](#37-stack-limits-memory-overhead-and-performance)
+38. [Functional Recursion: Folds, Unfolds & Fixed-Point Combinators](#38-functional-recursion-patterns)
+39. [Visual Mental Model Gallery: Problem Type to Diagram](#39-visual-mental-model-gallery)
+40. [Practical Tips, Heuristics & Interview Signals](#40-recursion-tips-heuristics-and-interview-signals)
+41. [Recursion Cheat Sheet](#41-recursion-cheat-sheet)
+42. [Pattern-Recognition & Decision Playbook](#42-pattern-recognition-and-decision-playbook)
+43. [Where to Go Next](#43-where-to-go-next)
+
+---
+
+<a id="basic"></a>
+
+## Basic
+
+Foundational mental models, visual diagrams, the 5-step problem-solving blueprint, linear and branching recursion, and core recursive data structures. After Topic 15 you can reason about any recursive function without getting lost in mental tracing.
+
+<a id="unit-1"></a>
+
+## Unit 1 — Mental Models & How Recursion Works
+
+Build the mental machinery that turns recursion from confusing magic into a mechanical, predictable tool.
+
+---
+
+<a id="1-what-is-recursion-and-self-similarity"></a>
+
+## 1. What Is Recursion & Self-Similarity
+
+### Theory
+
+- **Base Case** `Halts the chain` <!-- great -->
+- **Recursive Step** `Shrinks input` <!-- good -->
+- **Invariant** `Strict progress toward base` <!-- ok -->
+
+Recursion is defining a problem in terms of a smaller, identically shaped copy of itself until the problem becomes so small that the answer is trivial. Whenever a data structure or problem exhibits **self-similarity** (a list is a head plus a smaller list; a tree is a root plus smaller trees; a directory contains files and smaller directories), recursion lets code mirror the structure directly.
+
+1. **Base Case (Termination Condition):** The smallest valid input whose answer is known immediately without making another recursive call (for example, `n == 0`, an empty string `""`, or a `None` tree node).
+2. **Recursive Case (Self-Similar Reduction):** Reduces the current input strictly toward a base case, delegates the smaller problem to the same function, and combines the result with the current step's work.
+3. **Strict Progress Invariant:** Every recursive call must move strictly closer to a base case along a well-founded measure (for example, `n - 1`, `right - left`, or `node.next`). Without strict progress, the call chain never ends and crashes with stack overflow.
+4. **Iterative vs Recursive Mindset:** Iteration asks *"how do I mutate state step by step inside a loop?"* Recursion asks *"if I already knew the answer for a smaller input, how would I build the answer for this input?"*
+
+#### The Two Required Pieces of Every Recursive Function
+
+```text
+Example 1: Factorial n! = n * (n - 1)!
+  fact(4)
+  = 4 * fact(3)
+  = 4 * (3 * fact(2))
+  = 4 * (3 * (2 * fact(1)))
+  = 4 * (3 * (2 * (1 * fact(0))))   <-- base case reached: fact(0) = 1
+  = 4 * (3 * (2 * (1 * 1)))
+  = 24
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Russian nesting dolls (Matryoshka)**
+>
+> Suppose you want to count how many dolls are inside a closed Matryoshka doll. You open the outer doll: if it is solid (the **base case**), the answer is `1`. Otherwise, the answer is `1 + count(inner_doll)` (the **recursive step**). You never need to know how deep the nesting goes in advance.
+
+> **Interactive animation:** `rec-self-similarity`
+
+```python
+# Count nested boxes represented as nested lists: [[[[]]]]
+def count_layers(box):
+    # Base case: innermost empty box counts as 1 layer
+    if not box:
+        return 1
+    # Recursive step: 1 for this box + layers inside the inner box
+    return 1 + count_layers(box[0])
+
+
+print(count_layers([]))          # 1
+print(count_layers([[[[]]]]))    # 4
+```
+
+- **Strength — Mirrors self-similar structure.** Trees, graphs, nested JSON, and grammar rules become 5-line definitions instead of tangled manual stacks.
+- **Weakness — Call-frame overhead.** Each active recursive call consumes stack memory (`O(depth)` space) and function-call overhead compared to a simple loop.
+
+> **Key idea**
+>
+> Recursion is not a fancy loop. It is **problem decomposition**: peel off one piece of work, delegate the smaller identical problem, and assemble the final answer.
+
+### Questions
+
+1. Compute Factorial of a Non-Negative Integer
+
+```text
+Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 (with 0! = 1).
+Example: n = 5 -> 120
+```
+
+#### 1. Recursive Definition **T(N), S(N)**
+
+Directly translates the mathematical recurrence `fact(n) = n * fact(n - 1)` with base case `fact(0) = 1`.
+
+```python
+# Approach: Direct Linear Recursion
+# Goal: Compute n! by reducing n -> n - 1 until n <= 1.
+def factorial_recursive(n):
+    # Base case: 0! and 1! are both 1
+    if n <= 1:
+        return 1
+    # Recursive step: multiply n by the factorial of (n - 1)
+    return n * factorial_recursive(n - 1)
+
+
+print(factorial_recursive(0))  # 1
+print(factorial_recursive(5))  # 120
+
+# Time Complexity: O(N) - makes N recursive calls, O(1) multiplication each.
+# Space Complexity: O(N) - N stack frames live simultaneously at maximum depth.
+```
+
+```javascript
+// Approach: Direct Linear Recursion
+function factorialRecursive(n) {
+    if (n <= 1) return 1;
+    return n * factorialRecursive(n - 1);
+}
+
+console.log(factorialRecursive(0));  // 1
+console.log(factorialRecursive(5));  // 120
+
+// Time Complexity: O(N) - N recursive calls with O(1) work per call.
+// Space Complexity: O(N) - call stack grows to depth N.
+```
+
+#### 2. Iterative Loop Baseline **T(N), S(1)**
+
+Replaces the call stack with a single running product variable `result`.
+
+```python
+# Approach: Iterative Accumulation
+# Goal: Compute n! in O(1) auxiliary space by accumulating bottom-up.
+def factorial_iterative(n):
+    result = 1
+    for k in range(2, n + 1):
+        result *= k
+    return result
+
+
+print(factorial_iterative(0))  # 1
+print(factorial_iterative(5))  # 120
+
+# Time Complexity: O(N) - one multiplication per integer from 2 to N.
+# Space Complexity: O(1) - only one integer accumulator in memory.
+```
+
+```javascript
+// Approach: Iterative Accumulation
+function factorialIterative(n) {
+    let result = 1;
+    for (let k = 2; k <= n; k++) {
+        result *= k;
+    }
+    return result;
+}
+
+console.log(factorialIterative(0));  // 1
+console.log(factorialIterative(5));  // 120
+
+// Time Complexity: O(N) - single pass from 2 to N.
+// Space Complexity: O(1) - constant memory.
+```
+
+> **Interactive animation:** `q-factorial-compare`
+
+2. Sum the Digits of a Positive Integer
+
+```text
+Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
+Example: n = 4729 -> 4 + 7 + 2 + 9 = 22
+```
+
+#### 1. Peel Last Digit Recursively **T(log10 N), S(log10 N)**
+
+Uses `n % 10` to peel off the rightmost digit and `n // 10` to shrink the number by one digit on every call.
+
+```python
+# Approach: Base-10 Digit Reduction
+# Goal: Split n into last digit (n % 10) and remaining prefix (n // 10).
+def sum_digits(n):
+    # Base case: single-digit number equals its own digit sum
+    if n < 10:
+        return n
+    # Recursive step: last digit + sum of remaining digits
+    return (n % 10) + sum_digits(n // 10)
+
+
+print(sum_digits(0))     # 0
+print(sum_digits(4729))  # 22
+
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
+```
+
+```javascript
+// Approach: Base-10 Digit Reduction
+function sumDigits(n) {
+    if (n < 10) return n;
+    return (n % 10) + sumDigits(Math.floor(n / 10));
+}
+
+console.log(sumDigits(0));     // 0
+console.log(sumDigits(4729));  // 22
+
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
+```
+
+> **Interactive animation:** `q-sum-digits`
+
+---
+
+<a id="2-the-call-stack-and-stack-frames"></a>
+
+## 2. The Call Stack & Stack Frames
+
+### Theory
+
+- **Order** `LIFO (Last In, First Out)` <!-- great -->
+- **Memory** `O(max_depth) stack frames` <!-- ok -->
+- **Failure Mode** `Stack Overflow` <!-- bad -->
+
+Every time a function is called — recursive or not — the runtime pushes a **stack frame** onto the **call stack**. A stack frame is a private scratchpad holding that specific call's parameters, local variables, and the exact instruction address to resume once any inner call finishes.
+
+1. **Two Distinct Phases:** Execution has a **Winding (Descent) phase** where frames are pushed onto the stack until a base case triggers, and an **Unwinding (Ascent) phase** where each frame receives its child's return value, finishes its remaining lines, and pops off the stack.
+2. **Private Local Variables:** Each frame owns its own copy of local variables. Changing `n` in `f(2)` never alters `n` in its paused caller `f(3)`.
+3. **Paused Execution Point:** When `f(3)` calls `f(2)` on line 4, `f(3)` freezes right at line 4. It does not disappear; it waits patiently until `f(2)` returns.
+4. **Why Stack Overflow Happens:** The call stack has a fixed maximum size (around 1,000 frames by default in Python; ~10,000–15,000 frames in V8/Node depending on frame size). Infinite or overly deep recursion exhausts this limit and throws `RecursionError` (Python) or `RangeError: Maximum call stack size exceeded` (JavaScript).
+
+#### Anatomy of Stack Frames During `fact(3)`
+
+```text
+Winding (Pushing frames)           Unwinding (Returning & popping)
++------------------------+         +------------------------+
+| fact(1): ret 1         |  --->   returns 1 (popped)
++------------------------+         +------------------------+
+| fact(2): 2 * [waiting] |  --->   2 * 1 = 2 (popped)
++------------------------+         +------------------------+
+| fact(3): 3 * [waiting] |  --->   3 * 2 = 6 (popped)
++------------------------+         +------------------------+
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — A stack of sticky notes on your desk**
+>
+> You are working on task #3, realize you need task #2 first, write task #3's paused status on a sticky note, and place task #2's note directly on top. You only ever work on the **top** note. When the top note finishes, you peel it off, hand its answer to the note underneath, and resume where you left off.
+
+> **Interactive animation:** `rec-call-stack`
+
+```python
+# Trace both winding (push) and unwinding (pop) phases explicitly
+def trace_stack(n):
+    print(f"PUSH  frame n={n}")
+    if n == 1:
+        print(f"BASE  frame n=1 -> returns 1")
+        return 1
+    sub = trace_stack(n - 1)
+    ans = n + sub
+    print(f"POP   frame n={n} -> received {sub}, returns {ans}")
+    return ans
+
+
+print("Result:", trace_stack(3))
+# PUSH  frame n=3
+# PUSH  frame n=2
+# PUSH  frame n=1
+# BASE  frame n=1 -> returns 1
+# POP   frame n=2 -> received 1, returns 3
+# POP   frame n=3 -> received 3, returns 6
+# Result: 6
+```
+
+- **Strength — Automatic state bookmarking.** The call stack remembers every paused variable and return address for you automatically.
+- **Weakness — Fixed depth ceiling.** Deep linear chains (like `N = 100,000` on a skewed linked list) will overflow the call stack even though the algorithm is `O(N)` time.
+
+> **Warning**
+>
+> A common misconception is that recursion is slow because "functions call themselves". In reality, stack overflow happens because **paused frames stay alive in memory** until the deepest call returns.
+
+### Questions
+
+1. Predict Exact Execution Order Around a Recursive Call
+
+```text
+Given countdown_and_up(n), trace what lines execute before vs after the recursive call for n = 3.
+Example: n = 3 -> ["down:3", "down:2", "down:1", "base:0", "up:1", "up:2", "up:3"]
+```
+
+#### 1. Recording Winding and Unwinding Phases **T(N), S(N)**
+
+Appends before the recursive call (winding order) and after the recursive call (unwinding order) into a shared log list.
+
+```python
+# Approach: Pre-Call and Post-Call Instrumentation
+# Goal: Observe LIFO call-stack symmetry by logging before and after recursion.
+def countdown_and_up(n, log=None):
+    if log is None:
+        log = []
+    if n == 0:
+        log.append("base:0")
+        return log
+    # Runs during winding (frame push)
+    log.append(f"down:{n}")
+    countdown_and_up(n - 1, log)
+    # Runs during unwinding (frame pop, in exact reverse order)
+    log.append(f"up:{n}")
+    return log
+
+
+print(countdown_and_up(3))
+# ['down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3']
+
+# Time Complexity: O(N) - visits each frame from N down to 0 once.
+# Space Complexity: O(N) - N + 1 stack frames plus O(N) output list.
+```
+
+```javascript
+// Approach: Pre-Call and Post-Call Instrumentation
+function countdownAndUp(n, log = []) {
+    if (n === 0) {
+        log.push("base:0");
+        return log;
+    }
+    log.push(`down:${n}`);
+    countdownAndUp(n - 1, log);
+    log.push(`up:${n}`);
+    return log;
+}
+
+console.log(countdownAndUp(3));
+// [ 'down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3' ]
+
+// Time Complexity: O(N) - linear number of frames.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-call-order-mirror`
+
+2. Measure Maximum Stack Depth Reached by a Recursive Function
+
+```text
+Given a nested list containing integers and sublists, compute its maximum nesting depth.
+An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.
+```
+
+#### 1. Recursive Depth Tracking **T(N), S(D)**
+
+Each frame asks every nested sublist for its depth, takes the maximum, and adds `1` for the current list level.
+
+```python
+# Approach: Structural Depth Recursion
+# Goal: Return 1 + max depth among all nested list elements.
+def max_nesting_depth(items):
+    best_child = 0
+    for elem in items:
+        if isinstance(elem, list):
+            best_child = max(best_child, max_nesting_depth(elem))
+    # Add 1 for the current list container itself
+    return 1 + best_child
+
+
+print(max_nesting_depth([]))                # 1
+print(max_nesting_depth([1, [2, [3]], 4]))  # 3
+
+# Time Complexity: O(N) - inspects every element and sublist container once.
+# Space Complexity: O(D) - call stack reaches maximum nesting depth D.
+```
+
+```javascript
+// Approach: Structural Depth Recursion
+function maxNestingDepth(items) {
+    let bestChild = 0;
+    for (const elem of items) {
+        if (Array.isArray(elem)) {
+            bestChild = Math.max(bestChild, maxNestingDepth(elem));
+        }
+    }
+    return 1 + bestChild;
+}
+
+console.log(maxNestingDepth([]));                // 1
+console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
+
+// Time Complexity: O(N) - visits each item and nested array once.
+// Space Complexity: O(D) - stack depth equals max nesting depth D.
+```
+
+> **Interactive animation:** `q-nested-depth`
+
+---
+
+<a id="3-the-leap-of-faith-mental-model"></a>
+
+## 3. The Leap of Faith Mental Model
+
+### Theory
+
+- **Core Rule** `Trust the smaller call` <!-- great -->
+- **Anti-Pattern** `Unrolling every nested call` <!-- bad -->
+- **Math Twin** `Strong Induction` <!-- good -->
+
+The #1 reason beginners struggle with recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write a clear **contract** for what your function returns, assume it already works magically for any strictly smaller input, and focus *only* on combining that answer with the current step.
+
+1. **Step 1 — State the Contract in Plain English:** Write a one-sentence specification of what `solve(input)` promises to return (for example: *"returns the reversed version of `s`"* or *"returns the height of the subtree rooted at `node`"*).
+2. **Step 2 — Assume the Magic Works for Smaller Inputs:** Pretend a trusted teammate already wrote `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours.
+3. **Step 3 — Solve ONLY the Current Layer:** Using only the current element and the teammate's returned answer from `solve(smaller)`, produce the answer for `input`.
+4. **Step 4 — Check the Base Case:** Make sure the smallest possible input returns the right answer *without* calling the teammate. By mathematical induction, if the base case is right and the inductive step is right, the function is guaranteed correct for every input size!
+
+#### Applying the Leap of Faith to Tower of Hanoi
+
+```text
+Contract: hanoi(n, src, aux, dst) prints the valid sequence of moves to shift
+          n disks from src to dst using aux.
+
+Leap of Faith for n disks:
+  1. Trust hanoi(n - 1, src, dst, aux) to move the top (n - 1) disks out of the way to aux.
+  2. Move the single largest disk n directly from src -> dst.
+  3. Trust hanoi(n - 1, aux, src, dst) to move those (n - 1) disks from aux onto dst.
+
+Base case: n == 0 -> do nothing!
+You NEVER trace how the (n - 1) disks actually moved. You only verify the 3 lines above!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Delegating to an expert assistant**
+>
+> Imagine you are a manager asked to sort 100 invoices. Instead of sorting all 100 yourself, you hand 50 to Assistant A and 50 to Assistant B, trust that each hands back a perfectly sorted pile, and spend your only energy merging two sorted piles. You never peek over their shoulders to watch how they hired their own assistants.
+
+> **Interactive animation:** `rec-leap-of-faith`
+
+```python
+# Tower of Hanoi solved purely via the Leap of Faith
+def hanoi(n, src, aux, dst, moves=None):
+    if moves is None:
+        moves = []
+    # Base case: 0 disks require 0 moves
+    if n == 0:
+        return moves
+    # 1. Trust recursion to move top n - 1 disks to auxiliary peg
+    hanoi(n - 1, src, dst, aux, moves)
+    # 2. Move the largest disk directly to destination peg
+    moves.append(f"Disk {n}: {src} -> {dst}")
+    # 3. Trust recursion to move n - 1 disks onto the largest disk
+    hanoi(n - 1, aux, src, dst, moves)
+    return moves
+
+
+for step in hanoi(3, "A", "B", "C"):
+    print(step)
+# Disk 1: A -> C
+# Disk 2: A -> B
+# Disk 1: C -> B
+# Disk 3: A -> C
+# Disk 1: B -> A
+# Disk 2: B -> C
+# Disk 1: A -> C
+```
+
+- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame instead of `2^n` frames.
+- **Weakness — Requires an airtight contract.** If you are vague about what your function returns (for example, forgetting whether an empty tree has height `0` or `-1`), the leap of faith silently builds on a broken assumption.
+
+> **Tip**
+>
+> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay at the one-level Leap of Faith.
+
+### Questions
+
+1. Tower of Hanoi — Minimum Moves & Sequence
+
+```text
+Move n disks stacked in increasing size from peg A to peg C using helper peg B.
+Rules: move one disk at a time, and never place a larger disk on top of a smaller disk.
+Example: n = 2 -> ["Disk 1: A -> B", "Disk 2: A -> C", "Disk 1: B -> C"]
+```
+
+#### 1. Leap-of-Faith Three-Step Recurrence **T(2^N), S(N)**
+
+Delegates moving `n - 1` disks twice and performs one direct move for disk `n`. Total moves equal `2^n - 1`.
+
+```python
+# Approach: Recursive Leap of Faith (Tower of Hanoi)
+# Contract: Move n disks from src to dst using aux, appending each move.
+def solve_hanoi(n, src="A", aux="B", dst="C"):
+    moves = []
+
+    def move(k, s, a, d):
+        if k == 0:
+            return
+        move(k - 1, s, d, a)
+        moves.append(f"{s}->{d}")
+        move(k - 1, a, s, d)
+
+    move(n, src, aux, dst)
+    return moves
+
+
+print(solve_hanoi(2))  # ['A->B', 'A->C', 'B->C']
+print(len(solve_hanoi(4)))  # 15
+
+# Time Complexity: O(2^N) - satisfies T(N) = 2*T(N - 1) + 1 = 2^N - 1.
+# Space Complexity: O(N) - call stack depth is N (excluding output list).
+```
+
+```javascript
+// Approach: Recursive Leap of Faith (Tower of Hanoi)
+function solveHanoi(n, src = "A", aux = "B", dst = "C") {
+    const moves = [];
+    function move(k, s, a, d) {
+        if (k === 0) return;
+        move(k - 1, s, d, a);
+        moves.push(`${s}->${d}`);
+        move(k - 1, a, s, d);
+    }
+    move(n, src, aux, dst);
+    return moves;
+}
+
+console.log(solveHanoi(2));        // [ 'A->B', 'A->C', 'B->C' ]
+console.log(solveHanoi(4).length); // 15
+
+// Time Complexity: O(2^N) - 2^N - 1 total moves.
+// Space Complexity: O(N) - maximum recursion depth is N.
+```
+
+> **Interactive animation:** `q-tower-of-hanoi`
+
+2. Reverse a Stack Using Only Recursion (No Extra Data Structures)
+
+```text
+Given a stack (Python list / JS array where the end is the top), reverse its elements in-place
+using only push/pop operations and recursion — no auxiliary arrays or loops.
+Example: [1, 2, 3, 4] (4 on top) -> [4, 3, 2, 1] (1 on top)
+```
+
+#### 1. Two-Level Leap of Faith (Reverse + Insert at Bottom) **T(N^2), S(N)**
+
+Pop the top element, trust `reverse_stack` to reverse the remaining `N - 1` elements, then trust a helper `insert_at_bottom` to place the popped element underneath the reversed stack.
+
+```python
+# Approach: Nested Leap of Faith (Helper Contract + Main Contract)
+# Helper Contract: insert_at_bottom(stack, val) places val at index 0.
+def insert_at_bottom(stack, val):
+    if not stack:
+        stack.append(val)
+        return
+    top = stack.pop()
+    insert_at_bottom(stack, val)
+    stack.append(top)
+
+
+# Main Contract: reverse_stack(stack) reverses stack in-place.
+def reverse_stack(stack):
+    if len(stack) <= 1:
+        return
+    top = stack.pop()
+    # Trust reverse_stack on the smaller stack of size N - 1
+    reverse_stack(stack)
+    # Put the original top at the very bottom
+    insert_at_bottom(stack, top)
+
+
+s = [1, 2, 3, 4]
+reverse_stack(s)
+print(s)  # [4, 3, 2, 1]
+
+# Time Complexity: O(N^2) - N calls to insert_at_bottom, taking O(N) each.
+# Space Complexity: O(N) - call stack reaches depth N.
+```
+
+```javascript
+// Approach: Nested Leap of Faith (Helper Contract + Main Contract)
+function insertAtBottom(stack, val) {
+    if (stack.length === 0) {
+        stack.push(val);
+        return;
+    }
+    const top = stack.pop();
+    insertAtBottom(stack, val);
+    stack.push(top);
+}
+
+function reverseStack(stack) {
+    if (stack.length <= 1) return;
+    const top = stack.pop();
+    reverseStack(stack);
+    insertAtBottom(stack, top);
+}
+
+const s = [1, 2, 3, 4];
+reverseStack(s);
+console.log(s);  // [ 4, 3, 2, 1 ]
+
+// Time Complexity: O(N^2) - each of N frames calls O(N) insertAtBottom.
+// Space Complexity: O(N) - call stack holds up to N paused elements.
+```
+
+> **Interactive animation:** `q-reverse-stack`
+
+---
+
+<a id="4-four-ways-to-visualize-recursion"></a>
+
+## 4. Four Ways to Visualize Recursion
+
+### Theory
+
+- **Linear / Debug** `Call Stack Boxes` <!-- great -->
+- **Branching / DP** `Recursion Tree` <!-- good -->
+- **Backtracking** `Decision Tree` <!-- good -->
+- **Design / Shrink** `Box Reduction` <!-- ok -->
+
+One diagram does not fit every recursion problem. Expert problem solvers keep **four distinct visual lenses** and pick the exact diagram that matches the shape of the problem on paper.
+
+1. **Visual Lens 1 — Call Stack Boxes (Vertical LIFO Stack):** Draw stacked horizontal boxes from bottom to top, showing each call's local variables, pending operation, and return arrow. Best for **linear recursion, debugging bugs, pre-work vs post-work order, and measuring stack space**.
+2. **Visual Lens 2 — Recursion Tree (Subproblem Tree):** Draw each function call `f(state)` as a circle and draw downward arrows to every recursive call it spawns, labeling edges with return values. Best for **branching recursion (Fibonacci, Merge Sort), counting total calls for Time Complexity, and spotting duplicate nodes for Memoization**.
+3. **Visual Lens 3 — Decision / State-Space Tree (Choice Branches):** Label each **edge** with a *choice* (such as `"pick 2"` vs `"skip 2"`, or `"place '('"` vs `"place ')'"`) and each **node** with the partial answer built so far. Best for **Backtracking, Subsets, Combinations, Permutations, and Constraint Satisfaction**.
+4. **Visual Lens 4 — Box-Reduction / Input-Output Diagram (IBH / Induction Diagram):** Draw a large box representing input `N`, split off one piece (`head` or `last`), and draw a smaller black box for `N - 1` whose output is assumed correct. Best for **designing the recurrence from scratch (Linked Lists, Trees, Induction proofs)** without drowning in branches.
+
+#### Choosing the Right Diagram at a Glance
+
+```text
+1. Call Stack Boxes          2. Recursion Tree            3. Decision Tree           4. Box Reduction
+   [ f(1) -> 1 ]                 f(4)                      ""                         [ head |  tail (N-1) ]
+   [ f(2) = 2 * ? ]            /      \                  /    \                          |          |
+   [ f(3) = 3 * ? ]         f(3)      f(2)             "a"    ""                         |     [trusted ans]
+                            /  \      /  \            /  \   /  \                        v          v
+   Use for: Linear,       f(2) f(1) f(1) f(0)       "ab" "a" "b" ""                   combine(head, ans)
+   order & debugging.     Use for: Complexity       Use for: Backtracking             Use for: Designing
+                          & Memoization DAGs.       (edges = choices).                clean recurrences.
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Four maps of the same city**
+>
+> A subway map, a topographic elevation map, a street-turn map, and a floor plan all describe the same physical world, but each answers a different question. Drawing a Decision Tree for a linked list reversal feels awkward; drawing a Box-Reduction diagram makes it effortless.
+
+> **Interactive animation:** `rec-four-visualizations`
+
+```python
+# A tiny reusable helper that prints a live Recursion Tree in your terminal!
+def fib_tree(n, depth=0):
+    indent = "  " * depth
+    print(f"{indent}|- fib({n})")
+    if n <= 1:
+        return n
+    return fib_tree(n - 1, depth + 1) + fib_tree(n - 2, depth + 1)
+
+
+print("Result:", fib_tree(3))
+# |- fib(3)
+#   |- fib(2)
+#     |- fib(1)
+#     |- fib(0)
+#   |- fib(1)
+# Result: 2
+```
+
+- **Strength — Eliminates guesswork.** Once you draw 2–3 levels of the right diagram on paper, the base case, parameters, and return value become visually obvious.
+- **Weakness — Drawing too deep wastes time.** Drawing a tree for `n = 6` creates clutter; always draw `n = 2` or `n = 3` (the smallest non-trivial input) to extract the general pattern.
+
+> **Tip**
+>
+> **Golden Drawing Rule:** If edges represent *subproblems* (`f(n-1)`, `f(n-2)`), draw a **Recursion Tree**. If edges represent *choices you make* (`take` / `skip`, `L` / `R` / `U` / `D`), draw a **Decision Tree**.
+
+### Questions
+
+1. Generate All Binary Strings of Length N (Decision Tree Mental Model)
+
+```text
+Given an integer n, return all binary strings of length n in lexicographical order.
+Example: n = 2 -> ["00", "01", "10", "11"]
+```
+
+#### 1. Decision Tree Exploration (Choose `'0'` or `'1'`) **T(N * 2^N), S(N)**
+
+Each node holds the prefix built so far; each level branches left on `'0'` and right on `'1'`, collecting answers at depth `n`.
+
+```python
+# Approach: Decision Tree Recursion
+# Goal: At each position 0..n-1, branch on two choices: append '0' or '1'.
+def binary_strings(n):
+    result = []
+
+    def build(prefix):
+        # Base case: leaf of decision tree at depth n
+        if len(prefix) == n:
+            result.append(prefix)
+            return
+        # Choice 1: pick '0', Choice 2: pick '1'
+        build(prefix + "0")
+        build(prefix + "1")
+
+    build("")
+    return result
+
+
+print(binary_strings(2))  # ['00', '01', '10', '11']
+print(binary_strings(3))  # ['000', '001', '010', '011', '100', '101', '110', '111']
+
+# Time Complexity: O(N * 2^N) - 2^N leaves, each string copy takes O(N).
+# Space Complexity: O(N) - call stack height is N (excluding output array).
+```
+
+```javascript
+// Approach: Decision Tree Recursion
+function binaryStrings(n) {
+    const result = [];
+    function build(prefix) {
+        if (prefix.length === n) {
+            result.push(prefix);
+            return;
+        }
+        build(prefix + "0");
+        build(prefix + "1");
+    }
+    build("");
+    return result;
+}
+
+console.log(binaryStrings(2));  // [ '00', '01', '10', '11' ]
+console.log(binaryStrings(3));  // [ '000', '001', '010', '011', '100', '101', '110', '111' ]
+
+// Time Complexity: O(N * 2^N) - 2^N strings of length N built.
+// Space Complexity: O(N) - call stack depth is N.
+```
+
+> **Interactive animation:** `q-binary-strings-tree`
+
+2. Climbing Stairs — Count Distinct Ways (Recursion Tree Mental Model)
+
+```text
+You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
+Return the number of distinct ways to reach the top.
+Example: n = 4 -> 5 (1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2)
+```
+
+#### 1. Pure Recursion Tree **T(2^N), S(N)**
+
+Visualizes each state `ways(k)` branching into `ways(k - 1)` and `ways(k - 2)` — making overlapping subproblems immediately visible.
+
+```python
+# Approach: Pure Branching Recursion Tree
+# Contract: ways(k) returns the number of ways to climb k steps.
+def climb_stairs_rec(n):
+    if n <= 1:
+        return 1
+    return climb_stairs_rec(n - 1) + climb_stairs_rec(n - 2)
+
+
+print(climb_stairs_rec(4))  # 5
+print(climb_stairs_rec(5))  # 8
+
+# Time Complexity: O(2^N) - recursion tree duplicates subproblems exponentially.
+# Space Complexity: O(N) - longest root-to-leaf path has length N.
+```
+
+```javascript
+// Approach: Pure Branching Recursion Tree
+function climbStairsRec(n) {
+    if (n <= 1) return 1;
+    return climbStairsRec(n - 1) + climbStairsRec(n - 2);
+}
+
+console.log(climbStairsRec(4));  // 5
+console.log(climbStairsRec(5));  // 8
+
+// Time Complexity: O(2^N) - binary recursion tree without caching.
+// Space Complexity: O(N) - stack depth N.
+```
+
+#### 2. Memoized Recursion DAG **T(N), S(N)**
+
+Caches each computed node in the recursion tree so every state `0..n` is solved at most once.
+
+```python
+# Approach: Recursion Tree Pruned with Memoization
+# Goal: Turn the exponential tree into a linear DAG by caching visited states.
+def climb_stairs_memo(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n <= 1:
+        return 1
+    if n in memo:
+        return memo[n]
+    memo[n] = climb_stairs_memo(n - 1, memo) + climb_stairs_memo(n - 2, memo)
+    return memo[n]
+
+
+print(climb_stairs_memo(4))   # 5
+print(climb_stairs_memo(10))  # 89
+
+# Time Complexity: O(N) - each state 0..N is computed once.
+# Space Complexity: O(N) - memo table + recursion stack depth N.
+```
+
+```javascript
+// Approach: Recursion Tree Pruned with Memoization
+function climbStairsMemo(n, memo = {}) {
+    if (n <= 1) return 1;
+    if (n in memo) return memo[n];
+    memo[n] = climbStairsMemo(n - 1, memo) + climbStairsMemo(n - 2, memo);
+    return memo[n];
+}
+
+console.log(climbStairsMemo(4));   // 5
+console.log(climbStairsMemo(10));  // 89
+
+// Time Complexity: O(N) - each subproblem 0..N evaluated once.
+// Space Complexity: O(N) - cache and stack both O(N).
+```
+
+> **Interactive animation:** `q-climb-stairs`
+
+---
+
+<a id="5-how-to-approach-any-recursion-problem"></a>
+
+## 5. How to Approach Any Recursion Problem: 5-Step Blueprint
+
+### Theory
+
+- **Framework** `5 Repeatable Steps` <!-- great -->
+- **First Question** `What does f(state) mean?` <!-- good -->
+- **Last Check** `Boundaries & Termination` <!-- ok -->
+
+When staring at a blank editor in an interview or project, do not jump straight into typing `def solve(...)`. Run every recursion problem through this **5-Step Blueprint** in strict order:
+
+1. **Step 1 — Define the Function Contract & Minimal State:** Write down in one sentence what `f(state)` returns (or modifies). Decide what parameters uniquely describe a subproblem (for example, `index` instead of slicing an array; `(row, col)` on a grid; `node` on a tree).
+2. **Step 2 — Pick the Right Visual Lens & Draw `N = 2` or `N = 3`:** Draw 2–3 levels using either a **Box Reduction** (for data structures/math), a **Recursion Tree** (for branching/counting), or a **Decision Tree** (for generating all valid outcomes).
+3. **Step 3 — Identify Every Base Case (Valid + Invalid):** Ask *"What is the smallest valid input?"* AND *"What invalid/empty boundary can a recursive call step into?"* (empty array, `None` node, negative remaining target, out-of-bounds grid cell).
+4. **Step 4 — Write the Recurrence (Pre-Work → Recurse → Post-Work):** Express `f(state)` by doing one step of local work, calling `f(smaller_state)` using the Leap of Faith, and combining the returned result(s).
+5. **Step 5 — Verify Termination, Mutation & Complexity:** Confirm every branch strictly shrinks a metric toward a base case, check whether any shared mutable container (like a `path` list) needs undo/copying, and estimate Time (`#calls * work/call`) and Space (`max depth`).
+
+#### The 5-Step Blueprint Applied to "Check if an Array Is Sorted"
+
+```text
+Step 1 (Contract):   is_sorted(arr, i) returns True iff arr[i:] is non-decreasing.
+Step 2 (Diagram):    [2, 5, 7, 9] -> check (2 <= 5) AND is_sorted([5, 7, 9])
+Step 3 (Base case):  i >= len(arr) - 1 -> 0 or 1 element is always sorted -> True
+Step 4 (Recurrence): return arr[i] <= arr[i + 1] and is_sorted(arr, i + 1)
+Step 5 (Verify):     i increases by 1 each call until len(arr) - 1 -> terminates in O(N).
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — A pilot's pre-flight checklist**
+>
+> Even 20-year airline captains never rely on vibes before takeoff; they run a 5-point checklist every single flight. Running the 5-Step Blueprint takes 60 seconds and eliminates 90% of off-by-one, missing-base-case, and wrong-parameter bugs before you write line 1 of code.
+
+> **Interactive animation:** `rec-five-step-blueprint`
+
+```python
+# Implementing the exact 5-step blueprint for is_sorted
+def is_sorted(arr, i=0):
+    # Step 3: Base case (empty or last single element is trivially sorted)
+    if i >= len(arr) - 1:
+        return True
+    # Step 4: Local check + Leap of Faith on remaining suffix
+    if arr[i] > arr[i + 1]:
+        return False
+    return is_sorted(arr, i + 1)
+
+
+print(is_sorted([2, 5, 7, 9]))  # True
+print(is_sorted([2, 8, 7, 9]))  # False
+print(is_sorted([]))            # True
+```
+
+- **Strength — Works across every recursion family.** Linear, tree, backtracking, divide-and-conquer, and DP all follow the exact same five questions.
+- **Weakness — Tempting to skip Step 1.** Writing code before stating what `f(state)` returns is the fastest way to confuse yourself mid-implementation.
+
+> **Interview**
+>
+> Saying your **Step 1 contract** aloud to the interviewer (*"Let `dfs(i, rem)` return the number of ways to make `rem` using coins from index `i` onward"*) signals senior-level clarity immediately — even before you write the base case.
+
+### Questions
+
+1. Power Function `x^n` (Integer Exponent, Including Negative Exponents)
+
+```text
+Compute x raised to the integer power n (x^n), supporting positive, zero, and negative n.
+Example: x = 2.0, n = 10 -> 1024.0; x = 2.0, n = -2 -> 0.25
+```
+
+#### 1. Linear Reduction `x * pow(x, n - 1)` **T(N), S(N)**
+
+Shrinks `n` by `1` on each call — works for small `n` but overflows the stack for large `n`.
+
+```python
+# Approach: Linear Exponentiation
+# Contract: power_linear(x, n) returns x^n for any integer n.
+def power_linear(x, n):
+    if n == 0:
+        return 1.0
+    if n < 0:
+        return 1.0 / power_linear(x, -n)
+    return x * power_linear(x, n - 1)
+
+
+print(power_linear(2.0, 5))   # 32.0
+print(power_linear(2.0, -2))  # 0.25
+
+# Time Complexity: O(|N|) - multiplies x by itself |N| times.
+# Space Complexity: O(|N|) - stack depth is |N|.
+```
+
+```javascript
+// Approach: Linear Exponentiation
+function powerLinear(x, n) {
+    if (n === 0) return 1;
+    if (n < 0) return 1 / powerLinear(x, -n);
+    return x * powerLinear(x, n - 1);
+}
+
+console.log(powerLinear(2, 5));   // 32
+console.log(powerLinear(2, -2));  // 0.25
+
+// Time Complexity: O(|N|) - linear recursion depth.
+// Space Complexity: O(|N|) - call stack grows linearly with |N|.
+```
+
+#### 2. Halving Reduction (Binary Exponentiation) **T(log N), S(log N)**
+
+Shrinks `n` by **half** on every call: compute `half = pow(x, n // 2)` once, then square it (multiplying by `x` if `n` is odd).
+
+```python
+# Approach: Binary Exponentiation (Exponentiation by Squaring)
+# Contract: fast_pow(x, n) computes x^n in O(log |n|) multiplications.
+def fast_pow(x, n):
+    if n == 0:
+        return 1.0
+    if n < 0:
+        return 1.0 / fast_pow(x, -n)
+    # Compute half ONCE (calling fast_pow twice would degrade to O(N)!)
+    half = fast_pow(x, n // 2)
+    return half * half if n % 2 == 0 else half * half * x
+
+
+print(fast_pow(2.0, 10))  # 1024.0
+print(fast_pow(2.0, -2))  # 0.25
+
+# Time Complexity: O(log |N|) - exponent halves on every call.
+# Space Complexity: O(log |N|) - call stack depth is floor(log2(|N|)) + 1.
+```
+
+```javascript
+// Approach: Binary Exponentiation (Exponentiation by Squaring)
+function fastPow(x, n) {
+    if (n === 0) return 1;
+    if (n < 0) return 1 / fastPow(x, -n);
+    const half = fastPow(x, Math.floor(n / 2));
+    return n % 2 === 0 ? half * half : half * half * x;
+}
+
+console.log(fastPow(2, 10));  // 1024
+console.log(fastPow(2, -2));  // 0.25
+
+// Time Complexity: O(log |N|) - halves n at every step.
+// Space Complexity: O(log |N|) - logarithmic stack depth.
+```
+
+> **Interactive animation:** `q-fast-pow`
+
+2. Josephus Problem — Find the Last Survivor in a Circle
+
+```text
+n people numbered 0..n-1 stand in a circle. Starting at 0, every k-th person is eliminated
+until only one person remains. Return the 0-based index of the survivor.
+Example: n = 5, k = 2 -> 2 (eliminations: 1, 3, 0, 4 -> survivor 2)
+```
+
+#### 1. Index-Shift Recurrence via 5-Step Blueprint **T(N), S(N)**
+
+After eliminating 1 person from a circle of `n`, `n - 1` people remain in an identical circle whose starting position shifted by `k`. By the Leap of Faith, shifting `josephus(n - 1, k)` forward by `k` (mod `n`) maps the smaller circle's survivor back to the original circle!
+
+```python
+# Approach: Mathematical Index-Shift Recurrence
+# Contract: josephus(n, k) returns the 0-based survivor index among n people.
+def josephus(n, k):
+    # Base case: with 1 person, index 0 is the survivor
+    if n == 1:
+        return 0
+    # Shift survivor index from the (n - 1)-person circle by k positions mod n
+    return (josephus(n - 1, k) + k) % n
+
+
+print(josephus(5, 2))  # 2
+print(josephus(7, 3))  # 3
+
+# Time Complexity: O(N) - N recursive steps, O(1) arithmetic each.
+# Space Complexity: O(N) - call stack depth is N.
+```
+
+```javascript
+// Approach: Mathematical Index-Shift Recurrence
+function josephus(n, k) {
+    if (n === 1) return 0;
+    return (josephus(n - 1, k) + k) % n;
+}
+
+console.log(josephus(5, 2));  // 2
+console.log(josephus(7, 3));  // 3
+
+// Time Complexity: O(N) - reduces n by 1 on each call.
+// Space Complexity: O(N) - recursion depth is N.
+```
+
+> **Interactive animation:** `q-josephus`
+
+<a id="unit-2"></a>
+
+## Unit 2 — Core Recursion Shapes & Mechanics
+
+Master how work timing (pre vs post), state flow (top-down vs bottom-up), indexing without slicing, binary branching, and complexity counting work together.
+
+---
+
+<a id="6-linear-recursion-pre-vs-post-work"></a>
+
+## 6. Linear Recursion: Pre-Work vs Post-Work
+
+### Theory
+
+- **Branching Factor** `1 call per frame` <!-- great -->
+- **Pre-Work** `Runs on way down` <!-- good -->
+- **Post-Work** `Runs on way back up` <!-- good -->
+
+In **linear recursion**, each call spawns at most **one** recursive call, forming a single chain of stack frames. Moving a single line of code from **above** the recursive call to **below** it completely reverses the order of execution!
+
+1. **Pre-Work (Before the Recursive Call — Winding Phase):** Executes while the call stack is growing downward toward the base case. Putting `print(n)` before `f(n - 1)` prints `N, N-1, ..., 1` (**Tail-positioned recursion** when no work follows the call).
+2. **Post-Work (After the Recursive Call — Unwinding Phase):** Executes only after the deeper call finishes and returns. Putting `print(n)` after `f(n - 1)` prints `1, 2, ..., N` (**Head recursion**).
+3. **Sandwich Work (Both Before and After):** Putting code both above and below produces palindromic/symmetric actions — for example, opening a tag/bracket on descent and closing it on ascent, or `choose` before recursing and `unchoose` after recursing in Backtracking!
+4. **Why This Mental Shift Matters:** Whenever you need to process elements from **right to left** or **bottom to top** (like reversing a linked list or computing tree height), let recursion dive to the end first and put your real work in the **Post-Work** slot.
+
+#### Same Function, One Line Moved
+
+```text
+Pre-Work (Tail-positioned)                Post-Work (Head recursion)
+def down(n):                              def up(n):
+    if n == 0: return                         if n == 0: return
+    print(n)        # <-- runs FIRST          up(n - 1)       # <-- dives FIRST
+    down(n - 1)                               print(n)        # <-- runs on UNWIND
+
+down(3) -> 3, 2, 1                        up(3) -> 1, 2, 3
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Walking down a hallway turning on lights**
+>
+> **Pre-work** is flipping each switch as you walk *into* the hallway (rooms 1, 2, 3). **Post-work** is walking silently all the way to the dead end, turning around, and flipping switches on your way *back out* (rooms 3, 2, 1).
+
+> **Interactive animation:** `rec-pre-vs-post`
+
+```python
+# Compare pre-work (descent) vs post-work (ascent) on the same range
+def collect_down(n, out):
+    if n == 0:
+        return
+    out.append(n)           # Pre-work: runs while descending
+    collect_down(n - 1, out)
+
+
+def collect_up(n, out):
+    if n == 0:
+        return
+    collect_up(n - 1, out)
+    out.append(n)           # Post-work: runs while unwinding
+
+
+a, b = [], []
+collect_down(4, a)
+collect_up(4, b)
+print("Pre-work (down):", a)  # Pre-work (down): [4, 3, 2, 1]
+print("Post-work (up): ", b)  # Post-work (up):  [1, 2, 3, 4]
+```
+
+- **Strength — Reverses traversal order for free.** You can visit a singly linked list in reverse without mutating pointers or creating an explicit stack.
+- **Weakness — Post-work prevents tail-call reuse.** Any operation waiting *after* the recursive call forces the frame to stay on the stack until return.
+
+> **Key idea**
+>
+> Ask yourself: *"Does my current step depend on the child's answer?"* If **no**, do it in **Pre-Work** (top-down). If **yes**, do it in **Post-Work** (bottom-up).
+
+### Questions
+
+1. Find First and Last Occurrence of a Target in an Array
+
+```text
+Given an integer array arr and a target value, find:
+(a) the FIRST index of target (using pre-work before recursing), and
+(b) the LAST index of target (using post-work after recursing). Return -1 if absent.
+Example: arr = [4, 2, 7, 2, 9, 2], target = 2 -> first = 1, last = 5
+```
+
+#### 1. Pre-Work Check for First Occurrence **T(N), S(N)**
+
+Inspects `arr[i]` *before* recursing so the leftmost match short-circuits immediately.
+
+```python
+# Approach: Pre-Work Linear Recursion (Short-Circuit on Descent)
+# Contract: first_index(arr, target, i) returns earliest index >= i matching target, else -1.
+def first_index(arr, target, i=0):
+    if i == len(arr):
+        return -1
+    # Pre-work: check current index first before exploring further
+    if arr[i] == target:
+        return i
+    return first_index(arr, target, i + 1)
+
+
+print(first_index([4, 2, 7, 2, 9, 2], 2))  # 1
+print(first_index([4, 2, 7, 2, 9, 2], 5))  # -1
+
+# Time Complexity: O(N) - scans left-to-right, stopping at first match.
+# Space Complexity: O(N) - call stack depth up to N.
+```
+
+```javascript
+// Approach: Pre-Work Linear Recursion (Short-Circuit on Descent)
+function firstIndex(arr, target, i = 0) {
+    if (i === arr.length) return -1;
+    if (arr[i] === target) return i;
+    return firstIndex(arr, target, i + 1);
+}
+
+console.log(firstIndex([4, 2, 7, 2, 9, 2], 2));  // 1
+console.log(firstIndex([4, 2, 7, 2, 9, 2], 5));  // -1
+
+// Time Complexity: O(N) - inspects each index at most once.
+// Space Complexity: O(N) - recursion stack depth up to N.
+```
+
+#### 2. Post-Work Check for Last Occurrence **T(N), S(N)**
+
+Dives to the end of the array *first*; during unwinding, the deeper match wins over any earlier match.
+
+```python
+# Approach: Post-Work Linear Recursion (Decide on Unwind)
+# Contract: last_index(arr, target, i) returns latest index >= i matching target, else -1.
+def last_index(arr, target, i=0):
+    if i == len(arr):
+        return -1
+    # Dive to the end first so rightmost matches are evaluated first
+    deeper = last_index(arr, target, i + 1)
+    if deeper != -1:
+        return deeper
+    # Post-work: only return i if no match existed to the right
+    return i if arr[i] == target else -1
+
+
+print(last_index([4, 2, 7, 2, 9, 2], 2))  # 5
+print(last_index([4, 2, 7, 2, 9, 2], 5))  # -1
+
+# Time Complexity: O(N) - always traverses all N elements.
+# Space Complexity: O(N) - call stack depth is N.
+```
+
+```javascript
+// Approach: Post-Work Linear Recursion (Decide on Unwind)
+function lastIndex(arr, target, i = 0) {
+    if (i === arr.length) return -1;
+    const deeper = lastIndex(arr, target, i + 1);
+    if (deeper !== -1) return deeper;
+    return arr[i] === target ? i : -1;
+}
+
+console.log(lastIndex([4, 2, 7, 2, 9, 2], 2));  // 5
+console.log(lastIndex([4, 2, 7, 2, 9, 2], 5));  // -1
+
+// Time Complexity: O(N) - visits all N elements.
+// Space Complexity: O(N) - call stack reaches depth N.
+```
+
+> **Interactive animation:** `q-first-last-index`
+
+2. Convert a Positive Integer to Binary String
+
+```text
+Given a positive integer n, return its binary representation as a string using recursion.
+Example: n = 13 -> "1101"
+```
+
+#### 1. Post-Work Remainder Assembly **T(log N), S(log N)**
+
+Repeatedly divides `n // 2` on the way down so the most significant bit is produced first, then appends `str(n % 2)` during post-work unwind.
+
+```python
+# Approach: Post-Work Base-2 Decomposition
+# Contract: to_binary(n) returns binary string for integer n >= 0.
+def to_binary(n):
+    if n < 2:
+        return str(n)
+    # Most significant bits come from n // 2; least significant bit is n % 2
+    return to_binary(n // 2) + str(n % 2)
+
+
+print(to_binary(0))   # 0
+print(to_binary(13))  # 1101
+
+# Time Complexity: O((log N)^2) due to string concatenation (O(log N) with list join).
+# Space Complexity: O(log N) - one stack frame per bit.
+```
+
+```javascript
+// Approach: Post-Work Base-2 Decomposition
+function toBinary(n) {
+    if (n < 2) return String(n);
+    return toBinary(Math.floor(n / 2)) + String(n % 2);
+}
+
+console.log(toBinary(0));   // 0
+console.log(toBinary(13));  // 1101
+
+// Time Complexity: O((log N)^2) from string concatenation across log N bits.
+// Space Complexity: O(log N) - stack depth equals number of bits.
+```
+
+> **Interactive animation:** `q-to-binary`
+
+---
+
+<a id="7-accumulators-and-parameterized-vs-functional-recursion"></a>
+
+## 7. Parameterized (Top-Down) vs Functional (Bottom-Up) Recursion
+
+### Theory
+
+- **Top-Down** `Carries answer in parameter` <!-- good -->
+- **Bottom-Up** `Returns answer upward` <!-- great -->
+- **Memoization** `Needs Functional style` <!-- great -->
+
+Every recursive computation can be written in one of two fundamental data-flow styles: **Parameterized (Top-Down)**, where partial results travel *downward* via extra arguments (accumulators), or **Functional (Bottom-Up)**, where subproblems *return* values upward and the caller combines them.
+
+1. **Parameterized (Top-Down / Accumulator) Style:** Pass a running accumulator (`acc`, `cur_sum`, `path`) down into every call. When you reach a base case, the answer is already finished inside the accumulator, so you emit or return it directly.
+2. **Functional (Bottom-Up / Return-Value) Style:** Pass *only* the subproblem description (`n`, `i`, `node`). Do not pass an answer parameter. Instead, receive the answer back from recursive call(s), combine them, and `return` the combined value.
+3. **Why Functional Style Unlocks Memoization & DP:** Because a functional call `f(i)` depends *only* on the remaining subproblem (never on the history accumulated above it), its return value can be cached in `memo[i]`. Parameterized calls like `f(i, running_sum)` bloat the state space with path history!
+4. **When Parameterized Style Shines:** Backtracking (carrying the current `path` list down to leaves), Tree root-to-leaf path problems (passing `running_sum` or `depth` downward), and transforming recursion into **Tail Recursion**.
+
+#### Side-by-Side Comparison: Sum `1..N`
+
+```text
+1. Parameterized (Top-Down)               2. Functional (Bottom-Up)
+   sum_param(3, acc=0)                       sum_func(3)
+     -> sum_param(2, acc=3)                    = 3 + sum_func(2)
+       -> sum_param(1, acc=5)                  = 3 + (2 + sum_func(1))
+         -> sum_param(0, acc=6) -> 6           = 3 + (2 + (1 + 0)) = 6
+
+   Answer flows DOWN in `acc`.               Answer flows UP via `return`.
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Passing a clipboard down vs collecting reports up**
+>
+> **Parameterized** is handing a single clipboard down a line of workers: each worker adds their number to the running total on the clipboard, and the last worker holds the final sum. **Functional** is asking each manager to report back the total of their subtree; each manager sums their team's reports and sends one number upward.
+
+> **Interactive animation:** `rec-param-vs-func`
+
+```python
+# Parameterized (top-down accumulator) vs Functional (bottom-up return)
+def sum_top_down(n, acc=0):
+    if n == 0:
+        return acc
+    return sum_top_down(n - 1, acc + n)
+
+
+def sum_bottom_up(n):
+    if n == 0:
+        return 0
+    return n + sum_bottom_up(n - 1)
+
+
+print("Top-down: ", sum_top_down(5))   # Top-down:  15
+print("Bottom-up:", sum_bottom_up(5))  # Bottom-up: 15
+```
+
+- **Strength — Knowing both styles gives you architectural choice.** Use Functional for counting/optimization/DP and tree aggregations; use Parameterized for collecting root-to-leaf paths and tail-call conversion.
+- **Weakness — Mixing both styles accidentally.** Carrying an accumulator *and* trying to combine return values simultaneously is a classic source of double-counting bugs.
+
+> **Tip**
+>
+> If a problem asks for **a single number/boolean** (min cost, max height, count of ways, `True`/`False`), default to **Functional (Bottom-Up)** first — it is cleaner and immediately memoizable. If it asks to **collect all paths/combinations**, default to **Parameterized (Top-Down)** with a `path` parameter.
+
+### Questions
+
+1. Maximum Element in an Array (Top-Down vs Bottom-Up)
+
+```text
+Given a non-empty array of integers arr, return its maximum value using recursion.
+Example: arr = [3, 9, 2, 14, 6] -> 14
+```
+
+#### 1. Parameterized (Top-Down Accumulator) **T(N), S(N)**
+
+Carries `best_so_far` downward as a parameter; when `i == len(arr)`, `best_so_far` is the final answer.
+
+```python
+# Approach: Parameterized Top-Down Accumulator
+# Contract: max_top_down(arr, i, best) returns max of best and arr[i:].
+def max_top_down(arr, i=0, best=None):
+    if best is None:
+        best = arr[0]
+    if i == len(arr):
+        return best
+    return max_top_down(arr, i + 1, max(best, arr[i]))
+
+
+print(max_top_down([3, 9, 2, 14, 6]))  # 14
+print(max_top_down([-8, -3, -10]))     # -3
+
+# Time Complexity: O(N) - visits each element once.
+# Space Complexity: O(N) - call stack depth is N.
+```
+
+```javascript
+// Approach: Parameterized Top-Down Accumulator
+function maxTopDown(arr, i = 0, best = arr[0]) {
+    if (i === arr.length) return best;
+    return maxTopDown(arr, i + 1, Math.max(best, arr[i]));
+}
+
+console.log(maxTopDown([3, 9, 2, 14, 6]));  // 14
+console.log(maxTopDown([-8, -3, -10]));     // -3
+
+// Time Complexity: O(N) - linear pass.
+// Space Complexity: O(N) - stack depth N.
+```
+
+#### 2. Functional (Bottom-Up Return) **T(N), S(N)**
+
+Computes the maximum of the suffix `arr[i+1:]` via return value, then returns `max(arr[i], rest_max)`.
+
+```python
+# Approach: Functional Bottom-Up Return
+# Contract: max_bottom_up(arr, i) returns max value in arr[i:].
+def max_bottom_up(arr, i=0):
+    if i == len(arr) - 1:
+        return arr[i]
+    rest_max = max_bottom_up(arr, i + 1)
+    return arr[i] if arr[i] > rest_max else rest_max
+
+
+print(max_bottom_up([3, 9, 2, 14, 6]))  # 14
+print(max_bottom_up([-8, -3, -10]))     # -3
+
+# Time Complexity: O(N) - visits each index once.
+# Space Complexity: O(N) - call stack depth is N.
+```
+
+```javascript
+// Approach: Functional Bottom-Up Return
+function maxBottomUp(arr, i = 0) {
+    if (i === arr.length - 1) return arr[i];
+    const restMax = maxBottomUp(arr, i + 1);
+    return arr[i] > restMax ? arr[i] : restMax;
+}
+
+console.log(maxBottomUp([3, 9, 2, 14, 6]));  // 14
+console.log(maxBottomUp([-8, -3, -10]));     // -3
+
+// Time Complexity: O(N) - linear traversal.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+> **Interactive animation:** `q-max-two-styles`
+
+2. Reverse an Integer's Digits Without Strings
+
+```text
+Given a non-negative integer n, return the integer formed by reversing its base-10 digits.
+Example: n = 1234 -> 4321
+```
+
+#### 1. Top-Down Accumulator Shift (`acc * 10 + n % 10`) **T(log10 N), S(log10 N)**
+
+Notice how cleanly Parameterized recursion solves this: shifting `acc` left by one decimal place and adding `n % 10` avoids needing to know how many digits remain!
+
+```python
+# Approach: Parameterized Decimal Accumulator
+# Contract: reverse_int(n, acc) reverses digits of n onto the right end of acc.
+def reverse_int(n, acc=0):
+    if n == 0:
+        return acc
+    return reverse_int(n // 10, acc * 10 + (n % 10))
+
+
+print(reverse_int(1234))  # 4321
+print(reverse_int(5070))  # 705
+
+# Time Complexity: O(D) where D is the number of decimal digits.
+# Space Complexity: O(D) - one stack frame per digit.
+```
+
+```javascript
+// Approach: Parameterized Decimal Accumulator
+function reverseInt(n, acc = 0) {
+    if (n === 0) return acc;
+    return reverseInt(Math.floor(n / 10), acc * 10 + (n % 10));
+}
+
+console.log(reverseInt(1234));  // 4321
+console.log(reverseInt(5070));  // 705
+
+// Time Complexity: O(D) - one frame per decimal digit.
+// Space Complexity: O(D) - stack depth equals digit count.
+```
+
+> **Interactive animation:** `q-reverse-int`
+
+---
+
+<a id="8-recursion-on-arrays-and-strings"></a>
+
+## 8. Recursion on Arrays & Strings
+
+### Theory
+
+- **Pointer Passing** `O(1) per call` <!-- great -->
+- **Slicing `arr[1:]`** `O(N^2) hidden trap!` <!-- bad -->
+- **Two-Pointer** `Shrink both ends` <!-- good -->
+
+Arrays and strings are contiguous sequences, so shrinking them recursively comes down to **narrowing index bounds** `(i)` or `(left, right)` rather than physically copying slices on every recursive call.
+
+1. **Never Slice Inside a Recursive Call Unless Necessary:** Writing `f(arr[1:])` or `f(s[1:-1])` copies `O(N)` characters on *every* frame, turning an `O(N)` algorithm into an accidental `O(N^2)` time and `O(N^2)` memory disaster. Pass integer indices `i` (or `left, right`) instead!
+2. **Single-Index Suffix Pattern `f(arr, i)`:** Represents the virtual subarray `arr[i:]`. Base case is `i == len(arr)` (empty suffix) or `i == len(arr) - 1` (single element).
+3. **Two-Pointer Converging Pattern `f(s, left, right)`:** Represents the virtual slice `s[left..right]`. Base case is `left >= right` (0 or 1 element left in the middle). Ideal for palindromes, in-place reversal, and binary search.
+4. **Immutable Strings vs Mutable Lists:** In Python and JavaScript, strings are immutable. When recursively building a modified string, collect characters into a list/array and `"".join(...)` once at the end, or return a built list — avoid repeated `s = s + ch` inside deep chains.
+
+#### The Hidden `O(N^2)` Slicing Trap vs Index Pointers
+
+```text
+BAD: Slicing copies every call             GOOD: Passing index `i` (zero copies)
+sum_slice([1,2,3,4])   copies 3 elems      sum_idx(arr, 0)   passes integer 0
+  sum_slice([2,3,4])   copies 2 elems        sum_idx(arr, 1) passes integer 1
+    sum_slice([3,4])   copies 1 elem           sum_idx(arr, 2) passes integer 2
+Total copied: N(N-1)/2 = O(N^2)!           Total work: N * O(1) = O(N)!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Reading a book with two bookmarks**
+>
+> If you want to check whether a chapter reads the same forwards and backwards, you do not photocopy the entire chapter minus the first and last page on every step (`s[1:-1]`). You move two bookmarks (`left` and `right`) inward on the **same** book.
+
+> **Interactive animation:** `rec-array-pointers`
+
+```python
+# Compare O(N) two-pointer recursion on strings (zero slicing)
+def is_palindrome(s, left=0, right=None):
+    if right is None:
+        right = len(s) - 1
+    # Base case: 0 or 1 character left in the middle
+    if left >= right:
+        return True
+    # Mismatch short-circuits immediately
+    if s[left] != s[right]:
+        return False
+    return is_palindrome(s, left + 1, right - 1)
+
+
+print(is_palindrome("racecar"))  # True
+print(is_palindrome("abba"))     # True
+print(is_palindrome("robot"))    # False
+```
+
+- **Strength — Index boundaries turn any slice view into O(1) state.** You also make the function ready for memoization using `(left, right)` integer keys.
+- **Weakness — Extra helper signature.** Public APIs usually take `(s)` rather than `(s, left, right)`, so wrap the index helper cleanly inside the outer function.
+
+> **Warning**
+>
+> In interviews, writing `s[1:]` in a recursive string function almost always triggers an immediate follow-up: *"What is the true time complexity of slicing on every call?"* Pass `(i)` or `(left, right)` from the start.
+
+### Questions
+
+1. Check Whether a String Is a Palindrome (Slicing vs Two-Pointer Indices)
+
+```text
+Given a string s, return True if s reads the same forward and backward, else False.
+Example: s = "madam" -> True; s = "hello" -> False
+```
+
+#### 1. Naive String Slicing **T(N^2), S(N^2)**
+
+Readable one-liner, but `s[1:-1]` allocates a fresh copy of length `N - 2, N - 4, ...` on every call.
+
+```python
+# Approach: Naive String Slicing (Anti-Pattern for Large Inputs)
+# Contract: is_pal_slice(s) returns True iff s is a palindrome.
+def is_pal_slice(s):
+    if len(s) <= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    # O(N) copy per recursive call -> O(N^2) total time & memory
+    return is_pal_slice(s[1:-1])
+
+
+print(is_pal_slice("madam"))  # True
+print(is_pal_slice("hello"))  # False
+
+# Time Complexity: O(N^2) - slicing copies O(N) chars across N/2 frames.
+# Space Complexity: O(N^2) - all live sliced copies sit on the call stack.
+```
+
+```javascript
+// Approach: Naive String Slicing (Anti-Pattern for Large Inputs)
+function isPalSlice(s) {
+    if (s.length <= 1) return true;
+    if (s[0] !== s[s.length - 1]) return false;
+    return isPalSlice(s.slice(1, -1));
+}
+
+console.log(isPalSlice("madam"));  // true
+console.log(isPalSlice("hello"));  // false
+
+// Time Complexity: O(N^2) - slicing copies substrings repeatedly.
+// Space Complexity: O(N^2) - copies held across N/2 active frames.
+```
+
+#### 2. Two-Pointer Index Recursion **T(N), S(N)**
+
+Passes `(left, right)` indices on the original string — zero allocations, strict `O(N)` time.
+
+```python
+# Approach: Two-Pointer Index Recursion (Optimal Recursive)
+# Contract: helper(l, r) returns True iff s[l..r] is a palindrome.
+def is_pal_indices(s):
+    def helper(l, r):
+        if l >= r:
+            return True
+        if s[l] != s[r]:
+            return False
+        return helper(l + 1, r - 1)
+
+    return helper(0, len(s) - 1)
+
+
+print(is_pal_indices("madam"))  # True
+print(is_pal_indices("hello"))  # False
+
+# Time Complexity: O(N) - compares at most N / 2 pairs in O(1) each.
+# Space Complexity: O(N) - N / 2 stack frames (no substring copies).
+```
+
+```javascript
+// Approach: Two-Pointer Index Recursion (Optimal Recursive)
+function isPalIndices(s) {
+    function helper(l, r) {
+        if (l >= r) return true;
+        if (s[l] !== s[r]) return false;
+        return helper(l + 1, r - 1);
+    }
+    return helper(0, s.length - 1);
+}
+
+console.log(isPalIndices("madam"));  // true
+console.log(isPalIndices("hello"));  // false
+
+// Time Complexity: O(N) - at most N / 2 constant-time comparisons.
+// Space Complexity: O(N) - stack depth N / 2.
+```
+
+> **Interactive animation:** `q-palindrome-compare`
+
+2. Remove All Adjacent Duplicate Characters Recursively (Index + Output Stack)
+
+```text
+Given a string s, remove every consecutive duplicate character so only one remains from each run.
+Example: s = "aaabbcddd" -> "abcd"
+```
+
+#### 1. Index-Driven Recursive Run Compression **T(N), S(N)**
+
+Walks index `i` across `s` without slicing, appending `s[i]` to a result list only when it differs from the previous character.
+
+```python
+# Approach: Index-Driven String Filtering
+# Contract: dedup_runs(s, i, out) appends non-repeating chars from s[i:] into out.
+def dedup_runs(s):
+    out = []
+
+    def walk(i):
+        if i == len(s):
+            return
+        if not out or out[-1] != s[i]:
+            out.append(s[i])
+        walk(i + 1)
+
+    walk(0)
+    return "".join(out)
+
+
+print(dedup_runs("aaabbcddd"))  # abcd
+print(dedup_runs("a"))          # a
+
+# Time Complexity: O(N) - visits each character once + single O(N) join.
+# Space Complexity: O(N) - recursion stack depth N + output buffer.
+```
+
+```javascript
+// Approach: Index-Driven String Filtering
+function dedupRuns(s) {
+    const out = [];
+    function walk(i) {
+        if (i === s.length) return;
+        if (out.length === 0 || out[out.length - 1] !== s[i]) {
+            out.push(s[i]);
+        }
+        walk(i + 1);
+    }
+    walk(0);
+    return out.join("");
+}
+
+console.log(dedupRuns("aaabbcddd"));  // abcd
+console.log(dedupRuns("a"));          // a
+
+// Time Complexity: O(N) - single pass with O(1) push and final join.
+// Space Complexity: O(N) - call stack depth N + output array.
+```
+
+> **Interactive animation:** `q-dedup-runs`
+
+---
+
+<a id="9-binary-branching-and-recursion-trees"></a>
+
+## 9. Binary Branching & Recursion Trees
+
+### Theory
+
+- **Calls per Frame** `2 or more (b >= 2)` <!-- ok -->
+- **Tree Width** `O(b^depth) — Time` <!-- bad -->
+- **Tree Height** `O(depth) — Space` <!-- great -->
+
+When a single frame makes **two or more** recursive calls (like `fib(n - 1) + fib(n - 2)`), execution no longer forms a straight chain — it explodes into a **Recursion Tree**. Understanding the difference between the **tree's total nodes** and its **maximum height** is the single most important insight for branching recursion.
+
+1. **Depth-First Exploration Order:** The CPU has only one call stack, so it **does NOT run both branches in parallel**. It fully explores the entire left subtree down to its leaves, unwinds back to the parent, and *only then* begins the right subtree!
+2. **Why Space Is Height, Not Total Nodes:** Once the left subtree finishes, every one of its stack frames is **popped and reclaimed** before the right subtree reuses that exact same stack memory. That is why Fibonacci takes `O(2^N)` **Time** (total nodes visited) yet only `O(N)` **Space** (tallest single path alive at once)!
+3. **Exponential Blowup (`b^d`):** Every extra level multiplies the number of calls by the branching factor `b`. At `b = 2` and `d = 40`, `2^40` is over **1 trillion calls** — completely unusable unless pruned or memoized.
+4. **Spotting Overlapping Subproblems Visually:** Drawing just 4 levels of `fib(5)` immediately reveals `fib(3)` computed twice and `fib(2)` computed three times — the visual trigger for Memoization (Topic 29).
+
+#### Depth-First Execution Order vs Simultaneous Stack Memory on `fib(4)`
+
+```text
+Recursion Tree (9 total calls = Time)      Max Stack Alive at Once (height = 4 = Space)
+              fib(4)                       1. [fib(4), fib(3), fib(2), fib(1)] -> depth 4
+             /      \                      2. fib(1) pops, fib(0) pushes -> depth 4
+         fib(3)     fib(2)                 3. left side of fib(4) ALL POPPED!
+         /    \     /    \                 4. Now [fib(4), fib(2), fib(1)] -> depth 3
+      fib(2) fib(1) f(1) f(0)              Notice: fib(3)'s frames are GONE when fib(2) runs!
+      /    \
+    f(1)  f(0)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Exploring a branching maze with one ball of string**
+>
+> The **total distance you walk** exploring every corridor is **Time (`O(2^N)`)**. The **longest piece of string** ever unrolled at one moment is **Space (`O(N)`)**, because you rewind the string back to every junction before walking down the next branch.
+
+> **Interactive animation:** `rec-binary-tree-calls`
+
+```python
+# Count exact recursive calls made by naive Fibonacci
+calls = 0
+
+def fib_count(n):
+    global calls
+    calls += 1
+    if n <= 1:
+        return n
+    return fib_count(n - 1) + fib_count(n - 2)
+
+
+for k in [4, 6, 10]:
+    calls = 0
+    val = fib_count(k)
+    print(f"fib({k}) = {val}, total calls = {calls}")
+# fib(4) = 3, total calls = 9
+# fib(6) = 8, total calls = 25
+# fib(10) = 55, total calls = 177
+```
+
+- **Strength — Natural expression of choice & decomposition.** Binary trees, subsets, divide-and-conquer, and recurrence definitions all branch cleanly.
+- **Weakness — Silent exponential explosion.** Calling the same subproblem twice (for example, writing `fast_pow(x, n//2) * fast_pow(x, n//2)` instead of storing `half`) destroys `O(log N)` performance and turns it into `O(N)`!
+
+> **Warning**
+>
+> **Never write `f(n // 2) * f(n // 2)`!** Calling a recursive function twice with identical arguments spawns two identical subtrees, doubling work at every level (`2^(log2 N) = N`). Always store `half = f(n // 2)` in a local variable first.
+
+### Questions
+
+1. Fibonacci Numbers — Naive Tree vs Linear Pair Recursion
+
+```text
+Compute the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
+Example: n = 7 -> 13
+```
+
+#### 1. Naive Binary Branching **T(2^N), S(N)**
+
+Directly translates the recurrence with two recursive calls per frame, creating `~1.618^N` calls.
+
+```python
+# Approach: Naive Binary Branching
+# Contract: fib_naive(n) returns the n-th Fibonacci number.
+def fib_naive(n):
+    if n <= 1:
+        return n
+    return fib_naive(n - 1) + fib_naive(n - 2)
+
+
+print(fib_naive(7))   # 13
+print(fib_naive(10))  # 55
+
+# Time Complexity: O(phi^N) (~1.618^N, bounded by O(2^N)) due to duplicate subtrees.
+# Space Complexity: O(N) - max stack depth along the left spine.
+```
+
+```javascript
+// Approach: Naive Binary Branching
+function fibNaive(n) {
+    if (n <= 1) return n;
+    return fibNaive(n - 1) + fibNaive(n - 2);
+}
+
+console.log(fibNaive(7));   // 13
+console.log(fibNaive(10));  // 55
+
+// Time Complexity: O(1.618^N) - exponential duplicate subproblems.
+// Space Complexity: O(N) - maximum recursion depth is N.
+```
+
+#### 2. Linear Pair-Returning Recursion **T(N), S(N)**
+
+Eliminates binary branching completely by having each call return **both** `(F(n), F(n - 1))` in one single downward chain!
+
+```python
+# Approach: Single-Branch Tuple Return
+# Contract: fib_pair(n) returns (F(n), F(n - 1)) in a single linear chain.
+def fib_fast_rec(n):
+    if n == 0:
+        return 0
+
+    def pair(k):
+        if k == 1:
+            return (1, 0)
+        prev, prev2 = pair(k - 1)
+        return (prev + prev2, prev)
+
+    return pair(n)[0]
+
+
+print(fib_fast_rec(7))   # 13
+print(fib_fast_rec(30))  # 832040
+
+# Time Complexity: O(N) - only 1 recursive call per frame!
+# Space Complexity: O(N) - linear call stack of depth N.
+```
+
+```javascript
+// Approach: Single-Branch Tuple Return
+function fibFastRec(n) {
+    if (n === 0) return 0;
+    function pair(k) {
+        if (k === 1) return [1, 0];
+        const [prev, prev2] = pair(k - 1);
+        return [prev + prev2, prev];
+    }
+    return pair(n)[0];
+}
+
+console.log(fibFastRec(7));   // 13
+console.log(fibFastRec(30));  // 832040
+
+// Time Complexity: O(N) - single recursive call per step.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+> **Interactive animation:** `q-fib-branch-vs-linear`
+
+2. Count Ways to Reach Bottom-Right of a Grid (Right or Down Only)
+
+```text
+Starting at (0, 0) in an m x n grid, you can move only Right or Down.
+Count the total unique paths to reach (m - 1, n - 1).
+Example: m = 3, n = 3 -> 6
+```
+
+#### 1. Pure Two-Branch Grid Recursion **T(2^(M+N)), S(M+N)**
+
+Every cell branches into `paths(r + 1, c)` (Down) and `paths(r, c + 1)` (Right), forming a binary recursion tree of depth `M + N - 2`.
+
+```python
+# Approach: Binary Branching Grid Recursion
+# Contract: grid_paths(r, c) returns unique paths from (r, c) to (m - 1, n - 1).
+def unique_paths_rec(m, n):
+    def dfs(r, c):
+        if r == m - 1 and c == n - 1:
+            return 1
+        if r >= m or c >= n:
+            return 0
+        return dfs(r + 1, c) + dfs(r, c + 1)
+
+    return dfs(0, 0)
+
+
+print(unique_paths_rec(3, 3))  # 6
+print(unique_paths_rec(2, 4))  # 4
+
+# Time Complexity: O(2^(M + N)) - binary branching along path length M + N - 2.
+# Space Complexity: O(M + N) - max call stack depth is M + N - 1.
+```
+
+```javascript
+// Approach: Binary Branching Grid Recursion
+function uniquePathsRec(m, n) {
+    function dfs(r, c) {
+        if (r === m - 1 && c === n - 1) return 1;
+        if (r >= m || c >= n) return 0;
+        return dfs(r + 1, c) + dfs(r, c + 1);
+    }
+    return dfs(0, 0);
+}
+
+console.log(uniquePathsRec(3, 3));  // 6
+console.log(uniquePathsRec(2, 4));  // 4
+
+// Time Complexity: O(2^(M + N)) - explores every path without caching.
+// Space Complexity: O(M + N) - stack depth equals path length.
+```
+
+> **Interactive animation:** `q-grid-paths-tree`
+
+---
+
+<a id="10-time-and-space-complexity-of-recursion"></a>
+
+## 10. Time & Space Complexity of Recursion
+
+### Theory
+
+- **Time Formula** `Sum of work over all calls` <!-- great -->
+- **Space Formula** `Max stack depth * frame size` <!-- great -->
+- **Quick Shortcut** `Branches^Depth * Work` <!-- good -->
+
+You do not need heavy calculus to calculate the Time and Space complexity of 95% of recursive algorithms. Two visual rules over the **Recursion Tree** handle almost every problem you will ever encounter.
+
+1. **Universal Time Formula:** `Total Time = Sum over every node in the recursion tree of (local non-recursive work done inside that node)`. When every node does the same `O(W)` work, this simplifies cleanly to **`Total Nodes × O(W)`**.
+2. **Universal Space Formula:** `Total Auxiliary Space = (Maximum Root-to-Leaf Depth of the Recursion Tree) × (Local Memory Allocated per Frame) + (Any Shared Structures like Memo Tables)`. Remember: sibling branches **reuse** stack memory!
+3. **The 5 Classic Complexity Shapes to Memorize:**
+   - **Shrink by 1, 1 branch** (`T(n) = T(n-1) + O(1)`): `N` nodes, depth `N` → **Time `O(N)`, Space `O(N)`**.
+   - **Shrink by half, 1 branch** (`T(n) = T(n/2) + O(1)`): `log N` nodes, depth `log N` → **Time `O(log N)`, Space `O(log N)`** (Binary Search, Fast Power).
+   - **Shrink by half, 2 branches, `O(1)` work** (`T(n) = 2T(n/2) + O(1)`): `2N - 1` nodes, depth `log N` → **Time `O(N)`, Space `O(log N)`** (Balanced Binary Tree traversal).
+   - **Shrink by half, 2 branches, `O(n)` work** (`T(n) = 2T(n/2) + O(n)`): `log N` levels × `O(N)` work per level → **Time `O(N log N)`, Space `O(N)` or `O(log N)`** (Merge Sort).
+   - **Shrink by 1, `b` branches, `O(1)` work** (`T(n) = b·T(n-1) + O(1)`): `O(b^N)` nodes, depth `N` → **Time `O(b^N)`, Space `O(N)`** (Subsets, Fibonacci).
+4. **Watch Out for Hidden Per-Node Work:** Copying a `path` of length `N` at every leaf of a subset tree multiplies `2^N` leaves by `O(N)` copy work → `O(N · 2^N)` time! Always check whether the work happens at **every node** or **only at the leaves**.
+
+#### Reading Time & Space Straight Off a Recursion Tree
+
+```text
+Merge Sort: T(N) = 2*T(N/2) + O(N)
+Level 0:            [   N   ]                  -> work = N
+                   /         \
+Level 1:       [ N/2 ]     [ N/2 ]             -> work = N/2 + N/2 = N
+               /    \       /    \
+Level 2:    [N/4]  [N/4] [N/4]  [N/4]          -> work = 4 * N/4 = N
+   ...
+Level logN: [1] [1] ... [1] (N leaves)         -> work = N
+
+Number of levels = log2(N) + 1
+Work per level   = N
+Total Time       = N * log2(N) = O(N log N)!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Paying a company of contractors**
+>
+> **Time Complexity** is the company's total payroll across every contractor who ever worked (every node in the org chart). **Space Complexity** is the number of chairs needed along the deepest chain of command currently on a phone call at the same instant.
+
+> **Interactive animation:** `rec-complexity-tree`
+
+```python
+# Compare call counts across the 4 fundamental recurrence shapes for N = 16
+def count_linear(n):
+    return 1 if n <= 1 else 1 + count_linear(n - 1)
+
+def count_log(n):
+    return 1 if n <= 1 else 1 + count_log(n // 2)
+
+def count_tree_linear(n):
+    return 1 if n <= 1 else 1 + count_tree_linear(n // 2) + count_tree_linear(n // 2)
+
+def count_exp(n):
+    return 1 if n <= 1 else 1 + count_exp(n - 1) + count_exp(n - 1)
+
+
+n = 16
+print("T(n-1)      calls:", count_linear(n))       # T(n-1)      calls: 16
+print("T(n/2)      calls:", count_log(n))          # T(n/2)      calls: 5
+print("2*T(n/2)    calls:", count_tree_linear(n))  # 2*T(n/2)    calls: 31
+print("2*T(n-1)    calls:", count_exp(n))          # 2*T(n-1)    calls: 65535
+```
+
+- **Strength — Visual tree summing works even when Master Theorem does not apply.** Uneven splits like `T(n) = T(n-1) + T(n-2)` or pruning trees can still be estimated cleanly by counting nodes per level.
+- **Weakness — Forgetting hidden work inside built-ins.** Slicing, string concatenation, or copying a subset inside a base case can quietly add a factor of `N`.
+
+> **Interview**
+>
+> Always state **both** Time and Space cleanly and mention **whether Space includes output storage**: *"Time is `O(N · 2^N)` because there are `2^N` subsets and copying each takes up to `O(N)`. Auxiliary stack space is `O(N)` (excluding the `O(N · 2^N)` output list)."*
+
+### Questions
+
+1. Identify Time & Space Complexity of Tricky Double-Call Bug
+
+```text
+Compare two recursive implementations of finding the maximum of arr[l..r]:
+(a) Calling helper twice on the same subrange by mistake vs
+(b) Splitting into left half [l..mid] and right half [mid+1..r].
+Example: arr = [5, 1, 9, 3, 7, 2, 8, 4] -> 9
+```
+
+#### 1. Divide-and-Conquer Halving `2*T(N/2) + O(1)` **T(N), S(log N)**
+
+Each call splits the range in half and does `O(1)` comparison on return. Total nodes across the tree is `2N - 1 = O(N)`, and tree height is `O(log N)` — strictly better stack space than linear `O(N)` recursion!
+
+```python
+# Approach: Balanced Divide-and-Conquer Max
+# Recurrence: T(N) = 2*T(N/2) + O(1) -> Time O(N), Stack Space O(log N).
+def max_dnc(arr, l=0, r=None):
+    if r is None:
+        r = len(arr) - 1
+    if l == r:
+        return arr[l]
+    mid = (l + r) // 2
+    left_max = max_dnc(arr, l, mid)
+    right_max = max_dnc(arr, mid + 1, r)
+    return left_max if left_max > right_max else right_max
+
+
+print(max_dnc([5, 1, 9, 3, 7, 2, 8, 4]))  # 9
+
+# Time Complexity: O(N) - total tree nodes = 2N - 1, O(1) work per node.
+# Space Complexity: O(log N) - balanced recursion tree has logarithmic height!
+```
+
+```javascript
+// Approach: Balanced Divide-and-Conquer Max
+function maxDnc(arr, l = 0, r = arr.length - 1) {
+    if (l === r) return arr[l];
+    const mid = Math.floor((l + r) / 2);
+    const leftMax = maxDnc(arr, l, mid);
+    const rightMax = maxDnc(arr, mid + 1, r);
+    return leftMax > rightMax ? leftMax : rightMax;
+}
+
+console.log(maxDnc([5, 1, 9, 3, 7, 2, 8, 4]));  // 9
+
+// Time Complexity: O(N) - visits 2N - 1 tree nodes, O(1) each.
+// Space Complexity: O(log N) - call stack height is log2(N).
+```
+
+> **Interactive animation:** `q-complexity-dnc-max`
+
+2. Count Total Nodes vs Maximum Stack Depth Dynamically
+
+```text
+Instrument a branching function T(n) = T(n - 1) + T(n - 2) to measure both
+total calls (Time proxy) and peak simultaneous call stack depth (Space proxy) for n = 5.
+Example: n = 5 -> (value=5, total_calls=15, max_depth=5)
+```
+
+#### 1. Depth-and-Call Instrumented Runner **T(2^N), S(N)**
+
+Tracks `cur_depth` going down and updates `max_depth` on entry, proving experimentally that `max_depth = N` even while `total_calls` grows exponentially.
+
+```python
+# Approach: Runtime Instrumentation of Calls vs Peak Stack Depth
+# Goal: Verify experimentally why Time = O(2^N) while Space = O(N).
+def measure_fib(n):
+    stats = {"calls": 0, "max_depth": 0}
+
+    def fib(k, depth):
+        stats["calls"] += 1
+        if depth > stats["max_depth"]:
+            stats["max_depth"] = depth
+        if k <= 1:
+            return k
+        return fib(k - 1, depth + 1) + fib(k - 2, depth + 1)
+
+    val = fib(n, 1)
+    return val, stats["calls"], stats["max_depth"]
+
+
+print(measure_fib(5))   # (5, 15, 5)
+print(measure_fib(8))   # (21, 67, 8)
+
+# Time Complexity: O(1.618^N) - total_calls grows exponentially.
+# Space Complexity: O(N) - max_depth stays strictly equal to N!
+```
+
+```javascript
+// Approach: Runtime Instrumentation of Calls vs Peak Stack Depth
+function measureFib(n) {
+    const stats = { calls: 0, maxDepth: 0 };
+    function fib(k, depth) {
+        stats.calls++;
+        if (depth > stats.maxDepth) stats.maxDepth = depth;
+        if (k <= 1) return k;
+        return fib(k - 1, depth + 1) + fib(k - 2, depth + 1);
+    }
+    const val = fib(n, 1);
+    return [val, stats.calls, stats.maxDepth];
+}
+
+console.log(measureFib(5));  // [ 5, 15, 5 ]
+console.log(measureFib(8));  // [ 21, 67, 8 ]
+
+// Time Complexity: O(1.618^N) - exponential calls.
+// Space Complexity: O(N) - peak active depth equals N.
+```
+
+> **Interactive animation:** `q-measure-calls-depth`
+
+<a id="unit-3"></a>
+
+## Unit 3 — Everyday Recursive Patterns & Data Structures
+
+Apply the Leap of Faith and visual models to the three places recursion shines daily: Linked Lists, Binary Trees, and Divide & Conquer — plus practical debugging habits.
+
+---
+
+<a id="11-linked-list-recursion"></a>
+
+## 11. Recursion on Linked Lists
+
+### Theory
+
+- **Definition** `Head + Smaller List` <!-- great -->
+- **Base Case** `node is None` <!-- good -->
+- **Key Trick** `Rewire on unwind` <!-- great -->
+
+A singly linked list is a **recursive data structure by definition**: a linked list is either `None` (empty) or a `Node(val, next)` where `next` is itself the head of a smaller linked list.
+
+1. **The Linked-List Box-Reduction Lens:** Treat `head` as the single node you own and `head.next` as an already-handled smaller linked list.
+2. **Pre-Work vs Post-Work on Lists:** Reading or searching forward uses **Pre-Work** (inspect `head`, then recurse on `head.next`). Reversing links or deleting from the back uses **Post-Work** (dive to the tail first, then rewire pointers as the call stack unwinds).
+3. **Return the (Possibly New) Head Contract:** Whenever a recursive list function can insert, delete, or reverse nodes, define its contract as **`f(head) -> new_head_of_modified_sublist`** and always assign `head.next = f(head.next)`. That single habit handles head-deletion and pointer rewiring with zero special cases!
+4. **Watch the Stack Limit:** Linked lists are linear chains, so recursion depth is `O(N)`. Fine for `N <= 1000` (or interviews), but switch to iterative two-pointer loops for production lists with `100,000+` nodes.
+
+#### Pointer Rewiring on Unwind: Reversing `1 -> 2 -> 3`
+
+```text
+1. Dive to tail:  reverse(1) -> reverse(2) -> reverse(3) returns new_head = 3
+2. Unwind at 2:   2.next is 3. Set 3.next = 2, and 2.next = None.  Now: 3 -> 2 -> None
+3. Unwind at 1:   1.next is 2. Set 2.next = 1, and 1.next = None.  Now: 3 -> 2 -> 1 -> None
+4. Return new_head = 3 all the way up!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Turning around a conga line**
+>
+> Everyone has their hands on the shoulders of the person ahead. Instead of shuffling seats, you tap the person in front until the message reaches the leader at the end. Then, one by one walking backward, each person tells the person ahead of them: *"Turn around and grab MY shoulders, and I'll let go of yours."*
+
+> **Interactive animation:** `rec-linked-list-reverse`
+
+```python
+# Clean recursive linked-list node helper + remove all occurrences of val
+class ListNode:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def from_list(arr):
+    head = None
+    for x in reversed(arr):
+        head = ListNode(x, head)
+    return head
+
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+
+# Contract: remove_val(head, val) returns new head with all `val` nodes removed
+def remove_val(head, val):
+    if head is None:
+        return None
+    head.next = remove_val(head.next, val)
+    return head.next if head.val == val else head
+
+
+print(to_list(remove_val(from_list([1, 2, 6, 3, 6]), 6)))  # [1, 2, 3]
+```
+
+- **Strength — Eliminates dummy-node & prev-pointer gymnastics.** Assigning `head.next = f(head.next)` makes deletion, merging, and reversal remarkably short.
+- **Weakness — `O(N)` stack space.** Unlike iterative `O(1)` pointer loops, recursive list processing consumes `O(N)` stack frames.
+
+> **Tip**
+>
+> In recursive linked-list reversal (`head.next.next = head; head.next = None`), **never forget `head.next = None`**. Omitting it leaves a 2-node cycle between the original first two nodes (`1 <-> 2`)!
+
+### Questions
+
+1. Reverse a Singly Linked List Recursively
+
+```text
+Given the head of a singly linked list, reverse the list and return its new head.
+Example: 1 -> 2 -> 3 -> 4 -> None  ==>  4 -> 3 -> 2 -> 1 -> None
+```
+
+#### 1. Post-Work Pointer Rewiring **T(N), S(N)**
+
+Trusts `reverse_list(head.next)` to reverse the tail and return the final `new_head`, then flips `head.next`'s pointer back to `head` and detaches `head.next`.
+
+```python
+# Approach: Post-Work Recursive Pointer Rewiring
+# Contract: reverse_list(head) reverses the list starting at head and returns new head.
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def reverse_list(head):
+    # Base case: empty list or single node is already reversed
+    if head is None or head.next is None:
+        return head
+    # Leap of faith: reverse everything after head
+    new_head = reverse_list(head.next)
+    # Flip the link right after head to point backward, then sever old forward link
+    head.next.next = head
+    head.next = None
+    return new_head
+
+
+# Build 1 -> 2 -> 3 -> 4 and reverse
+h = Node(1, Node(2, Node(3, Node(4))))
+rev = reverse_list(h)
+out = []
+while rev:
+    out.append(rev.val)
+    rev = rev.next
+print(out)  # [4, 3, 2, 1]
+
+# Time Complexity: O(N) - visits each node once on descent and once on unwind.
+# Space Complexity: O(N) - N stack frames on the call stack.
+```
+
+```javascript
+// Approach: Post-Work Recursive Pointer Rewiring
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function reverseList(head) {
+    if (!head || !head.next) return head;
+    const newHead = reverseList(head.next);
+    head.next.next = head;
+    head.next = null;
+    return newHead;
+}
+
+const h = new Node(1, new Node(2, new Node(3, new Node(4))));
+let rev = reverseList(h);
+const out = [];
+while (rev) {
+    out.push(rev.val);
+    rev = rev.next;
+}
+console.log(out);  // [ 4, 3, 2, 1 ]
+
+// Time Complexity: O(N) - each node processed once.
+// Space Complexity: O(N) - call stack holds N frames.
+```
+
+> **Interactive animation:** `q-reverse-linked-list`
+
+2. Merge Two Sorted Linked Lists
+
+```text
+Given heads of two sorted linked lists l1 and l2, merge them into one sorted linked list
+by splicing existing nodes and return the merged head.
+Example: l1 = [1, 3, 5], l2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]
+```
+
+#### 1. Recursive Head Selection **T(M + N), S(M + N)**
+
+Whichever head has the smaller value becomes the merged head; its `.next` is recursively assigned to the merge of the remaining nodes!
+
+```python
+# Approach: Recursive Smaller-Head Splice
+# Contract: merge_two(l1, l2) returns head of sorted merged list of l1 and l2.
+class Node:
+    def __init__(self, val, nxt=None):
+        self.val = val
+        self.next = nxt
+
+
+def merge_two(l1, l2):
+    if l1 is None:
+        return l2
+    if l2 is None:
+        return l1
+    if l1.val <= l2.val:
+        l1.next = merge_two(l1.next, l2)
+        return l1
+    l2.next = merge_two(l1, l2.next)
+    return l2
+
+
+a = Node(1, Node(3, Node(5)))
+b = Node(2, Node(4, Node(6)))
+m = merge_two(a, b)
+res = []
+while m:
+    res.append(m.val)
+    m = m.next
+print(res)  # [1, 2, 3, 4, 5, 6]
+
+# Time Complexity: O(M + N) - advances one node per call until one list empties.
+# Space Complexity: O(M + N) - recursion stack depth up to M + N.
+```
+
+```javascript
+// Approach: Recursive Smaller-Head Splice
+class Node {
+    constructor(val, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function mergeTwo(l1, l2) {
+    if (!l1) return l2;
+    if (!l2) return l1;
+    if (l1.val <= l2.val) {
+        l1.next = mergeTwo(l1.next, l2);
+        return l1;
+    }
+    l2.next = mergeTwo(l1, l2.next);
+    return l2;
+}
+
+const a = new Node(1, new Node(3, new Node(5)));
+const b = new Node(2, new Node(4, new Node(6)));
+let m = mergeTwo(a, b);
+const res = [];
+while (m) {
+    res.push(m.val);
+    m = m.next;
+}
+console.log(res);  // [ 1, 2, 3, 4, 5, 6 ]
+
+// Time Complexity: O(M + N) - every node visited once.
+// Space Complexity: O(M + N) - call stack depth up to M + N.
+```
+
+> **Interactive animation:** `q-merge-sorted-lists`
+
+---
+
+<a id="12-binary-tree-recursion"></a>
+
+## 12. Recursion on Binary Trees
+
+### Theory
+
+- **Natural Fit** `Tree = Root + Left + Right` <!-- great -->
+- **Stack Space** `O(H) — log N balanced, N skewed` <!-- good -->
+- **Two Patterns** `Top-Down vs Bottom-Up` <!-- great -->
+
+Binary trees are the native playground of recursion. Every single binary tree problem boils down to one of **two mental templates**: **Top-Down** (pass info down from parent to children) or **Bottom-Up** (ask left and right children for answers, combine at the parent, and return upward).
+
+1. **The Three DFS Visit Slots Around Two Calls:** Every node has three moments you can do work:
+   - **Pre-order** (before left & right): root-first actions (cloning a tree, passing path sums downward).
+   - **In-order** (between left & right): yields sorted order on a Binary Search Tree (BST).
+   - **Post-order** (after left & right): bottom-up aggregation (height, size, sum, deleting children before parent).
+2. **Base Case Discipline:** Almost every tree function starts with `if node is None: return <identity>` where the identity matches your operation (`0` for count/height/sum, `True` for boolean validity, `float("-inf")` for max).
+3. **Top-Down Mental Model:** *"What information does a child need from its ancestors?"* Example: checking BST validity passes `(low, high)` bounds down; Path Sum passes `remaining_target` down.
+4. **Bottom-Up Mental Model:** *"If my left subtree tells me X and my right subtree tells me Y, how do I compute my own answer?"* Example: `height(node) = 1 + max(height(left), height(right))`.
+
+#### Pre-Order vs In-Order vs Post-Order on One Tree
+
+```text
+        4
+       / \          Pre-order  (Root, L, R): 4, 2, 1, 3, 6
+      2   6         In-order   (L, Root, R): 1, 2, 3, 4, 6  (sorted for BST!)
+     / \            Post-order (L, R, Root): 1, 3, 2, 6, 4  (children before parent)
+    1   3
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — A corporate hierarchy report**
+>
+> **Top-down** is the CEO emailing a budget limit down to VPs who forward adjusted limits to managers. **Bottom-up** is asking *"How many total engineers are under you?"* — every manager asks their two leads, adds `1` for themselves, and sends one integer upward.
+
+> **Interactive animation:** `rec-tree-traversals`
+
+```python
+# Three DFS traversals differ by moving ONE single line!
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def traverse(node, pre, ino, post):
+    if node is None:
+        return
+    pre.append(node.val)                # Pre-order slot
+    traverse(node.left, pre, ino, post)
+    ino.append(node.val)                # In-order slot
+    traverse(node.right, pre, ino, post)
+    post.append(node.val)               # Post-order slot
+
+
+root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+pre, ino, post = [], [], []
+traverse(root, pre, ino, post)
+print("Pre: ", pre)   # Pre:  [4, 2, 1, 3, 6]
+print("In:  ", ino)   # In:   [1, 2, 3, 4, 6]
+print("Post:", post)  # Post: [1, 3, 2, 6, 4]
+```
+
+- **Strength — Cleanest possible tree algorithms.** Tree traversals, inversion, symmetry, and subtree queries take 4–8 lines of crystal-clear code.
+- **Weakness — Skewed trees degrade stack space to `O(N)`.** Always analyze space as `O(H)` (tree height), noting `O(log N)` balanced vs `O(N)` worst-case skewed.
+
+> **Key idea**
+>
+> Whenever you face a Binary Tree problem, immediately ask: **"Is this Top-Down (ancestors inform children) or Bottom-Up (children report to parent)?"** Answering that single question writes 80% of the code for you.
+
+### Questions
+
+1. Maximum Depth of a Binary Tree (Bottom-Up vs Top-Down)
+
+```text
+Given the root of a binary tree, return its maximum depth (number of nodes along the longest
+path from root down to the farthest leaf).
+Example: [3, 9, 20, null, null, 15, 7] -> 3
+```
+
+#### 1. Bottom-Up Functional Return **T(N), S(H)**
+
+Each node asks left and right for their heights and returns `1 + max(left_h, right_h)`.
+
+```python
+# Approach: Bottom-Up Post-Order Aggregation
+# Contract: max_depth_bu(node) returns max depth of subtree rooted at node.
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def max_depth_bu(node):
+    if node is None:
+        return 0
+    return 1 + max(max_depth_bu(node.left), max_depth_bu(node.right))
+
+
+tree = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
+print(max_depth_bu(tree))  # 3
+print(max_depth_bu(None))  # 0
+
+# Time Complexity: O(N) - visits every node once.
+# Space Complexity: O(H) - call stack height H (log N balanced, N skewed).
+```
+
+```javascript
+// Approach: Bottom-Up Post-Order Aggregation
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function maxDepthBU(node) {
+    if (!node) return 0;
+    return 1 + Math.max(maxDepthBU(node.left), maxDepthBU(node.right));
+}
+
+const tree = new TreeNode(3, new TreeNode(9), new TreeNode(20, new TreeNode(15), new TreeNode(7)));
+console.log(maxDepthBU(tree));  // 3
+console.log(maxDepthBU(null));  // 0
+
+// Time Complexity: O(N) - visits each node once.
+// Space Complexity: O(H) - recursion depth equals tree height.
+```
+
+#### 2. Top-Down Parameterized Depth Passing **T(N), S(H)**
+
+Passes the current `depth` downward and updates `best` whenever a node is visited.
+
+```python
+# Approach: Top-Down Pre-Order Parameter Passing
+# Goal: Carry current depth downward and record the deepest node seen.
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def max_depth_td(root):
+    best = 0
+
+    def dfs(node, depth):
+        nonlocal best
+        if node is None:
+            return
+        if depth > best:
+            best = depth
+        dfs(node.left, depth + 1)
+        dfs(node.right, depth + 1)
+
+    dfs(root, 1)
+    return best
+
+
+tree = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
+print(max_depth_td(tree))  # 3
+
+# Time Complexity: O(N) - visits every node once.
+# Space Complexity: O(H) - stack height H.
+```
+
+```javascript
+// Approach: Top-Down Pre-Order Parameter Passing
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function maxDepthTD(root) {
+    let best = 0;
+    function dfs(node, depth) {
+        if (!node) return;
+        if (depth > best) best = depth;
+        dfs(node.left, depth + 1);
+        dfs(node.right, depth + 1);
+    }
+    dfs(root, 1);
+    return best;
+}
+
+const tree = new TreeNode(3, new TreeNode(9), new TreeNode(20, new TreeNode(15), new TreeNode(7)));
+console.log(maxDepthTD(tree));  // 3
+
+// Time Complexity: O(N) - visits each node once.
+// Space Complexity: O(H) - call stack height H.
+```
+
+> **Interactive animation:** `q-tree-max-depth`
+
+2. Check If a Binary Tree Has a Root-to-Leaf Path Sum
+
+```text
+Given a binary tree and an integer target_sum, return True if there exists a root-to-leaf
+path whose node values add up to target_sum.
+Example: tree = [5, 4, 8, 11, null, 13, 4], target = 20 -> True (5 -> 4 -> 11)
+```
+
+#### 1. Top-Down Remaining-Target Subtraction **T(N), S(H)**
+
+Subtracts `node.val` from `rem` on the way down. Crucially, checks the base case strictly at a **leaf** (`node.left is None and node.right is None`), never at a `None` child!
+
+```python
+# Approach: Top-Down Target Reduction
+# Contract: has_path_sum(node, rem) returns True iff a leaf path in node sums to rem.
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def has_path_sum(node, rem):
+    if node is None:
+        return False
+    rem -= node.val
+    # Must stop ONLY at an actual leaf (both children None)
+    if node.left is None and node.right is None:
+        return rem == 0
+    return has_path_sum(node.left, rem) or has_path_sum(node.right, rem)
+
+
+t = TreeNode(5, TreeNode(4, TreeNode(11)), TreeNode(8, TreeNode(13), TreeNode(4)))
+print(has_path_sum(t, 20))  # True
+print(has_path_sum(t, 9))   # False (5 -> 4 is not a leaf!)
+
+# Time Complexity: O(N) - visits each node at most once.
+# Space Complexity: O(H) - call stack depth H.
+```
+
+```javascript
+// Approach: Top-Down Target Reduction
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function hasPathSum(node, rem) {
+    if (!node) return false;
+    rem -= node.val;
+    if (!node.left && !node.right) return rem === 0;
+    return hasPathSum(node.left, rem) || hasPathSum(node.right, rem);
+}
+
+const t = new TreeNode(5, new TreeNode(4, new TreeNode(11)), new TreeNode(8, new TreeNode(13), new TreeNode(4)));
+console.log(hasPathSum(t, 20));  // true
+console.log(hasPathSum(t, 9));   // false
+
+// Time Complexity: O(N) - visits each node at most once.
+// Space Complexity: O(H) - recursion depth equals tree height.
+```
+
+> **Interactive animation:** `q-tree-path-sum`
+
+---
+
+<a id="13-divide-and-conquer-fundamentals"></a>
+
+## 13. Divide & Conquer Fundamentals
+
+### Theory
+
+- **Phase 1** `Divide into disjoint pieces` <!-- great -->
+- **Phase 2** `Conquer independently` <!-- good -->
+- **Phase 3** `Combine results` <!-- good -->
+
+**Divide & Conquer (D&C)** splits a problem into **disjoint** (non-overlapping) smaller subproblems of roughly equal size, solves each independently using recursion, and combines their answers. Because subproblems do not overlap, D&C avoids exponential blowup and typically achieves `O(log N)` or `O(N log N)` speed!
+
+1. **Divide:** Partition the input into two (or `k`) strictly smaller, **non-overlapping** regions (for example, split `arr[lo..hi]` at `mid = (lo + hi) // 2`).
+2. **Conquer:** Solve each piece recursively using the Leap of Faith until pieces hit the trivial base case (`lo >= hi` — 0 or 1 element).
+3. **Combine:** Merge the sub-answers into the answer for the full region. Where the heavy work lives tells you the flavor of D&C:
+   - **Work in Combine (Post-Work):** Merge Sort does `O(1)` split and `O(N)` merge on unwind.
+   - **Work in Divide (Pre-Work):** QuickSort does `O(N)` partition on descent and `O(1)` combine.
+   - **Discard One Half (Decrease & Conquer):** Binary Search and Fast Exponentiation recurse on **only one** subproblem, cutting work to `O(log N)`.
+4. **D&C vs Dynamic Programming:** D&C subproblems are **independent/disjoint** (left half of an array never shares elements with the right half). DP subproblems **overlap** (like `fib(n-1)` and `fib(n-2)` both needing `fib(n-3)`).
+
+#### Divide & Conquer Architecture: Merge Sort on `[38, 27, 43, 10]`
+
+```text
+Divide (split at mid)             Conquer (base = len 1)        Combine (merge sorted)
+[38, 27, 43, 10]                                                [10, 27, 38, 43]
+   /         \                                                     /         \
+[38, 27]   [43, 10]                                          [27, 38]      [10, 43]
+ /    \     /    \                                            /    \        /    \
+[38]  [27] [43]  [10]  ------->  each is sorted  ---------> [38]  [27]    [43]  [10]
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Counting votes across a country**
+>
+> You do not ship every paper ballot to one desk. Each precinct counts its own ballots in parallel (Divide & Conquer), reports a single regional total up to the state, and the state simply adds the regional totals (Combine).
+
+> **Interactive animation:** `rec-divide-and-conquer`
+
+```python
+# Classic Decrease & Conquer: Recursive Binary Search
+def binary_search(arr, target, lo=0, hi=None):
+    if hi is None:
+        hi = len(arr) - 1
+    if lo > hi:
+        return -1
+    mid = lo + (hi - lo) // 2
+    if arr[mid] == target:
+        return mid
+    if arr[mid] < target:
+        return binary_search(arr, target, mid + 1, hi)
+    return binary_search(arr, target, lo, mid - 1)
+
+
+nums = [3, 9, 14, 21, 35, 48, 62]
+print(binary_search(nums, 35))  # 4
+print(binary_search(nums, 20))  # -1
+```
+
+- **Strength — Turns quadratic `O(N^2)` tasks into `O(N log N)` or `O(log N)`.** Balanced halving also keeps the call stack shallow (`O(log N)` frames — even for 1 billion elements, `log2(10^9) ≈ 30` frames!).
+- **Weakness — Unbalanced splits hurt.** If a partition splits `N` into `1` and `N - 1` (like worst-case QuickSort), stack depth degrades from `O(log N)` to `O(N)`.
+
+> **Key idea**
+>
+> Because `log2(1,000,000,000) ≈ 30`, balanced Divide & Conquer recursion **almost never overflows the call stack** in practice — 30 stack frames is tiny!
+
+### Questions
+
+1. Merge Sort — Classic Split-Solve-Combine
+
+```text
+Sort an array of integers in ascending order using recursive Merge Sort.
+Example: [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]
+```
+
+#### 1. Top-Down Recursive Merge Sort **T(N log N), S(N)**
+
+Splits `[lo..hi]` at `mid`, trusts recursive calls to sort left and right halves, and merges two sorted halves in `O(N)` linear time.
+
+```python
+# Approach: Divide & Conquer Merge Sort
+# Contract: merge_sort(arr) returns a new sorted list containing arr's elements.
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr[:]
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+
+def merge(left, right):
+    out = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    out.extend(left[i:])
+    out.extend(right[j:])
+    return out
+
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10]))  # [3, 9, 10, 27, 38, 43, 82]
+
+# Time Complexity: O(N log N) - log N levels, O(N) total merge work per level.
+# Space Complexity: O(N) - temporary merge buffers + O(log N) stack frames.
+```
+
+```javascript
+// Approach: Divide & Conquer Merge Sort
+function merge(left, right) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+        if (left[i] <= right[j]) out.push(left[i++]);
+        else out.push(right[j++]);
+    }
+    return out.concat(left.slice(i), right.slice(j));
+}
+
+function mergeSort(arr) {
+    if (arr.length <= 1) return arr.slice();
+    const mid = Math.floor(arr.length / 2);
+    return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));
+}
+
+console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));  // [ 3, 9, 10, 27, 38, 43, 82 ]
+
+// Time Complexity: O(N log N) - guaranteed even on already-sorted or reverse input.
+// Space Complexity: O(N) - merge arrays plus O(log N) recursion stack.
+```
+
+> **Interactive animation:** `q-merge-sort-dnc`
+
+2. Find First Position of Target in a Sorted Array with Duplicates
+
+```text
+Given a sorted array with possible duplicate values and a target, find the leftmost (first)
+index of target using recursive Divide & Conquer, or return -1 if not found.
+Example: arr = [1, 2, 2, 2, 3, 4], target = 2 -> 1
+```
+
+#### 1. Recursive Left-Bias Binary Search **T(log N), S(log N)**
+
+When `arr[mid] == target`, records `mid` as a candidate and keeps searching the left half `[lo..mid - 1]` to see if an even earlier occurrence exists.
+
+```python
+# Approach: Recursive Left-Biased Binary Search
+# Contract: search(lo, hi, best) returns leftmost index of target in arr[lo..hi] or best.
+def first_position(arr, target):
+    def search(lo, hi, best):
+        if lo > hi:
+            return best
+        mid = lo + (hi - lo) // 2
+        if arr[mid] == target:
+            return search(lo, mid - 1, mid)
+        if arr[mid] < target:
+            return search(mid + 1, hi, best)
+        return search(lo, mid - 1, best)
+
+    return search(0, len(arr) - 1, -1)
+
+
+print(first_position([1, 2, 2, 2, 3, 4], 2))  # 1
+print(first_position([1, 2, 2, 2, 3, 4], 5))  # -1
+
+# Time Complexity: O(log N) - discards half the search space each call.
+# Space Complexity: O(log N) - logarithmic recursion depth.
+```
+
+```javascript
+// Approach: Recursive Left-Biased Binary Search
+function firstPosition(arr, target) {
+    function search(lo, hi, best) {
+        if (lo > hi) return best;
+        const mid = lo + Math.floor((hi - lo) / 2);
+        if (arr[mid] === target) return search(lo, mid - 1, mid);
+        if (arr[mid] < target) return search(mid + 1, hi, best);
+        return search(lo, mid - 1, best);
+    }
+    return search(0, arr.length - 1, -1);
+}
+
+console.log(firstPosition([1, 2, 2, 2, 3, 4], 2));  // 1
+console.log(firstPosition([1, 2, 2, 2, 3, 4], 5));  // -1
+
+// Time Complexity: O(log N) - halves interval every call.
+// Space Complexity: O(log N) - call stack height is log2(N).
+```
+
+> **Interactive animation:** `q-first-pos-bsearch`
+
+---
+
+<a id="14-common-recursion-bugs-and-debugging-tips"></a>
+
+## 14. Common Recursion Bugs, Debugging Tips & Tracing Tricks
+
+### Theory
+
+- **Bug #1** `Missing / skipped base case` <!-- bad -->
+- **Bug #2** `Shared mutable reference` <!-- bad -->
+- **Best Debug Tool** `Depth-indented trace log` <!-- great -->
+
+Almost every recursion bug falls into one of **six recurring failure modes**. Knowing them by name — plus a 3-line indented trace logger — cuts debugging time from 30 minutes to 30 seconds.
+
+1. **Bug 1 — Skipped Base Case (Jumping Right Past Zero):** Checking `if n == 0` while stepping by `n - 2` on an odd `n` (`3 -> 1 -> -1 -> -3 -> ...`) causes infinite recursion. Always prefer inequality guards (`if n <= 0`) when decrementing!
+2. **Bug 2 — Forgetting `return` on the Recursive Call:** Writing `solve(n - 1)` instead of `return solve(n - 1)` computes the right answer in the child frame and then throws it in the trash, returning `None` / `undefined` to the caller!
+3. **Bug 3 — Shared Mutable Reference Aliasing (`result.append(path)`):** Pushing the live `path` list into `result` stores a *reference* to the same list that later gets popped empty during backtracking — leaving `result` full of `[[], [], []]`. Always snapshot a copy: `result.append(path[:])` (Python) or `result.push([...path])` (JS)!
+4. **Bug 4 — Mutable Default Argument Trap (Python):** Writing `def f(x, seen=[])` shares that single list across *all future top-level calls*! Always write `seen=None` and initialize `if seen is None: seen = []`.
+5. **Bug 5 — Non-Shrinking Progress (`mid` Stuck in Binary Search / Cycles in Graphs):** Recursing on `(lo, mid)` when `mid == hi`, or visiting a cyclic graph without a `visited` set, repeats the same state forever.
+6. **Bug 6 — The Indented Trace Logger Technique:** Add a `depth=0` parameter and print `"  " * depth + f"-> f({state})"` on entry and `"  " * depth + f"<- {ans}"` before returning. In 3 seconds, your terminal draws the exact call stack and return flow!
+
+#### The 60-Second Recursion Debugging Checklist
+
+```text
+When a recursive function breaks, check in this exact order:
+  1. Does it crash with RecursionError?  -> Check base case (<= vs ==) & strict shrinking.
+  2. Does it return None / undefined?    -> Check missing `return` keyword before recursive call.
+  3. Are collected lists all empty []?   -> Check missing copy: path[:] or [...path].
+  4. Wrong answer on small N = 2 or 3?   -> Add 2 indented print lines (entry & exit) and run N = 3.
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Putting a tiny GPS tracker on one parcel**
+>
+> Never try to debug recursion on an input of size 50. Shrink the input to `N = 2` or `N = 3`, print every entry and exit indented by `depth`, and the exact frame where reality diverges from your contract jumps straight off the screen.
+
+> **Interactive animation:** `rec-debug-bugs`
+
+```python
+# Reusable 6-line debug tracer decorator for ANY recursive function!
+def trace(fn):
+    depth = 0
+    def wrapper(*args):
+        nonlocal depth
+        indent = "| " * depth
+        print(f"{indent}-> {fn.__name__}{args}")
+        depth += 1
+        res = fn(*args)
+        depth -= 1
+        print(f"{indent}<- {res}")
+        return res
+    return wrapper
+
+
+@trace
+def gcd(a, b):
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+
+print("Answer:", gcd(48, 18))
+# -> gcd(48, 18)
+# | -> gcd(18, 12)
+# | | -> gcd(12, 6)
+# | | | -> gcd(6, 0)
+# | | | <- 6
+# | | <- 6
+# | <- 6
+# <- 6
+# Answer: 6
+```
+
+- **Strength — Indented tracing makes invisible stack frames visible.** You immediately spot skipped base cases, duplicated states, and missing returns.
+- **Weakness — Tracing large inputs floods stdout.** Always test on the smallest failing case (`N = 0, 1, 2, 3`).
+
+> **Warning**
+>
+> **Snapshot bug #3 is the #1 interview bug in Backtracking.** Train muscle memory: whenever you save a mutable `path` into `results`, type `path.copy()` / `path[:]` / `[...path]` automatically without even thinking.
+
+### Questions
+
+1. Spot & Fix the Three Classic Bugs in a Recursive Subsets Builder
+
+```text
+A buggy function tries to collect all subsets of [1, 2] using a shared `path` list,
+but it returns [[], [], [], []] instead of [[], [2], [1], [1, 2]].
+Fix the aliasing bug and verify all subsets are preserved independently.
+```
+
+#### 1. Copy Snapshot vs Aliasing Reference **T(N * 2^N), S(N)**
+
+Demonstrates why `res.append(path)` corrupts all stored subsets once `path.pop()` unwinds, and how `res.append(path[:])` fixes it cleanly.
+
+```python
+# Approach: Proper Snapshot Copy on Base Case
+# Buggy version did: res.append(path) -> stores 4 references to the SAME list!
+def subsets_fixed(nums):
+    res = []
+    path = []
+
+    def dfs(i):
+        if i == len(nums):
+            # Snapshot a fresh copy so later path.pop() cannot mutate saved answers
+            res.append(path[:])
+            return
+        # Exclude nums[i]
+        dfs(i + 1)
+        # Include nums[i], explore, then undo
+        path.append(nums[i])
+        dfs(i + 1)
+        path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsets_fixed([1, 2]))  # [[], [2], [1], [1, 2]]
+
+# Time Complexity: O(N * 2^N) - 2^N subsets, each copied in O(N).
+# Space Complexity: O(N) - recursion depth N + shared path list.
+```
+
+```javascript
+// Approach: Proper Snapshot Copy on Base Case
+function subsetsFixed(nums) {
+    const res = [];
+    const path = [];
+    function dfs(i) {
+        if (i === nums.length) {
+            res.push([...path]);
+            return;
+        }
+        dfs(i + 1);
+        path.push(nums[i]);
+        dfs(i + 1);
+        path.pop();
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsFixed([1, 2]));  // [ [], [ 2 ], [ 1 ], [ 1, 2 ] ]
+
+// Time Complexity: O(N * 2^N) - 2^N leaves with O(N) spread copy.
+// Space Complexity: O(N) - stack depth N + shared path array.
+```
+
+> **Interactive animation:** `q-bug-aliasing-fix`
+
+2. Fix a Skipped-Base-Case Infinite Recursion in Step-2 Countdown
+
+```text
+Given an integer n (even or odd), return the sum of every second positive integer
+starting at n: n + (n - 2) + (n - 4) + ... while > 0.
+Example: n = 6 -> 6 + 4 + 2 = 12; n = 5 -> 5 + 3 + 1 = 9
+```
+
+#### 1. Inequality Guard `n <= 0` Instead of Exact `n == 0` **T(N), S(N)**
+
+Exact equality `n == 0` works for `n = 6` (`6 -> 4 -> 2 -> 0`) but explodes on `n = 5` (`5 -> 3 -> 1 -> -1 -> -3 -> ...`). Guarding `n <= 0` safely handles both parities and negative inputs.
+
+```python
+# Approach: Defensive Inequality Base Case
+# Contract: step2_sum(n) returns n + (n-2) + ... for all positive terms.
+def step2_sum(n):
+    # Safe inequality guard prevents skipping past 0 on odd numbers
+    if n <= 0:
+        return 0
+    return n + step2_sum(n - 2)
+
+
+print(step2_sum(6))   # 12
+print(step2_sum(5))   # 9
+print(step2_sum(-3))  # 0
+
+# Time Complexity: O(N) - roughly N / 2 calls.
+# Space Complexity: O(N) - stack depth ceil(N / 2).
+```
+
+```javascript
+// Approach: Defensive Inequality Base Case
+function step2Sum(n) {
+    if (n <= 0) return 0;
+    return n + step2Sum(n - 2);
+}
+
+console.log(step2Sum(6));   // 12
+console.log(step2Sum(5));   // 9
+console.log(step2Sum(-3));  // 0
+
+// Time Complexity: O(N) - N / 2 recursive calls.
+// Space Complexity: O(N) - stack depth ceil(N / 2).
+```
+
+> **Interactive animation:** `q-bug-base-guard`
+
+---
+
+<a id="15-basic-recap"></a>
+
+## 15. Basic Recap
+
+### Theory
+
+- **Level 1 Done** `14 Core Topics` <!-- great -->
+- **Toolkit Ready** `4 Visual Lenses + 5-Step Blueprint` <!-- good -->
+
+You now have every fundamental mental model required to read, design, analyze, and debug everyday recursive code without ever getting tangled in manual frame unrolling.
+
+#### Core Takeaways to Carry Into Advanced
+
+1. **Self-Similarity & Contract First:** Every recursive function needs a one-sentence contract, at least one base case, and a recursive step that makes strict progress toward that base case.
+2. **Call Stack Mechanics:** Winding pushes frames (Pre-Work); unwinding pops frames in LIFO order (Post-Work). Peak stack depth determines **Space**, while total frames × per-frame work determines **Time**.
+3. **The Leap of Faith:** Never simulate 8 nested levels in your head while designing — trust that `f(smaller)` obeys its contract, and verify only the current layer plus the base case.
+4. **Pick the Right Visual Lens:** Draw **Call Stack Boxes** for linear order & debugging, **Recursion Trees** for branching & complexity, **Decision Trees** for choices & backtracking, and **Box Reduction** for linked lists & induction.
+5. **Follow the 5-Step Blueprint:** Contract → Draw `N = 2..3` → All Base Cases → Pre/Recurse/Post Recurrence → Verify Termination, Mutation & Complexity.
+6. **Top-Down vs Bottom-Up:** Pass state down (Parameterized) when accumulating paths or building tail recursion; return values up (Functional) when computing aggregates, counts, or memoizable DP states.
+7. **Everyday Hygiene:** Pass indices `(i)` or `(l, r)` instead of slicing `O(N^2)` copies; snapshot mutable paths (`path[:]`); guard base cases with inequalities (`<=`); and use an indented trace logger whenever stuck.
+
+#### You Can Now Confidently
+
+1. Trace exact Pre-Work vs Post-Work execution order and explain why a `O(2^N)` branching tree still uses only `O(N)` call-stack space.
+2. Solve linear, array, string, linked-list, binary-tree, and divide-and-conquer recursion problems cleanly in Python and JavaScript.
+3. Estimate Time and Space complexity directly from a recursion tree and catch the 6 most common recursion bugs on sight.
+4. Step directly into **Advanced** (Topics 16–43) to master Backtracking decision trees, Graph/Tree DP, Memoization, Tail Call Optimization, Trampolines, and full pattern-recognition playbooks.
+
+---
+
+<a id="advanced"></a>
+
+## Advanced
+
+Master every major recursion family and production technique: Backtracking decision trees, Graph/Tree DP, Recursive Descent parsing, Memoization-to-DP conversion, Tail Call Optimization, CPS/Trampolines, iterative stack conversion, plus a complete Visual Gallery, Cheat Sheet, and Decision Playbook.
+
+<a id="unit-4"></a>
+
+## Unit 4 — Decision Trees & Backtracking Mastery
+
+Learn to model combinatorial search as a state-space tree with the universal Choose → Explore → Unchoose skeleton, pruning, and deduplication invariants.
+
+---
+
+<a id="16-the-backtracking-mental-model"></a>
+
+## 16. The Backtracking Mental Model: Choose, Explore, Unchoose
+
+### Theory
+
+- **Core Skeleton** `Choose -> Explore -> Unchoose` <!-- great -->
+- **Key Speedup** `Prune invalid branches early` <!-- great -->
+- **Memory** `Shared mutable path O(depth)` <!-- good -->
+
+**Backtracking** is depth-first search over an implicit **Decision (State-Space) Tree** where you build a candidate solution one choice at a time and immediately **abandon ("prune")** any branch that cannot possibly lead to a valid answer.
+
+1. **The Universal 3-Line Backtracking Heartbeat:**
+   - **Choose (Pre-Work):** Commit one candidate decision to the shared `state` / `path` (e.g., `path.append(x)` or mark `used[i] = True`).
+   - **Explore (Recurse):** Recurse deeper to make the next decision.
+   - **Unchoose (Post-Work):** Undo the exact mutation you made (`path.pop()` or `used[i] = False`) so the next sibling branch sees a clean state!
+2. **Proactive vs Reactive Pruning:**
+   - **Reactive pruning** recurses first and checks `if invalid: return` at the top of the child frame.
+   - **Proactive pruning** checks `if is_valid(choice):` *before* making the recursive call — saving millions of useless stack frame pushes in dense search spaces like Sudoku and N-Queens.
+3. **Mutable Shared State vs Immutable Copies:** Passing `path + [x]` copies the whole list on every node (clean, zero unchoose needed, but `O(depth)` extra allocation per node). Mutating one shared `path` with `append`/`pop` is faster and only copies at valid leaves (`res.append(path[:])`).
+4. **The Three Questions That Design Any Backtracking Function:**
+   - **What is a valid goal state (leaf)?** (When do we record a snapshot?)
+   - **What choices are legal from the current state?** (Loop bounds + pruning constraints)
+   - **What state changes on Choose and must be restored on Unchoose?** (Keep the undo mirror 100% symmetric!)
+
+#### State-Space Tree vs Call Stack During Backtracking
+
+```text
+Choose -> Explore -> Unchoose on choices [A, B] of length 2:
+              []                     Call stack only holds ONE active branch at a time:
+           /      \                  1. push A -> [A]
+        [A]        [B]               2. push A -> [A, A] (record!) -> pop A -> [A]
+       /   \      /   \              3. push B -> [A, B] (record!) -> pop B -> [A]
+    [A,A] [A,B] [B,A] [B,B]          4. pop A  -> []  (clean slate for [B] branch!)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Trying keys on a locked corridor of doors**
+>
+> You walk through door #1 leaving a chalk mark (`Choose`), explore rooms behind it (`Explore`), and when you hit a dead end you walk back out and **erase the chalk mark** (`Unchoose`) before trying door #2 so the hallway looks untouched.
+
+> **Interactive animation:** `rec-backtracking-cycle`
+
+```python
+# Canonical Choose -> Explore -> Unchoose template: all length-k strings from alphabet
+def k_length_words(chars, k):
+    res = []
+    path = []
+
+    def backtrack():
+        if len(path) == k:
+            res.append("".join(path))
+            return
+        for ch in chars:
+            path.append(ch)     # 1. Choose
+            backtrack()         # 2. Explore
+            path.pop()          # 3. Unchoose
+
+    backtrack()
+    return res
+
+
+print(k_length_words(["a", "b"], 2))  # ['aa', 'ab', 'ba', 'bb']
+```
+
+- **Strength — Solves NP-hard search problems cleanly when `N` is small (`N <= 20–30`).** Pruning often reduces astronomical search trees by orders of magnitude.
+- **Weakness — Easy to forget one piece of Unchoose.** Forgetting to unmark a `visited` flag or restore a counter silently corrupts all subsequent sibling branches.
+
+> **Key idea**
+>
+> **Symmetry Rule:** Every mutation written *above* the recursive call MUST have its exact inverse written *below* the recursive call in reverse order.
+
+### Questions
+
+1. Binary Strings Without Consecutive Ones (Reactive vs Proactive Pruning)
+
+```text
+Given an integer n, return all binary strings of length n that do NOT contain "11".
+Example: n = 3 -> ["000", "001", "010", "100", "101"]
+```
+
+#### 1. Reactive Pruning (Check After Recursing) **T(N * F(N)), S(N)**
+
+Generates both `'0'` and `'1'` branches unconditionally, rejecting `"11"` inside the child frame's base guard.
+
+```python
+# Approach: Reactive Backtracking (Prune Inside Child)
+# Contract: dfs(path) collects valid length-n strings with no adjacent '1's.
+def no_consec_ones_reactive(n):
+    res = []
+    path = []
+
+    def dfs():
+        # Reactive guard: reject invalid state after entering the frame
+        if len(path) >= 2 and path[-1] == "1" and path[-2] == "1":
+            return
+        if len(path) == n:
+            res.append("".join(path))
+            return
+        for bit in ("0", "1"):
+            path.append(bit)
+            dfs()
+            path.pop()
+
+    dfs()
+    return res
+
+
+print(no_consec_ones_reactive(3))  # ['000', '001', '010', '100', '101']
+
+# Time Complexity: O(N * Fib(N + 2)) - still pushes invalid child frames before returning.
+# Space Complexity: O(N) - path and call stack depth N.
+```
+
+```javascript
+// Approach: Reactive Backtracking (Prune Inside Child)
+function noConsecOnesReactive(n) {
+    const res = [];
+    const path = [];
+    function dfs() {
+        if (path.length >= 2 && path[path.length - 1] === "1" && path[path.length - 2] === "1") return;
+        if (path.length === n) {
+            res.push(path.join(""));
+            return;
+        }
+        for (const bit of ["0", "1"]) {
+            path.push(bit);
+            dfs();
+            path.pop();
+        }
+    }
+    dfs();
+    return res;
+}
+
+console.log(noConsecOnesReactive(3));  // [ '000', '001', '010', '100', '101' ]
+
+// Time Complexity: O(N * Fib(N + 2)) - enters invalid leaves before rejecting.
+// Space Complexity: O(N) - stack depth N.
+```
+
+#### 2. Proactive Pruning (Guard Before Recursing) **T(N * F(N)), S(N)**
+
+Only explores `'1'` when the previous character is not `'1'`, eliminating every invalid stack frame before it is ever allocated!
+
+```python
+# Approach: Proactive Backtracking (Prune Before Pushing Frame)
+# Contract: dfs(prev_one) extends path only with legal next bits.
+def no_consec_ones_proactive(n):
+    res = []
+    path = []
+
+    def dfs(prev_one):
+        if len(path) == n:
+            res.append("".join(path))
+            return
+        # '0' is always legal
+        path.append("0")
+        dfs(False)
+        path.pop()
+        # Proactively skip '1' if previous bit was already '1'
+        if not prev_one:
+            path.append("1")
+            dfs(True)
+            path.pop()
+
+    dfs(False)
+    return res
+
+
+print(no_consec_ones_proactive(3))  # ['000', '001', '010', '100', '101']
+
+# Time Complexity: O(N * Fib(N + 2)) - zero wasted invalid frames pushed!
+# Space Complexity: O(N) - call stack depth is N.
+```
+
+```javascript
+// Approach: Proactive Backtracking (Prune Before Pushing Frame)
+function noConsecOnesProactive(n) {
+    const res = [];
+    const path = [];
+    function dfs(prevOne) {
+        if (path.length === n) {
+            res.push(path.join(""));
+            return;
+        }
+        path.push("0");
+        dfs(false);
+        path.pop();
+        if (!prevOne) {
+            path.push("1");
+            dfs(true);
+            path.pop();
+        }
+    }
+    dfs(false);
+    return res;
+}
+
+console.log(noConsecOnesProactive(3));  // [ '000', '001', '010', '100', '101' ]
+
+// Time Complexity: O(N * Fib(N + 2)) - visits only valid prefixes.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-proactive-vs-reactive`
+
+---
+
+<a id="17-subsets-and-power-set-patterns"></a>
+
+## 17. Subsets & Include/Exclude Decision Trees
+
+### Theory
+
+- **Total Subsets** `2^N` <!-- ok -->
+- **Tree Shape A** `Pick / Not-Pick Binary Tree` <!-- great -->
+- **Tree Shape B** `Start-Index For-Loop Tree` <!-- great -->
+
+Generating subsets (the power set) is the **atom of combinatorial recursion**. There are **two equivalent mental models** — learning both unlocks every downstream Combinations, Partitioning, and Knapsack problem.
+
+1. **Mental Model A — Include / Exclude (Pick vs Skip) Binary Tree:** At index `i`, make a binary decision about `nums[i]`: either **include** it in `path` or **exclude** it. Every leaf at `i == len(nums)` is one complete subset (`2^N` leaves). Best when translating directly into **0/1 Knapsack DP**.
+2. **Mental Model B — Start-Index For-Loop Tree:** At `dfs(start)`, record `path[:]` at **every node** (not just leaves!), then loop `j` from `start` to `n - 1` to pick the *next* element to append, recursing with `dfs(j + 1)`. Every node in the tree is a distinct subset. Best when **deduplicating duplicates** or enforcing **fixed-size combinations**.
+3. **Handling Duplicate Elements (`Subsets II`):** If `nums = [1, 2, 2]`, naive branching produces `[1, 2]` twice. The airtight fix has two lines:
+   - **Sort `nums` first** so identical elements are adjacent.
+   - **Skip same-level duplicates:** inside the for-loop, `if j > start and nums[j] == nums[j - 1]: continue`! Why `j > start` (and NOT `j > 0`)? Because picking the second `2` at a **deeper level** (`[2, 2]`) is allowed (`j == start`), whereas starting a **sibling branch** at the *same level* with the same value (`j > start`) would duplicate the exact subtree we just explored!
+
+#### Comparing Both Subset Trees on `[1, 2]`
+
+```text
+Model A: Pick / Skip (answers at leaves)      Model B: Start-Index Loop (answers at ALL nodes)
+                i=0, []                                        []
+              /         \                                    /    \
+       pick 1            skip 1                           [1]      [2]
+         [1]               []                              |
+       /     \           /    \                         [1, 2]
+   pick 2  skip 2    pick 2  skip 2
+   [1, 2]   [1]       [2]     []              Notice: Only 4 nodes total vs 7 in Model A!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Building a pizza topping order**
+>
+> **Model A (Pick/Skip)** walks down the menu asking *"Yes or No?"* for each topping one by one. **Model B (Start-Index)** says *"Here is a valid pizza as-is; optionally add one more topping listed *after* your last chosen topping so you never build `{pepperoni, mushroom}` and `{mushroom, pepperoni}` twice."*
+
+> **Interactive animation:** `rec-subsets-two-trees`
+
+```python
+# Model B (Start-Index) cleanly handles duplicates with `if j > start and nums[j] == nums[j-1]`
+def subsets_with_dup(nums):
+    nums = sorted(nums)
+    res, path = [], []
+
+    def dfs(start):
+        res.append(path[:])
+        for j in range(start, len(nums)):
+            # Skip duplicate value at the SAME decision level
+            if j > start and nums[j] == nums[j - 1]:
+                continue
+            path.append(nums[j])
+            dfs(j + 1)
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsets_with_dup([1, 2, 2]))  # [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+```
+
+- **Strength — Start-index guarantees unordered uniqueness without sets.** Passing `j + 1` enforces sorted index order (`i1 < i2 < ...`) so permutations of the same subset never arise.
+- **Weakness — Forgetting to sort before applying the `j > start` rule.** Duplicate skipping relies completely on equal values sitting next to each other.
+
+> **Interview**
+>
+> When explaining `if j > start and nums[j] == nums[j - 1]: continue`, always say the magic phrase: **"This skips duplicate choices at the *same tree level* while still allowing duplicate elements along the *same root-to-leaf path*."**
+
+### Questions
+
+1. Generate All Subsets of Distinct Integers (Pick/Skip vs Start-Index)
+
+```text
+Given an array of distinct integers nums, return all possible subsets (the power set).
+Example: nums = [1, 2, 3] -> [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
+```
+
+#### 1. Pick / Not-Pick Binary Decision Tree **T(N * 2^N), S(N)**
+
+Makes an explicit include/exclude decision at each index `i`, recording snapshots only at leaves (`i == len(nums)`).
+
+```python
+# Approach: Binary Pick / Skip Decision Tree
+# Contract: dfs(i) explores both excluding and including nums[i].
+def subsets_pick_skip(nums):
+    res, path = [], []
+
+    def dfs(i):
+        if i == len(nums):
+            res.append(path[:])
+            return
+        # Choice 1: Include nums[i]
+        path.append(nums[i])
+        dfs(i + 1)
+        path.pop()
+        # Choice 2: Exclude nums[i]
+        dfs(i + 1)
+
+    dfs(0)
+    return res
+
+
+print(subsets_pick_skip([1, 2, 3]))
+# [[1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []]
+
+# Time Complexity: O(N * 2^N) - 2^N leaves, O(N) copy per leaf.
+# Space Complexity: O(N) - recursion depth N + shared path.
+```
+
+```javascript
+// Approach: Binary Pick / Skip Decision Tree
+function subsetsPickSkip(nums) {
+    const res = [], path = [];
+    function dfs(i) {
+        if (i === nums.length) {
+            res.push([...path]);
+            return;
+        }
+        path.push(nums[i]);
+        dfs(i + 1);
+        path.pop();
+        dfs(i + 1);
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsPickSkip([1, 2, 3]));
+// [ [ 1, 2, 3 ], [ 1, 2 ], [ 1, 3 ], [ 1 ], [ 2, 3 ], [ 2 ], [ 3 ], [] ]
+
+// Time Complexity: O(N * 2^N) - copies each of 2^N subsets.
+// Space Complexity: O(N) - stack depth N.
+```
+
+#### 2. Start-Index For-Loop Tree **T(N * 2^N), S(N)**
+
+Records `path[:]` at every node and loops over candidate indices `start..n-1` — fewer total frames and directly extensible to duplicates and fixed-size combinations.
+
+```python
+# Approach: Start-Index For-Loop Tree
+# Contract: dfs(start) records current subset and extends with elements from start onward.
+def subsets_loop(nums):
+    res, path = [], []
+
+    def dfs(start):
+        res.append(path[:])
+        for j in range(start, len(nums)):
+            path.append(nums[j])
+            dfs(j + 1)
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsets_loop([1, 2, 3]))
+# [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
+
+# Time Complexity: O(N * 2^N) - 2^N tree nodes total, O(N) copy each.
+# Space Complexity: O(N) - call stack depth N.
+```
+
+```javascript
+// Approach: Start-Index For-Loop Tree
+function subsetsLoop(nums) {
+    const res = [], path = [];
+    function dfs(start) {
+        res.push([...path]);
+        for (let j = start; j < nums.length; j++) {
+            path.push(nums[j]);
+            dfs(j + 1);
+            path.pop();
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsLoop([1, 2, 3]));
+// [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 3 ], [ 1, 3 ], [ 2 ], [ 2, 3 ], [ 3 ] ]
+
+// Time Complexity: O(N * 2^N) - 2^N nodes, O(N) copy each.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-subsets-compare`
+
+---
+
+<a id="18-combinations-and-target-sum-patterns"></a>
+
+## 18. Combinations & Target-Sum Patterns
+
+### Theory
+
+- **Order Matters?** `No (use start index)` <!-- great -->
+- **Reuse Same Element?** `dfs(j) vs dfs(j + 1)` <!-- great -->
+- **Early Pruning** `Sort + break when val > rem` <!-- good -->
+
+Combinations and Target-Sum problems are controlled variations of the **Start-Index For-Loop Tree** with just **three dial settings** you flip depending on the problem constraints:
+
+1. **Dial 1 — Unlimited Reuse vs Single Use:**
+   - **Unlimited reuse** (`Combination Sum I`, coin change): recurse with **`dfs(j, rem - nums[j])`** (stay at index `j` so you can pick `nums[j]` again, while still forbidding earlier indices `< j` so `[2, 3]` and `[3, 2]` are not duplicated!).
+   - **Single use per element** (`Combination Sum II`, `k`-combinations): recurse with **`dfs(j + 1, rem - nums[j])`** (advance past `j`).
+2. **Dial 2 — Duplicates in Input Array:** If input has duplicate numbers and output must contain unique combinations only, **sort first** and add `if j > start and nums[j] == nums[j - 1]: continue`.
+3. **Dial 3 — Aggressive Early Pruning (Sort + `break`):**
+   - For **Target Sum** with positive numbers: sort `candidates` first. Inside the loop, as soon as `candidates[j] > rem`, **`break`** (not just `continue`!) because every later candidate is even larger!
+   - For **Fixed-Size `k` Combinations** (`1..n`): stop the loop when fewer elements remain than you still need: `need = k - len(path)`, so `j` only needs to run up to `n - need + 1`!
+
+#### The 3 Combination Dial Settings at a Glance
+
+```text
+Problem Variant               Next Index   Duplicate Guard?             Early Prune
+1. Choose k from 1..n         j + 1        No                           j <= n - (k - len(path)) + 1
+2. Unlimited target sum       j            No (distinct candidates)     sort + break if val > rem
+3. Single-use target sum      j + 1        Yes (sort + j > start)       sort + break if val > rem
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Making exact change from sorted coin trays**
+>
+> You inspect coin trays from smallest to largest (`start` moves right, never left). For unlimited coins, you can keep dipping into the current tray (`j`). The instant a tray's coin value exceeds your remaining change (`coin > rem`), you stop looking at all larger trays immediately (`break`).
+
+> **Interactive animation:** `rec-combination-sum-prune`
+
+```python
+# Fixed-size k combinations from 1..n with upper-bound pruning
+def combine_k(n, k):
+    res, path = [], []
+
+    def dfs(start):
+        need = k - len(path)
+        if need == 0:
+            res.append(path[:])
+            return
+        # Prune: must leave at least `need` numbers from j..n inclusive
+        limit = n - need + 1
+        for j in range(start, limit + 1):
+            path.append(j)
+            dfs(j + 1)
+            path.pop()
+
+    dfs(1)
+    return res
+
+
+print(combine_k(4, 2))  # [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+```
+
+- **Strength — One single 10-line template solves an entire family of LeetCode/interview problems.** Changing `j` vs `j + 1` and adding one `break` handles every variant.
+- **Weakness — `break` pruning fails if negative numbers exist.** Only `break` on `val > rem` when all remaining candidates are strictly non-negative!
+
+> **Warning**
+>
+> Always verify whether candidates are guaranteed **positive**. If negative numbers are allowed, a larger prefix could later be brought back down by a negative number — so `val > rem` pruning would wrongly discard valid answers!
+
+### Questions
+
+1. Combination Sum (Unlimited Reuse) & Combination Sum II (Single Use + Duplicates)
+
+```text
+Given positive candidates and a target:
+(a) Combination Sum I: candidates are distinct and each may be used unlimited times.
+(b) Combination Sum II: candidates may contain duplicates and each element used at most once.
+Example (a): candidates = [2, 3, 6, 7], target = 7 -> [[2, 2, 3], [7]]
+Example (b): candidates = [10, 1, 2, 7, 6, 1, 5], target = 8 -> [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]
+```
+
+#### 1. Unlimited Reuse (`dfs(j, rem - c)`) **T(N^(T/M)), S(T/M)**
+
+Sorts candidates so `if c > rem: break` cuts dead subtrees instantly, and passes `j` (not `j + 1`) to allow reusing the same coin.
+
+```python
+# Approach: Sorted Start-Index Backtracking (Unlimited Reuse)
+# Contract: dfs(start, rem) collects combinations from candidates[start:] summing to rem.
+def combination_sum_unlimited(candidates, target):
+    candidates = sorted(candidates)
+    res, path = [], []
+
+    def dfs(start, rem):
+        if rem == 0:
+            res.append(path[:])
+            return
+        for j in range(start, len(candidates)):
+            val = candidates[j]
+            if val > rem:
+                break  # All remaining candidates are >= val > rem
+            path.append(val)
+            dfs(j, rem - val)  # Stay at j to allow unlimited reuse
+            path.pop()
+
+    dfs(0, target)
+    return res
+
+
+print(combination_sum_unlimited([2, 3, 6, 7], 7))  # [[2, 2, 3], [7]]
+
+# Time Complexity: O(N^(T / M + 1)) worst-case where T = target, M = min(candidates).
+# Space Complexity: O(T / M) - max depth occurs picking the smallest candidate repeatedly.
+```
+
+```javascript
+// Approach: Sorted Start-Index Backtracking (Unlimited Reuse)
+function combinationSumUnlimited(candidates, target) {
+    const nums = [...candidates].sort((a, b) => a - b);
+    const res = [], path = [];
+    function dfs(start, rem) {
+        if (rem === 0) {
+            res.push([...path]);
+            return;
+        }
+        for (let j = start; j < nums.length; j++) {
+            if (nums[j] > rem) break;
+            path.push(nums[j]);
+            dfs(j, rem - nums[j]);
+            path.pop();
+        }
+    }
+    dfs(0, target);
+    return res;
+}
+
+console.log(combinationSumUnlimited([2, 3, 6, 7], 7));  // [ [ 2, 2, 3 ], [ 7 ] ]
+
+// Time Complexity: O(N^(T / M + 1)) where M = min(candidates).
+// Space Complexity: O(T / M) - recursion depth bounded by target / min_val.
+```
+
+#### 2. Single Use With Duplicate Skipping (`dfs(j + 1, rem - c)`) **T(2^N), S(N)**
+
+Flips two dials: advances to `j + 1` (single use) and skips same-level duplicates (`j > start and nums[j] == nums[j - 1]`).
+
+```python
+# Approach: Sorted Start-Index Backtracking (Single Use + Level Dedup)
+# Contract: dfs(start, rem) finds unique single-use subsets summing to rem.
+def combination_sum_unique(candidates, target):
+    nums = sorted(candidates)
+    res, path = [], []
+
+    def dfs(start, rem):
+        if rem == 0:
+            res.append(path[:])
+            return
+        for j in range(start, len(nums)):
+            if j > start and nums[j] == nums[j - 1]:
+                continue  # Skip duplicate choice at same level
+            if nums[j] > rem:
+                break
+            path.append(nums[j])
+            dfs(j + 1, rem - nums[j])  # Advance j + 1 for single use
+            path.pop()
+
+    dfs(0, target)
+    return res
+
+
+print(combination_sum_unique([10, 1, 2, 7, 6, 1, 5], 8))
+# [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]
+
+# Time Complexity: O(N * 2^N) worst-case (significantly faster with sorting + pruning).
+# Space Complexity: O(N) - max recursion depth is N.
+```
+
+```javascript
+// Approach: Sorted Start-Index Backtracking (Single Use + Level Dedup)
+function combinationSumUnique(candidates, target) {
+    const nums = [...candidates].sort((a, b) => a - b);
+    const res = [], path = [];
+    function dfs(start, rem) {
+        if (rem === 0) {
+            res.push([...path]);
+            return;
+        }
+        for (let j = start; j < nums.length; j++) {
+            if (j > start && nums[j] === nums[j - 1]) continue;
+            if (nums[j] > rem) break;
+            path.push(nums[j]);
+            dfs(j + 1, rem - nums[j]);
+            path.pop();
+        }
+    }
+    dfs(0, target);
+    return res;
+}
+
+console.log(combinationSumUnique([10, 1, 2, 7, 6, 1, 5], 8));
+// [ [ 1, 1, 6 ], [ 1, 2, 5 ], [ 1, 7 ], [ 2, 6 ] ]
+
+// Time Complexity: O(N * 2^N) worst-case, heavily pruned in practice.
+// Space Complexity: O(N) - call stack depth up to N.
+```
+
+> **Interactive animation:** `q-comb-sum-dials`
+
+---
+
+<a id="19-permutations-and-swapping-trees"></a>
+
+## 19. Permutations: Visited Array vs In-Place Swapping
+
+### Theory
+
+- **Total Permutations** `N! (factorial)` <!-- bad -->
+- **Order Matters?** `Yes (loop from 0, NOT start)` <!-- great -->
+- **Two Styles** `used[] array vs Swap-in-place` <!-- good -->
+
+In **Permutations**, order matters (`[1, 2]` and `[2, 1]` are *both* distinct answers), so we can no longer restrict the loop to `start..n-1`. Instead, at every slot we can choose **any element not yet chosen**.
+
+1. **Mental Model A — `used[]` Boolean Array (Clean & Preserves Lexicographic Order):** Loop `i` from `0` to `n - 1`. Skip if `used[i]` is `True`; otherwise mark `used[i] = True`, `path.append(nums[i])`, recurse, and undo both! Total leaves = `N * (N - 1) * ... * 1 = N!`.
+2. **Mental Model B — In-Place Swapping (`swap(nums[idx], nums[j])`):** Divide the array mentally into a **locked prefix `nums[0..idx-1]`** and a **remaining pool `nums[idx..n-1]`**. Loop `j` from `idx` to `n - 1`: swap `nums[j]` into slot `idx`, recurse `dfs(idx + 1)`, and swap back on unwind! Zero `used[]` array and zero separate `path` list.
+3. **Handling Duplicate Elements (`Permutations II`):**
+   - With **`used[]` + sorted input**: skip if `i > 0 and nums[i] == nums[i - 1] and not used[i - 1]`. Why `not used[i - 1]`? It forces identical copies to be used strictly left-to-right; trying the second copy while the first copy is *not currently in use* means we are at the same tree level and would repeat an identical subtree!
+   - With **In-Place Swapping**: keep a local `seen_at_level = set()` inside each frame to ensure you never swap the same value into slot `idx` twice.
+
+#### Permutations Decision Tree on `[1, 2, 3]`
+
+```text
+Slot 0 (3 choices):        [ ]
+                      /     |     \
+                    [1]    [2]    [3]
+Slot 1 (2 choices): / \    / \    / \
+                 [1,2][1,3][2,1][2,3][3,1][3,2]
+Slot 2 (1 choice): |    |    |    |    |    |
+                [123][132][213][231][312][321]   (3! = 6 leaves)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Assigning 3 runners to Lanes 1, 2, and 3**
+>
+> For Lane 1, pick any of the 3 runners (`used[r] = True`). For Lane 2, pick any runner *not yet standing in a lane*. Once Lane 3 is filled, take a photo, then tell runners to step out of their lanes (`used[r] = False`) so you can try the next assignment.
+
+> **Interactive animation:** `rec-permutations-tree`
+
+```python
+# Permutations II (with duplicates) using sorted + used[] guard
+def permute_unique(nums):
+    nums = sorted(nums)
+    res, path = [], []
+    used = [False] * len(nums)
+
+    def dfs():
+        if len(path) == len(nums):
+            res.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            # Only allow nums[i] if its identical predecessor is already used in current path
+            if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return res
+
+
+print(permute_unique([1, 1, 2]))  # [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+```
+
+- **Strength — `used[]` preserves sorted lexicographic output and makes deduplication trivial.** In-place swapping avoids auxiliary `used`/`path` arrays.
+- **Weakness — Factorial growth (`10! = 3.6M`, `12! = 479M`).** Never attempt full permutation generation when `N > 10–11` unless heavy pruning or bitmask DP applies.
+
+> **Key idea**
+>
+> **Subsets / Combinations vs Permutations in One Sentence:** Subsets & Combinations loop from **`start` to `n - 1`** (order doesn't matter); Permutations loop from **`0` to `n - 1`** with a `used[]` array (or swap from `idx` to `n - 1`) because order *does* matter.
+
+### Questions
+
+1. Generate All Permutations of Distinct Integers (`used[]` vs In-Place Swap)
+
+```text
+Given an array of distinct integers nums, return all N! permutations.
+Example: nums = [1, 2, 3] -> [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]
+```
+
+#### 1. `used[]` Boolean Array Approach **T(N * N!), S(N)**
+
+Builds `path` slot by slot while tracking chosen indices in `used[]`, yielding permutations in exact lexicographic order.
+
+```python
+# Approach: Visited/Used Array Backtracking
+# Contract: dfs() fills remaining slots using any unused element.
+def permute_used(nums):
+    res, path = [], []
+    used = [False] * len(nums)
+
+    def dfs():
+        if len(path) == len(nums):
+            res.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return res
+
+
+print(permute_used([1, 2, 3]))
+# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+
+# Time Complexity: O(N * N!) - N! leaves, O(N) copy per leaf.
+# Space Complexity: O(N) - stack depth N + used[] + path.
+```
+
+```javascript
+// Approach: Visited/Used Array Backtracking
+function permuteUsed(nums) {
+    const res = [], path = [];
+    const used = new Array(nums.length).fill(false);
+    function dfs() {
+        if (path.length === nums.length) {
+            res.push([...path]);
+            return;
+        }
+        for (let i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            path.push(nums[i]);
+            dfs();
+            path.pop();
+            used[i] = false;
+        }
+    }
+    dfs();
+    return res;
+}
+
+console.log(permuteUsed([1, 2, 3]));
+// [ [ 1, 2, 3 ], [ 1, 3, 2 ], [ 2, 1, 3 ], [ 2, 3, 1 ], [ 3, 1, 2 ], [ 3, 2, 1 ] ]
+
+// Time Complexity: O(N * N!) - N! permutations copied in O(N) each.
+// Space Complexity: O(N) - call stack + used + path arrays.
+```
+
+#### 2. In-Place Swapping Approach **T(N * N!), S(N)**
+
+Swaps each candidate `j >= idx` directly into position `idx`, recurses on `idx + 1`, and swaps back on unwind — eliminating `used[]` and `path`.
+
+```python
+# Approach: In-Place Swapping Backtracking
+# Contract: dfs(idx) fixes slot idx by swapping each nums[j] (j >= idx) into idx.
+def permute_swap(nums):
+    arr = nums[:]
+    res = []
+
+    def dfs(idx):
+        if idx == len(arr):
+            res.append(arr[:])
+            return
+        for j in range(idx, len(arr)):
+            arr[idx], arr[j] = arr[j], arr[idx]  # Choose
+            dfs(idx + 1)                         # Explore
+            arr[idx], arr[j] = arr[j], arr[idx]  # Unchoose
+
+    dfs(0)
+    return res
+
+
+print(permute_swap([1, 2, 3]))
+# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 2, 1], [3, 1, 2]]
+
+# Time Complexity: O(N * N!) - N! permutations, O(N) copy per leaf.
+# Space Complexity: O(N) - recursion stack only (no extra used/path arrays).
+```
+
+```javascript
+// Approach: In-Place Swapping Backtracking
+function permuteSwap(nums) {
+    const arr = [...nums];
+    const res = [];
+    function dfs(idx) {
+        if (idx === arr.length) {
+            res.push([...arr]);
+            return;
+        }
+        for (let j = idx; j < arr.length; j++) {
+            [arr[idx], arr[j]] = [arr[j], arr[idx]];
+            dfs(idx + 1);
+            [arr[idx], arr[j]] = [arr[j], arr[idx]];
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(permuteSwap([1, 2, 3]));
+// [ [ 1, 2, 3 ], [ 1, 3, 2 ], [ 2, 1, 3 ], [ 2, 3, 1 ], [ 3, 2, 1 ], [ 3, 1, 2 ] ]
+
+// Time Complexity: O(N * N!) - N! leaves.
+// Space Complexity: O(N) - call stack depth N only.
+```
+
+> **Interactive animation:** `q-permute-compare`
+
+---
+
+<a id="20-string-partitioning-and-generation"></a>
+
+## 20. String Partitioning & Valid Structure Generation
+
+### Theory
+
+- **Generation Rule** `Maintain prefix invariant` <!-- great -->
+- **Partition Rule** `Try every valid cut [start..end]` <!-- good -->
+- **Pruning** `Never build invalid prefixes` <!-- great -->
+
+String backtracking problems split cleanly into two mental patterns: **Constructive Generation** (append one legal character at a time while preserving an invariant like `close <= open`) and **Prefix-Cut Partitioning** (choose where to place the next scissor cut `end` so `s[start..end]` is valid, then recurse on `end + 1`).
+
+1. **Constructive Generation (Invariant-Guarded Choices):** For *Generate Parentheses* of `n` pairs, track `(open_used, close_used)`. You may place `'('` only when `open_used < n`, and you may place `')'` only when `close_used < open_used`. That two-line invariant guarantees **100% of generated paths are valid** (Catalan number `C_n`), never wasting a single branch on unbalanced strings!
+2. **Prefix-Cut Partitioning (`for end in range(start, n)`):** For *Palindrome Partitioning*, *Restore IP Addresses*, and *Word Break II*, visualize placing scissor cuts across `s`. At index `start`, try every substring `s[start : end + 1]`. If that prefix satisfies the rule (is a palindrome / valid IP octet `0..255` / dictionary word), append it to `path`, recurse on `end + 1`, and pop on unwind!
+3. **Why Partitioning Has `2^(N - 1)` Possible Cuts:** Between `N` characters sit `N - 1` gaps; each gap either gets a cut or does not. Pruning invalid prefixes early (for example, IP octets longer than 3 chars or with leading zeros) collapses that exponential tree dramatically.
+
+#### Prefix-Cut Partitioning Tree on `"aab"`
+
+```text
+start = 0:
+  cut "a" (pal!) -> start = 1:
+                      cut "a" (pal!) -> start = 2: cut "b" (pal!) -> ["a", "a", "b"]
+                      cut "ab" (NOT pal -> PRUNE!)
+  cut "aa" (pal!) -> start = 2:
+                      cut "b" (pal!) -> ["aa", "b"]
+  cut "aab" (NOT pal -> PRUNE!)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Cutting a ribbon into valid badges**
+>
+> Hold scissors at position `start`. Try cutting a 1-inch, 2-inch, or 3-inch piece (`end`). If the cut piece fails inspection, throw the cut away and slide the scissors wider; if it passes, pin it to your board and cut the rest of the ribbon from `end + 1`.
+
+> **Interactive animation:** `rec-generate-parens`
+
+```python
+# Constructive generation: all valid n-pair parentheses via open/close invariant
+def generate_parens(n):
+    res, path = [], []
+
+    def dfs(opened, closed):
+        if len(path) == 2 * n:
+            res.append("".join(path))
+            return
+        if opened < n:
+            path.append("(")
+            dfs(opened + 1, closed)
+            path.pop()
+        if closed < opened:
+            path.append(")")
+            dfs(opened, closed + 1)
+            path.pop()
+
+    dfs(0, 0)
+    return res
+
+
+print(generate_parens(3))
+# ['((()))', '(()())', '(())()', '()(())', '()()()']
+```
+
+- **Strength — Maintaining a prefix invariant guarantees zero wasted leaves.** Every leaf reached is an automatically valid answer.
+- **Weakness — Checking validity of `s[start..end]` repeatedly.** For long strings in Palindrome Partitioning, precomputing a 2D `is_pal[i][j]` boolean table turns every cut check from `O(N)` into `O(1)`.
+
+> **Tip**
+>
+> Whenever a problem says *"split string `s` into valid pieces / octets / palindromes / words"*, immediately reach for the **Prefix-Cut Loop**: `for end in range(start, len(s)): if valid(s[start:end+1]): dfs(end + 1)`.
+
+### Questions
+
+1. Palindrome Partitioning (All Ways to Cut `s` into Palindromes)
+
+```text
+Given a string s, partition s such that every substring of the partition is a palindrome.
+Return all possible palindrome partitionings of s.
+Example: s = "aab" -> [["a", "a", "b"], ["aa", "b"]]
+```
+
+#### 1. Prefix-Cut Backtracking **T(N * 2^N), S(N)**
+
+At each `start`, tries every prefix `s[start..end]`, recursing on `end + 1` only when the cut is a palindrome.
+
+```python
+# Approach: Prefix-Cut Backtracking
+# Contract: dfs(start) partitions s[start:] into palindromic pieces.
+def palindrome_partition(s):
+    res, path = [], []
+
+    def is_pal(l, r):
+        while l < r:
+            if s[l] != s[r]:
+                return False
+            l += 1
+            r -= 1
+        return True
+
+    def dfs(start):
+        if start == len(s):
+            res.append(path[:])
+            return
+        for end in range(start, len(s)):
+            if is_pal(start, end):
+                path.append(s[start : end + 1])
+                dfs(end + 1)
+                path.pop()
+
+    dfs(0)
+    return res
+
+
+print(palindrome_partition("aab"))  # [['a', 'a', 'b'], ['aa', 'b']]
+print(palindrome_partition("aba"))  # [['a', 'b', 'a'], ['aba']]
+
+# Time Complexity: O(N * 2^N) - up to 2^(N - 1) cut patterns, O(N) palindrome/copy work.
+# Space Complexity: O(N) - recursion depth and current partition path at most N.
+```
+
+```javascript
+// Approach: Prefix-Cut Backtracking
+function palindromePartition(s) {
+    const res = [], path = [];
+    function isPal(l, r) {
+        while (l < r) {
+            if (s[l] !== s[r]) return false;
+            l++;
+            r--;
+        }
+        return true;
+    }
+    function dfs(start) {
+        if (start === s.length) {
+            res.push([...path]);
+            return;
+        }
+        for (let end = start; end < s.length; end++) {
+            if (isPal(start, end)) {
+                path.push(s.slice(start, end + 1));
+                dfs(end + 1);
+                path.pop();
+            }
+        }
+    }
+    dfs(0);
+    return res;
+}
+
+console.log(palindromePartition("aab"));  // [ [ 'a', 'a', 'b' ], [ 'aa', 'b' ] ]
+console.log(palindromePartition("aba"));  // [ [ 'a', 'b', 'a' ], [ 'aba' ] ]
+
+// Time Complexity: O(N * 2^N) - at most 2^(N - 1) partitions.
+// Space Complexity: O(N) - stack depth up to N.
+```
+
+> **Interactive animation:** `q-palindrome-partition`
+
+---
+
+<a id="21-constraint-satisfaction-backtracking"></a>
+
+## 21. Constraint Satisfaction Backtracking: N-Queens & Sudoku
+
+### Theory
+
+- **Core Trick** `O(1) constraint lookup sets` <!-- great -->
+- **Branching Unit** `One row / one empty cell per level` <!-- great -->
+- **N-Queens Diagonals** `(r - c)` and `(r + c)` <!-- good -->
+
+**Constraint Satisfaction Problems (CSPs)** like **N-Queens** and **Sudoku** assign values to variables under strict conflict rules. Naive board scanning makes every check `O(N)`; turning constraints into **`O(1)` hash sets or bitmasks** speeds backtracking up by 10×–100×!
+
+1. **Choose the Tightest Branching Dimension:** Never branch over all `N^2` cells for N-Queens (that would be `C(N^2, N)`!). Because every row must hold **exactly one queen**, make **row `r`** the recursion level (`r = 0..N-1`) and loop only over column `c = 0..N-1` — immediately reducing the branching space from `N^2` to `N!`.
+2. **The Two Diagonal Invariants (Memorize These!):** On any 2D grid `(r, c)`:
+   - Every cell on the same **main diagonal (`\`)** shares the exact same **`r - c`**.
+   - Every cell on the same **anti-diagonal (`/`)** shares the exact same **`r + c`**.
+   - Tracking `cols`, `diag1` (`r - c`), and `diag2` (`r + c`) as sets makes conflict detection **`O(1)`** instead of scanning the board!
+3. **Sudoku Box Index Formula:** A `9x9` board divides into nine `3x3` boxes indexed `0..8` by **`box = (r // 3) * 3 + (c // 3)`**. Track `row_used[r]`, `col_used[c]`, and `box_used[box]` so checking if digit `d` fits at `(r, c)` is `O(1)`.
+4. **Fail-First Heuristic (Minimum Remaining Values — MRV):** In hard CSPs like Sudoku, always pick the empty cell with the **fewest legal candidates** next. Failing early at depth 3 prunes millions of branches compared to failing at depth 40!
+
+#### O(1) Queen Attack Invariants on a `4x4` Board
+
+```text
+Main Diagonal (r - c)          Anti-Diagonal (r + c)
+  0  -1  -2  -3                  0   1   2   3
+  1   0  -1  -2                  1   2   3   4
+  2   1   0  -1                  2   3   4   5
+  3   2   1   0                  3   4   5   6
+
+Placing a queen at (r, c) simply adds `c`, `r - c`, and `r + c` to 3 sets (and removes on Unchoose)!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Laser tripwires across a chessboard**
+>
+> Instead of walking down every row and diagonal to see if another queen can see you, placing a queen flips three switches (`col[c]`, `diag1[r-c]`, `diag2[r+c]`). Checking safety is just glancing at three indicator lights in `O(1)` time.
+
+> **Interactive animation:** `rec-n-queens`
+
+```python
+# Count all valid N-Queens solutions using O(1) column & diagonal sets
+def total_n_queens(n):
+    cols, d1, d2 = set(), set(), set()
+    count = 0
+
+    def place_row(r):
+        nonlocal count
+        if r == n:
+            count += 1
+            return
+        for c in range(n):
+            if c in cols or (r - c) in d1 or (r + c) in d2:
+                continue
+            cols.add(c); d1.add(r - c); d2.add(r + c)      # Choose
+            place_row(r + 1)                                # Explore
+            cols.remove(c); d1.remove(r - c); d2.remove(r + c)  # Unchoose
+
+    place_row(0)
+    return count
+
+
+for size in (1, 4, 5, 8):
+    print(f"N={size} -> {total_n_queens(size)} solutions")
+# N=1 -> 1 solutions
+# N=4 -> 2 solutions
+# N=5 -> 10 solutions
+# N=8 -> 92 solutions
+```
+
+- **Strength — O(1) constraint sets + row-level branching make `N = 8` run in under 1 millisecond.** Bitmask integers make it even faster in C/Python/JS.
+- **Weakness — Still exponential for large `N`.** N-Queens beyond `N ≈ 15` requires bitmask parallelism or symmetry halving.
+
+> **Tip**
+>
+> For any CSP that asks **"find ONE valid solution"** (like Sudoku Solver), make `backtrack()` return a **boolean `True`/`False`**. The moment a recursive call returns `True`, propagate `return True` immediately up the stack *without* undoing the final winning board!
+
+### Questions
+
+1. N-Queens — Return All Valid Board Placements
+
+```text
+Place n queens on an n x n chessboard so no two queens attack each other
+(same row, column, or diagonal). Return every valid board configuration.
+Example: n = 4 -> 2 valid boards: [".Q..", "...Q", "Q...", "..Q."] and ["..Q.", "Q...", "...Q", ".Q.."]
+```
+
+#### 1. Row-by-Row Backtracking with `O(1)` Diagonal Sets **T(N!), S(N)**
+
+Places one queen per row `r = 0..n-1`, pruning conflicting columns and diagonals in `O(1)` before recursing.
+
+```python
+# Approach: Row-by-Row CSP Backtracking with O(1) Conflict Sets
+# Contract: place(r) explores all valid column placements for row r..n-1.
+def solve_n_queens(n):
+    cols, d1, d2 = set(), set(), set()
+    queens = []  # queens[r] = column of queen in row r
+    boards = []
+
+    def place(r):
+        if r == n:
+            boards.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+            return
+        for c in range(n):
+            if c in cols or (r - c) in d1 or (r + c) in d2:
+                continue
+            cols.add(c); d1.add(r - c); d2.add(r + c); queens.append(c)
+            place(r + 1)
+            queens.pop(); cols.remove(c); d1.remove(r - c); d2.remove(r + c)
+
+    place(0)
+    return boards
+
+
+for idx, b in enumerate(solve_n_queens(4), 1):
+    print(f"Board {idx}:", b)
+# Board 1: ['.Q..', '...Q', 'Q...', '..Q.']
+# Board 2: ['..Q.', 'Q...', '...Q', '.Q..']
+
+# Time Complexity: O(N!) - at most N choices row 0, N - 1 row 1, ..., heavily pruned by diagonals.
+# Space Complexity: O(N) - recursion stack, queens array, and three O(N) conflict sets.
+```
+
+```javascript
+// Approach: Row-by-Row CSP Backtracking with O(1) Conflict Sets
+function solveNQueens(n) {
+    const cols = new Set(), d1 = new Set(), d2 = new Set();
+    const queens = [], boards = [];
+    function place(r) {
+        if (r === n) {
+            boards.push(queens.map((c) => ".".repeat(c) + "Q" + ".".repeat(n - c - 1)));
+            return;
+        }
+        for (let c = 0; c < n; c++) {
+            if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;
+            cols.add(c); d1.add(r - c); d2.add(r + c); queens.push(c);
+            place(r + 1);
+            queens.pop(); cols.delete(c); d1.delete(r - c); d2.delete(r + c);
+        }
+    }
+    place(0);
+    return boards;
+}
+
+solveNQueens(4).forEach((b, i) => console.log(`Board ${i + 1}:`, b));
+// Board 1: [ '.Q..', '...Q', 'Q...', '..Q.' ]
+// Board 2: [ '..Q.', 'Q...', '...Q', '.Q..' ]
+
+// Time Complexity: O(N!) - pruned sharply by diagonal sets.
+// Space Complexity: O(N) - stack depth N + O(N) conflict sets.
+```
+
+> **Interactive animation:** `q-n-queens-4x4`
+
+---
+
+<a id="22-grid-and-matrix-dfs-recursion"></a>
+
+## 22. Grid & Matrix DFS Recursion
+
+### Theory
+
+- **Directions** `4-dir: (-1,0),(1,0),(0,-1),(0,1)` <!-- great -->
+- **Permanent Mark** `Flood Fill / Count Islands` <!-- good -->
+- **Temporary Mark** `Word Search / Maze Paths` <!-- great -->
+
+2D grids are simply implicit graphs where every cell `(r, c)` has up to 4 (or 8) neighbors. The **single most critical distinction** in Grid DFS is knowing whether to **permanently mark** visited cells or **unmark them on backtrack**!
+
+1. **Type 1 — Flood Fill / Connected Components (Permanent Visited — NO Unchoose!):** When counting islands or painting a region, once a cell is visited it belongs to that component forever. Never unmark it! That guarantees each cell is visited at most once → **`O(R * C)` linear time**.
+2. **Type 2 — Path Search / Word Search / Rat in a Maze (Temporary Visited — MUST Unchoose!):** When searching for a specific path or all paths that cannot reuse a cell *along the same path*, cell `(r, c)` might fail on path #1 yet succeed on path #2! You **must** mark `(r, c)` visited on Choose and **restore** its original value on Unchoose!
+3. **Clean Boundary Guard First:** Always check `if r < 0 or r >= R or c < 0 or c >= C` *before* indexing `grid[r][c]`.
+4. **In-Place Sentinel Trick:** Instead of allocating a separate `R x C` `visited` matrix, temporarily overwrite `saved = grid[r][c]; grid[r][c] = "#"` before recursing, then restore `grid[r][c] = saved` on unwind — zero extra visited memory!
+
+#### Permanent Mark vs Temporary Mark Decision Rule
+
+```text
+Ask: "Can a DIFFERENT path legitimately reuse this cell?"
+  - NO  (Number of Islands, Flood Fill, Max Area of Island) -> Mark PERMANENTLY -> O(R * C) time!
+  - YES (Word Search, Rat in a Maze, Unique Paths III)      -> Mark & UNMARK    -> Backtracking!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Spray paint vs breadcrumbs in a floor maze**
+>
+> Counting islands is like **spray-painting** every connected room green so you never recount it (permanent). Word Search is like **standing on tiles** while spelling a word — when you step backward off a tile, another route can still step onto that tile (temporary + undo).
+
+> **Interactive animation:** `rec-grid-word-search`
+
+```python
+# Type 1 (Permanent mark): Count connected islands of '1's in O(R * C)
+def count_islands(grid):
+    g = [row[:] for row in grid]
+    rows, cols = len(g), len(g[0])
+
+    def sink(r, c):
+        if r < 0 or r >= rows or c < 0 or c >= cols or g[r][c] != "1":
+            return
+        g[r][c] = "0"  # Permanent mark: never undo!
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            sink(r + dr, c + dc)
+
+    islands = 0
+    for r in range(rows):
+        for c in range(cols):
+            if g[r][c] == "1":
+                islands += 1
+                sink(r, c)
+    return islands
+
+
+sample = [
+    ["1", "1", "0", "0"],
+    ["1", "0", "0", "1"],
+    ["0", "0", "1", "1"],
+]
+print("Islands:", count_islands(sample))  # Islands: 2
+```
+
+- **Strength — Direction arrays `((-1,0),(1,0),(0,-1),(0,1))` keep code dry and bug-free.** In-place marking saves `O(R * C)` auxiliary matrix memory.
+- **Weakness — Deep snake-shaped grids can hit Python's 1,000-frame recursion limit.** On large `100 x 100` grids where a connected component snakes through 10,000 cells, convert Flood Fill to iterative BFS/stack!
+
+> **Warning**
+>
+> If you accidentally forget to **unmark** in Word Search, valid overlapping paths will fail silently. Conversely, if you accidentally **unmark** in Count Islands, your `O(R * C)` algorithm explodes into `O(4^(R*C))` infinite-feeling exponential time!
+
+### Questions
+
+1. Word Search in a 2D Character Grid
+
+```text
+Given an m x n character board and a string word, return True if word exists in the grid
+by moving horizontally or vertically to adjacent cells without reusing the same cell twice.
+Example: board = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], word = "ABCCED" -> True
+```
+
+#### 1. Grid Backtracking with In-Place Sentinel Restore **T(M*N * 3^L), S(L)**
+
+Starts DFS from every cell matching `word[0]`, temporarily marks visited cells with `"#"`, explores 4 neighbors for `word[idx + 1]`, and restores the original letter on unwind.
+
+```python
+# Approach: 4-Direction Grid Backtracking with In-Place Restore
+# Contract: dfs(r, c, idx) returns True iff word[idx:] can be matched starting at (r, c).
+def word_exists(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def dfs(r, c, idx):
+        if idx == len(word):
+            return True
+        if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != word[idx]:
+            return False
+        saved = board[r][c]
+        board[r][c] = "#"  # Choose: temporarily lock cell on current path
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if dfs(r + dr, c + dc, idx + 1):
+                board[r][c] = saved  # Restore before returning True
+                return True
+        board[r][c] = saved  # Unchoose: free cell for other paths
+        return False
+
+    for r in range(rows):
+        for c in range(cols):
+            if dfs(r, c, 0):
+                return True
+    return False
+
+
+grid = [
+    ["A", "B", "C", "E"],
+    ["S", "F", "C", "S"],
+    ["A", "D", "E", "E"],
+]
+print(word_exists(grid, "ABCCED"))  # True
+print(word_exists(grid, "ABCB"))    # False
+
+# Time Complexity: O(M * N * 3^L) - after first move, at most 3 unvisited directions per char.
+# Space Complexity: O(L) - recursion depth equals word length L.
+```
+
+```javascript
+// Approach: 4-Direction Grid Backtracking with In-Place Restore
+function wordExists(board, word) {
+    const rows = board.length, cols = board[0].length;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    function dfs(r, c, idx) {
+        if (idx === word.length) return true;
+        if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] !== word[idx]) return false;
+        const saved = board[r][c];
+        board[r][c] = "#";
+        for (const [dr, dc] of dirs) {
+            if (dfs(r + dr, c + dc, idx + 1)) {
+                board[r][c] = saved;
+                return true;
+            }
+        }
+        board[r][c] = saved;
+        return false;
+    }
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (dfs(r, c, 0)) return true;
+        }
+    }
+    return false;
+}
+
+const grid = [
+    ["A", "B", "C", "E"],
+    ["S", "F", "C", "S"],
+    ["A", "D", "E", "E"],
+];
+console.log(wordExists(grid, "ABCCED"));  // true
+console.log(wordExists(grid, "ABCB"));    // false
+
+// Time Complexity: O(M * N * 3^L) where L is word length.
+// Space Complexity: O(L) - recursion stack depth equals L.
+```
+
+> **Interactive animation:** `q-word-search-grid`
+
+<a id="unit-5"></a>
+
+## Unit 5 — Graphs, Trees & Advanced Divide-and-Conquer
+
+Extend recursion to multi-value tree DP, 3-color graph cycle detection, inversion-counting D&C, grammar-driven recursive descent parsers, mutual recursion, and the Master Theorem.
+
+---
+
+<a id="23-tree-dp-and-multi-value-returns"></a>
+
+## 23. Advanced Tree Recursion: Multi-Value Returns & Rerooting
+
+### Theory
+
+- **Core Pattern** `Return a tuple of states` <!-- great -->
+- **Avoids** `O(N^2) nested helper calls` <!-- great -->
+- **Examples** `Diameter, House Robber III, LCA` <!-- good -->
+
+When a tree question asks for a global property that depends on *two* pieces of subtree information (like **Diameter**, **Balanced Binary Tree**, or **House Robber III**), naive recursion calls a separate helper at every node and burns `O(N^2)` time. The senior move is **Multi-Value Post-Order Returns**: compute a small tuple of states in **one single `O(N)` pass**!
+
+1. **The Multi-Value Return Mental Model:** Ask *"What minimal tuple of facts must every child hand back to its parent so the parent can compute its own tuple in `O(1)`?"*
+   - **Diameter of Binary Tree:** Return `(height, best_diameter_in_subtree)` — or update a `nonlocal best` while returning `height`.
+   - **House Robber III (no two adjacent nodes robbed):** Return `(rob_this_node, skip_this_node)`. Then `rob = node.val + left_skip + right_skip`, and `skip = max(left) + max(right)`!
+   - **Validate BST Bottom-Up:** Return `(is_valid, subtree_min, subtree_max)`.
+2. **Splitting "Through-Node Answer" vs "Extendable-Upward Answer":** A path like *Binary Tree Maximum Path Sum* can bend at `node` (`left_gain + node.val + right_gain`) to update the global best, **but** what `node` returns upward to its parent can only pick **one** branch (`node.val + max(left_gain, right_gain)`), because a path cannot fork!
+3. **Lowest Common Ancestor (LCA) Mental Model:** Define `lca(node, p, q)` to return `p` if found, `q` if found, the LCA if *both* were found in opposite subtrees, or `None` otherwise. If both `left` and `right` are non-null, `node` is the exact split point!
+
+#### Splitting Global Bent Path vs Single Return Arm
+
+```text
+         10
+        /  \        At node 10:
+       20   30      - Bent path THROUGH 10:  20 + 10 + 30 = 60 (update global best!)
+                    - Value RETURNED to parent of 10: 10 + max(20, 30) = 40 (only ONE arm!)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Shipping a 2-number summary slip instead of re-auditing**
+>
+> Instead of an executive repeatedly walking down to every department to re-measure its size (`O(N^2)`), every department sends one index card upward containing **both** numbers its boss needs (`(with_me, without_me)`), finishing the entire company audit in one single sweep (`O(N)`).
+
+> **Interactive animation:** `rec-tree-dp-robber`
+
+```python
+# House Robber III: return (rob_node, skip_node) in one single O(N) post-order pass
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def rob_tree(root):
+    # Contract: dfs(node) returns (max_if_rob_node, max_if_skip_node)
+    def dfs(node):
+        if node is None:
+            return (0, 0)
+        l_rob, l_skip = dfs(node.left)
+        r_rob, r_skip = dfs(node.right)
+        # If we rob node, children MUST be skipped
+        rob_here = node.val + l_skip + r_skip
+        # If we skip node, each child is free to rob or skip
+        skip_here = max(l_rob, l_skip) + max(r_rob, r_skip)
+        return (rob_here, skip_here)
+
+    return max(dfs(root))
+
+
+t = TreeNode(3, TreeNode(2, None, TreeNode(3)), TreeNode(3, None, TreeNode(1)))
+print("Max loot:", rob_tree(t))  # Max loot: 7
+```
+
+- **Strength — Collapses `O(N^2)` double-recursion into clean `O(N)` single-pass Tree DP.** Zero memo dictionary even needed because a tree has no overlapping subproblems!
+- **Weakness — Confusing what is returned upward vs what updates the global optimum.** Always write a comment stating the exact meaning of every element in your returned tuple.
+
+> **Interview**
+>
+> Whenever an interviewer asks a tree problem where the optimal path doesn't have to pass through the root (Diameter, Max Path Sum), immediately say: *"I'll separate the **upward-extendable value** returned by `dfs(node)` from the **bent-path candidate** checked at `node`."*
+
+### Questions
+
+1. Diameter of a Binary Tree (Naive `O(N^2)` vs Single-Pass `O(N)`)
+
+```text
+The diameter of a binary tree is the length (number of edges) of the longest path
+between any two nodes in the tree (not necessarily passing through the root).
+Example: [1, 2, 3, 4, 5] -> 3 (path 4 -> 2 -> 1 -> 3 or 5 -> 2 -> 1 -> 3)
+```
+
+#### 1. Naive Separate-Height Calls **T(N^2), S(H)**
+
+Recomputes `height(left)` and `height(right)` from scratch at every node, causing quadratic work on skewed trees.
+
+```python
+# Approach: Naive Double Recursion (Recomputes Height per Node)
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def height(node):
+    if node is None:
+        return 0
+    return 1 + max(height(node.left), height(node.right))
+
+
+def diameter_naive(node):
+    if node is None:
+        return 0
+    through_root = height(node.left) + height(node.right)
+    return max(through_root, diameter_naive(node.left), diameter_naive(node.right))
+
+
+root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))
+print(diameter_naive(root))  # 3
+
+# Time Complexity: O(N^2) worst-case on skewed trees (re-walks subtrees at every node).
+# Space Complexity: O(H) - recursion stack height.
+```
+
+```javascript
+// Approach: Naive Double Recursion (Recomputes Height per Node)
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function height(node) {
+    if (!node) return 0;
+    return 1 + Math.max(height(node.left), height(node.right));
+}
+
+function diameterNaive(node) {
+    if (!node) return 0;
+    const throughRoot = height(node.left) + height(node.right);
+    return Math.max(throughRoot, diameterNaive(node.left), diameterNaive(node.right));
+}
+
+const root = new TreeNode(1, new TreeNode(2, new TreeNode(4), new TreeNode(5)), new TreeNode(3));
+console.log(diameterNaive(root));  // 3
+
+// Time Complexity: O(N^2) worst-case on skewed trees.
+// Space Complexity: O(H) - stack height H.
+```
+
+#### 2. Single-Pass Multi-Value Return `(height, diameter)` **T(N), S(H)**
+
+Returns `(height, best_diameter)` together from each child so every node is visited strictly once.
+
+```python
+# Approach: Single-Pass Multi-Value Post-Order Recursion
+# Contract: dfs(node) returns (subtree_height, max_diameter_inside_subtree).
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def diameter_optimal(root):
+    def dfs(node):
+        if node is None:
+            return (0, 0)
+        lh, ld = dfs(node.left)
+        rh, rd = dfs(node.right)
+        cur_h = 1 + max(lh, rh)
+        cur_d = max(ld, rd, lh + rh)
+        return (cur_h, cur_d)
+
+    return dfs(root)[1]
+
+
+root = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))
+print(diameter_optimal(root))  # 3
+
+# Time Complexity: O(N) - visits every node exactly once.
+# Space Complexity: O(H) - call stack height H.
+```
+
+```javascript
+// Approach: Single-Pass Multi-Value Post-Order Recursion
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function diameterOptimal(root) {
+    function dfs(node) {
+        if (!node) return [0, 0];
+        const [lh, ld] = dfs(node.left);
+        const [rh, rd] = dfs(node.right);
+        return [1 + Math.max(lh, rh), Math.max(ld, rd, lh + rh)];
+    }
+    return dfs(root)[1];
+}
+
+const root = new TreeNode(1, new TreeNode(2, new TreeNode(4), new TreeNode(5)), new TreeNode(3));
+console.log(diameterOptimal(root));  // 3
+
+// Time Complexity: O(N) - single post-order traversal.
+// Space Complexity: O(H) - recursion stack height H.
+```
+
+> **Interactive animation:** `q-tree-diameter`
+
+---
+
+<a id="24-graph-dfs-cycles-and-topological-sort"></a>
+
+## 24. Graph Recursion: Cycles, 3-Color DFS & Topological Sort
+
+### Theory
+
+- **Time** `O(V + E)` <!-- great -->
+- **Directed Cycle** `3 states (White/Gray/Black)` <!-- great -->
+- **Topo Sort** `Reverse post-order of DFS` <!-- good -->
+
+Unlike trees, graphs can contain **cycles** and **multiple paths to the same node**. A simple 2-state `visited` boolean works for undirected connectivity, **but fails for cycle detection in directed graphs** — which is why 3-Color DFS is essential!
+
+1. **Why 2 States Fail on Directed Graphs:** In a diamond DAG (`A -> B`, `A -> C`, `B -> D`, `C -> D`), visiting `D` a second time from `C` is **NOT** a cycle — `D` was already *finished* earlier! A directed cycle exists **if and only if** an edge leads to a node **currently active on the recursion call stack** (a back-edge).
+2. **The 3-Color (3-State) DFS Invariant:**
+   - **`0` (White / Unvisited):** Never entered yet.
+   - **`1` (Gray / Visiting — ON CALL STACK):** Currently exploring descendants of this node. Seeing a `1` neighbor means **CYCLE DETECTED!**
+   - **`2` (Black / Visited — FINISHED):** Completely explored with zero cycles reachable from it. Safe to skip in `O(1)` if reached again!
+3. **Undirected Cycle Detection:** Pass `parent` into `dfs(node, parent)`. Any visited neighbor `nei != parent` proves an undirected cycle.
+4. **Topological Sort via Post-Order Unwind:** In a Directed Acyclic Graph (DAG), appending `node` to `order` in **Post-Work** (after all outgoing dependencies finish!) guarantees every dependency appears *before* its dependents — reversing `order` gives a valid topological order!
+
+#### 3-Color DFS Distinguishing a Diamond DAG from a True Cycle
+
+```text
+Diamond DAG (NO cycle)               True Directed Cycle
+    A -> B -> D                          A -> B -> C
+    \         ^                               ^    |
+     --> C ---/                               |____|
+When C sees D, state[D] == 2 (DONE). When C sees B, state[B] == 1 (ON STACK) -> CYCLE!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Checking circular course prerequisites**
+>
+> **White** = course not checked yet. **Gray** = course currently sitting open on your desk while you trace its prerequisites. **Black** = course verified safe and filed away. If tracing prerequisites leads you back to a course **still open on your desk (Gray)**, you found an impossible circular dependency!
+
+> **Interactive animation:** `rec-graph-3color-dfs`
+
+```python
+# 3-Color DFS Topological Sort + Cycle Detection in O(V + E)
+def topo_sort_dfs(num_nodes, edges):
+    adj = [[] for _ in range(num_nodes)]
+    for u, v in edges:
+        adj[u].append(v)
+
+    state = [0] * num_nodes  # 0=unvisited, 1=visiting(on stack), 2=done
+    post_order = []
+
+    def dfs(u):
+        state[u] = 1  # Mark GRAY (active on call stack)
+        for v in adj[u]:
+            if state[v] == 1:
+                return False  # Back-edge -> cycle!
+            if state[v] == 0 and not dfs(v):
+                return False
+        state[u] = 2  # Mark BLACK (finished)
+        post_order.append(u)  # Post-work: dependents come after prerequisites
+        return True
+
+    for node in range(num_nodes):
+        if state[node] == 0 and not dfs(node):
+            return []  # Cycle detected
+    return post_order[::-1]
+
+
+print(topo_sort_dfs(4, [(0, 1), (0, 2), (1, 3), (2, 3)]))  # [0, 2, 1, 3]
+print(topo_sort_dfs(3, [(0, 1), (1, 2), (2, 0)]))          # []
+```
+
+- **Strength — Detects directed cycles AND produces topological order in one `O(V + E)` pass.** Zero extra data structures beyond the `state` array.
+- **Weakness — Deep linear chains (`V = 50,000`) can exceed call stack limits.** Use iterative Kahn's Algorithm (BFS in-degrees) for massive DAGs in production.
+
+> **Key idea**
+>
+> Remember the exact meaning of **Gray (`state == 1`)**: it is literally a fast `O(1)` lookup telling you *"Is this node currently sitting inside my active recursion call stack?"*
+
+### Questions
+
+1. Course Schedule — Detect If All Courses Can Be Finished
+
+```text
+There are n courses labeled 0..n-1 and prerequisite pairs [course, prereq] meaning you must
+take prereq before course. Return True if all courses can be finished (no cycle), else False.
+Example: n = 3, prereqs = [[1, 0], [2, 1]] -> True; [[1, 0], [0, 1]] -> False
+```
+
+#### 1. 3-Color Recursive Cycle Detection **T(V + E), S(V + E)**
+
+Builds a directed graph `prereq -> course` and runs 3-Color DFS from every unvisited node, returning `False` the instant any back-edge hits a `GRAY (1)` node.
+
+```python
+# Approach: 3-Color Recursive DFS Cycle Detection
+# Contract: has_cycle(u) returns True iff a cycle is reachable from node u.
+def can_finish(n, prerequisites):
+    adj = [[] for _ in range(n)]
+    for course, prereq in prerequisites:
+        adj[prereq].append(course)
+
+    color = [0] * n  # 0=white, 1=gray(in-stack), 2=black(safe)
+
+    def has_cycle(u):
+        color[u] = 1
+        for v in adj[u]:
+            if color[v] == 1:
+                return True
+            if color[v] == 0 and has_cycle(v):
+                return True
+        color[u] = 2
+        return False
+
+    return not any(color[i] == 0 and has_cycle(i) for i in range(n))
+
+
+print(can_finish(3, [[1, 0], [2, 1]]))          # True
+print(can_finish(2, [[1, 0], [0, 1]]))          # False
+print(can_finish(4, [[1, 0], [2, 0], [3, 1], [3, 2]]))  # True (diamond DAG)
+
+# Time Complexity: O(V + E) - each vertex and edge inspected once.
+# Space Complexity: O(V + E) - adjacency list + O(V) color array + recursion stack.
+```
+
+```javascript
+// Approach: 3-Color Recursive DFS Cycle Detection
+function canFinish(n, prerequisites) {
+    const adj = Array.from({ length: n }, () => []);
+    for (const [course, prereq] of prerequisites) adj[prereq].push(course);
+    const color = new Array(n).fill(0);
+
+    function hasCycle(u) {
+        color[u] = 1;
+        for (const v of adj[u]) {
+            if (color[v] === 1) return true;
+            if (color[v] === 0 && hasCycle(v)) return true;
+        }
+        color[u] = 2;
+        return false;
+    }
+
+    for (let i = 0; i < n; i++) {
+        if (color[i] === 0 && hasCycle(i)) return false;
+    }
+    return true;
+}
+
+console.log(canFinish(3, [[1, 0], [2, 1]]));                  // true
+console.log(canFinish(2, [[1, 0], [0, 1]]));                  // false
+console.log(canFinish(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // true
+
+// Time Complexity: O(V + E) - every node and edge explored once.
+// Space Complexity: O(V + E) - graph storage plus O(V) stack/color state.
+```
+
+> **Interactive animation:** `q-course-schedule-cycle`
+
+---
+
+<a id="25-divide-and-conquer-advanced"></a>
+
+## 25. Advanced Divide & Conquer
+
+### Theory
+
+- **QuickSelect** `Expected O(N), one branch` <!-- great -->
+- **Count Inversions** `O(N log N) via Merge Sort` <!-- great -->
+- **Cross-Boundary** `Combine answers across mid` <!-- good -->
+
+Beyond basic Merge Sort and Binary Search, **Advanced Divide & Conquer** solves problems that look strictly `O(N^2)` by exploiting two killer insights: **piggybacking extra counting onto Merge Sort's combine step**, and **recursing on only ONE partition side** (QuickSelect).
+
+1. **Cross-Boundary Combine Pattern (Inversions & Maximum Subarray):** When splitting `[lo..hi]` at `mid`, every valid pair `(i, j)` lies in one of three disjoint places: (a) both in the left half, (b) both in the right half, or (c) **crossing `mid`** (`i <= mid < j`). Recursion automatically handles (a) and (b); your **only** job is designing an `O(N)` combine step for cross-boundary pairs!
+2. **Piggybacking on Merge Sort (Counting Inversions):** During `merge(left, right)`, whenever `right[j] < left[i]`, because `left` is already sorted, **every remaining element `left[i..end]`** forms an inversion with `right[j]`! Adding `len(left) - i` in `O(1)` counts all cross-boundary inversions for free in `O(N log N)` total time!
+3. **Prune-and-Search (QuickSelect):** To find the `k`-th smallest element without sorting the whole array, partition around a pivot (Pre-Work). If the pivot lands at index `p == k`, return immediately; otherwise recurse **only** into the side containing `k`! Because work halves (`N + N/2 + N/4 + ... = 2N`), expected time drops from `O(N log N)` to **`O(N)`**!
+
+#### Counting Cross-Boundary Inversions in `O(1)` During Merge
+
+```text
+Left (sorted):  [2, 5, 8]      Right (sorted): [1, 6]
+                 ^                              ^
+                 i=0                            j=0
+
+Since right[0] = 1 < left[0] = 2:
+  1 is smaller than 2, AND therefore smaller than 5 and 8 too!
+  Inversions added in O(1): len(left) - i = 3 - 0 = 3 pairs: (2,1), (5,1), (8,1)!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Counting line-cutters across two sorted queues**
+>
+> If two lines of people are already sorted by ticket number and someone from the back line steps ahead of person #`i` in the front line, you don't need to interview everyone behind person #`i` — you immediately know they jumped ahead of all `len(front) - i` people in one subtraction!
+
+> **Interactive animation:** `rec-count-inversions`
+
+```python
+# QuickSelect: find k-th smallest (0-indexed) in expected O(N) time by recursing on 1 side
+def quickselect(nums, k):
+    arr = nums[:]
+
+    def select(lo, hi):
+        # Deterministic middle pivot avoids worst-case on already-sorted arrays
+        mid = (lo + hi) // 2
+        arr[mid], arr[hi] = arr[hi], arr[mid]
+        pivot = arr[hi]
+        store = lo
+        for i in range(lo, hi):
+            if arr[i] <= pivot:
+                arr[store], arr[i] = arr[i], arr[store]
+                store += 1
+        arr[store], arr[hi] = arr[hi], arr[store]
+
+        if store == k:
+            return arr[store]
+        if k < store:
+            return select(lo, store - 1)
+        return select(store + 1, hi)
+
+    return select(0, len(arr) - 1)
+
+
+print(quickselect([7, 10, 4, 3, 20, 15], 2))  # 7 (3rd smallest: [3, 4, 7, 10, 15, 20])
+```
+
+- **Strength — Unlocks `O(N log N)` for pair-counting problems (`i < j` with condition) and `O(N)` for order statistics.**
+- **Weakness — QuickSelect worst case is `O(N^2)` if pivots are adversarial.** Randomizing or median-of-three pivot choice makes worst-case probability negligible.
+
+> **Tip**
+>
+> Whenever you see **"count pairs `(i, j)` where `i < j` and `arr[i] > arr[j]` (or `arr[i] > 2 * arr[j]`)"**, immediately think **Merge Sort Divide & Conquer** — the left half is automatically `i < j` relative to the right half!
+
+### Questions
+
+1. Count Inversions in an Array (`O(N^2)` vs `O(N log N)` Merge Sort D&C)
+
+```text
+An inversion is a pair of indices (i, j) such that i < j and arr[i] > arr[j].
+Return the total number of inversions in arr.
+Example: arr = [2, 4, 1, 3, 5] -> 3 inversions: (2,1), (4,1), (4,3)
+```
+
+#### 1. Brute-Force Pair Check **T(N^2), S(1)**
+
+Checks every `(i, j)` pair with `i < j` directly.
+
+```python
+# Approach: Brute-Force All Pairs
+def count_inversions_brute(arr):
+    inv = 0
+    for i in range(len(arr)):
+        for j in range(i + 1, len(arr)):
+            if arr[i] > arr[j]:
+                inv += 1
+    return inv
+
+
+print(count_inversions_brute([2, 4, 1, 3, 5]))  # 3
+
+# Time Complexity: O(N^2) - checks N(N - 1)/2 pairs.
+# Space Complexity: O(1) - constant extra space.
+```
+
+```javascript
+// Approach: Brute-Force All Pairs
+function countInversionsBrute(arr) {
+    let inv = 0;
+    for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] > arr[j]) inv++;
+        }
+    }
+    return inv;
+}
+
+console.log(countInversionsBrute([2, 4, 1, 3, 5]));  // 3
+
+// Time Complexity: O(N^2) - quadratic pair scan.
+// Space Complexity: O(1) - constant memory.
+```
+
+#### 2. Merge-Sort Cross-Boundary Inversion Count **T(N log N), S(N)**
+
+Returns `(sorted_subarray, inversion_count)` from each recursive call and counts all cross-mid inversions in `O(1)` whenever `right[j] < left[i]`.
+
+```python
+# Approach: Divide & Conquer Inversion Counting via Merge Sort
+# Contract: sort_and_count(arr) returns (sorted_arr, total_inversions).
+def count_inversions_dnc(arr):
+    def sort_count(sub):
+        if len(sub) <= 1:
+            return sub[:], 0
+        mid = len(sub) // 2
+        left, inv_l = sort_count(sub[:mid])
+        right, inv_r = sort_count(sub[mid:])
+
+        merged = []
+        i = j = 0
+        cross = 0
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                # Every remaining element left[i:] is strictly greater than right[j]
+                cross += len(left) - i
+                j += 1
+        merged.extend(left[i:])
+        merged.extend(right[j:])
+        return merged, inv_l + inv_r + cross
+
+    return sort_count(arr)[1]
+
+
+print(count_inversions_dnc([2, 4, 1, 3, 5]))  # 3
+print(count_inversions_dnc([5, 4, 3, 2, 1]))  # 10
+
+# Time Complexity: O(N log N) - identical recurrence to Merge Sort: T(N) = 2*T(N/2) + O(N).
+# Space Complexity: O(N) - merge buffers + O(log N) recursion stack.
+```
+
+```javascript
+// Approach: Divide & Conquer Inversion Counting via Merge Sort
+function countInversionsDnc(arr) {
+    function sortCount(sub) {
+        if (sub.length <= 1) return [sub.slice(), 0];
+        const mid = Math.floor(sub.length / 2);
+        const [left, invL] = sortCount(sub.slice(0, mid));
+        const [right, invR] = sortCount(sub.slice(mid));
+        const merged = [];
+        let i = 0, j = 0, cross = 0;
+        while (i < left.length && j < right.length) {
+            if (left[i] <= right[j]) {
+                merged.push(left[i++]);
+            } else {
+                merged.push(right[j++]);
+                cross += left.length - i;
+            }
+        }
+        return [merged.concat(left.slice(i), right.slice(j)), invL + invR + cross];
+    }
+    return sortCount(arr)[1];
+}
+
+console.log(countInversionsDnc([2, 4, 1, 3, 5]));  // 3
+console.log(countInversionsDnc([5, 4, 3, 2, 1]));  // 10
+
+// Time Complexity: O(N log N) - cross-boundary inversions counted in O(1) per right pick.
+// Space Complexity: O(N) - temporary merged arrays plus O(log N) call stack.
+```
+
+> **Interactive animation:** `q-count-inversions-compare`
+
+---
+
+<a id="26-expression-parsing-and-recursive-descent"></a>
+
+## 26. Recursive Descent Parsing & AST Evaluation
+
+### Theory
+
+- **Core Principle** `One function per grammar rule` <!-- great -->
+- **Precedence** `Deeper function = higher precedence` <!-- great -->
+- **Cursor** `Shared index pointer `i`` <!-- good -->
+
+Whenever a string contains **nested structures** — nested brackets (`3[a2[c]]`), arithmetic expressions (`2 + 3 * (4 - 1)`), JSON objects, or HTML/XML — **Recursive Descent Parsing** turns the grammar directly into mutually recursive functions advancing a single shared index pointer!
+
+1. **Precedence Ladder Rule:** Place the **lowest-precedence** operator at the top of the call chain and the **highest-precedence** atoms (numbers, parenthesized sub-expressions) at the bottom:
+   - `parse_expr()` handles `+` and `-` by calling `parse_term()`.
+   - `parse_term()` handles `*` and `/` by calling `parse_factor()`.
+   - `parse_factor()` parses an integer literal OR consumes `'('`, calls **`parse_expr()` recursively**, and consumes `')'`!
+2. **Why Shared Cursor Index `pos` Beats Splitting Strings:** Passing a single shared cursor (or returning `(value, next_index)`) ensures every character is scanned **once (`O(N)` total time)** instead of repeatedly hunting for matching closing brackets in `O(N^2)`!
+3. **Decoding Nested Bracket Strings (`3[a2[c]] -> "accaccacc"`):** Whenever you see `'['`, make a recursive call to decode everything inside until the matching `']'`, return the inner string, multiply it by the pending repeat count, and keep going!
+
+#### Grammar-to-Function Mapping for Arithmetic Expressions
+
+```text
+Grammar Rule                                 Function
+expr   -> term ( ('+' | '-') term )*         def parse_expr():  calls parse_term()
+term   -> factor ( ('*' | '/') factor )*     def parse_term():  calls parse_factor()
+factor -> NUMBER | '(' expr ')'              def parse_factor(): calls parse_expr() on '('!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Reading nested shipping manifests**
+>
+> Whenever a manifest line says *"3 × [Open Inner Crate]"*, you pause reading the outer sheet, open the inner crate and read its sheet until `"End Crate"`, multiply its contents by 3, and resume the outer sheet at the very next character.
+
+> **Interactive animation:** `rec-recursive-descent`
+
+```python
+# Clean O(N) Recursive Descent Evaluator supporting +, -, *, / and nested parentheses
+def eval_expr(s):
+    tokens = s.replace(" ", "")
+    pos = 0
+
+    def parse_expr():
+        nonlocal pos
+        val = parse_term()
+        while pos < len(tokens) and tokens[pos] in "+-":
+            op = tokens[pos]; pos += 1
+            rhs = parse_term()
+            val = val + rhs if op == "+" else val - rhs
+        return val
+
+    def parse_term():
+        nonlocal pos
+        val = parse_factor()
+        while pos < len(tokens) and tokens[pos] in "*/":
+            op = tokens[pos]; pos += 1
+            rhs = parse_factor()
+            val = val * rhs if op == "*" else val // rhs
+        return val
+
+    def parse_factor():
+        nonlocal pos
+        if tokens[pos] == "(":
+            pos += 1  # consume '('
+            val = parse_expr()
+            pos += 1  # consume ')'
+            return val
+        num = 0
+        while pos < len(tokens) and tokens[pos].isdigit():
+            num = num * 10 + int(tokens[pos])
+            pos += 1
+        return num
+
+    return parse_expr()
+
+
+print(eval_expr("2 + 3 * (4 + 5)"))  # 29
+print(eval_expr("(10 - 2) * 3 / 4"))  # 6
+```
+
+- **Strength — Zero operator-stack bugs and exact `O(N)` linear speed.** Adding unary minus or exponentiation is just adding one tiny grammar level.
+- **Weakness — Left-recursive grammars (`expr -> expr + term`) cause infinite recursion!** Always rewrite left recursion as a `while` loop (`term ('+' term)*`).
+
+> **Key idea**
+>
+> **Left Recursion Trap:** Never write `parse_expr()` calling `parse_expr()` as its *first* action without consuming a token — that spins in an infinite loop. Use `val = parse_term()` followed by `while op in "+-": ...` instead.
+
+### Questions
+
+1. Decode Nested String `k[encoded_string]`
+
+```text
+Given an encoded string like "3[a2[c]]", where k[inner] means repeat inner k times,
+return the decoded string. Brackets may be arbitrarily nested.
+Example: "3[a2[c]]" -> "accaccacc"; "2[abc]3[cd]ef" -> "abcabccdcdcdef"
+```
+
+#### 1. Shared-Cursor Recursive Descent **T(Output), S(Depth)**
+
+Advances one shared index `i` across `s`: on `'['`, recurses to decode the nested bracket body until `']'`, multiplies by `num`, and continues linearly.
+
+```python
+# Approach: Single-Cursor Recursive Descent Decoder
+# Contract: decode_block() decodes characters from pos until ']' or end of string.
+def decode_string(s):
+    pos = 0
+
+    def decode_block():
+        nonlocal pos
+        out = []
+        num = 0
+        while pos < len(s):
+            ch = s[pos]
+            if ch.isdigit():
+                num = num * 10 + int(ch)
+                pos += 1
+            elif ch == "[":
+                pos += 1  # consume '['
+                inner = decode_block()
+                out.append(inner * num)
+                num = 0
+            elif ch == "]":
+                pos += 1  # consume ']' and return block to caller
+                return "".join(out)
+            else:
+                out.append(ch)
+                pos += 1
+        return "".join(out)
+
+    return decode_block()
+
+
+print(decode_string("3[a2[c]]"))        # accaccacc
+print(decode_string("2[abc]3[cd]ef"))   # abcabccdcdcdef
+
+# Time Complexity: O(N + OutputLength) - each input char scanned once, output built linearly.
+# Space Complexity: O(Depth + OutputLength) - call stack depth equals max bracket nesting.
+```
+
+```javascript
+// Approach: Single-Cursor Recursive Descent Decoder
+function decodeString(s) {
+    let pos = 0;
+    function decodeBlock() {
+        let out = "";
+        let num = 0;
+        while (pos < s.length) {
+            const ch = s[pos];
+            if (ch >= "0" && ch <= "9") {
+                num = num * 10 + Number(ch);
+                pos++;
+            } else if (ch === "[") {
+                pos++;
+                const inner = decodeBlock();
+                out += inner.repeat(num);
+                num = 0;
+            } else if (ch === "]") {
+                pos++;
+                return out;
+            } else {
+                out += ch;
+                pos++;
+            }
+        }
+        return out;
+    }
+    return decodeBlock();
+}
+
+console.log(decodeString("3[a2[c]]"));       // accaccacc
+console.log(decodeString("2[abc]3[cd]ef"));  // abcabccdcdcdef
+
+// Time Complexity: O(N + OutputLength) - single cursor scan across input.
+// Space Complexity: O(Depth + OutputLength) - stack depth equals nesting depth.
+```
+
+> **Interactive animation:** `q-decode-string-descent`
+
+---
+
+<a id="27-indirect-mutual-and-structural-recursion"></a>
+
+## 27. Mutual, Indirect & Structural Recursion
+
+### Theory
+
+- **Mutual Recursion** `A calls B, B calls A` <!-- good -->
+- **Structural Recursion** `Follows data type variants` <!-- great -->
+- **Nested Recursion** `f(f(n + 11))` <!-- ok -->
+
+Not all recursion is `f` calling `f` directly. Real-world compilers, JSON/DOM walkers, and state machines use **mutual**, **structural**, and **nested** recursion.
+
+1. **Mutual (Indirect) Recursion (`A -> B -> A`):** Function `A` delegates to `B`, which delegates back to `A` on a strictly smaller input. Examples: `is_even(n)` calling `is_odd(n - 1)`, `parse_expr()` calling `parse_factor()` calling `parse_expr()`, and two-player game functions `max_turn()` ↔ `min_turn()`.
+2. **Structural Recursion (Data-Driven Dispatch):** Instead of decrementing a counter `n`, recursion follows the **type variants of a recursive data schema** (for example, a JSON value is either a primitive, a `list` of JSON values, or a `dict` mapping keys to JSON values). Every recursive call descends strictly into a strict child sub-value, so termination is guaranteed automatically on finite acyclic data!
+3. **Nested Recursion (`f(f(...))`):** A function passes the *result* of a recursive call as the *argument* to another call to itself — like the famous **McCarthy 91 function** (`M(n) = n - 10` if `n > 100` else `M(M(n + 11))`, which returns `91` for every `n <= 100`!) or the **Ackermann function**. Termination here requires a clever decreasing metric (like `101 - n`), not just `n`.
+4. **Preventing Infinite Cycles in Structural Walkers:** If real-world object graphs can contain **circular references** (e.g., `obj["self"] = obj`), pass a `seen_ids` set tracking `id(obj)` (Python) or a `WeakSet` (JavaScript) before descending.
+
+#### Structural Recursion Dispatch on Arbitrary Nested JSON
+
+```text
+flatten_json(value):
+  ├── dict  -> for k, v in value.items(): recurse on v with prefix f"{path}.{k}"
+  ├── list  -> for idx, v in enumerate(value): recurse on v with prefix f"{path}[{idx}]"
+  └── primitive (int/str/bool/None) -> BASE CASE: emit (path, value)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Passing a relay baton between two specialists**
+>
+> In **mutual recursion**, a "List Inspector" and an "Object Inspector" sit side by side. Whenever the Object Inspector opens a field containing a list, it hands it to the List Inspector; whenever the List Inspector sees an object inside the list, it hands it back — always going one level deeper until only plain values remain.
+
+> **Interactive animation:** `rec-mutual-structural`
+
+```python
+# Structural recursion: flatten arbitrarily nested JSON-like dicts & lists
+def flatten_json(data, prefix="", out=None):
+    if out is None:
+        out = {}
+    if isinstance(data, dict):
+        for k, v in data.items():
+            key = f"{prefix}.{k}" if prefix else k
+            flatten_json(v, key, out)
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            flatten_json(v, f"{prefix}[{i}]", out)
+    else:
+        # Base case: leaf primitive
+        out[prefix] = data
+    return out
+
+
+payload = {"user": {"name": "Ada", "tags": ["ai", "math"]}, "active": True}
+print(flatten_json(payload))
+# {'user.name': 'Ada', 'user.tags[0]': 'ai', 'user.tags[1]': 'math', 'active': True}
+```
+
+- **Strength — Structural recursion handles arbitrary nesting depth in 10 lines.** Ideal for JSON serializers, AST transformers, file-system walkers, and deep equality checks.
+- **Weakness — Untrusted deeply nested JSON can trigger stack overflow (DoS risk).** Production JSON parsers enforce a `max_depth` parameter (e.g. `if depth > 64: raise ValueError("too deep")`).
+
+> **Warning**
+>
+> Always add a `max_depth` guard (or `seen` cycle set) when running structural recursion on **user-supplied JSON or object graphs** in production APIs.
+
+### Questions
+
+1. Deep Equality Check for Arbitrarily Nested JSON Objects & Arrays
+
+```text
+Write deep_equal(a, b) using structural recursion to compare two nested values
+(primitives, lists/arrays, dicts/plain objects) for exact structural equality.
+Example: {"x": [1, {"y": 2}]} vs {"x": [1, {"y": 2}]} -> True
+```
+
+#### 1. Type-Dispatched Structural Recursion **T(N), S(D)**
+
+Dispatches on primitive, array, or object cases; verifies keys/lengths match first before recursively comparing every child value.
+
+```python
+# Approach: Structural Type-Dispatch Recursion
+# Contract: deep_equal(a, b) returns True iff a and b have identical recursive structure & values.
+def deep_equal(a, b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, list):
+        return len(a) == len(b) and all(deep_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(deep_equal(a[k], b[k]) for k in a)
+    # Base case: primitive scalar
+    return a == b
+
+
+print(deep_equal({"x": [1, {"y": 2}]}, {"x": [1, {"y": 2}]}))  # True
+print(deep_equal({"x": [1, {"y": 2}]}, {"x": [1, {"y": 3}]}))  # False
+print(deep_equal([1, True], [1, 1]))                          # False (bool vs int)
+
+# Time Complexity: O(N) - visits each node/primitive across both structures at most once.
+# Space Complexity: O(D) - call stack depth equals maximum nesting depth D.
+```
+
+```javascript
+// Approach: Structural Type-Dispatch Recursion
+function deepEqual(a, b) {
+    if (a === b) return true;
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+        return a.length === b.length && a.every((v, i) => deepEqual(v, b[i]));
+    }
+    const keysA = Object.keys(a), keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+}
+
+console.log(deepEqual({ x: [1, { y: 2 }] }, { x: [1, { y: 2 }] }));  // true
+console.log(deepEqual({ x: [1, { y: 2 }] }, { x: [1, { y: 3 }] }));  // false
+console.log(deepEqual([1, true], [1, 1]));                            // false
+
+// Time Complexity: O(N) - inspects every key and value once.
+// Space Complexity: O(D) - stack depth equals nesting depth D.
+```
+
+> **Interactive animation:** `q-deep-equal-structural`
+
+---
+
+<a id="28-master-theorem-and-recurrence-solving"></a>
+
+## 28. Solving Recurrences & The Master Theorem
+
+### Theory
+
+- **Standard Form** `T(n) = a * T(n / b) + f(n)` <!-- great -->
+- **Critical Exponent** `c_crit = log_b(a)` <!-- great -->
+- **Intuition** `Root work vs Leaf count` <!-- good -->
+
+For Divide & Conquer recurrences of the form `T(n) = a * T(n / b) + O(n^d)` (`a >= 1` subproblems, each shrunk by factor `b > 1`, plus `O(n^d)` divide/combine work), the **Master Theorem** gives you the exact asymptotic complexity in 5 seconds by running a **tug-of-war** between the **top (root work `n^d`)** and the **bottom (number of leaves `n^(log_b a)`)**!
+
+1. **Compute the Leaf Power `c = log_b(a)`:** The recursion tree has `log_b(n)` levels and `a^(log_b n) = n^(log_b a)` leaves. Compare `d` (work exponent at root) against `c = log_b(a)` (leaf exponent):
+2. **Case 1 — Leaves Win (`d < log_b(a)`):** Work grows geometrically as you go *down* the tree, so total work is dominated by the **bottom leaves** → **`T(n) = O(n^(log_b a))`**. Example: `T(n) = 2T(n/2) + O(1)` (`a=2, b=2, d=0 < 1`) → `O(n)`.
+3. **Case 2 — Perfect Tie (`d == log_b(a)`):** Every single level does the exact same amount of work `O(n^d)`, across `log n` levels → **`T(n) = O(n^d log n)`**. Example: Merge Sort `T(n) = 2T(n/2) + O(n)` (`a=2, b=2, d=1 == 1`) → `O(n log n)`; Binary Search `T(n) = 1T(n/2) + O(1)` (`a=1, b=2, d=0 == 0`) → `O(log n)`.
+4. **Case 3 — Root Wins (`d > log_b(a)`):** Work shrinks geometrically as you go *down*, so the **very first call (root)** dominates everything below it → **`T(n) = O(n^d)`**. Example: QuickSelect `T(n) = 1T(n/2) + O(n)` (`a=1, b=2, d=1 > 0`) → `O(n)`!
+5. **When Master Theorem Does NOT Apply (Use Recursion Tree Instead):**
+   - **Subtractive recurrences** like `T(n) = T(n - 1) + O(n)` → sum `1 + 2 + ... + n = O(n^2)`.
+   - **Exponential branching** like `T(n) = 2T(n - 1) + O(1)` → `O(2^n)`.
+   - **Unequal splits** like `T(n) = T(n/3) + T(2n/3) + O(n)` → Akra-Bazzi / Recursion-Tree intuition shows work per level is `<= n` across `O(log n)` depth → `O(n log n)`.
+
+#### The Tug-of-War Cheat Sheet for `T(n) = a*T(n/b) + O(n^d)`
+
+```text
+Compare root work exponent `d` vs leaf exponent `log_b(a)`:
+  1. d < log_b(a)  (Leaves win)  ->  O(n^(log_b a))   e.g. Karatsuba: 3T(n/2) + O(n) -> O(n^1.585)
+  2. d == log_b(a) (Tie!)        ->  O(n^d * log n)   e.g. MergeSort: 2T(n/2) + O(n) -> O(n log n)
+  3. d > log_b(a)  (Root wins)   ->  O(n^d)           e.g. QuickSelect: T(n/2) + O(n) -> O(n)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Pyramid payroll: CEO vs Workers**
+>
+> **Case 3 (Root wins)** is a company where the CEO makes more than all employees combined — total payroll ≈ CEO's salary (`O(n^d)`). **Case 1 (Leaves win)** is a massive factory where the bottom-floor workers dominate payroll (`O(n^(log_b a))`). **Case 2 (Tie)** is a company where every management tier costs the exact same total — payroll = `(tier cost) × (number of tiers)` (`O(n^d log n)`).
+
+> **Interactive animation:** `rec-master-theorem`
+
+```python
+# Programmatically evaluate Master Theorem case for T(n) = a*T(n/b) + O(n^d)
+import math
+
+def master_theorem(a, b, d):
+    leaf_exp = math.log(a, b)
+    if abs(d - leaf_exp) < 1e-9:
+        term = f"n^{d} log n" if d > 0 else "log n"
+        return f"Case 2 (Tie, log_{b}({a})={leaf_exp:.2f}): O({term})"
+    if d < leaf_exp:
+        return f"Case 1 (Leaves win, log_{b}({a})={leaf_exp:.2f}): O(n^{leaf_exp:.2f})"
+    return f"Case 3 (Root wins, d={d} > {leaf_exp:.2f}): O(n^{d})"
+
+
+print(master_theorem(1, 2, 0))  # Binary Search
+print(master_theorem(2, 2, 1))  # Merge Sort
+print(master_theorem(1, 2, 1))  # QuickSelect
+print(master_theorem(3, 2, 1))  # Karatsuba Multiplication
+# Case 2 (Tie, log_2(1)=0.00): O(log n)
+# Case 2 (Tie, log_2(2)=1.00): O(n^1 log n)
+# Case 3 (Root wins, d=1 > 0.00): O(n^1)
+# Case 1 (Leaves win, log_2(3)=1.58): O(n^1.58)
+```
+
+- **Strength — Gives instant, rigorous bounds for any balanced Divide & Conquer recurrence.** Also explains *why* Karatsuba (`3` recursive multiplications instead of `4`) beats schoolbook `O(n^2)` multiplication!
+- **Weakness — Blindly applying it to `T(n) = 2T(n - 1) + O(1)`.** Remember `b` must be a **divisor** (`n / b`), never a subtraction (`n - 1`).
+
+> **Tip**
+>
+> If you ever forget the Master Theorem formula in an interview, simply draw **3 levels of the recursion tree** (`level 0`, `level 1`, `level 2`) and compare the total work on level 0 vs level 1: if it **grows**, leaves win; if it **stays equal**, multiply by `log n`; if it **shrinks**, root wins!
+
+### Questions
+
+1. Karatsuba-Style Recurrence Speedup: Compare 4 vs 3 Subproblems
+
+```text
+Demonstrate how reducing the number of half-size recursive calls from 4 (schoolbook O(N^2))
+to 3 (Karatsuba O(N^1.585)) changes exact call counts for N = 64.
+Example: N = 64 -> 4-branch leaves = 4096 (= 64^2), 3-branch leaves = 729 (= 64^1.585)
+```
+
+#### 1. Recursive Work Simulator (4-Way vs 3-Way Halving) **T(N^log2(a)), S(log N)**
+
+Simulates exact leaf counts for `a = 4` vs `a = 3` at `b = 2`, illustrating Case 1 of the Master Theorem concretely.
+
+```python
+# Approach: Empirical Verification of Master Theorem Case 1
+# Compare T4(n) = 4*T4(n/2) + O(n) vs T3(n) = 3*T3(n/2) + O(n).
+def simulate_leaves(n, branches):
+    if n <= 1:
+        return 1
+    return sum(simulate_leaves(n // 2, branches) for _ in range(branches))
+
+
+for size in (8, 16, 64):
+    l4 = simulate_leaves(size, 4)
+    l3 = simulate_leaves(size, 3)
+    print(f"N={size:2d}: 4-way leaves={l4:4d} (N^2), 3-way leaves={l3:3d} (N^1.585)")
+# N= 8: 4-way leaves=  64 (N^2), 3-way leaves= 27 (N^1.585)
+# N=16: 4-way leaves= 256 (N^2), 3-way leaves= 81 (N^1.585)
+# N=64: 4-way leaves=4096 (N^2), 3-way leaves=729 (N^1.585)
+
+# Time Complexity: O(N^2) for 4-way vs O(N^1.585) for 3-way (Master Theorem Case 1).
+# Space Complexity: O(log N) - stack depth is log2(N).
+```
+
+```javascript
+// Approach: Empirical Verification of Master Theorem Case 1
+function simulateLeaves(n, branches) {
+    if (n <= 1) return 1;
+    let total = 0;
+    for (let i = 0; i < branches; i++) {
+        total += simulateLeaves(Math.floor(n / 2), branches);
+    }
+    return total;
+}
+
+for (const size of [8, 16, 64]) {
+    console.log(`N=${size}: 4-way=${simulateLeaves(size, 4)}, 3-way=${simulateLeaves(size, 3)}`);
+}
+// N=8: 4-way=64, 3-way=27
+// N=16: 4-way=256, 3-way=81
+// N=64: 4-way=4096, 3-way=729
+
+// Time Complexity: O(N^(log2(branches))) by Master Theorem Case 1.
+// Space Complexity: O(log N) - call stack height is log2(N).
+```
+
+> **Interactive animation:** `q-master-theorem-leaves`
+
+<a id="unit-6"></a>
+
+## Unit 6 — From Recursion to Memoization & Dynamic Programming
+
+Discover the exact moment an exponential recursion tree collapses into a polynomial DAG — and how to design minimal states, handle Knapsack/Interval/Game recurrences, and convert top-down memoization to bottom-up DP.
+
+---
+
+<a id="29-overlapping-subproblems-and-memoization"></a>
+
+## 29. Overlapping Subproblems: Turning Trees into DAGs
+
+### Theory
+
+- **Trigger** `Same state visited repeatedly` <!-- great -->
+- **Transformation** `Exponential Tree -> Polynomial DAG` <!-- great -->
+- **Complexity** `(# Unique States) * (Work per State)` <!-- great -->
+
+**Memoization** is literally *"recursion with a memory cache"*. Whenever a recursion tree calls the exact same pure function with the exact same arguments multiple times, caching the first return value turns a massive exponential tree into a compact **Directed Acyclic Graph (DAG)** of unique states!
+
+1. **The Two Requirements for Memoization:**
+   - **Overlapping Subproblems:** Multiple branches reach the identical state (e.g., `coin_change(rem=5)` reached via `1+1+3` and `2+3`).
+   - **Pure Functional Style (No Hidden Path Dependency):** The return value of `f(state)` must depend **only** on `state`, never on mutable global variables or how you arrived at `state`!
+2. **Instant Complexity Formula for Memoized Recursion:**
+   - **`Time = (Total Number of Distinct States) × (Non-Recursive Work Inside One Call)`**
+   - **`Space = (Total Distinct States in Memo Table) + (Max Recursion Stack Depth)`**
+   - Example: if `dfs(i, rem)` has `0 <= i <= N` and `0 <= rem <= T`, and does `O(1)` work per call, total time is instantly **`O(N * T)`** instead of `O(2^N)`!
+3. **Python & JavaScript Memo Idioms:**
+   - In Python, decorate a pure inner function with `@functools.lru_cache(maxsize=None)` (or `@functools.cache` in Python 3.9+), or use a plain `memo = {}` dict keyed by a tuple `(i, rem)`.
+   - In JavaScript, use a `Map` or plain object keyed by `` `${i},${rem}` `` (or a pre-allocated 2D array `dp[i][rem]` filled with `-1` / `undefined` for maximum speed).
+
+#### Collapsing a Tree Into a DAG
+
+```text
+Pure Recursion Tree (exponential calls)      Memoized DAG (each state solved ONCE!)
+            f(4)                                  f(4)
+           /    \                                /  |
+        f(3)    f(2) <--- duplicate!          f(3)  |
+        /  \    /  \                          /  \  |
+      f(2) f(1) f(1) f(0)                  f(2)   \ |
+      /  \                                 /  \    \|
+    f(1) f(0)                           f(1)  f(0)  (cached hit = O(1)!)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Writing answers on a whiteboard the first time you solve them**
+>
+> If ten coworkers walk up to your desk asking *"What is 37 × 84?"*, pure recursion multiplies it from scratch ten times. Memoization writes `37 × 84 = 3108` on a sticky note the first time and points to the note in `O(1)` for the next nine people.
+
+> **Interactive animation:** `rec-tree-to-dag-memo`
+
+```python
+# Coin Change (minimum coins to make amount): Tree O(C^A) -> Memo DAG O(A * C)
+from functools import lru_cache
+
+def min_coins(coins, amount):
+    INF = float("inf")
+
+    @lru_cache(maxsize=None)
+    def dfs(rem):
+        if rem == 0:
+            return 0
+        if rem < 0:
+            return INF
+        return 1 + min(dfs(rem - c) for c in coins)
+
+    ans = dfs(amount)
+    return -1 if ans == INF else ans
+
+
+print(min_coins([1, 3, 4], 6))   # 2 (3 + 3, beating greedy 4 + 1 + 1!)
+print(min_coins([2], 3))         # -1
+```
+
+- **Strength — Turns exponential brute-force recursion into optimal DP in 3 lines.** Keeps the intuitive top-down mental model intact and computes only reachable states.
+- **Weakness — Still uses call-stack space (`O(depth)`) and hash-table overhead.** For `N = 100,000` deep chains, convert to iterative bottom-up DP (Topic 33).
+
+> **Key idea**
+>
+> **Do not try to jump straight to 2D DP tables!** Write the clean **Functional Recursion** first (Step 1), verify it on small examples, add a 3-line **Memo Cache** (Step 2), and only convert to Bottom-Up DP (Step 3) if stack depth or tight constant factors demand it.
+
+### Questions
+
+1. House Robber — Maximum Non-Adjacent Sum (Naive Tree vs Memoized DAG)
+
+```text
+Given an array nums representing money in houses along a street, you cannot rob two adjacent
+houses. Return the maximum amount of money you can rob.
+Example: nums = [2, 7, 9, 3, 1] -> 12 (2 + 9 + 1)
+```
+
+#### 1. Naive Pick / Skip Recursion **T(2^N), S(N)**
+
+At house `i`, either rob `nums[i]` and jump to `i + 2`, or skip `nums[i]` and step to `i + 1`. Recomputes identical suffixes exponentially.
+
+```python
+# Approach: Pure Pick/Skip Functional Recursion
+# Contract: rob_rec(i) returns max loot from houses[i:].
+def rob_naive(nums):
+    def dfs(i):
+        if i >= len(nums):
+            return 0
+        return max(nums[i] + dfs(i + 2), dfs(i + 1))
+
+    return dfs(0)
+
+
+print(rob_naive([2, 7, 9, 3, 1]))  # 12
+print(rob_naive([1, 2, 3, 1]))     # 4
+
+# Time Complexity: O(2^N) - exponential duplicate suffix calls.
+# Space Complexity: O(N) - call stack depth up to N.
+```
+
+```javascript
+// Approach: Pure Pick/Skip Functional Recursion
+function robNaive(nums) {
+    function dfs(i) {
+        if (i >= nums.length) return 0;
+        return Math.max(nums[i] + dfs(i + 2), dfs(i + 1));
+    }
+    return dfs(0);
+}
+
+console.log(robNaive([2, 7, 9, 3, 1]));  // 12
+console.log(robNaive([1, 2, 3, 1]));     // 4
+
+// Time Complexity: O(2^N) - explores overlapping suffixes repeatedly.
+// Space Complexity: O(N) - call stack depth N.
+```
+
+#### 2. Memoized Top-Down DAG **T(N), S(N)**
+
+Caches `memo[i]` so each index `0..N-1` is solved at most once in `O(1)` work per state.
+
+```python
+# Approach: Top-Down Memoized Recursion
+# Contract: dfs(i) returns max loot from nums[i:], cached by index i.
+def rob_memo(nums):
+    memo = {}
+
+    def dfs(i):
+        if i >= len(nums):
+            return 0
+        if i in memo:
+            return memo[i]
+        memo[i] = max(nums[i] + dfs(i + 2), dfs(i + 1))
+        return memo[i]
+
+    return dfs(0)
+
+
+print(rob_memo([2, 7, 9, 3, 1]))  # 12
+print(rob_memo([2, 1, 1, 2]))     # 4
+
+# Time Complexity: O(N) - N unique states * O(1) work each.
+# Space Complexity: O(N) - memo dict + call stack depth N.
+```
+
+```javascript
+// Approach: Top-Down Memoized Recursion
+function robMemo(nums) {
+    const memo = new Array(nums.length).fill(-1);
+    function dfs(i) {
+        if (i >= nums.length) return 0;
+        if (memo[i] !== -1) return memo[i];
+        memo[i] = Math.max(nums[i] + dfs(i + 2), dfs(i + 1));
+        return memo[i];
+    }
+    return dfs(0);
+}
+
+console.log(robMemo([2, 7, 9, 3, 1]));  // 12
+console.log(robMemo([2, 1, 1, 2]));     // 4
+
+// Time Complexity: O(N) - each index evaluated once.
+// Space Complexity: O(N) - memo array + recursion stack.
+```
+
+> **Interactive animation:** `q-house-robber-memo`
+
+---
+
+<a id="30-designing-minimal-recursive-state"></a>
+
+## 30. Designing Minimal Recursive State
+
+### Theory
+
+- **Rule** `Fewer parameters = faster DP` <!-- great -->
+- **Eliminate** `Derived / redundant arguments` <!-- great -->
+- **Compress** `Sets of <= 20 items -> bitmask int` <!-- good -->
+
+The difference between a **Time Limit Exceeded** memoized solution and an **instant `O(N^2)` solution** almost always comes down to **State Design**: shrinking your function's parameter tuple to the *smallest* set of independent variables that uniquely determines the future!
+
+1. **Delete Derived Parameters:** If parameter `B` can be computed mathematically from parameter `A` (for example, in two-person game or split problems where `j = total_steps - i`, or `remaining_sum = total - taken_sum`), **never pass both**! Removing one redundant `O(N)` parameter shrinks your state table by an entire factor of `N`!
+2. **Delete Path History (Convert Accumulator to Return Value):** Passing `cur_sum` into `dfs(i, cur_sum)` when you only care about *maximum sum from `i` onward* explodes `O(N)` states into `O(N * Sum)` states! Keep only what constrains *future* valid decisions (like `remaining_budget` or `prev_index`).
+3. **Bitmask State Compression (When `N <= 20`):** When a function needs to remember *"which subset of elements has been visited so far"* (like Traveling Salesperson or Can I Win), passing a Python `list` is unhashable and slow. Pack the boolean array into a **single integer bitmask** (`mask | (1 << j)` to mark `j`, `(mask >> j) & 1` to test `j`) — `O(1)` hashable integer key!
+
+#### Shrinking a Bloated 3D State to 2D
+
+```text
+Problem: Given two strings s1, s2, find Longest Common Subsequence length.
+BLOATED: dfs(i, j, matched_so_far) -> O(M * N * min(M,N)) states! (matched_so_far is history!)
+MINIMAL: dfs(i, j) -> returns LCS length of s1[i:] and s2[j:] -> ONLY O(M * N) states!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Packing a carry-on bag**
+>
+> Every extra parameter you put in `dfs(...)` multiplies the size of your memo table (`N` → `N^2` → `N^3`). Ask of every single argument: *"If two paths arrive here with different values of this argument, could their **future** optimal answers differ?"* If NO, throw that argument out!
+
+> **Interactive animation:** `rec-state-compression`
+
+```python
+# Bitmask state compression: minimum cost to assign N workers to N tasks (N <= 15)
+from functools import lru_cache
+
+def min_assignment_cost(cost):
+    n = len(cost)
+
+    # Worker index is DERIVED from popcount(mask)! No need for dfs(worker, mask)!
+    @lru_cache(maxsize=None)
+    def dfs(mask):
+        worker = mask.bit_count()
+        if worker == n:
+            return 0
+        best = float("inf")
+        for task in range(n):
+            if not (mask & (1 << task)):
+                best = min(best, cost[worker][task] + dfs(mask | (1 << task)))
+        return best
+
+    return dfs(0)
+
+
+matrix = [
+    [9, 2, 7],
+    [6, 4, 3],
+    [5, 8, 1],
+]
+print("Min cost:", min_assignment_cost(matrix))  # Min cost: 9 (worker0->task1=2, worker1->task0=6, worker2->task2=1)
+```
+
+- **Strength — Deriving `worker = mask.bit_count()` removes an entire `O(N)` dimension from the cache (`N * 2^N` → `2^N`).**
+- **Weakness — Bitmask states only scale to `N <= 20–22` (`2^20 ≈ 10^6`).** Always check the input constraint `N` before reaching for bitmasks.
+
+> **Tip**
+>
+> **The Markov Test for State Design:** A state tuple `S` is sufficient **if and only if** knowing `S` makes the past completely irrelevant to choosing the optimal future.
+
+### Questions
+
+1. Longest Common Subsequence (LCS) — Minimal 2-Index State
+
+```text
+Given two strings text1 and text2, return the length of their longest common subsequence.
+Example: text1 = "abcde", text2 = "ace" -> 3 ("ace")
+```
+
+#### 1. Minimal Two-Pointer Functional State `dfs(i, j)` **T(M * N), S(M * N)**
+
+State `(i, j)` represents the suffixes `text1[i:]` and `text2[j:]` — zero accumulated string or count passed down!
+
+```python
+# Approach: Minimal 2-Index Memoized Recursion
+# Contract: dfs(i, j) returns LCS length of text1[i:] and text2[j:].
+def lcs_length(text1, text2):
+    memo = {}
+
+    def dfs(i, j):
+        if i == len(text1) or j == len(text2):
+            return 0
+        if (i, j) in memo:
+            return memo[(i, j)]
+        if text1[i] == text2[j]:
+            ans = 1 + dfs(i + 1, j + 1)
+        else:
+            ans = max(dfs(i + 1, j), dfs(i, j + 1))
+        memo[(i, j)] = ans
+        return ans
+
+    return dfs(0, 0)
+
+
+print(lcs_length("abcde", "ace"))  # 3
+print(lcs_length("abc", "def"))    # 0
+
+# Time Complexity: O(M * N) - at most M * N distinct (i, j) pairs, O(1) work each.
+# Space Complexity: O(M * N) - memo table + O(M + N) recursion depth.
+```
+
+```javascript
+// Approach: Minimal 2-Index Memoized Recursion
+function lcsLength(text1, text2) {
+    const m = text1.length, n = text2.length;
+    const memo = Array.from({ length: m }, () => new Array(n).fill(-1));
+    function dfs(i, j) {
+        if (i === m || j === n) return 0;
+        if (memo[i][j] !== -1) return memo[i][j];
+        if (text1[i] === text2[j]) {
+            memo[i][j] = 1 + dfs(i + 1, j + 1);
+        } else {
+            memo[i][j] = Math.max(dfs(i + 1, j), dfs(i, j + 1));
+        }
+        return memo[i][j];
+    }
+    return dfs(0, 0);
+}
+
+console.log(lcsLength("abcde", "ace"));  // 3
+console.log(lcsLength("abc", "def"));    // 0
+
+// Time Complexity: O(M * N) - M * N unique states, O(1) transition.
+// Space Complexity: O(M * N) - 2D memo table + O(M + N) call stack.
+```
+
+> **Interactive animation:** `q-lcs-state-grid`
+
+---
+
+<a id="31-partition-interval-and-knapsack-recursion"></a>
+
+## 31. Knapsack, Interval & Partition Recursion
+
+### Theory
+
+- **0/1 Knapsack** `dfs(i, cap): take vs skip` <!-- great -->
+- **Interval DP** `dfs(l, r): try every split k` <!-- great -->
+- **Partition** `Target = total // 2` <!-- good -->
+
+Three classic recursive patterns dominate medium-to-hard optimization problems. Each has an unmistakable **signature shape** you can recognize in 10 seconds:
+
+1. **0/1 Knapsack & Subset Sum (`dfs(i, rem_cap)`):** Given items with weight/value (or numbers) and a capacity/target, decide at index `i` to **skip** (`dfs(i + 1, cap)`) or **take** (`val[i] + dfs(i + 1, cap - wt[i])` when `wt[i] <= cap`). *Partition Equal Subset Sum* is simply Subset Sum with `target = sum(nums) // 2`!
+2. **Unbounded Knapsack (`dfs(i, rem_cap)`):** Identical to 0/1 Knapsack except the **take** branch stays at index `i` (`val[i] + dfs(i, cap - wt[i])`) so item `i` can be chosen again.
+3. **Interval / Split-Point Recursion (`dfs(l, r)`):** When a problem merges adjacent items, parenthesizes matrices, or bursts balloons across a contiguous range `[l..r]`, try **every split point `k` between `l` and `r`**, recursively solve left `[l..k]` and right `[k+1..r]`, and pay the merge cost!
+   - State count: `O(N^2)` pairs `(l, r)`.
+   - Loop inside each frame: `O(N)` choices of `k`.
+   - Total memoized complexity: **`O(N^3)` time, `O(N^2)` space**.
+
+#### Comparing Knapsack vs Interval Recursion Shapes
+
+```text
+1. Knapsack (index + budget)                2. Interval Split (subrange [l..r])
+   dfs(i, cap):                                dfs(l, r):
+     skip = dfs(i + 1, cap)                      for k in range(l, r):
+     take = val[i] + dfs(i + 1, cap - wt[i])       cost = dfs(l, k) + dfs(k + 1, r) + merge_cost(l, k, r)
+     return max(skip, take)                      return min(cost)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Packing a backpack vs cutting a wooden plank**
+>
+> **Knapsack** walks down a shelf of items deciding *in or out* with a shrinking weight budget (`dfs(i, cap)`). **Interval Recursion** holds a wooden plank spanning `[l..r]` and tries making the **last** (or first) saw cut at every notch `k` (`dfs(l, k)` + `dfs(k+1, r)`).
+
+> **Interactive animation:** `rec-knapsack-interval`
+
+```python
+# Interval Recursion: Matrix Chain Multiplication minimum scalar multiplications
+from functools import lru_cache
+
+def matrix_chain_min(dims):
+    # Matrix i has dimensions dims[i] x dims[i + 1], for i in 0..n-1
+    n = len(dims) - 1
+
+    @lru_cache(maxsize=None)
+    def dfs(l, r):
+        if l == r:
+            return 0  # Single matrix requires 0 multiplications
+        best = float("inf")
+        for k in range(l, r):
+            cost = dfs(l, k) + dfs(k + 1, r) + dims[l] * dims[k + 1] * dims[r + 1]
+            if cost < best:
+                best = cost
+        return best
+
+    return dfs(0, n - 1)
+
+
+# Matrices: (10x30), (30x5), (5x60) -> optimal ((A*B)*C) = 10*30*5 + 10*5*60 = 4500
+print("Min multiplications:", matrix_chain_min([10, 30, 5, 60]))  # Min multiplications: 4500
+```
+
+- **Strength — Recognizable templates.** Once you see `[l..r]` merging or `(i, budget)` selection, the state and recurrence write themselves.
+- **Weakness — Forgetting the base case for empty/single intervals (`l >= r`).** Always test `n = 1` and `n = 2` on paper first.
+
+> **Tip**
+>
+> In **Burst Balloons**, popping balloon `k` *first* makes left and right neighbors suddenly become adjacent, breaking subproblem independence. Flip the perspective: pick which balloon `k` is popped **LAST** inside `(l, r)` — then its neighbors are guaranteed to be the fixed boundaries `l` and `r`, making `(l, k)` and `(k, r)` 100% independent!
+
+### Questions
+
+1. 0/1 Knapsack — Maximum Value Within Weight Capacity
+
+```text
+Given weights[], values[], and maximum capacity W, choose a subset of items (each at most once)
+to maximize total value without exceeding W.
+Example: weights = [1, 3, 4, 5], values = [1, 4, 5, 7], W = 7 -> 9 (items of wt 3 & 4: 4 + 5)
+```
+
+#### 1. Top-Down Memoized Pick / Skip `dfs(i, cap)` **T(N * W), S(N * W)**
+
+At item `i`, evaluates skipping (`dfs(i + 1, cap)`) vs taking (`values[i] + dfs(i + 1, cap - weights[i])`) and caches `(i, cap)`.
+
+```python
+# Approach: Memoized 0/1 Knapsack Recursion
+# Contract: dfs(i, cap) returns max value from items[i:] fitting inside capacity cap.
+def knapsack_01(weights, values, capacity):
+    memo = {}
+
+    def dfs(i, cap):
+        if i == len(weights) or cap == 0:
+            return 0
+        if (i, cap) in memo:
+            return memo[(i, cap)]
+        best = dfs(i + 1, cap)  # Option 1: skip item i
+        if weights[i] <= cap:
+            best = max(best, values[i] + dfs(i + 1, cap - weights[i]))  # Option 2: take item i
+        memo[(i, cap)] = best
+        return best
+
+    return dfs(0, capacity)
+
+
+print(knapsack_01([1, 3, 4, 5], [1, 4, 5, 7], 7))  # 9
+
+# Time Complexity: O(N * W) - at most N * W distinct (i, cap) states, O(1) each.
+# Space Complexity: O(N * W) - memo table + O(N) call stack.
+```
+
+```javascript
+// Approach: Memoized 0/1 Knapsack Recursion
+function knapsack01(weights, values, capacity) {
+    const memo = Array.from({ length: weights.length }, () => new Array(capacity + 1).fill(-1));
+    function dfs(i, cap) {
+        if (i === weights.length || cap === 0) return 0;
+        if (memo[i][cap] !== -1) return memo[i][cap];
+        let best = dfs(i + 1, cap);
+        if (weights[i] <= cap) {
+            best = Math.max(best, values[i] + dfs(i + 1, cap - weights[i]));
+        }
+        memo[i][cap] = best;
+        return best;
+    }
+    return dfs(0, capacity);
+}
+
+console.log(knapsack01([1, 3, 4, 5], [1, 4, 5, 7], 7));  // 9
+
+// Time Complexity: O(N * W) - N * W distinct states.
+// Space Complexity: O(N * W) - memo table + O(N) stack depth.
+```
+
+> **Interactive animation:** `q-knapsack-01`
+
+---
+
+<a id="32-game-theory-and-minimax-recursion"></a>
+
+## 32. Game Theory Recursion: Minimax & Alpha-Beta Pruning
+
+### Theory
+
+- **Win/Lose Rule** `I win iff ANY move makes opponent lose` <!-- great -->
+- **Zero-Sum Score** `score(state) = max(gain - score(next))` <!-- great -->
+- **Pruning** `Alpha-Beta skips dominated branches` <!-- good -->
+
+Two-player, perfect-information, turn-based games (Tic-Tac-Toe, Nim, Stone Game, Chess) are solved by **adversarial recursion**: you assume your opponent plays **optimally** to hurt you on the very next turn!
+
+1. **Boolean Win/Lose Formulation (Negamax Logic):** Define `can_win(state)` as *"can the **current player to move** force a win from `state`?"*
+   - **Winning move rule:** `can_win(state) = True` if **there exists AT LEAST ONE legal move `next_state` where `not can_win(next_state)`**!
+   - If *every* legal move hands the opponent a winning position, then `can_win(state) = False`.
+2. **Score-Difference Formulation (Zero-Sum Negamax):** Instead of tracking two separate scores `(p1, p2)` and a `turn` boolean, define **`diff(state)` = (current player's score − opponent's score) from `state` onward**! When the current player takes `points`, it becomes the opponent's turn, so the opponent's relative advantage flips sign:
+   - **`diff(state) = max over moves (points_taken - diff(next_state))`**!
+   - Eliminating the `turn` parameter cuts the state space in **half** and unifies `max` and `min` into one clean negation!
+3. **Alpha-Beta Pruning:** In classic Minimax (`max` player vs `min` player), pass `(alpha, beta)` bounds — the best score `max` is already guaranteed (`alpha`) and the best score `min` is already guaranteed (`beta`). The moment **`alpha >= beta`**, the opponent would never allow play to reach this branch, so **prune the rest of the sibling moves immediately**! In ideal move ordering, Alpha-Beta reduces `O(b^d)` search to **`O(b^(d/2))`** (doubling searchable game depth!).
+
+#### Why Negating Score Difference Simplifies Game Recursion
+
+```text
+Array of stones: [1, 5, 2] — players take from either end, maximize score.
+diff(0, 2) = max(
+    1 - diff(1, 2),   # take left (1), opponent plays optimally on [5, 2] -> gets 5 - 2 = 3 -> 1 - 3 = -2
+    2 - diff(0, 1),   # take right (2), opponent plays optimally on [1, 5] -> gets 5 - 1 = 4 -> 2 - 4 = -2
+) = -2  ==> Player 1 loses by 2 even with optimal play!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Looking two moves ahead in chess**
+>
+> You don't pick a move hoping your opponent makes a blunder. You ask *"If I play Move A, what is the single nastiest reply my opponent has?"* And with **Alpha-Beta pruning**, the instant you spot one refutation to Move B that is already worse than Move A's guaranteed outcome, you stop analyzing Move B completely!
+
+> **Interactive animation:** `rec-minimax-alphabeta`
+
+```python
+# Predict the Winner (zero-sum Negamax + memoization on [l..r])
+from functools import lru_cache
+
+def can_first_player_win(nums):
+    @lru_cache(maxsize=None)
+    def diff(l, r):
+        if l == r:
+            return nums[l]
+        take_left = nums[l] - diff(l + 1, r)
+        take_right = nums[r] - diff(l, r - 1)
+        return max(take_left, take_right)
+
+    return diff(0, len(nums) - 1) >= 0
+
+
+print(can_first_player_win([1, 5, 2]))        # False (best diff = -2)
+print(can_first_player_win([1, 5, 233, 7]))   # True  (best diff = +222)
+```
+
+- **Strength — Negamax collapses alternating `max`/`min` functions into a single recursive formula.** Alpha-Beta pruning returns the **exact same answer** as full Minimax while skipping massive subtrees.
+- **Weakness — Game trees without memoization or pruning grow exponentially (`b^d`).** Real game engines combine Alpha-Beta with move ordering, iterative deepening, and transposition tables (memo caches).
+
+> **Key idea**
+>
+> **Always write game recursion from the perspective of "the player whose turn it is right now."** That single shift removes the `is_player_one` boolean flag completely.
+
+### Questions
+
+1. Minimax vs Alpha-Beta Pruning on a Game Tree
+
+```text
+Given a complete binary game tree whose leaf scores are [3, 5, 6, 9, 1, 2, 0, -1]
+(root is MAX player, next level MIN, next level MAX), compute the optimal root value
+and compare how many leaf nodes plain Minimax vs Alpha-Beta Pruning visits.
+Example: optimal value = 5 (Minimax visits 8 leaves; Alpha-Beta prunes branches!)
+```
+
+#### 1. Plain Minimax Recursion **T(b^d), S(d)**
+
+Explores every single leaf unconditionally (`8` leaves), alternating `max` and `min` at each depth.
+
+```python
+# Approach: Plain Minimax Game Tree Search
+# Contract: minimax(idx, depth, is_max) returns optimal score for subtree at idx.
+def minimax_eval(leaves):
+    visited = 0
+
+    def dfs(l, r, is_max):
+        nonlocal visited
+        if l == r:
+            visited += 1
+            return leaves[l]
+        mid = (l + r) // 2
+        left = dfs(l, mid, not is_max)
+        right = dfs(mid + 1, r, not is_max)
+        return max(left, right) if is_max else min(left, right)
+
+    return dfs(0, len(leaves) - 1, True), visited
+
+
+print(minimax_eval([3, 5, 6, 9, 1, 2, 0, -1]))  # (5, 8)
+
+# Time Complexity: O(b^d) - inspects every leaf node.
+# Space Complexity: O(d) - call stack depth equals tree height d.
+```
+
+```javascript
+// Approach: Plain Minimax Game Tree Search
+function minimaxEval(leaves) {
+    let visited = 0;
+    function dfs(l, r, isMax) {
+        if (l === r) {
+            visited++;
+            return leaves[l];
+        }
+        const mid = Math.floor((l + r) / 2);
+        const left = dfs(l, mid, !isMax);
+        const right = dfs(mid + 1, r, !isMax);
+        return isMax ? Math.max(left, right) : Math.min(left, right);
+    }
+    return [dfs(0, leaves.length - 1, true), visited];
+}
+
+console.log(minimaxEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 8 ]
+
+// Time Complexity: O(b^d) - evaluates all leaves.
+// Space Complexity: O(d) - stack depth d.
+```
+
+#### 2. Alpha-Beta Pruning **T(b^(d/2)) best, S(d)**
+
+Passes `(alpha, beta)` guarantees downward and cuts off the right child whenever `beta <= alpha`, returning the exact same optimal value `5` while skipping hopeless leaves!
+
+```python
+# Approach: Minimax with Alpha-Beta Pruning
+# Contract: ab(l, r, is_max, alpha, beta) returns optimal score while pruning dominated subtrees.
+def alphabeta_eval(leaves):
+    visited = 0
+
+    def dfs(l, r, is_max, alpha, beta):
+        nonlocal visited
+        if l == r:
+            visited += 1
+            return leaves[l]
+        mid = (l + r) // 2
+        if is_max:
+            best = max(float("-inf"), dfs(l, mid, False, alpha, beta))
+            alpha = max(alpha, best)
+            if beta <= alpha:
+                return best  # Beta cutoff: MIN above would never enter here!
+            best = max(best, dfs(mid + 1, r, False, alpha, beta))
+            return best
+        best = min(float("inf"), dfs(l, mid, True, alpha, beta))
+        beta = min(beta, best)
+        if beta <= alpha:
+            return best  # Alpha cutoff: MAX above already has a better option!
+        best = min(best, dfs(mid + 1, r, True, alpha, beta))
+        return best
+
+    return dfs(0, len(leaves) - 1, True, float("-inf"), float("inf")), visited
+
+
+print(alphabeta_eval([3, 5, 6, 9, 1, 2, 0, -1]))  # (5, 5)
+
+# Time Complexity: O(b^(d/2)) best case (O(b^d) worst case) - visits only 5 of 8 leaves here!
+# Space Complexity: O(d) - call stack depth d.
+```
+
+```javascript
+// Approach: Minimax with Alpha-Beta Pruning
+function alphabetaEval(leaves) {
+    let visited = 0;
+    function dfs(l, r, isMax, alpha, beta) {
+        if (l === r) {
+            visited++;
+            return leaves[l];
+        }
+        const mid = Math.floor((l + r) / 2);
+        if (isMax) {
+            let best = dfs(l, mid, false, alpha, beta);
+            alpha = Math.max(alpha, best);
+            if (beta <= alpha) return best;
+            return Math.max(best, dfs(mid + 1, r, false, alpha, beta));
+        }
+        let best = dfs(l, mid, true, alpha, beta);
+        beta = Math.min(beta, best);
+        if (beta <= alpha) return best;
+        return Math.min(best, dfs(mid + 1, r, true, alpha, beta));
+    }
+    return [dfs(0, leaves.length - 1, true, -Infinity, Infinity), visited];
+}
+
+console.log(alphabetaEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 5 ]
+
+// Time Complexity: O(b^(d/2)) with good move ordering (same answer, fewer leaves).
+// Space Complexity: O(d) - recursion stack height d.
+```
+
+> **Interactive animation:** `q-minimax-vs-alphabeta`
+
+---
+
+<a id="33-converting-memoized-recursion-to-bottom-up-dp"></a>
+
+## 33. Bridging Top-Down Recursion to Bottom-Up DP
+
+### Theory
+
+- **Recipe** `4 Mechanical Translation Steps` <!-- great -->
+- **Benefit 1** `Zero stack-overflow risk` <!-- great -->
+- **Benefit 2** `Rolling-array space compression` <!-- great -->
+
+Once you have a working **Top-Down Memoized Recursion**, converting it into an iterative **Bottom-Up DP table** is a completely **mechanical 4-step translation** — no guessing required!
+
+1. **Step 1 — Allocate the DP Table Matching Your Memo Parameters:**
+   - 1 parameter `dfs(i)` → 1D array `dp[0..N]`.
+   - 2 parameters `dfs(i, j)` → 2D table `dp[0..M][0..N]`.
+2. **Step 2 — Copy Base Cases Into Initial Table Cells:** Every `if base_case: return val` in your recursive function becomes the pre-filled boundary row/column of `dp` (for example, `dp[n] = 0` or `dp[0][j] = j`).
+3. **Step 3 — Reverse the Recursion Direction for Loop Order:** Look at what your recursive call depends on!
+   - If `dfs(i)` calls `dfs(i + 1)` and `dfs(i + 2)` → loop `i` **backward** from `N - 1` down to `0` so `dp[i + 1]` and `dp[i + 2]` are already computed!
+   - If `dfs(i)` calls `dfs(i - 1)` → loop `i` **forward** from `1` up to `N`.
+   - For intervals `dfs(l, r)` calling shorter subranges `(l, k)` and `(k+1, r)` → outer loop over **interval length `length = 2..N`**!
+4. **Step 4 — Copy the Recurrence Body Verbatim & Optionally Compress Space:** Replace every `dfs(x, y)` call with `dp[x][y]`. Finally, check if row `i` only reads row `i + 1` — if so, replace the whole 2D `O(M * N)` table with two 1D rows (`O(N)` space) or two scalar variables (`O(1)` space)!
+
+#### 1-to-1 Mechanical Translation: Edit Distance
+
+```text
+Top-Down Memoized Recursion                     Bottom-Up DP Table
+------------------------------------------      ------------------------------------------
+dfs(i, j):                                      for i in range(m - 1, -1, -1):
+  if i == m: return n - j   (base)                for j in range(n - 1, -1, -1):
+  if j == n: return m - i   (base)                  if a[i] == b[j]:
+  if a[i] == b[j]: return dfs(i+1, j+1)               dp[i][j] = dp[i + 1][j + 1]
+  return 1 + min(dfs(i+1, j),                       else:
+                 dfs(i, j+1),                         dp[i][j] = 1 + min(dp[i+1][j],
+                 dfs(i+1, j+1))                                          dp[i][j+1],
+                                                                         dp[i+1][j+1])
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Building a Lego castle from the foundation up**
+>
+> Top-down memoization starts at the roof flag and asks *"What bricks support me?"* recursively down to the ground. Bottom-up DP simply looks at the blueprint you already drew and lays the ground bricks first, then row 2, then row 3 — and once row 3 is built, you can even throw away row 1 (rolling array space optimization)!
+
+> **Interactive animation:** `rec-topdown-to-bottomup`
+
+```python
+# Mechanical 3-stage evolution on Climbing Stairs / Fibonacci: Memo -> Tabulation -> O(1) Rolling
+def ways_memo(n):
+    memo = {}
+    def dfs(k):
+        if k <= 1:
+            return 1
+        if k not in memo:
+            memo[k] = dfs(k - 1) + dfs(k - 2)
+        return memo[k]
+    return dfs(n)
+
+
+def ways_table(n):
+    dp = [1] * (n + 1)
+    for k in range(2, n + 1):
+        dp[k] = dp[k - 1] + dp[k - 2]
+    return dp[n]
+
+
+def ways_o1(n):
+    prev2, prev1 = 1, 1
+    for _ in range(2, n + 1):
+        prev2, prev1 = prev1, prev1 + prev2
+    return prev1
+
+
+print(ways_memo(10), ways_table(10), ways_o1(10))  # 89 89 89
+```
+
+- **Strength — Eliminates stack overflow completely and unlocks `O(1)` / `O(N)` rolling-row space optimization.**
+- **Weakness — Bottom-up computes EVERY cell in the table even if only 10% of states are reachable.** When the state graph is sparse (like irregular jumps or bitmask subsets), top-down memoization can actually be faster!
+
+> **Interview**
+>
+> Always present this progression: *"First I'll write the clean recursive relation + memoization so correctness is airtight; then if you'd like, I can translate it mechanically into a bottom-up rolling-array DP to cut stack overhead and memory."*
+
+### Questions
+
+1. Edit Distance (Levenshtein Distance) — Top-Down Memo vs Bottom-Up Space-Optimized DP
+
+```text
+Given two strings word1 and word2, return the minimum number of operations
+(insert, delete, or replace a character) required to convert word1 into word2.
+Example: word1 = "horse", word2 = "ros" -> 3 (horse -> rorse -> rose -> ros)
+```
+
+#### 1. Top-Down Memoized Recursion **T(M * N), S(M * N)**
+
+Directly mirrors the 3 edit choices (replace, delete, insert) on suffixes `(i, j)`.
+
+```python
+# Approach: Top-Down Memoized Edit Distance
+# Contract: dfs(i, j) returns min edits to transform word1[i:] into word2[j:].
+def edit_distance_memo(word1, word2):
+    m, n = len(word1), len(word2)
+    memo = {}
+
+    def dfs(i, j):
+        if i == m:
+            return n - j  # Insert remaining chars of word2
+        if j == n:
+            return m - i  # Delete remaining chars of word1
+        if (i, j) in memo:
+            return memo[(i, j)]
+        if word1[i] == word2[j]:
+            ans = dfs(i + 1, j + 1)
+        else:
+            ans = 1 + min(
+                dfs(i + 1, j),      # Delete word1[i]
+                dfs(i, j + 1),      # Insert word2[j]
+                dfs(i + 1, j + 1),  # Replace word1[i] -> word2[j]
+            )
+        memo[(i, j)] = ans
+        return ans
+
+    return dfs(0, 0)
+
+
+print(edit_distance_memo("horse", "ros"))        # 3
+print(edit_distance_memo("intention", "execution"))  # 5
+
+# Time Complexity: O(M * N) - at most M * N states evaluated once.
+# Space Complexity: O(M * N) - memo dictionary + O(M + N) recursion depth.
+```
+
+```javascript
+// Approach: Top-Down Memoized Edit Distance
+function editDistanceMemo(word1, word2) {
+    const m = word1.length, n = word2.length;
+    const memo = Array.from({ length: m }, () => new Array(n).fill(-1));
+    function dfs(i, j) {
+        if (i === m) return n - j;
+        if (j === n) return m - i;
+        if (memo[i][j] !== -1) return memo[i][j];
+        if (word1[i] === word2[j]) {
+            memo[i][j] = dfs(i + 1, j + 1);
+        } else {
+            memo[i][j] = 1 + Math.min(dfs(i + 1, j), dfs(i, j + 1), dfs(i + 1, j + 1));
+        }
+        return memo[i][j];
+    }
+    return dfs(0, 0);
+}
+
+console.log(editDistanceMemo("horse", "ros"));            // 3
+console.log(editDistanceMemo("intention", "execution"));  // 5
+
+// Time Complexity: O(M * N) - M * N unique states.
+// Space Complexity: O(M * N) - 2D memo table + O(M + N) stack.
+```
+
+#### 2. Bottom-Up Rolling-Row DP **T(M * N), S(N)**
+
+Translates the exact recurrence backward (`i = m-1..0`, `j = n-1..0`) and keeps only two rows (`next_row` and `cur_row`), slashing memory from `O(M * N)` to `O(N)` with zero call stack!
+
+```python
+# Approach: Bottom-Up Rolling-Row DP (Translated Mechanically From Memo)
+def edit_distance_dp(word1, word2):
+    m, n = len(word1), len(word2)
+    # Base row i = m: dp[m][j] = n - j
+    next_row = [n - j for j in range(n + 1)]
+    for i in range(m - 1, -1, -1):
+        cur_row = [0] * (n + 1)
+        cur_row[n] = m - i  # Base col j = n
+        for j in range(n - 1, -1, -1):
+            if word1[i] == word2[j]:
+                cur_row[j] = next_row[j + 1]
+            else:
+                cur_row[j] = 1 + min(next_row[j], cur_row[j + 1], next_row[j + 1])
+        next_row = cur_row
+    return next_row[0]
+
+
+print(edit_distance_dp("horse", "ros"))            # 3
+print(edit_distance_dp("intention", "execution"))  # 5
+
+# Time Complexity: O(M * N) - fills M * N transitions iteratively.
+# Space Complexity: O(N) - only two rows of length N + 1 live in memory!
+```
+
+```javascript
+// Approach: Bottom-Up Rolling-Row DP (Translated Mechanically From Memo)
+function editDistanceDP(word1, word2) {
+    const m = word1.length, n = word2.length;
+    let nextRow = Array.from({ length: n + 1 }, (_, j) => n - j);
+    for (let i = m - 1; i >= 0; i--) {
+        const curRow = new Array(n + 1).fill(0);
+        curRow[n] = m - i;
+        for (let j = n - 1; j >= 0; j--) {
+            if (word1[i] === word2[j]) {
+                curRow[j] = nextRow[j + 1];
+            } else {
+                curRow[j] = 1 + Math.min(nextRow[j], curRow[j + 1], nextRow[j + 1]);
+            }
+        }
+        nextRow = curRow;
+    }
+    return nextRow[0];
+}
+
+console.log(editDistanceDP("horse", "ros"));            // 3
+console.log(editDistanceDP("intention", "execution"));  // 5
+
+// Time Complexity: O(M * N) - iterative loops with zero recursion overhead.
+// Space Complexity: O(N) - rolling 1D rows only.
+```
+
+> **Interactive animation:** `q-edit-distance-bridge`
+
+<a id="unit-7"></a>
+
+## Unit 7 — Runtime Internals, Tail Calls & Eliminating Recursion
+
+Understand what happens inside compilers and language runtimes, how to eliminate stack overflow with trampolines or explicit stacks, and how functional programming abstracts recursion itself.
+
+---
+
+<a id="34-tail-recursion-and-tco-internals"></a>
+
+## 34. Tail Recursion & Tail Call Optimization (TCO)
+
+### Theory
+
+- **Tail Position** `Recursive call is the VERY LAST operation` <!-- great -->
+- **With TCO** `O(1) stack frame reuse` <!-- great -->
+- **Python / V8 / JVM** `No guaranteed TCO!` <!-- bad -->
+
+A recursive call is in **tail position** if the caller performs **zero work** after the recursive call returns — it immediately returns the callee's value untouched (`return f(...)`, NEVER `return n * f(...)`!).
+
+1. **Why Non-Tail Recursion Cannot Reuse Frames:** In `return n * fact(n - 1)`, the caller *must* stay alive on the stack to remember `n` and perform the multiplication `*` once `fact(n - 1)` comes back.
+2. **How Tail Call Optimization (TCO) Works Inside a Compiler:** In `return fact_tail(n - 1, acc * n)`, nothing remains to do in the current frame. A TCO-capable compiler overwrites the current stack frame's arguments in place and emits a plain **`JMP` instruction** instead of `CALL` — collapsing `O(N)` stack space into **`O(1)` loop-equivalent space**!
+3. **Which Languages Actually Guarantee TCO (Critical Production Reality!):**
+   - **Guaranteed TCO:** Scheme/Racket, Erlang/Elixir, Haskell (lazy), OCaml, Lua, Clojure (`recur` explicit), Kotlin (`tailrec` explicit), Scala (`@tailrec`), and C/C++/Rust under `-O2` (best-effort optimization, not guaranteed in debug builds).
+   - **NO TCO in Practice:** **Python** (Guido van Rossum intentionally rejected TCO to preserve full stack tracebacks), **JavaScript V8/Node/Chrome** (despite ES6 spec wording, only Safari JavaScriptCore implements PTC), and the **JVM/Java**.
+4. **Converting Any Linear Recursion to Tail Form via Accumulator-Passing:** Move the pending post-work operator into an extra `acc` parameter initialized to the operator's identity (`0` for `+`, `1` for `*`, `[]` for list building), and compute the updated `acc` *before* making the tail call!
+
+#### Stack Frame Reuse: Regular Call vs TCO Frame Overwrite
+
+```text
+Regular Recursion: return n * f(n - 1)          TCO Tail Recursion: return f(n - 1, acc * n)
++-------------------------+                     +-----------------------------+
+| f(1) -> 1               |                     | ONE frame reused in place:  |
++-------------------------+                     | (n=3, acc=1) -> (2, 3)      |
+| f(2): waiting for 2 * ? |                     | -> (1, 6) -> returns 6!     |
++-------------------------+                     +-----------------------------+
+| f(3): waiting for 3 * ? |                     Stack depth stays strictly O(1)!
++-------------------------+
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Forwarding a phone call vs staying on hold**
+>
+> **Non-tail recursion** is calling a colleague and staying on hold so you can add your signature when they answer back. **Tail recursion** is transferring the caller directly to your colleague and hanging up your own line (`O(1)` open lines at any instant).
+
+> **Interactive animation:** `rec-tail-call-reuse`
+
+```python
+# Converting non-tail factorial to tail-recursive form (note: Python still lacks TCO!)
+def fact_non_tail(n):
+    if n <= 1:
+        return 1
+    return n * fact_non_tail(n - 1)  # Pending `* n` keeps frame alive
+
+
+def fact_tail(n, acc=1):
+    if n <= 1:
+        return acc
+    return fact_tail(n - 1, acc * n)  # Tail position: zero work after call!
+
+
+print(fact_non_tail(6), fact_tail(6))  # 720 720
+```
+
+- **Strength — Tail-recursive form is trivial to translate 1-to-1 into a `while` loop.** In Scheme, Erlang, or Kotlin `tailrec`, it runs infinitely without blowing the stack.
+- **Weakness — Assuming Python or Node.js optimizes tail calls.** Calling `fact_tail(5000)` in Python still raises `RecursionError`!
+
+> **Warning**
+>
+> Never tell an interviewer *"I rewrote this in tail-recursive style so Python/Node uses `O(1)` stack space."* Say instead: *"Python and V8 don't perform TCO, so tail-recursive form doesn't save stack frames directly — **but** it makes converting to an `O(1)`-space `while` loop or trampoline trivial."*
+
+### Questions
+
+1. Rewrite Fibonacci & GCD in Tail-Recursive Form and Convert to `O(1)` Loop
+
+```text
+Convert recursive Fibonacci F(n) into:
+(1) a tail-recursive function passing two rolling accumulators (a, b), and
+(2) its exact 1-to-1 O(1)-space while-loop equivalent.
+Example: n = 10 -> 55
+```
+
+#### 1. Tail-Recursive Two-Accumulator Form **T(N), S(N) in Py/JS (O(1) with TCO)**
+
+Carries `(a, b) = (F(k), F(k + 1))` forward as parameters; each call updates `(a, b) -> (b, a + b)` in tail position.
+
+```python
+# Approach: Tail-Recursive Accumulator Passing
+# Contract: fib_tail(n, a, b) returns the n-th step starting from (a, b).
+def fib_tail(n, a=0, b=1):
+    if n == 0:
+        return a
+    return fib_tail(n - 1, b, a + b)
+
+
+print(fib_tail(10))  # 55
+print(fib_tail(20))  # 6765
+
+# Time Complexity: O(N) - N tail steps.
+# Space Complexity: O(N) in Python (no TCO); O(1) in TCO runtimes.
+```
+
+```javascript
+// Approach: Tail-Recursive Accumulator Passing
+function fibTail(n, a = 0, b = 1) {
+    if (n === 0) return a;
+    return fibTail(n - 1, b, a + b);
+}
+
+console.log(fibTail(10));  // 55
+console.log(fibTail(20));  // 6765
+
+// Time Complexity: O(N) - single linear chain.
+// Space Complexity: O(N) in V8/Node (no TCO); O(1) in TCO engines.
+```
+
+#### 2. Mechanical TCO-to-`while` Loop Translation **T(N), S(1)**
+
+Replaces the tail call `return fib_tail(n - 1, b, a + b)` directly with parameter reassignment inside `while True` — guaranteed `O(1)` space in every language!
+
+```python
+# Approach: Manual TCO Loop (Guaranteed O(1) Space Everywhere)
+def fib_tco_loop(n, a=0, b=1):
+    while n > 0:
+        n, a, b = n - 1, b, a + b
+    return a
+
+
+print(fib_tco_loop(10))  # 55
+print(fib_tco_loop(50))  # 12586269025
+
+# Time Complexity: O(N) - N loop iterations.
+# Space Complexity: O(1) - three variables only; safe for N = 100,000+.
+```
+
+```javascript
+// Approach: Manual TCO Loop (Guaranteed O(1) Space Everywhere)
+function fibTcoLoop(n, a = 0, b = 1) {
+    while (n > 0) {
+        [n, a, b] = [n - 1, b, a + b];
+    }
+    return a;
+}
+
+console.log(fibTcoLoop(10));  // 55
+console.log(fibTcoLoop(50));  // 12586269025
+
+// Time Complexity: O(N) - N iterations.
+// Space Complexity: O(1) - constant memory, zero call stack growth.
+```
+
+> **Interactive animation:** `q-tail-fib-to-loop`
+
+---
+
+<a id="35-continuation-passing-style-and-trampolines"></a>
+
+## 35. Continuation-Passing Style (CPS) & Trampolines
+
+### Theory
+
+- **Trampoline** `Loop bounces thunk closures` <!-- great -->
+- **CPS** `Pass "what to do next" as callback k` <!-- good -->
+- **Memory Trade** `Call stack -> Heap (no stack overflow!)` <!-- great -->
+
+What if you must run **deep recursion (50,000 frames)** in Python or JavaScript where TCO does not exist? Two powerful functional techniques — **Trampolines** and **Continuation-Passing Style (CPS)** — move pending call frames off the tiny fixed-size call stack onto the spacious **heap**, eliminating stack overflow completely!
+
+1. **The Trampoline Pattern (For Tail Calls):** Instead of calling `f(next_args)` directly (which pushes a stack frame), return a **zero-argument thunk closure** `lambda: f(next_args)` (Python) or `() => f(nextArgs)` (JS). A tiny 4-line driver loop (`while callable(result): result = result()`) calls each thunk one by one — keeping call-stack depth strictly **`O(1)`**!
+2. **Continuation-Passing Style (CPS — For Arbitrary Non-Tail & Branching Recursion):** Instead of *returning* a value to a paused caller, every function accepts an extra callback parameter `k` (**the continuation**: *"here is what to do with my answer once you compute it"*). Every single call becomes a **tail call** because you wrap all pending post-work inside a new continuation closure passed downward!
+3. **Combining CPS + Trampoline:** Wrap every tail call inside a thunk returned to the trampoline. Now **even deeply nested binary trees or mutual recursion** execute with **`O(1)` hardware call-stack depth** (allocating continuation closures on the heap instead, so total memory is still `O(depth)` on the heap, never crashing the 1,000-frame stack limit)!
+
+#### How a Trampoline Bounces Thunks Without Growing the Stack
+
+```text
+Direct Recursion (stack grows to 50,000 -> CRASH!):
+  f(50000) -> f(49999) -> f(49998) -> ... RecursionError!
+
+Trampoline (stack depth stays = 2 forever!):
+  trampoline() calls thunk() -> returns next thunk (stack pops back to depth 1!)
+  trampoline() calls thunk() -> returns next thunk (stack pops back to depth 1!)
+  ... repeats 50,000 times -> returns final value!
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Bouncing on a trampoline instead of building a tower**
+>
+> Normal recursion stacks boxes higher and higher until they hit the ceiling (stack overflow). A trampoline jumps up one step, hands back a ticket describing the next jump, lands back on the ground (`depth = 1`), and bounces again — never hitting the ceiling no matter how many steps you take!
+
+> **Interactive animation:** `rec-trampoline-cps`
+
+```python
+# Trampoline running 5,000 recursive steps in Python (5x past default recursion limit!)
+def trampoline(fn, *args):
+    res = fn(*args)
+    while callable(res):
+        res = res()
+    return res
+
+
+def sum_trampolined(n, acc=0):
+    if n == 0:
+        return acc
+    # Return a thunk instead of calling directly -> pops current frame immediately!
+    return lambda: sum_trampolined(n - 1, acc + n)
+
+
+print(trampoline(sum_trampolined, 5000))  # 12502500
+```
+
+- **Strength — Enables arbitrarily deep mutual or CPS recursion in Python/JS with zero stack overflow.** Essential in interpreters, parsers, and functional compilers.
+- **Weakness — Closure allocation overhead per step.** For simple linear loops, a plain `while` loop is still 5×–10× faster than allocating a closure per bounce.
+
+> **Key idea**
+>
+> **CPS doesn't eliminate `O(depth)` memory — it relocates it from the tiny Call Stack to the Heap.** You trade a 1 MB stack ceiling for gigabytes of heap memory.
+
+### Questions
+
+1. Deep Mutual Recursion (`is_even` / `is_odd`) via Trampoline
+
+```text
+Write mutually recursive is_even(n) and is_odd(n) that work safely for n = 5000
+in Python and JavaScript without overflowing the call stack, using a Trampoline.
+Example: n = 5000 -> is_even True; n = 5001 -> is_even False
+```
+
+#### 1. Trampolined Thunk Mutual Recursion **T(N), S(1) stack**
+
+Both `even_step` and `odd_step` return zero-argument thunks to each other; `trampoline` loops until a boolean value returns.
+
+```python
+# Approach: Trampolined Mutual Recursion
+# Goal: Execute mutually recursive calls across 5,000+ steps in O(1) call-stack depth.
+def trampoline(thunk_or_val):
+    val = thunk_or_val
+    while callable(val):
+        val = val()
+    return val
+
+
+def even_step(n):
+    return True if n == 0 else (lambda: odd_step(n - 1))
+
+
+def odd_step(n):
+    return False if n == 0 else (lambda: even_step(n - 1))
+
+
+print(trampoline(even_step(5000)))  # True
+print(trampoline(even_step(5001)))  # False
+
+# Time Complexity: O(N) - N thunk bounces.
+# Space Complexity: O(1) call stack & O(1) heap (tail thunks are immediately garbage collected).
+```
+
+```javascript
+// Approach: Trampolined Mutual Recursion
+function trampoline(fn) {
+    let res = fn;
+    while (typeof res === "function") {
+        res = res();
+    }
+    return res;
+}
+
+const evenStep = (n) => (n === 0 ? true : () => oddStep(n - 1));
+const oddStep = (n) => (n === 0 ? false : () => evenStep(n - 1));
+
+console.log(trampoline(evenStep(5000)));  // true
+console.log(trampoline(evenStep(5001)));  // false
+
+// Time Complexity: O(N) - N trampoline iterations.
+// Space Complexity: O(1) - constant call stack and heap space.
+```
+
+> **Interactive animation:** `q-trampoline-mutual`
+
+---
+
+<a id="36-converting-recursion-to-iteration"></a>
+
+## 36. Systematic Recursion-to-Iteration Conversion
+
+### Theory
+
+- **Tail Recursion** `Direct while loop -> O(1) space` <!-- great -->
+- **General Recursion** `Explicit heap stack of frames` <!-- great -->
+- **Post-Order Trick** `Store (node, visited_bool) phase` <!-- great -->
+
+Every recursive algorithm in existence can be converted mechanically into an **iterative algorithm** — because the runtime itself is literally just executing a `while` loop over a hidden call stack! Making that stack **explicit on the heap** gives you full control over memory and eliminates stack overflow forever.
+
+1. **Case 1 — Tail Recursion → Plain `while` Loop (`O(1)` Space):** Replace `if base: return ans` with `while not base:` and replace `return f(new_args)` with `args = new_args`. Examples: Binary Search, Linked-List search, GCD, Tail Factorial.
+2. **Case 2 — Single-Branch Pre-Order / DFS → Simple Explicit Stack (`O(depth)` Heap Space):** Push the initial root/state onto `stack = [start]`. While `stack` is non-empty, `pop()` the top state, process it, and push its children in **reverse order** (for example, push `right` *before* `left` so `left` pops first — matching recursive Pre-Order!).
+3. **Case 3 — General / Post-Order / Multi-Phase Recursion → `(state, phase)` Frame Stack:** This is the **universal master trick** that converts *any* recursive function (In-Order, Post-Order, Tower of Hanoi, QuickSort, Backtracking) in 30 seconds!
+   - Push `(node, False)` meaning *"first time visiting `node` (winding)"*.
+   - When you pop `(node, False)`: push the frame back as `(node, True)` (*"ready to execute post-work"*), and push its child calls in **reverse order** of how they appear in the recursive code!
+   - When you pop `(node, True)`: execute the post-work (or visit `node.val`)!
+
+#### One Universal `(node, expanded)` Stack Handles Pre, In, AND Post-Order!
+
+```text
+Push children & (node, True) in REVERSE of desired execution order:
+  - Pre-order  (Node, L, R): push (R, F), (L, F), (Node, T)
+  - In-order   (L, Node, R): push (R, F), (Node, T), (L, F)
+  - Post-order (L, R, Node): push (Node, T), (R, F), (L, F)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Replacing an automated conveyor with your own tray stack**
+>
+> Instead of letting Python/JS manage the sticky-note stack invisibly inside the CPU, you create `stack = []` on your desk and write each paused frame's `(data, phase)` on an index card yourself. Same exact order of work, zero recursion-depth limit!
+
+> **Interactive animation:** `rec-explicit-stack-convert`
+
+```python
+# Universal (node, expanded) explicit stack: identical template for Pre, In, and Post-order!
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def iterative_postorder(root):
+    if root is None:
+        return []
+    out = []
+    stack = [(root, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if expanded:
+            out.append(node.val)  # Post-work executes after both children finished!
+        else:
+            # Push in REVERSE of (Left, Right, Node): Node(T), Right(F), Left(F)
+            stack.append((node, True))
+            if node.right:
+                stack.append((node.right, False))
+            if node.left:
+                stack.append((node.left, False))
+    return out
+
+
+t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+print("Iterative Post-order:", iterative_postorder(t))  # Iterative Post-order: [1, 3, 2, 6, 4]
+```
+
+- **Strength — One unified mental pattern converts *any* recursive function to safe heap-backed iteration.** Never freezes on skewed trees of 100,000 nodes.
+- **Weakness — Slightly more verbose than 4-line recursion.** Always prototype the clean recursive version first unless stack depth exceeds ~500 frames.
+
+> **Interview**
+>
+> If an interviewer asks *"How would you write iterative post-order traversal without getting tangled in `last_visited` pointer edge cases?"*, the **`(node, expanded)` phase stack** is the cleanest, most bug-proof answer you can give — and works identically for pre-order, in-order, and Tower of Hanoi!
+
+### Questions
+
+1. Convert Recursive In-Order Tree Traversal to Iterative Explicit Stack
+
+```text
+Given a binary tree root, return its in-order traversal (Left, Root, Right)
+without using any recursive function calls.
+Example: [4, 2, 6, 1, 3] -> [1, 2, 3, 4, 6]
+```
+
+#### 1. Classic Left-Spine Pointer Stack **T(N), S(H)**
+
+Drives `cur` down the left spine pushing paused parents onto `stack`, pops and records one node, then shifts `cur = node.right`.
+
+```python
+# Approach: Iterative Left-Spine Explicit Stack
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def inorder_spine(root):
+    out, stack = [], []
+    cur = root
+    while cur or stack:
+        while cur:
+            stack.append(cur)
+            cur = cur.left
+        cur = stack.pop()
+        out.append(cur.val)
+        cur = cur.right
+    return out
+
+
+t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+print(inorder_spine(t))  # [1, 2, 3, 4, 6]
+
+# Time Complexity: O(N) - every node pushed and popped once.
+# Space Complexity: O(H) - explicit heap stack holds at most tree height H nodes.
+```
+
+```javascript
+// Approach: Iterative Left-Spine Explicit Stack
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function inorderSpine(root) {
+    const out = [], stack = [];
+    let cur = root;
+    while (cur || stack.length) {
+        while (cur) {
+            stack.push(cur);
+            cur = cur.left;
+        }
+        cur = stack.pop();
+        out.push(cur.val);
+        cur = cur.right;
+    }
+    return out;
+}
+
+const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
+console.log(inorderSpine(t));  // [ 1, 2, 3, 4, 6 ]
+
+// Time Complexity: O(N) - each node pushed/popped once.
+// Space Complexity: O(H) - heap stack bounded by tree height.
+```
+
+#### 2. Universal `(node, expanded)` Phase Stack **T(N), S(H)**
+
+Emulates the exact call-stack frames using a boolean phase marker — pushing `(right, False)`, `(node, True)`, `(left, False)` in exact reverse of `(Left, Node, Right)`.
+
+```python
+# Approach: Universal (node, expanded) Phase-Frame Stack
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def inorder_phase_stack(root):
+    if root is None:
+        return []
+    out, stack = [], [(root, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if expanded:
+            out.append(node.val)
+        else:
+            if node.right:
+                stack.append((node.right, False))
+            stack.append((node, True))
+            if node.left:
+                stack.append((node.left, False))
+    return out
+
+
+t = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+print(inorder_phase_stack(t))  # [1, 2, 3, 4, 6]
+
+# Time Complexity: O(N) - each node expanded once and emitted once.
+# Space Complexity: O(H) - heap stack bounded by tree height H.
+```
+
+```javascript
+// Approach: Universal (node, expanded) Phase-Frame Stack
+class TreeNode {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function inorderPhaseStack(root) {
+    if (!root) return [];
+    const out = [], stack = [[root, false]];
+    while (stack.length) {
+        const [node, expanded] = stack.pop();
+        if (expanded) {
+            out.push(node.val);
+        } else {
+            if (node.right) stack.push([node.right, false]);
+            stack.push([node, true]);
+            if (node.left) stack.push([node.left, false]);
+        }
+    }
+    return out;
+}
+
+const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
+console.log(inorderPhaseStack(t));  // [ 1, 2, 3, 4, 6 ]
+
+// Time Complexity: O(N) - linear visits.
+// Space Complexity: O(H) - heap stack height H.
+```
+
+> **Interactive animation:** `q-inorder-explicit-stack`
+
+---
+
+<a id="37-stack-limits-memory-overhead-and-performance"></a>
+
+## 37. Stack Limits, Memory Overhead & Performance Profiling
+
+### Theory
+
+- **Python Default** `1,000 frames (sys.getrecursionlimit())` <!-- bad -->
+- **Node/V8 Default** `~10,000 frames (varies by locals)` <!-- ok -->
+- **OS C-Stack** `~8 MB Linux / 1 MB Windows` <!-- ok -->
+
+Understanding exact runtime limits and frame memory anatomy saves you from mysterious crashes in production services and competitive programming judges.
+
+1. **What Lives Inside One Stack Frame:** Every call allocates space for: (a) return instruction pointer, (b) saved frame pointer/registers, (c) parameter references, and (d) local variables & temporary evaluation slots. A Python frame object is relatively heavy (~200–400 bytes), whereas a compiled C frame with 2 ints can be just 32 bytes.
+2. **Why V8 Stack Depth Depends on Local Variables:** In JavaScript (V8), there is no fixed frame counter — instead, there is a fixed byte size (~1 MB stack). A tiny recursive function with 1 argument may reach ~13,000 calls, whereas a recursive function with 15 local variables may overflow at ~3,000 calls!
+3. **Python's `sys.setrecursionlimit(k)` Danger:** Raising Python's limit to `50000` only lifts Python's *software* safety guard — if the underlying OS C-thread stack (~8 MB on Linux, 1 MB on Windows/macOS threads) runs out first, Python doesn't throw a catchable `RecursionError`: it **hard-crashes the entire process with a Segmentation Fault (SIGSEGV)**!
+4. **The Three Hidden Performance Killers in Recursion:**
+   - **Per-call slicing (`arr[1:]`, `s[1:]`):** Turns `O(N)` into `O(N^2)`.
+   - **Duplicate calls without caching (`f(n//2) + f(n//2)`):** Turns `O(log N)` into `O(N)`, or `O(N)` into `O(2^N)`.
+   - **Unbounded `@lru_cache(maxsize=None)` Memory Leaks:** Caching calls on a long-lived web server method or passing `self` as a cache key retains objects in RAM forever! Always bound `maxsize` or keep `@lru_cache` strictly on **local inner helper functions** that get garbage-collected when the outer call returns!
+
+#### Stack Limit Comparison Across Runtimes
+
+```text
+1. Python (CPython)   : Soft limit = 1,000 frames (sys.getrecursionlimit()); hard C-stack crash if raised too high!
+2. Node.js / V8       : ~1 MB stack -> ~8,000–13,000 small frames (RangeError: Maximum call stack size exceeded).
+3. JVM / Java         : Default -Xss512k..1m -> ~5,000–10,000 frames (StackOverflowError).
+4. C / C++ / Rust     : OS stack (~8 MB Linux, 1 MB Windows) -> ~100,000+ tiny frames; crashes with SIGSEGV if exceeded.
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Raising a bridge's weight-limit sign without strengthening the steel**
+>
+> Calling `sys.setrecursionlimit(100000)` in Python is like crossing out *"Max 5 Tons"* on a bridge sign and painting *"Max 500 Tons"*. The sign stops warning you, but the bridge (OS stack) still collapses cleanly into a Segmentation Fault!
+
+> **Interactive animation:** `rec-stack-anatomy`
+
+```python
+# Inspect Python's actual recursion limit and demonstrate safe inner-function caching
+import sys
+from functools import lru_cache
+
+print("Default Python recursion limit:", sys.getrecursionlimit())  # Default Python recursion limit: 1000
+
+
+def safe_cached_solve(n):
+    # Inner cache lives ONLY for this single call -> zero long-term memory leak!
+    @lru_cache(maxsize=None)
+    def dp(k):
+        if k <= 1:
+            return k
+        return dp(k - 1) + dp(k - 2)
+
+    ans = dp(n)
+    info = dp.cache_info()
+    return ans, info.hits, info.misses
+
+
+print("Result, hits, misses:", safe_cached_solve(20))  # Result, hits, misses: (6765, 18, 21)
+```
+
+- **Strength — Local inner `@lru_cache` gives instant memoization with automatic garbage collection.** Knowing `cache_info()` lets you profile cache hit rates directly.
+- **Weakness — Blind recursion on unbounded external data.** Always check worst-case depth (`N <= 500`? Safe in Python. `N = 100,000`? Use iteration or balanced D&C!).
+
+> **Warning**
+>
+> Never decorate an instance method (`class Solver: @lru_cache def dfs(self, i)`) in production code — the cache holds strong references to every `self` instance ever created, causing a classic memory leak! Use an inner helper closure inside the method instead.
+
+### Questions
+
+1. Compare Memory & Speed of Slicing vs Index Passing vs Iteration
+
+```text
+Compute the sum of an array of integers using:
+(a) Index-based recursion (O(N) time, O(N) stack), and
+(b) Iterative loop (O(N) time, O(1) space), and verify safe handling for N = 5000.
+Example: sum(1..5000) -> 12502500
+```
+
+#### 1. Divide-and-Conquer Balanced Sum (`O(log N)` Stack Depth!) **T(N), S(log N)**
+
+Surprising pro trick: if you MUST stay recursive on `N = 5,000` elements in Python (past the 1,000-frame limit!), splitting the range in **half** uses only **`ceil(log2(5000)) = 13` stack frames** instead of 5,000!
+
+```python
+# Approach: Balanced Halving Recursion (Only 13 Stack Frames for N = 5,000!)
+# Contract: sum_dnc(arr, lo, hi) sums arr[lo..hi] in O(log N) stack depth.
+def sum_dnc(arr, lo=0, hi=None):
+    if not arr:
+        return 0
+    if hi is None:
+        hi = len(arr) - 1
+    if lo == hi:
+        return arr[lo]
+    mid = (lo + hi) // 2
+    return sum_dnc(arr, lo, mid) + sum_dnc(arr, mid + 1, hi)
+
+
+big = list(range(1, 5001))
+print(sum_dnc(big))  # 12502500 (runs in 13 stack frames — zero RecursionError!)
+
+# Time Complexity: O(N) - 2N - 1 total nodes, O(1) addition each.
+# Space Complexity: O(log N) - ONLY 13 frames for 5,000 items (30 frames for 1 billion!).
+```
+
+```javascript
+// Approach: Balanced Halving Recursion (O(log N) Stack Depth)
+function sumDnc(arr, lo = 0, hi = arr.length - 1) {
+    if (arr.length === 0) return 0;
+    if (lo === hi) return arr[lo];
+    const mid = (lo + hi) >> 1;
+    return sumDnc(arr, lo, mid) + sumDnc(arr, mid + 1, hi);
+}
+
+const big = Array.from({ length: 5000 }, (_, i) => i + 1);
+console.log(sumDnc(big));  // 12502500
+
+// Time Complexity: O(N) - linear total work.
+// Space Complexity: O(log N) - logarithmic call stack height.
+```
+
+> **Interactive animation:** `q-linear-vs-log-stack`
+
+---
+
+<a id="38-functional-recursion-patterns"></a>
+
+## 38. Functional Recursion: Folds, Unfolds & Fixed-Point Combinators
+
+### Theory
+
+- **Fold (Catamorphism)** `Collapse structure -> value` <!-- great -->
+- **Unfold (Anamorphism)** `Expand seed -> structure` <!-- good -->
+- **Y-Combinator** `Recursion without named functions` <!-- ok -->
+
+In functional programming, you rarely write raw recursive loops by hand because almost every structural recursion falls into two universal higher-order abstractions — **Fold (reduce)** and **Unfold (generate)** — and even recursion itself can be derived mathematically from pure anonymous lambdas!
+
+1. **Fold / Catamorphism (Tearing Down a Structure):** Collapses a recursive data structure into a single value by replacing the base case with `init` and each recursive step with a combining function `fn(acc, elem)`.
+   - `fold_left` (Python `functools.reduce`, JS `Array.prototype.reduce`) corresponds to **Top-Down Tail Recursion** (`f(f(f(init, a), b), c)`).
+   - `fold_right` corresponds to **Bottom-Up Post-Work Recursion** (`f(a, f(b, f(c, init)))`).
+2. **Unfold / Anamorphism (Building Up a Structure):** The exact dual of Fold! Given a seed value `s` and a step function `step(s) -> (emit_val, next_seed) | None`, Unfold recursively generates a lazy stream or list (`yield` / `yield from` in Python; `function*` / `yield*` in JavaScript).
+3. **Lazy Recursive Generators (`yield from` / `yield*`):** Walking a massive nested tree or directory with a recursive generator yields one item at a time on demand — computing only as many nodes as the consumer asks for!
+4. **The Fixed-Point (Z / Y) Combinator Intuition:** Can an anonymous lambda call itself if it has no name? Yes! Pass the function *to itself* as an argument (`self(self, n - 1)`), and abstract that self-application pattern into a helper `Z(maker)` (the strict-language **Z-combinator**). It proves mathematically that recursion is not even a primitive requirement of computation — anonymous functions alone are Turing-complete!
+
+#### Fold vs Unfold Duality
+
+```text
+FOLD (Catamorphism):    [1, 2, 3, 4]  ---(combine +)--->  10       (Structure -> Single Value)
+UNFOLD (Anamorphism):   4             ---(step n-1)---->  [4,3,2,1] (Single Seed -> Structure)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Folding an accordion vs pulling it open**
+>
+> **Fold** squeezes an entire list or tree down into a single summary number (like sum, max, or depth). **Unfold** takes a single seed (like `n = 5` or a root directory path) and stretches it outward into a stream of values on demand.
+
+> **Interactive animation:** `rec-fold-unfold-gen`
+
+```python
+# Lazy recursive generator (yield from) + Strict Z-combinator anonymous factorial
+def walk_leaves(nested):
+    if isinstance(nested, list):
+        for item in nested:
+            yield from walk_leaves(item)
+    else:
+        yield nested
+
+
+print("Lazy leaves:", list(walk_leaves([1, [2, [3, 4]], 5])))  # Lazy leaves: [1, 2, 3, 4, 5]
+
+# Strict Z-combinator: recursion using ZERO named recursive references!
+Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))
+fact_anon = Z(lambda self_fn: lambda n: 1 if n <= 1 else n * self_fn(n - 1))
+print("Anonymous Z-combinator 5!:", fact_anon(5))  # Anonymous Z-combinator 5!: 120
+```
+
+- **Strength — `yield from` / `yield*` lets you stop searching a million-node tree after finding the first 3 matches!** Folds eliminate boilerplate recursion across lists and trees.
+- **Weakness — Deeply nested `yield from` chains still occupy Python/JS call frames** (depth equals nesting depth `D`).
+
+> **Key idea**
+>
+> Whenever a problem asks *"find the first `k` valid elements in a huge recursive structure"*, writing a **lazy recursive generator (`yield` / `yield from`)** lets the caller pull `next()` just `k` times and stop immediately without building the entire output array!
+
+### Questions
+
+1. Lazy Recursive Generator to Flatten Arbitrarily Nested Lists on Demand
+
+```text
+Write a recursive generator flatten_gen(nested) that yields scalar leaves lazily
+from arbitrarily nested arrays, allowing a caller to take just the first k values.
+Example: nested = [1, [2, [3, 4], 5], [6]], take first 3 -> [1, 2, 3]
+```
+
+#### 1. Recursive Delegation Generator (`yield from` / `yield*`) **T(K visited), S(D)**
+
+Uses `yield from` (Python) and `yield*` (JavaScript) to pause execution at every single leaf without materializing the full flattened list.
+
+```python
+# Approach: Lazy Recursive Generator (yield from)
+# Contract: flatten_gen(item) lazily yields each non-list leaf in left-to-right order.
+def flatten_gen(item):
+    if isinstance(item, list):
+        for child in item:
+            yield from flatten_gen(child)
+    else:
+        yield item
+
+
+data = [1, [2, [3, 4], 5], [6]]
+gen = flatten_gen(data)
+first_three = [next(gen) for _ in range(3)]
+print("First 3:", first_three)       # First 3: [1, 2, 3]
+print("All:    ", list(flatten_gen(data)))  # All:     [1, 2, 3, 4, 5, 6]
+
+# Time Complexity: O(K + D) to produce the first K leaves (never visits unrequested branches!).
+# Space Complexity: O(D) - generator frame stack equals nesting depth D.
+```
+
+```javascript
+// Approach: Lazy Recursive Generator (yield*)
+function* flattenGen(item) {
+    if (Array.isArray(item)) {
+        for (const child of item) {
+            yield* flattenGen(child);
+        }
+    } else {
+        yield item;
+    }
+}
+
+const data = [1, [2, [3, 4], 5], [6]];
+const gen = flattenGen(data);
+const firstThree = [gen.next().value, gen.next().value, gen.next().value];
+console.log("First 3:", firstThree);        // First 3: [ 1, 2, 3 ]
+console.log("All:    ", [...flattenGen(data)]);  // All:     [ 1, 2, 3, 4, 5, 6 ]
+
+// Time Complexity: O(K + D) to lazily pull K items.
+// Space Complexity: O(D) - generator call stack depth D.
+```
+
+> **Interactive animation:** `q-lazy-flatten-gen`
+
+<a id="unit-8"></a>
+
+## Unit 8 — Reference Mastery: Mental Models, Tips, Cheat Sheet & Playbook
+
+Everything you need to recognize any recursion problem in seconds, draw the exact right mental model on paper, recall clean templates, and pick the optimal strategy under pressure.
+
+---
+
+<a id="39-visual-mental-model-gallery"></a>
+
+## 39. Visual Mental Model Gallery: Problem Type to Diagram
+
+### Theory
+
+- **10 Archetypes** `Problem Type -> Exact Diagram` <!-- great -->
+- **Golden Habit** `Draw N = 2 or 3 before coding` <!-- great -->
+
+Use this gallery whenever you read a new problem statement. Match the problem's structure to one of the **10 archetypes** below, sketch **2–3 levels** of its exact diagram, and let the diagram hand you the parameters, base case, and recurrence!
+
+#### The 10 Recursion Archetypes & Their Exact Mental Models
+
+1. **Linear Chain (`f(n - 1)`, `f(arr, i + 1)`):** Draw a **Vertical Call Stack** (boxes stacked upward) to see whether your work belongs in Pre-Work (going down) or Post-Work (coming back up).
+2. **Two-Pointer Shrink (`f(s, l + 1, r - 1)`):** Draw an **Array with Two Bookmarks** moving inward until `l >= r`. Zero slicing, `O(1)` per call.
+3. **Linked List (`head + head.next`):** Draw a **Box-Reduction Diagram** isolating `head` on the left and a black-box `"already solved tail"` on the right, always assigning `head.next = f(head.next)`.
+4. **Binary Tree Top-Down (`dfs(node, info_from_parent)`):** Draw arrows pointing **DOWN** from parent to children carrying bounds (`lo, hi`), `depth`, or `remaining_sum`.
+5. **Binary Tree Bottom-Up (`dfs(node) -> tuple`):** Draw arrows pointing **UP** from left and right children carrying one summary tuple (`height`, `(rob, skip)`, `(h, diam)`).
+6. **Divide & Conquer (`f(lo, mid)` + `f(mid + 1, hi)`):** Draw a **Split-and-Merge Diamond** — divide into disjoint halves on the way down, merge/count cross-boundary pairs on the way up (`O(log N)` stack height).
+7. **Subsets & Combinations (`Pick/Skip` or `for j in start..n-1`):** Draw a **Decision Tree** where **edges are choices** (`pick x` vs `skip x`, or `append nums[j]`). Keep `start` moving right so unordered duplicates never appear.
+8. **Permutations (`for i in 0..n-1` with `used[]` or `swap(idx, j)`):** Draw a **Slot-Filling Tree** with `N` branches at level 0, `N - 1` at level 1, ..., `1` at level `N - 1` (`N!` leaves).
+9. **Grid / Graph DFS (`(r, c)` or `node`):** Draw a **2D Grid / Node Graph with State Colors** — decide upfront: **permanent mark** (Flood Fill / Islands) vs **temporary mark + undo** (Word Search / Maze) vs **3-color White/Gray/Black** (Directed Graph Cycles).
+10. **Memoized DP & Game Theory (`Tree -> DAG`):** Draw a **Recursion Tree**, circle two identical `f(state)` nodes, merge them into **one shared DAG node**, and list the minimal parameter tuple that uniquely determines future moves!
+
+```text
+Visual Compass — 1-Second Diagram Picker:
+  1. Single sequence shrinking?            -> Call Stack Boxes / Two Bookmarks
+  2. Linked list or tree?                  -> Box Reduction (Top-Down arrows vs Bottom-Up arrows)
+  3. Splitting array into disjoint halves? -> Split-and-Merge Diamond (Master Theorem)
+  4. "Generate all..." / "Can we place..." -> Decision Tree (Edges = Choices, Undo on Pop)
+  5. "Count ways" / "Min/Max cost"?        -> Recursion Tree -> Circle Duplicates -> Memo DAG!
+```
+
+> **Interactive animation:** `rec-mental-model-gallery`
+
+> **Key idea**
+>
+> Never stare at blank code trying to "feel" the recursion. Spending **45 seconds** sketching `N = 2` or `N = 3` with the matching diagram above cuts coding and debugging time in half.
+
+---
+
+<a id="40-recursion-tips-heuristics-and-interview-signals"></a>
+
+## 40. Practical Tips, Heuristics & Interview Signals
+
+### Theory
+
+- **Input Size `N`** `Strongest clue to algorithm class` <!-- great -->
+- **Parameter Hygiene** `Keep state minimal & immutable` <!-- good -->
+- **Stack Safety** `Watch N > 500 in Python` <!-- bad -->
+
+Experienced problem solvers read constraints and problem wording like X-rays. Apply these **12 battle-tested heuristics** before writing your first line of recursive code:
+
+#### Reading Input Constraints (`N`) Like a Radar
+
+1. **`N <= 10–11`:** Screams **Permutations (`O(N!)`)** or heavy **N-Queens / CSP Backtracking** (`10! = 3.6M`).
+2. **`N <= 18–22`:** Screams **Subsets / Pick-Skip Backtracking (`O(2^N)`)** or **Bitmask Memoized Recursion (`O(N * 2^N)`)** (`2^20 ≈ 10^6`).
+3. **`N <= 100–500`:** Screams **Interval DP (`O(N^3)`), 2D Memoized Recursion (`O(N^2)`), or Knapsack (`O(N * W)`)** — safely within Python's 1,000-frame recursion limit.
+4. **`N <= 10^5–10^6`:** Linear recursion **WILL overflow Python's stack** (`RecursionError`). Use either **Balanced Divide & Conquer (`O(log N)` depth ≈ 20 frames)**, **Iterative Bottom-Up DP**, or an **Explicit Heap Stack**.
+
+#### Coding & Problem-Solving Tips That Prevent Bugs
+
+5. **Always Separate Wrapper From Inner Helper:** Keep the public function signature clean (`def solve(nums):`) and put the recursive helper `def dfs(i, ...):` inside it. That gives you clean access to `nums`, `res`, and `memo` without polluting the public API or risking mutable default arguments!
+6. **Guard Invalid Base Cases BEFORE Indexing:** Write `if r < 0 or r >= R or c < 0 or c >= C:` or `if node is None:` as Line 1 of every recursive helper so null/bounds crashes become impossible.
+7. **Prefer `<=` Over `==` in Decrementing Base Cases:** `if n <= 0:` is immune to jumping past zero when stepping by `-2` or `-coin`.
+8. **Snapshot Mutable Paths Immediately:** Every `res.append(path)` should trigger an instant red alarm in your head — always write `res.append(path[:])` (Python) or `res.push([...path])` (JS).
+9. **Think About "What Should This Function Return?" First:** Do not default to `void` + global mutation if a clean Functional return value works. Functional returns compose effortlessly and take 1 decorator to memoize.
+10. **Watch Out for "Same-Value Duplicate" Bugs:** Whenever input can contain duplicate numbers (`[1, 2, 2]`), immediately ask: *"Do I need to sort first and skip same-level siblings (`j > start and nums[j] == nums[j-1]`)?"*
+11. **Know When NOT to Use Recursion:** Avoid recursion for simple flat scans/accumulations (`sum`, `max`, linear search on `10^6` arrays), huge linear linked lists in production, or tight inner loops where frame overhead matters — plain loops are faster, safer, and just as clear.
+12. **Interview Communication Script (3 Sentences That Impress):**
+    - Sentence 1 (Contract): *"I'll define `dfs(state)` to return [exact meaning]."*
+    - Sentence 2 (Recurrence & Base): *"Base cases are [X]; at each step I branch on [choices] and combine via [rule]."*
+    - Sentence 3 (Complexity & Upgrade Path): *"Pure recursion is `O(...)` time and `O(...)` stack space; since `(state)` repeats, memoizing cuts time to `O(states * work)`."*
+
+> **Interview**
+>
+> Interviewers rarely penalize starting with a clean recursive + memoized solution — what impresses them is immediately spotting **whether stack depth could overflow** on `N = 10^5` and explaining the 4-step translation to Bottom-Up DP or an explicit stack!
+
+---
+
+<a id="41-recursion-cheat-sheet"></a>
+
+## 41. Recursion Cheat Sheet
+
+### Theory
+
+- **Quick Reference** `Templates, Complexities & Rules` <!-- great -->
+- **Format** `Scannable Numbered Checklists` <!-- good -->
+
+Keep this single-stop reference handy for review before coding sessions or interviews.
+
+#### 1. The 5-Step Blueprint Checklist
+
+1. **Contract:** Write one sentence defining what `f(state)` returns (or mutates).
+2. **Diagram:** Draw `N = 2` or `N = 3` using the matching visual lens (Stack / Tree / Decision Tree / Box Reduction).
+3. **Base Cases:** List smallest valid inputs AND invalid/empty boundaries (`None`, `i == n`, `rem < 0`, out-of-bounds).
+4. **Recurrence:** Write Pre-Work → Recursive Call(s) (Leap of Faith) → Post-Work (combine or undo).
+5. **Verify:** Check strict shrinking metric, copy snapshots (`path[:]`), and Time (`#calls * work`) / Space (`max depth`).
+
+#### 2. Six Copy-Ready Canonical Code Templates
+
+```python
+# --- Template 1: Linear Index / Two-Pointer (O(N) time, O(N) stack, ZERO slicing) ---
+def linear_index(arr, i=0):
+    if i == len(arr):
+        return 0
+    return arr[i] + linear_index(arr, i + 1)
+
+
+# --- Template 2: Subsets / Combinations (Start-Index Loop + Duplicate Skip) ---
+def subsets_template(nums):
+    nums = sorted(nums)
+    res, path = [], []
+    def dfs(start):
+        res.append(path[:])
+        for j in range(start, len(nums)):
+            if j > start and nums[j] == nums[j - 1]:
+                continue
+            path.append(nums[j])
+            dfs(j + 1)  # Use dfs(j) for unlimited reuse!
+            path.pop()
+    dfs(0)
+    return res
+
+
+# --- Template 3: Permutations (used[] array + Duplicate Skip) ---
+def permute_template(nums):
+    nums = sorted(nums)
+    res, path, used = [], [], [False] * len(nums)
+    def dfs():
+        if len(path) == len(nums):
+            res.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i] or (i > 0 and nums[i] == nums[i - 1] and not used[i - 1]):
+                continue
+            used[i] = True; path.append(nums[i])
+            dfs()
+            path.pop(); used[i] = False
+    dfs()
+    return res
+
+
+# --- Template 4: Grid DFS (Uncomment restore line for Word Search; omit for Flood Fill) ---
+def grid_template(grid, r, c):
+    if r < 0 or r >= len(grid) or c < 0 or c >= len(grid[0]) or grid[r][c] == "#":
+        return 0
+    saved = grid[r][c]
+    grid[r][c] = "#"
+    total = 1
+    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        total += grid_template(grid, r + dr, c + dc)
+    # grid[r][c] = saved  # <-- Uncomment ONLY for backtracking path search!
+    return total
+
+
+# --- Template 5: Memoized Top-Down DP (Minimal State) ---
+def memo_dp_template(n):
+    memo = {}
+    def dfs(state):
+        if state <= 1:
+            return state
+        if state not in memo:
+            memo[state] = dfs(state - 1) + dfs(state - 2)
+        return memo[state]
+    return dfs(n)
+
+
+# --- Template 6: Universal Iterative Explicit Stack (Zero RecursionError!) ---
+def iterative_dfs_template(root):
+    if not root:
+        return []
+    out, stack = [], [(root, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if expanded:
+            out.append(node["val"])
+        else:
+            stack.append((node, True))          # Post-order: move between R/L for In-order, after L for Pre-order
+            if node.get("right"): stack.append((node["right"], False))
+            if node.get("left"):  stack.append((node["left"], False))
+    return out
+
+
+print("T1:", linear_index([1, 2, 3, 4]))                                   # T1: 10
+print("T2:", subsets_template([1, 2]))                                     # T2: [[], [1], [1, 2], [2]]
+print("T3:", permute_template([1, 2]))                                     # T3: [[1, 2], [2, 1]]
+print("T4:", grid_template([["1", "1"], ["#", "1"]], 0, 0))                # T4: 3
+print("T5:", memo_dp_template(7))                                          # T5: 13
+print("T6:", iterative_dfs_template({"val": 2, "left": {"val": 1}, "right": {"val": 3}}))  # T6: [1, 3, 2]
+```
+
+#### 3. Complexity Quick-Lookup Reference
+
+1. **`T(n) = T(n - 1) + O(1)`** (Linear recursion, linked list, factorial) → **Time `O(N)`, Space `O(N)`**.
+2. **`T(n) = T(n / 2) + O(1)`** (Binary search, binary exponentiation) → **Time `O(log N)`, Space `O(log N)`**.
+3. **`T(n) = T(n / 2) + O(n)`** (QuickSelect average — Master Theorem Case 3) → **Time `O(N)`, Space `O(log N)`**.
+4. **`T(n) = 2T(n / 2) + O(1)`** (Binary tree traversal, balanced max — Master Case 1) → **Time `O(N)`, Space `O(log N)`** (`O(N)` skewed).
+5. **`T(n) = 2T(n / 2) + O(n)`** (Merge Sort, Counting Inversions — Master Case 2) → **Time `O(N log N)`, Space `O(N)`** (merge) / `O(log N)` (stack).
+6. **`T(n) = 2T(n - 1) + O(1)`** (Tower of Hanoi, Subsets, Pick/Skip) → **Time `O(2^N)`** (`O(N * 2^N)` with leaf copy), **Space `O(N)`**.
+7. **`T(n) = N * T(n - 1)`** (Permutations, N-Queens unpruned) → **Time `O(N * N!)`**, **Space `O(N)`**.
+8. **Memoized Recursion (`S` distinct states, `W` local work per state)** → **Time `O(S * W)`, Space `O(S + max_depth)`**.
+
+#### 4. The 4-Step Recursion-to-Iteration & DP Conversion Rules
+
+1. **Tail Recursion (`return f(next_args)`):** Rewrite directly as a `while` loop updating `args` in place (`O(1)` space).
+2. **General Recursion / Tree Traversals:** Push `(state, expanded_bool)` frames onto an explicit heap `stack = []`, pushing child frames in **reverse** execution order.
+3. **Deep Functional / Mutual Recursion in Py/JS:** Return zero-arg thunk closures (`lambda: f(...)`) to a 4-line `trampoline` driver loop (`O(1)` hardware stack).
+4. **Memoized Recursion → Bottom-Up DP:** Create `dp` array matching state dimensions → seed base cases → loop opposite to dependency direction → compress to rolling row if `dp[i]` only reads `dp[i + 1]`.
+
+---
+
+<a id="42-pattern-recognition-and-decision-playbook"></a>
+
+## 42. Pattern-Recognition & Decision Playbook
+
+### Theory
+
+- **How to Use** `Match cue -> Pick pattern -> Know why` <!-- great -->
+
+When you encounter a new problem, scan this numbered decision playbook from top to bottom and match the exact structural cue:
+
+1. **When you see** *"return ALL subsets / combinations / ways to partition"* (unordered output, `N <= 20`) → **reach for Start-Index Backtracking (`for j in range(start, n)`)** because passing `j + 1` (single use) or `j` (unlimited reuse) prevents duplicate orderings automatically without a hash set.
+2. **When you see** *"return ALL orderings / arrangements / permutations"* (`N <= 10`) → **reach for Permutations Backtracking (`used[]` looping `0..n-1` or in-place `swap(idx, j)`)** because order matters so every unused element remains eligible at every slot.
+3. **When you see** *"duplicate elements in input, unique combinations/subsets/permutations in output"* → **reach for Sort First + Same-Level Sibling Skip (`j > start and nums[j] == nums[j-1]` or `not used[i-1]`)** because sorting groups identical choices side-by-side so you prune duplicate subtrees at `O(1)` cost.
+4. **When you see** *"cut a string into valid pieces (palindromes, IP octets, dictionary words)"* → **reach for Prefix-Cut Backtracking (`for end in range(start, n): if valid(s[start:end+1]): dfs(end + 1)`)** because each call simply places the next scissor cut.
+5. **When you see** *"place items on a board under row/col/diagonal/box rules (N-Queens, Sudoku)"* → **reach for CSP Row/Cell Backtracking + `O(1)` Conflict Sets (`cols`, `r - c`, `r + c`, `box`)** because proactive `O(1)` pruning eliminates invalid branches before recursing.
+6. **When you see** *"connected regions / islands / paint fill on a 2D grid"* → **reach for Grid DFS with PERMANENT Visited Marking** because no cell ever needs to be revisited by a second path (`O(R * C)` time).
+7. **When you see** *"find a word / Hamiltonian path / non-overlapping route on a 2D grid"* → **reach for Grid Backtracking with TEMPORARY Mark + Restore on Unwind** because a cell that fails on path A may be required by path B.
+8. **When you see** *"binary tree property needing ancestor info (BST bounds, root-to-leaf path sum)"* → **reach for Top-Down Parameterized Tree Recursion** because each parent passes updated constraints downward in `O(1)`.
+9. **When you see** *"binary tree property needing subtree summaries (height, diameter, House Robber III, LCA)"* → **reach for Bottom-Up Multi-Value Post-Order Returns** because returning a small tuple `(a, b)` computes everything in one single `O(N)` pass instead of `O(N^2)`.
+10. **When you see** *"detect cycle or order dependencies in a directed graph"* → **reach for 3-Color DFS (`0=white, 1=gray on-stack, 2=black done`)** because a back-edge to a `1` (Gray) node distinguishes a true cycle from a harmless diamond DAG!
+11. **When you see** *"count pairs `(i, j)` with `i < j` and an ordering condition (inversions, reverse pairs)"* → **reach for Merge Sort Divide & Conquer** because sorted left and right halves let you count all cross-boundary pairs in `O(N)` per level (`O(N log N)` total).
+12. **When you see** *"nested brackets, arithmetic precedence, JSON, or AST evaluation"* → **reach for Single-Cursor Recursive Descent Parsing** because each grammar rule becomes one small function advancing a shared pointer in `O(N)` time.
+13. **When you see** *"count ways / min cost / max score"* AND two branches can reach the exact same remaining state → **reach for Functional Recursion + Memoization (`Tree -> DAG`)** because caching minimal state drops `O(2^N)` to `O(states * work)`.
+14. **When you see** *"merge adjacent items / burst balloons / parenthesize `[l..r]`"* → **reach for Interval Split Recursion `dfs(l, r)` trying every split `k` + Memoization** because each subrange `[l..r]` decomposes cleanly into `(l, k)` and `(k+1, r)` in `O(N^3)`.
+15. **When you see** *"two players taking turns optimally in a zero-sum game"* → **reach for Negamax Score-Difference Recursion (`max(gain - diff(next))`) + Memoization (or Alpha-Beta Pruning)** because expressing the score from the current player's perspective halves the state space.
+16. **When you see** *"deep linear chain `N > 1,000` in Python (or `> 10,000` in JS)"* → **reach for Bottom-Up DP, Explicit `(node, expanded)` Heap Stack, Balanced D&C Halving, or a Trampoline** because hardware call stacks are strictly bounded and Python/V8 do not perform TCO!
+
+---
+
+<a id="43-where-to-go-next"></a>
+
+## 43. Where to Go Next
+
+### Theory
+
+Now that you have mastered recursion from call-stack fundamentals through backtracking, DP, parsing, and runtime internals, put these mental models to work across the full curriculum:
+
+1. **[DSA Courses Catalog](../dsa-courses.html):** Return to the Data Structures & Algorithms hub to explore all DSA courses.
+2. **[DSA Course](../dsa-course.html):** Apply your recursion mastery directly inside full Trees, Graphs, Dynamic Programming, Divide & Conquer, and Segment Tree units.
+3. **[DSA My Advanced Course](../dsa-my-advanced-course.html):** Practice dozens of full interview-grade Backtracking, Tree, Graph, and DP problem sets with multi-approach solutions.
+4. **[Python Documentation — `functools.lru_cache` & `sys.setrecursionlimit`](https://docs.python.org/3/library/functools.html):** Official reference on Python memoization caches, `cache_info()`, and interpreter recursion limits.
+5. **[MIT OpenCourseWare 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/):** Rigorous lectures covering Recursion Trees, the Master Theorem, Dynamic Programming DAGs, and Graph DFS.
+6. **[Visualgo — Recursion Tree & DFS/Backtracking Visualizers](https://visualgo.net/):** Interactive step-by-step visual exploration of recursion trees, graph DFS, and sorting algorithms.

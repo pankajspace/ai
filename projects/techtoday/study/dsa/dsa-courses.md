@@ -29,6 +29,12 @@ Complete Scaler Basic & Advanced curriculum (63 topics, 5 units): theory, questi
 
 [Start learning →](dsa-my-advanced-course.html)
 
+### Recursion Course
+
+Complete Basic & Advanced mastery (43 topics, 8 units, 89 animations): self-similarity, call stack frames, Leap of Faith, 4 visualization lenses, 5-step blueprint, trees, linked lists, backtracking (subsets, combinations, permutations, N-Queens, grids), graph 3-color DFS, recursive descent parsing, Master Theorem, memoization-to-DP bridge, TCO, trampolines, explicit stacks, cheat sheet & decision playbook.
+
+[Start learning →](recursion/recursion-course.html)
+
 ---
 
 © 2026 TechToday.
