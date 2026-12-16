@@ -1,5 +1,5 @@
 ---
-description: "Use when: creating ONE course (not a crash + detailed pair) for a topic on the TechToday study site, split into a Basic level (fundamental, most-used concepts) and an Advanced level (everything about the topic in depth), following the dsa-my-course UI, layout, 5-tier progressive-disclosure components, numbered-list theory, multi-approach collapsible solutions, animated visualisations, code snippets with outputs as comments, a catalog page and a homepage hub tile"
+description: "Use when: creating ONE course (not a crash + detailed pair) for a topic on the TechToday study site, split into a Basic level (fundamental, most-used concepts) and an Advanced level (everything about the topic in depth), following the dsa-my-course UI, layout, 5-tier progressive-disclosure components, numbered-list theory, problem-solving approaches, mental models and visualisation guides, practical tips, multi-approach collapsible solutions, animated visualisations, code snippets with outputs as comments, cheatsheets and helpful reference playbooks, a catalog page and a homepage hub tile"
 name: "create-one-course"
 argument-hint: "One topic (e.g. 'Kubernetes', 'SQL', 'React')"
 ---
@@ -9,7 +9,7 @@ For one topic, build **one course page** with two levels:
 1. **Basic**: the fundamental and most commonly used concepts — what a practitioner touches every week — taught with crisp numbered rules, mental models, concrete examples, animations and worked questions.
 2. **Advanced**: everything else about the topic in depth — internals, edge cases, performance, concurrency, failure modes, less common features, multi-approach trade-offs, patterns and pitfalls.
 
-Also create a **catalog page** and a **hub tile** in `projects/techtoday/index.html`. Every concept and question uses clean progressive disclosure (nothing expanded on load), animated visualisations where something moves, and **runnable code snippets with thorough explanations and exact outputs written as comments**.
+Also create a **catalog page** and a **hub tile** in `projects/techtoday/index.html`. Every concept and question uses clean progressive disclosure (nothing expanded on load), teaches **how to approach, visualise, and build mental models** for different kinds of problems with practical **tips**, includes animated visualisations where something moves, provides **runnable code snippets with thorough explanations and exact outputs written as comments**, and closes with a practical **Cheat Sheet & helpful reference toolkit**.
 
 This skill builds a single unified course (`<slug>-course.md` + `<slug>-course.html`). Do not produce separate crash and detailed courses.
 
@@ -63,7 +63,11 @@ Advanced       (level-group.level-advanced + level-divider#advanced)
 
 1. **Basic: 12–18 sections in 2–4 units.** Cover fundamentals and high-frequency daily concepts in the order a newcomer needs them so a reader who stops after Basic is productive. Start with the foundational mental model that unlocks the rest (DSA: Time Complexity; Git: the commit DAG; Kubernetes: desired state & reconciliation). Close Basic with a **"Basic Recap"** section built with numbered takeaway lists (`ol.theory-ordered-list`) and "you can now…" bullets.
 2. **Advanced: 25–40 sections in 4–6 units.** Cover everything else in depth: internal mechanisms, full feature/API surface, memory/performance trade-offs, concurrency, security, failure modes, debugging, testing, idioms vs anti-patterns, ecosystem tooling, and production patterns. Build directly on Basic without repeating it.
-3. **Closing Advanced sections.** End the final Advanced unit with a **Cheat Sheet**, a **Pattern-Recognition / Decision Playbook** ("1. When you see X → reach for Y because Z"), and **"Where to Go Next"** (numbered links to the catalog and 2–3 official external docs). Use clean numbered lists rather than wide tables.
+3. **Closing Advanced sections (Problem-Solving Toolkit & Reference).** End the final Advanced unit with dedicated high-value synthesis sections — formatted as clean numbered lists and `.ascii` blocks rather than wide tables:
+   1. **How to Approach & Solve Different Kinds of Problems (Pattern-Recognition & Decision Playbook)**: Classify the topic's main problem archetypes, give concrete recognition signals ("When you see X → reach for Y because Z"), and walk through a repeatable solving workflow (clarify constraints → establish a baseline → spot the bottleneck → choose the right pattern/tool → verify edge cases).
+   2. **Mental Models & Visualisation Guide**: Teach learners *how to picture and sketch* each major problem class (what diagram to draw on paper/whiteboard — timelines, state machines, pointer windows, memory/ownership layouts, data-flow graphs, call/decision trees — and what invariant to track mentally).
+   3. **Tips, Heuristics & Common Pitfalls**: Consolidate practical rules of thumb, debugging shortcuts, performance/correctness sanity checks, edge-case checklists, and high-frequency traps to avoid.
+   4. **Cheat Sheet & Helpful Reference Extras**: Provide a scannable quick-reference sheet (key syntax, commands, APIs, complexity/cost/trade-off tiers, reusable starter templates/skeletons, decision checklists, glossary of tricky terms, or comparison cues) plus **"Where to Go Next"** (numbered links to the catalog and 2–3 official external docs).
 4. **Units are teaching arcs, not filing labels.** Order sections so every section depends only on concepts introduced earlier.
 5. **Clean IDs.** Topic IDs are `<n>-<kebab-title>`. Markdown headings carry the number (`## 14. Boyer-Moore Voting Algorithm`); in HTML the number moves into `<span class="topic-badge">14</span>` and `<h2 id="14-boyer-moore-voting-algorithm" class="topic-title">` stays unnumbered.
 
@@ -76,10 +80,11 @@ Every topic section divides cleanly into a **Theory** part (`<id>-theory`) and, 
 1. Optional `.meta-strip` for 2–4 headline facts, complexities, or key guarantees worth memorising.
 2. Concise, plain-language definition and numbered core principles (`ol.theory-ordered-list`) explaining *what it is*, *why it exists*, and *the invariant that makes it work* — modelled on `dsa/dsa-my-course.md`.
 3. Subsections (`<h4 id="…" class="theory-subheading">`) for sub-concepts, variants, or proactive vs reactive comparisons, each with numbered lists (`ol.theory-ordered-list`), bullet lists (`ul.theory-list`), and `.ascii` concrete trace boxes (`Example 1: …`).
-4. An everyday mental model (`.analogy`) that makes the concept intuitive.
+4. An everyday **mental model** (`.analogy`) plus concrete **visualisation cues** showing how to picture the concept or problem state (what to draw or trace in your head before coding/configuring).
 5. A collapsible interactive animation (`<div class="viz" data-viz="…"></div>`) — or an offline SVG / `pre.mermaid` diagram for static taxonomies.
-6. Idiomatic runnable code (`<pre><code data-lang="…">`, automatically collapsible) with outputs as comments (§3).
-7. Trade-offs (`ul.card-grid` with `.is-good` Strengths / Best Practices and `.is-bad` Weaknesses / Anti-Patterns) and atmospheric callouts (`.callout-key`, `.callout-tip`, `.callout-warn` for real gotchas, `.callout-interview` for what interviewers probe).
+6. **When to use it & how to approach problems with it**: a concise numbered breakdown of the problem shapes this concept unlocks, how to recognise them, and the step-by-step recipe to apply it.
+7. Idiomatic runnable code (`<pre><code data-lang="…">`, automatically collapsible) with outputs as comments (§3).
+8. Trade-offs (`ul.card-grid` with `.is-good` Strengths / Best Practices and `.is-bad` Weaknesses / Anti-Patterns) and atmospheric callouts (`.callout-key` for the core invariant, `.callout-tip` for practical shortcuts/heuristics, `.callout-warn` for real gotchas and edge cases, `.callout-interview` for what interviewers or production reviews probe).
 
 **Questions part (`#body-<id>-questions`)**:
 
@@ -87,8 +92,30 @@ Every topic section divides cleanly into a **Theory** part (`<id>-theory`) and, 
 2. Each `.worked` card starts with `<b>Question N</b>` and `<p class="worked-q">Concise problem or scenario title</p>` (which CSS Grid places on a single compact header row alongside the `+`/`-` `.worked-arrow`).
 3. When a question needs problem context, constraints, input/output examples, or dry-run ASCII traces before the solutions, place them right after `.worked-q` (`div.ascii`, `<p>`, `<ul>`, `<ol>`); the page script automatically wraps them in `.question-desc` (a slate-blue left-accented problem-statement block).
 4. **Named collapsible solution approaches (`.solution-title-toggle` + `.solution-body`)**: Present one or more named approaches (for example, `1. Brute-Force / Baseline` → `2. Optimal Approach`, or `1. Proactive Backtracking` → `2. Reactive Backtracking` → `3. Iterative Stack`), each headed by `<h4 id="…" class="theory-subheading">Approach Name <span class="sol-complexity">T(…), S(…)</span><a class="headerlink" href="#…" title="Permanent link">#</a></h4>`. For non-DSA courses, use `<span class="sol-complexity">` for the key metric or trade-off pill (e.g. `O(1) locks`, `Zero-downtime`, `2 RTTs`, `Stateless`).
-5. Optional concise approach explanation prose right below the `<h4>`, followed by `.code-tabs` (multi-language or topic-language code with outputs as comments) and optional trailing trade-off bullets — all automatically grouped into one collapsible `.solution-body` under the `<h4>` toggle!
+5. **Approach intuition, mental model & tips right below the `<h4>`**: Before `.code-tabs`, explain in 2–4 crisp sentences (or short numbered steps) *how to recognise and approach* this solution, *how to visualise / track its state*, and any practical **tip** or edge-case watch-out, followed by `.code-tabs` (multi-language or topic-language code with outputs as comments) and optional trailing trade-off/tip bullets — all automatically grouped into one collapsible `.solution-body` under the `<h4>` toggle!
 6. **Per-question interactive animation**: Place `<div class="viz" data-viz="…"></div>` at the bottom of the `.worked` card (outside `.solution-body`) to animate the question's execution step by step. When a question has multiple solution approaches, give that widget an `options` dropdown with one variant per approach (just like `my-t40-q01` in `dsa-my-viz.js`).
+
+### Problem-solving approaches, mental models, tips & cheatsheet guidelines
+
+Weave these four pillars both **locally** (inside individual topic Theory/Questions sections) and **globally** (in the closing toolkit sections at the end of Advanced):
+
+1. **Explain how to approach and solve different kinds of problems.**
+   1. Group problems by archetype relevant to the topic (for example: in DSA — search/optimisation/counting/graph-reachability/range-queries; in SQL — aggregation/top-N-per-group/gaps-and-islands/time-series/query-tuning; in System Design/Kubernetes — read-heavy/write-heavy/consistency/failure-recovery/scheduling/rollouts).
+   2. For each problem kind, spell out: (a) **recognition cues** (keywords, constraints, shapes), (b) **step-by-step solving playbook** (restate → pick a naive baseline → find the repeated work or bottleneck → apply the right structure/pattern → trace edge cases), and (c) **how to pivot** when the first idea hits a constraint limit.
+   3. In worked questions, explicitly contrast *why* the baseline fails or slows down and *what insight* unlocks the optimal approach.
+2. **Teach how to visualise and build mental models for different problem kinds.**
+   1. Go beyond one-line analogies: show the learner **what to draw** on a scratchpad or hold in working memory for each problem class (e.g. a shrinking/sliding window on a number line, a recursion/decision tree with pruned branches, a sequence timeline for concurrent requests, a commit DAG, a state-transition box diagram, or a memory-layout/ownership diagram).
+   2. Pair each mental model with a small `.ascii` sketch or interactive `.viz` widget and state the **single invariant** that stays true at every step of the picture.
+   3. Show how changing one problem constraint mutates the mental model (e.g. adding negative numbers breaks the monotonic sliding-window picture and shifts the model to prefix-sums + hash map).
+3. **Give practical tips, heuristics & gotcha warnings.**
+   1. Use `.callout-tip` for actionable heuristics (e.g. constraint-to-complexity estimation rules, naming/indexing habits that prevent off-by-one bugs, quick diagnostic commands, dry-run shortcuts, or when to stop optimising).
+   2. Use `.callout-warn` for subtle traps, silent failure modes, and classic edge cases (empty inputs, duplicates, overflow, nulls, race conditions, stale caches, partial failures).
+   3. Use `.callout-interview` for follow-up twists, trade-off questions, and how to communicate your thought process clearly.
+4. **Include a high-utility Cheat Sheet & extra helpful material.**
+   1. **Quick-Reference Cheat Sheet**: core syntax, commands, APIs, flags, formulas, or complexity/performance tiers in numbered lists (`ol.theory-ordered-list`) and `.ascii` cards — ready for 2-minute pre-interview or on-the-job scanning.
+   2. **Reusable Templates & Skeletons**: clean, copy-ready code/config blueprints for the topic's most common patterns (e.g. binary search boundary templates, sliding-window skeleton, retry-with-backoff wrapper, Kubernetes deployment/probe checklist, SQL window-function recipes).
+   3. **Decision Playbook & Checklists**: numbered "When you see X → use Y (and watch out for Z)" lookup rules, an **Edge-Case & Debugging Checklist** (what to check when a solution fails), and a **Common Anti-Patterns / Mistake-to-Fix** list.
+   4. **Further Helpful Extras**: whatever makes a practitioner noticeably faster in the specific domain (e.g. constraint-size cheat rules, mental-math latency/throughput numbers, glossary of confusingly similar terms, keyboard/CLI shortcuts, and curated official docs under "Where to Go Next").
 
 ---
 
@@ -633,7 +660,8 @@ Edit `.hub-grid` in `projects/techtoday/index.html`:
 - [ ] `<slug>-course.md` and `<slug>-course.html` match 1-to-1 across levels, units, topics, Theory, Questions, solution approaches, prose and code.
 - [ ] Numbered bullet-point lists (`1.`, `2.`, … / `ol.theory-ordered-list`) and `.ascii` blocks are used instead of Markdown/HTML tables unless tabular layout is strictly unavoidable.
 - [ ] Basic (teal-emerald) and Advanced (violet-purple) are visually distinct across toolbar `.level-pill` links, sidebar `.toc-level-heading` items and active states, `.level-group` left rails, `.level-divider` banners, `.unit-divider` headers and `.topic-section` cards. Unit numbers (`1…U`) and topic numbers (`1…N`) run continuously across the page.
-- [ ] Basic has 12–18 sections ending with a Basic Recap; Advanced has 25–40 sections ending with a Cheat Sheet, Decision Playbook and "Where to Go Next".
+- [ ] Basic has 12–18 sections ending with a Basic Recap; Advanced has 25–40 sections ending with a Problem-Solving & Pattern-Recognition Playbook, Mental Models & Visualisation Guide, Practical Tips & Pitfalls, a Cheat Sheet + helpful extras (reusable templates, edge-case/debugging checklists), and "Where to Go Next".
+- [ ] Topics and worked questions explicitly explain **how to approach and solve different kinds of problems**, show **how to visualise / build mental models** (what to sketch and what invariant to track), and provide actionable **tips** (`.callout-tip`), gotchas (`.callout-warn`), and quick-reference material.
 - [ ] **All 5 progressive-disclosure tiers work cleanly:**
   1. `.topic-section` cards load collapsed and toggle via click or Enter/Space.
   2. `.part-section` (`Theory` with violet `.ind-theory`, `Questions` with sky-blue `.ind-questions` + exact `.part-counter`) are seamless de-boxed rows (no box-in-a-box border) and load collapsed.
