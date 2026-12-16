@@ -3316,4 +3316,143 @@
         },
     };
 
+
+    /* ======================================================================
+       TOPIC 4 DEEP-DIVE VISUAL LENS ANIMATIONS (4 New Dedicated Widgets)
+       ====================================================================== */
+
+    /* T4-1. rec-lens1-call-stack */
+    VIZ["rec-lens1-call-stack"] = {
+        title: "Lens 1 (Call Stack Boxes): Winding & Unwinding sum_odds(5)",
+        legend: [["lg-act", "top active frame"], ["lg-cmp", "paused waiting frame"], ["lg-done", "substituted & popped"]],
+        build() {
+            const src = [
+                "def sum_odds(n):",
+                "    if n <= 1: return 1",
+                "    sub = sum_odds(n - 2)",
+                "    return n + sub",
+            ];
+            const frame = (line, stk, sideTitle, sideItems, note) => ({
+                stage: stackHTML(
+                    codeHTML(src, { [line]: "is-act" }),
+                    makeStackPanes(stk, sideTitle, sideItems, "winding...")
+                ),
+                note,
+            });
+            return [
+                frame(0, [{ text: "sum_odds(5) | n=5 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 1", "Phase: Winding"], "Push bottom box <code>sum_odds(5)</code>. Since <code>5 &gt; 1</code>, it pauses at line 3 waiting for <code>sum_odds(3)</code>."),
+                frame(2, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3) | n=3 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 2", "Phase: Winding"], "Push <code>sum_odds(3)</code> directly on top. Notice <code>sum_odds(5)</code> stays frozen with its private <code>n=5</code>."),
+                frame(2, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(1) | n=1 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 3 (PEAK!)", "Phase: Winding"], "Push <code>sum_odds(1)</code> on top. Peak stack height = <code>3</code> boxes -> determines <b>Space Complexity</b>!"),
+                frame(1, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(1) -> BASE ret 1", cls: "is-done" }], "Return Arrow", [{ text: "1 -> handed to sum_odds(3)", cls: "is-done" }], "Top box hits <b>Base Case</b> <code>n &lt;= 1</code>! Returns <code>1</code> and pops off the stack."),
+                frame(3, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + 1 = 4", cls: "is-done" }], "Return Arrow", [{ text: "4 -> handed to sum_odds(5)", cls: "is-done" }], "Unwind <code>sum_odds(3)</code>: substitutes <code>sub = 1</code> into <code>3 + [waiting]</code> -> computes <code>4</code> and pops!"),
+                frame(3, [{ text: "sum_odds(5): 5 + 4 = 9", cls: "is-done" }], "Final Result", [{ text: "returns 9!", cls: "is-done" }], "Unwind bottom box <code>sum_odds(5)</code>: substitutes <code>sub = 4</code> -> computes <code>5 + 4 = 9</code>."),
+                frame(3, [], "Summary", [{ text: "Answer = 9", cls: "is-done" }, { text: "Peak Height = 3 frames (Space)", cls: "is-done" }], "<b>Conclusion.</b> Call Stack Boxes expose private locals, paused post-work, LIFO return order, and exact peak stack space!"),
+            ];
+        },
+    };
+
+    /* T4-2. rec-lens2-recursion-tree */
+    VIZ["rec-lens2-recursion-tree"] = {
+        title: "Lens 2 (Recursion Tree): DFS Order, Stack Reuse & Duplicates on fib(4)",
+        legend: [["lg-act", "currently on stack"], ["lg-cmp", "duplicate fib(2)!"], ["lg-done", "returned & freed"]],
+        build() {
+            const nodes = {
+                n1: { x: 260, y: 26, label: "#1 f(4)" },
+                n2: { x: 160, y: 80, label: "#2 f(3)" },
+                n7: { x: 365, y: 80, label: "#7 f(2)" },
+                n3: { x: 105, y: 136, label: "#3 f(2)" },
+                n6: { x: 215, y: 136, label: "#6 f(1)" },
+                n4: { x: 65, y: 192, label: "#4 f(1)" },
+                n5: { x: 145, y: 192, label: "#5 f(0)" },
+                n8: { x: 325, y: 136, label: "#8 f(1)" },
+                n9: { x: 405, y: 136, label: "#9 f(0)" },
+            };
+            const edges = [["n1", "n2"], ["n1", "n7"], ["n2", "n3"], ["n2", "n6"], ["n3", "n4"], ["n3", "n5"], ["n7", "n8"], ["n7", "n9"]];
+            return [
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act" }), note: "Visit <code>#1 fib(4)</code>. Remember: execution runs <b>Depth-First Left-to-Right</b>, NOT level by level!" },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-act", n4: "n-act" }, { "n1>n2": "e-act", "n2>n3": "e-act", "n3>n4": "e-act" }, { n4: "base=1" }), note: "Left spine dives to <code>#4 f(1)</code>! Simultaneous stack depth hits peak = <b>4 frames (Tree Height = Space)</b>." },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-done", n4: "n-done", n5: "n-done" }, { "n3>n4": "e-done", "n3>n5": "e-done" }, { n3: "ret 1+0=1", n4: "1", n5: "0" }), note: "<code>#5 f(0)=0</code> returns -> <code>#3 f(2)</code> combines <code>1 + 0 = 1</code> and bubbles <code>1</code> up to <code>#2 f(3)</code>." },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-done", n4: "n-done", n5: "n-done", n6: "n-done" }, { "n2>n3": "e-done", "n2>n6": "e-done" }, { n2: "ret 1+1=2", n6: "1" }), note: "<code>#6 f(1)=1</code> returns -> entire left subtree <code>#2 f(3)=2</code> finishes and ALL its stack frames are popped!" },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp" }, { "n1>n7": "e-act" }, { n3: "DUP f(2)!", n7: "DUP f(2)!" }), note: "Now right branch enters <code>#7 f(2)</code> — <b>LOOK!</b> <code>f(2)</code> is circled TWICE (<code>#3</code> and <code>#7</code>) -> exact Memoization signal!" },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-done", n8: "n-done", n9: "n-done" }, { "n7>n8": "e-done", "n7>n9": "e-done" }, { n7: "ret 1", n8: "1", n9: "0" }), note: "Without memoization, <code>#7 f(2)</code> re-expands <code>#8 f(1)</code> and <code>#9 f(0)</code> to recompute <code>1</code>." },
+                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-done", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp", n8: "n-done", n9: "n-done" }, { "n1>n2": "e-done", "n1>n7": "e-done" }, { n1: "2+1=3", n2: "2", n7: "1" }), note: "<b>Conclusion.</b> Recursion Tree reveals 3 facts at once: Time = <code>9</code> nodes (<code>O(2^N)</code>), Space = height <code>4</code> (<code>O(N)</code>), and duplicate <code>f(2)</code> -> Memoize!" },
+            ];
+        },
+    };
+
+    /* T4-3. rec-lens3-decision-tree */
+    VIZ["rec-lens3-decision-tree"] = {
+        title: "Lens 3 (Decision Tree): Input-Output Choice Branches on Subsets of 'ab'",
+        legend: [["lg-act", "down edge = Choose"], ["lg-cmp", "up edge = Unchoose"], ["lg-done", "leaf (in == '')"]],
+        build() {
+            const nodes = {
+                r: { x: 260, y: 26, label: '"" | "ab"' },
+                l: { x: 150, y: 88, label: '"a" | "b"' },
+                ri: { x: 370, y: 88, label: '"" | "b"' },
+                l1: { x: 85, y: 156, label: '"ab"|""' },
+                l2: { x: 215, y: 156, label: '"a"|""' },
+                r1: { x: 310, y: 156, label: '"b"|""' },
+                r2: { x: 435, y: 156, label: '""|""' },
+            };
+            const edges = [["r", "l"], ["r", "ri"], ["l", "l1"], ["l", "l2"], ["ri", "r1"], ["ri", "r2"]];
+            const make = (nSt, eSt, subs, res, note) => ({
+                stage: stackHTML(
+                    treeSVG(520, 194, nodes, edges, nSt, eSt, subs, 23),
+                    rowHTML("Collected Leaves", res.length ? res.map((x) => ({ t: x, c: "is-done" })) : [{ t: "(none yet)", c: "is-ghost" }])
+                ),
+                note,
+            });
+            return [
+                make({ r: "n-act" }, {}, { r: "start" }, [], "Root starts with <code>out = \"\"</code> and <code>in = \"ab\"</code>. Every edge down makes 1 choice about the next char!"),
+                make({ r: "n-cmp", l: "n-act" }, { "r>l": "e-act" }, { l: "pick 'a'" }, [], "Take LEFT edge (<b>Choose</b> <code>'a'</code>): <code>out</code> grows to <code>\"a\"</code>, <code>in</code> shrinks to <code>\"b\"</code>."),
+                make({ r: "n-cmp", l: "n-cmp", l1: "n-done" }, { "r>l": "e-act", "l>l1": "e-done" }, { l1: "LEAF!" }, ['"ab"'], "Take LEFT edge (<b>Choose</b> <code>'b'</code>): <code>in == \"\"</code> -> LEAF reached! Record <code>\"ab\"</code>."),
+                make({ r: "n-cmp", l: "n-act", l1: "n-done", l2: "n-done" }, { "r>l": "e-act", "l>l1": "e-done", "l>l2": "e-done" }, { l: "backtrack", l2: "skip 'b'" }, ['"ab"', '"a"'], "Walk UP edge (<b>Unchoose</b> <code>'b'</code>), take RIGHT edge (skip <code>'b'</code>) -> record leaf <code>\"a\"</code>!"),
+                make({ r: "n-cmp", l: "n-done", l1: "n-done", l2: "n-done", ri: "n-act" }, { "r>l": "e-done", "r>ri": "e-act" }, { ri: "skip 'a'" }, ['"ab"', '"a"'], "Walk UP to root (<b>Unchoose</b> <code>'a'</code>), take RIGHT edge (skip <code>'a'</code>) -> <code>out=\"\" | in=\"b\"</code>."),
+                make({ r: "n-cmp", l: "n-done", l1: "n-done", l2: "n-done", ri: "n-act", r1: "n-done" }, { "r>ri": "e-act", "ri>r1": "e-done" }, { r1: "pick 'b'" }, ['"ab"', '"a"', '"b"'], "Choose <code>'b'</code> -> reaches leaf <code>\"b\" | \"\"</code> -> record <code>\"b\"</code>!"),
+                make({ r: "n-done", l: "n-done", ri: "n-done", l1: "n-done", l2: "n-done", r1: "n-done", r2: "n-done" }, { "r>l": "e-done", "r>ri": "e-done", "l>l1": "e-done", "l>l2": "e-done", "ri>r1": "e-done", "ri>r2": "e-done" }, { r2: "skip 'b'" }, ['"ab"', '"a"', '"b"', '""'], "<b>Conclusion.</b> Skip <code>'b'</code> records <code>\"\"</code>. In a Decision Tree, edges = choices, leaves = answers, and walking up = backtracking!"),
+            ];
+        },
+    };
+
+    /* T4-4. rec-lens4-box-reduction */
+    VIZ["rec-lens4-box-reduction"] = {
+        title: "Lens 4 (Box Reduction / IBH): Designing Without Unrolling Nested Calls",
+        legend: [["lg-act", "peeled 1 piece"], ["lg-cmp", "Hypothesis (trusted black box)"], ["lg-done", "Induction (combined answer)"]],
+        options: [
+            { value: "str", label: 'IBH on String Reverse ("cat")' },
+            { value: "list", label: "IBH on Linked List Length (1->2->3)" },
+        ],
+        build(opt = "str") {
+            if (opt === "list") {
+                const nodes = {
+                    big: { x: 20, y: 20, w: 130, h: 48, label: "1 -> 2 -> 3" },
+                    head: { x: 20, y: 108, w: 110, h: 46, label: "Head: 1 (+1)" },
+                    sub: { x: 185, y: 108, w: 145, h: 46, label: "Tail [2->3] (Trust!)" },
+                    ans: { x: 380, y: 65, w: 120, h: 52, label: "1 + 2 = 3" },
+                };
+                const edges = [{ a: "big", b: "head", id: "bh" }, { a: "big", b: "sub", id: "bs" }, { a: "head", b: "ans", id: "ha" }, { a: "sub", b: "ans", id: "sa" }];
+                return [
+                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>length(head)</code> using ONLY 2 boxes — never unroll all nodes!" },
+                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1 node", sub: "smaller list" } }), note: "<b>Split:</b> Peel off <code>head (1)</code> and pass <code>head.next</code> into the smaller black box." },
+                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: "HYPOTHESIS -> ret 2" } }), note: "<b>Hypothesis (H):</b> Assume <code>length(head.next)</code> magically returns the right answer <code>2</code>!" },
+                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { ha: "e-done", sa: "e-done" }, sub: { ans: "Base: None -> 0" } }), note: "<b>Conclusion.</b> <b>Induction (I):</b> Combine <code>1 + length(head.next)</code>; <b>Base (B):</b> <code>None -&gt; 0</code>. Zero deep tracing needed!" },
+                ];
+            }
+            const nodes = {
+                big: { x: 20, y: 20, w: 125, h: 48, label: 'Input: "cat"' },
+                head: { x: 20, y: 108, w: 110, h: 46, label: 'Peel: "c"' },
+                sub: { x: 180, y: 108, w: 155, h: 46, label: 'Black Box: rev("at")' },
+                ans: { x: 382, y: 65, w: 120, h: 52, label: '"ta" + "c"' },
+            };
+            const edges = [{ a: "big", b: "head", id: "bh" }, { a: "big", b: "sub", id: "bs" }, { a: "head", b: "ans", id: "ha" }, { a: "sub", b: "ans", id: "sa" }];
+            return [
+                { stage: scene(520, 175, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>reverse(\"cat\")</code> using the <b>IBH (Induction–Base–Hypothesis)</b> 2-box diagram." },
+                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1st char", sub: "size N - 1" } }), note: "<b>Peel 1 piece:</b> Separate <code>\"c\"</code> from smaller suffix <code>\"at\"</code>." },
+                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: 'HYPOTHESIS -> "ta"!' } }), note: "<b>Hypothesis (H):</b> Do NOT trace inside <code>rev(\"at\")</code> — trust it returns <code>\"ta\"</code>!" },
+                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "n-act" }, e: { ha: "e-act", sa: "e-act" }, sub: { ans: '=> "tac"!' } }), note: "<b>Induction (I):</b> Wire combine arrow: place peeled <code>\"c\"</code> at the END -> <code>rev(s[1:]) + s[0]</code>!" },
+                { stage: scene(520, 175, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { bh: "e-done", bs: "e-done", ha: "e-done", sa: "e-done" }, sub: { ans: 'Base: len<=1 -> s' } }), note: "<b>Conclusion.</b> <b>Base (B):</b> <code>len(s) &lt;= 1</code> returns <code>s</code>. The 2-box IBH diagram writes the entire recurrence in 15 seconds!" },
+            ];
+        },
+    };
+
 });

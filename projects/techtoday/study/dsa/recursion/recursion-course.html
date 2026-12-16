@@ -88,7 +88,7 @@
                     <span class="dot">&bull;</span>
                     <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 28 Topics</a>
                     <span class="dot">&bull;</span>
-                    <span>122 Concept Questions, 160 Interactive Animations &amp; Runnable Python + JS Code</span>
+                    <span>122 Concept Questions, 164 Interactive Animations &amp; Runnable Python + JS Code</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -1040,71 +1040,221 @@ console.log(stk);  // [ 1, 2, 3, 4 ]
 <li><b>Linear / Debug</b> <code class="big-o o-great">Call Stack Boxes</code></li>
 <li><b>Branching / DP</b> <code class="big-o o-good">Recursion Tree</code></li>
 <li><b>Backtracking</b> <code class="big-o o-good">Decision Tree</code></li>
-<li><b>Design / Shrink</b> <code class="big-o o-ok">Box Reduction</code></li>
+<li><b>Design / Shrink</b> <code class="big-o o-great">Box Reduction (IBH)</code></li>
 </ul>
-<p>One diagram does not fit every recursion problem. Expert problem solvers keep <strong>four distinct visual lenses</strong> and pick the exact diagram that matches the shape of the problem on paper.</p>
+<p>One diagram does not fit every recursion problem. Beginners often struggle because they try to trace a backtracking problem using stack boxes, or try to design a linked-list recurrence by drawing a giant branching tree. Expert problem solvers keep <strong>four distinct visual lenses</strong> in their toolkit and pick the exact diagram that matches the structure of the problem on paper <strong>before writing a single line of code</strong>.</p>
 <ol class="theory-ordered-list">
-<li><strong>Visual Lens 1 — Call Stack Boxes (Vertical LIFO Stack):</strong> Draw stacked horizontal boxes from bottom to top, showing each call&#x27;s local variables, pending operation, and return arrow. Best for <strong>linear recursion, debugging bugs, pre-work vs post-work order, and measuring stack space</strong>.</li>
-<li><strong>Visual Lens 2 — Recursion Tree (Subproblem Tree):</strong> Draw each function call <code>f(state)</code> as a circle and draw downward arrows to every recursive call it spawns, labeling edges with return values. Best for <strong>branching recursion (Fibonacci, Merge Sort), counting total calls for Time Complexity, and spotting duplicate nodes for Memoization</strong>.</li>
-<li><strong>Visual Lens 3 — Decision / State-Space Tree (Choice Branches):</strong> Label each <strong>edge</strong> with a <em>choice</em> (such as <code>&quot;pick 2&quot;</code> vs <code>&quot;skip 2&quot;</code>, or <code>&quot;place &#x27;(&#x27;&quot;</code> vs <code>&quot;place &#x27;)&#x27;&quot;</code>) and each <strong>node</strong> with the partial answer built so far. Best for <strong>Backtracking, Subsets, Combinations, Permutations, and Constraint Satisfaction</strong>.</li>
-<li><strong>Visual Lens 4 — Box-Reduction / Input-Output Diagram (IBH / Induction Diagram):</strong> Draw a large box representing input <code>N</code>, split off one piece (<code>head</code> or <code>last</code>), and draw a smaller black box for <code>N - 1</code> whose output is assumed correct. Best for <strong>designing the recurrence from scratch (Linked Lists, Trees, Induction proofs)</strong> without drowning in branches.</li>
+<li><strong>Visual Lens 1 — Call Stack Boxes (Vertical LIFO Stack):</strong> Draws paused function frames stacked vertically from bottom to top, exposing local variables, pending post-work, and exact return arrows. Best for <strong>linear recursion, Pre-Work vs Post-Work order, stack space measurement, and debugging bugs</strong>.</li>
+<li><strong>Visual Lens 2 — Recursion Tree (Subproblem Tree):</strong> Draws each call <code>f(state)</code> as a circle and spawns child circles for every recursive call it makes, with DFS execution numbers and return-value arrows. Best for <strong>branching recursion (Fibonacci, Merge Sort, Divide &amp; Conquer), reading Time &amp; Space complexity directly off paper, and spotting overlapping subproblems for Memoization</strong>.</li>
+<li><strong>Visual Lens 3 — Decision / State-Space Tree (Input-Output Choice Branches):</strong> Labels every <strong>edge</strong> with a <em>choice</em> (<code>pick</code> vs <code>skip</code>, <code>&#x27;0&#x27;</code> vs <code>&#x27;1&#x27;</code>, <code>&#x27;(&#x27;</code> vs <code>&#x27;)&#x27;</code>) and every <strong>node</strong> with the <code>(built_output, remaining_input)</code> state. Best for <strong>Backtracking, Subsets, Combinations, Permutations, Partitioning, and Constraint Satisfaction</strong>.</li>
+<li><strong>Visual Lens 4 — Box-Reduction / IBH Diagram (Induction–Base–Hypothesis):</strong> Draws one big box for input <code>N</code>, splits off a single piece (<code>head</code> or <code>last</code>), treats the <code>N - 1</code> box as a trusted black box (Hypothesis), and wires the combine step (Induction). Best for <strong>designing clean recurrences from scratch on Linked Lists, Binary Trees, Stacks, and Math Induction</strong> without ever unrolling nested calls.</li>
 </ol>
-<h4 id="4-four-ways-to-visualize-recursion-choosing-the-right-diagram-at-a-glance" class="theory-subheading">Choosing the Right Diagram at a Glance<a class="headerlink" href="#4-four-ways-to-visualize-recursion-choosing-the-right-diagram-at-a-glance" title="Permanent link">#</a></h4>
-<div class="ascii">1. Call Stack Boxes          2. Recursion Tree            3. Decision Tree           4. Box Reduction
-   [ f(1) -&gt; 1 ]                 f(4)                      &quot;&quot;                         [ head |  tail (N-1) ]
-   [ f(2) = 2 * ? ]            /      \                  /    \                          |          |
-   [ f(3) = 3 * ? ]         f(3)      f(2)             &quot;a&quot;    &quot;&quot;                         |     [trusted ans]
-                            /  \      /  \            /  \   /  \                        v          v
-   Use for: Linear,       f(2) f(1) f(1) f(0)       &quot;ab&quot; &quot;a&quot; &quot;b&quot; &quot;&quot;                   combine(head, ans)
-   order &amp; debugging.     Use for: Complexity       Use for: Backtracking             Use for: Designing
-                          &amp; Memoization DAGs.       (edges = choices).                clean recurrences.</div>
+<h4 id="4-four-ways-to-visualize-recursion-lens-1-deep-dive-call-stack-boxes-vertical-lifo-stack" class="theory-subheading">Lens 1 Deep Dive — Call Stack Boxes (Vertical LIFO Stack)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-lens-1-deep-dive-call-stack-boxes-vertical-lifo-stack" title="Permanent link">#</a></h4>
+<p>Use Call Stack Boxes whenever a function makes <strong>1 recursive call per frame</strong> or whenever you want to understand <em>exactly when</em> a line of code runs during winding vs unwinding.</p>
+<ol class="theory-ordered-list">
+<li><strong>What to draw:</strong> Stack horizontal rectangles upward — the oldest call sits at the bottom and the currently executing call always sits on <strong>top</strong>.</li>
+<li><strong>What to write inside each box:</strong> Three things: (a) the call signature <code>f(n)</code>, (b) private local variables, and (c) the <strong>paused expression</strong> waiting for the child&#x27;s return value (e.g., <code>5 + [waiting...]</code>).</li>
+<li><strong>How to read the diagram:</strong> Moving <strong>upward</strong> is Winding (Pre-Work). Hitting the top solid box is the <strong>Base Case</strong>. Moving <strong>downward</strong> while erasing boxes and substituting returned numbers into <code>[waiting...]</code> is Unwinding (Post-Work).</li>
+<li><strong>What it tells you instantly:</strong> The <strong>tallest height</strong> the stack ever reaches equals your <strong>Space Complexity</strong> (<code>O(depth)</code>), and you can predict print/mutation order down to the exact line.</li>
+</ol>
+<div class="ascii">Lens 1 Example — Call Stack Boxes for sum_odds(5) = 5 + 3 + 1:
+
+    WINDING (push upward)                  UNWINDING (substitute &amp; pop downward)
+    +------------------------------+       +------------------------------+
+    | sum_odds(1) -&gt; BASE: ret 1   |  ==&gt;  returns 1  (popped!)
+    +------------------------------+       +------------------------------+
+    | sum_odds(3): 3 + [waiting]   |  ==&gt;  3 + 1 = 4  (popped!)
+    +------------------------------+       +------------------------------+
+    | sum_odds(5): 5 + [waiting]   |  ==&gt;  5 + 4 = 9  (final answer!)
+    +------------------------------+       +------------------------------+
+    Peak stack height = 3 frames =&gt; Space = O(N)</div>
+<div class="viz" data-viz="rec-lens1-call-stack"></div>
+<h4 id="4-four-ways-to-visualize-recursion-lens-2-deep-dive-recursion-tree-subproblem-complexity-map" class="theory-subheading">Lens 2 Deep Dive — Recursion Tree (Subproblem &amp; Complexity Map)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-lens-2-deep-dive-recursion-tree-subproblem-complexity-map" title="Permanent link">#</a></h4>
+<p>Use a Recursion Tree whenever a frame spawns <strong>two or more recursive calls</strong> (Fibonacci, Climbing Stairs, Merge Sort, Grid Paths, Tree DFS).</p>
+<ol class="theory-ordered-list">
+<li><strong>What to draw:</strong> Write the root call <code>f(n)</code> in a circle at the top. Draw one downward branch to every recursive call it triggers. Stop expanding any circle that hits a <strong>Base Case</strong> (draw a double border or box around leaves).</li>
+<li><strong>Trace DFS visit order, NOT breadth-first:</strong> Label nodes <code>1, 2, 3...</code> in <strong>Depth-First Left-to-Right</strong> order so you remember the CPU finishes the entire left subtree and reclaims its stack frames before touching the right subtree!</li>
+<li><strong>Label return values bubbling back UP:</strong> Write the returned number beside each upward arrow so you see how parent nodes combine child answers.</li>
+<li><strong>Three insights a Recursion Tree hands you for free:</strong>
+<ul class="theory-list">
+<li><strong>Time Complexity</strong> = Total nodes in the tree × local work per node.</li>
+<li><strong>Space Complexity</strong> = <strong>Height</strong> of the single tallest root-to-leaf path (NOT total nodes!).</li>
+<li><strong>Memoization Trigger</strong> = Circle any two nodes with the <strong>exact same label</strong> (like <code>fib(2)</code> appearing twice below) — identical circles prove overlapping subproblems!</li>
+</ul></li>
+</ol>
+<div class="ascii">Lens 2 Example — Recursion Tree for fib(4) (DFS order #1..#9, duplicates marked [*]):
+
+                        #1 fib(4) ---&gt; returns 2 + 1 = 3
+                        /        \
+            #2 fib(3) (ret 2)    #7 fib(2) [*] (ret 1)  &lt;-- DUPLICATE SUBTREE!
+             /       \            /       \
+   #3 fib(2) [*]    #6 fib(1)  #8 fib(1)  #9 fib(0)
+      (ret 1)        (base=1)   (base=1)   (base=0)
+      /     \
+ #4 fib(1) #5 fib(0)
+  (base=1)  (base=0)
+
+Reading the tree:
+  - Total calls (Time) = 9 nodes -&gt; grows O(1.618^N)
+  - Max height (Space) = 4 nodes (#1 -&gt; #2 -&gt; #3 -&gt; #4) -&gt; O(N)
+  - Duplicate nodes [*] = fib(2) computed twice -&gt; Memoize to collapse Tree into O(N) DAG!</div>
+<div class="viz" data-viz="rec-lens2-recursion-tree"></div>
+<h4 id="4-four-ways-to-visualize-recursion-lens-3-deep-dive-decision-state-space-tree-input-output-choice-branches" class="theory-subheading">Lens 3 Deep Dive — Decision / State-Space Tree (Input-Output Choice Branches)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-lens-3-deep-dive-decision-state-space-tree-input-output-choice-branches" title="Permanent link">#</a></h4>
+<p>Use a Decision Tree whenever the problem asks you to <strong>generate all valid subsets, combinations, permutations, partitions, or board placements</strong>, or asks <em>&quot;is there a sequence of choices that reaches a goal?&quot;</em></p>
+<ol class="theory-ordered-list">
+<li><strong>What to put on EDGES vs NODES:</strong> Unlike a Recursion Tree (where nodes are math subproblems), in a Decision Tree every <strong>edge</strong> is a <strong>decision you make</strong> (e.g., <code>&quot;pick &#x27;a&#x27;&quot;</code> vs <code>&quot;skip &#x27;a&#x27;&quot;</code>), and every <strong>node</strong> shows <strong><code>output_so_far | remaining_input</code></strong>.</li>
+<li><strong>Input shrinks to empty at the leaves:</strong> At the root, <code>output = &quot;&quot;</code> and <code>input = &quot;ab&quot;</code>. Every step down removes one character from <code>input</code> and decides whether to add it to <code>output</code>. When <code>input == &quot;&quot;</code> (leaf!), <code>output</code> is a complete answer!</li>
+<li><strong>Spot pruning visually:</strong> If a branch violates a constraint (like placing <code>&#x27;)&#x27;</code> when <code>closed == opened</code>, or <code>sum &gt; target</code>), draw a big <strong><code>X</code></strong> on that edge — that <code>X</code> becomes your exact <code>if</code> guard (proactive pruning) in code!</li>
+<li><strong>Watch the live backtracking cycle:</strong> Moving <strong>down an edge</strong> is <code>Choose</code> (<code>path.append</code>); moving <strong>back up that edge</strong> is <code>Unchoose</code> (<code>path.pop</code>).</li>
+</ol>
+<div class="ascii">Lens 3 Example — Input-Output Decision Tree for Subsets of &quot;ab&quot;:
+
+                     out=&quot;&quot; | in=&quot;ab&quot;
+                    /                \
+         pick &#x27;a&#x27; /                    \ skip &#x27;a&#x27;
+                 /                      \
+       out=&quot;a&quot; | in=&quot;b&quot;            out=&quot;&quot; | in=&quot;b&quot;
+         /          \                /          \
+ pick &#x27;b&#x27;/      skip &#x27;b&#x27;\    pick &#x27;b&#x27;/      skip &#x27;b&#x27;\
+       /              \            /              \
+  out=&quot;ab&quot;|&quot;&quot;     out=&quot;a&quot;|&quot;&quot;   out=&quot;b&quot;|&quot;&quot;     out=&quot;&quot;|&quot;&quot;
+   (LEAF!)         (LEAF!)      (LEAF!)        (LEAF!)
+
+Every edge = 1 choice in code; every leaf (in == &quot;&quot;) = 1 base-case snapshot!</div>
+<div class="viz" data-viz="rec-lens3-decision-tree"></div>
+<h4 id="4-four-ways-to-visualize-recursion-lens-4-deep-dive-box-reduction-ibh-diagram-induction-base-hypothesis" class="theory-subheading">Lens 4 Deep Dive — Box-Reduction / IBH Diagram (Induction–Base–Hypothesis)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-lens-4-deep-dive-box-reduction-ibh-diagram-induction-base-hypothesis" title="Permanent link">#</a></h4>
+<p>Use Box Reduction (also called the <strong>IBH Method</strong>: <strong>I</strong>nduction – <strong>B</strong>ase – <strong>H</strong>ypothesis) when <strong>designing</strong> a recursive algorithm from scratch on arrays, strings, linked lists, stacks, or trees — whenever you do NOT want to expand a multi-level tree at all.</p>
+<ol class="theory-ordered-list">
+<li><strong>H — Hypothesis (Draw the Big Box and the Smaller Black Box):</strong> Draw a box for size <code>N</code> (<code>reverse(&quot;cat&quot;)</code>), peel off ONE unit (<code>&#x27;c&#x27;</code>), and draw a smaller opaque box for size <code>N - 1</code> (<code>reverse(&quot;at&quot;)</code>). Write its <strong>trusted output</strong> right underneath it (<code>&quot;ta&quot;</code>) without peeking inside!</li>
+<li><strong>I — Induction Step (Wire the Combine Arrow):</strong> Draw arrows combining your peeled piece (<code>&#x27;c&#x27;</code>) with the trusted black-box output (<code>&quot;ta&quot;</code>) to form the final size-<code>N</code> answer (<code>&quot;ta&quot; + &quot;c&quot; = &quot;tac&quot;</code>). That wiring diagram IS your recursive line of code!</li>
+<li><strong>B — Base Case (Smallest Valid Input):</strong> Shrink the box mentally until nothing can be peeled off (<code>len(s) &lt;= 1</code> -&gt; returns <code>s</code>).</li>
+<li><strong>Why IBH beats tracing during design:</strong> Tracing <code>N = 5</code> floods working memory with 5 frames. IBH uses <strong>2 boxes total</strong> (<code>N</code> and <code>N - 1</code>), no matter whether <code>N = 5</code> or <code>N = 10,000</code>!</li>
+</ol>
+<div class="ascii">Lens 4 Example — Box-Reduction (IBH) Diagram for Reversing &quot;cat&quot;:
+
+   Big Input (size N):        [  &quot;c&quot;  |   &quot;at&quot; (size N - 1)   ]
+                                 |               |
+                         peel 1 char      HYPOTHESIS (trust!)
+                                 |               v
+                                 |      [ trusted ans: &quot;ta&quot; ]
+                                 |               |
+                                 +-------+-------+
+                                         |
+                                  INDUCTION (combine)
+                                         v
+                                 &quot;ta&quot; + &quot;c&quot; = &quot;tac&quot;
+
+   Base Case: len(s) &lt;= 1 -&gt; return s directly!</div>
+<div class="viz" data-viz="rec-lens4-box-reduction"></div>
+<h4 id="4-four-ways-to-visualize-recursion-choosing-the-right-visual-lens-in-5-seconds" class="theory-subheading">Choosing the Right Visual Lens in 5 Seconds<a class="headerlink" href="#4-four-ways-to-visualize-recursion-choosing-the-right-visual-lens-in-5-seconds" title="Permanent link">#</a></h4>
+<p>Follow this decision flowchart whenever you read a new recursion problem:</p>
+<pre class="mermaid">flowchart TD
+    Q[&quot;Read Recursion Problem&quot;] --&gt; C1{&quot;Generating all valid&lt;br/&gt;subsets / perms / paths?&quot;}
+    C1 --&gt;|Yes| L3[&quot;Draw Lens 3:&lt;br/&gt;Decision Tree&quot;]:::good
+    C1 --&gt;|No| C2{&quot;Makes 2+ calls per frame&lt;br/&gt;or asks Count / Min / Max?&quot;}
+    C2 --&gt;|Yes| L2[&quot;Draw Lens 2:&lt;br/&gt;Recursion Tree&quot;]:::hl
+    C2 --&gt;|No| C3{&quot;Debugging order / bugs&lt;br/&gt;or tracing linear stack?&quot;}
+    C3 --&gt;|Yes| L1[&quot;Draw Lens 1:&lt;br/&gt;Call Stack Boxes&quot;]:::good
+    C3 --&gt;|No| L4[&quot;Draw Lens 4:&lt;br/&gt;Box Reduction (IBH)&quot;]:::hl</pre>
+<div class="ascii">Side-by-Side Comparison of All 4 Lenses:
+1. Call Stack Boxes          2. Recursion Tree            3. Decision Tree           4. Box Reduction (IBH)
+   [ f(1) -&gt; 1 ]                 f(4)                      &quot;&quot; | &quot;ab&quot;                  [ head |  tail (N-1) ]
+   [ f(2) = 2 * ? ]            /      \                  /           \                   |          |
+   [ f(3) = 3 * ? ]         f(3)      f(2) [*]        &quot;a&quot;|&quot;b&quot;       &quot;&quot;|&quot;b&quot;               |     [trusted ans]
+                            /  \      /  \            /    \        /    \               v          v
+   Use for: Linear,       f(2)* f(1) f(1) f(0)     &quot;ab&quot;   &quot;a&quot;     &quot;b&quot;    &quot;&quot;           combine(head, ans)
+   order &amp; debugging.     Use for: Complexity      Use for: Backtracking              Use for: Designing
+                          &amp; Memoization DAGs.      (edges = choices).                 clean recurrences.</div>
+<h4 id="4-four-ways-to-visualize-recursion-recognizing-when-you-picked-the-wrong-diagram" class="theory-subheading">Recognizing When You Picked the Wrong Diagram<a class="headerlink" href="#4-four-ways-to-visualize-recursion-recognizing-when-you-picked-the-wrong-diagram" title="Permanent link">#</a></h4>
+<ol class="theory-ordered-list">
+<li><strong>Boxes overflowing your page sideways?</strong> You tried to use <strong>Call Stack Boxes</strong> on a branching problem — switch immediately to a <strong>Recursion Tree</strong> or <strong>Decision Tree</strong>.</li>
+<li><strong>Staring at <code>f(n - 1)</code> wondering how to combine it with <code>arr[0]</code>?</strong> Stop drawing deeper levels! Switch to <strong>Box Reduction (IBH)</strong> with just 2 boxes (<code>size N</code> and <code>size N - 1</code>).</li>
+<li><strong>Confused where to put <code>path.append()</code> vs <code>path.pop()</code>?</strong> You drew a subproblem tree without labeling choices on edges — switch to an <strong>Input-Output Decision Tree</strong> where downward arrows = <code>Choose</code> and upward arrows = <code>Unchoose</code>.</li>
+<li><strong>Code returns <code>None</code> or prints backwards?</strong> Switch to <strong>Call Stack Boxes</strong> for <code>N = 2</code> or <code>N = 3</code> and trace every push and pop line by line.</li>
+</ol>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
-    <div class="analogy-body"><b>Picture it — Four maps of the same city</b><p>A subway map, a topographic elevation map, a street-turn map, and a floor plan all describe the same physical world, but each answers a different question. Drawing a Decision Tree for a linked list reversal feels awkward; drawing a Box-Reduction diagram makes it effortless.</p></div>
+    <div class="analogy-body"><b>Picture it — Four maps of the same city</b><p>A subway map, a topographic elevation map, a street-turn map, and an architectural floor plan all describe the same physical world, yet each answers a completely different question. Drawing a Decision Tree for linked-list reversal feels awkward; drawing a Box-Reduction diagram makes it effortless.</p></div>
 </div>
 <div class="viz" data-viz="rec-four-visualizations"></div>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# A tiny reusable helper that prints a live Recursion Tree in your terminal!
+# Live Terminal Visualizers: print BOTH a Recursion Tree (Lens 2) and Decision Tree (Lens 3)!
 def fib_tree(n, depth=0):
-    indent = &quot;  &quot; * depth
-    print(f&quot;{indent}|- fib({n})&quot;)
+    print(f&quot;{&#x27;  &#x27; * depth}|- fib({n})&quot;)
     if n &lt;= 1:
         return n
     return fib_tree(n - 1, depth + 1) + fib_tree(n - 2, depth + 1)
 
 
-print(&quot;Result:&quot;, fib_tree(3))
+def subset_decision_tree(s, idx=0, out=&quot;&quot;, depth=0):
+    rem = s[idx:]
+    tag = &quot; [LEAF]&quot; if idx == len(s) else &quot;&quot;
+    print(f&quot;{&#x27;  &#x27; * depth}|- out={out!r} | in={rem!r}{tag}&quot;)
+    if idx == len(s):
+        return
+    subset_decision_tree(s, idx + 1, out + s[idx], depth + 1)  # Edge: pick s[idx]
+    subset_decision_tree(s, idx + 1, out, depth + 1)           # Edge: skip s[idx]
+
+
+print(&quot;Fib Result:&quot;, fib_tree(3))
 # |- fib(3)
 #   |- fib(2)
 #     |- fib(1)
 #     |- fib(0)
 #   |- fib(1)
-# Result: 2
+# Fib Result: 2
+
+subset_decision_tree(&quot;ab&quot;)
+# |- out=&#x27;&#x27; | in=&#x27;ab&#x27;
+#   |- out=&#x27;a&#x27; | in=&#x27;b&#x27;
+#     |- out=&#x27;ab&#x27; | in=&#x27;&#x27; [LEAF]
+#     |- out=&#x27;a&#x27; | in=&#x27;&#x27; [LEAF]
+#   |- out=&#x27;&#x27; | in=&#x27;b&#x27;
+#     |- out=&#x27;b&#x27; | in=&#x27;&#x27; [LEAF]
+#     |- out=&#x27;&#x27; | in=&#x27;&#x27; [LEAF]
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// A tiny reusable helper that prints a live Recursion Tree in your terminal!
+// Live Terminal Visualizers: print BOTH a Recursion Tree (Lens 2) and Decision Tree (Lens 3)!
 function fibTree(n, depth = 0) {
-    const indent = &quot;  &quot;.repeat(depth);
-    console.log(`${indent}|- fib(${n})`);
+    console.log(`${&quot;  &quot;.repeat(depth)}|- fib(${n})`);
     if (n &lt;= 1) return n;
     return fibTree(n - 1, depth + 1) + fibTree(n - 2, depth + 1);
 }
 
-console.log(&quot;Result:&quot;, fibTree(3));
+function subsetDecisionTree(s, idx = 0, out = &quot;&quot;, depth = 0) {
+    const rem = s.slice(idx);
+    const tag = idx === s.length ? &quot; [LEAF]&quot; : &quot;&quot;;
+    console.log(`${&quot;  &quot;.repeat(depth)}|- out=&#x27;${out}&#x27; | in=&#x27;${rem}&#x27;${tag}`);
+    if (idx === s.length) return;
+    subsetDecisionTree(s, idx + 1, out + s[idx], depth + 1);  // Edge: pick s[idx]
+    subsetDecisionTree(s, idx + 1, out, depth + 1);           // Edge: skip s[idx]
+}
+
+console.log(&quot;Fib Result:&quot;, fibTree(3));
 // |- fib(3)
 //   |- fib(2)
 //     |- fib(1)
 //     |- fib(0)
 //   |- fib(1)
-// Result: 2
+// Fib Result: 2
+
+subsetDecisionTree(&quot;ab&quot;);
+// |- out=&#x27;&#x27; | in=&#x27;ab&#x27;
+//   |- out=&#x27;a&#x27; | in=&#x27;b&#x27;
+//     |- out=&#x27;ab&#x27; | in=&#x27;&#x27; [LEAF]
+//     |- out=&#x27;a&#x27; | in=&#x27;&#x27; [LEAF]
+//   |- out=&#x27;&#x27; | in=&#x27;b&#x27;
+//     |- out=&#x27;b&#x27; | in=&#x27;&#x27; [LEAF]
+//     |- out=&#x27;&#x27; | in=&#x27;&#x27; [LEAF]
 </code></pre></div>
 </div>
 <ul class="card-grid">
-<li class="is-good"><b>Strength &mdash; Eliminates guesswork.</b> Once you draw 2–3 levels of the right diagram on paper, the base case, parameters, and return value become visually obvious.</li>
+<li class="is-good"><b>Strength &mdash; Eliminates guesswork.</b> Once you draw 2–3 levels of the right diagram on paper, the base case, parameters, pruning guards, and return value become visually obvious.</li>
 <li class="is-bad"><b>Weakness &mdash; Drawing too deep wastes time.</b> Drawing a tree for <code>n = 6</code> creates clutter; always draw <code>n = 2</code> or <code>n = 3</code> (the smallest non-trivial input) to extract the general pattern.</li>
 </ul>
-<div class="callout callout-tip"><p><strong>Golden Drawing Rule:</strong> If edges represent <em>subproblems</em> (<code>f(n-1)</code>, <code>f(n-2)</code>), draw a <strong>Recursion Tree</strong>. If edges represent <em>choices you make</em> (<code>take</code> / <code>skip</code>, <code>L</code> / <code>R</code> / <code>U</code> / <code>D</code>), draw a <strong>Decision Tree</strong>.</p></div>
+<div class="callout callout-key"><p>Never force every recursion problem into one picture. Match the lens to the question: <strong>Call Stack Boxes</strong> for execution order &amp; debugging, <strong>Recursion Tree</strong> for branching &amp; DP complexity, <strong>Decision Tree</strong> for choices &amp; backtracking, and <strong>Box Reduction (IBH)</strong> for designing recurrences from scratch.</p></div>
+<div class="callout callout-tip"><p><strong>Golden Drawing Rule:</strong> If arrows point to <em>smaller subproblems</em> (<code>f(n-1)</code>, <code>f(n-2)</code>), draw a <strong>Recursion Tree</strong>. If arrows represent <em>choices you make</em> (<code>pick</code> / <code>skip</code>, <code>L</code> / <code>R</code> / <code>U</code> / <code>D</code>), draw a <strong>Decision Tree</strong>. If you only need to combine <code>1 piece</code> with a trusted <code>N - 1</code> answer, draw a <strong>2-box IBH Reduction</strong>.</p></div>
             </div>
         </div>
         <div class="part-section is-collapsed" id="4-four-ways-to-visualize-recursion-questions">
