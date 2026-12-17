@@ -126,7 +126,7 @@ projects/techtoday/
     ├── devops/                  ← devops-courses.html catalog + course (Basic + Advanced)
     ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + course (Basic + Advanced)
     ├── dsa/                     ← dsa-courses.html catalog + course (Basic + Advanced), my and advanced courses
-    │   └── recursion/           ← recursion-course.html (Basic + Advanced, 43 topics, 122 questions, 164 animations)
+    │   └── recursion/           ← recursion-course.html (Basic + Advanced, 43 topics, 122 questions, 173 animations)
     ├── fde/                     ← fde-courses.html catalog + course (Basic + Advanced)
     ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)
     ├── html-css/                ← html-css-courses.html catalog + course (Basic + Advanced)

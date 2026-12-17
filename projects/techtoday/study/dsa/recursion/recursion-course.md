@@ -714,28 +714,149 @@ try {
 - **Core Rule** `Trust the smaller call` <!-- great -->
 - **Anti-Pattern** `Unrolling every nested call` <!-- bad -->
 - **Math Twin** `Strong Induction` <!-- good -->
+- **Design Scope** `1 Layer Only` <!-- great -->
 
-The #1 reason beginners struggle with recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write a clear **contract** for what your function returns, assume it already works magically for any strictly smaller input, and focus *only* on combining that answer with the current step.
+The #1 reason beginners get stuck on recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Human working memory holds only 4–7 items at once, so tracing a branching recursion tree collapses immediately. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write an airtight **contract** for what the function returns, treat any strictly smaller recursive call as an already-working **black box**, and spend 100% of their brainpower on **only the current layer**.
 
-1. **Step 1 — State the Contract in Plain English:** Write a one-sentence specification of what `solve(input)` promises to return (for example: *"returns the reversed version of `s`"* or *"returns the height of the subtree rooted at `node`"*).
-2. **Step 2 — Assume the Magic Works for Smaller Inputs:** Pretend a trusted teammate already wrote `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours.
-3. **Step 3 — Solve ONLY the Current Layer:** Using only the current element and the teammate's returned answer from `solve(smaller)`, produce the answer for `input`.
-4. **Step 4 — Check the Base Case:** Make sure the smallest possible input returns the right answer *without* calling the teammate. By mathematical induction, if the base case is right and the inductive step is right, the function is guaranteed correct for every input size!
+1. **Pillar 1 — State an Airtight Function Contract (Input → Output Promise):** Write one crisp sentence defining what `solve(input)` promises to return (and its exact base convention), before touching any code.
+2. **Pillar 2 — Treat Smaller Calls as a Trusted Black Box (The Hypothesis):** Pretend a senior teammate already implemented `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours — **never peek inside**.
+3. **Pillar 3 — Bridge ONLY the Current Layer (The Inductive Step):** Using only the current element(s) and the trusted answer(s) returned by `solve(smaller)`, assemble the answer for `input`.
+4. **Pillar 4 — Anchor the Base Case & Strict Shrinkage (Why Induction Holds):** Verify that the smallest input returns directly without recursing, and that every recursive call strictly shrinks the problem size toward that base case.
 
-#### Applying the Leap of Faith to Tower of Hanoi
+#### Pillar 1 Deep Dive — State an Airtight Function Contract (Input → Output Promise)
+
+Every Leap of Faith stands or falls on how precisely you define your function's promise. A vague contract creates off-by-one bugs; an airtight contract practically writes the code for you.
+
+1. **Name the exact inputs and return value in one sentence:** Say *"returns the number of nodes on the longest root-to-leaf path from `node`"*, NOT *"finds tree height"* (which leaves empty-tree = `0` vs `-1` ambiguous!).
+2. **Lock down edge-case conventions upfront:** Explicitly state what happens for empty inputs (`None`, `[]`, `""`, `n == 0`) — for example, *"empty tree has height `0`"* vs *"empty tree has height `-1` (edge count)"*.
+3. **Decide Pure Return vs In-Place Mutation:** Clarify whether `solve(x)` returns a **new value** (like `reverse(s)` returning `"tac"`) or mutates a shared container / pointer structure in place (like `reverse_list(head)` rewiring `.next` pointers and returning the new head).
+4. **Keep the contract identical at every level:** Your function cannot promise one meaning at the root call and a slightly different meaning on recursive calls — if you need extra tracking state (like `min_val, max_val` or `index`), define a clean helper function with its own airtight contract!
 
 ```text
-Contract: hanoi(n, src, aux, dst) prints the valid sequence of moves to shift
-          n disks from src to dst using aux.
+Vague vs Airtight Contracts — Spot the Difference:
 
-Leap of Faith for n disks:
-  1. Trust hanoi(n - 1, src, dst, aux) to move the top (n - 1) disks out of the way to aux.
-  2. Move the single largest disk n directly from src -> dst.
-  3. Trust hanoi(n - 1, aux, src, dst) to move those (n - 1) disks from aux onto dst.
+  VAGUE CONTRACT (causes bugs!)             AIRTIGHT CONTRACT (writes code for you!)
+  ---------------------------------------   ------------------------------------------------------
+  "height(node) finds the height"           "height(node) returns node-count on longest path from
+   -> Empty node: 0 or -1?                   node to a leaf; height(None) = 0."
+   -> Leaf node: 0 or 1?                     -> Immediately forces: Leaf = 1 + max(0, 0) = 1!
 
-Base case: n == 0 -> do nothing!
-You NEVER trace how the (n - 1) disks actually moved. You only verify the 3 lines above!
+  "reverse(head) reverses the list"         "reverse(head) reverses head..tail in place and
+   -> What does it return?                   returns the NEW head pointer (original tail), while
+   -> What is head.next afterward?           leaving head as the new tail with head.next = None."
 ```
+
+> **Interactive animation:** `rec-lof-contract`
+
+#### Pillar 2 Deep Dive — Treat Smaller Calls as a Trusted Black Box (The Hypothesis)
+
+Once your contract is written, put an **opaque wall** around every recursive call. Your job during design is NOT to act like a CPU simulator — your job is to act like an architect calling a verified library function.
+
+1. **Why unrolling fails (`O(2^N)` vs `O(1)` brain load):** If you trace `hanoi(4)` -> `hanoi(3)` -> `hanoi(2)` -> `hanoi(1)`, your head fills with 15 frames and you lose track of which peg is `src` vs `aux`. Treating `hanoi(n - 1)` as one opaque black box collapses all `2^N - 1` moves into **one trusted step**.
+2. **Draw a literal sealed box on paper:** Label the box with the smaller call (`merge_sort([8, 3])`) and write its promised output underneath (`[3, 8]`) without ever asking *how* the box sorted it.
+3. **The Only Entrance Ticket — Strictly Smaller Input:** You are legally allowed to trust the black box **ONLY** if the argument you pass into it is strictly closer to the base case (`n - 1`, `n // 2`, `head.next`, `node.left`). Passing the same size (`f(n)`) is circular reasoning and causes infinite recursion!
+4. **Separate DESIGN time from DEBUG time:** Use **Black-Box Trust** while *writing* the code; switch to **Call Stack Boxes (Lens 1)** on `N = 2` or `N = 3` *only* if a test fails and you need to debug.
+
+```text
+Unrolling Trap vs Black-Box Trust on merge_sort([8, 3, 5, 1]):
+
+  UNROLLING TRAP (Brain Overload!)          BLACK-BOX TRUST (1-Level Clarity!)
+  merge_sort([8, 3, 5, 1])                  Input: [8, 3, 5, 1]
+   |- merge_sort([8, 3])                      |--> [ BLACK BOX: merge_sort([8, 3]) ] ==> [3, 8]
+   |   |- merge_sort([8]) -> [8]              |--> [ BLACK BOX: merge_sort([5, 1]) ] ==> [1, 5]
+   |   |- merge_sort([3]) -> [3]              |
+   |   `- merge([8],[3]) -> [3,8]             +--> Your ONLY job: merge([3, 8], [1, 5])
+   |- merge_sort([5, 1])                                       ==> [1, 3, 5, 8]!
+   |   |- ... (cognitive overflow!)
+```
+
+> **Interactive animation:** `rec-lof-blackbox`
+
+#### Pillar 3 Deep Dive — Bridge ONLY the Current Layer (The Inductive Step)
+
+With the trusted black-box output(s) sitting right in front of you, write the tiny glue code that connects the current layer to those answers. Almost every recursion problem uses one of **three classic bridge shapes**:
+
+1. **Shape A — Peel-1 & Combine (Linear Structures):** Peel off `arr[0]` or `head`, trust `solve(rest)`, and attach the peeled item before or after the returned answer (e.g., `sum(arr) = arr[0] + sum(arr[1:])`, `rev(s) = rev(s[1:]) + s[0]`).
+2. **Shape B — Fan-Out & Aggregate (Trees & Divide-and-Conquer):** Trust both sub-calls `left_ans = solve(node.left)` and `right_ans = solve(node.right)`, then aggregate them with the current node (`1 + max(left_ans, right_ans)` for height; `merge(left_sorted, right_sorted)` for Merge Sort).
+3. **Shape C — Multi-Step Delegation (Tower of Hanoi & Complex Rewiring):** Delegate a smaller sub-goal to clear the way, perform **your single manual action**, then delegate a second smaller sub-goal to finish the job.
+4. **Never micromanage what the child already returned:** If `reverse_list(head.next)` already reversed `2 -> 3 -> 4` into `4 -> 3 -> 2` (with `head.next` pointing to `2`), your ONLY job is two lines: `head.next.next = head` and `head.next = None`!
+
+```text
+Applying the 1-Layer Bridge to Two Classic Problems:
+
+  1. Tower of Hanoi: hanoi(n, src, aux, dst)
+     Step A (Trust):  hanoi(n - 1, src, dst, aux)  -> moves top (n - 1) disks safely onto aux
+     Step B (Manual): Move single Disk n directly  -> src -> dst
+     Step C (Trust):  hanoi(n - 1, aux, src, dst)  -> moves (n - 1) disks from aux onto Disk n
+     Base Case: n == 0 -> do nothing! (You NEVER trace how n - 1 disks move!)
+
+  2. Binary Tree Height: tree_height(node)
+     Step A (Trust):  left_h  = tree_height(node.left)   -> exact height of left subtree
+     Step B (Trust):  right_h = tree_height(node.right)  -> exact height of right subtree
+     Step C (Bridge): return 1 + max(left_h, right_h)    -> add current node (+1)
+     Base Case: node is None -> return 0!
+```
+
+> **Interactive animation:** `rec-lof-bridge`
+
+#### Pillar 4 Deep Dive — Anchor the Base Case & Prove Strong Induction
+
+New learners often worry: *"Isn't assuming my own function works cheating — like circular logic?"* It is **NOT** circular — it is **Strong Mathematical Induction** running on a computer!
+
+1. **Domino 0 (The Base Case):** You prove by direct inspection that the smallest input (`n = 0` or `node is None`) returns the exact right answer **without making any recursive call**. Domino 0 definitely falls.
+2. **The Domino Rule (Your Inductive Bridge):** Your 1-layer bridge proves: *"IF the function is right for every size `< k`, THEN it is guaranteed right for size `k`."*
+3. **Why it is NOT circular:** Size `k` only depends on strictly smaller sizes (`k - 1`, `k // 2`, children of smaller height). Because natural numbers cannot decrease forever (the **Well-Ordering Principle**), every chain of dependencies MUST hit Domino 0 in finitely many steps!
+4. **The Chain Reaction:** Since Domino 0 is proven true -> Domino 1 is forced true -> Domino 2 is forced true -> ... -> Domino 10,000 is mathematically guaranteed true without ever tracing it!
+
+```text
+Strong Induction Domino Chain (Why the Leap of Faith Is Mathematically Airtight):
+
+  [ n = 0 ] ===> [ n = 1 ] ===> [ n = 2 ] ===> [ n = 3 ] ===> ... ===> [ n = N ]
+   BASE CASE      calls n=0      calls n=1      calls n=2               calls n=N-1
+   (Direct        (n=0 is        (n=1 is        (n=2 is                 (proven true
+    truth!)        proven!)       proven!)       proven!)                by chain!)
+
+  Two guarantees required:
+    1. Base Case is directly true (Domino 0 falls).
+    2. Every call strictly shrinks size AND bridges smaller -> current (Domino k-1 knocks k).
+```
+
+> **Interactive animation:** `rec-lof-induction`
+
+#### The Leap of Faith Design vs Debug Loop
+
+Know exactly when to **trust the black box** and when to **open the hood**:
+
+```mermaid
+flowchart TD
+    S["Start Recursion Problem"] --> C["Pillar 1: Write Airtight<br/>1-Sentence Contract"]:::hl
+    C --> B["Pillar 2 & 3: Trust f(smaller)<br/>& Write 1-Layer Bridge"]:::good
+    B --> A["Pillar 4: Anchor Base Case<br/>& Check Strict Shrinkage"]:::good
+    A --> T{"Run on N=0, N=1,<br/>and N=3 — Passes?"}
+    T -->|Yes| D["Done! Induction Guarantees<br/>Correctness for All N"]:::good
+    T -->|No| X["Switch to Debug Mode:<br/>Trace N=2 with Call Stack Boxes"]:::bad
+    X --> F["Find Which Pillar Broke<br/>(Contract / Bridge / Base)"]:::hl
+    F --> B
+```
+
+```text
+All 4 Pillars Side-by-Side Across 3 Classic Problems:
+1. Tower of Hanoi            2. Binary Tree Height         3. Reverse Linked List
+   Contract: Move n disks       Contract: Longest node-       Contract: Reverse list,
+    src->dst using aux.          count from node (None->0).    return new head pointer.
+   Black Box: hanoi(n-1)        Black Box: h(left), h(right)  Black Box: rev(head.next)
+   1-Layer Bridge:              1-Layer Bridge:               1-Layer Bridge:
+    move(n-1)->aux, Disk n,      return 1 + max(L, R)          head.next.next = head
+    move(n-1)->dst                                             head.next = None
+   Base: n == 0 -> return       Base: node is None -> 0       Base: !head or !head.next
+```
+
+#### 4 Ways People Accidentally Break the Leap of Faith
+
+1. **Shifting the Contract Mid-Function:** Returning an `int` in the base case (`0`) but forgetting a `return` statement in the recursive branch (returning `None`) breaks the contract for the caller waiting above.
+2. **Violating Strict Shrinkage (Circular Faith):** Calling `solve(n)` or `solve(mid, right)` where `mid == left` passes the *same* problem size into the black box — Domino `k` now depends on Domino `k`, causing `RecursionError`.
+3. **Corrupting Input Before Delegating:** Mutating a linked-list pointer (`head.next = prev`) or array before calling `solve(head.next)` destroys the smaller subproblem before the black box even sees it!
+4. **Micromanaging Two Levels Down:** Writing special cases like `if node.left and node.left.left:` instead of trusting `solve(node.left)` duplicates logic, explodes edge cases, and defeats the entire mental model.
 
 > **Analogy** 🎬
 >
@@ -746,22 +867,38 @@ You NEVER trace how the (n - 1) disks actually moved. You only verify the 3 line
 > **Interactive animation:** `rec-leap-of-faith`
 
 ```python
-# Tower of Hanoi solved purely via the Leap of Faith
+# Example 1: Tower of Hanoi solved purely via the Leap of Faith
 def hanoi(n, src, aux, dst, moves=None):
     if moves is None:
         moves = []
-    # Base case: 0 disks require 0 moves
+    # Pillar 4 (Base case): 0 disks require 0 moves
     if n == 0:
         return moves
-    # 1. Trust recursion to move top n - 1 disks to auxiliary peg
+    # Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
     hanoi(n - 1, src, dst, aux, moves)
-    # 2. Move the largest disk directly to destination peg
+    # Pillar 3 (Bridge): move the single largest disk directly to destination
     moves.append(f"Disk {n}: {src} -> {dst}")
-    # 3. Trust recursion to move n - 1 disks onto the largest disk
+    # Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
     hanoi(n - 1, aux, src, dst, moves)
     return moves
 
 
+# Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
+# Pillar 1 (Contract): returns longest root-to-leaf node count; None -> 0.
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def tree_height(node):
+    if node is None:
+        return 0
+    left_h = tree_height(node.left)    # Trust black box on left subtree
+    right_h = tree_height(node.right)  # Trust black box on right subtree
+    return 1 + max(left_h, right_h)    # Bridge ONLY the current root
+
+
+print("Hanoi(3) moves:", len(hanoi(3, "A", "B", "C")))  # Hanoi(3) moves: 7
 for step in hanoi(3, "A", "B", "C"):
     print(step)
 # Disk 1: A -> C
@@ -771,22 +908,43 @@ for step in hanoi(3, "A", "B", "C"):
 # Disk 1: B -> A
 # Disk 2: B -> C
 # Disk 1: A -> C
+
+root = Node(10, Node(5, Node(2)), Node(20))
+print("Tree height:", tree_height(root))  # Tree height: 3
 ```
 
 ```javascript
-// Tower of Hanoi solved purely via the Leap of Faith
+// Example 1: Tower of Hanoi solved purely via the Leap of Faith
 function hanoi(n, src, aux, dst, moves = []) {
-    // Base case: 0 disks require 0 moves
+    // Pillar 4 (Base case): 0 disks require 0 moves
     if (n === 0) return moves;
-    // 1. Trust recursion to move top n - 1 disks to auxiliary peg
+    // Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
     hanoi(n - 1, src, dst, aux, moves);
-    // 2. Move the largest disk directly to destination peg
+    // Pillar 3 (Bridge): move the single largest disk directly to destination
     moves.push(`Disk ${n}: ${src} -> ${dst}`);
-    // 3. Trust recursion to move n - 1 disks onto the largest disk
+    // Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
     hanoi(n - 1, aux, src, dst, moves);
     return moves;
 }
 
+// Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
+// Pillar 1 (Contract): returns longest root-to-leaf node count; null -> 0.
+class Node {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function treeHeight(node) {
+    if (node === null) return 0;
+    const leftH = treeHeight(node.left);   // Trust black box on left subtree
+    const rightH = treeHeight(node.right); // Trust black box on right subtree
+    return 1 + Math.max(leftH, rightH);    // Bridge ONLY the current root
+}
+
+console.log("Hanoi(3) moves:", hanoi(3, "A", "B", "C").length);  // Hanoi(3) moves: 7
 for (const step of hanoi(3, "A", "B", "C")) {
     console.log(step);
 }
@@ -797,14 +955,21 @@ for (const step of hanoi(3, "A", "B", "C")) {
 // Disk 1: B -> A
 // Disk 2: B -> C
 // Disk 1: A -> C
+
+const root = new Node(10, new Node(5, new Node(2)), new Node(20));
+console.log("Tree height:", treeHeight(root));  // Tree height: 3
 ```
 
-- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame instead of `2^n` frames.
+- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame and one clear contract instead of trying to juggle `2^n` frames at once.
 - **Weakness — Requires an airtight contract.** If you are vague about what your function returns (for example, forgetting whether an empty tree has height `0` or `-1`), the leap of faith silently builds on a broken assumption.
+
+> **Key idea**
+>
+> The Leap of Faith is not blind guessing — it is **Strong Mathematical Induction**: an airtight **Contract**, a **Black-Box Hypothesis** on strictly smaller inputs, a **1-Layer Bridge**, and a directly verified **Base Case** together prove correctness for every `N`.
 
 > **Tip**
 >
-> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay at the one-level Leap of Faith.
+> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay strictly at the one-level Leap of Faith.
 
 ### Questions
 
@@ -1518,68 +1683,273 @@ console.log(arrayProduct([7]));           // 7
 
 - **Framework** `5 Repeatable Steps` <!-- great -->
 - **First Question** `What does f(state) mean?` <!-- good -->
+- **Core Habit** `Draw N=2 before coding` <!-- great -->
 - **Last Check** `Boundaries & Termination` <!-- ok -->
 
-When staring at a blank editor in an interview or project, do not jump straight into typing `def solve(...)`. Run every recursion problem through this **5-Step Blueprint** in strict order:
+When staring at a blank editor in an interview or on a real engineering problem, beginners often jump straight into typing `def solve(...)` and hope the base cases work out later. That leads to missing boundaries, bloated state parameters, and frantic trial-and-error debugging. Instead, run **every** recursion problem — linear, tree, divide-and-conquer, backtracking, or DP — through this **5-Step Blueprint** in strict order **before writing line 1 of code**:
 
-1. **Step 1 — Define the Function Contract & Minimal State:** Write down in one sentence what `f(state)` returns (or modifies). Decide what parameters uniquely describe a subproblem (for example, `index` instead of slicing an array; `(row, col)` on a grid; `node` on a tree).
-2. **Step 2 — Pick the Right Visual Lens & Draw `N = 2` or `N = 3`:** Draw 2–3 levels using either a **Box Reduction** (for data structures/math), a **Recursion Tree** (for branching/counting), or a **Decision Tree** (for generating all valid outcomes).
-3. **Step 3 — Identify Every Base Case (Valid + Invalid):** Ask *"What is the smallest valid input?"* AND *"What invalid/empty boundary can a recursive call step into?"* (empty array, `None` node, negative remaining target, out-of-bounds grid cell).
-4. **Step 4 — Write the Recurrence (Pre-Work → Recurse → Post-Work):** Express `f(state)` by doing one step of local work, calling `f(smaller_state)` using the Leap of Faith, and combining the returned result(s).
-5. **Step 5 — Verify Termination, Mutation & Complexity:** Confirm every branch strictly shrinks a metric toward a base case, check whether any shared mutable container (like a `path` list) needs undo/copying, and estimate Time (`#calls * work/call`) and Space (`max depth`).
+1. **Step 1 — Define the Function Contract & Minimal State:** Write in one sentence what `f(state)` returns (or collects) and choose the leanest parameters that uniquely identify a subproblem (`index` instead of array slices, `(r, c)` on grids, `rem` for remaining target).
+2. **Step 2 — Pick the Right Visual Lens & Sketch `N = 2` or `N = 3`:** Choose one of the 4 lenses from Topic 4 and draw 2–3 levels on a tiny concrete input so the branching factor, parameter changes, and leaves jump off the page.
+3. **Step 3 — Identify Every Base Case (Valid + Invalid + Early-Exit):** List all stopping conditions — both **success/goal** hits and **invalid/out-of-bounds** guards — and put them in the exact order that prevents crashes or wrong counts.
+4. **Step 4 — Write the Recurrence (Pre-Work → Recurse → Post-Work):** Fill the three clean slots of the function body using the Leap of Faith, choosing either **Bottom-Up Return** or **Top-Down / Backtracking** flow.
+5. **Step 5 — Verify Termination, Shared Mutation & Complexity:** Run a 30-second audit proving every branch strictly shrinks toward a base case, every mutable container (`path`, `visited`) is copied/undone safely, and Time/Space stay within constraints.
 
-#### The 5-Step Blueprint Applied to "Check if an Array Is Sorted"
+#### Step 1 Deep Dive — Define the Function Contract & Minimal State
+
+The single highest-leverage decision in any recursive algorithm is choosing the **state signature** — the exact parameters passed into `f(...)`.
+
+1. **Separate Changing State from Read-Only Constants:** Keep read-only inputs (`nums`, `grid`, `target`) outside the state in an enclosing closure or pass them untouched; put ONLY the variables that **change between subproblems** into your mental state tuple (`i`, `(r, c)`, `(i, rem)`).
+2. **Pass Indices (`i`, `left, right`), Never Slices (`arr[1:]`):** Slicing an array or string creates an `O(N)` copy on every call, turning an `O(N)` algorithm into `O(N^2)`! Passing integer pointer `i` costs `O(1)` time and `O(1)` space per frame.
+3. **Match State to Future Memoization:** Ask *"If two calls arrive with the exact same parameters, do they ALWAYS have the exact same answer?"* If yes, your state is **minimal and cache-ready** — adding `@lru_cache` or a `memo` map later becomes a 2-line upgrade!
+4. **Choose Return-Value Style vs Collector Style Upfront:**
+   - **Pure Return Value** (`count_ways(i, rem) -> int`, `max_depth(node) -> int`): best for counting, min/max, booleans, and DP memoization.
+   - **Shared Collector + Path** (`dfs(i, path, res) -> None`): best for enumerating all subsets, combinations, or permutations.
 
 ```text
-Step 1 (Contract):   is_sorted(arr, i) returns True iff arr[i:] is non-decreasing.
-Step 2 (Diagram):    [2, 5, 7, 9] -> check (2 <= 5) AND is_sorted([5, 7, 9])
-Step 3 (Base case):  i >= len(arr) - 1 -> 0 or 1 element is always sorted -> True
-Step 4 (Recurrence): return arr[i] <= arr[i + 1] and is_sorted(arr, i + 1)
-Step 5 (Verify):     i increases by 1 each call until len(arr) - 1 -> terminates in O(N).
+Step 1 Comparison — Bloated State vs Minimal State:
+
+  BAD (Bloated / Expensive)                    GOOD (Minimal / O(1) Transition / DP-Ready)
+  ------------------------------------------   -----------------------------------------------
+  is_sorted(arr[1:])                           is_sorted(arr, i)
+    -> Copies N-1 elements every call!           -> Passes 1 integer index -> O(N) total!
+    -> Total Time becomes O(N^2)!
+
+  subsets(nums, cur_sum, count, path, idx)     count_subset_sum(i, rem)
+    -> Redundant variables bloat state space!    -> Just 2 integers (i, rem) uniquely define
+                                                    "ways using nums[i:] to reach rem"!
 ```
+
+> **Interactive animation:** `rec-bp-step1-state`
+
+#### Step 2 Deep Dive — Pick the Visual Lens & Sketch `N = 2` or `N = 3`
+
+Never guess a recurrence in your head. Spending 20 seconds sketching the **smallest non-trivial example** exposes every detail before you touch the keyboard.
+
+1. **Pick the Goldilocks Input Size (`N = 2` or `N = 3`):** `N = 0` or `N = 1` hides the recursive transition; `N = 6` explodes into 64 nodes and wastes time. Always choose `N = 2` or `N = 3` with **distinct elements** (like `[2, 5, 7]` or `"ab"`) so you can tell which element went where!
+2. **Match the Lens to the Problem (Topic 4):**
+   - Linear array / linked list / tree design -> **Box Reduction (IBH)** (2 boxes).
+   - Counting / min-max / branching math -> **Recursion Tree** (with return arrows).
+   - Generate all valid subsets / perms / boards -> **Decision Tree** (choices on edges).
+3. **Read the Code Directly Off Your Sketch:** Count how many arrows leave the root (that's your number of recursive calls or loop choices), read how the label changes across an arrow (that's your next-state argument), and circle every terminal leaf (those are your base cases!).
+4. **Test One "Negative / Tricky" Case on Paper:** Sketch one failing input too (like `[2, 8, 7]` for `is_sorted`, or `rem < 0` for subset sum) so you don't miss early-exit or failure base cases.
+
+```text
+Step 2 Example — Sketching N = 3 for Two Different Problems:
+
+  A. Linear Check: is_sorted([2, 5, 7])          B. Branching Count: ways([2, 3], rem=5)
+     (Lens 4: Box Reduction)                        (Lens 2: Recursion Tree)
+
+     [ 2 | 5, 7 ]                                        f(i=0, rem=5) --> returns 1 + 0 = 1
+       |     |                                          /             \
+     2<=5?  trust is_sorted([5, 7]) -> True     take 2 /               \ skip 2
+       \     /                                   f(1, rem=3)         f(1, rem=5)
+        v   v                                     /       \           /       \
+       True AND True = True                 take 3/   skip 3\   take 3/   skip 3\
+                                           f(2,0)=1   f(2,3)=0  f(2,2)=0   f(2,5)=0
+                                           [GOAL!]    [OOB!]    [OOB!]     [OOB!]
+```
+
+> **Interactive animation:** `rec-bp-step2-sketch`
+
+#### Step 3 Deep Dive — Catch Every Base Case (Valid + Invalid + Early-Exit)
+
+Most recursion bugs — `IndexError`, `NoneType` crashes, off-by-one answers, and stack overflows — come from missing a base case or writing two base cases in the **wrong order**.
+
+1. **Category 1 — Valid / Goal Base Case (Success!):** The problem is solved and returns the identity or records a solution (e.g., `rem == 0 -> return 1`, `i == len(arr) -> res.append(path[:])`, `n == 0 -> return 1` for factorial/power).
+2. **Category 2 — Invalid / Boundary Base Case (Stop & Reject!):** A branch stepped out of bounds or violated a constraint (`rem < 0 -> return 0`, `node is None -> return 0`, `r < 0 or r >= R -> return`). Always return the **neutral/identity element** (`0` for sum/count, `float('inf')` for min, `True` for AND, `False` for OR).
+3. **Category 3 — Early-Exit Base Case (Short-Circuit!):** You already know the answer without going deeper (e.g., `arr[i] > arr[i + 1] -> return False` in `is_sorted`, or `node.val == target -> return True`).
+4. **The Base-Case Ordering Rule (CRITICAL!):**
+   - Put **Goal (`rem == 0`) BEFORE Out-of-Elements (`i == len(nums)`)!** If you picked the very last element and hit `rem == 0` at `i == len(nums)`, checking `i == len(nums)` first would wrongly return `0` instead of `1`!
+   - Put **Null / Bounds Guards (`node is None`, `i >= len(arr) - 1`) BEFORE Dereferencing (`node.val`, `arr[i + 1]`)!**
+
+```text
+Step 3 Guard Ordering Trap — Spot the Subtle Bug!
+
+  BUGGY ORDER (drops last-element solutions!):     CORRECT ORDER (goal wins at leaf!):
+  if i == len(nums): return 0  <-- RUNS FIRST!     if rem == 0: return 1   <-- GOAL CHECKED FIRST!
+  if rem == 0:       return 1  <-- NEVER HIT!      if rem < 0 or i == len(nums): return 0
+
+  Trace on nums = [3], target = 3:
+    take 3 -> calls f(i=1, rem=0)
+    Buggy order returns 0 (WRONG!)   vs   Correct order returns 1 (RIGHT!)
+```
+
+> **Interactive animation:** `rec-bp-step3-base`
+
+#### Step 4 Deep Dive — Write the Recurrence (Pre-Work → Recurse → Post-Work)
+
+Every recursive function body is simply **three ordered slots** around the recursive call(s). Knowing which slot owns which line removes all guesswork.
+
+1. **Slot A — Pre-Work (Runs During Winding, Going DOWN):** Validate/prune illegal choices, compute local values, or push a choice onto shared state (`path.append(x)`, `visited.add((r, c))`).
+2. **Slot B — Recursive Call(s) (The Leap of Faith):** Delegate to 1 child (linear), 2 children (`left`/`right` or `take`/`skip`), or a `for` loop of `k` choices (permutations/grids) using strictly smaller states.
+3. **Slot C — Post-Work (Runs During Unwinding, Coming UP):** Combine returned child answers (`return take + skip`, `return 1 + max(L, R)`) OR undo any mutation from Slot A (`path.pop()`, `visited.remove((r, c))`).
+4. **Choose Data Flow Direction Consciously:**
+   - **Bottom-Up (Pull via `return`):** Work happens in **Slot C** after children return (`tree_sum`, `count_subset_sum`, `merge_sort`).
+   - **Top-Down / Backtracking (Push via args/path):** Work happens in **Slot A** before recursing, and **Slot C** restores state (`subsets`, `path_sum`, `n_queens`).
+
+```text
+Step 4 Anatomy — The 3-Slot Recurrence Template:
+
+  BOTTOM-UP RETURN (e.g. count_subset_sum)         BACKTRACKING (e.g. subsets)
+  --------------------------------------------     --------------------------------------------
+  def f(i, rem):                                   def dfs(i, path, res):
+      [Base Cases]                                     if i == len(nums): res.append(path[:]); return
+      # Slot A (Pre-Work): (none / prune)              # Slot A (Pre-Work): Choose nums[i]
+      # Slot B (Recurse):                              path.append(nums[i])
+      take = f(i + 1, rem - nums[i])                   # Slot B (Recurse): Explore
+      skip = f(i + 1, rem)                             dfs(i + 1, path, res)
+      # Slot C (Post-Work): Combine returns!           # Slot C (Post-Work): Unchoose (Undo!)
+      return take + skip                               path.pop()
+                                                       dfs(i + 1, path, res)  # Skip branch
+```
+
+> **Interactive animation:** `rec-bp-step4-recurrence`
+
+#### Step 5 Deep Dive — Verify Termination, Shared Mutation & Complexity
+
+Before you declare your solution done (or hit Submit in an interview), run this **4-point engineering audit** in 30 seconds.
+
+1. **Audit 1 — Termination Proof (Strict Decreasing Metric):** Name the exact non-negative integer that strictly drops on **every** recursive call (e.g., `len(arr) - i` drops by 1; `rem` drops by `nums[i] > 0`; unvisited cells drop by 1). Watch for zero-value traps like `nums[i] == 0` when reusing elements!
+2. **Audit 2 — Shared Mutable State & Snapshot Check:** If you pass a mutable `path` list or `visited` set:
+   - Did you save a **copy** (`path[:]` / `[...path]`) at the base case instead of `res.append(path)` (which stores empty references)?
+   - Does every `append` / `add` in Slot A have a matching `pop` / `remove` in Slot C on EVERY code path (even after `return` or `continue`)?
+3. **Audit 3 — Time Complexity (`#Nodes × Work/Node`):** Read total nodes from your Step 2 tree (`O(N)` for linear, `O(2^N)` for binary choices, `O(N!)` for permutations) and multiply by work inside one frame (`O(1)` vs `O(N)` copy/slice!).
+4. **Audit 4 — Space Complexity & Optimization Trigger:** Stack space = **maximum recursion depth** (tree height). If depth exceeds `~10^4` -> consider iterative stack or binary halving; if your Step 2 tree shows **duplicate `(i, rem)` nodes** -> add Memoization (`@lru_cache` / DP)!
+
+```text
+Step 5 Pre-Submit Audit Checklist (4 Questions in 30 Seconds):
+
+  [1] Termination?  Does a metric strictly decrease on EVERY branch? (Watch: 0-weight / cycles!)
+  [2] Mutation?     Did I snapshot `path[:]` at leaves AND `pop()` after EVERY recurse?
+  [3] Time?         (# calls in tree) x (local work per call) -> Fits N constraints?
+  [4] Space / Opt?  Max depth <= 1000? Duplicate states in tree -> Add Memoization!
+```
+
+> **Interactive animation:** `rec-bp-step5-verify`
+
+#### The Complete 5-Step Blueprint Pipeline (From Blank Editor to Verified Code)
+
+Follow this exact pipeline on every recursion problem — including the optimization feedback loop at Step 5:
+
+```mermaid
+flowchart TD
+    S1["Step 1: Define Contract<br/>& Minimal State f(state)"]:::hl --> S2["Step 2: Pick Visual Lens<br/>& Sketch N=2 or N=3"]:::hl
+    S2 --> S3["Step 3: List Base Cases<br/>(Goal + Invalid + Early-Exit)"]:::good
+    S3 --> S4["Step 4: Fill 3-Slot Body<br/>(Pre-Work -> Recurse -> Post-Work)"]:::good
+    S4 --> S5{"Step 5 Audit:<br/>Terminates? Safe? Fast?"}
+    S5 -->|Duplicate States| M["Add Memoization / DP<br/>(Cache f(state))"]:::hl
+    S5 -->|Depth Too Deep| I["Convert to Iterative Stack<br/>or Halve Input O(log N)"]:::hl
+    S5 -->|All Checks Pass| OK["Clean, Verified<br/>Recursive Solution!"]:::good
+```
+
+```text
+Full 5-Step Blueprint Side-by-Side on Two Different Archetypes:
+
+  ARCHETYPE 1: Linear Check — is_sorted(arr, i)
+    Step 1 (Contract):   is_sorted(arr, i) returns True iff arr[i:] is non-decreasing.
+    Step 2 (Sketch N=3): [2, 5, 7] -> check (2 <= 5) AND trust is_sorted([5, 7]).
+    Step 3 (Base cases): i >= len(arr) - 1 -> True (0 or 1 item); arr[i] > arr[i+1] -> False.
+    Step 4 (Recurrence): Pre: check pair; Recurse: return is_sorted(arr, i + 1); Post: none.
+    Step 5 (Audit):      i increases +1 to len-1; no shared mutation; T = O(N), S = O(N).
+
+  ARCHETYPE 2: Branching Count — count_subset_sum(nums, i, rem)
+    Step 1 (Contract):   returns # of subsets of nums[i:] that sum to rem.
+    Step 2 (Sketch N=2): nums=[2,3], rem=5 -> branch take(i+1, rem-2) + skip(i+1, rem).
+    Step 3 (Base cases): rem == 0 -> 1 (FIRST!); rem < 0 or i == len(nums) -> 0.
+    Step 4 (Recurrence): Recurse: take + skip; Post: return take + skip.
+    Step 5 (Audit):      i increases +1 each call; pure returns; T = O(2^N) -> Memoize to O(N*rem)!
+```
+
+#### 5 Blueprint Mistakes That Cause 90% of Recursion Bugs (and Instant Fixes)
+
+1. **Symptom: Code runs in `O(N^2)` and hits Time Limit Exceeded -> Broken Step 1.** You sliced `arr[1:]` or `s[1:]` in recursive calls instead of passing an integer index `i`. **Fix:** Replace slices with index pointers (`i`, `left, right`).
+2. **Symptom: Staring blankly unsure how to combine child results -> Broken Step 2.** You skipped sketching `N = 2` or `N = 3` on paper. **Fix:** Draw a 2-level diagram with concrete numbers like `[2, 5, 7]` and label return arrows.
+3. **Symptom: Valid answers using the last element return `0`, or `IndexError` on empty input -> Broken Step 3.** Base cases are either missing or in the wrong order. **Fix:** Check `rem == 0` *before* `i == len(nums)`, and check `i >= len(arr) - 1` *before* reading `arr[i + 1]`.
+4. **Symptom: Function returns `None` or forgets a branch's value -> Broken Step 4.** You called `f(smaller)` in Slot B without writing `return` or saving its result in a variable. **Fix:** Verify every path returns the exact type promised in Step 1.
+5. **Symptom: Result list is full of empty lists `[[], [], []]` -> Broken Step 5.** You pushed a live reference `res.append(path)` instead of a snapshot copy, and later `path.pop()` emptied it! **Fix:** Always snapshot `res.append(path[:])` (Python) or `res.push([...path])` (JS).
 
 > **Analogy** 🎬
 >
 > **Picture it — A pilot's pre-flight checklist**
 >
-> Even 20-year airline captains never rely on vibes before takeoff; they run a 5-point checklist every single flight. Running the 5-Step Blueprint takes 60 seconds and eliminates 90% of off-by-one, missing-base-case, and wrong-parameter bugs before you write line 1 of code.
+> Even 20-year airline captains never rely on vibes before takeoff; they run a 5-point checklist every single flight. Running the 5-Step Blueprint takes 60 seconds and eliminates 90% of off-by-one, missing-base-case, wrong-parameter, and mutation bugs before you write line 1 of code.
 
 > **Interactive animation:** `rec-five-step-blueprint`
 
 ```python
-# Implementing the exact 5-step blueprint for is_sorted
+# Blueprint Demo 1 (Linear): Check if arr[i:] is non-decreasing
+# Step 1 (Contract): is_sorted(arr, i) -> True iff arr[i:] is sorted.
 def is_sorted(arr, i=0):
-    # Step 3: Base case (empty or last single element is trivially sorted)
+    # Step 3 (Base case): empty or single remaining element is trivially sorted
     if i >= len(arr) - 1:
         return True
-    # Step 4: Local check + Leap of Faith on remaining suffix
+    # Step 3/4 (Early-exit Pre-Work): adjacent inversion immediately fails
     if arr[i] > arr[i + 1]:
         return False
+    # Step 4 (Recurse): Leap of Faith on suffix starting at i + 1
     return is_sorted(arr, i + 1)
 
 
-print(is_sorted([2, 5, 7, 9]))  # True
-print(is_sorted([2, 8, 7, 9]))  # False
-print(is_sorted([]))            # True
+# Blueprint Demo 2 (Branching): Count subsets of nums[i:] summing to rem
+# Step 1 (Contract): count_subset_sum(nums, i, rem) -> # of valid subsets.
+def count_subset_sum(nums, i, rem):
+    # Step 3 (Ordered Base Cases): Goal FIRST, then invalid/out-of-bounds!
+    if rem == 0:
+        return 1
+    if rem < 0 or i == len(nums):
+        return 0
+    # Step 4 (Recurse + Post-Work): take nums[i] OR skip nums[i], then sum
+    take = count_subset_sum(nums, i + 1, rem - nums[i])
+    skip = count_subset_sum(nums, i + 1, rem)
+    return take + skip
+
+
+print(is_sorted([2, 5, 7, 9]))                # True
+print(is_sorted([2, 8, 7, 9]))                # False
+print(is_sorted([]))                          # True
+print(count_subset_sum([2, 3, 5, 6], 0, 8))   # 2
 ```
 
 ```javascript
-// Implementing the exact 5-step blueprint for isSorted
+// Blueprint Demo 1 (Linear): Check if arr[i..] is non-decreasing
+// Step 1 (Contract): isSorted(arr, i) -> true iff arr[i..] is sorted.
 function isSorted(arr, i = 0) {
-    // Step 3: Base case (empty or last single element is trivially sorted)
+    // Step 3 (Base case): empty or single remaining element is trivially sorted
     if (i >= arr.length - 1) return true;
-    // Step 4: Local check + Leap of Faith on remaining suffix
+    // Step 3/4 (Early-exit Pre-Work): adjacent inversion immediately fails
     if (arr[i] > arr[i + 1]) return false;
+    // Step 4 (Recurse): Leap of Faith on suffix starting at i + 1
     return isSorted(arr, i + 1);
 }
 
-console.log(isSorted([2, 5, 7, 9]));  // true
-console.log(isSorted([2, 8, 7, 9]));  // false
-console.log(isSorted([]));            // true
+// Blueprint Demo 2 (Branching): Count subsets of nums[i..] summing to rem
+// Step 1 (Contract): countSubsetSum(nums, i, rem) -> # of valid subsets.
+function countSubsetSum(nums, i, rem) {
+    // Step 3 (Ordered Base Cases): Goal FIRST, then invalid/out-of-bounds!
+    if (rem === 0) return 1;
+    if (rem < 0 || i === nums.length) return 0;
+    // Step 4 (Recurse + Post-Work): take nums[i] OR skip nums[i], then sum
+    const take = countSubsetSum(nums, i + 1, rem - nums[i]);
+    const skip = countSubsetSum(nums, i + 1, rem);
+    return take + skip;
+}
+
+console.log(isSorted([2, 5, 7, 9]));               // true
+console.log(isSorted([2, 8, 7, 9]));               // false
+console.log(isSorted([]));                         // true
+console.log(countSubsetSum([2, 3, 5, 6], 0, 8));   // 2
 ```
 
-- **Strength — Works across every recursion family.** Linear, tree, backtracking, divide-and-conquer, and DP all follow the exact same five questions.
-- **Weakness — Tempting to skip Step 1.** Writing code before stating what `f(state)` returns is the fastest way to confuse yourself mid-implementation.
+- **Strength — Works across every recursion family.** Linear, tree, backtracking, divide-and-conquer, and dynamic programming all follow the exact same five steps in the exact same order.
+- **Weakness — Tempting to skip Step 1 and Step 2.** Jumping straight to code before stating what `f(state)` returns and sketching `N = 2` is the fastest way to tangle yourself mid-implementation.
+
+> **Key idea**
+>
+> Never code recursion by intuition alone. Lock down **Step 1 (Minimal State)** -> **Step 2 (Sketch `N = 2..3`)** -> **Step 3 (Ordered Base Cases)** -> **Step 4 (3-Slot Recurrence)** -> **Step 5 (Termination, Mutation & Complexity Audit)** every single time.
+
+> **Warning**
+>
+> Base-case order matters! When combining a **Goal** condition (`rem == 0`) with an **End-of-Array** condition (`i == len(nums)`), always check the Goal *first* — otherwise valid solutions that use the final element are silently discarded.
 
 > **Interview**
 >
