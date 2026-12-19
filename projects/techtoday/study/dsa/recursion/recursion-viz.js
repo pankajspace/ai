@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (89 widgets)
+   TechToday - Recursion Course Interactive Animations (173 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -3451,6 +3451,268 @@
                 { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: 'HYPOTHESIS -> "ta"!' } }), note: "<b>Hypothesis (H):</b> Do NOT trace inside <code>rev(\"at\")</code> — trust it returns <code>\"ta\"</code>!" },
                 { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "n-act" }, e: { ha: "e-act", sa: "e-act" }, sub: { ans: '=> "tac"!' } }), note: "<b>Induction (I):</b> Wire combine arrow: place peeled <code>\"c\"</code> at the END -> <code>rev(s[1:]) + s[0]</code>!" },
                 { stage: scene(520, 175, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { bh: "e-done", bs: "e-done", ha: "e-done", sa: "e-done" }, sub: { ans: 'Base: len<=1 -> s' } }), note: "<b>Conclusion.</b> <b>Base (B):</b> <code>len(s) &lt;= 1</code> returns <code>s</code>. The 2-box IBH diagram writes the entire recurrence in 15 seconds!" },
+            ];
+        },
+    };
+
+    /* ======================================================================
+       TOPIC 3 DEEP-DIVE LEAP OF FAITH ANIMATIONS (4 New Dedicated Widgets)
+       ====================================================================== */
+
+    /* T3-1. rec-lof-contract */
+    VIZ["rec-lof-contract"] = {
+        title: "Pillar 1 (Function Contract): Vague Spec vs Airtight Contract",
+        legend: [["lg-act", "checking contract"], ["lg-cmp", "ambiguity / bug"], ["lg-done", "locked & consistent"]],
+        options: [
+            { value: "airtight", label: "Airtight Contract (None -> 0)" },
+            { value: "vague", label: "Vague Contract (Off-by-1 Trap)" },
+        ],
+        build(opt = "airtight") {
+            const nodes = {
+                r: { x: 260, y: 30, label: "10" },
+                l: { x: 165, y: 95, label: "5" },
+                ri: { x: 355, y: 95, label: "20" },
+                ll: { x: 115, y: 160, label: "2" },
+            };
+            const edges = [["r", "l"], ["r", "ri"], ["l", "ll"]];
+            if (opt === "vague") {
+                return [
+                    { stage: stackHTML(panesHTML([{ title: "Vague Contract", items: [{ text: '"height(node) finds the height"', cls: "is-cmp" }, { text: "Empty node? 0 or -1? (Undecided!)", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-act" })), note: "Starting with a vague spec leaves empty-node and leaf conventions undefined." },
+                    { stage: stackHTML(panesHTML([{ title: "Base Case Guess", items: [{ text: "if node is None: return -1  (edge count)", cls: "is-cmp" }, { text: "Wait — did caller want node count?", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { ll: "n-cmp", ri: "n-cmp" }, {}, { ll: "0?", ri: "0?" })), note: "If base returns <code>-1</code>, leaves return <code>0</code> — mixing edge count with node count causes off-by-1 errors!" },
+                    { stage: stackHTML(panesHTML([{ title: "Broken Answer", items: [{ text: "Root returns 2 instead of expected 3!", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-cmp", l: "n-cmp", ri: "n-cmp", ll: "n-cmp" }, {}, { r: "ret 2 (off by 1!)", l: "1", ri: "0", ll: "0" })), note: "<b>Lesson:</b> Ambiguous contracts silently corrupt every layer above. Always state the exact empty-input value upfront!" },
+                ];
+            }
+            return [
+                { stage: stackHTML(panesHTML([{ title: "Airtight Contract (Locked Before Coding)", items: [{ text: "Returns longest root-to-leaf NODE count.", cls: "is-done" }, { text: "Convention: height(None) = 0; pure return.", cls: "is-act" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-act" })), note: "<b>Lock the contract first:</b> <code>height(node)</code> = node count on longest path, with <code>height(None) = 0</code>." },
+                { stage: stackHTML(panesHTML([{ title: "Leaf Behaviour Forced Automatically", items: [{ text: "Leaf 2: 1 + max(0, 0) = 1", cls: "is-done" }, { text: "Leaf 20: 1 + max(0, 0) = 1", cls: "is-done" }] }]), treeSVG(520, 190, nodes, edges, { ll: "n-done", ri: "n-done" }, {}, { ll: "ret 1", ri: "ret 1" })), note: "Because <code>None -&gt; 0</code> is locked, every leaf automatically returns <code>1 + max(0, 0) = 1</code> with zero extra special cases!" },
+                { stage: stackHTML(panesHTML([{ title: "Consistent Up to Root", items: [{ text: "Node 5: 1 + max(1, 0) = 2", cls: "is-done" }, { text: "Root 10: 1 + max(2, 1) = 3", cls: "is-done" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-done", l: "n-done", ri: "n-done", ll: "n-done" }, { "r>l": "e-done", "r>ri": "e-done", "l>ll": "e-done" }, { r: "ret 3!", l: "ret 2", ri: "ret 1", ll: "ret 1" })), note: "<b>Conclusion.</b> An airtight contract makes base cases and inductive math consistent at every single node!" },
+            ];
+        },
+    };
+
+    /* T3-2. rec-lof-blackbox */
+    VIZ["rec-lof-blackbox"] = {
+        title: "Pillar 2 (Black-Box Trust): Sorting [8, 3, 5, 1] Without Peeking Inside",
+        legend: [["lg-act", "your 1-layer job"], ["lg-cmp", "sealed black box (DO NOT OPEN)"], ["lg-done", "merged final answer"]],
+        build() {
+            const nodes = {
+                inp: { x: 180, y: 12, w: 160, h: 42, label: "Input: [8, 3, 5, 1]" },
+                lb: { x: 24, y: 82, w: 205, h: 46, label: "BLACK BOX: sort([8, 3])" },
+                rb: { x: 290, y: 82, w: 205, h: 46, label: "BLACK BOX: sort([5, 1])" },
+                out: { x: 155, y: 158, w: 210, h: 46, label: "merge([3,8], [1,5])" },
+            };
+            const edges = [
+                { a: "inp", b: "lb", id: "il" },
+                { a: "inp", b: "rb", id: "ir" },
+                { a: "lb", b: "out", id: "lo" },
+                { a: "rb", b: "out", id: "ro" },
+            ];
+            return [
+                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-act", lb: "hide", rb: "hide", out: "hide" } }), note: "Start with <code>[8, 3, 5, 1]</code>. Split into two strictly smaller halves: <code>[8, 3]</code> and <code>[5, 1]</code>." },
+                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-cmp", rb: "n-cmp", out: "hide" }, e: { il: "e-act", ir: "e-act" }, sub: { lb: "strictly smaller (N/2)", rb: "strictly smaller (N/2)" } }), note: "<b>Hand off to sealed black boxes!</b> Both inputs have size <code>N/2 &lt; N</code>, so you are allowed to trust them completely." },
+                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-cmp", rb: "n-cmp", out: "hide" }, sub: { lb: "TRUSTED OUT -> [3, 8]", rb: "TRUSTED OUT -> [1, 5]" } }), note: "<b>Do NOT open either box!</b> Simply read their promised outputs: <code>[3, 8]</code> and <code>[1, 5]</code>." },
+                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-done", rb: "n-done", out: "n-done" }, e: { lo: "e-done", ro: "e-done" }, sub: { lb: "[3, 8]", rb: "[1, 5]", out: "=> [1, 3, 5, 8]!" } }), note: "<b>Conclusion.</b> Your ONLY coding work is merging two sorted halves! Cognitive load stays <code>O(1)</code> even for 1,000,000 elements." },
+            ];
+        },
+    };
+
+    /* T3-3. rec-lof-bridge */
+    VIZ["rec-lof-bridge"] = {
+        title: "Pillar 3 (Inductive Bridge): Wiring Current Layer to Trusted Output",
+        legend: [["lg-act", "current layer bridge"], ["lg-cmp", "trusted black-box answer"], ["lg-done", "assembled result"]],
+        options: [
+            { value: "tree", label: "Fan-Out Bridge: Tree Height" },
+            { value: "list", label: "Peel-1 Bridge: Reverse Linked List" },
+        ],
+        build(opt = "tree") {
+            if (opt === "list") {
+                const nodes = {
+                    h: { x: 20, y: 74, w: 96, h: 46, label: "head (1)" },
+                    sub: { x: 165, y: 74, w: 185, h: 46, label: "BLACK BOX: 4->3->2" },
+                    res: { x: 392, y: 74, w: 112, h: 46, label: "4->3->2->1" },
+                };
+                const edges = [{ a: "h", b: "sub", id: "hs", label: ".next -> 2" }, { a: "sub", b: "res", id: "sr", label: "rewire" }];
+                return [
+                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-act", sub: "n-cmp", res: "hide" }, e: { hs: "e-act", sr: "hide" }, sub: { sub: "rev(2->3->4) returns 4" } }), note: "Trust <code>rev(head.next)</code> to reverse <code>2-&gt;3-&gt;4</code> into <code>4-&gt;3-&gt;2</code> and return <code>newHead = 4</code>. Notice <code>head.next</code> STILL points to tail node <code>2</code>!" },
+                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-act", sub: "n-done", res: "n-act" }, e: { hs: "e-act", sr: "e-act" }, sub: { h: "2.next = 1; 1.next = None", res: "newHead = 4" } }), note: "<b>2-Line Bridge:</b> Set <code>head.next.next = head</code> (node 2 now points to 1!) and <code>head.next = None</code> (prevent cycle!)." },
+                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-done", sub: "n-done", res: "n-done" }, e: { sr: "e-done" }, sub: { res: "returns 4!" } }), note: "<b>Conclusion.</b> Return <code>newHead (4)</code> unchanged. You bridged 1 node to a trusted black box — zero pointer juggling across all N nodes!" },
+                ];
+            }
+            const nodes = {
+                cur: { x: 190, y: 14, w: 140, h: 42, label: "Current Root (10)" },
+                lb: { x: 30, y: 86, w: 180, h: 46, label: "Trust h(left) -> 2" },
+                rb: { x: 310, y: 86, w: 180, h: 46, label: "Trust h(right) -> 1" },
+                ans: { x: 155, y: 160, w: 210, h: 44, label: "1 + max(2, 1) = 3" },
+            };
+            const edges = [{ a: "cur", b: "lb", id: "cl" }, { a: "cur", b: "rb", id: "cr" }, { a: "lb", b: "ans", id: "la" }, { a: "rb", b: "ans", id: "ra" }];
+            return [
+                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-act", lb: "hide", rb: "hide", ans: "hide" } }), note: "At <code>Root (10)</code>, do NOT inspect grandchildren — ask ONLY your two immediate children!" },
+                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-idle", lb: "n-cmp", rb: "n-cmp", ans: "hide" }, e: { cl: "e-act", cr: "e-act" }, sub: { lb: "returns 2", rb: "returns 1" } }), note: "<b>Trusted outputs arrive:</b> Left subtree promises height <code>2</code>; Right subtree promises height <code>1</code>." },
+                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-done", lb: "n-done", rb: "n-done", ans: "n-done" }, e: { la: "e-done", ra: "e-done" }, sub: { ans: "+1 for Root (10)" } }), note: "<b>Conclusion.</b> <b>1-Layer Bridge:</b> <code>return 1 + max(left_h, right_h)</code> = <code>1 + max(2, 1) = 3</code>!" },
+            ];
+        },
+    };
+
+    /* T3-4. rec-lof-induction */
+    VIZ["rec-lof-induction"] = {
+        title: "Pillar 4 (Strong Induction): Domino Chain Proving Every N",
+        legend: [["lg-act", "currently proven domino"], ["lg-done", "mathematically guaranteed"]],
+        build() {
+            const labels = ["n=0 (Base)", "n=1", "n=2", "n=3", "n=4", "... n=N"];
+            return [
+                { stage: cellsHTML(labels, { 0: "is-active" }, { 0: "DIRECT!" }), note: "<b>Domino 0 (Base Case):</b> Checked directly with NO recursive call — <code>n = 0</code> is 100% proven true!" },
+                { stage: cellsHTML(labels, { 0: "is-done", 1: "is-active" }, { 0: "TRUE", 1: "uses n=0" }), note: "<b>Domino 1:</b> Calls <code>f(0)</code> (already proven TRUE!) and applies your 1-layer bridge -> <code>n = 1</code> is forced TRUE!" },
+                { stage: cellsHTML(labels, { 0: "is-done", 1: "is-done", 2: "is-active" }, { 0: "TRUE", 1: "TRUE", 2: "uses n=1" }), note: "<b>Domino 2:</b> Calls <code>f(1)</code> (now proven TRUE!) -> <code>n = 2</code> is forced TRUE!" },
+                { stage: cellsHTML(labels, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-active" }, { 0: "TRUE", 1: "TRUE", 2: "TRUE", 3: "uses n=2" }), note: "<b>Domino 3:</b> Strict shrinkage ensures every dependency points strictly left toward <code>n = 0</code> (zero cycles!)." },
+                { stage: cellsHTML(labels, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done", 5: "is-done" }, { 0: "TRUE", 1: "TRUE", 2: "TRUE", 3: "TRUE", 4: "TRUE", 5: "PROVEN!" }), note: "<b>Conclusion.</b> By <b>Strong Mathematical Induction</b>, Base Case + 1-Layer Bridge + Strict Shrinkage proves your function for EVERY <code>N</code>!" },
+            ];
+        },
+    };
+
+    /* ======================================================================
+       TOPIC 5 DEEP-DIVE 5-STEP BLUEPRINT ANIMATIONS (5 New Dedicated Widgets)
+       ====================================================================== */
+
+    /* T5-1. rec-bp-step1-state */
+    VIZ["rec-bp-step1-state"] = {
+        title: "Step 1 (Minimal State): O(N^2) Array Slicing vs O(N) Index Pointer",
+        legend: [["lg-act", "active index / copy"], ["lg-cmp", "wasted copy work"], ["lg-done", "O(1) transition"]],
+        options: [
+            { value: "index", label: "Good: Index Pointer i -> O(N)" },
+            { value: "slice", label: "Bad: Array Slice arr[1:] -> O(N^2)" },
+        ],
+        build(opt = "index") {
+            const arr = [2, 5, 7, 9];
+            if (opt === "slice") {
+                return [
+                    { stage: stackHTML(cellsHTML(arr, { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "cur" }), rowHTML("Copied Bytes", [{ t: "copy [5,7,9] (3 ops)", c: "is-cmp" }])), note: "Call 1 slices <code>arr[1:]</code> -> allocates a brand-new list <code>[5, 7, 9]</code> (3 copies)!" },
+                    { stage: stackHTML(cellsHTML([5, 7, 9], { 0: "is-active", 1: "is-cmp", 2: "is-cmp" }, { 0: "cur" }), rowHTML("Copied Bytes", [{ t: "3 + 2 = 5 copies", c: "is-cmp" }])), note: "Call 2 slices <code>arr[1:]</code> again -> allocates <code>[7, 9]</code> (2 more copies)!" },
+                    { stage: stackHTML(cellsHTML([7, 9], { 0: "is-active", 1: "is-cmp" }, { 0: "cur" }), rowHTML("Total Work", [{ t: "(N-1)+(N-2)+...+1 = O(N^2)!", c: "is-cmp" }])), note: "<b>Trap!</b> Slicing inside recursion silently explodes linear <code>O(N)</code> time and space into <code>O(N^2)</code>!" },
+                ];
+            }
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-active" }, { 0: "i=0" }), rowHTML("Shared Array (0 copies)", [{ t: "state = (i=0)", c: "is-done" }])), note: "Call 1 passes integer <code>i = 0</code> on the SAME array — zero copying! Compares <code>arr[0] &lt;= arr[1]</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-active" }, { 1: "i=1" }), rowHTML("Shared Array (0 copies)", [{ t: "state = (i=1)", c: "is-done" }])), note: "Call 2 advances pointer to <code>i = 1</code> in <code>O(1)</code> time — compares <code>arr[1] &lt;= arr[2]</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-active" }, { 2: "i=2" }), rowHTML("Shared Array (0 copies)", [{ t: "state = (i=2)", c: "is-done" }])), note: "Call 3 advances pointer to <code>i = 2</code> — compares <code>arr[2] &lt;= arr[3]</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 3: "i=3 BASE" }), rowHTML("Total Work", [{ t: "O(N) Time, 0 Extra Copies!", c: "is-done" }])), note: "<b>Conclusion.</b> Step 1 minimal state uses index pointer <code>i</code> instead of slices — fast, clean, and memoization-ready!" },
+            ];
+        },
+    };
+
+    /* T5-2. rec-bp-step2-sketch */
+    VIZ["rec-bp-step2-sketch"] = {
+        title: "Step 2 (Sketch N=2): Reading Base Cases & Recurrence Off Paper",
+        legend: [["lg-act", "exploring branch"], ["lg-done", "goal leaf (ret 1)"], ["lg-cmp", "OOB leaf (ret 0)"]],
+        build() {
+            const nodes = {
+                r: { x: 260, y: 26, label: "f(0, 5)" },
+                l: { x: 150, y: 88, label: "f(1, 3)" },
+                ri: { x: 370, y: 88, label: "f(1, 5)" },
+                l1: { x: 85, y: 156, label: "f(2, 0)" },
+                l2: { x: 215, y: 156, label: "f(2, 3)" },
+                r1: { x: 310, y: 156, label: "f(2, 2)" },
+                r2: { x: 435, y: 156, label: "f(2, 5)" },
+            };
+            const edges = [["r", "l"], ["r", "ri"], ["l", "l1"], ["l", "l2"], ["ri", "r1"], ["ri", "r2"]];
+            return [
+                { stage: treeSVG(520, 195, nodes, edges, { r: "n-act", l: "hide", ri: "hide", l1: "hide", l2: "hide", r1: "hide", r2: "hide" }, {}, { r: "nums=[2,3], rem=5" }, 22), note: "Pick tiny concrete input <code>nums = [2, 3]</code> (<code>N = 2</code>), <code>rem = 5</code>. Root is <code>f(i=0, rem=5)</code>." },
+                { stage: treeSVG(520, 195, nodes, edges, { r: "n-idle", l: "n-act", ri: "n-act", l1: "hide", l2: "hide", r1: "hide", r2: "hide" }, { "r>l": "e-act", "r>ri": "e-act" }, { l: "take 2", ri: "skip 2" }, 22), note: "2 arrows leave root -> immediately reveals the recurrence: <code>f(i+1, rem-nums[i]) + f(i+1, rem)</code>!" },
+                { stage: treeSVG(520, 195, nodes, edges, { r: "n-idle", l: "n-idle", ri: "n-idle", l1: "n-done", l2: "n-cmp", r1: "n-cmp", r2: "n-cmp" }, { "l>l1": "e-done", "l>l2": "e-idle", "ri>r1": "e-idle", "ri>r2": "e-idle" }, { l1: "GOAL=1!", l2: "OOB=0", r1: "OOB=0", r2: "OOB=0" }, 22), note: "Look at the 4 leaves! <code>f(2, 0)</code> has BOTH <code>i==2</code> AND <code>rem==0</code> -> proves <code>rem == 0</code> MUST be checked BEFORE <code>i == len(nums)</code>!" },
+                { stage: treeSVG(520, 195, nodes, edges, { r: "n-done", l: "n-done", ri: "n-done", l1: "n-done", l2: "n-cmp", r1: "n-cmp", r2: "n-cmp" }, { "r>l": "e-done", "r>ri": "e-done", "l>l1": "e-done" }, { r: "1+0 = 1!", l: "1+0=1", ri: "0+0=0", l1: "1" }, 22), note: "<b>Conclusion.</b> A 20-second sketch for <code>N = 2</code> hands you the exact recurrence, branching factor, AND base-case order!" },
+            ];
+        },
+    };
+
+    /* T5-3. rec-bp-step3-base */
+    VIZ["rec-bp-step3-base"] = {
+        title: "Step 3 (Base Cases): Guard Ordering Trap on nums=[3], target=3",
+        legend: [["lg-act", "line executing"], ["lg-cmp", "wrong guard fires!"], ["lg-done", "correct return"]],
+        options: [
+            { value: "correct", label: "Correct Order: Goal Before OOB" },
+            { value: "buggy", label: "Buggy Order: OOB Before Goal" },
+        ],
+        build(opt = "correct") {
+            if (opt === "buggy") {
+                const src = [
+                    "def ways(nums, i, rem):",
+                    "    if i == len(nums): return 0  # BUG: runs first!",
+                    "    if rem == 0: return 1        # NEVER REACHED!",
+                    "    return ways(nums,i+1,rem-nums[i]) + ways(nums,i+1,rem)",
+                ];
+                return [
+                    { stage: stackHTML(codeHTML(src, { 0: "is-act" }), panesHTML([{ title: "Call State", items: [{ text: "nums=[3], i=0, rem=3", cls: "is-act" }, { text: "Takes 3 -> calls ways(nums, i=1, rem=0)", cls: "is-act" }] }])), note: "We pick the only element <code>3</code>, calling <code>ways([3], i=1, rem=0)</code>." },
+                    { stage: stackHTML(codeHTML(src, { 1: "is-cmp" }), panesHTML([{ title: "Guard Evaluation", items: [{ text: "i == 1 == len(nums) -> TRUE!", cls: "is-cmp" }, { text: "Returns 0 immediately (WRONG!)", cls: "is-cmp" }] }])), note: "<b>BUG!</b> Line 2 fires BEFORE checking <code>rem == 0</code>! The valid subset <code>[3]</code> is silently thrown away!" },
+                ];
+            }
+            const src = [
+                "def ways(nums, i, rem):",
+                "    if rem == 0: return 1                    # 1. GOAL FIRST!",
+                "    if rem < 0 or i == len(nums): return 0   # 2. INVALID / OOB",
+                "    return ways(nums,i+1,rem-nums[i]) + ways(nums,i+1,rem)",
+            ];
+            return [
+                { stage: stackHTML(codeHTML(src, { 0: "is-act" }), panesHTML([{ title: "Call State", items: [{ text: "nums=[3], i=0, rem=3", cls: "is-act" }, { text: "Takes 3 -> calls ways(nums, i=1, rem=0)", cls: "is-act" }] }])), note: "We pick the final element <code>3</code>, arriving at <code>ways([3], i=1, rem=0)</code>." },
+                { stage: stackHTML(codeHTML(src, { 1: "is-done" }), panesHTML([{ title: "Guard Evaluation", items: [{ text: "rem == 0 -> TRUE! Returns 1!", cls: "is-done" }, { text: "Valid subset [3] counted!", cls: "is-done" }] }])), note: "<b>Conclusion.</b> Checking <b>Goal (<code>rem == 0</code>)</b> BEFORE <b>Out-of-Bounds (<code>i == len(nums)</code>)</b> guarantees last-element solutions are never lost!" },
+            ];
+        },
+    };
+
+    /* T5-4. rec-bp-step4-recurrence */
+    VIZ["rec-bp-step4-recurrence"] = {
+        title: "Step 4 (3-Slot Recurrence): Pre-Work -> Recurse -> Post-Work",
+        legend: [["lg-act", "Slot A: Pre-Work"], ["lg-cmp", "Slot B: Recurse"], ["lg-done", "Slot C: Post-Work"]],
+        options: [
+            { value: "bottomup", label: "Bottom-Up Return (Subset Sum Count)" },
+            { value: "backtrack", label: "Choose-Explore-Unchoose (Subsets)" },
+        ],
+        build(opt = "bottomup") {
+            if (opt === "backtrack") {
+                const src = [
+                    "def dfs(i, path, res):",
+                    "    if i == len(nums): res.append(path[:]); return",
+                    "    path.append(nums[i])      # Slot A: Pre-Work (Choose)",
+                    "    dfs(i + 1, path, res)     # Slot B: Recurse (Explore)",
+                    "    path.pop()                # Slot C: Post-Work (Unchoose!)",
+                    "    dfs(i + 1, path, res)     # Slot B: Recurse (Skip)",
+                ];
+                return [
+                    { stage: stackHTML(codeHTML(src, { 2: "is-act" }), panesHTML([{ title: "Slot A: Pre-Work (Winding)", items: [{ text: "path.append(nums[0]) -> path = [1]", cls: "is-act" }] }])), note: "<b>Slot A (Pre-Work):</b> Runs on the way DOWN — commits choice <code>1</code> onto shared <code>path</code>." },
+                    { stage: stackHTML(codeHTML(src, { 3: "is-cmp" }), panesHTML([{ title: "Slot B: Recurse (Leap of Faith)", items: [{ text: "dfs(1, [1], res) explores all subsets with 1", cls: "is-cmp" }] }])), note: "<b>Slot B (Recurse):</b> Trusts <code>dfs(i + 1)</code> to record every valid completion starting with <code>[1]</code>." },
+                    { stage: stackHTML(codeHTML(src, { 4: "is-done" }), panesHTML([{ title: "Slot C: Post-Work (Unwinding)", items: [{ text: "path.pop() -> restores path = []", cls: "is-done" }] }])), note: "<b>Slot C (Post-Work):</b> Runs on the way UP — undoes the mutation cleanly before exploring the skip branch!" },
+                ];
+            }
+            const src = [
+                "def count_ways(nums, i, rem):",
+                "    if rem == 0: return 1",
+                "    if rem < 0 or i == len(nums): return 0",
+                "    take = count_ways(nums, i + 1, rem - nums[i]) # Slot B",
+                "    skip = count_ways(nums, i + 1, rem)           # Slot B",
+                "    return take + skip                            # Slot C",
+            ];
+            return [
+                { stage: stackHTML(codeHTML(src, { 1: "is-act", 2: "is-act" }), panesHTML([{ title: "Slot A: Guards / Pre-Work", items: [{ text: "Check rem == 0 / rem < 0 / i == len", cls: "is-act" }] }])), note: "<b>Slot A:</b> Base guards stop invalid or completed branches immediately before recursing." },
+                { stage: stackHTML(codeHTML(src, { 3: "is-cmp", 4: "is-cmp" }), panesHTML([{ title: "Slot B: Recurse (Leap of Faith)", items: [{ text: "take -> returns 1 (trusted)", cls: "is-cmp" }, { text: "skip -> returns 1 (trusted)", cls: "is-cmp" }] }])), note: "<b>Slot B:</b> Delegate smaller suffix <code>i + 1</code> to both choices without unrolling." },
+                { stage: stackHTML(codeHTML(src, { 5: "is-done" }), panesHTML([{ title: "Slot C: Post-Work (Combine)", items: [{ text: "return take + skip -> 1 + 1 = 2!", cls: "is-done" }] }])), note: "<b>Conclusion.</b> <b>Slot C (Post-Work):</b> Pulls both child answers upward and combines them into the parent's answer!" },
+            ];
+        },
+    };
+
+    /* T5-5. rec-bp-step5-verify */
+    VIZ["rec-bp-step5-verify"] = {
+        title: "Step 5 (Pre-Submit Audit): Catching the Empty-List Snapshot Bug",
+        legend: [["lg-act", "auditing check"], ["lg-cmp", "bug caught!"], ["lg-done", "audit passed"]],
+        build() {
+            const checks = [
+                "1. Termination: i strictly increases +1 -> hits len(nums)",
+                "2. Snapshot: res.append(path) vs res.append(path[:])",
+                "3. Undo: every path.append() matched by path.pop()",
+                "4. Complexity: 2^N leaves x O(N) copy -> T(N*2^N), S(N)",
+            ];
+            return [
+                { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c, j) => ({ text: c, cls: j === 0 ? "is-done" : "" })) }, { title: "Audit Verdict", items: [{ text: "Metric (len - i) drops by 1 every call -> Terminates!", cls: "is-done" }] }]), note: "<b>Check 1 (Termination):</b> Every recursive call passes <code>i + 1</code>, strictly shrinking <code>len(nums) - i</code> to 0." },
+                { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c, j) => ({ text: c, cls: j === 0 ? "is-done" : j === 1 ? "is-cmp" : "" })) }, { title: "BUG CAUGHT!", items: [{ text: "res.append(path) stores LIVE reference!", cls: "is-cmp" }, { text: "After path.pop() -> res becomes [[], [], []]!", cls: "is-cmp" }] }]), note: "<b>Check 2 catches a classic bug!</b> Appending live <code>path</code> without copying causes later <code>pop()</code> calls to wipe out every saved answer!" },
+                { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c, j) => ({ text: c, cls: j <= 2 ? "is-done" : "" })) }, { title: "Fixed & Verified", items: [{ text: "Fixed: res.append(path[:]) (snapshot copy!)", cls: "is-done" }, { text: "Every append paired with pop()!", cls: "is-done" }] }]), note: "<b>Check 2 &amp; 3 Fixed:</b> Snapshot with <code>path[:]</code> / <code>[...path]</code> and verify symmetric <code>pop()</code>." },
+                { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c) => ({ text: c, cls: "is-done" })) }, { title: "Ready to Submit!", items: [{ text: "Time: O(N * 2^N)", cls: "is-done" }, { text: "Stack Space: O(N)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> A 30-second Step 5 audit catches infinite loops, reference bugs, and hidden TLEs before you ever hit Submit!" },
             ];
         },
     };
