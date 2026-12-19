@@ -1073,33 +1073,377 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     background: rgba(23, 28, 34, 0.9);
 }
 
-.theory-subheading {
-    margin: 18px 0 8px !important;
-    color: #e2e8f0 !important;
-    font-size: 16px !important;
-    font-weight: 600 !important;
+/* ==========================================================================
+   Structured Theory UI — Editorial Spine, Concept Cards & Badged Lists
+   ========================================================================== */
+
+/* Theory body left violet guide rail matching .ind-theory */
+.part-section:has(.ind-theory) > .part-body,
+.part-body[id$="-theory"] {
+    margin: 4px 0 6px 8px;
+    padding: 12px 12px 10px 18px;
+    border-left: 2px solid rgba(167, 139, 250, 0.24);
 }
 
-.theory-subheading:first-child {
-    margin-top: 0 !important;
+/* Lead definition & theory prose */
+.part-section:has(.ind-theory) > .part-body > p,
+.part-body[id$="-theory"] > p {
+    color: #d4dde7;
+    font-size: 15.5px;
+    line-height: 1.7;
+    margin: 0 0 12px;
 }
 
-.theory-list,
-.theory-ordered-list,
-.part-body > ul:not(.card-grid):not(.meta-strip),
-.part-body > ol {
-    margin: 8px 0 12px;
-    padding-left: 20px;
-    color: #c6d1dc;
-    line-height: 1.6;
+.part-section:has(.ind-theory) > .part-body > p:first-of-type,
+.part-body[id$="-theory"] > p:first-of-type {
+    color: #e6edf5;
     font-size: 16px;
 }
 
-.theory-list li,
-.theory-ordered-list li,
-.part-body > ul:not(.card-grid):not(.meta-strip) li,
-.part-body > ol li {
-    margin-bottom: 5px;
+/* Inline code pills inside Theory (excludes code blocks & .big-o badges) */
+.part-section:has(.ind-theory) .part-body :not(pre) > code:not(.big-o),
+.part-body[id$="-theory"] :not(pre) > code:not(.big-o) {
+    background: rgba(139, 159, 255, 0.1);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    color: #c4d9ff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.87em;
+}
+
+/* Concept Sub-Cards (.theory-block) grouped around h3/h4 subheadings */
+.theory-block {
+    margin: 14px 0;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.045) 0%, rgba(15, 19, 26, 0.58) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.16);
+    border-left: 3px solid rgba(167, 139, 250, 0.55);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theory-block:hover {
+    border-color: rgba(167, 139, 250, 0.28);
+    border-left-color: #a78bfa;
+}
+
+.theory-block:first-child {
+    margin-top: 2px;
+}
+
+.theory-block:last-child {
+    margin-bottom: 2px;
+}
+
+.theory-block-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px 9px 14px;
+    background: rgba(167, 139, 250, 0.055);
+    border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.theory-block-head:hover {
+    background: rgba(167, 139, 250, 0.095);
+}
+
+.theory-block-head:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: -2px;
+}
+
+.theory-block.is-theory-collapsed .theory-block-head {
+    border-bottom-color: transparent;
+}
+
+.theory-block-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: #a78bfa;
+    box-shadow: 0 0 6px rgba(167, 139, 250, 0.65);
+    flex-shrink: 0;
+}
+
+.theory-block-head > h3,
+.theory-block-head > h4,
+.theory-block-head > .theory-subheading {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    color: #ede9fe !important;
+    letter-spacing: 0.01em;
+    flex: 1;
+    min-width: 0;
+}
+
+.theory-block-toggle {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 4px;
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    color: #c4b5fd;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.theory-block-toggle:hover {
+    color: #ede9fe;
+    background: rgba(167, 139, 250, 0.18);
+    border-color: rgba(167, 139, 250, 0.4);
+}
+
+.theory-block-toggle svg {
+    width: 12px;
+    height: 12px;
+}
+
+.theory-block:not(.is-theory-collapsed) .theory-block-toggle .code-toggle-v {
+    transform: scaleY(0);
+}
+
+.theory-block-body {
+    padding: 12px 14px;
+}
+
+.theory-block-body[hidden] {
+    display: none;
+}
+
+.theory-block-body > p {
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.65;
+    margin: 0 0 10px;
+}
+
+.theory-block-body > :last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Numbered Rule Lists inside Theory — Monospace Violet Step Badges */
+.part-section:has(.ind-theory) .part-body > ol,
+.part-section:has(.ind-theory) .theory-block-body > ol,
+.part-body[id$="-theory"] > ol,
+.part-body[id$="-theory"] .theory-block-body > ol,
+.part-body[id$="-theory"] ol.theory-ordered-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 8px 0 14px;
+    counter-reset: theory-step;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li,
+.part-section:has(.ind-theory) .theory-block-body > ol > li,
+.part-body[id$="-theory"] > ol > li,
+.part-body[id$="-theory"] .theory-block-body > ol > li,
+.part-body[id$="-theory"] ol.theory-ordered-list > li {
+    counter-increment: theory-step;
+    position: relative;
+    margin: 0;
+    padding: 9px 13px 9px 46px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 7px;
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.6;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li:hover,
+.part-section:has(.ind-theory) .theory-block-body > ol > li:hover,
+.part-body[id$="-theory"] > ol > li:hover,
+.part-body[id$="-theory"] .theory-block-body > ol > li:hover,
+.part-body[id$="-theory"] ol.theory-ordered-list > li:hover {
+    background: rgba(167, 139, 250, 0.05);
+    border-color: rgba(167, 139, 250, 0.22);
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] > ol > li::before,
+.part-body[id$="-theory"] .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] ol.theory-ordered-list > li::before {
+    content: counter(theory-step);
+    box-sizing: border-box;
+    position: absolute;
+    left: 11px;
+    top: 9px;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: rgba(167, 139, 250, 0.12);
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    color: #c4b5fd;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Styled Key-Point Bullet Lists inside Theory */
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip),
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] ul.theory-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 8px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] ul.theory-list > li {
+    position: relative;
+    margin: 0;
+    padding: 8px 12px 8px 26px;
+    background: rgba(255, 255, 255, 0.016);
+    border: 1px solid rgba(255, 255, 255, 0.048);
+    border-left: 2px solid rgba(56, 189, 248, 0.38);
+    border-radius: 0 6px 6px 0;
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.58;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] ul.theory-list > li:hover {
+    background: rgba(56, 189, 248, 0.045);
+    border-color: rgba(56, 189, 248, 0.2);
+    border-left-color: #38bdf8;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] ul.theory-list > li::before {
+    content: "\25B8";
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    color: #38bdf8;
+    font-size: 13px;
+    line-height: 1.58;
+}
+
+/* Keep nested lists inside theory list items clean & compact */
+.part-body[id$="-theory"] li > ol,
+.part-body[id$="-theory"] li > ul {
+    margin: 6px 0 2px;
+    padding-left: 20px;
+    list-style: disc;
+    display: block;
+}
+
+.part-body[id$="-theory"] li > ol {
+    list-style: decimal;
+}
+
+.part-body[id$="-theory"] li > ol > li,
+.part-body[id$="-theory"] li > ul > li {
+    padding: 2px 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    font-size: 14.5px;
+}
+
+.part-body[id$="-theory"] li > ol > li::before,
+.part-body[id$="-theory"] li > ul > li::before {
+    content: none;
+}
+
+/* Crisp lead-in bold terms inside theory lists */
+.part-body[id$="-theory"] li > strong:first-child {
+    color: #f8fafc;
+}
+
+/* Refined ASCII traces & meta-strip pills inside Theory */
+.part-section:has(.ind-theory) .ascii,
+.part-body[id$="-theory"] .ascii {
+    margin: 10px 0 12px;
+    padding: 11px 14px;
+    font-size: 12.5px;
+    line-height: 1.58;
+    color: #cbd5e1;
+    background: linear-gradient(180deg, rgba(11, 15, 22, 0.92) 0%, rgba(8, 10, 14, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    border-left: 3px solid rgba(56, 189, 248, 0.5);
+    border-radius: 0 7px 7px 0;
+}
+
+.part-section:has(.ind-theory) .meta-strip,
+.part-body[id$="-theory"] .meta-strip {
+    margin: 0 0 14px;
+    gap: 8px;
+}
+
+.part-section:has(.ind-theory) .meta-strip li,
+.part-body[id$="-theory"] .meta-strip li {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    background: rgba(167, 139, 250, 0.055);
+    border: 1px solid rgba(167, 139, 250, 0.18);
+}
+
+@media (max-width: 720px) {
+    .part-section:has(.ind-theory) > .part-body,
+    .part-body[id$="-theory"] {
+        margin-left: 2px;
+        padding: 10px 6px 8px 12px;
+    }
+
+    .theory-block-body {
+        padding: 10px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li,
+    .part-body[id$="-theory"] > ol > li,
+    .part-body[id$="-theory"] .theory-block-body > ol > li {
+        padding: 8px 10px 8px 38px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li::before,
+    .part-body[id$="-theory"] > ol > li::before,
+    .part-body[id$="-theory"] .theory-block-body > ol > li::before {
+        left: 9px;
+        top: 8px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1705,12 +2049,116 @@ Then append this block to the very bottom of `<slug>-study.js` (after `mountViz`
         });
     });
 
+    // 4b. Group Theory subheadings (h3/h4) into sleek collapsible .theory-block concept cards
+    const theoryBlocks = [];
+
+    const setTheoryBlockOpen = (entry, open) => {
+        entry.el.classList.toggle("is-theory-collapsed", !open);
+        entry.head.setAttribute("aria-expanded", String(open));
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Collapse sub-section" : "Expand sub-section";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    const theoryBodies = new Set([
+        ...document.querySelectorAll('.part-section:has(.ind-theory) > .part-body'),
+        ...document.querySelectorAll('.part-body[id$="-theory"]'),
+    ]);
+
+    theoryBodies.forEach((partBody) => {
+        const hasH3 = Boolean(partBody.querySelector(":scope > h3"));
+        const hasH4 = Boolean(partBody.querySelector(":scope > h4"));
+        const headingTag = hasH3 ? "H3" : hasH4 ? "H4" : null;
+        if (!headingTag) return;
+
+        const children = [...partBody.children];
+        let i = 0;
+        while (i < children.length) {
+            const node = children[i];
+            if (node.tagName !== headingTag) {
+                i++;
+                continue;
+            }
+
+            const block = document.createElement("div");
+            block.className = "theory-block";
+
+            const head = document.createElement("div");
+            head.className = "theory-block-head";
+            head.setAttribute("role", "button");
+            head.setAttribute("tabindex", "0");
+            head.setAttribute("aria-expanded", "true");
+
+            const pip = document.createElement("span");
+            pip.className = "theory-block-pip";
+            pip.setAttribute("aria-hidden", "true");
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "theory-block-toggle";
+            btn.setAttribute("aria-expanded", "true");
+            btn.setAttribute("aria-label", "Collapse sub-section");
+            btn.title = "Collapse sub-section";
+            btn.innerHTML = TOGGLE_SVG;
+
+            const body = document.createElement("div");
+            body.className = "theory-block-body";
+
+            const bodyNodes = [];
+            let j = i + 1;
+            while (j < children.length && children[j].tagName !== headingTag) {
+                bodyNodes.push(children[j]);
+                j++;
+            }
+
+            node.before(block);
+            head.append(pip, node, btn);
+            body.append(...bodyNodes);
+            block.append(head, body);
+
+            const entry = { el: block, head, body, btn };
+            body.addEventListener("beforematch", () => setTheoryBlockOpen(entry, true));
+            setTheoryBlockOpen(entry, true);
+            theoryBlocks.push(entry);
+
+            const toggleBlock = () => {
+                setTheoryBlockOpen(entry, block.classList.contains("is-theory-collapsed"));
+            };
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleBlock();
+            });
+
+            head.addEventListener("click", (e) => {
+                if (e.target.closest(".theory-block-toggle") || e.target.closest(".headerlink")) return;
+                toggleBlock();
+            });
+
+            head.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleBlock();
+                }
+            });
+
+            i = j;
+        }
+    });
+
     // 5. Sync with toolbar Expand All / Collapse All and #hash deep links
     document.addEventListener("click", (e) => {
         const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
         if (action === "expand-all") {
             codeBlocks.forEach((entry) => setCodeOpen(entry, true));
             vizBlocks.forEach((entry) => setVizOpen(entry, true));
+            theoryBlocks.forEach((entry) => setTheoryBlockOpen(entry, true));
         } else if (action === "collapse-all") {
             codeBlocks.forEach((entry) => setCodeOpen(entry, false));
             vizBlocks.forEach((entry) => setVizOpen(entry, false));
@@ -1730,6 +2178,10 @@ Then append this block to the very bottom of `<slug>-study.js` (after `mountViz`
             (entry) => entry.el === target || entry.body.contains(target)
         );
         if (vizEntry) setVizOpen(vizEntry, true);
+        const theoryEntry = theoryBlocks.find(
+            (entry) => entry.el === target || entry.el.contains(target) || entry.body.contains(target)
+        );
+        if (theoryEntry) setTheoryBlockOpen(theoryEntry, true);
     };
     openHashLeaf();
     window.addEventListener("hashchange", openHashLeaf);

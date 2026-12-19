@@ -1733,12 +1733,116 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
         });
     });
 
+    // 4b. Group Theory subheadings (h3/h4) into sleek collapsible .theory-block concept cards
+    const theoryBlocks = [];
+
+    const setTheoryBlockOpen = (entry, open) => {
+        entry.el.classList.toggle("is-theory-collapsed", !open);
+        entry.head.setAttribute("aria-expanded", String(open));
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Collapse sub-section" : "Expand sub-section";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    const theoryBodies = new Set([
+        ...document.querySelectorAll('.part-section:has(.ind-theory) > .part-body'),
+        ...document.querySelectorAll('.part-body[id$="-theory"]'),
+    ]);
+
+    theoryBodies.forEach((partBody) => {
+        const hasH3 = Boolean(partBody.querySelector(":scope > h3"));
+        const hasH4 = Boolean(partBody.querySelector(":scope > h4"));
+        const headingTag = hasH3 ? "H3" : hasH4 ? "H4" : null;
+        if (!headingTag) return;
+
+        const children = [...partBody.children];
+        let i = 0;
+        while (i < children.length) {
+            const node = children[i];
+            if (node.tagName !== headingTag) {
+                i++;
+                continue;
+            }
+
+            const block = document.createElement("div");
+            block.className = "theory-block";
+
+            const head = document.createElement("div");
+            head.className = "theory-block-head";
+            head.setAttribute("role", "button");
+            head.setAttribute("tabindex", "0");
+            head.setAttribute("aria-expanded", "true");
+
+            const pip = document.createElement("span");
+            pip.className = "theory-block-pip";
+            pip.setAttribute("aria-hidden", "true");
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "theory-block-toggle";
+            btn.setAttribute("aria-expanded", "true");
+            btn.setAttribute("aria-label", "Collapse sub-section");
+            btn.title = "Collapse sub-section";
+            btn.innerHTML = TOGGLE_SVG;
+
+            const body = document.createElement("div");
+            body.className = "theory-block-body";
+
+            const bodyNodes = [];
+            let j = i + 1;
+            while (j < children.length && children[j].tagName !== headingTag) {
+                bodyNodes.push(children[j]);
+                j++;
+            }
+
+            node.before(block);
+            head.append(pip, node, btn);
+            body.append(...bodyNodes);
+            block.append(head, body);
+
+            const entry = { el: block, head, body, btn };
+            body.addEventListener("beforematch", () => setTheoryBlockOpen(entry, true));
+            setTheoryBlockOpen(entry, true);
+            theoryBlocks.push(entry);
+
+            const toggleBlock = () => {
+                setTheoryBlockOpen(entry, block.classList.contains("is-theory-collapsed"));
+            };
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleBlock();
+            });
+
+            head.addEventListener("click", (e) => {
+                if (e.target.closest(".theory-block-toggle") || e.target.closest(".headerlink")) return;
+                toggleBlock();
+            });
+
+            head.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleBlock();
+                }
+            });
+
+            i = j;
+        }
+    });
+
     // 5. Sync with toolbar Expand All / Collapse All and #hash deep links
     document.addEventListener("click", (e) => {
         const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
         if (action === "expand-all") {
             codeBlocks.forEach((entry) => setCodeOpen(entry, true));
             vizBlocks.forEach((entry) => setVizOpen(entry, true));
+            theoryBlocks.forEach((entry) => setTheoryBlockOpen(entry, true));
         } else if (action === "collapse-all") {
             codeBlocks.forEach((entry) => setCodeOpen(entry, false));
             vizBlocks.forEach((entry) => setVizOpen(entry, false));
@@ -1758,6 +1862,10 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
             (entry) => entry.el === target || entry.body.contains(target)
         );
         if (vizEntry) setVizOpen(vizEntry, true);
+        const theoryEntry = theoryBlocks.find(
+            (entry) => entry.el === target || entry.el.contains(target) || entry.body.contains(target)
+        );
+        if (theoryEntry) setTheoryBlockOpen(theoryEntry, true);
     };
     openHashLeaf();
     window.addEventListener("hashchange", openHashLeaf);
