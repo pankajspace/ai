@@ -1,0 +1,13 @@
+model_list:
+  - model_name: mesh-mini              # the name your apps use
+    litellm_params:
+      model: openai/gpt-5.4-mini       # the real model behind it
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: mesh-nano
+    litellm_params:
+      model: openai/gpt-5.4-nano
+      api_key: os.environ/OPENAI_API_KEY
+general_settings:
+  master_key: sk-mesh-lab-1234         # the only key your apps ever see
+litellm_settings:
+  callbacks: ["langfuse_otel"]         # send every request to Langfuse as a trace

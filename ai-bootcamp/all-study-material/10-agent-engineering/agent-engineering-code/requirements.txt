@@ -1,0 +1,10 @@
+# Agent Engineering — Lab Code
+
+# Packages for the concept scripts and lab. Install once inside the virtual environment:
+#   uv venv && uv pip install -r requirements.txt
+
+tiktoken>=0.9              # count tokens offline (concepts/c1)
+openai>=2.0                # OpenAI SDK, also used against the LiteLLM gateway
+anthropic>=0.70            # Anthropic SDK for the caching experiment (lab/04)
+litellm[proxy]>=1.80       # the LLM gateway used in the lab
+python-dotenv>=1.0         # load keys from .env
