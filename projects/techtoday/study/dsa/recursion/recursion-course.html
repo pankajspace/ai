@@ -207,7 +207,7 @@ console.log(countLayers([[[[]]]]));  // 4
     <p class="worked-q">Compute Factorial of a Non-Negative Integer</p>
 <div class="ascii">Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 (with 0! = 1).
 Example: n = 5 -&gt; 120</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q1-1-recursive-definition" class="theory-subheading">1. Recursive Definition <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q1-1-recursive-definition" title="Permanent link">#</a></h4>
+<h4 id="1-what-is-recursion-and-self-similarity-q1-1-recursive-definition" class="theory-subheading">1. Recursive Definition<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q1-1-recursive-definition" title="Permanent link">#</a></h4>
 <p>Directly translates the mathematical recurrence <code>fact(n) = n * fact(n - 1)</code> with base case <code>fact(0) = 1</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -241,7 +241,7 @@ console.log(factorialRecursive(5));  // 120
 // Space Complexity: O(N) - call stack grows to depth N.
 </code></pre></div>
 </div>
-<h4 id="1-what-is-recursion-and-self-similarity-q1-2-iterative-loop-baseline" class="theory-subheading">2. Iterative Loop Baseline <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q1-2-iterative-loop-baseline" title="Permanent link">#</a></h4>
+<h4 id="1-what-is-recursion-and-self-similarity-q1-2-iterative-loop-baseline" class="theory-subheading">2. Iterative Loop Baseline<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q1-2-iterative-loop-baseline" title="Permanent link">#</a></h4>
 <p>Replaces the call stack with a single running product variable <code>result</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -284,7 +284,7 @@ console.log(factorialIterative(5));  // 120
     <p class="worked-q">Sum the Digits of a Positive Integer</p>
 <div class="ascii">Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
 Example: n = 4729 -&gt; 4 + 7 + 2 + 9 = 22</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" class="theory-subheading">1. Peel Last Digit Recursively <span class="sol-complexity">T(log10 N), S(log10 N)</span><a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" title="Permanent link">#</a></h4>
+<h4 id="1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" class="theory-subheading">1. Peel Last Digit Recursively<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" title="Permanent link">#</a></h4>
 <p>Uses <code>n % 10</code> to peel off the rightmost digit and <code>n // 10</code> to shrink the number by one digit on every call.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -326,7 +326,7 @@ console.log(sumDigits(4729));  // 22
 <div class="ascii">Given a nested list containing integers and arbitrary sublists, count how many times
 target appears at any depth.
 Example: nested = [1, [2, [1, 3], 1], 4], target = 1 -&gt; 3</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q3-1-self-similar-element-dispatch" class="theory-subheading">1. Self-Similar Element Dispatch <span class="sol-complexity">T(N), S(D)</span><a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q3-1-self-similar-element-dispatch" title="Permanent link">#</a></h4>
+<h4 id="1-what-is-recursion-and-self-similarity-q3-1-self-similar-element-dispatch" class="theory-subheading">1. Self-Similar Element Dispatch<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q3-1-self-similar-element-dispatch" title="Permanent link">#</a></h4>
 <p>Each element is either a smaller nested list (delegate recursively) or a scalar integer (base check against <code>target</code>).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -373,7 +373,7 @@ console.log(countNested([[], [[5]], 5], 5));          // 2
     <p class="worked-q">Greatest Common Divisor via Euclidean Algorithm (Strict Progress Invariant)</p>
 <div class="ascii">Given two non-negative integers a and b (not both zero), return their greatest common divisor.
 Example: a = 48, b = 18 -&gt; 6</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q4-1-euclidean-remainder-reduction" class="theory-subheading">1. Euclidean Remainder Reduction <span class="sol-complexity">T(log min(a,b)), S(log min(a,b))</span><a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q4-1-euclidean-remainder-reduction" title="Permanent link">#</a></h4>
+<h4 id="1-what-is-recursion-and-self-similarity-q4-1-euclidean-remainder-reduction" class="theory-subheading">1. Euclidean Remainder Reduction<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q4-1-euclidean-remainder-reduction" title="Permanent link">#</a></h4>
 <p>Every recursive call replaces <code>(a, b)</code> with <code>(b, a % b)</code>. Because <code>0 &lt;= a % b &lt; b</code>, the second argument strictly decreases toward the base case <code>b == 0</code>, guaranteeing termination in logarithmic steps.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -516,7 +516,7 @@ console.log(&quot;Result:&quot;, traceStack(3));
     <p class="worked-q">Predict Exact Execution Order Around a Recursive Call</p>
 <div class="ascii">Given countdown_and_up(n), trace what lines execute before vs after the recursive call for n = 3.
 Example: n = 3 -&gt; [&quot;down:3&quot;, &quot;down:2&quot;, &quot;down:1&quot;, &quot;base:0&quot;, &quot;up:1&quot;, &quot;up:2&quot;, &quot;up:3&quot;]</div>
-<h4 id="2-the-call-stack-and-stack-frames-q1-1-recording-winding-and-unwinding-phases" class="theory-subheading">1. Recording Winding and Unwinding Phases <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#2-the-call-stack-and-stack-frames-q1-1-recording-winding-and-unwinding-phases" title="Permanent link">#</a></h4>
+<h4 id="2-the-call-stack-and-stack-frames-q1-1-recording-winding-and-unwinding-phases" class="theory-subheading">1. Recording Winding and Unwinding Phases<a class="headerlink" href="#2-the-call-stack-and-stack-frames-q1-1-recording-winding-and-unwinding-phases" title="Permanent link">#</a></h4>
 <p>Appends before the recursive call (winding order) and after the recursive call (unwinding order) into a shared log list.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -569,7 +569,7 @@ console.log(countdownAndUp(3));
     <p class="worked-q">Measure Maximum Stack Depth Reached by a Recursive Function</p>
 <div class="ascii">Given a nested list containing integers and sublists, compute its maximum nesting depth.
 An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.</div>
-<h4 id="2-the-call-stack-and-stack-frames-q2-1-recursive-depth-tracking" class="theory-subheading">1. Recursive Depth Tracking <span class="sol-complexity">T(N), S(D)</span><a class="headerlink" href="#2-the-call-stack-and-stack-frames-q2-1-recursive-depth-tracking" title="Permanent link">#</a></h4>
+<h4 id="2-the-call-stack-and-stack-frames-q2-1-recursive-depth-tracking" class="theory-subheading">1. Recursive Depth Tracking<a class="headerlink" href="#2-the-call-stack-and-stack-frames-q2-1-recursive-depth-tracking" title="Permanent link">#</a></h4>
 <p>Each frame asks every nested sublist for its depth, takes the maximum, and adds <code>1</code> for the current list level.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -617,7 +617,7 @@ console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
 <div class="ascii">Demonstrate that reassigning a local variable `x` inside a child frame does NOT overwrite
 `x` inside its paused parent frame when control returns upward.
 Example: isolate_trace(3) -&gt; [&quot;enter:3&quot;, &quot;enter:2&quot;, &quot;enter:1&quot;, &quot;exit:1&quot;, &quot;exit:2&quot;, &quot;exit:3&quot;]</div>
-<h4 id="2-the-call-stack-and-stack-frames-q3-1-per-frame-local-copy-proof" class="theory-subheading">1. Per-Frame Local Copy Proof <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#2-the-call-stack-and-stack-frames-q3-1-per-frame-local-copy-proof" title="Permanent link">#</a></h4>
+<h4 id="2-the-call-stack-and-stack-frames-q3-1-per-frame-local-copy-proof" class="theory-subheading">1. Per-Frame Local Copy Proof<a class="headerlink" href="#2-the-call-stack-and-stack-frames-q3-1-per-frame-local-copy-proof" title="Permanent link">#</a></h4>
 <p>Mutates a local variable <code>local_tag</code> inside every call and logs it before and after recursing, proving each stack frame preserves its own private bindings.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -666,7 +666,7 @@ console.log(isolateTrace(3));
 <div class="ascii">Given a nested dictionary representing a folder tree (integers = file sizes, dicts = subfolders),
 compute total size while raising a clear ValueError if nesting exceeds max_depth.
 Example: {&quot;a&quot;: 10, &quot;sub&quot;: {&quot;b&quot;: 20}}, max_depth = 3 -&gt; 30</div>
-<h4 id="2-the-call-stack-and-stack-frames-q4-1-depth-guarded-structural-sum" class="theory-subheading">1. Depth-Guarded Structural Sum <span class="sol-complexity">T(N), S(min(D, max_depth))</span><a class="headerlink" href="#2-the-call-stack-and-stack-frames-q4-1-depth-guarded-structural-sum" title="Permanent link">#</a></h4>
+<h4 id="2-the-call-stack-and-stack-frames-q4-1-depth-guarded-structural-sum" class="theory-subheading">1. Depth-Guarded Structural Sum<a class="headerlink" href="#2-the-call-stack-and-stack-frames-q4-1-depth-guarded-structural-sum" title="Permanent link">#</a></h4>
 <p>Tracks <code>depth</code> downward and fails fast with a controlled error before OS/runtime stack overflow can ever happen.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -975,7 +975,7 @@ console.log(&quot;Tree height:&quot;, treeHeight(root));  // Tree height: 3
 <div class="ascii">Move n disks stacked in increasing size from peg A to peg C using helper peg B.
 Rules: move one disk at a time, and never place a larger disk on top of a smaller disk.
 Example: n = 2 -&gt; [&quot;Disk 1: A -&gt; B&quot;, &quot;Disk 2: A -&gt; C&quot;, &quot;Disk 1: B -&gt; C&quot;]</div>
-<h4 id="3-the-leap-of-faith-mental-model-q1-1-leap-of-faith-three-step-recurrence" class="theory-subheading">1. Leap-of-Faith Three-Step Recurrence <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#3-the-leap-of-faith-mental-model-q1-1-leap-of-faith-three-step-recurrence" title="Permanent link">#</a></h4>
+<h4 id="3-the-leap-of-faith-mental-model-q1-1-leap-of-faith-three-step-recurrence" class="theory-subheading">1. Leap-of-Faith Three-Step Recurrence<a class="headerlink" href="#3-the-leap-of-faith-mental-model-q1-1-leap-of-faith-three-step-recurrence" title="Permanent link">#</a></h4>
 <p>Delegates moving <code>n - 1</code> disks twice and performs one direct move for disk <code>n</code>. Total moves equal <code>2^n - 1</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1030,7 +1030,7 @@ console.log(solveHanoi(4).length); // 15
 <div class="ascii">Given a stack (Python list / JS array where the end is the top), reverse its elements in-place
 using only push/pop operations and recursion — no auxiliary arrays or loops.
 Example: [1, 2, 3, 4] (4 on top) -&gt; [4, 3, 2, 1] (1 on top)</div>
-<h4 id="3-the-leap-of-faith-mental-model-q2-1-two-level-leap-of-faith-reverse-insert-at-bottom" class="theory-subheading">1. Two-Level Leap of Faith (Reverse + Insert at Bottom) <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#3-the-leap-of-faith-mental-model-q2-1-two-level-leap-of-faith-reverse-insert-at-bottom" title="Permanent link">#</a></h4>
+<h4 id="3-the-leap-of-faith-mental-model-q2-1-two-level-leap-of-faith-reverse-insert-at-bottom" class="theory-subheading">1. Two-Level Leap of Faith (Reverse + Insert at Bottom)<a class="headerlink" href="#3-the-leap-of-faith-mental-model-q2-1-two-level-leap-of-faith-reverse-insert-at-bottom" title="Permanent link">#</a></h4>
 <p>Pop the top element, trust <code>reverse_stack</code> to reverse the remaining <code>N - 1</code> elements, then trust a helper <code>insert_at_bottom</code> to place the popped element underneath the reversed stack.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1098,7 +1098,7 @@ console.log(s);  // [ 4, 3, 2, 1 ]
 <div class="ascii">Given an unsorted stack (end = top), sort it in ascending order (largest on top) using
 only push/pop and recursion — no loops or auxiliary arrays.
 Example: [3, 1, 4, 2] -&gt; [1, 2, 3, 4]</div>
-<h4 id="3-the-leap-of-faith-mental-model-q3-1-recursive-sort-sorted-insert-helper" class="theory-subheading">1. Recursive Sort + Sorted-Insert Helper <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#3-the-leap-of-faith-mental-model-q3-1-recursive-sort-sorted-insert-helper" title="Permanent link">#</a></h4>
+<h4 id="3-the-leap-of-faith-mental-model-q3-1-recursive-sort-sorted-insert-helper" class="theory-subheading">1. Recursive Sort + Sorted-Insert Helper<a class="headerlink" href="#3-the-leap-of-faith-mental-model-q3-1-recursive-sort-sorted-insert-helper" title="Permanent link">#</a></h4>
 <p>Pop <code>top</code>, trust <code>sort_stack</code> to sort the remaining <code>N - 1</code> items, and trust <code>insert_sorted</code> to slide <code>top</code> into its exact sorted slot.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1406,7 +1406,7 @@ subsetDecisionTree(&quot;ab&quot;);
     <p class="worked-q">Generate All Binary Strings of Length N (Decision Tree Mental Model)</p>
 <div class="ascii">Given an integer n, return all binary strings of length n in lexicographical order.
 Example: n = 2 -&gt; [&quot;00&quot;, &quot;01&quot;, &quot;10&quot;, &quot;11&quot;]</div>
-<h4 id="4-four-ways-to-visualize-recursion-q1-1-decision-tree-exploration-choose-0-or-1-t-n-2-n-s-n" class="theory-subheading">1. Decision Tree Exploration (Choose <code>&#x27;0&#x27;</code> or <code>&#x27;1&#x27;</code>) **T(N * 2^N), S(N)**<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q1-1-decision-tree-exploration-choose-0-or-1-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q1-1-decision-tree-exploration-choose-0-or-1-t-n-2-n-s-n" class="theory-subheading">1. Decision Tree Exploration (Choose <code>&#x27;0&#x27;</code> or <code>&#x27;1&#x27;</code>)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q1-1-decision-tree-exploration-choose-0-or-1-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Each node holds the prefix built so far; each level branches left on <code>&#x27;0&#x27;</code> and right on <code>&#x27;1&#x27;</code>, collecting answers at depth <code>n</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1465,7 +1465,7 @@ console.log(binaryStrings(3));  // [ &#x27;000&#x27;, &#x27;001&#x27;, &#x27;010
 <div class="ascii">You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
 Return the number of distinct ways to reach the top.
 Example: n = 4 -&gt; 5 (1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2)</div>
-<h4 id="4-four-ways-to-visualize-recursion-q2-1-pure-recursion-tree" class="theory-subheading">1. Pure Recursion Tree <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#4-four-ways-to-visualize-recursion-q2-1-pure-recursion-tree" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q2-1-pure-recursion-tree" class="theory-subheading">1. Pure Recursion Tree<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q2-1-pure-recursion-tree" title="Permanent link">#</a></h4>
 <p>Visualizes each state <code>ways(k)</code> branching into <code>ways(k - 1)</code> and <code>ways(k - 2)</code> — making overlapping subproblems immediately visible.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1497,7 +1497,7 @@ console.log(climbStairsRec(5));  // 8
 // Space Complexity: O(N) - stack depth N.
 </code></pre></div>
 </div>
-<h4 id="4-four-ways-to-visualize-recursion-q2-2-memoized-recursion-dag" class="theory-subheading">2. Memoized Recursion DAG <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-four-ways-to-visualize-recursion-q2-2-memoized-recursion-dag" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q2-2-memoized-recursion-dag" class="theory-subheading">2. Memoized Recursion DAG<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q2-2-memoized-recursion-dag" title="Permanent link">#</a></h4>
 <p>Caches each computed node in the recursion tree so every state <code>0..n</code> is solved at most once.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1543,7 +1543,7 @@ console.log(climbStairsMemo(10));  // 89
     <p class="worked-q">Check If Integer Is a Power of Two (Call Stack Boxes Lens)</p>
 <div class="ascii">Given an integer n, return True if n is a power of two (n == 2^k for some k &gt;= 0), else False.
 Example: n = 16 -&gt; True; n = 12 -&gt; False; n = 0 -&gt; False</div>
-<h4 id="4-four-ways-to-visualize-recursion-q3-1-linear-halving-chain" class="theory-subheading">1. Linear Halving Chain <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-1-linear-halving-chain" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q3-1-linear-halving-chain" class="theory-subheading">1. Linear Halving Chain<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-1-linear-halving-chain" title="Permanent link">#</a></h4>
 <p>A single straight Call Stack Box chain divides <code>n</code> by <code>2</code> until hitting <code>1</code> (True) or an odd number / <code>&lt;= 0</code> (False).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1588,7 +1588,7 @@ console.log(isPowerOfTwo(0));   // false
 <div class="ascii">Given a non-empty array of integers arr, compute the product of all elements by peeling
 arr[i] off the front and trusting the box-reduced suffix product(arr, i + 1).
 Example: arr = [2, 3, 4, 5] -&gt; 120</div>
-<h4 id="4-four-ways-to-visualize-recursion-q4-1-box-reduction-head-suffix-product" class="theory-subheading">1. Box-Reduction Head + Suffix Product <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-1-box-reduction-head-suffix-product" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q4-1-box-reduction-head-suffix-product" class="theory-subheading">1. Box-Reduction Head + Suffix Product<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-1-box-reduction-head-suffix-product" title="Permanent link">#</a></h4>
 <p>Separates index <code>i</code> from the trusted black box <code>arr[i+1:]</code> with empty-suffix identity <code>1</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1894,7 +1894,7 @@ console.log(countSubsetSum([2, 3, 5, 6], 0, 8));   // 2
     <p class="worked-q">Power Function <code>x^n</code> (Integer Exponent, Including Negative Exponents)</p>
 <div class="ascii">Compute x raised to the integer power n (x^n), supporting positive, zero, and negative n.
 Example: x = 2.0, n = 10 -&gt; 1024.0; x = 2.0, n = -2 -&gt; 0.25</div>
-<h4 id="5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" class="theory-subheading">1. Linear Reduction <code>x * pow(x, n - 1)</code> <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" title="Permanent link">#</a></h4>
+<h4 id="5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" class="theory-subheading">1. Linear Reduction <code>x * pow(x, n - 1)</code><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" title="Permanent link">#</a></h4>
 <p>Shrinks <code>n</code> by <code>1</code> on each call — works for small <code>n</code> but overflows the stack for large <code>n</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1929,7 +1929,7 @@ console.log(powerLinear(2, -2));  // 0.25
 // Space Complexity: O(|N|) - call stack grows linearly with |N|.
 </code></pre></div>
 </div>
-<h4 id="5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" class="theory-subheading">2. Halving Reduction (Binary Exponentiation) <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" title="Permanent link">#</a></h4>
+<h4 id="5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" class="theory-subheading">2. Halving Reduction (Binary Exponentiation)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" title="Permanent link">#</a></h4>
 <p>Shrinks <code>n</code> by <strong>half</strong> on every call: compute <code>half = pow(x, n // 2)</code> once, then square it (multiplying by <code>x</code> if <code>n</code> is odd).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1975,7 +1975,7 @@ console.log(fastPow(2, -2));  // 0.25
 <div class="ascii">n people numbered 0..n-1 stand in a circle. Starting at 0, every k-th person is eliminated
 until only one person remains. Return the 0-based index of the survivor.
 Example: n = 5, k = 2 -&gt; 2 (eliminations: 1, 3, 0, 4 -&gt; survivor 2)</div>
-<h4 id="5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" class="theory-subheading">1. Index-Shift Recurrence via 5-Step Blueprint <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" title="Permanent link">#</a></h4>
+<h4 id="5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" class="theory-subheading">1. Index-Shift Recurrence via 5-Step Blueprint<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" title="Permanent link">#</a></h4>
 <p>After eliminating 1 person from a circle of <code>n</code>, <code>n - 1</code> people remain in an identical circle whose starting position shifted by <code>k</code>. By the Leap of Faith, shifting <code>josephus(n - 1, k)</code> forward by <code>k</code> (mod <code>n</code>) maps the smaller circle&#x27;s survivor back to the original circle!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2017,7 +2017,7 @@ console.log(josephus(7, 3));  // 3
 <div class="ascii">Given a non-negative integer n, count how many &#x27;0&#x27; digits appear in its decimal form.
 Watch the tricky edge case: n = 0 itself has ONE zero digit (not zero!).
 Example: n = 10205 -&gt; 2; n = 0 -&gt; 1</div>
-<h4 id="5-how-to-approach-any-recursion-problem-q3-1-wrapper-single-digit-base-case-n-10" class="theory-subheading">1. Wrapper + Single-Digit Base Case (<code>n &lt; 10</code>) <span class="sol-complexity">T(log10 N), S(log10 N)</span><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q3-1-wrapper-single-digit-base-case-n-10" title="Permanent link">#</a></h4>
+<h4 id="5-how-to-approach-any-recursion-problem-q3-1-wrapper-single-digit-base-case-n-10" class="theory-subheading">1. Wrapper + Single-Digit Base Case (<code>n &lt; 10</code>)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q3-1-wrapper-single-digit-base-case-n-10" title="Permanent link">#</a></h4>
 <p>Checking <code>if n &lt; 10: return 1 if n == 0 else 0</code> cleanly handles BOTH <code>n = 0</code> at the top level and terminating recursion without falsely counting leading zero <code>0 // 10</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2169,7 +2169,7 @@ console.log(&quot;Post-work (up): &quot;, b);  // Post-work (up):  [ 1, 2, 3, 4 
 (a) the FIRST index of target (using pre-work before recursing), and
 (b) the LAST index of target (using post-work after recursing). Return -1 if absent.
 Example: arr = [4, 2, 7, 2, 9, 2], target = 2 -&gt; first = 1, last = 5</div>
-<h4 id="6-linear-recursion-pre-vs-post-work-q1-1-pre-work-check-for-first-occurrence" class="theory-subheading">1. Pre-Work Check for First Occurrence <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q1-1-pre-work-check-for-first-occurrence" title="Permanent link">#</a></h4>
+<h4 id="6-linear-recursion-pre-vs-post-work-q1-1-pre-work-check-for-first-occurrence" class="theory-subheading">1. Pre-Work Check for First Occurrence<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q1-1-pre-work-check-for-first-occurrence" title="Permanent link">#</a></h4>
 <p>Inspects <code>arr[i]</code> <em>before</em> recursing so the leftmost match short-circuits immediately.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2205,7 +2205,7 @@ console.log(firstIndex([4, 2, 7, 2, 9, 2], 5));  // -1
 // Space Complexity: O(N) - recursion stack depth up to N.
 </code></pre></div>
 </div>
-<h4 id="6-linear-recursion-pre-vs-post-work-q1-2-post-work-check-for-last-occurrence" class="theory-subheading">2. Post-Work Check for Last Occurrence <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q1-2-post-work-check-for-last-occurrence" title="Permanent link">#</a></h4>
+<h4 id="6-linear-recursion-pre-vs-post-work-q1-2-post-work-check-for-last-occurrence" class="theory-subheading">2. Post-Work Check for Last Occurrence<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q1-2-post-work-check-for-last-occurrence" title="Permanent link">#</a></h4>
 <p>Dives to the end of the array <em>first</em>; during unwinding, the deeper match wins over any earlier match.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2251,7 +2251,7 @@ console.log(lastIndex([4, 2, 7, 2, 9, 2], 5));  // -1
     <p class="worked-q">Convert a Positive Integer to Binary String</p>
 <div class="ascii">Given a positive integer n, return its binary representation as a string using recursion.
 Example: n = 13 -&gt; &quot;1101&quot;</div>
-<h4 id="6-linear-recursion-pre-vs-post-work-q2-1-post-work-remainder-assembly" class="theory-subheading">1. Post-Work Remainder Assembly <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q2-1-post-work-remainder-assembly" title="Permanent link">#</a></h4>
+<h4 id="6-linear-recursion-pre-vs-post-work-q2-1-post-work-remainder-assembly" class="theory-subheading">1. Post-Work Remainder Assembly<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q2-1-post-work-remainder-assembly" title="Permanent link">#</a></h4>
 <p>Repeatedly divides <code>n // 2</code> on the way down so the most significant bit is produced first, then appends <code>str(n % 2)</code> during post-work unwind.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2292,7 +2292,7 @@ console.log(toBinary(13));  // 1101
 <div class="ascii">Given a positive integer n, build the mirror sequence descending from n to 1 and ascending
 back from 1 to n in a single recursive pass.
 Example: n = 3 -&gt; [3, 2, 1, 1, 2, 3]</div>
-<h4 id="6-linear-recursion-pre-vs-post-work-q3-1-sandwich-work-around-one-recursive-call" class="theory-subheading">1. Sandwich Work Around One Recursive Call <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q3-1-sandwich-work-around-one-recursive-call" title="Permanent link">#</a></h4>
+<h4 id="6-linear-recursion-pre-vs-post-work-q3-1-sandwich-work-around-one-recursive-call" class="theory-subheading">1. Sandwich Work Around One Recursive Call<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q3-1-sandwich-work-around-one-recursive-call" title="Permanent link">#</a></h4>
 <p>Appends <code>n</code> on descent (Pre-Work), recurses to <code>n - 1</code>, and appends <code>n</code> again on unwind (Post-Work).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2340,7 +2340,7 @@ console.log(mirrorSeq(1));  // [ 1, 1 ]
 <div class="ascii">Given the head of a singly linked list, return an array of its values in reverse order
 WITHOUT reversing any next pointers.
 Example: 10 -&gt; 20 -&gt; 30 -&gt; None  ==&gt;  [30, 20, 10]</div>
-<h4 id="6-linear-recursion-pre-vs-post-work-q4-1-post-work-list-unwind" class="theory-subheading">1. Post-Work List Unwind <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q4-1-post-work-list-unwind" title="Permanent link">#</a></h4>
+<h4 id="6-linear-recursion-pre-vs-post-work-q4-1-post-work-list-unwind" class="theory-subheading">1. Post-Work List Unwind<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q4-1-post-work-list-unwind" title="Permanent link">#</a></h4>
 <p>Dives to <code>None</code> first, then appends <code>node.val</code> while unwinding — yielding exact reverse order without touching <code>.next</code> pointers!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2487,7 +2487,7 @@ console.log(&quot;Bottom-up:&quot;, sumBottomUp(5));  // Bottom-up: 15
     <p class="worked-q">Maximum Element in an Array (Top-Down vs Bottom-Up)</p>
 <div class="ascii">Given a non-empty array of integers arr, return its maximum value using recursion.
 Example: arr = [3, 9, 2, 14, 6] -&gt; 14</div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q1-1-parameterized-top-down-accumulator" class="theory-subheading">1. Parameterized (Top-Down Accumulator) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q1-1-parameterized-top-down-accumulator" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q1-1-parameterized-top-down-accumulator" class="theory-subheading">1. Parameterized (Top-Down Accumulator)<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q1-1-parameterized-top-down-accumulator" title="Permanent link">#</a></h4>
 <p>Carries <code>best_so_far</code> downward as a parameter; when <code>i == len(arr)</code>, <code>best_so_far</code> is the final answer.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2521,7 +2521,7 @@ console.log(maxTopDown([-8, -3, -10]));     // -3
 // Space Complexity: O(N) - stack depth N.
 </code></pre></div>
 </div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q1-2-functional-bottom-up-return" class="theory-subheading">2. Functional (Bottom-Up Return) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q1-2-functional-bottom-up-return" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q1-2-functional-bottom-up-return" class="theory-subheading">2. Functional (Bottom-Up Return)<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q1-2-functional-bottom-up-return" title="Permanent link">#</a></h4>
 <p>Computes the maximum of the suffix <code>arr[i+1:]</code> via return value, then returns <code>max(arr[i], rest_max)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2562,7 +2562,7 @@ console.log(maxBottomUp([-8, -3, -10]));     // -3
     <p class="worked-q">Reverse an Integer&#x27;s Digits Without Strings</p>
 <div class="ascii">Given a non-negative integer n, return the integer formed by reversing its base-10 digits.
 Example: n = 1234 -&gt; 4321</div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q2-1-top-down-accumulator-shift-acc-10-n-10" class="theory-subheading">1. Top-Down Accumulator Shift (<code>acc * 10 + n % 10</code>) <span class="sol-complexity">T(log10 N), S(log10 N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q2-1-top-down-accumulator-shift-acc-10-n-10" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q2-1-top-down-accumulator-shift-acc-10-n-10" class="theory-subheading">1. Top-Down Accumulator Shift (<code>acc * 10 + n % 10</code>)<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q2-1-top-down-accumulator-shift-acc-10-n-10" title="Permanent link">#</a></h4>
 <p>Notice how cleanly Parameterized recursion solves this: shifting <code>acc</code> left by one decimal place and adding <code>n % 10</code> avoids needing to know how many digits remain!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2601,7 +2601,7 @@ console.log(reverseInt(5070));  // 705
     <p class="worked-q">Collect All Indices Matching Target (Parameterized Accumulator vs Functional List)</p>
 <div class="ascii">Given an array arr and a target value, return all indices where arr[i] == target.
 Example: arr = [5, 2, 7, 2, 9, 2], target = 2 -&gt; [1, 3, 5]</div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q3-1-parameterized-shared-accumulator-o-n" class="theory-subheading">1. Parameterized Shared Accumulator (<code>O(N)</code>) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q3-1-parameterized-shared-accumulator-o-n" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q3-1-parameterized-shared-accumulator-o-n" class="theory-subheading">1. Parameterized Shared Accumulator<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q3-1-parameterized-shared-accumulator-o-n" title="Permanent link">#</a></h4>
 <p>Carries one shared <code>acc</code> list downward so every match appends in <code>O(1)</code> — avoiding repeated list concatenation!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2644,7 +2644,7 @@ console.log(allIndicesParam([5, 2, 7, 2, 9, 2], 2));  // [ 1, 3, 5 ]
 // Space Complexity: O(N) - stack depth N + result array.
 </code></pre></div>
 </div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q3-2-pure-functional-return-assembly" class="theory-subheading">2. Pure Functional Return Assembly <span class="sol-complexity">T(N^2) worst, S(N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q3-2-pure-functional-return-assembly" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q3-2-pure-functional-return-assembly" class="theory-subheading">2. Pure Functional Return Assembly<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q3-2-pure-functional-return-assembly" title="Permanent link">#</a></h4>
 <p>Builds and returns sub-lists upward without mutating any external state — pure, but prepending <code>[i] + rest</code> allocates fresh lists on each match.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2683,7 +2683,7 @@ console.log(allIndicesFunc([5, 2, 7, 2, 9, 2], 2));  // [ 1, 3, 5 ]
 <div class="ascii">Each step i has a cost[i]. Starting at step 0 or 1, you can climb 1 or 2 steps at a time.
 Return the minimum total cost to reach past the last step.
 Example: cost = [10, 15, 20] -&gt; 15 (start at index 1, pay 15, jump 2 to finish)</div>
-<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q4-1-functional-return-min-cost-i-1-line-memoizable" class="theory-subheading">1. Functional Return <code>min_cost(i)</code> (1-Line Memoizable!) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q4-1-functional-return-min-cost-i-1-line-memoizable" title="Permanent link">#</a></h4>
+<h4 id="7-accumulators-and-parameterized-vs-functional-recursion-q4-1-functional-return-min-cost-i-1-line-memoizable" class="theory-subheading">1. Functional Return <code>min_cost(i)</code> (1-Line Memoizable!)<a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-q4-1-functional-return-min-cost-i-1-line-memoizable" title="Permanent link">#</a></h4>
 <p>Because <code>dfs(i)</code> returns the minimum cost <em>from index <code>i</code> to the top</em> with zero running-sum parameter, caching <code>memo[i]</code> works immediately in <code>O(N)</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2824,7 +2824,7 @@ console.log(isPalindrome(&quot;robot&quot;));    // false
     <p class="worked-q">Check Whether a String Is a Palindrome (Slicing vs Two-Pointer Indices)</p>
 <div class="ascii">Given a string s, return True if s reads the same forward and backward, else False.
 Example: s = &quot;madam&quot; -&gt; True; s = &quot;hello&quot; -&gt; False</div>
-<h4 id="8-recursion-on-arrays-and-strings-q1-1-naive-string-slicing" class="theory-subheading">1. Naive String Slicing <span class="sol-complexity">T(N^2), S(N^2)</span><a class="headerlink" href="#8-recursion-on-arrays-and-strings-q1-1-naive-string-slicing" title="Permanent link">#</a></h4>
+<h4 id="8-recursion-on-arrays-and-strings-q1-1-naive-string-slicing" class="theory-subheading">1. Naive String Slicing<a class="headerlink" href="#8-recursion-on-arrays-and-strings-q1-1-naive-string-slicing" title="Permanent link">#</a></h4>
 <p>Readable one-liner, but <code>s[1:-1]</code> allocates a fresh copy of length <code>N - 2, N - 4, ...</code> on every call.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2860,7 +2860,7 @@ console.log(isPalSlice(&quot;hello&quot;));  // false
 // Space Complexity: O(N^2) - copies held across N/2 active frames.
 </code></pre></div>
 </div>
-<h4 id="8-recursion-on-arrays-and-strings-q1-2-two-pointer-index-recursion" class="theory-subheading">2. Two-Pointer Index Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-recursion-on-arrays-and-strings-q1-2-two-pointer-index-recursion" title="Permanent link">#</a></h4>
+<h4 id="8-recursion-on-arrays-and-strings-q1-2-two-pointer-index-recursion" class="theory-subheading">2. Two-Pointer Index Recursion<a class="headerlink" href="#8-recursion-on-arrays-and-strings-q1-2-two-pointer-index-recursion" title="Permanent link">#</a></h4>
 <p>Passes <code>(left, right)</code> indices on the original string — zero allocations, strict <code>O(N)</code> time.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2908,7 +2908,7 @@ console.log(isPalIndices(&quot;hello&quot;));  // false
     <p class="worked-q">Remove All Adjacent Duplicate Characters Recursively (Index + Output Stack)</p>
 <div class="ascii">Given a string s, remove every consecutive duplicate character so only one remains from each run.
 Example: s = &quot;aaabbcddd&quot; -&gt; &quot;abcd&quot;</div>
-<h4 id="8-recursion-on-arrays-and-strings-q2-1-index-driven-recursive-run-compression" class="theory-subheading">1. Index-Driven Recursive Run Compression <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-recursion-on-arrays-and-strings-q2-1-index-driven-recursive-run-compression" title="Permanent link">#</a></h4>
+<h4 id="8-recursion-on-arrays-and-strings-q2-1-index-driven-recursive-run-compression" class="theory-subheading">1. Index-Driven Recursive Run Compression<a class="headerlink" href="#8-recursion-on-arrays-and-strings-q2-1-index-driven-recursive-run-compression" title="Permanent link">#</a></h4>
 <p>Walks index <code>i</code> across <code>s</code> without slicing, appending <code>s[i]</code> to a result list only when it differs from the previous character.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2964,7 +2964,7 @@ console.log(dedupRuns(&quot;a&quot;));          // a
 <div class="ascii">Given an array arr, reverse its elements in-place using two converging index pointers
 (left, right) without allocating any new array.
 Example: [1, 2, 3, 4, 5] -&gt; [5, 4, 3, 2, 1]</div>
-<h4 id="8-recursion-on-arrays-and-strings-q3-1-converging-two-pointer-swap" class="theory-subheading">1. Converging Two-Pointer Swap <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-recursion-on-arrays-and-strings-q3-1-converging-two-pointer-swap" title="Permanent link">#</a></h4>
+<h4 id="8-recursion-on-arrays-and-strings-q3-1-converging-two-pointer-swap" class="theory-subheading">1. Converging Two-Pointer Swap<a class="headerlink" href="#8-recursion-on-arrays-and-strings-q3-1-converging-two-pointer-swap" title="Permanent link">#</a></h4>
 <p>Swaps <code>arr[left]</code> and <code>arr[right]</code> and recurses inward on <code>(left + 1, right - 1)</code> until <code>left &gt;= right</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3008,7 +3008,7 @@ console.log(reverseInPlace(nums));  // [ 5, 4, 3, 2, 1 ]
 <div class="ascii">Given a string s, replace every occurrence of substring &quot;pi&quot; with &quot;3.14&quot; using recursion
 and index pointers (no slicing copies and no built-in .replace()).
 Example: s = &quot;xpipix&quot; -&gt; &quot;x3.143.14x&quot;</div>
-<h4 id="8-recursion-on-arrays-and-strings-q4-1-index-pointer-mutable-output-buffer" class="theory-subheading">1. Index-Pointer + Mutable Output Buffer <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-recursion-on-arrays-and-strings-q4-1-index-pointer-mutable-output-buffer" title="Permanent link">#</a></h4>
+<h4 id="8-recursion-on-arrays-and-strings-q4-1-index-pointer-mutable-output-buffer" class="theory-subheading">1. Index-Pointer + Mutable Output Buffer<a class="headerlink" href="#8-recursion-on-arrays-and-strings-q4-1-index-pointer-mutable-output-buffer" title="Permanent link">#</a></h4>
 <p>Checks <code>s[i:i+2] == &quot;pi&quot;</code> by direct indexing (<code>s[i] == &#x27;p&#x27; and s[i+1] == &#x27;i&#x27;</code>), appends to a buffer, advances by <code>i + 2</code> (or <code>i + 1</code>), and joins once at the end.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3167,7 +3167,7 @@ for (const k of [4, 6, 10]) {
     <p class="worked-q">Fibonacci Numbers — Naive Tree vs Linear Pair Recursion</p>
 <div class="ascii">Compute the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
 Example: n = 7 -&gt; 13</div>
-<h4 id="9-binary-branching-and-recursion-trees-q1-1-naive-binary-branching" class="theory-subheading">1. Naive Binary Branching <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#9-binary-branching-and-recursion-trees-q1-1-naive-binary-branching" title="Permanent link">#</a></h4>
+<h4 id="9-binary-branching-and-recursion-trees-q1-1-naive-binary-branching" class="theory-subheading">1. Naive Binary Branching<a class="headerlink" href="#9-binary-branching-and-recursion-trees-q1-1-naive-binary-branching" title="Permanent link">#</a></h4>
 <p>Directly translates the recurrence with two recursive calls per frame, creating <code>~1.618^N</code> calls.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3199,7 +3199,7 @@ console.log(fibNaive(10));  // 55
 // Space Complexity: O(N) - maximum recursion depth is N.
 </code></pre></div>
 </div>
-<h4 id="9-binary-branching-and-recursion-trees-q1-2-linear-pair-returning-recursion" class="theory-subheading">2. Linear Pair-Returning Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#9-binary-branching-and-recursion-trees-q1-2-linear-pair-returning-recursion" title="Permanent link">#</a></h4>
+<h4 id="9-binary-branching-and-recursion-trees-q1-2-linear-pair-returning-recursion" class="theory-subheading">2. Linear Pair-Returning Recursion<a class="headerlink" href="#9-binary-branching-and-recursion-trees-q1-2-linear-pair-returning-recursion" title="Permanent link">#</a></h4>
 <p>Eliminates binary branching completely by having each call return <strong>both</strong> <code>(F(n), F(n - 1))</code> in one single downward chain!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3251,7 +3251,7 @@ console.log(fibFastRec(30));  // 832040
 <div class="ascii">Starting at (0, 0) in an m x n grid, you can move only Right or Down.
 Count the total unique paths to reach (m - 1, n - 1).
 Example: m = 3, n = 3 -&gt; 6</div>
-<h4 id="9-binary-branching-and-recursion-trees-q2-1-pure-two-branch-grid-recursion" class="theory-subheading">1. Pure Two-Branch Grid Recursion <span class="sol-complexity">T(2^(M+N)), S(M+N)</span><a class="headerlink" href="#9-binary-branching-and-recursion-trees-q2-1-pure-two-branch-grid-recursion" title="Permanent link">#</a></h4>
+<h4 id="9-binary-branching-and-recursion-trees-q2-1-pure-two-branch-grid-recursion" class="theory-subheading">1. Pure Two-Branch Grid Recursion<a class="headerlink" href="#9-binary-branching-and-recursion-trees-q2-1-pure-two-branch-grid-recursion" title="Permanent link">#</a></h4>
 <p>Every cell branches into <code>paths(r + 1, c)</code> (Down) and <code>paths(r, c + 1)</code> (Right), forming a binary recursion tree of depth <code>M + N - 2</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3300,7 +3300,7 @@ console.log(uniquePathsRec(2, 4));  // 4
 <div class="ascii">Tribonacci is defined by T(0) = 0, T(1) = 1, T(2) = 1, and T(n) = T(n-1) + T(n-2) + T(n-3).
 Compare pure 3-way branching O(3^N) against memoized O(N) for n = 7.
 Example: n = 7 -&gt; 24</div>
-<h4 id="9-binary-branching-and-recursion-trees-q3-1-pure-3-way-branching-tree" class="theory-subheading">1. Pure 3-Way Branching Tree <span class="sol-complexity">T(3^N), S(N)</span><a class="headerlink" href="#9-binary-branching-and-recursion-trees-q3-1-pure-3-way-branching-tree" title="Permanent link">#</a></h4>
+<h4 id="9-binary-branching-and-recursion-trees-q3-1-pure-3-way-branching-tree" class="theory-subheading">1. Pure 3-Way Branching Tree<a class="headerlink" href="#9-binary-branching-and-recursion-trees-q3-1-pure-3-way-branching-tree" title="Permanent link">#</a></h4>
 <p>Each frame makes 3 recursive calls (<code>b = 3</code>), causing explosive <code>O(3^N)</code> time while peak call-stack depth remains <code>O(N)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3332,7 +3332,7 @@ console.log(tribonacciNaive(7));  // 24
 // Space Complexity: O(N) - stack height N.
 </code></pre></div>
 </div>
-<h4 id="9-binary-branching-and-recursion-trees-q3-2-memoized-3-way-dag" class="theory-subheading">2. Memoized 3-Way DAG <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#9-binary-branching-and-recursion-trees-q3-2-memoized-3-way-dag" title="Permanent link">#</a></h4>
+<h4 id="9-binary-branching-and-recursion-trees-q3-2-memoized-3-way-dag" class="theory-subheading">2. Memoized 3-Way DAG<a class="headerlink" href="#9-binary-branching-and-recursion-trees-q3-2-memoized-3-way-dag" title="Permanent link">#</a></h4>
 <p>Caches every state <code>0..n</code> so 3-way branching collapses from <code>O(3^N)</code> straight to <code>O(N)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3480,7 +3480,7 @@ console.log(&quot;2*T(n-1)    calls:&quot;, countExp(n));          // 2*T(n-1)  
 (a) Calling helper twice on the same subrange by mistake vs
 (b) Splitting into left half [l..mid] and right half [mid+1..r].
 Example: arr = [5, 1, 9, 3, 7, 2, 8, 4] -&gt; 9</div>
-<h4 id="10-time-and-space-complexity-of-recursion-q1-1-divide-and-conquer-halving-2-t-n-2-o-1" class="theory-subheading">1. Divide-and-Conquer Halving <code>2*T(N/2) + O(1)</code> <span class="sol-complexity">T(N), S(log N)</span><a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q1-1-divide-and-conquer-halving-2-t-n-2-o-1" title="Permanent link">#</a></h4>
+<h4 id="10-time-and-space-complexity-of-recursion-q1-1-divide-and-conquer-halving-2-t-n-2-o-1" class="theory-subheading">1. Divide-and-Conquer Halving <code>2*T(N/2) + O(1)</code><a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q1-1-divide-and-conquer-halving-2-t-n-2-o-1" title="Permanent link">#</a></h4>
 <p>Each call splits the range in half and does <code>O(1)</code> comparison on return. Total nodes across the tree is <code>2N - 1 = O(N)</code>, and tree height is <code>O(log N)</code> — strictly better stack space than linear <code>O(N)</code> recursion!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3526,7 +3526,7 @@ console.log(maxDnc([5, 1, 9, 3, 7, 2, 8, 4]));  // 9
 <div class="ascii">Instrument a branching function T(n) = T(n - 1) + T(n - 2) to measure both
 total calls (Time proxy) and peak simultaneous call stack depth (Space proxy) for n = 5.
 Example: n = 5 -&gt; (value=5, total_calls=15, max_depth=5)</div>
-<h4 id="10-time-and-space-complexity-of-recursion-q2-1-depth-and-call-instrumented-runner" class="theory-subheading">1. Depth-and-Call Instrumented Runner <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q2-1-depth-and-call-instrumented-runner" title="Permanent link">#</a></h4>
+<h4 id="10-time-and-space-complexity-of-recursion-q2-1-depth-and-call-instrumented-runner" class="theory-subheading">1. Depth-and-Call Instrumented Runner<a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q2-1-depth-and-call-instrumented-runner" title="Permanent link">#</a></h4>
 <p>Tracks <code>cur_depth</code> going down and updates <code>max_depth</code> on entry, proving experimentally that <code>max_depth = N</code> even while <code>total_calls</code> grows exponentially.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3582,7 +3582,7 @@ console.log(measureFib(8));  // [ 21, 67, 8 ]
 <div class="ascii">Compute both (a) total recursive nodes visited and (b) total elements copied at leaves
 when generating all subsets of an array of size N.
 Example: N = 4 -&gt; 16 subsets, 31 tree nodes, 32 total copied elements (= N * 2^(N-1) = O(N * 2^N))</div>
-<h4 id="10-time-and-space-complexity-of-recursion-q3-1-leaf-copy-cost-profiler-t-n-2-n-s-n" class="theory-subheading">1. Leaf-Copy Cost Profiler **T(N * 2^N), S(N)**<a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q3-1-leaf-copy-cost-profiler-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="10-time-and-space-complexity-of-recursion-q3-1-leaf-copy-cost-profiler-t-n-2-n-s-n" class="theory-subheading">1. Leaf-Copy Cost Profiler<a class="headerlink" href="#10-time-and-space-complexity-of-recursion-q3-1-leaf-copy-cost-profiler-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Demonstrates why copying <code>path[:]</code> at every leaf adds a factor of <code>N</code> to Time (<code>O(N * 2^N)</code>) while auxiliary stack space stays <code>O(N)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3783,7 +3783,7 @@ console.log(toList(removeVal(fromList([1, 2, 6, 3, 6]), 6)));  // [ 1, 2, 3 ]
     <p class="worked-q">Reverse a Singly Linked List Recursively</p>
 <div class="ascii">Given the head of a singly linked list, reverse the list and return its new head.
 Example: 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; None  ==&gt;  4 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; None</div>
-<h4 id="11-linked-list-recursion-q1-1-post-work-pointer-rewiring" class="theory-subheading">1. Post-Work Pointer Rewiring <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-linked-list-recursion-q1-1-post-work-pointer-rewiring" title="Permanent link">#</a></h4>
+<h4 id="11-linked-list-recursion-q1-1-post-work-pointer-rewiring" class="theory-subheading">1. Post-Work Pointer Rewiring<a class="headerlink" href="#11-linked-list-recursion-q1-1-post-work-pointer-rewiring" title="Permanent link">#</a></h4>
 <p>Trusts <code>reverse_list(head.next)</code> to reverse the tail and return the final <code>new_head</code>, then flips <code>head.next</code>&#x27;s pointer back to <code>head</code> and detaches <code>head.next</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3857,7 +3857,7 @@ console.log(out);  // [ 4, 3, 2, 1 ]
 <div class="ascii">Given heads of two sorted linked lists l1 and l2, merge them into one sorted linked list
 by splicing existing nodes and return the merged head.
 Example: l1 = [1, 3, 5], l2 = [2, 4, 6] -&gt; [1, 2, 3, 4, 5, 6]</div>
-<h4 id="11-linked-list-recursion-q2-1-recursive-head-selection" class="theory-subheading">1. Recursive Head Selection <span class="sol-complexity">T(M + N), S(M + N)</span><a class="headerlink" href="#11-linked-list-recursion-q2-1-recursive-head-selection" title="Permanent link">#</a></h4>
+<h4 id="11-linked-list-recursion-q2-1-recursive-head-selection" class="theory-subheading">1. Recursive Head Selection<a class="headerlink" href="#11-linked-list-recursion-q2-1-recursive-head-selection" title="Permanent link">#</a></h4>
 <p>Whichever head has the smaller value becomes the merged head; its <code>.next</code> is recursively assigned to the merge of the remaining nodes!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -3935,7 +3935,7 @@ console.log(res);  // [ 1, 2, 3, 4, 5, 6 ]
 <div class="ascii">Given a linked list, swap every two adjacent nodes and return the new head
 (rewiring links, not modifying node values).
 Example: 1 -&gt; 2 -&gt; 3 -&gt; 4  ==&gt;  2 -&gt; 1 -&gt; 4 -&gt; 3</div>
-<h4 id="11-linked-list-recursion-q3-1-pair-swap-box-reduction" class="theory-subheading">1. Pair-Swap Box Reduction <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-linked-list-recursion-q3-1-pair-swap-box-reduction" title="Permanent link">#</a></h4>
+<h4 id="11-linked-list-recursion-q3-1-pair-swap-box-reduction" class="theory-subheading">1. Pair-Swap Box Reduction<a class="headerlink" href="#11-linked-list-recursion-q3-1-pair-swap-box-reduction" title="Permanent link">#</a></h4>
 <p>Isolates <code>first = head</code> and <code>second = head.next</code>, trusts <code>swap_pairs(second.next)</code> for the rest of the list, rewires <code>first.next = swapped_rest</code> and <code>second.next = first</code>, and returns <code>second</code> as the new head!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4003,7 +4003,7 @@ console.log(out);  // [ 2, 1, 4, 3 ]
 <div class="ascii">Given the head of a linked list and an integer val, delete every node whose value equals val
 (including possibly the head itself) and return the new head.
 Example: 6 -&gt; 1 -&gt; 6 -&gt; 3 -&gt; 6, val = 6  ==&gt;  1 -&gt; 3</div>
-<h4 id="11-linked-list-recursion-q4-1-post-work-head-next-remove-head-next" class="theory-subheading">1. Post-Work <code>head.next = remove(head.next)</code> <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-linked-list-recursion-q4-1-post-work-head-next-remove-head-next" title="Permanent link">#</a></h4>
+<h4 id="11-linked-list-recursion-q4-1-post-work-head-next-remove-head-next" class="theory-subheading">1. Post-Work <code>head.next = remove(head.next)</code><a class="headerlink" href="#11-linked-list-recursion-q4-1-post-work-head-next-remove-head-next" title="Permanent link">#</a></h4>
 <p>Recursively cleans the tail first, then decides whether to keep <code>head</code> or return <code>head.next</code> — handling head deletion with zero dummy node!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4178,7 +4178,7 @@ console.log(&quot;Post:&quot;, post);  // Post: [ 1, 3, 2, 6, 4 ]
 <div class="ascii">Given the root of a binary tree, return its maximum depth (number of nodes along the longest
 path from root down to the farthest leaf).
 Example: [3, 9, 20, null, null, 15, 7] -&gt; 3</div>
-<h4 id="12-binary-tree-recursion-q1-1-bottom-up-functional-return" class="theory-subheading">1. Bottom-Up Functional Return <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#12-binary-tree-recursion-q1-1-bottom-up-functional-return" title="Permanent link">#</a></h4>
+<h4 id="12-binary-tree-recursion-q1-1-bottom-up-functional-return" class="theory-subheading">1. Bottom-Up Functional Return<a class="headerlink" href="#12-binary-tree-recursion-q1-1-bottom-up-functional-return" title="Permanent link">#</a></h4>
 <p>Each node asks left and right for their heights and returns <code>1 + max(left_h, right_h)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4227,7 +4227,7 @@ console.log(maxDepthBU(null));  // 0
 // Space Complexity: O(H) - recursion depth equals tree height.
 </code></pre></div>
 </div>
-<h4 id="12-binary-tree-recursion-q1-2-top-down-parameterized-depth-passing" class="theory-subheading">2. Top-Down Parameterized Depth Passing <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#12-binary-tree-recursion-q1-2-top-down-parameterized-depth-passing" title="Permanent link">#</a></h4>
+<h4 id="12-binary-tree-recursion-q1-2-top-down-parameterized-depth-passing" class="theory-subheading">2. Top-Down Parameterized Depth Passing<a class="headerlink" href="#12-binary-tree-recursion-q1-2-top-down-parameterized-depth-passing" title="Permanent link">#</a></h4>
 <p>Passes the current <code>depth</code> downward and updates <code>best</code> whenever a node is visited.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4299,7 +4299,7 @@ console.log(maxDepthTD(tree));  // 3
 <div class="ascii">Given a binary tree and an integer target_sum, return True if there exists a root-to-leaf
 path whose node values add up to target_sum.
 Example: tree = [5, 4, 8, 11, null, 13, 4], target = 20 -&gt; True (5 -&gt; 4 -&gt; 11)</div>
-<h4 id="12-binary-tree-recursion-q2-1-top-down-remaining-target-subtraction" class="theory-subheading">1. Top-Down Remaining-Target Subtraction <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#12-binary-tree-recursion-q2-1-top-down-remaining-target-subtraction" title="Permanent link">#</a></h4>
+<h4 id="12-binary-tree-recursion-q2-1-top-down-remaining-target-subtraction" class="theory-subheading">1. Top-Down Remaining-Target Subtraction<a class="headerlink" href="#12-binary-tree-recursion-q2-1-top-down-remaining-target-subtraction" title="Permanent link">#</a></h4>
 <p>Subtracts <code>node.val</code> from <code>rem</code> on the way down. Crucially, checks the base case strictly at a <strong>leaf</strong> (<code>node.left is None and node.right is None</code>), never at a <code>None</code> child!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4362,7 +4362,7 @@ console.log(hasPathSum(t, 9));   // false
 <div class="ascii">Given the root of a binary tree, invert the tree by swapping every node&#x27;s left and right
 subtrees and return the root.
 Example: [4, 2, 7, 1, 3, 6, 9] -&gt; in-order flips from [1,2,3,4,6,7,9] to [9,7,6,4,3,2,1]</div>
-<h4 id="12-binary-tree-recursion-q3-1-recursive-mirror-swap" class="theory-subheading">1. Recursive Mirror Swap <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#12-binary-tree-recursion-q3-1-recursive-mirror-swap" title="Permanent link">#</a></h4>
+<h4 id="12-binary-tree-recursion-q3-1-recursive-mirror-swap" class="theory-subheading">1. Recursive Mirror Swap<a class="headerlink" href="#12-binary-tree-recursion-q3-1-recursive-mirror-swap" title="Permanent link">#</a></h4>
 <p>Trusts <code>invert_tree(node.left)</code> and <code>invert_tree(node.right)</code> to mirror each child subtree, then swaps <code>node.left</code> and <code>node.right</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4439,7 +4439,7 @@ console.log(inorder(invertTree(t)));  // [ 9, 7, 6, 4, 3, 2, 1 ]
 <div class="ascii">Given the root of a binary tree, determine if it is a valid BST where every node in a left
 subtree is strictly less than its ancestors and every right subtree node is strictly greater.
 Example: [5, 1, 7, null, null, 4, 8] -&gt; False (4 is in the right subtree of 5!)</div>
-<h4 id="12-binary-tree-recursion-q4-1-top-down-ancestor-range-propagation" class="theory-subheading">1. Top-Down Ancestor Range Propagation <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#12-binary-tree-recursion-q4-1-top-down-ancestor-range-propagation" title="Permanent link">#</a></h4>
+<h4 id="12-binary-tree-recursion-q4-1-top-down-ancestor-range-propagation" class="theory-subheading">1. Top-Down Ancestor Range Propagation<a class="headerlink" href="#12-binary-tree-recursion-q4-1-top-down-ancestor-range-propagation" title="Permanent link">#</a></h4>
 <p>Simply checking <code>left.val &lt; node.val &lt; right.val</code> is a famous trap! Passing narrowed <code>(low, high)</code> bounds <strong>top-down</strong> catches deep ancestor violations like <code>4 &lt; 5</code> immediately.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4600,7 +4600,7 @@ console.log(binarySearch(nums, 20));  // -1
     <p class="worked-q">Merge Sort — Classic Split-Solve-Combine</p>
 <div class="ascii">Sort an array of integers in ascending order using recursive Merge Sort.
 Example: [38, 27, 43, 3, 9, 82, 10] -&gt; [3, 9, 10, 27, 38, 43, 82]</div>
-<h4 id="13-divide-and-conquer-fundamentals-q1-1-top-down-recursive-merge-sort" class="theory-subheading">1. Top-Down Recursive Merge Sort <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#13-divide-and-conquer-fundamentals-q1-1-top-down-recursive-merge-sort" title="Permanent link">#</a></h4>
+<h4 id="13-divide-and-conquer-fundamentals-q1-1-top-down-recursive-merge-sort" class="theory-subheading">1. Top-Down Recursive Merge Sort<a class="headerlink" href="#13-divide-and-conquer-fundamentals-q1-1-top-down-recursive-merge-sort" title="Permanent link">#</a></h4>
 <p>Splits <code>[lo..hi]</code> at <code>mid</code>, trusts recursive calls to sort left and right halves, and merges two sorted halves in <code>O(N)</code> linear time.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4667,7 +4667,7 @@ console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));  // [ 3, 9, 10, 27, 38, 43, 
 <div class="ascii">Given a sorted array with possible duplicate values and a target, find the leftmost (first)
 index of target using recursive Divide &amp; Conquer, or return -1 if not found.
 Example: arr = [1, 2, 2, 2, 3, 4], target = 2 -&gt; 1</div>
-<h4 id="13-divide-and-conquer-fundamentals-q2-1-recursive-left-bias-binary-search" class="theory-subheading">1. Recursive Left-Bias Binary Search <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#13-divide-and-conquer-fundamentals-q2-1-recursive-left-bias-binary-search" title="Permanent link">#</a></h4>
+<h4 id="13-divide-and-conquer-fundamentals-q2-1-recursive-left-bias-binary-search" class="theory-subheading">1. Recursive Left-Bias Binary Search<a class="headerlink" href="#13-divide-and-conquer-fundamentals-q2-1-recursive-left-bias-binary-search" title="Permanent link">#</a></h4>
 <p>When <code>arr[mid] == target</code>, records <code>mid</code> as a candidate and keeps searching the left half <code>[lo..mid - 1]</code> to see if an even earlier occurrence exists.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4721,7 +4721,7 @@ console.log(firstPosition([1, 2, 2, 2, 3, 4], 5));  // -1
 <div class="ascii">Sort an array in ascending order using in-place recursive QuickSort, where O(N) partition
 work happens BEFORE recursing (Pre-Work) and Combine is O(1).
 Example: [10, 7, 8, 9, 1, 5] -&gt; [1, 5, 7, 8, 9, 10]</div>
-<h4 id="13-divide-and-conquer-fundamentals-q3-1-lomuto-in-place-recursive-quicksort" class="theory-subheading">1. Lomuto In-Place Recursive QuickSort <span class="sol-complexity">T(N log N) avg, S(log N) avg</span><a class="headerlink" href="#13-divide-and-conquer-fundamentals-q3-1-lomuto-in-place-recursive-quicksort" title="Permanent link">#</a></h4>
+<h4 id="13-divide-and-conquer-fundamentals-q3-1-lomuto-in-place-recursive-quicksort" class="theory-subheading">1. Lomuto In-Place Recursive QuickSort<a class="headerlink" href="#13-divide-and-conquer-fundamentals-q3-1-lomuto-in-place-recursive-quicksort" title="Permanent link">#</a></h4>
 <p>Places a middle pivot in its exact final index <code>store</code>, then recursively sorts <code>[lo..store - 1]</code> and <code>[store + 1..hi]</code> with zero post-work combine needed!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4779,7 +4779,7 @@ function quicksort(nums) {
 
 console.log(quicksort([10, 7, 8, 9, 1, 5]));  // [ 1, 5, 7, 8, 9, 10 ]
 
-// Time Complexity: O(N log N) expected.
+// Time Complexity: O(N log N) expected - O(N) partition per level across O(log N) expected levels (O(N^2) worst-case on adversarial pivots).
 // Space Complexity: O(log N) average stack frames (in-place).
 </code></pre></div>
 </div>
@@ -4791,7 +4791,7 @@ console.log(quicksort([10, 7, 8, 9, 1, 5]));  // [ 1, 5, 7, 8, 9, 10 ]
 <div class="ascii">A peak element is strictly greater than its neighbors (boundaries count as -infinity).
 Return the index of any peak element in O(log N) using recursive halving.
 Example: [1, 2, 1, 3, 5, 6, 4] -&gt; 5 (value 6)</div>
-<h4 id="13-divide-and-conquer-fundamentals-q4-1-recursive-slope-climbing-binary-search" class="theory-subheading">1. Recursive Slope-Climbing Binary Search <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#13-divide-and-conquer-fundamentals-q4-1-recursive-slope-climbing-binary-search" title="Permanent link">#</a></h4>
+<h4 id="13-divide-and-conquer-fundamentals-q4-1-recursive-slope-climbing-binary-search" class="theory-subheading">1. Recursive Slope-Climbing Binary Search<a class="headerlink" href="#13-divide-and-conquer-fundamentals-q4-1-recursive-slope-climbing-binary-search" title="Permanent link">#</a></h4>
 <p>Compares <code>arr[mid]</code> with <code>arr[mid + 1]</code>: if rising (<code>arr[mid] &lt; arr[mid + 1]</code>), a peak is guaranteed to exist on the right <code>[mid + 1..hi]</code>; otherwise on the left <code>[lo..mid]</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -4961,7 +4961,7 @@ console.log(&quot;Answer:&quot;, gcd(48, 18));
 <div class="ascii">A buggy function tries to collect all subsets of [1, 2] using a shared `path` list,
 but it returns [[], [], [], []] instead of [[], [2], [1], [1, 2]].
 Fix the aliasing bug and verify all subsets are preserved independently.</div>
-<h4 id="14-common-recursion-bugs-and-debugging-tips-q1-1-copy-snapshot-vs-aliasing-reference-t-n-2-n-s-n" class="theory-subheading">1. Copy Snapshot vs Aliasing Reference **T(N * 2^N), S(N)**<a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q1-1-copy-snapshot-vs-aliasing-reference-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="14-common-recursion-bugs-and-debugging-tips-q1-1-copy-snapshot-vs-aliasing-reference-t-n-2-n-s-n" class="theory-subheading">1. Copy Snapshot vs Aliasing Reference<a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q1-1-copy-snapshot-vs-aliasing-reference-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Demonstrates why <code>res.append(path)</code> corrupts all stored subsets once <code>path.pop()</code> unwinds, and how <code>res.append(path[:])</code> fixes it cleanly.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5025,7 +5025,7 @@ console.log(subsetsFixed([1, 2]));  // [ [], [ 2 ], [ 1 ], [ 1, 2 ] ]
 <div class="ascii">Given an integer n (even or odd), return the sum of every second positive integer
 starting at n: n + (n - 2) + (n - 4) + ... while &gt; 0.
 Example: n = 6 -&gt; 6 + 4 + 2 = 12; n = 5 -&gt; 5 + 3 + 1 = 9</div>
-<h4 id="14-common-recursion-bugs-and-debugging-tips-q2-1-inequality-guard-n-0-instead-of-exact-n-0" class="theory-subheading">1. Inequality Guard <code>n &lt;= 0</code> Instead of Exact <code>n == 0</code> <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q2-1-inequality-guard-n-0-instead-of-exact-n-0" title="Permanent link">#</a></h4>
+<h4 id="14-common-recursion-bugs-and-debugging-tips-q2-1-inequality-guard-n-0-instead-of-exact-n-0" class="theory-subheading">1. Inequality Guard <code>n &lt;= 0</code> Instead of Exact <code>n == 0</code><a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q2-1-inequality-guard-n-0-instead-of-exact-n-0" title="Permanent link">#</a></h4>
 <p>Exact equality <code>n == 0</code> works for <code>n = 6</code> (<code>6 -&gt; 4 -&gt; 2 -&gt; 0</code>) but explodes on <code>n = 5</code> (<code>5 -&gt; 3 -&gt; 1 -&gt; -1 -&gt; -3 -&gt; ...</code>). Guarding <code>n &lt;= 0</code> safely handles both parities and negative inputs.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5068,7 +5068,7 @@ console.log(step2Sum(-3));  // 0
 <div class="ascii">A buggy binary search finds the target in the base case, yet returns None / undefined to
 the caller because the recursive call lines forgot `return`. Diagnose and fix it.
 Example: arr = [2, 5, 8, 12, 16], target = 12 -&gt; 3 (not None!)</div>
-<h4 id="14-common-recursion-bugs-and-debugging-tips-q3-1-propagating-return-values-up-every-branch" class="theory-subheading">1. Propagating Return Values Up Every Branch <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q3-1-propagating-return-values-up-every-branch" title="Permanent link">#</a></h4>
+<h4 id="14-common-recursion-bugs-and-debugging-tips-q3-1-propagating-return-values-up-every-branch" class="theory-subheading">1. Propagating Return Values Up Every Branch<a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q3-1-propagating-return-values-up-every-branch" title="Permanent link">#</a></h4>
 <p>Every recursive branch must explicitly <code>return</code> the child call&#x27;s result so the found index travels all the way back to the top-level caller.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5122,7 +5122,7 @@ console.log(binarySearchFixed([2, 5, 8, 12, 16], 9));   // -1
 <div class="ascii">Write collect_evens(nums) recursively so calling it twice on two different arrays
 never leaks results from the first call into the second call.
 Example: call 1 on [1, 2, 4] -&gt; [2, 4]; call 2 on [3, 6] -&gt; [6] (NOT [2, 4, 6]!)</div>
-<h4 id="14-common-recursion-bugs-and-debugging-tips-q4-1-fresh-sentinel-out-none-initialization" class="theory-subheading">1. Fresh Sentinel <code>out=None</code> Initialization <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q4-1-fresh-sentinel-out-none-initialization" title="Permanent link">#</a></h4>
+<h4 id="14-common-recursion-bugs-and-debugging-tips-q4-1-fresh-sentinel-out-none-initialization" class="theory-subheading">1. Fresh Sentinel <code>out=None</code> Initialization<a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-q4-1-fresh-sentinel-out-none-initialization" title="Permanent link">#</a></h4>
 <p>In Python, <code>def f(nums, out=[])</code> binds ONE list object at function-definition time and mutates it across every future call! Initializing <code>out=None</code> (or wrapping an inner helper) guarantees isolation on every call.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5338,7 +5338,7 @@ console.log(kLengthWords([&quot;a&quot;, &quot;b&quot;], 2));  // [ &#x27;aa&#x2
     <p class="worked-q">Binary Strings Without Consecutive Ones (Reactive vs Proactive Pruning)</p>
 <div class="ascii">Given an integer n, return all binary strings of length n that do NOT contain &quot;11&quot;.
 Example: n = 3 -&gt; [&quot;000&quot;, &quot;001&quot;, &quot;010&quot;, &quot;100&quot;, &quot;101&quot;]</div>
-<h4 id="16-the-backtracking-mental-model-q1-1-reactive-pruning-check-after-recursing-t-n-f-n-s-n" class="theory-subheading">1. Reactive Pruning (Check After Recursing) **T(N * F(N)), S(N)**<a class="headerlink" href="#16-the-backtracking-mental-model-q1-1-reactive-pruning-check-after-recursing-t-n-f-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="16-the-backtracking-mental-model-q1-1-reactive-pruning-check-after-recursing-t-n-f-n-s-n" class="theory-subheading">1. Reactive Pruning (Check After Recursing)<a class="headerlink" href="#16-the-backtracking-mental-model-q1-1-reactive-pruning-check-after-recursing-t-n-f-n-s-n" title="Permanent link">#</a></h4>
 <p>Generates both <code>&#x27;0&#x27;</code> and <code>&#x27;1&#x27;</code> branches unconditionally, rejecting <code>&quot;11&quot;</code> inside the child frame&#x27;s base guard.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5396,7 +5396,7 @@ console.log(noConsecOnesReactive(3));  // [ &#x27;000&#x27;, &#x27;001&#x27;, &#
 // Space Complexity: O(N) - stack depth N.
 </code></pre></div>
 </div>
-<h4 id="16-the-backtracking-mental-model-q1-2-proactive-pruning-guard-before-recursing-t-n-f-n-s-n" class="theory-subheading">2. Proactive Pruning (Guard Before Recursing) **T(N * F(N)), S(N)**<a class="headerlink" href="#16-the-backtracking-mental-model-q1-2-proactive-pruning-guard-before-recursing-t-n-f-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="16-the-backtracking-mental-model-q1-2-proactive-pruning-guard-before-recursing-t-n-f-n-s-n" class="theory-subheading">2. Proactive Pruning (Guard Before Recursing)<a class="headerlink" href="#16-the-backtracking-mental-model-q1-2-proactive-pruning-guard-before-recursing-t-n-f-n-s-n" title="Permanent link">#</a></h4>
 <p>Only explores <code>&#x27;1&#x27;</code> when the previous character is not <code>&#x27;1&#x27;</code>, eliminating every invalid stack frame before it is ever allocated!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5466,7 +5466,7 @@ console.log(noConsecOnesProactive(3));  // [ &#x27;000&#x27;, &#x27;001&#x27;, &
 <div class="ascii">Given an array of distinct characters chars and an integer k, return all strings of length k
 formed by picking characters (repetition allowed).
 Example: chars = [&quot;a&quot;, &quot;b&quot;], k = 2 -&gt; [&quot;aa&quot;, &quot;ab&quot;, &quot;ba&quot;, &quot;bb&quot;]</div>
-<h4 id="16-the-backtracking-mental-model-q2-1-shared-mutable-path-choose-explore-unchoose-t-k-m-k-s-k" class="theory-subheading">1. Shared Mutable Path (Choose -&gt; Explore -&gt; Unchoose) **T(k * M^k), S(k)**<a class="headerlink" href="#16-the-backtracking-mental-model-q2-1-shared-mutable-path-choose-explore-unchoose-t-k-m-k-s-k" title="Permanent link">#</a></h4>
+<h4 id="16-the-backtracking-mental-model-q2-1-shared-mutable-path-choose-explore-unchoose-t-k-m-k-s-k" class="theory-subheading">1. Shared Mutable Path (Choose -&gt; Explore -&gt; Unchoose)<a class="headerlink" href="#16-the-backtracking-mental-model-q2-1-shared-mutable-path-choose-explore-unchoose-t-k-m-k-s-k" title="Permanent link">#</a></h4>
 <p>Mutates one shared <code>path</code> buffer (<code>append</code> / <code>pop</code>) and copies only at valid length-<code>k</code> leaves, avoiding <code>O(k)</code> intermediate copies on every internal node.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5517,7 +5517,7 @@ console.log(genWordsMutable([&quot;a&quot;, &quot;b&quot;], 2));  // [ &#x27;aa&
 // Space Complexity: O(k) - stack depth k + shared path.
 </code></pre></div>
 </div>
-<h4 id="16-the-backtracking-mental-model-q2-2-immutable-prefix-passing-zero-unchoose-needed-t-k-m-k-s-k-2" class="theory-subheading">2. Immutable Prefix Passing (Zero Unchoose Needed) **T(k * M^k), S(k^2)**<a class="headerlink" href="#16-the-backtracking-mental-model-q2-2-immutable-prefix-passing-zero-unchoose-needed-t-k-m-k-s-k-2" title="Permanent link">#</a></h4>
+<h4 id="16-the-backtracking-mental-model-q2-2-immutable-prefix-passing-zero-unchoose-needed-t-k-m-k-s-k-2" class="theory-subheading">2. Immutable Prefix Passing (Zero Unchoose Needed)<a class="headerlink" href="#16-the-backtracking-mental-model-q2-2-immutable-prefix-passing-zero-unchoose-needed-t-k-m-k-s-k-2" title="Permanent link">#</a></h4>
 <p>Passes <code>prefix + ch</code> down by value — concise and immune to undo bugs, at the cost of allocating intermediate string copies on every internal node.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5558,7 +5558,7 @@ function genWordsImmutable(chars, k) {
 
 console.log(genWordsImmutable([&quot;a&quot;, &quot;b&quot;], 2));  // [ &#x27;aa&#x27;, &#x27;ab&#x27;, &#x27;ba&#x27;, &#x27;bb&#x27; ]
 
-// Time Complexity: O(k * M^k).
+// Time Complexity: O(k * M^k) - copies prefix on every node across M^k leaves of length k.
 // Space Complexity: O(k^2) - live prefix strings across k frames.
 </code></pre></div>
 </div>
@@ -5570,7 +5570,7 @@ console.log(genWordsImmutable([&quot;a&quot;, &quot;b&quot;], 2));  // [ &#x27;a
 <div class="ascii">Given an alphanumeric string s, transform every letter individually to lowercase or uppercase
 to generate all possible strings (digits do NOT branch).
 Example: s = &quot;a1b&quot; -&gt; [&quot;a1b&quot;, &quot;a1B&quot;, &quot;A1b&quot;, &quot;A1B&quot;]</div>
-<h4 id="16-the-backtracking-mental-model-q3-1-conditional-branch-backtracking-t-n-2-l-s-n" class="theory-subheading">1. Conditional-Branch Backtracking **T(N * 2^L), S(N)**<a class="headerlink" href="#16-the-backtracking-mental-model-q3-1-conditional-branch-backtracking-t-n-2-l-s-n" title="Permanent link">#</a></h4>
+<h4 id="16-the-backtracking-mental-model-q3-1-conditional-branch-backtracking-t-n-2-l-s-n" class="theory-subheading">1. Conditional-Branch Backtracking<a class="headerlink" href="#16-the-backtracking-mental-model-q3-1-conditional-branch-backtracking-t-n-2-l-s-n" title="Permanent link">#</a></h4>
 <p>Only creates 2 branches when <code>s[i]</code> is alphabetic (<code>L</code> letters total); digits take 1 straight step with zero wasted branching.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5747,7 +5747,7 @@ console.log(subsetsWithDup([1, 2, 2]));
     <p class="worked-q">Generate All Subsets of Distinct Integers (Pick/Skip vs Start-Index)</p>
 <div class="ascii">Given an array of distinct integers nums, return all possible subsets (the power set).
 Example: nums = [1, 2, 3] -&gt; [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</div>
-<h4 id="17-subsets-and-power-set-patterns-q1-1-pick-not-pick-binary-decision-tree-t-n-2-n-s-n" class="theory-subheading">1. Pick / Not-Pick Binary Decision Tree **T(N * 2^N), S(N)**<a class="headerlink" href="#17-subsets-and-power-set-patterns-q1-1-pick-not-pick-binary-decision-tree-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="17-subsets-and-power-set-patterns-q1-1-pick-not-pick-binary-decision-tree-t-n-2-n-s-n" class="theory-subheading">1. Pick / Not-Pick Binary Decision Tree<a class="headerlink" href="#17-subsets-and-power-set-patterns-q1-1-pick-not-pick-binary-decision-tree-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Makes an explicit include/exclude decision at each index <code>i</code>, recording snapshots only at leaves (<code>i == len(nums)</code>).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5802,7 +5802,7 @@ console.log(subsetsPickSkip([1, 2, 3]));
 // Space Complexity: O(N) - stack depth N.
 </code></pre></div>
 </div>
-<h4 id="17-subsets-and-power-set-patterns-q1-2-start-index-for-loop-tree-t-n-2-n-s-n" class="theory-subheading">2. Start-Index For-Loop Tree **T(N * 2^N), S(N)**<a class="headerlink" href="#17-subsets-and-power-set-patterns-q1-2-start-index-for-loop-tree-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="17-subsets-and-power-set-patterns-q1-2-start-index-for-loop-tree-t-n-2-n-s-n" class="theory-subheading">2. Start-Index For-Loop Tree<a class="headerlink" href="#17-subsets-and-power-set-patterns-q1-2-start-index-for-loop-tree-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Records <code>path[:]</code> at every node and loops over candidate indices <code>start..n-1</code> — fewer total frames and directly extensible to duplicates and fixed-size combinations.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5859,7 +5859,7 @@ console.log(subsetsLoop([1, 2, 3]));
 <div class="ascii">Given an integer array nums that may contain duplicates, return all unique subsets
 (the solution set must not contain duplicate subsets).
 Example: nums = [1, 2, 2] -&gt; [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]</div>
-<h4 id="17-subsets-and-power-set-patterns-q2-1-sorted-start-index-loop-with-same-level-skip-t-n-2-n-s-n" class="theory-subheading">1. Sorted Start-Index Loop With Same-Level Skip **T(N * 2^N), S(N)**<a class="headerlink" href="#17-subsets-and-power-set-patterns-q2-1-sorted-start-index-loop-with-same-level-skip-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="17-subsets-and-power-set-patterns-q2-1-sorted-start-index-loop-with-same-level-skip-t-n-2-n-s-n" class="theory-subheading">1. Sorted Start-Index Loop With Same-Level Skip<a class="headerlink" href="#17-subsets-and-power-set-patterns-q2-1-sorted-start-index-loop-with-same-level-skip-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>Sorts first so identical values sit adjacent, then skips <code>j &gt; start and nums[j] == nums[j - 1]</code> to block duplicate sibling subtrees while still permitting <code>[2, 2]</code> along the same path!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -5907,7 +5907,7 @@ function subsetsII(nums) {
 console.log(subsetsII([1, 2, 2]));
 // [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 2 ], [ 2 ], [ 2, 2 ] ]
 
-// Time Complexity: O(N * 2^N) worst-case.
+// Time Complexity: O(N * 2^N) worst-case - 2^N subsets when all elements are distinct, O(N) copy per subset.
 // Space Complexity: O(N) - call stack depth N.
 </code></pre></div>
 </div>
@@ -5919,7 +5919,7 @@ console.log(subsetsII([1, 2, 2]));
 <div class="ascii">Given an array of positive distinct integers nums, size k, and target sum, return all subsets
 of exact length k whose elements add up to target.
 Example: nums = [1, 2, 3, 4, 5], k = 3, target = 9 -&gt; [[1, 3, 5], [2, 3, 4]]</div>
-<h4 id="17-subsets-and-power-set-patterns-q3-1-sorted-start-index-with-dual-length-sum-pruning" class="theory-subheading">1. Sorted Start-Index With Dual Length &amp; Sum Pruning <span class="sol-complexity">T(C(N, k)), S(k)</span><a class="headerlink" href="#17-subsets-and-power-set-patterns-q3-1-sorted-start-index-with-dual-length-sum-pruning" title="Permanent link">#</a></h4>
+<h4 id="17-subsets-and-power-set-patterns-q3-1-sorted-start-index-with-dual-length-sum-pruning" class="theory-subheading">1. Sorted Start-Index With Dual Length &amp; Sum Pruning<a class="headerlink" href="#17-subsets-and-power-set-patterns-q3-1-sorted-start-index-with-dual-length-sum-pruning" title="Permanent link">#</a></h4>
 <p>Prunes whenever <code>len(path) == k</code>, remaining elements <code>&lt; k - len(path)</code>, or <code>nums[j] &gt; rem</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6102,7 +6102,7 @@ console.log(combineK(4, 2));
 (b) Combination Sum II: candidates may contain duplicates and each element used at most once.
 Example (a): candidates = [2, 3, 6, 7], target = 7 -&gt; [[2, 2, 3], [7]]
 Example (b): candidates = [10, 1, 2, 7, 6, 1, 5], target = 8 -&gt; [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]</div>
-<h4 id="18-combinations-and-target-sum-patterns-q1-1-unlimited-reuse-dfs-j-rem-c" class="theory-subheading">1. Unlimited Reuse (<code>dfs(j, rem - c)</code>) <span class="sol-complexity">T(N^(T/M)), S(T/M)</span><a class="headerlink" href="#18-combinations-and-target-sum-patterns-q1-1-unlimited-reuse-dfs-j-rem-c" title="Permanent link">#</a></h4>
+<h4 id="18-combinations-and-target-sum-patterns-q1-1-unlimited-reuse-dfs-j-rem-c" class="theory-subheading">1. Unlimited Reuse (<code>dfs(j, rem - c)</code>)<a class="headerlink" href="#18-combinations-and-target-sum-patterns-q1-1-unlimited-reuse-dfs-j-rem-c" title="Permanent link">#</a></h4>
 <p>Sorts candidates so <code>if c &gt; rem: break</code> cuts dead subtrees instantly, and passes <code>j</code> (not <code>j + 1</code>) to allow reusing the same coin.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6160,7 +6160,7 @@ console.log(combinationSumUnlimited([2, 3, 6, 7], 7));  // [ [ 2, 2, 3 ], [ 7 ] 
 // Space Complexity: O(T / M) - recursion depth bounded by target / min_val.
 </code></pre></div>
 </div>
-<h4 id="18-combinations-and-target-sum-patterns-q1-2-single-use-with-duplicate-skipping-dfs-j-1-rem-c" class="theory-subheading">2. Single Use With Duplicate Skipping (<code>dfs(j + 1, rem - c)</code>) <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#18-combinations-and-target-sum-patterns-q1-2-single-use-with-duplicate-skipping-dfs-j-1-rem-c" title="Permanent link">#</a></h4>
+<h4 id="18-combinations-and-target-sum-patterns-q1-2-single-use-with-duplicate-skipping-dfs-j-1-rem-c" class="theory-subheading">2. Single Use With Duplicate Skipping (<code>dfs(j + 1, rem - c)</code>)<a class="headerlink" href="#18-combinations-and-target-sum-patterns-q1-2-single-use-with-duplicate-skipping-dfs-j-1-rem-c" title="Permanent link">#</a></h4>
 <p>Flips two dials: advances to <code>j + 1</code> (single use) and skips same-level duplicates (<code>j &gt; start and nums[j] == nums[j - 1]</code>).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6230,7 +6230,7 @@ console.log(combinationSumUnique([10, 1, 2, 7, 6, 1, 5], 8));
 <div class="ascii">Given two integers n and k, return all possible combinations of k numbers chosen from 1..n.
 Use the upper-bound formula `limit = n - (k - len(path)) + 1` to prune dead tail branches.
 Example: n = 4, k = 2 -&gt; [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]</div>
-<h4 id="18-combinations-and-target-sum-patterns-q2-1-upper-bound-pruned-combinations-t-k-c-n-k-s-k" class="theory-subheading">1. Upper-Bound Pruned Combinations **T(k * C(n, k)), S(k)**<a class="headerlink" href="#18-combinations-and-target-sum-patterns-q2-1-upper-bound-pruned-combinations-t-k-c-n-k-s-k" title="Permanent link">#</a></h4>
+<h4 id="18-combinations-and-target-sum-patterns-q2-1-upper-bound-pruned-combinations-t-k-c-n-k-s-k" class="theory-subheading">1. Upper-Bound Pruned Combinations<a class="headerlink" href="#18-combinations-and-target-sum-patterns-q2-1-upper-bound-pruned-combinations-t-k-c-n-k-s-k" title="Permanent link">#</a></h4>
 <p>Never starts a branch if fewer than <code>need = k - len(path)</code> numbers remain in <code>j..n</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6291,7 +6291,7 @@ console.log(combinationsK(4, 2));
     <p class="worked-q">Combination Sum III — <code>k</code> Distinct Digits <code>1..9</code> Summing to <code>n</code></p>
 <div class="ascii">Find all valid combinations of k distinct numbers from 1..9 that sum to n.
 Example: k = 3, n = 9 -&gt; [[1, 2, 6], [1, 3, 5], [2, 3, 4]]</div>
-<h4 id="18-combinations-and-target-sum-patterns-q3-1-dual-upper-bound-remaining-sum-pruning" class="theory-subheading">1. Dual Upper-Bound &amp; Remaining-Sum Pruning <span class="sol-complexity">T(C(9, k)), S(k)</span><a class="headerlink" href="#18-combinations-and-target-sum-patterns-q3-1-dual-upper-bound-remaining-sum-pruning" title="Permanent link">#</a></h4>
+<h4 id="18-combinations-and-target-sum-patterns-q3-1-dual-upper-bound-remaining-sum-pruning" class="theory-subheading">1. Dual Upper-Bound &amp; Remaining-Sum Pruning<a class="headerlink" href="#18-combinations-and-target-sum-patterns-q3-1-dual-upper-bound-remaining-sum-pruning" title="Permanent link">#</a></h4>
 <p>Combines <code>j &lt;= 9 - need + 1</code> with <code>if j &gt; rem: break</code> to solve the fixed <code>1..9</code> search space in microseconds.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6478,7 +6478,7 @@ console.log(permuteUnique([1, 1, 2]));
     <p class="worked-q">Generate All Permutations of Distinct Integers (<code>used[]</code> vs In-Place Swap)</p>
 <div class="ascii">Given an array of distinct integers nums, return all N! permutations.
 Example: nums = [1, 2, 3] -&gt; [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]</div>
-<h4 id="19-permutations-and-swapping-trees-q1-1-used-boolean-array-approach-t-n-n-s-n" class="theory-subheading">1. <code>used[]</code> Boolean Array Approach **T(N * N!), S(N)**<a class="headerlink" href="#19-permutations-and-swapping-trees-q1-1-used-boolean-array-approach-t-n-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="19-permutations-and-swapping-trees-q1-1-used-boolean-array-approach-t-n-n-s-n" class="theory-subheading">1. <code>used[]</code> Boolean Array Approach<a class="headerlink" href="#19-permutations-and-swapping-trees-q1-1-used-boolean-array-approach-t-n-n-s-n" title="Permanent link">#</a></h4>
 <p>Builds <code>path</code> slot by slot while tracking chosen indices in <code>used[]</code>, yielding permutations in exact lexicographic order.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6541,7 +6541,7 @@ console.log(permuteUsed([1, 2, 3]));
 // Space Complexity: O(N) - call stack + used + path arrays.
 </code></pre></div>
 </div>
-<h4 id="19-permutations-and-swapping-trees-q1-2-in-place-swapping-approach-t-n-n-s-n" class="theory-subheading">2. In-Place Swapping Approach **T(N * N!), S(N)**<a class="headerlink" href="#19-permutations-and-swapping-trees-q1-2-in-place-swapping-approach-t-n-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="19-permutations-and-swapping-trees-q1-2-in-place-swapping-approach-t-n-n-s-n" class="theory-subheading">2. In-Place Swapping Approach<a class="headerlink" href="#19-permutations-and-swapping-trees-q1-2-in-place-swapping-approach-t-n-n-s-n" title="Permanent link">#</a></h4>
 <p>Swaps each candidate <code>j &gt;= idx</code> directly into position <code>idx</code>, recurses on <code>idx + 1</code>, and swaps back on unwind — eliminating <code>used[]</code> and <code>path</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6604,7 +6604,7 @@ console.log(permuteSwap([1, 2, 3]));
     <p class="worked-q">Permutations II — Unique Permutations With Duplicate Elements (<code>not used[i - 1]</code>)</p>
 <div class="ascii">Given an array nums that may contain duplicates, return all unique permutations.
 Example: nums = [1, 1, 2] -&gt; [[1, 1, 2], [1, 2, 1], [2, 1, 1]]</div>
-<h4 id="19-permutations-and-swapping-trees-q2-1-sorted-used-with-left-to-right-duplicate-lock-t-n-n-s-n" class="theory-subheading">1. Sorted <code>used[]</code> With Left-to-Right Duplicate Lock **T(N * N!), S(N)**<a class="headerlink" href="#19-permutations-and-swapping-trees-q2-1-sorted-used-with-left-to-right-duplicate-lock-t-n-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="19-permutations-and-swapping-trees-q2-1-sorted-used-with-left-to-right-duplicate-lock-t-n-n-s-n" class="theory-subheading">1. Sorted <code>used[]</code> With Left-to-Right Duplicate Lock<a class="headerlink" href="#19-permutations-and-swapping-trees-q2-1-sorted-used-with-left-to-right-duplicate-lock-t-n-n-s-n" title="Permanent link">#</a></h4>
 <p>Skips <code>nums[i]</code> whenever <code>nums[i] == nums[i - 1] and not used[i - 1]</code>, guaranteeing identical values are only chosen in strictly increasing index order per level.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6666,7 +6666,7 @@ function permuteII(nums) {
 console.log(permuteII([1, 1, 2]));
 // [ [ 1, 1, 2 ], [ 1, 2, 1 ], [ 2, 1, 1 ] ]
 
-// Time Complexity: O(N * unique_perms).
+// Time Complexity: O(N * unique_perms) - visits only unique permutations, O(N) copy per leaf.
 // Space Complexity: O(N) - stack depth N.
 </code></pre></div>
 </div>
@@ -6678,7 +6678,7 @@ console.log(permuteII([1, 1, 2]));
 <div class="ascii">Given an array of distinct elements nums and an integer k &lt;= len(nums), return all ordered
 arrangements of length k (P(n, k) = n! / (n - k)!).
 Example: nums = [1, 2, 3], k = 2 -&gt; [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]</div>
-<h4 id="19-permutations-and-swapping-trees-q3-1-depth-capped-used-backtracking-t-k-p-n-k-s-n" class="theory-subheading">1. Depth-Capped <code>used[]</code> Backtracking **T(k * P(n, k)), S(n)**<a class="headerlink" href="#19-permutations-and-swapping-trees-q3-1-depth-capped-used-backtracking-t-k-p-n-k-s-n" title="Permanent link">#</a></h4>
+<h4 id="19-permutations-and-swapping-trees-q3-1-depth-capped-used-backtracking-t-k-p-n-k-s-n" class="theory-subheading">1. Depth-Capped <code>used[]</code> Backtracking<a class="headerlink" href="#19-permutations-and-swapping-trees-q3-1-depth-capped-used-backtracking-t-k-p-n-k-s-n" title="Permanent link">#</a></h4>
 <p>Identical to full permutations except the base case stops early at <code>len(path) == k</code> instead of <code>len(nums)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6736,7 +6736,7 @@ function kPermutations(nums, k) {
 console.log(kPermutations([1, 2, 3], 2));
 // [ [ 1, 2 ], [ 1, 3 ], [ 2, 1 ], [ 2, 3 ], [ 3, 1 ], [ 3, 2 ] ]
 
-// Time Complexity: O(k * P(n, k)).
+// Time Complexity: O(k * P(n, k)) - stops at depth k, O(k) copy per length-k permutation.
 // Space Complexity: O(n) - used array + depth k stack.
 </code></pre></div>
 </div>
@@ -6859,7 +6859,7 @@ console.log(generateParens(3));
 <div class="ascii">Given a string s, partition s such that every substring of the partition is a palindrome.
 Return all possible palindrome partitionings of s.
 Example: s = &quot;aab&quot; -&gt; [[&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], [&quot;aa&quot;, &quot;b&quot;]]</div>
-<h4 id="20-string-partitioning-and-generation-q1-1-prefix-cut-backtracking-t-n-2-n-s-n" class="theory-subheading">1. Prefix-Cut Backtracking **T(N * 2^N), S(N)**<a class="headerlink" href="#20-string-partitioning-and-generation-q1-1-prefix-cut-backtracking-t-n-2-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="20-string-partitioning-and-generation-q1-1-prefix-cut-backtracking-t-n-2-n-s-n" class="theory-subheading">1. Prefix-Cut Backtracking<a class="headerlink" href="#20-string-partitioning-and-generation-q1-1-prefix-cut-backtracking-t-n-2-n-s-n" title="Permanent link">#</a></h4>
 <p>At each <code>start</code>, tries every prefix <code>s[start..end]</code>, recursing on <code>end + 1</code> only when the cut is a palindrome.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -6939,7 +6939,7 @@ console.log(palindromePartition(&quot;aba&quot;));  // [ [ &#x27;a&#x27;, &#x27;
     <p class="worked-q">Generate All Valid <code>n</code>-Pair Parentheses (Prefix Invariant Generation)</p>
 <div class="ascii">Given n pairs of parentheses, generate all combinations of well-formed parentheses.
 Example: n = 3 -&gt; [&quot;((()))&quot;, &quot;(()())&quot;, &quot;(())()&quot;, &quot;()(())&quot;, &quot;()()()&quot;]</div>
-<h4 id="20-string-partitioning-and-generation-q2-1-open-close-counter-invariant-backtracking" class="theory-subheading">1. Open/Close Counter Invariant Backtracking <span class="sol-complexity">T(4^n / sqrt(n)), S(n)</span><a class="headerlink" href="#20-string-partitioning-and-generation-q2-1-open-close-counter-invariant-backtracking" title="Permanent link">#</a></h4>
+<h4 id="20-string-partitioning-and-generation-q2-1-open-close-counter-invariant-backtracking" class="theory-subheading">1. Open/Close Counter Invariant Backtracking<a class="headerlink" href="#20-string-partitioning-and-generation-q2-1-open-close-counter-invariant-backtracking" title="Permanent link">#</a></h4>
 <p>Only appends <code>&#x27;(&#x27;</code> when <code>opened &lt; n</code> and only appends <code>&#x27;)&#x27;</code> when <code>closed &lt; opened</code>, ensuring 100% of generated paths are valid Catalan structures.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7009,7 +7009,7 @@ console.log(genParentheses(3));
 <div class="ascii">Given a string s containing only digits, return all valid IPv4 addresses formed by inserting
 exactly 3 dots (4 octets, each 0..255 with no leading zeros like &quot;01&quot;).
 Example: s = &quot;25525511135&quot; -&gt; [&quot;255.255.11.135&quot;, &quot;255.255.111.35&quot;]</div>
-<h4 id="20-string-partitioning-and-generation-q3-1-4-segment-bounded-prefix-cut-backtracking" class="theory-subheading">1. 4-Segment Bounded Prefix-Cut Backtracking <span class="sol-complexity">T(1) (at most 3^4=81), S(1)</span><a class="headerlink" href="#20-string-partitioning-and-generation-q3-1-4-segment-bounded-prefix-cut-backtracking" title="Permanent link">#</a></h4>
+<h4 id="20-string-partitioning-and-generation-q3-1-4-segment-bounded-prefix-cut-backtracking" class="theory-subheading">1. 4-Segment Bounded Prefix-Cut Backtracking<a class="headerlink" href="#20-string-partitioning-and-generation-q3-1-4-segment-bounded-prefix-cut-backtracking" title="Permanent link">#</a></h4>
 <p>Cuts 1, 2, or 3 digits per octet (<code>len &lt;= 3</code>), rejects leading zeros or <code>&gt; 255</code>, and prunes immediately if remaining digits cannot fit in the remaining octets!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7210,7 +7210,7 @@ for (const size of [1, 4, 5, 8]) {
 <div class="ascii">Place n queens on an n x n chessboard so no two queens attack each other
 (same row, column, or diagonal). Return every valid board configuration.
 Example: n = 4 -&gt; 2 valid boards: [&quot;.Q..&quot;, &quot;...Q&quot;, &quot;Q...&quot;, &quot;..Q.&quot;] and [&quot;..Q.&quot;, &quot;Q...&quot;, &quot;...Q&quot;, &quot;.Q..&quot;]</div>
-<h4 id="21-constraint-satisfaction-backtracking-q1-1-row-by-row-backtracking-with-o-1-diagonal-sets" class="theory-subheading">1. Row-by-Row Backtracking with <code>O(1)</code> Diagonal Sets <span class="sol-complexity">T(N!), S(N)</span><a class="headerlink" href="#21-constraint-satisfaction-backtracking-q1-1-row-by-row-backtracking-with-o-1-diagonal-sets" title="Permanent link">#</a></h4>
+<h4 id="21-constraint-satisfaction-backtracking-q1-1-row-by-row-backtracking-with-o-1-diagonal-sets" class="theory-subheading">1. Row-by-Row Backtracking with <code>O(1)</code> Diagonal Sets<a class="headerlink" href="#21-constraint-satisfaction-backtracking-q1-1-row-by-row-backtracking-with-o-1-diagonal-sets" title="Permanent link">#</a></h4>
 <p>Places one queen per row <code>r = 0..n-1</code>, pruning conflicting columns and diagonals in <code>O(1)</code> before recursing.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7281,7 +7281,7 @@ solveNQueens(4).forEach((b, i) =&gt; console.log(`Board ${i + 1}:`, b));
 <div class="ascii">Solve a 4x4 Sudoku board (digits 1..4 unique in every row, column, and 2x2 box; 0 = empty).
 Stop immediately once ONE valid solution is found by returning True up the call stack!
 Example: [[1,0,0,4],[0,4,1,0],[0,1,0,3],[4,0,0,1]] -&gt; solved 4x4 grid</div>
-<h4 id="21-constraint-satisfaction-backtracking-q2-1-o-1-row-col-box-sets-boolean-short-circuit" class="theory-subheading">1. O(1) Row/Col/Box Sets + Boolean Short-Circuit <span class="sol-complexity">T(4^E) worst, S(E)</span><a class="headerlink" href="#21-constraint-satisfaction-backtracking-q2-1-o-1-row-col-box-sets-boolean-short-circuit" title="Permanent link">#</a></h4>
+<h4 id="21-constraint-satisfaction-backtracking-q2-1-o-1-row-col-box-sets-boolean-short-circuit" class="theory-subheading">1. O(1) Row/Col/Box Sets + Boolean Short-Circuit<a class="headerlink" href="#21-constraint-satisfaction-backtracking-q2-1-o-1-row-col-box-sets-boolean-short-circuit" title="Permanent link">#</a></h4>
 <p>Pre-collects empty cell coordinates, tracks <code>row_used[r]</code>, <code>col_used[c]</code>, and <code>box_used[(r//2)*2 + (c//2)]</code>, and propagates <code>return True</code> without undoing the winning board!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7392,7 +7392,7 @@ console.log(solveSudoku4x4(puzzle));
 <div class="ascii">Given an undirected graph with n vertices and an integer m, return a valid coloring
 array (colors 1..m) so no two adjacent vertices share a color, or None if impossible.
 Example: triangle + 4th vertex [[1,2],[0,2],[0,1,3],[2]], m = 3 -&gt; [1, 2, 3, 1]</div>
-<h4 id="21-constraint-satisfaction-backtracking-q3-1-vertex-by-vertex-proactive-csp-backtracking" class="theory-subheading">1. Vertex-by-Vertex Proactive CSP Backtracking <span class="sol-complexity">T(M^V), S(V)</span><a class="headerlink" href="#21-constraint-satisfaction-backtracking-q3-1-vertex-by-vertex-proactive-csp-backtracking" title="Permanent link">#</a></h4>
+<h4 id="21-constraint-satisfaction-backtracking-q3-1-vertex-by-vertex-proactive-csp-backtracking" class="theory-subheading">1. Vertex-by-Vertex Proactive CSP Backtracking<a class="headerlink" href="#21-constraint-satisfaction-backtracking-q3-1-vertex-by-vertex-proactive-csp-backtracking" title="Permanent link">#</a></h4>
 <p>Tries colors <code>1..m</code> for vertex <code>v</code>, checks all already-colored neighbors proactively before recursing, and short-circuits <code>True</code> on the first valid coloring.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7451,7 +7451,7 @@ const g = [[1, 2], [0, 2], [0, 1, 3], [2]];
 console.log(graphMColoring(g, 3));  // [ 1, 2, 3, 1 ]
 console.log(graphMColoring(g, 2));  // null
 
-// Time Complexity: O(M^V) worst-case.
+// Time Complexity: O(M^V) worst-case - up to M color choices per vertex, pruned proactively by neighbor checks.
 // Space Complexity: O(V) - stack depth V + color array.
 </code></pre></div>
 </div>
@@ -7578,7 +7578,7 @@ console.log(&quot;Islands:&quot;, countIslands(sample));  // Islands: 2
 <div class="ascii">Given an m x n character board and a string word, return True if word exists in the grid
 by moving horizontally or vertically to adjacent cells without reusing the same cell twice.
 Example: board = [[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], word = &quot;ABCCED&quot; -&gt; True</div>
-<h4 id="22-grid-and-matrix-dfs-recursion-q1-1-grid-backtracking-with-in-place-sentinel-restore-t-m-n-3-l-s-l" class="theory-subheading">1. Grid Backtracking with In-Place Sentinel Restore **T(M<em>N </em> 3^L), S(L)**<a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q1-1-grid-backtracking-with-in-place-sentinel-restore-t-m-n-3-l-s-l" title="Permanent link">#</a></h4>
+<h4 id="22-grid-and-matrix-dfs-recursion-q1-1-grid-backtracking-with-in-place-sentinel-restore-t-m-n-3-l-s-l" class="theory-subheading">1. Grid Backtracking with In-Place Sentinel Restore<a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q1-1-grid-backtracking-with-in-place-sentinel-restore-t-m-n-3-l-s-l" title="Permanent link">#</a></h4>
 <p>Starts DFS from every cell matching <code>word[0]</code>, temporarily marks visited cells with <code>&quot;#&quot;</code>, explores 4 neighbors for <code>word[idx + 1]</code>, and restores the original letter on unwind.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7666,7 +7666,7 @@ console.log(wordExists(grid, &quot;ABCB&quot;));    // false
 <div class="ascii">Given a binary grid where 1 = land and 0 = water, return the maximum area (cell count)
 of any 4-directionally connected island.
 Example: [[1,1,0,0],[1,0,0,1],[0,0,1,1]] -&gt; 3</div>
-<h4 id="22-grid-and-matrix-dfs-recursion-q2-1-permanent-mark-area-aggregation-dfs-t-r-c-s-r-c" class="theory-subheading">1. Permanent-Mark Area Aggregation DFS **T(R <em> C), S(R </em> C)**<a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q2-1-permanent-mark-area-aggregation-dfs-t-r-c-s-r-c" title="Permanent link">#</a></h4>
+<h4 id="22-grid-and-matrix-dfs-recursion-q2-1-permanent-mark-area-aggregation-dfs-t-r-c-s-r-c" class="theory-subheading">1. Permanent-Mark Area Aggregation DFS<a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q2-1-permanent-mark-area-aggregation-dfs-t-r-c-s-r-c" title="Permanent link">#</a></h4>
 <p>Sinks each visited land cell permanently (<code>grid[r][c] = 0</code>, NEVER undone!) and returns <code>1 + sum(4 neighbors)</code>, guaranteeing every cell is processed at most once.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7729,7 +7729,7 @@ console.log(maxIslandArea(mat));  // 3
 <div class="ascii">Given an N x N binary maze (1 = open, 0 = blocked), return all valid paths from (0, 0)
 to (N - 1, N - 1) using moves &#x27;D&#x27;, &#x27;L&#x27;, &#x27;R&#x27;, &#x27;U&#x27; without revisiting any cell on the same path.
 Example: [[1,0,0],[1,1,0],[0,1,1]] -&gt; [&quot;DRDR&quot;]</div>
-<h4 id="22-grid-and-matrix-dfs-recursion-q3-1-4-direction-grid-backtracking-with-temporary-lock" class="theory-subheading">1. 4-Direction Grid Backtracking With Temporary Lock <span class="sol-complexity">T(3^(N^2)), S(N^2)</span><a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q3-1-4-direction-grid-backtracking-with-temporary-lock" title="Permanent link">#</a></h4>
+<h4 id="22-grid-and-matrix-dfs-recursion-q3-1-4-direction-grid-backtracking-with-temporary-lock" class="theory-subheading">1. 4-Direction Grid Backtracking With Temporary Lock<a class="headerlink" href="#22-grid-and-matrix-dfs-recursion-q3-1-4-direction-grid-backtracking-with-temporary-lock" title="Permanent link">#</a></h4>
 <p>Because two different routes may share an open cell, marks <code>maze[r][c] = 0</code> on Choose and restores <code>maze[r][c] = 1</code> on Unchoose!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7798,7 +7798,7 @@ function ratInMaze(maze) {
 const m = [[1, 1, 0], [1, 1, 0], [0, 1, 1]];
 console.log(ratInMaze(m));  // [ &#x27;DRDR&#x27;, &#x27;RDDR&#x27; ]
 
-// Time Complexity: O(3^(N^2)) worst-case open grid.
+// Time Complexity: O(3^(N^2)) worst-case on open grid - up to 3 unvisited directions per cell across all simple paths.
 // Space Complexity: O(N^2) - recursion stack + path buffer.
 </code></pre></div>
 </div>
@@ -7931,7 +7931,7 @@ console.log(&quot;Max loot:&quot;, robTree(t));  // Max loot: 7
 <div class="ascii">The diameter of a binary tree is the length (number of edges) of the longest path
 between any two nodes in the tree (not necessarily passing through the root).
 Example: [1, 2, 3, 4, 5] -&gt; 3 (path 4 -&gt; 2 -&gt; 1 -&gt; 3 or 5 -&gt; 2 -&gt; 1 -&gt; 3)</div>
-<h4 id="23-tree-dp-and-multi-value-returns-q1-1-naive-separate-height-calls" class="theory-subheading">1. Naive Separate-Height Calls <span class="sol-complexity">T(N^2), S(H)</span><a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q1-1-naive-separate-height-calls" title="Permanent link">#</a></h4>
+<h4 id="23-tree-dp-and-multi-value-returns-q1-1-naive-separate-height-calls" class="theory-subheading">1. Naive Separate-Height Calls<a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q1-1-naive-separate-height-calls" title="Permanent link">#</a></h4>
 <p>Recomputes <code>height(left)</code> and <code>height(right)</code> from scratch at every node, causing quadratic work on skewed trees.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -7986,11 +7986,11 @@ function diameterNaive(node) {
 const root = new TreeNode(1, new TreeNode(2, new TreeNode(4), new TreeNode(5)), new TreeNode(3));
 console.log(diameterNaive(root));  // 3
 
-// Time Complexity: O(N^2) worst-case on skewed trees.
+// Time Complexity: O(N^2) worst-case on skewed trees - re-walks subtrees at every node.
 // Space Complexity: O(H) - stack height H.
 </code></pre></div>
 </div>
-<h4 id="23-tree-dp-and-multi-value-returns-q1-2-single-pass-multi-value-return-height-diameter" class="theory-subheading">2. Single-Pass Multi-Value Return <code>(height, diameter)</code> <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q1-2-single-pass-multi-value-return-height-diameter" title="Permanent link">#</a></h4>
+<h4 id="23-tree-dp-and-multi-value-returns-q1-2-single-pass-multi-value-return-height-diameter" class="theory-subheading">2. Single-Pass Multi-Value Return <code>(height, diameter)</code><a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q1-2-single-pass-multi-value-return-height-diameter" title="Permanent link">#</a></h4>
 <p>Returns <code>(height, best_diameter)</code> together from each child so every node is visited strictly once.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8057,7 +8057,7 @@ console.log(diameterOptimal(root));  // 3
 <div class="ascii">Given a binary tree and two distinct target values p and q present in the tree,
 return the value of their Lowest Common Ancestor (deepest node having both as descendants).
 Example: [3, 5, 1, 6, 2, 0, 8], p = 5, q = 1 -&gt; 3; p = 5, q = 2 -&gt; 5</div>
-<h4 id="23-tree-dp-and-multi-value-returns-q2-1-split-point-post-order-return-contract" class="theory-subheading">1. Split-Point Post-Order Return Contract <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q2-1-split-point-post-order-return-contract" title="Permanent link">#</a></h4>
+<h4 id="23-tree-dp-and-multi-value-returns-q2-1-split-point-post-order-return-contract" class="theory-subheading">1. Split-Point Post-Order Return Contract<a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q2-1-split-point-post-order-return-contract" title="Permanent link">#</a></h4>
 <p><code>lca(node)</code> returns <code>node</code> immediately if <code>node.val in (p, q)</code>; otherwise asks left and right. If BOTH return non-null, <code>node</code> is the exact split point (LCA); else bubbles up whichever side is non-null!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8128,7 +8128,7 @@ console.log(findLCA(t, 5, 2));  // 5
 <div class="ascii">Given a binary tree with positive and negative values, find the maximum sum of any non-empty
 path connecting any two nodes (a path cannot branch/fork).
 Example: [-10, 9, 20, null, null, 15, 7] -&gt; 42 (15 -&gt; 20 -&gt; 7)</div>
-<h4 id="23-tree-dp-and-multi-value-returns-q3-1-separate-global-bent-path-update-single-arm-return" class="theory-subheading">1. Separate Global Bent-Path Update &amp; Single-Arm Return <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q3-1-separate-global-bent-path-update-single-arm-return" title="Permanent link">#</a></h4>
+<h4 id="23-tree-dp-and-multi-value-returns-q3-1-separate-global-bent-path-update-single-arm-return" class="theory-subheading">1. Separate Global Bent-Path Update &amp; Single-Arm Return<a class="headerlink" href="#23-tree-dp-and-multi-value-returns-q3-1-separate-global-bent-path-update-single-arm-return" title="Permanent link">#</a></h4>
 <p>Clamps negative child gains to <code>0</code> (<code>max(0, dfs(child))</code>), updates <code>best</code> with the bent path <code>left_gain + node.val + right_gain</code>, and returns <strong>only one arm</strong> (<code>node.val + max(left_gain, right_gain)</code>) upward!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8322,7 +8322,7 @@ console.log(topoSortDfs(3, [[0, 1], [1, 2], [2, 0]]));          // []
 <div class="ascii">There are n courses labeled 0..n-1 and prerequisite pairs [course, prereq] meaning you must
 take prereq before course. Return True if all courses can be finished (no cycle), else False.
 Example: n = 3, prereqs = [[1, 0], [2, 1]] -&gt; True; [[1, 0], [0, 1]] -&gt; False</div>
-<h4 id="24-graph-dfs-cycles-and-topological-sort-q1-1-3-color-recursive-cycle-detection" class="theory-subheading">1. 3-Color Recursive Cycle Detection <span class="sol-complexity">T(V + E), S(V + E)</span><a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q1-1-3-color-recursive-cycle-detection" title="Permanent link">#</a></h4>
+<h4 id="24-graph-dfs-cycles-and-topological-sort-q1-1-3-color-recursive-cycle-detection" class="theory-subheading">1. 3-Color Recursive Cycle Detection<a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q1-1-3-color-recursive-cycle-detection" title="Permanent link">#</a></h4>
 <p>Builds a directed graph <code>prereq -&gt; course</code> and runs 3-Color DFS from every unvisited node, returning <code>False</code> the instant any back-edge hits a <code>GRAY (1)</code> node.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8395,7 +8395,7 @@ console.log(canFinish(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // true
 any cycle, else False. Remember: stepping immediately back along the edge you arrived from
 (nei == parent) is NOT a cycle!
 Example: n = 4, edges = [[0,1],[1,2],[2,0],[2,3]] -&gt; True; [[0,1],[1,2],[2,3]] -&gt; False</div>
-<h4 id="24-graph-dfs-cycles-and-topological-sort-q2-1-parent-aware-undirected-dfs" class="theory-subheading">1. Parent-Aware Undirected DFS <span class="sol-complexity">T(V + E), S(V + E)</span><a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q2-1-parent-aware-undirected-dfs" title="Permanent link">#</a></h4>
+<h4 id="24-graph-dfs-cycles-and-topological-sort-q2-1-parent-aware-undirected-dfs" class="theory-subheading">1. Parent-Aware Undirected DFS<a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q2-1-parent-aware-undirected-dfs" title="Permanent link">#</a></h4>
 <p>Passes <code>parent</code> down into <code>dfs(u, parent)</code>: any already-visited neighbor <code>v != parent</code> proves a cycle in an undirected graph.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8455,8 +8455,8 @@ function hasUndirectedCycle(n, edges) {
 console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]));  // true
 console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 3]]));          // false
 
-// Time Complexity: O(V + E).
-// Space Complexity: O(V + E).
+// Time Complexity: O(V + E) - visits each vertex and edge at most once.
+// Space Complexity: O(V + E) - adjacency list, visited/color state, and recursion stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-undirected-cycle-parent"></div>
@@ -8467,7 +8467,7 @@ console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 3]]));          // false
 <div class="ascii">Given n courses and prerequisite pairs [course, prereq], return a valid order to take all
 courses (or [] if a cycle makes finishing impossible).
 Example: n = 4, prereqs = [[1,0],[2,0],[3,1],[3,2]] -&gt; [0, 2, 1, 3]</div>
-<h4 id="24-graph-dfs-cycles-and-topological-sort-q3-1-3-color-post-order-dfs-reversal" class="theory-subheading">1. 3-Color Post-Order DFS Reversal <span class="sol-complexity">T(V + E), S(V + E)</span><a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q3-1-3-color-post-order-dfs-reversal" title="Permanent link">#</a></h4>
+<h4 id="24-graph-dfs-cycles-and-topological-sort-q3-1-3-color-post-order-dfs-reversal" class="theory-subheading">1. 3-Color Post-Order DFS Reversal<a class="headerlink" href="#24-graph-dfs-cycles-and-topological-sort-q3-1-3-color-post-order-dfs-reversal" title="Permanent link">#</a></h4>
 <p>Appends each node to <code>order</code> in <strong>Post-Work</strong> (only after all courses depending on it have finished), then reverses <code>order</code> so every prerequisite appears before its dependents!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8531,8 +8531,8 @@ function findCourseOrder(n, prerequisites) {
 console.log(findCourseOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // [ 0, 2, 1, 3 ]
 console.log(findCourseOrder(2, [[1, 0], [0, 1]]));                  // []
 
-// Time Complexity: O(V + E).
-// Space Complexity: O(V + E).
+// Time Complexity: O(V + E) - visits each vertex and edge at most once.
+// Space Complexity: O(V + E) - adjacency list, visited/color state, and recursion stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-topo-sort-postorder"></div>
@@ -8656,7 +8656,7 @@ console.log(quickselect([7, 10, 4, 3, 20, 15], 2));  // 7
 <div class="ascii">An inversion is a pair of indices (i, j) such that i &lt; j and arr[i] &gt; arr[j].
 Return the total number of inversions in arr.
 Example: arr = [2, 4, 1, 3, 5] -&gt; 3 inversions: (2,1), (4,1), (4,3)</div>
-<h4 id="25-divide-and-conquer-advanced-q1-1-brute-force-pair-check" class="theory-subheading">1. Brute-Force Pair Check <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#25-divide-and-conquer-advanced-q1-1-brute-force-pair-check" title="Permanent link">#</a></h4>
+<h4 id="25-divide-and-conquer-advanced-q1-1-brute-force-pair-check" class="theory-subheading">1. Brute-Force Pair Check<a class="headerlink" href="#25-divide-and-conquer-advanced-q1-1-brute-force-pair-check" title="Permanent link">#</a></h4>
 <p>Checks every <code>(i, j)</code> pair with <code>i &lt; j</code> directly.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8693,7 +8693,7 @@ console.log(countInversionsBrute([2, 4, 1, 3, 5]));  // 3
 // Space Complexity: O(1) - constant memory.
 </code></pre></div>
 </div>
-<h4 id="25-divide-and-conquer-advanced-q1-2-merge-sort-cross-boundary-inversion-count" class="theory-subheading">2. Merge-Sort Cross-Boundary Inversion Count <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#25-divide-and-conquer-advanced-q1-2-merge-sort-cross-boundary-inversion-count" title="Permanent link">#</a></h4>
+<h4 id="25-divide-and-conquer-advanced-q1-2-merge-sort-cross-boundary-inversion-count" class="theory-subheading">2. Merge-Sort Cross-Boundary Inversion Count<a class="headerlink" href="#25-divide-and-conquer-advanced-q1-2-merge-sort-cross-boundary-inversion-count" title="Permanent link">#</a></h4>
 <p>Returns <code>(sorted_subarray, inversion_count)</code> from each recursive call and counts all cross-mid inversions in <code>O(1)</code> whenever <code>right[j] &lt; left[i]</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8770,7 +8770,7 @@ console.log(countInversionsDnc([5, 4, 3, 2, 1]));  // 10
 <div class="ascii">Given an unsorted integer array nums and integer k (1-indexed), find the k-th largest element
 without fully sorting the array.
 Example: nums = [3, 2, 1, 5, 6, 4], k = 2 -&gt; 5</div>
-<h4 id="25-divide-and-conquer-advanced-q2-1-single-branch-partition-recursion-t-n-t-n-2-o-n" class="theory-subheading">1. Single-Branch Partition Recursion (<code>T(N) = T(N/2) + O(N)</code>) <span class="sol-complexity">T(N) avg, S(log N) avg</span><a class="headerlink" href="#25-divide-and-conquer-advanced-q2-1-single-branch-partition-recursion-t-n-t-n-2-o-n" title="Permanent link">#</a></h4>
+<h4 id="25-divide-and-conquer-advanced-q2-1-single-branch-partition-recursion-t-n-t-n-2-o-n" class="theory-subheading">1. Single-Branch Partition Recursion (<code>T(N) = T(N/2) + O(N)</code>)<a class="headerlink" href="#25-divide-and-conquer-advanced-q2-1-single-branch-partition-recursion-t-n-t-n-2-o-n" title="Permanent link">#</a></h4>
 <p>Converts <code>k</code>-th largest to <code>target_idx = len(nums) - k</code>, partitions around a pivot, and recurses ONLY into the half holding <code>target_idx</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -8830,7 +8830,7 @@ function findKthLargest(nums, k) {
 console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));           // 5
 console.log(findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 4
 
-// Time Complexity: O(N) expected.
+// Time Complexity: O(N) expected - geometric work N + N/2 + N/4 + ... = 2N on random pivots.
 // Space Complexity: O(log N) average stack depth.
 </code></pre></div>
 </div>
@@ -8842,7 +8842,7 @@ console.log(findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 4
 <div class="ascii">Given an integer array nums (may contain negatives), find the contiguous subarray with the
 largest sum using Divide &amp; Conquer (left best, right best, and cross-mid best).
 Example: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4] -&gt; 6 ([4, -1, 2, 1])</div>
-<h4 id="25-divide-and-conquer-advanced-q3-1-split-o-n-cross-boundary-combine" class="theory-subheading">1. Split + <code>O(N)</code> Cross-Boundary Combine <span class="sol-complexity">T(N log N), S(log N)</span><a class="headerlink" href="#25-divide-and-conquer-advanced-q3-1-split-o-n-cross-boundary-combine" title="Permanent link">#</a></h4>
+<h4 id="25-divide-and-conquer-advanced-q3-1-split-o-n-cross-boundary-combine" class="theory-subheading">1. Split + <code>O(N)</code> Cross-Boundary Combine<a class="headerlink" href="#25-divide-and-conquer-advanced-q3-1-split-o-n-cross-boundary-combine" title="Permanent link">#</a></h4>
 <p>Computes best suffix ending at <code>mid</code> + best prefix starting at <code>mid + 1</code> in <code>O(N)</code>, then returns <code>max(left_best, right_best, cross_best)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9066,7 +9066,7 @@ console.log(evalExpr(&quot;(10 - 2) * 3 / 4&quot;));   // 6
 <div class="ascii">Given an encoded string like &quot;3[a2[c]]&quot;, where k[inner] means repeat inner k times,
 return the decoded string. Brackets may be arbitrarily nested.
 Example: &quot;3[a2[c]]&quot; -&gt; &quot;accaccacc&quot;; &quot;2[abc]3[cd]ef&quot; -&gt; &quot;abcabccdcdcdef&quot;</div>
-<h4 id="26-expression-parsing-and-recursive-descent-q1-1-shared-cursor-recursive-descent" class="theory-subheading">1. Shared-Cursor Recursive Descent <span class="sol-complexity">T(Output), S(Depth)</span><a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q1-1-shared-cursor-recursive-descent" title="Permanent link">#</a></h4>
+<h4 id="26-expression-parsing-and-recursive-descent-q1-1-shared-cursor-recursive-descent" class="theory-subheading">1. Shared-Cursor Recursive Descent<a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q1-1-shared-cursor-recursive-descent" title="Permanent link">#</a></h4>
 <p>Advances one shared index <code>i</code> across <code>s</code>: on <code>&#x27;[&#x27;</code>, recurses to decode the nested bracket body until <code>&#x27;]&#x27;</code>, multiplies by <code>num</code>, and continues linearly.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9151,7 +9151,7 @@ console.log(decodeString(&quot;2[abc]3[cd]ef&quot;));  // abcabccdcdcdef
 <div class="ascii">Evaluate an arithmetic expression string containing non-negative integers, +, -, *, /,
 unary minus, spaces, and nested parentheses using Recursive Descent.
 Example: &quot;-(2 + 3) * 4 + 10 / 2&quot; -&gt; -15</div>
-<h4 id="26-expression-parsing-and-recursive-descent-q2-1-three-level-precedence-ladder-expr-term-factor" class="theory-subheading">1. Three-Level Precedence Ladder (<code>expr -&gt; term -&gt; factor</code>) <span class="sol-complexity">T(N), S(Depth)</span><a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q2-1-three-level-precedence-ladder-expr-term-factor" title="Permanent link">#</a></h4>
+<h4 id="26-expression-parsing-and-recursive-descent-q2-1-three-level-precedence-ladder-expr-term-factor" class="theory-subheading">1. Three-Level Precedence Ladder (<code>expr -&gt; term -&gt; factor</code>)<a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q2-1-three-level-precedence-ladder-expr-term-factor" title="Permanent link">#</a></h4>
 <p>Advances a single cursor <code>pos</code> across stripped tokens; unary <code>-</code> sits cleanly inside <code>parse_factor()</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9261,7 +9261,7 @@ console.log(calculate(&quot;3 + 2 * (1 + 3 * 2)&quot;));    // 17
 <div class="ascii">Evaluate a boolean expression where &#x27;t&#x27;=True, &#x27;f&#x27;=False, &#x27;!(e)&#x27;=NOT, &#x27;&amp;(e1,e2,...)&#x27;=AND,
 and &#x27;|(e1,e2,...)&#x27;=OR.
 Example: &quot;|(&amp;(t,f,t),!(f))&quot; -&gt; True</div>
-<h4 id="26-expression-parsing-and-recursive-descent-q3-1-shared-cursor-prefix-ast-recursive-descent" class="theory-subheading">1. Shared-Cursor Prefix-AST Recursive Descent <span class="sol-complexity">T(N), S(Depth)</span><a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q3-1-shared-cursor-prefix-ast-recursive-descent" title="Permanent link">#</a></h4>
+<h4 id="26-expression-parsing-and-recursive-descent-q3-1-shared-cursor-prefix-ast-recursive-descent" class="theory-subheading">1. Shared-Cursor Prefix-AST Recursive Descent<a class="headerlink" href="#26-expression-parsing-and-recursive-descent-q3-1-shared-cursor-prefix-ast-recursive-descent" title="Permanent link">#</a></h4>
 <p>Dispatches on the operator character <code>s[pos]</code>, parses comma-separated child expressions until <code>&#x27;)&#x27;</code>, and reduces them with <code>not</code> / <code>all</code> / <code>any</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9432,7 +9432,7 @@ console.log(flattenJson(payload));
 <div class="ascii">Write deep_equal(a, b) using structural recursion to compare two nested values
 (primitives, lists/arrays, dicts/plain objects) for exact structural equality.
 Example: {&quot;x&quot;: [1, {&quot;y&quot;: 2}]} vs {&quot;x&quot;: [1, {&quot;y&quot;: 2}]} -&gt; True</div>
-<h4 id="27-indirect-mutual-and-structural-recursion-q1-1-type-dispatched-structural-recursion" class="theory-subheading">1. Type-Dispatched Structural Recursion <span class="sol-complexity">T(N), S(D)</span><a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q1-1-type-dispatched-structural-recursion" title="Permanent link">#</a></h4>
+<h4 id="27-indirect-mutual-and-structural-recursion-q1-1-type-dispatched-structural-recursion" class="theory-subheading">1. Type-Dispatched Structural Recursion<a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q1-1-type-dispatched-structural-recursion" title="Permanent link">#</a></h4>
 <p>Dispatches on primitive, array, or object cases; verifies keys/lengths match first before recursively comparing every child value.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9487,7 +9487,7 @@ console.log(deepEqual([1, true], [1, 1]));                            // false
 (a) Mutually recursive is_even(n) &lt;-&gt; is_odd(n) for non-negative integers, and
 (b) McCarthy&#x27;s 91 function M(n) = n - 10 if n &gt; 100 else M(M(n + 11)), verifying M(n) == 91 for all n &lt;= 100.
 Example: is_even(6) -&gt; True; mccarthy91(87) -&gt; 91; mccarthy91(105) -&gt; 95</div>
-<h4 id="27-indirect-mutual-and-structural-recursion-q2-1-mutual-pair-nested-self-composition" class="theory-subheading">1. Mutual Pair + Nested Self-Composition <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q2-1-mutual-pair-nested-self-composition" title="Permanent link">#</a></h4>
+<h4 id="27-indirect-mutual-and-structural-recursion-q2-1-mutual-pair-nested-self-composition" class="theory-subheading">1. Mutual Pair + Nested Self-Composition<a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q2-1-mutual-pair-nested-self-composition" title="Permanent link">#</a></h4>
 <p>Demonstrates both indirect recursion (<code>A -&gt; B -&gt; A</code>) and nested recursion (<code>M(M(n + 11))</code>) whose termination relies on the metric <code>101 - n</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9534,7 +9534,7 @@ console.log(mccarthy91(87), mccarthy91(105)); // 91 95
 <div class="ascii">Deep-clone an object/dict graph that may contain circular references (e.g. a[&quot;self&quot;] = a)
 without infinite recursion, preserving the exact cyclic reference topology in the clone.
 Example: a = {&quot;val&quot;: 1}; a[&quot;self&quot;] = a -&gt; clone is NOT a, yet clone[&quot;self&quot;] IS clone!</div>
-<h4 id="27-indirect-mutual-and-structural-recursion-q3-1-structural-recursion-with-seen-memo-map" class="theory-subheading">1. Structural Recursion With <code>seen</code> Memo Map <span class="sol-complexity">T(V + E), S(V)</span><a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q3-1-structural-recursion-with-seen-memo-map" title="Permanent link">#</a></h4>
+<h4 id="27-indirect-mutual-and-structural-recursion-q3-1-structural-recursion-with-seen-memo-map" class="theory-subheading">1. Structural Recursion With <code>seen</code> Memo Map<a class="headerlink" href="#27-indirect-mutual-and-structural-recursion-q3-1-structural-recursion-with-seen-memo-map" title="Permanent link">#</a></h4>
 <p>Records <code>seen[id(obj)] = clone</code> <em>before</em> recursing into children so any back-reference returns the already-created clone in <code>O(1)</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9701,7 +9701,7 @@ console.log(masterTheorem(3, 2, 1));  // Case 1 (Leaves win, log_2(3)=1.58): O(n
 <div class="ascii">Demonstrate how reducing the number of half-size recursive calls from 4 (schoolbook O(N^2))
 to 3 (Karatsuba O(N^1.585)) changes exact call counts for N = 64.
 Example: N = 64 -&gt; 4-branch leaves = 4096 (= 64^2), 3-branch leaves = 729 (= 64^1.585)</div>
-<h4 id="28-master-theorem-and-recurrence-solving-q1-1-recursive-work-simulator-4-way-vs-3-way-halving" class="theory-subheading">1. Recursive Work Simulator (4-Way vs 3-Way Halving) <span class="sol-complexity">T(N^log2(a)), S(log N)</span><a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q1-1-recursive-work-simulator-4-way-vs-3-way-halving" title="Permanent link">#</a></h4>
+<h4 id="28-master-theorem-and-recurrence-solving-q1-1-recursive-work-simulator-4-way-vs-3-way-halving" class="theory-subheading">1. Recursive Work Simulator (4-Way vs 3-Way Halving)<a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q1-1-recursive-work-simulator-4-way-vs-3-way-halving" title="Permanent link">#</a></h4>
 <p>Simulates exact leaf counts for <code>a = 4</code> vs <code>a = 3</code> at <code>b = 2</code>, illustrating Case 1 of the Master Theorem concretely.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9756,7 +9756,7 @@ for (const size of [8, 16, 64]) {
 (b) Case 3 (QuickSelect): T(n) = 1*T(n/2) + n -&gt; O(n)
 for N = 64.
 Example: N = 64 -&gt; Case 2 work = 448 (= 64 * 7), Case 3 work = 127 (&lt; 2 * 64)</div>
-<h4 id="28-master-theorem-and-recurrence-solving-q2-1-recurrence-work-counter-case-2-vs-case-3" class="theory-subheading">1. Recurrence Work Counter (Case 2 vs Case 3) <span class="sol-complexity">T(N), S(log N)</span><a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q2-1-recurrence-work-counter-case-2-vs-case-3" title="Permanent link">#</a></h4>
+<h4 id="28-master-theorem-and-recurrence-solving-q2-1-recurrence-work-counter-case-2-vs-case-3" class="theory-subheading">1. Recurrence Work Counter (Case 2 vs Case 3)<a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q2-1-recurrence-work-counter-case-2-vs-case-3" title="Permanent link">#</a></h4>
 <p>Sums the exact <code>O(n)</code> local work done at every node, showing why Case 3 converges to <code>&lt; 2N</code> while Case 2 grows by <code>log2(N) + 1</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9794,7 +9794,7 @@ for (const n of [16, 64, 256]) {
 // N=64: Case2=448, Case3=127
 // N=256: Case2=2304, Case3=511
 
-// Time Complexity: O(N) simulation.
+// Time Complexity: O(N) - simulates both recurrences linearly.
 // Space Complexity: O(log N) stack depth.
 </code></pre></div>
 </div>
@@ -9806,7 +9806,7 @@ for (const n of [16, 64, 256]) {
 <div class="ascii">Simulate total work and longest branch depth for the unequal-split recurrence
 T(n) = T(n // 3) + T(2 * n // 3) + n (common in unbalanced QuickSort).
 Example: N = 81 -&gt; total work scales as O(N log N) because every full level sums to &lt;= N!</div>
-<h4 id="28-master-theorem-and-recurrence-solving-q3-1-unequal-split-recursion-tree-simulator" class="theory-subheading">1. Unequal-Split Recursion-Tree Simulator <span class="sol-complexity">T(N log N), S(log N)</span><a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q3-1-unequal-split-recursion-tree-simulator" title="Permanent link">#</a></h4>
+<h4 id="28-master-theorem-and-recurrence-solving-q3-1-unequal-split-recursion-tree-simulator" class="theory-subheading">1. Unequal-Split Recursion-Tree Simulator<a class="headerlink" href="#28-master-theorem-and-recurrence-solving-q3-1-unequal-split-recursion-tree-simulator" title="Permanent link">#</a></h4>
 <p>Confirms Akra-Bazzi / Recursion-Tree intuition: since <code>1/3 + 2/3 == 1</code>, work per level stays <code>&lt;= N</code> across <code>log_{3/2}(N)</code> depth → still <code>O(N log N)</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -9987,7 +9987,7 @@ console.log(minCoins([2], 3));        // -1
 <div class="ascii">Given an array nums representing money in houses along a street, you cannot rob two adjacent
 houses. Return the maximum amount of money you can rob.
 Example: nums = [2, 7, 9, 3, 1] -&gt; 12 (2 + 9 + 1)</div>
-<h4 id="29-overlapping-subproblems-and-memoization-q1-1-naive-pick-skip-recursion" class="theory-subheading">1. Naive Pick / Skip Recursion <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q1-1-naive-pick-skip-recursion" title="Permanent link">#</a></h4>
+<h4 id="29-overlapping-subproblems-and-memoization-q1-1-naive-pick-skip-recursion" class="theory-subheading">1. Naive Pick / Skip Recursion<a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q1-1-naive-pick-skip-recursion" title="Permanent link">#</a></h4>
 <p>At house <code>i</code>, either rob <code>nums[i]</code> and jump to <code>i + 2</code>, or skip <code>nums[i]</code> and step to <code>i + 1</code>. Recomputes identical suffixes exponentially.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10025,7 +10025,7 @@ console.log(robNaive([1, 2, 3, 1]));     // 4
 // Space Complexity: O(N) - call stack depth N.
 </code></pre></div>
 </div>
-<h4 id="29-overlapping-subproblems-and-memoization-q1-2-memoized-top-down-dag" class="theory-subheading">2. Memoized Top-Down DAG <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q1-2-memoized-top-down-dag" title="Permanent link">#</a></h4>
+<h4 id="29-overlapping-subproblems-and-memoization-q1-2-memoized-top-down-dag" class="theory-subheading">2. Memoized Top-Down DAG<a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q1-2-memoized-top-down-dag" title="Permanent link">#</a></h4>
 <p>Caches <code>memo[i]</code> so each index <code>0..N-1</code> is solved at most once in <code>O(1)</code> work per state.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10079,7 +10079,7 @@ console.log(robMemo([2, 1, 1, 2]));     // 4
 <div class="ascii">Given coin denominations coins[] and a target amount, return the fewest coins needed to make
 amount, or -1 if impossible. Notice greedy fails on coins=[1, 3, 4], amount=6!
 Example: coins = [1, 3, 4], amount = 6 -&gt; 2 (3 + 3)</div>
-<h4 id="29-overlapping-subproblems-and-memoization-q2-1-top-down-memoized-dfs-rem-t-a-c-s-a" class="theory-subheading">1. Top-Down Memoized <code>dfs(rem)</code> **T(A * C), S(A)**<a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q2-1-top-down-memoized-dfs-rem-t-a-c-s-a" title="Permanent link">#</a></h4>
+<h4 id="29-overlapping-subproblems-and-memoization-q2-1-top-down-memoized-dfs-rem-t-a-c-s-a" class="theory-subheading">1. Top-Down Memoized <code>dfs(rem)</code><a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q2-1-top-down-memoized-dfs-rem-t-a-c-s-a" title="Permanent link">#</a></h4>
 <p>Caches every remaining amount <code>0..amount</code> so the exponential tree collapses into <code>A</code> states × <code>C</code> transitions.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10127,7 +10127,7 @@ function coinChangeMemo(coins, amount) {
 console.log(coinChangeMemo([1, 3, 4], 6));  // 2
 console.log(coinChangeMemo([2], 3));        // -1
 
-// Time Complexity: O(A * C).
+// Time Complexity: O(A * C) - A unique amount states with C coin transitions each.
 // Space Complexity: O(A) - cache + call stack.
 </code></pre></div>
 </div>
@@ -10139,7 +10139,7 @@ console.log(coinChangeMemo([2], 3));        // -1
 <div class="ascii">Given an m x n grid where 0 = open and 1 = obstacle, count unique Right/Down paths from
 (0, 0) to (m - 1, n - 1).
 Example: [[0,0,0],[0,1,0],[0,0,0]] -&gt; 2</div>
-<h4 id="29-overlapping-subproblems-and-memoization-q3-1-2d-coordinate-memoization-dfs-r-c-t-m-n-s-m-n" class="theory-subheading">1. 2D Coordinate Memoization <code>dfs(r, c)</code> **T(M <em> N), S(M </em> N)**<a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q3-1-2d-coordinate-memoization-dfs-r-c-t-m-n-s-m-n" title="Permanent link">#</a></h4>
+<h4 id="29-overlapping-subproblems-and-memoization-q3-1-2d-coordinate-memoization-dfs-r-c-t-m-n-s-m-n" class="theory-subheading">1. 2D Coordinate Memoization <code>dfs(r, c)</code><a class="headerlink" href="#29-overlapping-subproblems-and-memoization-q3-1-2d-coordinate-memoization-dfs-r-c-t-m-n-s-m-n" title="Permanent link">#</a></h4>
 <p>Returns <code>0</code> immediately on obstacles or out-of-bounds and caches <code>(r, c)</code> so every grid cell is computed at most once.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10181,8 +10181,8 @@ function uniquePathsObstacles(grid) {
 
 console.log(uniquePathsObstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
 
-// Time Complexity: O(M * N).
-// Space Complexity: O(M * N).
+// Time Complexity: O(M * N) - at most M * N memoized coordinate states.
+// Space Complexity: O(M * N) - memo table for M * N states plus O(M + N) recursion depth.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-grid-obstacles-memo"></div>
@@ -10311,7 +10311,7 @@ console.log(&quot;Min cost:&quot;, minAssignmentCost(matrix));  // Min cost: 9
     <p class="worked-q">Longest Common Subsequence (LCS) — Minimal 2-Index State</p>
 <div class="ascii">Given two strings text1 and text2, return the length of their longest common subsequence.
 Example: text1 = &quot;abcde&quot;, text2 = &quot;ace&quot; -&gt; 3 (&quot;ace&quot;)</div>
-<h4 id="30-designing-minimal-recursive-state-q1-1-minimal-two-pointer-functional-state-dfs-i-j-t-m-n-s-m-n" class="theory-subheading">1. Minimal Two-Pointer Functional State <code>dfs(i, j)</code> **T(M <em> N), S(M </em> N)**<a class="headerlink" href="#30-designing-minimal-recursive-state-q1-1-minimal-two-pointer-functional-state-dfs-i-j-t-m-n-s-m-n" title="Permanent link">#</a></h4>
+<h4 id="30-designing-minimal-recursive-state-q1-1-minimal-two-pointer-functional-state-dfs-i-j-t-m-n-s-m-n" class="theory-subheading">1. Minimal Two-Pointer Functional State <code>dfs(i, j)</code><a class="headerlink" href="#30-designing-minimal-recursive-state-q1-1-minimal-two-pointer-functional-state-dfs-i-j-t-m-n-s-m-n" title="Permanent link">#</a></h4>
 <p>State <code>(i, j)</code> represents the suffixes <code>text1[i:]</code> and <code>text2[j:]</code> — zero accumulated string or count passed down!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10375,7 +10375,7 @@ console.log(lcsLength(&quot;abc&quot;, &quot;def&quot;));    // 0
 assign each worker a unique task to minimize total cost.
 Notice: worker = popcount(mask) is DERIVED, eliminating an entire O(N) state dimension!
 Example: [[9,2,7],[6,4,3],[5,8,1]] -&gt; 9</div>
-<h4 id="30-designing-minimal-recursive-state-q2-1-compressed-single-integer-bitmask-state-dfs-mask-t-n-2-n-s-2-n" class="theory-subheading">1. Compressed Single-Integer Bitmask State <code>dfs(mask)</code> **T(N * 2^N), S(2^N)**<a class="headerlink" href="#30-designing-minimal-recursive-state-q2-1-compressed-single-integer-bitmask-state-dfs-mask-t-n-2-n-s-2-n" title="Permanent link">#</a></h4>
+<h4 id="30-designing-minimal-recursive-state-q2-1-compressed-single-integer-bitmask-state-dfs-mask-t-n-2-n-s-2-n" class="theory-subheading">1. Compressed Single-Integer Bitmask State <code>dfs(mask)</code><a class="headerlink" href="#30-designing-minimal-recursive-state-q2-1-compressed-single-integer-bitmask-state-dfs-mask-t-n-2-n-s-2-n" title="Permanent link">#</a></h4>
 <p>Packs the entire <code>used_tasks</code> boolean array into one integer <code>mask</code> and derives <code>worker</code> from set-bit count (<code>bit_count()</code>).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10430,8 +10430,8 @@ function minWorkerTaskCost(cost) {
 
 console.log(minWorkerTaskCost([[9, 2, 7], [6, 4, 3], [5, 8, 1]]));  // 9
 
-// Time Complexity: O(N * 2^N).
-// Space Complexity: O(2^N).
+// Time Complexity: O(N * 2^N) - 2^N bitmask states with N candidate transitions each.
+// Space Complexity: O(2^N) - single-dimension memo cache plus O(N) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-bitmask-assign-state"></div>
@@ -10442,7 +10442,7 @@ console.log(minWorkerTaskCost([[9, 2, 7], [6, 4, 3], [5, 8, 1]]));  // 9
 <div class="ascii">Given an integer array nums and a target, count ways to assign &#x27;+&#x27; or &#x27;-&#x27; before every
 number so the expression evaluates to target.
 Example: nums = [1, 1, 1, 1, 1], target = 3 -&gt; 5</div>
-<h4 id="30-designing-minimal-recursive-state-q3-1-minimal-2-parameter-state-i-cur-sum-t-n-s-s-n-s" class="theory-subheading">1. Minimal 2-Parameter State <code>(i, cur_sum)</code> **T(N <em> S), S(N </em> S)**<a class="headerlink" href="#30-designing-minimal-recursive-state-q3-1-minimal-2-parameter-state-i-cur-sum-t-n-s-s-n-s" title="Permanent link">#</a></h4>
+<h4 id="30-designing-minimal-recursive-state-q3-1-minimal-2-parameter-state-i-cur-sum-t-n-s-s-n-s" class="theory-subheading">1. Minimal 2-Parameter State <code>(i, cur_sum)</code><a class="headerlink" href="#30-designing-minimal-recursive-state-q3-1-minimal-2-parameter-state-i-cur-sum-t-n-s-s-n-s" title="Permanent link">#</a></h4>
 <p>We do NOT care <em>which</em> signs produced <code>cur_sum</code> before index <code>i</code> — only <code>(i, cur_sum)</code> determines future valid completions!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10485,7 +10485,7 @@ console.log(countTargetSumWays([1, 1, 1, 1, 1], 3));  // 5
 console.log(countTargetSumWays([1], 1));              // 1
 
 // Time Complexity: O(N * S) where S is range of achievable sums.
-// Space Complexity: O(N * S).
+// Space Complexity: O(N * S) - memo cache for (i, sum) states plus O(N) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-target-sum-minimal"></div>
@@ -10604,7 +10604,7 @@ console.log(&quot;Min multiplications:&quot;, matrixChainMin([10, 30, 5, 60])); 
 <div class="ascii">Given weights[], values[], and maximum capacity W, choose a subset of items (each at most once)
 to maximize total value without exceeding W.
 Example: weights = [1, 3, 4, 5], values = [1, 4, 5, 7], W = 7 -&gt; 9 (items of wt 3 &amp; 4: 4 + 5)</div>
-<h4 id="31-partition-interval-and-knapsack-recursion-q1-1-top-down-memoized-pick-skip-dfs-i-cap-t-n-w-s-n-w" class="theory-subheading">1. Top-Down Memoized Pick / Skip <code>dfs(i, cap)</code> **T(N <em> W), S(N </em> W)**<a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q1-1-top-down-memoized-pick-skip-dfs-i-cap-t-n-w-s-n-w" title="Permanent link">#</a></h4>
+<h4 id="31-partition-interval-and-knapsack-recursion-q1-1-top-down-memoized-pick-skip-dfs-i-cap-t-n-w-s-n-w" class="theory-subheading">1. Top-Down Memoized Pick / Skip <code>dfs(i, cap)</code><a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q1-1-top-down-memoized-pick-skip-dfs-i-cap-t-n-w-s-n-w" title="Permanent link">#</a></h4>
 <p>At item <code>i</code>, evaluates skipping (<code>dfs(i + 1, cap)</code>) vs taking (<code>values[i] + dfs(i + 1, cap - weights[i])</code>) and caches <code>(i, cap)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10663,7 +10663,7 @@ console.log(knapsack01([1, 3, 4, 5], [1, 4, 5, 7], 7));  // 9
 <div class="ascii">Given a non-empty array of positive integers nums, return True if it can be partitioned
 into two subsets with equal sum, else False.
 Example: [1, 5, 11, 5] -&gt; True ([1, 5, 5] and [11]); [1, 2, 3, 5] -&gt; False</div>
-<h4 id="31-partition-interval-and-knapsack-recursion-q2-1-memoized-subset-sum-dfs-i-rem-t-n-s-s-n-s" class="theory-subheading">1. Memoized Subset-Sum <code>dfs(i, rem)</code> **T(N <em> S), S(N </em> S)**<a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q2-1-memoized-subset-sum-dfs-i-rem-t-n-s-s-n-s" title="Permanent link">#</a></h4>
+<h4 id="31-partition-interval-and-knapsack-recursion-q2-1-memoized-subset-sum-dfs-i-rem-t-n-s-s-n-s" class="theory-subheading">1. Memoized Subset-Sum <code>dfs(i, rem)</code><a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q2-1-memoized-subset-sum-dfs-i-rem-t-n-s-s-n-s" title="Permanent link">#</a></h4>
 <p>If <code>sum(nums)</code> is odd, returns <code>False</code> immediately; otherwise runs standard 0/1 Pick-Skip memoization for <code>target = total // 2</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10714,8 +10714,8 @@ function canPartition(nums) {
 console.log(canPartition([1, 5, 11, 5]));  // true
 console.log(canPartition([1, 2, 3, 5]));   // false
 
-// Time Complexity: O(N * S).
-// Space Complexity: O(N * S).
+// Time Complexity: O(N * S) - N items times S achievable sum states.
+// Space Complexity: O(N * S) - memo cache for (i, sum) states plus O(N) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-partition-equal-sum"></div>
@@ -10726,7 +10726,7 @@ console.log(canPartition([1, 2, 3, 5]));   // false
 <div class="ascii">Given coin denominations coins[] (unlimited supply of each) and a target amount, return the
 number of DISTINCT combinations (order does NOT matter) that make up amount.
 Example: coins = [1, 2, 5], amount = 5 -&gt; 4 (5, 2+2+1, 2+1+1+1, 1+1+1+1+1)</div>
-<h4 id="31-partition-interval-and-knapsack-recursion-q3-1-unbounded-knapsack-dfs-i-rem-take-stays-at-i-t-n-a-s-n-a" class="theory-subheading">1. Unbounded Knapsack <code>dfs(i, rem)</code> (<code>take</code> stays at <code>i</code>!) **T(N <em> A), S(N </em> A)**<a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q3-1-unbounded-knapsack-dfs-i-rem-take-stays-at-i-t-n-a-s-n-a" title="Permanent link">#</a></h4>
+<h4 id="31-partition-interval-and-knapsack-recursion-q3-1-unbounded-knapsack-dfs-i-rem-take-stays-at-i-t-n-a-s-n-a" class="theory-subheading">1. Unbounded Knapsack <code>dfs(i, rem)</code> (<code>take</code> stays at <code>i</code>!)<a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q3-1-unbounded-knapsack-dfs-i-rem-take-stays-at-i-t-n-a-s-n-a" title="Permanent link">#</a></h4>
 <p>Passing <code>i</code> (not <code>0</code>) prevents duplicate orderings like <code>1+2</code> vs <code>2+1</code>, while the <strong>take</strong> branch stays at <code>i</code> (<code>dfs(i, rem - coins[i])</code>) for unlimited reuse!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10772,8 +10772,8 @@ function changeCombinations(amount, coins) {
 console.log(changeCombinations(5, [1, 2, 5]));  // 4
 console.log(changeCombinations(3, [2]));        // 0
 
-// Time Complexity: O(N * A).
-// Space Complexity: O(N * A).
+// Time Complexity: O(N * A) - N coins times A remaining amount states.
+// Space Complexity: O(N * A) - memo table for (i, rem) states plus O(N + A) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-coin-change-ii-unbounded"></div>
@@ -10784,7 +10784,7 @@ console.log(changeCombinations(3, [2]));        // 0
 <div class="ascii">Given n balloons with numbers nums[], bursting balloon k yields nums[left] * nums[k] * nums[right]
 coins (out-of-bounds boundaries act as 1). Return the maximum coins obtainable.
 Example: nums = [3, 1, 5, 8] -&gt; 167 (burst 1 -&gt; 5 -&gt; 3 -&gt; 8)</div>
-<h4 id="31-partition-interval-and-knapsack-recursion-q4-1-reverse-perspective-interval-split-dfs-l-r" class="theory-subheading">1. Reverse-Perspective Interval Split <code>dfs(l, r)</code> <span class="sol-complexity">T(N^3), S(N^2)</span><a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q4-1-reverse-perspective-interval-split-dfs-l-r" title="Permanent link">#</a></h4>
+<h4 id="31-partition-interval-and-knapsack-recursion-q4-1-reverse-perspective-interval-split-dfs-l-r" class="theory-subheading">1. Reverse-Perspective Interval Split <code>dfs(l, r)</code><a class="headerlink" href="#31-partition-interval-and-knapsack-recursion-q4-1-reverse-perspective-interval-split-dfs-l-r" title="Permanent link">#</a></h4>
 <p>Pad <code>arr = [1] + nums + [1]</code>. Picking which balloon <code>k</code> bursts <strong>LAST</strong> inside open interval <code>(l, r)</code> guarantees its neighbors are fixed as <code>arr[l]</code> and <code>arr[r]</code>, keeping <code>(l, k)</code> and <code>(k, r)</code> completely independent!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -10838,8 +10838,8 @@ function maxBurstCoins(nums) {
 console.log(maxBurstCoins([3, 1, 5, 8]));  // 167
 console.log(maxBurstCoins([1, 5]));        // 10
 
-// Time Complexity: O(N^3).
-// Space Complexity: O(N^2).
+// Time Complexity: O(N^3) - O(N^2) intervals times O(N) choices of last balloon k.
+// Space Complexity: O(N^2) - memo table for interval pairs (l, r) plus O(N) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-burst-balloons-interval"></div>
@@ -10954,7 +10954,7 @@ console.log(canFirstPlayerWin([1, 5, 233, 7]));   // true
 (root is MAX player, next level MIN, next level MAX), compute the optimal root value
 and compare how many leaf nodes plain Minimax vs Alpha-Beta Pruning visits.
 Example: optimal value = 5 (Minimax visits 8 leaves; Alpha-Beta prunes branches!)</div>
-<h4 id="32-game-theory-and-minimax-recursion-q1-1-plain-minimax-recursion" class="theory-subheading">1. Plain Minimax Recursion <span class="sol-complexity">T(b^d), S(d)</span><a class="headerlink" href="#32-game-theory-and-minimax-recursion-q1-1-plain-minimax-recursion" title="Permanent link">#</a></h4>
+<h4 id="32-game-theory-and-minimax-recursion-q1-1-plain-minimax-recursion" class="theory-subheading">1. Plain Minimax Recursion<a class="headerlink" href="#32-game-theory-and-minimax-recursion-q1-1-plain-minimax-recursion" title="Permanent link">#</a></h4>
 <p>Explores every single leaf unconditionally (<code>8</code> leaves), alternating <code>max</code> and <code>min</code> at each depth.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11004,7 +11004,7 @@ console.log(minimaxEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 8 ]
 // Space Complexity: O(d) - stack depth d.
 </code></pre></div>
 </div>
-<h4 id="32-game-theory-and-minimax-recursion-q1-2-alpha-beta-pruning" class="theory-subheading">2. Alpha-Beta Pruning <span class="sol-complexity">T(b^(d/2)) best, S(d)</span><a class="headerlink" href="#32-game-theory-and-minimax-recursion-q1-2-alpha-beta-pruning" title="Permanent link">#</a></h4>
+<h4 id="32-game-theory-and-minimax-recursion-q1-2-alpha-beta-pruning" class="theory-subheading">2. Alpha-Beta Pruning<a class="headerlink" href="#32-game-theory-and-minimax-recursion-q1-2-alpha-beta-pruning" title="Permanent link">#</a></h4>
 <p>Passes <code>(alpha, beta)</code> guarantees downward and cuts off the right child whenever <code>beta &lt;= alpha</code>, returning the exact same optimal value <code>5</code> while skipping hopeless leaves!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11079,7 +11079,7 @@ console.log(alphabetaEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 5 ]
 <div class="ascii">Two players alternate removing 1, 2, or 3 stones from a pile of n stones. The player who
 takes the last stone wins. Return True if the current player can force a win with optimal play.
 Example: n = 4 -&gt; False (every move leaves 1..3 for opponent); n = 5 -&gt; True (take 1 -&gt; leave 4!)</div>
-<h4 id="32-game-theory-and-minimax-recursion-q2-1-boolean-win-lose-memoized-negamax" class="theory-subheading">1. Boolean Win/Lose Memoized Negamax <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#32-game-theory-and-minimax-recursion-q2-1-boolean-win-lose-memoized-negamax" title="Permanent link">#</a></h4>
+<h4 id="32-game-theory-and-minimax-recursion-q2-1-boolean-win-lose-memoized-negamax" class="theory-subheading">1. Boolean Win/Lose Memoized Negamax<a class="headerlink" href="#32-game-theory-and-minimax-recursion-q2-1-boolean-win-lose-memoized-negamax" title="Permanent link">#</a></h4>
 <p>Applies the golden game rule: <code>can_win(n)</code> is <code>True</code> iff <strong>at least one</strong> move <code>take in (1, 2, 3)</code> leaves <code>not can_win(n - take)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11122,8 +11122,8 @@ function canWinNim(n) {
 console.log([1, 2, 3, 4, 5, 6, 7, 8].map(canWinNim));
 // [ true, true, true, false, true, true, true, false ]
 
-// Time Complexity: O(N).
-// Space Complexity: O(N).
+// Time Complexity: O(N) - N states * 3 moves each.
+// Space Complexity: O(N) - memo dict + stack depth N.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-nim-win-lose"></div>
@@ -11134,7 +11134,7 @@ console.log([1, 2, 3, 4, 5, 6, 7, 8].map(canWinNim));
 <div class="ascii">Two players alternate taking a number from either end of nums[]. Each adds that number
 to their score. Return True if Player 1 can achieve score &gt;= Player 2 under optimal play.
 Example: [1, 5, 2] -&gt; False; [1, 5, 233, 7] -&gt; True</div>
-<h4 id="32-game-theory-and-minimax-recursion-q3-1-zero-sum-negamax-score-difference-memo" class="theory-subheading">1. Zero-Sum Negamax Score Difference + Memo <span class="sol-complexity">T(N^2), S(N^2)</span><a class="headerlink" href="#32-game-theory-and-minimax-recursion-q3-1-zero-sum-negamax-score-difference-memo" title="Permanent link">#</a></h4>
+<h4 id="32-game-theory-and-minimax-recursion-q3-1-zero-sum-negamax-score-difference-memo" class="theory-subheading">1. Zero-Sum Negamax Score Difference + Memo<a class="headerlink" href="#32-game-theory-and-minimax-recursion-q3-1-zero-sum-negamax-score-difference-memo" title="Permanent link">#</a></h4>
 <p>Defines <code>diff(l, r)</code> as (current player score − opponent score) on <code>nums[l..r]</code> — eliminating the <code>turn</code> flag completely!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11176,8 +11176,8 @@ function predictWinner(nums) {
 console.log(predictWinner([1, 5, 2]));        // false
 console.log(predictWinner([1, 5, 233, 7]));   // true
 
-// Time Complexity: O(N^2).
-// Space Complexity: O(N^2).
+// Time Complexity: O(N^2) - N^2 unique (l, r) subranges, O(1) transition each.
+// Space Complexity: O(N^2) - memo table for interval pairs (l, r) plus O(N) call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-predict-winner-negamax"></div>
@@ -11313,7 +11313,7 @@ console.log(waysMemo(10), waysTable(10), waysO1(10));  // 89 89 89
 <div class="ascii">Given two strings word1 and word2, return the minimum number of operations
 (insert, delete, or replace a character) required to convert word1 into word2.
 Example: word1 = &quot;horse&quot;, word2 = &quot;ros&quot; -&gt; 3 (horse -&gt; rorse -&gt; rose -&gt; ros)</div>
-<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q1-1-top-down-memoized-recursion-t-m-n-s-m-n" class="theory-subheading">1. Top-Down Memoized Recursion **T(M <em> N), S(M </em> N)**<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q1-1-top-down-memoized-recursion-t-m-n-s-m-n" title="Permanent link">#</a></h4>
+<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q1-1-top-down-memoized-recursion-t-m-n-s-m-n" class="theory-subheading">1. Top-Down Memoized Recursion<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q1-1-top-down-memoized-recursion-t-m-n-s-m-n" title="Permanent link">#</a></h4>
 <p>Directly mirrors the 3 edit choices (replace, delete, insert) on suffixes <code>(i, j)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11376,7 +11376,7 @@ console.log(editDistanceMemo(&quot;intention&quot;, &quot;execution&quot;));  //
 // Space Complexity: O(M * N) - 2D memo table + O(M + N) stack.
 </code></pre></div>
 </div>
-<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q1-2-bottom-up-rolling-row-dp-t-m-n-s-n" class="theory-subheading">2. Bottom-Up Rolling-Row DP **T(M * N), S(N)**<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q1-2-bottom-up-rolling-row-dp-t-m-n-s-n" title="Permanent link">#</a></h4>
+<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q1-2-bottom-up-rolling-row-dp-t-m-n-s-n" class="theory-subheading">2. Bottom-Up Rolling-Row DP<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q1-2-bottom-up-rolling-row-dp-t-m-n-s-n" title="Permanent link">#</a></h4>
 <p>Translates the exact recurrence backward (<code>i = m-1..0</code>, <code>j = n-1..0</code>) and keeps only two rows (<code>next_row</code> and <code>cur_row</code>), slashing memory from <code>O(M * N)</code> to <code>O(N)</code> with zero call stack!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11438,7 +11438,7 @@ console.log(editDistanceDP(&quot;intention&quot;, &quot;execution&quot;));  // 5
 <div class="ascii">Convert recursive House Robber dfs(i) = max(nums[i] + dfs(i + 2), dfs(i + 1)) into:
 (1) Bottom-up 1D DP array, and (2) O(1)-space two-variable rolling DP.
 Example: [2, 7, 9, 3, 1] -&gt; 12</div>
-<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q2-1-bottom-up-1d-table-i-backward-from-n-1-to-0" class="theory-subheading">1. Bottom-Up 1D Table (<code>i</code> Backward From <code>N - 1</code> to <code>0</code>) <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q2-1-bottom-up-1d-table-i-backward-from-n-1-to-0" title="Permanent link">#</a></h4>
+<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q2-1-bottom-up-1d-table-i-backward-from-n-1-to-0" class="theory-subheading">1. Bottom-Up 1D Table (<code>i</code> Backward From <code>N - 1</code> to <code>0</code>)<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q2-1-bottom-up-1d-table-i-backward-from-n-1-to-0" title="Permanent link">#</a></h4>
 <p>Directly reverses the recursion direction <code>i -&gt; i + 1, i + 2</code> into a backward loop filling <code>dp[i]</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11469,11 +11469,11 @@ function robTable(nums) {
 
 console.log(robTable([2, 7, 9, 3, 1]));  // 12
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - single iterative loop.
 // Space Complexity: O(N) table, zero call stack.
 </code></pre></div>
 </div>
-<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q2-2-step-4-rolling-variable-compression" class="theory-subheading">2. Step 4 Rolling-Variable Compression <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q2-2-step-4-rolling-variable-compression" title="Permanent link">#</a></h4>
+<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q2-2-step-4-rolling-variable-compression" class="theory-subheading">2. Step 4 Rolling-Variable Compression<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q2-2-step-4-rolling-variable-compression" title="Permanent link">#</a></h4>
 <p>Since <code>dp[i]</code> reads only <code>dp[i + 1]</code> and <code>dp[i + 2]</code>, collapses the whole array into two scalars (<code>next1</code>, <code>next2</code>)!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11507,8 +11507,8 @@ function robO1(nums) {
 console.log(robO1([2, 7, 9, 3, 1]));  // 12
 console.log(robO1([2, 1, 1, 2]));     // 4
 
-// Time Complexity: O(N).
-// Space Complexity: O(1).
+// Time Complexity: O(N) - single pass.
+// Space Complexity: O(1) - keeps only two scalar variables with zero call stack.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-rob-3stage-bridge"></div>
@@ -11519,7 +11519,7 @@ console.log(robO1([2, 1, 1, 2]));     // 4
 <div class="ascii">Translate top-down Coin Change dfs(rem) = 1 + min(dfs(rem - c)) into an iterative bottom-up
 DP table that handles amount = 10,000+ safely without hitting recursion depth limits.
 Example: coins = [1, 3, 4], amount = 6 -&gt; 2</div>
-<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q3-1-bottom-up-forward-tabulation-dp-1-amount-t-a-c-s-a" class="theory-subheading">1. Bottom-Up Forward Tabulation <code>dp[1..amount]</code> **T(A * C), S(A)**<a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q3-1-bottom-up-forward-tabulation-dp-1-amount-t-a-c-s-a" title="Permanent link">#</a></h4>
+<h4 id="33-converting-memoized-recursion-to-bottom-up-dp-q3-1-bottom-up-forward-tabulation-dp-1-amount-t-a-c-s-a" class="theory-subheading">1. Bottom-Up Forward Tabulation <code>dp[1..amount]</code><a class="headerlink" href="#33-converting-memoized-recursion-to-bottom-up-dp-q3-1-bottom-up-forward-tabulation-dp-1-amount-t-a-c-s-a" title="Permanent link">#</a></h4>
 <p>Since <code>dfs(rem)</code> depends on <em>smaller</em> values <code>rem - c</code>, loops <code>a</code> <strong>forward</strong> from <code>1</code> up to <code>amount</code>, seeding <code>dp[0] = 0</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11558,7 +11558,7 @@ function coinChangeDP(coins, amount) {
 console.log(coinChangeDP([1, 3, 4], 6));  // 2
 console.log(coinChangeDP([2], 3));        // -1
 
-// Time Complexity: O(A * C).
+// Time Complexity: O(A * C) - A unique amount states with C coin transitions each.
 // Space Complexity: O(A) - iterative, safe for large amounts.
 </code></pre></div>
 </div>
@@ -11672,7 +11672,7 @@ console.log(factNonTail(6), factTail(6));  // 720 720
 (1) a tail-recursive function passing two rolling accumulators (a, b), and
 (2) its exact 1-to-1 O(1)-space while-loop equivalent.
 Example: n = 10 -&gt; 55</div>
-<h4 id="34-tail-recursion-and-tco-internals-q1-1-tail-recursive-two-accumulator-form" class="theory-subheading">1. Tail-Recursive Two-Accumulator Form <span class="sol-complexity">T(N), S(N) in Py/JS (O(1) with TCO)</span><a class="headerlink" href="#34-tail-recursion-and-tco-internals-q1-1-tail-recursive-two-accumulator-form" title="Permanent link">#</a></h4>
+<h4 id="34-tail-recursion-and-tco-internals-q1-1-tail-recursive-two-accumulator-form" class="theory-subheading">1. Tail-Recursive Two-Accumulator Form<a class="headerlink" href="#34-tail-recursion-and-tco-internals-q1-1-tail-recursive-two-accumulator-form" title="Permanent link">#</a></h4>
 <p>Carries <code>(a, b) = (F(k), F(k + 1))</code> forward as parameters; each call updates <code>(a, b) -&gt; (b, a + b)</code> in tail position.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11704,7 +11704,7 @@ console.log(fibTail(20));  // 6765
 // Space Complexity: O(N) in V8/Node (no TCO); O(1) in TCO engines.
 </code></pre></div>
 </div>
-<h4 id="34-tail-recursion-and-tco-internals-q1-2-mechanical-tco-to-while-loop-translation" class="theory-subheading">2. Mechanical TCO-to-<code>while</code> Loop Translation <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#34-tail-recursion-and-tco-internals-q1-2-mechanical-tco-to-while-loop-translation" title="Permanent link">#</a></h4>
+<h4 id="34-tail-recursion-and-tco-internals-q1-2-mechanical-tco-to-while-loop-translation" class="theory-subheading">2. Mechanical TCO-to-<code>while</code> Loop Translation<a class="headerlink" href="#34-tail-recursion-and-tco-internals-q1-2-mechanical-tco-to-while-loop-translation" title="Permanent link">#</a></h4>
 <p>Replaces the tail call <code>return fib_tail(n - 1, b, a + b)</code> directly with parameter reassignment inside <code>while True</code> — guaranteed <code>O(1)</code> space in every language!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11745,7 +11745,7 @@ console.log(fibTcoLoop(50));  // 12586269025
 <div class="ascii">Rewrite two classic non-tail functions into strict tail-recursive form (zero work after the
 recursive call): (a) array sum, and (b) linked-list reversal passing `prev` as accumulator.
 Example: sum [4, 7, 2, 9] -&gt; 22; reverse 1-&gt;2-&gt;3 -&gt; [3, 2, 1]</div>
-<h4 id="34-tail-recursion-and-tco-internals-q2-1-tail-positioned-accumulator-passing-prev-acc" class="theory-subheading">1. Tail-Positioned Accumulator Passing (<code>prev</code> &amp; <code>acc</code>) <span class="sol-complexity">T(N), S(N) Py/JS (O(1) TCO)</span><a class="headerlink" href="#34-tail-recursion-and-tco-internals-q2-1-tail-positioned-accumulator-passing-prev-acc" title="Permanent link">#</a></h4>
+<h4 id="34-tail-recursion-and-tco-internals-q2-1-tail-positioned-accumulator-passing-prev-acc" class="theory-subheading">1. Tail-Positioned Accumulator Passing (<code>prev</code> &amp; <code>acc</code>)<a class="headerlink" href="#34-tail-recursion-and-tco-internals-q2-1-tail-positioned-accumulator-passing-prev-acc" title="Permanent link">#</a></h4>
 <p>Reverses each link <strong>before</strong> making the recursive tail call (<code>cur.next = prev</code>), leaving zero work after the call returns!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11808,7 +11808,7 @@ const out = [];
 while (h) { out.push(h.val); h = h.next; }
 console.log(out);  // [ 3, 2, 1 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) for both.
 // Space Complexity: O(1) with TCO (O(N) in V8).
 </code></pre></div>
 </div>
@@ -11820,7 +11820,7 @@ console.log(out);  // [ 3, 2, 1 ]
 <div class="ascii">Write reverse_str_tail(s) accumulating characters into a buffer in tail position, then show
 its exact manual TCO while-loop translation.
 Example: &quot;recursion&quot; -&gt; &quot;noisrucer&quot;</div>
-<h4 id="34-tail-recursion-and-tco-internals-q3-1-tail-buffer-accumulation-manual-tco-loop" class="theory-subheading">1. Tail Buffer Accumulation -&gt; Manual TCO Loop <span class="sol-complexity">T(N), S(N) output, O(1) stack</span><a class="headerlink" href="#34-tail-recursion-and-tco-internals-q3-1-tail-buffer-accumulation-manual-tco-loop" title="Permanent link">#</a></h4>
+<h4 id="34-tail-recursion-and-tco-internals-q3-1-tail-buffer-accumulation-manual-tco-loop" class="theory-subheading">1. Tail Buffer Accumulation -&gt; Manual TCO Loop<a class="headerlink" href="#34-tail-recursion-and-tco-internals-q3-1-tail-buffer-accumulation-manual-tco-loop" title="Permanent link">#</a></h4>
 <p>Walks index <code>i</code> from <code>len(s) - 1</code> down to <code>0</code> pushing into <code>buf</code> in tail position — translating directly into a zero-stack <code>while i &gt;= 0</code> loop.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -11873,7 +11873,7 @@ function reverseStrLoop(s) {
 console.log(reverseStrTail(&quot;recursion&quot;));  // noisrucer
 console.log(reverseStrLoop(&quot;recursion&quot;));  // noisrucer
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - linear pass + O(N) join.
 // Space Complexity: O(1) stack frames for loop.
 </code></pre></div>
 </div>
@@ -11978,7 +11978,7 @@ console.log(trampoline(sumTrampolined, 5000));  // 12502500
 <div class="ascii">Write mutually recursive is_even(n) and is_odd(n) that work safely for n = 5000
 in Python and JavaScript without overflowing the call stack, using a Trampoline.
 Example: n = 5000 -&gt; is_even True; n = 5001 -&gt; is_even False</div>
-<h4 id="35-continuation-passing-style-and-trampolines-q1-1-trampolined-thunk-mutual-recursion" class="theory-subheading">1. Trampolined Thunk Mutual Recursion <span class="sol-complexity">T(N), S(1) stack</span><a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q1-1-trampolined-thunk-mutual-recursion" title="Permanent link">#</a></h4>
+<h4 id="35-continuation-passing-style-and-trampolines-q1-1-trampolined-thunk-mutual-recursion" class="theory-subheading">1. Trampolined Thunk Mutual Recursion<a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q1-1-trampolined-thunk-mutual-recursion" title="Permanent link">#</a></h4>
 <p>Both <code>even_step</code> and <code>odd_step</code> return zero-argument thunks to each other; <code>trampoline</code> loops until a boolean value returns.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12033,7 +12033,7 @@ console.log(trampoline(evenStep(5001)));  // false
 <div class="ascii">Rewrite factorial(n) in pure Continuation-Passing Style (CPS): fact_cps(n, k) passes
 &quot;what to do with the result&quot; as callback k so EVERY recursive call is strictly a tail call!
 Example: fact_cps(5, identity) -&gt; 120</div>
-<h4 id="35-continuation-passing-style-and-trampolines-q2-1-pure-cps-transformation" class="theory-subheading">1. Pure CPS Transformation <span class="sol-complexity">T(N), S(N) heap continuations</span><a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q2-1-pure-cps-transformation" title="Permanent link">#</a></h4>
+<h4 id="35-continuation-passing-style-and-trampolines-q2-1-pure-cps-transformation" class="theory-subheading">1. Pure CPS Transformation<a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q2-1-pure-cps-transformation" title="Permanent link">#</a></h4>
 <p>Instead of returning <code>n * fact(n - 1)</code>, wraps <code>n * res</code> inside a fresh continuation <code>lambda res: k(n * res)</code> passed downward!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12073,7 +12073,7 @@ console.log(factCPS(6));  // 720
 <div class="ascii">Sum all node values in a skewed binary tree of depth 2,500 (2.5x past Python&#x27;s default
 1,000-frame recursion limit!) using CPS + Trampoline so hardware call-stack depth stays O(1).
 Example: chain 1 -&gt; 2 -&gt; ... -&gt; 2500 -&gt; sum = 3126250</div>
-<h4 id="35-continuation-passing-style-and-trampolines-q3-1-trampolined-cps-tree-sum" class="theory-subheading">1. Trampolined CPS Tree Sum <span class="sol-complexity">T(N), S(1) call stack / O(D) heap</span><a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q3-1-trampolined-cps-tree-sum" title="Permanent link">#</a></h4>
+<h4 id="35-continuation-passing-style-and-trampolines-q3-1-trampolined-cps-tree-sum" class="theory-subheading">1. Trampolined CPS Tree Sum<a class="headerlink" href="#35-continuation-passing-style-and-trampolines-q3-1-trampolined-cps-tree-sum" title="Permanent link">#</a></h4>
 <p>Combines CPS continuations (handling two-branch tree recursion cleanly!) with thunk returns driven by a 4-line trampoline loop!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12144,7 +12144,7 @@ let root = null;
 for (let v = 2500; v &gt;= 1; v--) root = new Node(v, root, null);
 console.log(trampoline(treeSumCPS(root, (ans) =&gt; ans)));  // 3126250
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - visits each node once via heap thunks.
 // Space Complexity: O(1) call stack, O(D) heap continuations.
 </code></pre></div>
 </div>
@@ -12277,7 +12277,7 @@ console.log(&quot;Iterative Post-order:&quot;, iterativePostorder(t));  // Itera
 <div class="ascii">Given a binary tree root, return its in-order traversal (Left, Root, Right)
 without using any recursive function calls.
 Example: [4, 2, 6, 1, 3] -&gt; [1, 2, 3, 4, 6]</div>
-<h4 id="36-converting-recursion-to-iteration-q1-1-classic-left-spine-pointer-stack" class="theory-subheading">1. Classic Left-Spine Pointer Stack <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#36-converting-recursion-to-iteration-q1-1-classic-left-spine-pointer-stack" title="Permanent link">#</a></h4>
+<h4 id="36-converting-recursion-to-iteration-q1-1-classic-left-spine-pointer-stack" class="theory-subheading">1. Classic Left-Spine Pointer Stack<a class="headerlink" href="#36-converting-recursion-to-iteration-q1-1-classic-left-spine-pointer-stack" title="Permanent link">#</a></h4>
 <p>Drives <code>cur</code> down the left spine pushing paused parents onto <code>stack</code>, pops and records one node, then shifts <code>cur = node.right</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12340,7 +12340,7 @@ console.log(inorderSpine(t));  // [ 1, 2, 3, 4, 6 ]
 // Space Complexity: O(H) - heap stack bounded by tree height.
 </code></pre></div>
 </div>
-<h4 id="36-converting-recursion-to-iteration-q1-2-universal-node-expanded-phase-stack" class="theory-subheading">2. Universal <code>(node, expanded)</code> Phase Stack <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#36-converting-recursion-to-iteration-q1-2-universal-node-expanded-phase-stack" title="Permanent link">#</a></h4>
+<h4 id="36-converting-recursion-to-iteration-q1-2-universal-node-expanded-phase-stack" class="theory-subheading">2. Universal <code>(node, expanded)</code> Phase Stack<a class="headerlink" href="#36-converting-recursion-to-iteration-q1-2-universal-node-expanded-phase-stack" title="Permanent link">#</a></h4>
 <p>Emulates the exact call-stack frames using a boolean phase marker — pushing <code>(right, False)</code>, <code>(node, True)</code>, <code>(left, False)</code> in exact reverse of <code>(Left, Node, Right)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12416,7 +12416,7 @@ console.log(inorderPhaseStack(t));  // [ 1, 2, 3, 4, 6 ]
 <div class="ascii">Convert recursive Pre-Order traversal (Root, Left, Right) into a simple explicit stack loop
 without needing phase booleans — pushing RIGHT before LEFT so LEFT pops first!
 Example: [4, 2, 6, 1, 3] -&gt; [4, 2, 1, 3, 6]</div>
-<h4 id="36-converting-recursion-to-iteration-q2-1-simple-explicit-heap-stack-push-right-then-left" class="theory-subheading">1. Simple Explicit Heap Stack (Push Right Then Left) <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#36-converting-recursion-to-iteration-q2-1-simple-explicit-heap-stack-push-right-then-left" title="Permanent link">#</a></h4>
+<h4 id="36-converting-recursion-to-iteration-q2-1-simple-explicit-heap-stack-push-right-then-left" class="theory-subheading">1. Simple Explicit Heap Stack (Push Right Then Left)<a class="headerlink" href="#36-converting-recursion-to-iteration-q2-1-simple-explicit-heap-stack-push-right-then-left" title="Permanent link">#</a></h4>
 <p>Because Pre-Order visits the root immediately before its children, a plain node stack works cleanly as long as you push children in reverse order (<code>right</code>, then <code>left</code>).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12474,7 +12474,7 @@ function preorderIterative(root) {
 const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
 console.log(preorderIterative(t));  // [ 4, 2, 1, 3, 6 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - every node pushed and popped once.
 // Space Complexity: O(H) heap stack.
 </code></pre></div>
 </div>
@@ -12486,7 +12486,7 @@ console.log(preorderIterative(t));  // [ 4, 2, 1, 3, 6 ]
 <div class="ascii">Convert recursive Tower of Hanoi (which makes TWO recursive calls with work in between)
 into a 100% iterative loop using explicit phase-tagged stack frames!
 Example: n = 3 -&gt; 7 exact moves matching recursive hanoi(3, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;)</div>
-<h4 id="36-converting-recursion-to-iteration-q3-1-explicit-is-move-k-src-aux-dst-frame-stack" class="theory-subheading">1. Explicit <code>(is_move, k, src, aux, dst)</code> Frame Stack <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#36-converting-recursion-to-iteration-q3-1-explicit-is-move-k-src-aux-dst-frame-stack" title="Permanent link">#</a></h4>
+<h4 id="36-converting-recursion-to-iteration-q3-1-explicit-is-move-k-src-aux-dst-frame-stack" class="theory-subheading">1. Explicit <code>(is_move, k, src, aux, dst)</code> Frame Stack<a class="headerlink" href="#36-converting-recursion-to-iteration-q3-1-explicit-is-move-k-src-aux-dst-frame-stack" title="Permanent link">#</a></h4>
 <p>Pushes the 3 sub-tasks in exact <strong>reverse</strong> order onto an explicit heap stack: <code>(False, k-1, aux, src, dst)</code>, <code>(True, k, src, aux, dst)</code>, <code>(False, k-1, src, dst, aux)</code>!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12537,7 +12537,7 @@ function hanoiIterative(n, src = &quot;A&quot;, aux = &quot;B&quot;, dst = &quot
 console.log(hanoiIterative(3));
 // [ &#x27;D1:A-&gt;C&#x27;, &#x27;D2:A-&gt;B&#x27;, &#x27;D1:C-&gt;B&#x27;, &#x27;D3:A-&gt;C&#x27;, &#x27;D1:B-&gt;A&#x27;, &#x27;D2:B-&gt;C&#x27;, &#x27;D1:A-&gt;C&#x27; ]
 
-// Time Complexity: O(2^N).
+// Time Complexity: O(2^N) - emits all 2^N - 1 disk moves.
 // Space Complexity: O(N) heap stack.
 </code></pre></div>
 </div>
@@ -12656,7 +12656,7 @@ console.log(&quot;Result, hits, misses:&quot;, safeCachedSolve(20));  // Result,
 (a) Index-based recursion (O(N) time, O(N) stack), and
 (b) Iterative loop (O(N) time, O(1) space), and verify safe handling for N = 5000.
 Example: sum(1..5000) -&gt; 12502500</div>
-<h4 id="37-stack-limits-memory-overhead-and-performance-q1-1-divide-and-conquer-balanced-sum-o-log-n-stack-depth" class="theory-subheading">1. Divide-and-Conquer Balanced Sum (<code>O(log N)</code> Stack Depth!) <span class="sol-complexity">T(N), S(log N)</span><a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q1-1-divide-and-conquer-balanced-sum-o-log-n-stack-depth" title="Permanent link">#</a></h4>
+<h4 id="37-stack-limits-memory-overhead-and-performance-q1-1-divide-and-conquer-balanced-sum-o-log-n-stack-depth" class="theory-subheading">1. Divide-and-Conquer Balanced Sum (<code>O(log N)</code> Stack Depth!)<a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q1-1-divide-and-conquer-balanced-sum-o-log-n-stack-depth" title="Permanent link">#</a></h4>
 <p>Surprising pro trick: if you MUST stay recursive on <code>N = 5,000</code> elements in Python (past the 1,000-frame limit!), splitting the range in <strong>half</strong> uses only <strong><code>ceil(log2(5000)) = 13</code> stack frames</strong> instead of 5,000!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12703,7 +12703,7 @@ console.log(sumDnc(big));  // 12502500
 <div class="ascii">Write a reusable solver class whose method uses an INNER local memo cache (garbage-collected
 after every call) instead of a leaking method-level cache, and report exact cache hits &amp; misses.
 Example: solver.ways(15) -&gt; (answer=987, hits=13, misses=16)</div>
-<h4 id="37-stack-limits-memory-overhead-and-performance-q2-1-request-scoped-local-cache-with-hit-miss-telemetry" class="theory-subheading">1. Request-Scoped Local Cache With Hit/Miss Telemetry <span class="sol-complexity">T(N), S(N) transient</span><a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q2-1-request-scoped-local-cache-with-hit-miss-telemetry" title="Permanent link">#</a></h4>
+<h4 id="37-stack-limits-memory-overhead-and-performance-q2-1-request-scoped-local-cache-with-hit-miss-telemetry" class="theory-subheading">1. Request-Scoped Local Cache With Hit/Miss Telemetry<a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q2-1-request-scoped-local-cache-with-hit-miss-telemetry" title="Permanent link">#</a></h4>
 <p>Keeping the cache strictly inside <code>ways(n)</code> ensures zero <code>self</code>-reference retention between requests while still delivering full <code>O(N)</code> memoization speedup.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12752,7 +12752,7 @@ const solver = new StairSolver();
 console.log(solver.ways(15));  // [ 987, 13, 16 ]
 console.log(solver.ways(10));  // [ 89, 8, 11 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - linear unique states.
 // Space Complexity: O(N) transient, immediately GC-eligible on return.
 </code></pre></div>
 </div>
@@ -12764,7 +12764,7 @@ console.log(solver.ways(10));  // [ 89, 8, 11 ]
 <div class="ascii">Validate an untrusted nested JSON-like object by rejecting any structure nested deeper than
 max_depth (preventing stack-overflow DoS attacks) while counting total scalar leaves.
 Example: {&quot;a&quot;: {&quot;b&quot;: [1, 2]}}, max_depth = 4 -&gt; 2; max_depth = 1 -&gt; error</div>
-<h4 id="37-stack-limits-memory-overhead-and-performance-q3-1-explicit-max-depth-defensive-guard" class="theory-subheading">1. Explicit <code>max_depth</code> Defensive Guard <span class="sol-complexity">T(N), S(min(D, max_depth))</span><a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q3-1-explicit-max-depth-defensive-guard" title="Permanent link">#</a></h4>
+<h4 id="37-stack-limits-memory-overhead-and-performance-q3-1-explicit-max-depth-defensive-guard" class="theory-subheading">1. Explicit <code>max_depth</code> Defensive Guard<a class="headerlink" href="#37-stack-limits-memory-overhead-and-performance-q3-1-explicit-max-depth-defensive-guard" title="Permanent link">#</a></h4>
 <p>Checks <code>if depth &gt; max_depth</code> BEFORE descending into child dicts/lists so malicious 5,000-deep payloads fail cleanly in microseconds instead of crashing the server!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12811,7 +12811,7 @@ try {
 }
 
 // Time Complexity: O(N) within safe depth.
-// Space Complexity: O(min(D, maxDepth)).
+// Space Complexity: O(min(D, maxDepth)) - call stack depth capped by maxDepth, preventing stack overflow.
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-untrusted-depth-guard"></div>
@@ -12913,7 +12913,7 @@ console.log(&quot;Anonymous Z-combinator 5!:&quot;, factAnon(5));  // Anonymous 
 <div class="ascii">Write a recursive generator flatten_gen(nested) that yields scalar leaves lazily
 from arbitrarily nested arrays, allowing a caller to take just the first k values.
 Example: nested = [1, [2, [3, 4], 5], [6]], take first 3 -&gt; [1, 2, 3]</div>
-<h4 id="38-functional-recursion-patterns-q1-1-recursive-delegation-generator-yield-from-yield" class="theory-subheading">1. Recursive Delegation Generator (<code>yield from</code> / <code>yield*</code>) <span class="sol-complexity">T(K visited), S(D)</span><a class="headerlink" href="#38-functional-recursion-patterns-q1-1-recursive-delegation-generator-yield-from-yield" title="Permanent link">#</a></h4>
+<h4 id="38-functional-recursion-patterns-q1-1-recursive-delegation-generator-yield-from-yield" class="theory-subheading">1. Recursive Delegation Generator (<code>yield from</code> / <code>yield*</code>)<a class="headerlink" href="#38-functional-recursion-patterns-q1-1-recursive-delegation-generator-yield-from-yield" title="Permanent link">#</a></h4>
 <p>Uses <code>yield from</code> (Python) and <code>yield*</code> (JavaScript) to pause execution at every single leaf without materializing the full flattened list.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -12966,7 +12966,7 @@ console.log(&quot;All:    &quot;, [...flattenGen(data)]);  // All:     [ 1, 2, 3
 <div class="ascii">Implement fold_left(fn, init, arr) and fold_right(fn, init, arr) recursively and compare
 their outputs on a non-associative operator like string grouping `f&quot;({a}-{b})&quot;`.
 Example: arr = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], init = &quot;0&quot; -&gt; fold_left: &quot;(((0-a)-b)-c)&quot;, fold_right: &quot;(a-(b-(c-0)))&quot;</div>
-<h4 id="38-functional-recursion-patterns-q2-1-top-down-fold-left-vs-bottom-up-fold-right" class="theory-subheading">1. Top-Down <code>fold_left</code> vs Bottom-Up <code>fold_right</code> <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#38-functional-recursion-patterns-q2-1-top-down-fold-left-vs-bottom-up-fold-right" title="Permanent link">#</a></h4>
+<h4 id="38-functional-recursion-patterns-q2-1-top-down-fold-left-vs-bottom-up-fold-right" class="theory-subheading">1. Top-Down <code>fold_left</code> vs Bottom-Up <code>fold_right</code><a class="headerlink" href="#38-functional-recursion-patterns-q2-1-top-down-fold-left-vs-bottom-up-fold-right" title="Permanent link">#</a></h4>
 <p>Shows directly why <code>fold_left</code> is parameterized tail recursion (associating left-to-right) while <code>fold_right</code> is post-work functional recursion (associating right-to-left)!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -13019,7 +13019,7 @@ console.log(&quot;foldRight:&quot;, foldRight(combine, &quot;0&quot;, [&quot;a&q
 (a) a generic lazy recursive `unfold(seed, step)` generator producing the Collatz sequence from 6, and
 (b) an anonymous `pow2(n)` computing 2^n using the strict Z-combinator with ZERO named recursive calls!
 Example: unfold Collatz(6) -&gt; [6, 3, 10, 5, 16, 8, 4, 2, 1]; Z-combinator pow2(8) -&gt; 256</div>
-<h4 id="38-functional-recursion-patterns-q3-1-anamorphism-unfold-strict-z-combinator" class="theory-subheading">1. Anamorphism <code>unfold</code> + Strict Z-Combinator <span class="sol-complexity">T(K), S(K)</span><a class="headerlink" href="#38-functional-recursion-patterns-q3-1-anamorphism-unfold-strict-z-combinator" title="Permanent link">#</a></h4>
+<h4 id="38-functional-recursion-patterns-q3-1-anamorphism-unfold-strict-z-combinator" class="theory-subheading">1. Anamorphism <code>unfold</code> + Strict Z-Combinator<a class="headerlink" href="#38-functional-recursion-patterns-q3-1-anamorphism-unfold-strict-z-combinator" title="Permanent link">#</a></h4>
 <p>Demonstrates both the exact dual of <code>fold</code> (<code>unfold</code>) and nameless recursion via self-application!</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">

@@ -168,7 +168,7 @@ Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 (with 0! = 1).
 Example: n = 5 -> 120
 ```
 
-#### 1. Recursive Definition **T(N), S(N)**
+#### 1. Recursive Definition
 
 Directly translates the mathematical recurrence `fact(n) = n * fact(n - 1)` with base case `fact(0) = 1`.
 
@@ -204,7 +204,7 @@ console.log(factorialRecursive(5));  // 120
 // Space Complexity: O(N) - call stack grows to depth N.
 ```
 
-#### 2. Iterative Loop Baseline **T(N), S(1)**
+#### 2. Iterative Loop Baseline
 
 Replaces the call stack with a single running product variable `result`.
 
@@ -251,7 +251,7 @@ Given a non-negative integer n, return the sum of its base-10 digits without con
 Example: n = 4729 -> 4 + 7 + 2 + 9 = 22
 ```
 
-#### 1. Peel Last Digit Recursively **T(log10 N), S(log10 N)**
+#### 1. Peel Last Digit Recursively
 
 Uses `n % 10` to peel off the rightmost digit and `n // 10` to shrink the number by one digit on every call.
 
@@ -297,7 +297,7 @@ target appears at any depth.
 Example: nested = [1, [2, [1, 3], 1], 4], target = 1 -> 3
 ```
 
-#### 1. Self-Similar Element Dispatch **T(N), S(D)**
+#### 1. Self-Similar Element Dispatch
 
 Each element is either a smaller nested list (delegate recursively) or a scalar integer (base check against `target`).
 
@@ -348,7 +348,7 @@ Given two non-negative integers a and b (not both zero), return their greatest c
 Example: a = 48, b = 18 -> 6
 ```
 
-#### 1. Euclidean Remainder Reduction **T(log min(a,b)), S(log min(a,b))**
+#### 1. Euclidean Remainder Reduction
 
 Every recursive call replaces `(a, b)` with `(b, a % b)`. Because `0 <= a % b < b`, the second argument strictly decreases toward the base case `b == 0`, guaranteeing termination in logarithmic steps.
 
@@ -487,7 +487,7 @@ Given countdown_and_up(n), trace what lines execute before vs after the recursiv
 Example: n = 3 -> ["down:3", "down:2", "down:1", "base:0", "up:1", "up:2", "up:3"]
 ```
 
-#### 1. Recording Winding and Unwinding Phases **T(N), S(N)**
+#### 1. Recording Winding and Unwinding Phases
 
 Appends before the recursive call (winding order) and after the recursive call (unwinding order) into a shared log list.
 
@@ -544,7 +544,7 @@ Given a nested list containing integers and sublists, compute its maximum nestin
 An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.
 ```
 
-#### 1. Recursive Depth Tracking **T(N), S(D)**
+#### 1. Recursive Depth Tracking
 
 Each frame asks every nested sublist for its depth, takes the maximum, and adds `1` for the current list level.
 
@@ -596,7 +596,7 @@ Demonstrate that reassigning a local variable `x` inside a child frame does NOT 
 Example: isolate_trace(3) -> ["enter:3", "enter:2", "enter:1", "exit:1", "exit:2", "exit:3"]
 ```
 
-#### 1. Per-Frame Local Copy Proof **T(N), S(N)**
+#### 1. Per-Frame Local Copy Proof
 
 Mutates a local variable `local_tag` inside every call and logs it before and after recursing, proving each stack frame preserves its own private bindings.
 
@@ -649,7 +649,7 @@ compute total size while raising a clear ValueError if nesting exceeds max_depth
 Example: {"a": 10, "sub": {"b": 20}}, max_depth = 3 -> 30
 ```
 
-#### 1. Depth-Guarded Structural Sum **T(N), S(min(D, max_depth))**
+#### 1. Depth-Guarded Structural Sum
 
 Tracks `depth` downward and fails fast with a controlled error before OS/runtime stack overflow can ever happen.
 
@@ -981,7 +981,7 @@ Rules: move one disk at a time, and never place a larger disk on top of a smalle
 Example: n = 2 -> ["Disk 1: A -> B", "Disk 2: A -> C", "Disk 1: B -> C"]
 ```
 
-#### 1. Leap-of-Faith Three-Step Recurrence **T(2^N), S(N)**
+#### 1. Leap-of-Faith Three-Step Recurrence
 
 Delegates moving `n - 1` disks twice and performs one direct move for disk `n`. Total moves equal `2^n - 1`.
 
@@ -1040,7 +1040,7 @@ using only push/pop operations and recursion — no auxiliary arrays or loops.
 Example: [1, 2, 3, 4] (4 on top) -> [4, 3, 2, 1] (1 on top)
 ```
 
-#### 1. Two-Level Leap of Faith (Reverse + Insert at Bottom) **T(N^2), S(N)**
+#### 1. Two-Level Leap of Faith (Reverse + Insert at Bottom)
 
 Pop the top element, trust `reverse_stack` to reverse the remaining `N - 1` elements, then trust a helper `insert_at_bottom` to place the popped element underneath the reversed stack.
 
@@ -1112,7 +1112,7 @@ only push/pop and recursion — no loops or auxiliary arrays.
 Example: [3, 1, 4, 2] -> [1, 2, 3, 4]
 ```
 
-#### 1. Recursive Sort + Sorted-Insert Helper **T(N^2), S(N)**
+#### 1. Recursive Sort + Sorted-Insert Helper
 
 Pop `top`, trust `sort_stack` to sort the remaining `N - 1` items, and trust `insert_sorted` to slide `top` into its exact sorted slot.
 
@@ -1441,7 +1441,7 @@ Given an integer n, return all binary strings of length n in lexicographical ord
 Example: n = 2 -> ["00", "01", "10", "11"]
 ```
 
-#### 1. Decision Tree Exploration (Choose `'0'` or `'1'`) **T(N * 2^N), S(N)**
+#### 1. Decision Tree Exploration (Choose `'0'` or `'1'`)
 
 Each node holds the prefix built so far; each level branches left on `'0'` and right on `'1'`, collecting answers at depth `n`.
 
@@ -1504,7 +1504,7 @@ Return the number of distinct ways to reach the top.
 Example: n = 4 -> 5 (1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2)
 ```
 
-#### 1. Pure Recursion Tree **T(2^N), S(N)**
+#### 1. Pure Recursion Tree
 
 Visualizes each state `ways(k)` branching into `ways(k - 1)` and `ways(k - 2)` — making overlapping subproblems immediately visible.
 
@@ -1538,7 +1538,7 @@ console.log(climbStairsRec(5));  // 8
 // Space Complexity: O(N) - stack depth N.
 ```
 
-#### 2. Memoized Recursion DAG **T(N), S(N)**
+#### 2. Memoized Recursion DAG
 
 Caches each computed node in the recursion tree so every state `0..n` is solved at most once.
 
@@ -1588,7 +1588,7 @@ Given an integer n, return True if n is a power of two (n == 2^k for some k >= 0
 Example: n = 16 -> True; n = 12 -> False; n = 0 -> False
 ```
 
-#### 1. Linear Halving Chain **T(log N), S(log N)**
+#### 1. Linear Halving Chain
 
 A single straight Call Stack Box chain divides `n` by `2` until hitting `1` (True) or an odd number / `<= 0` (False).
 
@@ -1637,7 +1637,7 @@ arr[i] off the front and trusting the box-reduced suffix product(arr, i + 1).
 Example: arr = [2, 3, 4, 5] -> 120
 ```
 
-#### 1. Box-Reduction Head + Suffix Product **T(N), S(N)**
+#### 1. Box-Reduction Head + Suffix Product
 
 Separates index `i` from the trusted black box `arr[i+1:]` with empty-suffix identity `1`.
 
@@ -1964,7 +1964,7 @@ Compute x raised to the integer power n (x^n), supporting positive, zero, and ne
 Example: x = 2.0, n = 10 -> 1024.0; x = 2.0, n = -2 -> 0.25
 ```
 
-#### 1. Linear Reduction `x * pow(x, n - 1)` **T(N), S(N)**
+#### 1. Linear Reduction `x * pow(x, n - 1)`
 
 Shrinks `n` by `1` on each call — works for small `n` but overflows the stack for large `n`.
 
@@ -2001,7 +2001,7 @@ console.log(powerLinear(2, -2));  // 0.25
 // Space Complexity: O(|N|) - call stack grows linearly with |N|.
 ```
 
-#### 2. Halving Reduction (Binary Exponentiation) **T(log N), S(log N)**
+#### 2. Halving Reduction (Binary Exponentiation)
 
 Shrinks `n` by **half** on every call: compute `half = pow(x, n // 2)` once, then square it (multiplying by `x` if `n` is odd).
 
@@ -2051,7 +2051,7 @@ until only one person remains. Return the 0-based index of the survivor.
 Example: n = 5, k = 2 -> 2 (eliminations: 1, 3, 0, 4 -> survivor 2)
 ```
 
-#### 1. Index-Shift Recurrence via 5-Step Blueprint **T(N), S(N)**
+#### 1. Index-Shift Recurrence via 5-Step Blueprint
 
 After eliminating 1 person from a circle of `n`, `n - 1` people remain in an identical circle whose starting position shifted by `k`. By the Leap of Faith, shifting `josephus(n - 1, k)` forward by `k` (mod `n`) maps the smaller circle's survivor back to the original circle!
 
@@ -2097,7 +2097,7 @@ Watch the tricky edge case: n = 0 itself has ONE zero digit (not zero!).
 Example: n = 10205 -> 2; n = 0 -> 1
 ```
 
-#### 1. Wrapper + Single-Digit Base Case (`n < 10`) **T(log10 N), S(log10 N)**
+#### 1. Wrapper + Single-Digit Base Case (`n < 10`)
 
 Checking `if n < 10: return 1 if n == 0 else 0` cleanly handles BOTH `n = 0` at the top level and terminating recursion without falsely counting leading zero `0 // 10`!
 
@@ -2243,7 +2243,7 @@ Given an integer array arr and a target value, find:
 Example: arr = [4, 2, 7, 2, 9, 2], target = 2 -> first = 1, last = 5
 ```
 
-#### 1. Pre-Work Check for First Occurrence **T(N), S(N)**
+#### 1. Pre-Work Check for First Occurrence
 
 Inspects `arr[i]` *before* recursing so the leftmost match short-circuits immediately.
 
@@ -2281,7 +2281,7 @@ console.log(firstIndex([4, 2, 7, 2, 9, 2], 5));  // -1
 // Space Complexity: O(N) - recursion stack depth up to N.
 ```
 
-#### 2. Post-Work Check for Last Occurrence **T(N), S(N)**
+#### 2. Post-Work Check for Last Occurrence
 
 Dives to the end of the array *first*; during unwinding, the deeper match wins over any earlier match.
 
@@ -2331,7 +2331,7 @@ Given a positive integer n, return its binary representation as a string using r
 Example: n = 13 -> "1101"
 ```
 
-#### 1. Post-Work Remainder Assembly **T(log N), S(log N)**
+#### 1. Post-Work Remainder Assembly
 
 Repeatedly divides `n // 2` on the way down so the most significant bit is produced first, then appends `str(n % 2)` during post-work unwind.
 
@@ -2376,7 +2376,7 @@ back from 1 to n in a single recursive pass.
 Example: n = 3 -> [3, 2, 1, 1, 2, 3]
 ```
 
-#### 1. Sandwich Work Around One Recursive Call **T(N), S(N)**
+#### 1. Sandwich Work Around One Recursive Call
 
 Appends `n` on descent (Pre-Work), recurses to `n - 1`, and appends `n` again on unwind (Post-Work).
 
@@ -2428,7 +2428,7 @@ WITHOUT reversing any next pointers.
 Example: 10 -> 20 -> 30 -> None  ==>  [30, 20, 10]
 ```
 
-#### 1. Post-Work List Unwind **T(N), S(N)**
+#### 1. Post-Work List Unwind
 
 Dives to `None` first, then appends `node.val` while unwinding — yielding exact reverse order without touching `.next` pointers!
 
@@ -2571,7 +2571,7 @@ Given a non-empty array of integers arr, return its maximum value using recursio
 Example: arr = [3, 9, 2, 14, 6] -> 14
 ```
 
-#### 1. Parameterized (Top-Down Accumulator) **T(N), S(N)**
+#### 1. Parameterized (Top-Down Accumulator)
 
 Carries `best_so_far` downward as a parameter; when `i == len(arr)`, `best_so_far` is the final answer.
 
@@ -2607,7 +2607,7 @@ console.log(maxTopDown([-8, -3, -10]));     // -3
 // Space Complexity: O(N) - stack depth N.
 ```
 
-#### 2. Functional (Bottom-Up Return) **T(N), S(N)**
+#### 2. Functional (Bottom-Up Return)
 
 Computes the maximum of the suffix `arr[i+1:]` via return value, then returns `max(arr[i], rest_max)`.
 
@@ -2652,7 +2652,7 @@ Given a non-negative integer n, return the integer formed by reversing its base-
 Example: n = 1234 -> 4321
 ```
 
-#### 1. Top-Down Accumulator Shift (`acc * 10 + n % 10`) **T(log10 N), S(log10 N)**
+#### 1. Top-Down Accumulator Shift (`acc * 10 + n % 10`)
 
 Notice how cleanly Parameterized recursion solves this: shifting `acc` left by one decimal place and adding `n % 10` avoids needing to know how many digits remain!
 
@@ -2695,7 +2695,7 @@ Given an array arr and a target value, return all indices where arr[i] == target
 Example: arr = [5, 2, 7, 2, 9, 2], target = 2 -> [1, 3, 5]
 ```
 
-#### 1. Parameterized Shared Accumulator (`O(N)`) **T(N), S(N)**
+#### 1. Parameterized Shared Accumulator
 
 Carries one shared `acc` list downward so every match appends in `O(1)` — avoiding repeated list concatenation!
 
@@ -2740,7 +2740,7 @@ console.log(allIndicesParam([5, 2, 7, 2, 9, 2], 2));  // [ 1, 3, 5 ]
 // Space Complexity: O(N) - stack depth N + result array.
 ```
 
-#### 2. Pure Functional Return Assembly **T(N^2) worst, S(N)**
+#### 2. Pure Functional Return Assembly
 
 Builds and returns sub-lists upward without mutating any external state — pure, but prepending `[i] + rest` allocates fresh lists on each match.
 
@@ -2783,7 +2783,7 @@ Return the minimum total cost to reach past the last step.
 Example: cost = [10, 15, 20] -> 15 (start at index 1, pay 15, jump 2 to finish)
 ```
 
-#### 1. Functional Return `min_cost(i)` (1-Line Memoizable!) **T(N), S(N)**
+#### 1. Functional Return `min_cost(i)` (1-Line Memoizable!)
 
 Because `dfs(i)` returns the minimum cost *from index `i` to the top* with zero running-sum parameter, caching `memo[i]` works immediately in `O(N)`!
 
@@ -2920,7 +2920,7 @@ Given a string s, return True if s reads the same forward and backward, else Fal
 Example: s = "madam" -> True; s = "hello" -> False
 ```
 
-#### 1. Naive String Slicing **T(N^2), S(N^2)**
+#### 1. Naive String Slicing
 
 Readable one-liner, but `s[1:-1]` allocates a fresh copy of length `N - 2, N - 4, ...` on every call.
 
@@ -2958,7 +2958,7 @@ console.log(isPalSlice("hello"));  // false
 // Space Complexity: O(N^2) - copies held across N/2 active frames.
 ```
 
-#### 2. Two-Pointer Index Recursion **T(N), S(N)**
+#### 2. Two-Pointer Index Recursion
 
 Passes `(left, right)` indices on the original string — zero allocations, strict `O(N)` time.
 
@@ -3010,7 +3010,7 @@ Given a string s, remove every consecutive duplicate character so only one remai
 Example: s = "aaabbcddd" -> "abcd"
 ```
 
-#### 1. Index-Driven Recursive Run Compression **T(N), S(N)**
+#### 1. Index-Driven Recursive Run Compression
 
 Walks index `i` across `s` without slicing, appending `s[i]` to a result list only when it differs from the previous character.
 
@@ -3070,7 +3070,7 @@ Given an array arr, reverse its elements in-place using two converging index poi
 Example: [1, 2, 3, 4, 5] -> [5, 4, 3, 2, 1]
 ```
 
-#### 1. Converging Two-Pointer Swap **T(N), S(N)**
+#### 1. Converging Two-Pointer Swap
 
 Swaps `arr[left]` and `arr[right]` and recurses inward on `(left + 1, right - 1)` until `left >= right`.
 
@@ -3118,7 +3118,7 @@ and index pointers (no slicing copies and no built-in .replace()).
 Example: s = "xpipix" -> "x3.143.14x"
 ```
 
-#### 1. Index-Pointer + Mutable Output Buffer **T(N), S(N)**
+#### 1. Index-Pointer + Mutable Output Buffer
 
 Checks `s[i:i+2] == "pi"` by direct indexing (`s[i] == 'p' and s[i+1] == 'i'`), appends to a buffer, advances by `i + 2` (or `i + 1`), and joins once at the end.
 
@@ -3273,7 +3273,7 @@ Compute the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) 
 Example: n = 7 -> 13
 ```
 
-#### 1. Naive Binary Branching **T(2^N), S(N)**
+#### 1. Naive Binary Branching
 
 Directly translates the recurrence with two recursive calls per frame, creating `~1.618^N` calls.
 
@@ -3307,7 +3307,7 @@ console.log(fibNaive(10));  // 55
 // Space Complexity: O(N) - maximum recursion depth is N.
 ```
 
-#### 2. Linear Pair-Returning Recursion **T(N), S(N)**
+#### 2. Linear Pair-Returning Recursion
 
 Eliminates binary branching completely by having each call return **both** `(F(n), F(n - 1))` in one single downward chain!
 
@@ -3363,7 +3363,7 @@ Count the total unique paths to reach (m - 1, n - 1).
 Example: m = 3, n = 3 -> 6
 ```
 
-#### 1. Pure Two-Branch Grid Recursion **T(2^(M+N)), S(M+N)**
+#### 1. Pure Two-Branch Grid Recursion
 
 Every cell branches into `paths(r + 1, c)` (Down) and `paths(r, c + 1)` (Right), forming a binary recursion tree of depth `M + N - 2`.
 
@@ -3416,7 +3416,7 @@ Compare pure 3-way branching O(3^N) against memoized O(N) for n = 7.
 Example: n = 7 -> 24
 ```
 
-#### 1. Pure 3-Way Branching Tree **T(3^N), S(N)**
+#### 1. Pure 3-Way Branching Tree
 
 Each frame makes 3 recursive calls (`b = 3`), causing explosive `O(3^N)` time while peak call-stack depth remains `O(N)`.
 
@@ -3450,7 +3450,7 @@ console.log(tribonacciNaive(7));  // 24
 // Space Complexity: O(N) - stack height N.
 ```
 
-#### 2. Memoized 3-Way DAG **T(N), S(N)**
+#### 2. Memoized 3-Way DAG
 
 Caches every state `0..n` so 3-way branching collapses from `O(3^N)` straight to `O(N)`.
 
@@ -3592,7 +3592,7 @@ Compare two recursive implementations of finding the maximum of arr[l..r]:
 Example: arr = [5, 1, 9, 3, 7, 2, 8, 4] -> 9
 ```
 
-#### 1. Divide-and-Conquer Halving `2*T(N/2) + O(1)` **T(N), S(log N)**
+#### 1. Divide-and-Conquer Halving `2*T(N/2) + O(1)`
 
 Each call splits the range in half and does `O(1)` comparison on return. Total nodes across the tree is `2N - 1 = O(N)`, and tree height is `O(log N)` — strictly better stack space than linear `O(N)` recursion!
 
@@ -3642,7 +3642,7 @@ total calls (Time proxy) and peak simultaneous call stack depth (Space proxy) fo
 Example: n = 5 -> (value=5, total_calls=15, max_depth=5)
 ```
 
-#### 1. Depth-and-Call Instrumented Runner **T(2^N), S(N)**
+#### 1. Depth-and-Call Instrumented Runner
 
 Tracks `cur_depth` going down and updates `max_depth` on entry, proving experimentally that `max_depth = N` even while `total_calls` grows exponentially.
 
@@ -3702,7 +3702,7 @@ when generating all subsets of an array of size N.
 Example: N = 4 -> 16 subsets, 31 tree nodes, 32 total copied elements (= N * 2^(N-1) = O(N * 2^N))
 ```
 
-#### 1. Leaf-Copy Cost Profiler **T(N * 2^N), S(N)**
+#### 1. Leaf-Copy Cost Profiler
 
 Demonstrates why copying `path[:]` at every leaf adds a factor of `N` to Time (`O(N * 2^N)`) while auxiliary stack space stays `O(N)`.
 
@@ -3897,7 +3897,7 @@ Given the head of a singly linked list, reverse the list and return its new head
 Example: 1 -> 2 -> 3 -> 4 -> None  ==>  4 -> 3 -> 2 -> 1 -> None
 ```
 
-#### 1. Post-Work Pointer Rewiring **T(N), S(N)**
+#### 1. Post-Work Pointer Rewiring
 
 Trusts `reverse_list(head.next)` to reverse the tail and return the final `new_head`, then flips `head.next`'s pointer back to `head` and detaches `head.next`.
 
@@ -3975,7 +3975,7 @@ by splicing existing nodes and return the merged head.
 Example: l1 = [1, 3, 5], l2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]
 ```
 
-#### 1. Recursive Head Selection **T(M + N), S(M + N)**
+#### 1. Recursive Head Selection
 
 Whichever head has the smaller value becomes the merged head; its `.next` is recursively assigned to the merge of the remaining nodes!
 
@@ -4057,7 +4057,7 @@ Given a linked list, swap every two adjacent nodes and return the new head
 Example: 1 -> 2 -> 3 -> 4  ==>  2 -> 1 -> 4 -> 3
 ```
 
-#### 1. Pair-Swap Box Reduction **T(N), S(N)**
+#### 1. Pair-Swap Box Reduction
 
 Isolates `first = head` and `second = head.next`, trusts `swap_pairs(second.next)` for the rest of the list, rewires `first.next = swapped_rest` and `second.next = first`, and returns `second` as the new head!
 
@@ -4129,7 +4129,7 @@ Given the head of a linked list and an integer val, delete every node whose valu
 Example: 6 -> 1 -> 6 -> 3 -> 6, val = 6  ==>  1 -> 3
 ```
 
-#### 1. Post-Work `head.next = remove(head.next)` **T(N), S(N)**
+#### 1. Post-Work `head.next = remove(head.next)`
 
 Recursively cleans the tail first, then decides whether to keep `head` or return `head.next` — handling head deletion with zero dummy node!
 
@@ -4298,7 +4298,7 @@ path from root down to the farthest leaf).
 Example: [3, 9, 20, null, null, 15, 7] -> 3
 ```
 
-#### 1. Bottom-Up Functional Return **T(N), S(H)**
+#### 1. Bottom-Up Functional Return
 
 Each node asks left and right for their heights and returns `1 + max(left_h, right_h)`.
 
@@ -4349,7 +4349,7 @@ console.log(maxDepthBU(null));  // 0
 // Space Complexity: O(H) - recursion depth equals tree height.
 ```
 
-#### 2. Top-Down Parameterized Depth Passing **T(N), S(H)**
+#### 2. Top-Down Parameterized Depth Passing
 
 Passes the current `depth` downward and updates `best` whenever a node is visited.
 
@@ -4425,7 +4425,7 @@ path whose node values add up to target_sum.
 Example: tree = [5, 4, 8, 11, null, 13, 4], target = 20 -> True (5 -> 4 -> 11)
 ```
 
-#### 1. Top-Down Remaining-Target Subtraction **T(N), S(H)**
+#### 1. Top-Down Remaining-Target Subtraction
 
 Subtracts `node.val` from `rem` on the way down. Crucially, checks the base case strictly at a **leaf** (`node.left is None and node.right is None`), never at a `None` child!
 
@@ -4492,7 +4492,7 @@ subtrees and return the root.
 Example: [4, 2, 7, 1, 3, 6, 9] -> in-order flips from [1,2,3,4,6,7,9] to [9,7,6,4,3,2,1]
 ```
 
-#### 1. Recursive Mirror Swap **T(N), S(H)**
+#### 1. Recursive Mirror Swap
 
 Trusts `invert_tree(node.left)` and `invert_tree(node.right)` to mirror each child subtree, then swaps `node.left` and `node.right`.
 
@@ -4573,7 +4573,7 @@ subtree is strictly less than its ancestors and every right subtree node is stri
 Example: [5, 1, 7, null, null, 4, 8] -> False (4 is in the right subtree of 5!)
 ```
 
-#### 1. Top-Down Ancestor Range Propagation **T(N), S(H)**
+#### 1. Top-Down Ancestor Range Propagation
 
 Simply checking `left.val < node.val < right.val` is a famous trap! Passing narrowed `(low, high)` bounds **top-down** catches deep ancestor violations like `4 < 5` immediately.
 
@@ -4728,7 +4728,7 @@ Sort an array of integers in ascending order using recursive Merge Sort.
 Example: [38, 27, 43, 3, 9, 82, 10] -> [3, 9, 10, 27, 38, 43, 82]
 ```
 
-#### 1. Top-Down Recursive Merge Sort **T(N log N), S(N)**
+#### 1. Top-Down Recursive Merge Sort
 
 Splits `[lo..hi]` at `mid`, trusts recursive calls to sort left and right halves, and merges two sorted halves in `O(N)` linear time.
 
@@ -4799,7 +4799,7 @@ index of target using recursive Divide & Conquer, or return -1 if not found.
 Example: arr = [1, 2, 2, 2, 3, 4], target = 2 -> 1
 ```
 
-#### 1. Recursive Left-Bias Binary Search **T(log N), S(log N)**
+#### 1. Recursive Left-Bias Binary Search
 
 When `arr[mid] == target`, records `mid` as a candidate and keeps searching the left half `[lo..mid - 1]` to see if an even earlier occurrence exists.
 
@@ -4857,7 +4857,7 @@ work happens BEFORE recursing (Pre-Work) and Combine is O(1).
 Example: [10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10]
 ```
 
-#### 1. Lomuto In-Place Recursive QuickSort **T(N log N) avg, S(log N) avg**
+#### 1. Lomuto In-Place Recursive QuickSort
 
 Places a middle pivot in its exact final index `store`, then recursively sorts `[lo..store - 1]` and `[store + 1..hi]` with zero post-work combine needed!
 
@@ -4917,7 +4917,7 @@ function quicksort(nums) {
 
 console.log(quicksort([10, 7, 8, 9, 1, 5]));  // [ 1, 5, 7, 8, 9, 10 ]
 
-// Time Complexity: O(N log N) expected.
+// Time Complexity: O(N log N) expected - O(N) partition per level across O(log N) expected levels (O(N^2) worst-case on adversarial pivots).
 // Space Complexity: O(log N) average stack frames (in-place).
 ```
 
@@ -4931,7 +4931,7 @@ Return the index of any peak element in O(log N) using recursive halving.
 Example: [1, 2, 1, 3, 5, 6, 4] -> 5 (value 6)
 ```
 
-#### 1. Recursive Slope-Climbing Binary Search **T(log N), S(log N)**
+#### 1. Recursive Slope-Climbing Binary Search
 
 Compares `arr[mid]` with `arr[mid + 1]`: if rising (`arr[mid] < arr[mid + 1]`), a peak is guaranteed to exist on the right `[mid + 1..hi]`; otherwise on the left `[lo..mid]`!
 
@@ -5097,7 +5097,7 @@ but it returns [[], [], [], []] instead of [[], [2], [1], [1, 2]].
 Fix the aliasing bug and verify all subsets are preserved independently.
 ```
 
-#### 1. Copy Snapshot vs Aliasing Reference **T(N * 2^N), S(N)**
+#### 1. Copy Snapshot vs Aliasing Reference
 
 Demonstrates why `res.append(path)` corrupts all stored subsets once `path.pop()` unwinds, and how `res.append(path[:])` fixes it cleanly.
 
@@ -5165,7 +5165,7 @@ starting at n: n + (n - 2) + (n - 4) + ... while > 0.
 Example: n = 6 -> 6 + 4 + 2 = 12; n = 5 -> 5 + 3 + 1 = 9
 ```
 
-#### 1. Inequality Guard `n <= 0` Instead of Exact `n == 0` **T(N), S(N)**
+#### 1. Inequality Guard `n <= 0` Instead of Exact `n == 0`
 
 Exact equality `n == 0` works for `n = 6` (`6 -> 4 -> 2 -> 0`) but explodes on `n = 5` (`5 -> 3 -> 1 -> -1 -> -3 -> ...`). Guarding `n <= 0` safely handles both parities and negative inputs.
 
@@ -5212,7 +5212,7 @@ the caller because the recursive call lines forgot `return`. Diagnose and fix it
 Example: arr = [2, 5, 8, 12, 16], target = 12 -> 3 (not None!)
 ```
 
-#### 1. Propagating Return Values Up Every Branch **T(log N), S(log N)**
+#### 1. Propagating Return Values Up Every Branch
 
 Every recursive branch must explicitly `return` the child call's result so the found index travels all the way back to the top-level caller.
 
@@ -5270,7 +5270,7 @@ never leaks results from the first call into the second call.
 Example: call 1 on [1, 2, 4] -> [2, 4]; call 2 on [3, 6] -> [6] (NOT [2, 4, 6]!)
 ```
 
-#### 1. Fresh Sentinel `out=None` Initialization **T(N), S(N)**
+#### 1. Fresh Sentinel `out=None` Initialization
 
 In Python, `def f(nums, out=[])` binds ONE list object at function-definition time and mutates it across every future call! Initializing `out=None` (or wrapping an inner helper) guarantees isolation on every call.
 
@@ -5464,7 +5464,7 @@ Given an integer n, return all binary strings of length n that do NOT contain "1
 Example: n = 3 -> ["000", "001", "010", "100", "101"]
 ```
 
-#### 1. Reactive Pruning (Check After Recursing) **T(N * F(N)), S(N)**
+#### 1. Reactive Pruning (Check After Recursing)
 
 Generates both `'0'` and `'1'` branches unconditionally, rejecting `"11"` inside the child frame's base guard.
 
@@ -5524,7 +5524,7 @@ console.log(noConsecOnesReactive(3));  // [ '000', '001', '010', '100', '101' ]
 // Space Complexity: O(N) - stack depth N.
 ```
 
-#### 2. Proactive Pruning (Guard Before Recursing) **T(N * F(N)), S(N)**
+#### 2. Proactive Pruning (Guard Before Recursing)
 
 Only explores `'1'` when the previous character is not `'1'`, eliminating every invalid stack frame before it is ever allocated!
 
@@ -5598,7 +5598,7 @@ formed by picking characters (repetition allowed).
 Example: chars = ["a", "b"], k = 2 -> ["aa", "ab", "ba", "bb"]
 ```
 
-#### 1. Shared Mutable Path (Choose -> Explore -> Unchoose) **T(k * M^k), S(k)**
+#### 1. Shared Mutable Path (Choose -> Explore -> Unchoose)
 
 Mutates one shared `path` buffer (`append` / `pop`) and copies only at valid length-`k` leaves, avoiding `O(k)` intermediate copies on every internal node.
 
@@ -5651,7 +5651,7 @@ console.log(genWordsMutable(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
 // Space Complexity: O(k) - stack depth k + shared path.
 ```
 
-#### 2. Immutable Prefix Passing (Zero Unchoose Needed) **T(k * M^k), S(k^2)**
+#### 2. Immutable Prefix Passing (Zero Unchoose Needed)
 
 Passes `prefix + ch` down by value — concise and immune to undo bugs, at the cost of allocating intermediate string copies on every internal node.
 
@@ -5694,7 +5694,7 @@ function genWordsImmutable(chars, k) {
 
 console.log(genWordsImmutable(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
 
-// Time Complexity: O(k * M^k).
+// Time Complexity: O(k * M^k) - copies prefix on every node across M^k leaves of length k.
 // Space Complexity: O(k^2) - live prefix strings across k frames.
 ```
 
@@ -5708,7 +5708,7 @@ to generate all possible strings (digits do NOT branch).
 Example: s = "a1b" -> ["a1b", "a1B", "A1b", "A1B"]
 ```
 
-#### 1. Conditional-Branch Backtracking **T(N * 2^L), S(N)**
+#### 1. Conditional-Branch Backtracking
 
 Only creates 2 branches when `s[i]` is alphabetic (`L` letters total); digits take 1 straight step with zero wasted branching.
 
@@ -5879,7 +5879,7 @@ Given an array of distinct integers nums, return all possible subsets (the power
 Example: nums = [1, 2, 3] -> [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
 ```
 
-#### 1. Pick / Not-Pick Binary Decision Tree **T(N * 2^N), S(N)**
+#### 1. Pick / Not-Pick Binary Decision Tree
 
 Makes an explicit include/exclude decision at each index `i`, recording snapshots only at leaves (`i == len(nums)`).
 
@@ -5936,7 +5936,7 @@ console.log(subsetsPickSkip([1, 2, 3]));
 // Space Complexity: O(N) - stack depth N.
 ```
 
-#### 2. Start-Index For-Loop Tree **T(N * 2^N), S(N)**
+#### 2. Start-Index For-Loop Tree
 
 Records `path[:]` at every node and loops over candidate indices `start..n-1` — fewer total frames and directly extensible to duplicates and fixed-size combinations.
 
@@ -5997,7 +5997,7 @@ Given an integer array nums that may contain duplicates, return all unique subse
 Example: nums = [1, 2, 2] -> [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
 ```
 
-#### 1. Sorted Start-Index Loop With Same-Level Skip **T(N * 2^N), S(N)**
+#### 1. Sorted Start-Index Loop With Same-Level Skip
 
 Sorts first so identical values sit adjacent, then skips `j > start and nums[j] == nums[j - 1]` to block duplicate sibling subtrees while still permitting `[2, 2]` along the same path!
 
@@ -6047,7 +6047,7 @@ function subsetsII(nums) {
 console.log(subsetsII([1, 2, 2]));
 // [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 2 ], [ 2 ], [ 2, 2 ] ]
 
-// Time Complexity: O(N * 2^N) worst-case.
+// Time Complexity: O(N * 2^N) worst-case - 2^N subsets when all elements are distinct, O(N) copy per subset.
 // Space Complexity: O(N) - call stack depth N.
 ```
 
@@ -6061,7 +6061,7 @@ of exact length k whose elements add up to target.
 Example: nums = [1, 2, 3, 4, 5], k = 3, target = 9 -> [[1, 3, 5], [2, 3, 4]]
 ```
 
-#### 1. Sorted Start-Index With Dual Length & Sum Pruning **T(C(N, k)), S(k)**
+#### 1. Sorted Start-Index With Dual Length & Sum Pruning
 
 Prunes whenever `len(path) == k`, remaining elements `< k - len(path)`, or `nums[j] > rem`!
 
@@ -6236,7 +6236,7 @@ Example (a): candidates = [2, 3, 6, 7], target = 7 -> [[2, 2, 3], [7]]
 Example (b): candidates = [10, 1, 2, 7, 6, 1, 5], target = 8 -> [[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]
 ```
 
-#### 1. Unlimited Reuse (`dfs(j, rem - c)`) **T(N^(T/M)), S(T/M)**
+#### 1. Unlimited Reuse (`dfs(j, rem - c)`)
 
 Sorts candidates so `if c > rem: break` cuts dead subtrees instantly, and passes `j` (not `j + 1`) to allow reusing the same coin.
 
@@ -6296,7 +6296,7 @@ console.log(combinationSumUnlimited([2, 3, 6, 7], 7));  // [ [ 2, 2, 3 ], [ 7 ] 
 // Space Complexity: O(T / M) - recursion depth bounded by target / min_val.
 ```
 
-#### 2. Single Use With Duplicate Skipping (`dfs(j + 1, rem - c)`) **T(2^N), S(N)**
+#### 2. Single Use With Duplicate Skipping (`dfs(j + 1, rem - c)`)
 
 Flips two dials: advances to `j + 1` (single use) and skips same-level duplicates (`j > start and nums[j] == nums[j - 1]`).
 
@@ -6370,7 +6370,7 @@ Use the upper-bound formula `limit = n - (k - len(path)) + 1` to prune dead tail
 Example: n = 4, k = 2 -> [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
 ```
 
-#### 1. Upper-Bound Pruned Combinations **T(k * C(n, k)), S(k)**
+#### 1. Upper-Bound Pruned Combinations
 
 Never starts a branch if fewer than `need = k - len(path)` numbers remain in `j..n`.
 
@@ -6435,7 +6435,7 @@ Find all valid combinations of k distinct numbers from 1..9 that sum to n.
 Example: k = 3, n = 9 -> [[1, 2, 6], [1, 3, 5], [2, 3, 4]]
 ```
 
-#### 1. Dual Upper-Bound & Remaining-Sum Pruning **T(C(9, k)), S(k)**
+#### 1. Dual Upper-Bound & Remaining-Sum Pruning
 
 Combines `j <= 9 - need + 1` with `if j > rem: break` to solve the fixed `1..9` search space in microseconds.
 
@@ -6616,7 +6616,7 @@ Given an array of distinct integers nums, return all N! permutations.
 Example: nums = [1, 2, 3] -> [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]
 ```
 
-#### 1. `used[]` Boolean Array Approach **T(N * N!), S(N)**
+#### 1. `used[]` Boolean Array Approach
 
 Builds `path` slot by slot while tracking chosen indices in `used[]`, yielding permutations in exact lexicographic order.
 
@@ -6681,7 +6681,7 @@ console.log(permuteUsed([1, 2, 3]));
 // Space Complexity: O(N) - call stack + used + path arrays.
 ```
 
-#### 2. In-Place Swapping Approach **T(N * N!), S(N)**
+#### 2. In-Place Swapping Approach
 
 Swaps each candidate `j >= idx` directly into position `idx`, recurses on `idx + 1`, and swaps back on unwind — eliminating `used[]` and `path`.
 
@@ -6748,7 +6748,7 @@ Given an array nums that may contain duplicates, return all unique permutations.
 Example: nums = [1, 1, 2] -> [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
 ```
 
-#### 1. Sorted `used[]` With Left-to-Right Duplicate Lock **T(N * N!), S(N)**
+#### 1. Sorted `used[]` With Left-to-Right Duplicate Lock
 
 Skips `nums[i]` whenever `nums[i] == nums[i - 1] and not used[i - 1]`, guaranteeing identical values are only chosen in strictly increasing index order per level.
 
@@ -6812,7 +6812,7 @@ function permuteII(nums) {
 console.log(permuteII([1, 1, 2]));
 // [ [ 1, 1, 2 ], [ 1, 2, 1 ], [ 2, 1, 1 ] ]
 
-// Time Complexity: O(N * unique_perms).
+// Time Complexity: O(N * unique_perms) - visits only unique permutations, O(N) copy per leaf.
 // Space Complexity: O(N) - stack depth N.
 ```
 
@@ -6826,7 +6826,7 @@ arrangements of length k (P(n, k) = n! / (n - k)!).
 Example: nums = [1, 2, 3], k = 2 -> [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
 ```
 
-#### 1. Depth-Capped `used[]` Backtracking **T(k * P(n, k)), S(n)**
+#### 1. Depth-Capped `used[]` Backtracking
 
 Identical to full permutations except the base case stops early at `len(path) == k` instead of `len(nums)`.
 
@@ -6886,7 +6886,7 @@ function kPermutations(nums, k) {
 console.log(kPermutations([1, 2, 3], 2));
 // [ [ 1, 2 ], [ 1, 3 ], [ 2, 1 ], [ 2, 3 ], [ 3, 1 ], [ 3, 2 ] ]
 
-// Time Complexity: O(k * P(n, k)).
+// Time Complexity: O(k * P(n, k)) - stops at depth k, O(k) copy per length-k permutation.
 // Space Complexity: O(n) - used array + depth k stack.
 ```
 
@@ -7003,7 +7003,7 @@ Return all possible palindrome partitionings of s.
 Example: s = "aab" -> [["a", "a", "b"], ["aa", "b"]]
 ```
 
-#### 1. Prefix-Cut Backtracking **T(N * 2^N), S(N)**
+#### 1. Prefix-Cut Backtracking
 
 At each `start`, tries every prefix `s[start..end]`, recursing on `end + 1` only when the cut is a palindrome.
 
@@ -7087,7 +7087,7 @@ Given n pairs of parentheses, generate all combinations of well-formed parenthes
 Example: n = 3 -> ["((()))", "(()())", "(())()", "()(())", "()()()"]
 ```
 
-#### 1. Open/Close Counter Invariant Backtracking **T(4^n / sqrt(n)), S(n)**
+#### 1. Open/Close Counter Invariant Backtracking
 
 Only appends `'('` when `opened < n` and only appends `')'` when `closed < opened`, ensuring 100% of generated paths are valid Catalan structures.
 
@@ -7161,7 +7161,7 @@ exactly 3 dots (4 octets, each 0..255 with no leading zeros like "01").
 Example: s = "25525511135" -> ["255.255.11.135", "255.255.111.35"]
 ```
 
-#### 1. 4-Segment Bounded Prefix-Cut Backtracking **T(1) (at most 3^4=81), S(1)**
+#### 1. 4-Segment Bounded Prefix-Cut Backtracking
 
 Cuts 1, 2, or 3 digits per octet (`len <= 3`), rejects leading zeros or `> 255`, and prunes immediately if remaining digits cannot fit in the remaining octets!
 
@@ -7354,7 +7354,7 @@ Place n queens on an n x n chessboard so no two queens attack each other
 Example: n = 4 -> 2 valid boards: [".Q..", "...Q", "Q...", "..Q."] and ["..Q.", "Q...", "...Q", ".Q.."]
 ```
 
-#### 1. Row-by-Row Backtracking with `O(1)` Diagonal Sets **T(N!), S(N)**
+#### 1. Row-by-Row Backtracking with `O(1)` Diagonal Sets
 
 Places one queen per row `r = 0..n-1`, pruning conflicting columns and diagonals in `O(1)` before recursing.
 
@@ -7429,7 +7429,7 @@ Stop immediately once ONE valid solution is found by returning True up the call 
 Example: [[1,0,0,4],[0,4,1,0],[0,1,0,3],[4,0,0,1]] -> solved 4x4 grid
 ```
 
-#### 1. O(1) Row/Col/Box Sets + Boolean Short-Circuit **T(4^E) worst, S(E)**
+#### 1. O(1) Row/Col/Box Sets + Boolean Short-Circuit
 
 Pre-collects empty cell coordinates, tracks `row_used[r]`, `col_used[c]`, and `box_used[(r//2)*2 + (c//2)]`, and propagates `return True` without undoing the winning board!
 
@@ -7544,7 +7544,7 @@ array (colors 1..m) so no two adjacent vertices share a color, or None if imposs
 Example: triangle + 4th vertex [[1,2],[0,2],[0,1,3],[2]], m = 3 -> [1, 2, 3, 1]
 ```
 
-#### 1. Vertex-by-Vertex Proactive CSP Backtracking **T(M^V), S(V)**
+#### 1. Vertex-by-Vertex Proactive CSP Backtracking
 
 Tries colors `1..m` for vertex `v`, checks all already-colored neighbors proactively before recursing, and short-circuits `True` on the first valid coloring.
 
@@ -7605,7 +7605,7 @@ const g = [[1, 2], [0, 2], [0, 1, 3], [2]];
 console.log(graphMColoring(g, 3));  // [ 1, 2, 3, 1 ]
 console.log(graphMColoring(g, 2));  // null
 
-// Time Complexity: O(M^V) worst-case.
+// Time Complexity: O(M^V) worst-case - up to M color choices per vertex, pruned proactively by neighbor checks.
 // Space Complexity: O(V) - stack depth V + color array.
 ```
 
@@ -7726,7 +7726,7 @@ by moving horizontally or vertically to adjacent cells without reusing the same 
 Example: board = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], word = "ABCCED" -> True
 ```
 
-#### 1. Grid Backtracking with In-Place Sentinel Restore **T(M*N * 3^L), S(L)**
+#### 1. Grid Backtracking with In-Place Sentinel Restore
 
 Starts DFS from every cell matching `word[0]`, temporarily marks visited cells with `"#"`, explores 4 neighbors for `word[idx + 1]`, and restores the original letter on unwind.
 
@@ -7818,7 +7818,7 @@ of any 4-directionally connected island.
 Example: [[1,1,0,0],[1,0,0,1],[0,0,1,1]] -> 3
 ```
 
-#### 1. Permanent-Mark Area Aggregation DFS **T(R * C), S(R * C)**
+#### 1. Permanent-Mark Area Aggregation DFS
 
 Sinks each visited land cell permanently (`grid[r][c] = 0`, NEVER undone!) and returns `1 + sum(4 neighbors)`, guaranteeing every cell is processed at most once.
 
@@ -7885,7 +7885,7 @@ to (N - 1, N - 1) using moves 'D', 'L', 'R', 'U' without revisiting any cell on 
 Example: [[1,0,0],[1,1,0],[0,1,1]] -> ["DRDR"]
 ```
 
-#### 1. 4-Direction Grid Backtracking With Temporary Lock **T(3^(N^2)), S(N^2)**
+#### 1. 4-Direction Grid Backtracking With Temporary Lock
 
 Because two different routes may share an open cell, marks `maze[r][c] = 0` on Choose and restores `maze[r][c] = 1` on Unchoose!
 
@@ -7956,7 +7956,7 @@ function ratInMaze(maze) {
 const m = [[1, 1, 0], [1, 1, 0], [0, 1, 1]];
 console.log(ratInMaze(m));  // [ 'DRDR', 'RDDR' ]
 
-// Time Complexity: O(3^(N^2)) worst-case open grid.
+// Time Complexity: O(3^(N^2)) worst-case on open grid - up to 3 unvisited directions per cell across all simple paths.
 // Space Complexity: O(N^2) - recursion stack + path buffer.
 ```
 
@@ -8079,7 +8079,7 @@ between any two nodes in the tree (not necessarily passing through the root).
 Example: [1, 2, 3, 4, 5] -> 3 (path 4 -> 2 -> 1 -> 3 or 5 -> 2 -> 1 -> 3)
 ```
 
-#### 1. Naive Separate-Height Calls **T(N^2), S(H)**
+#### 1. Naive Separate-Height Calls
 
 Recomputes `height(left)` and `height(right)` from scratch at every node, causing quadratic work on skewed trees.
 
@@ -8136,11 +8136,11 @@ function diameterNaive(node) {
 const root = new TreeNode(1, new TreeNode(2, new TreeNode(4), new TreeNode(5)), new TreeNode(3));
 console.log(diameterNaive(root));  // 3
 
-// Time Complexity: O(N^2) worst-case on skewed trees.
+// Time Complexity: O(N^2) worst-case on skewed trees - re-walks subtrees at every node.
 // Space Complexity: O(H) - stack height H.
 ```
 
-#### 2. Single-Pass Multi-Value Return `(height, diameter)` **T(N), S(H)**
+#### 2. Single-Pass Multi-Value Return `(height, diameter)`
 
 Returns `(height, best_diameter)` together from each child so every node is visited strictly once.
 
@@ -8211,7 +8211,7 @@ return the value of their Lowest Common Ancestor (deepest node having both as de
 Example: [3, 5, 1, 6, 2, 0, 8], p = 5, q = 1 -> 3; p = 5, q = 2 -> 5
 ```
 
-#### 1. Split-Point Post-Order Return Contract **T(N), S(H)**
+#### 1. Split-Point Post-Order Return Contract
 
 `lca(node)` returns `node` immediately if `node.val in (p, q)`; otherwise asks left and right. If BOTH return non-null, `node` is the exact split point (LCA); else bubbles up whichever side is non-null!
 
@@ -8286,7 +8286,7 @@ path connecting any two nodes (a path cannot branch/fork).
 Example: [-10, 9, 20, null, null, 15, 7] -> 42 (15 -> 20 -> 7)
 ```
 
-#### 1. Separate Global Bent-Path Update & Single-Arm Return **T(N), S(H)**
+#### 1. Separate Global Bent-Path Update & Single-Arm Return
 
 Clamps negative child gains to `0` (`max(0, dfs(child))`), updates `best` with the bent path `left_gain + node.val + right_gain`, and returns **only one arm** (`node.val + max(left_gain, right_gain)`) upward!
 
@@ -8474,7 +8474,7 @@ take prereq before course. Return True if all courses can be finished (no cycle)
 Example: n = 3, prereqs = [[1, 0], [2, 1]] -> True; [[1, 0], [0, 1]] -> False
 ```
 
-#### 1. 3-Color Recursive Cycle Detection **T(V + E), S(V + E)**
+#### 1. 3-Color Recursive Cycle Detection
 
 Builds a directed graph `prereq -> course` and runs 3-Color DFS from every unvisited node, returning `False` the instant any back-edge hits a `GRAY (1)` node.
 
@@ -8551,7 +8551,7 @@ any cycle, else False. Remember: stepping immediately back along the edge you ar
 Example: n = 4, edges = [[0,1],[1,2],[2,0],[2,3]] -> True; [[0,1],[1,2],[2,3]] -> False
 ```
 
-#### 1. Parent-Aware Undirected DFS **T(V + E), S(V + E)**
+#### 1. Parent-Aware Undirected DFS
 
 Passes `parent` down into `dfs(u, parent)`: any already-visited neighbor `v != parent` proves a cycle in an undirected graph.
 
@@ -8613,8 +8613,8 @@ function hasUndirectedCycle(n, edges) {
 console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]));  // true
 console.log(hasUndirectedCycle(4, [[0, 1], [1, 2], [2, 3]]));          // false
 
-// Time Complexity: O(V + E).
-// Space Complexity: O(V + E).
+// Time Complexity: O(V + E) - visits each vertex and edge at most once.
+// Space Complexity: O(V + E) - adjacency list, visited/color state, and recursion stack.
 ```
 
 > **Interactive animation:** `q-undirected-cycle-parent`
@@ -8627,7 +8627,7 @@ courses (or [] if a cycle makes finishing impossible).
 Example: n = 4, prereqs = [[1,0],[2,0],[3,1],[3,2]] -> [0, 2, 1, 3]
 ```
 
-#### 1. 3-Color Post-Order DFS Reversal **T(V + E), S(V + E)**
+#### 1. 3-Color Post-Order DFS Reversal
 
 Appends each node to `order` in **Post-Work** (only after all courses depending on it have finished), then reverses `order` so every prerequisite appears before its dependents!
 
@@ -8693,8 +8693,8 @@ function findCourseOrder(n, prerequisites) {
 console.log(findCourseOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // [ 0, 2, 1, 3 ]
 console.log(findCourseOrder(2, [[1, 0], [0, 1]]));                  // []
 
-// Time Complexity: O(V + E).
-// Space Complexity: O(V + E).
+// Time Complexity: O(V + E) - visits each vertex and edge at most once.
+// Space Complexity: O(V + E) - adjacency list, visited/color state, and recursion stack.
 ```
 
 > **Interactive animation:** `q-topo-sort-postorder`
@@ -8812,7 +8812,7 @@ Return the total number of inversions in arr.
 Example: arr = [2, 4, 1, 3, 5] -> 3 inversions: (2,1), (4,1), (4,3)
 ```
 
-#### 1. Brute-Force Pair Check **T(N^2), S(1)**
+#### 1. Brute-Force Pair Check
 
 Checks every `(i, j)` pair with `i < j` directly.
 
@@ -8851,7 +8851,7 @@ console.log(countInversionsBrute([2, 4, 1, 3, 5]));  // 3
 // Space Complexity: O(1) - constant memory.
 ```
 
-#### 2. Merge-Sort Cross-Boundary Inversion Count **T(N log N), S(N)**
+#### 2. Merge-Sort Cross-Boundary Inversion Count
 
 Returns `(sorted_subarray, inversion_count)` from each recursive call and counts all cross-mid inversions in `O(1)` whenever `right[j] < left[i]`.
 
@@ -8932,7 +8932,7 @@ without fully sorting the array.
 Example: nums = [3, 2, 1, 5, 6, 4], k = 2 -> 5
 ```
 
-#### 1. Single-Branch Partition Recursion (`T(N) = T(N/2) + O(N)`) **T(N) avg, S(log N) avg**
+#### 1. Single-Branch Partition Recursion (`T(N) = T(N/2) + O(N)`)
 
 Converts `k`-th largest to `target_idx = len(nums) - k`, partitions around a pivot, and recurses ONLY into the half holding `target_idx`!
 
@@ -8994,7 +8994,7 @@ function findKthLargest(nums, k) {
 console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));           // 5
 console.log(findKthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 4
 
-// Time Complexity: O(N) expected.
+// Time Complexity: O(N) expected - geometric work N + N/2 + N/4 + ... = 2N on random pivots.
 // Space Complexity: O(log N) average stack depth.
 ```
 
@@ -9008,7 +9008,7 @@ largest sum using Divide & Conquer (left best, right best, and cross-mid best).
 Example: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6 ([4, -1, 2, 1])
 ```
 
-#### 1. Split + `O(N)` Cross-Boundary Combine **T(N log N), S(log N)**
+#### 1. Split + `O(N)` Cross-Boundary Combine
 
 Computes best suffix ending at `mid` + best prefix starting at `mid + 1` in `O(N)`, then returns `max(left_best, right_best, cross_best)`.
 
@@ -9224,7 +9224,7 @@ return the decoded string. Brackets may be arbitrarily nested.
 Example: "3[a2[c]]" -> "accaccacc"; "2[abc]3[cd]ef" -> "abcabccdcdcdef"
 ```
 
-#### 1. Shared-Cursor Recursive Descent **T(Output), S(Depth)**
+#### 1. Shared-Cursor Recursive Descent
 
 Advances one shared index `i` across `s`: on `'['`, recurses to decode the nested bracket body until `']'`, multiplies by `num`, and continues linearly.
 
@@ -9313,7 +9313,7 @@ unary minus, spaces, and nested parentheses using Recursive Descent.
 Example: "-(2 + 3) * 4 + 10 / 2" -> -15
 ```
 
-#### 1. Three-Level Precedence Ladder (`expr -> term -> factor`) **T(N), S(Depth)**
+#### 1. Three-Level Precedence Ladder (`expr -> term -> factor`)
 
 Advances a single cursor `pos` across stripped tokens; unary `-` sits cleanly inside `parse_factor()`!
 
@@ -9427,7 +9427,7 @@ and '|(e1,e2,...)'=OR.
 Example: "|(&(t,f,t),!(f))" -> True
 ```
 
-#### 1. Shared-Cursor Prefix-AST Recursive Descent **T(N), S(Depth)**
+#### 1. Shared-Cursor Prefix-AST Recursive Descent
 
 Dispatches on the operator character `s[pos]`, parses comma-separated child expressions until `')'`, and reduces them with `not` / `all` / `any`.
 
@@ -9594,7 +9594,7 @@ Write deep_equal(a, b) using structural recursion to compare two nested values
 Example: {"x": [1, {"y": 2}]} vs {"x": [1, {"y": 2}]} -> True
 ```
 
-#### 1. Type-Dispatched Structural Recursion **T(N), S(D)**
+#### 1. Type-Dispatched Structural Recursion
 
 Dispatches on primitive, array, or object cases; verifies keys/lengths match first before recursively comparing every child value.
 
@@ -9653,7 +9653,7 @@ Implement:
 Example: is_even(6) -> True; mccarthy91(87) -> 91; mccarthy91(105) -> 95
 ```
 
-#### 1. Mutual Pair + Nested Self-Composition **T(N), S(N)**
+#### 1. Mutual Pair + Nested Self-Composition
 
 Demonstrates both indirect recursion (`A -> B -> A`) and nested recursion (`M(M(n + 11))`) whose termination relies on the metric `101 - n`.
 
@@ -9704,7 +9704,7 @@ without infinite recursion, preserving the exact cyclic reference topology in th
 Example: a = {"val": 1}; a["self"] = a -> clone is NOT a, yet clone["self"] IS clone!
 ```
 
-#### 1. Structural Recursion With `seen` Memo Map **T(V + E), S(V)**
+#### 1. Structural Recursion With `seen` Memo Map
 
 Records `seen[id(obj)] = clone` *before* recursing into children so any back-reference returns the already-created clone in `O(1)`!
 
@@ -9865,7 +9865,7 @@ to 3 (Karatsuba O(N^1.585)) changes exact call counts for N = 64.
 Example: N = 64 -> 4-branch leaves = 4096 (= 64^2), 3-branch leaves = 729 (= 64^1.585)
 ```
 
-#### 1. Recursive Work Simulator (4-Way vs 3-Way Halving) **T(N^log2(a)), S(log N)**
+#### 1. Recursive Work Simulator (4-Way vs 3-Way Halving)
 
 Simulates exact leaf counts for `a = 4` vs `a = 3` at `b = 2`, illustrating Case 1 of the Master Theorem concretely.
 
@@ -9924,7 +9924,7 @@ for N = 64.
 Example: N = 64 -> Case 2 work = 448 (= 64 * 7), Case 3 work = 127 (< 2 * 64)
 ```
 
-#### 1. Recurrence Work Counter (Case 2 vs Case 3) **T(N), S(log N)**
+#### 1. Recurrence Work Counter (Case 2 vs Case 3)
 
 Sums the exact `O(n)` local work done at every node, showing why Case 3 converges to `< 2N` while Case 2 grows by `log2(N) + 1`.
 
@@ -9964,7 +9964,7 @@ for (const n of [16, 64, 256]) {
 // N=64: Case2=448, Case3=127
 // N=256: Case2=2304, Case3=511
 
-// Time Complexity: O(N) simulation.
+// Time Complexity: O(N) - simulates both recurrences linearly.
 // Space Complexity: O(log N) stack depth.
 ```
 
@@ -9978,7 +9978,7 @@ T(n) = T(n // 3) + T(2 * n // 3) + n (common in unbalanced QuickSort).
 Example: N = 81 -> total work scales as O(N log N) because every full level sums to <= N!
 ```
 
-#### 1. Unequal-Split Recursion-Tree Simulator **T(N log N), S(log N)**
+#### 1. Unequal-Split Recursion-Tree Simulator
 
 Confirms Akra-Bazzi / Recursion-Tree intuition: since `1/3 + 2/3 == 1`, work per level stays `<= N` across `log_{3/2}(N)` depth → still `O(N log N)`!
 
@@ -10147,7 +10147,7 @@ houses. Return the maximum amount of money you can rob.
 Example: nums = [2, 7, 9, 3, 1] -> 12 (2 + 9 + 1)
 ```
 
-#### 1. Naive Pick / Skip Recursion **T(2^N), S(N)**
+#### 1. Naive Pick / Skip Recursion
 
 At house `i`, either rob `nums[i]` and jump to `i + 2`, or skip `nums[i]` and step to `i + 1`. Recomputes identical suffixes exponentially.
 
@@ -10187,7 +10187,7 @@ console.log(robNaive([1, 2, 3, 1]));     // 4
 // Space Complexity: O(N) - call stack depth N.
 ```
 
-#### 2. Memoized Top-Down DAG **T(N), S(N)**
+#### 2. Memoized Top-Down DAG
 
 Caches `memo[i]` so each index `0..N-1` is solved at most once in `O(1)` work per state.
 
@@ -10245,7 +10245,7 @@ amount, or -1 if impossible. Notice greedy fails on coins=[1, 3, 4], amount=6!
 Example: coins = [1, 3, 4], amount = 6 -> 2 (3 + 3)
 ```
 
-#### 1. Top-Down Memoized `dfs(rem)` **T(A * C), S(A)**
+#### 1. Top-Down Memoized `dfs(rem)`
 
 Caches every remaining amount `0..amount` so the exponential tree collapses into `A` states × `C` transitions.
 
@@ -10295,7 +10295,7 @@ function coinChangeMemo(coins, amount) {
 console.log(coinChangeMemo([1, 3, 4], 6));  // 2
 console.log(coinChangeMemo([2], 3));        // -1
 
-// Time Complexity: O(A * C).
+// Time Complexity: O(A * C) - A unique amount states with C coin transitions each.
 // Space Complexity: O(A) - cache + call stack.
 ```
 
@@ -10309,7 +10309,7 @@ Given an m x n grid where 0 = open and 1 = obstacle, count unique Right/Down pat
 Example: [[0,0,0],[0,1,0],[0,0,0]] -> 2
 ```
 
-#### 1. 2D Coordinate Memoization `dfs(r, c)` **T(M * N), S(M * N)**
+#### 1. 2D Coordinate Memoization `dfs(r, c)`
 
 Returns `0` immediately on obstacles or out-of-bounds and caches `(r, c)` so every grid cell is computed at most once.
 
@@ -10353,8 +10353,8 @@ function uniquePathsObstacles(grid) {
 
 console.log(uniquePathsObstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
 
-// Time Complexity: O(M * N).
-// Space Complexity: O(M * N).
+// Time Complexity: O(M * N) - at most M * N memoized coordinate states.
+// Space Complexity: O(M * N) - memo table for M * N states plus O(M + N) recursion depth.
 ```
 
 > **Interactive animation:** `q-grid-obstacles-memo`
@@ -10477,7 +10477,7 @@ Given two strings text1 and text2, return the length of their longest common sub
 Example: text1 = "abcde", text2 = "ace" -> 3 ("ace")
 ```
 
-#### 1. Minimal Two-Pointer Functional State `dfs(i, j)` **T(M * N), S(M * N)**
+#### 1. Minimal Two-Pointer Functional State `dfs(i, j)`
 
 State `(i, j)` represents the suffixes `text1[i:]` and `text2[j:]` — zero accumulated string or count passed down!
 
@@ -10545,7 +10545,7 @@ Notice: worker = popcount(mask) is DERIVED, eliminating an entire O(N) state dim
 Example: [[9,2,7],[6,4,3],[5,8,1]] -> 9
 ```
 
-#### 1. Compressed Single-Integer Bitmask State `dfs(mask)` **T(N * 2^N), S(2^N)**
+#### 1. Compressed Single-Integer Bitmask State `dfs(mask)`
 
 Packs the entire `used_tasks` boolean array into one integer `mask` and derives `worker` from set-bit count (`bit_count()`).
 
@@ -10602,8 +10602,8 @@ function minWorkerTaskCost(cost) {
 
 console.log(minWorkerTaskCost([[9, 2, 7], [6, 4, 3], [5, 8, 1]]));  // 9
 
-// Time Complexity: O(N * 2^N).
-// Space Complexity: O(2^N).
+// Time Complexity: O(N * 2^N) - 2^N bitmask states with N candidate transitions each.
+// Space Complexity: O(2^N) - single-dimension memo cache plus O(N) call stack.
 ```
 
 > **Interactive animation:** `q-bitmask-assign-state`
@@ -10616,7 +10616,7 @@ number so the expression evaluates to target.
 Example: nums = [1, 1, 1, 1, 1], target = 3 -> 5
 ```
 
-#### 1. Minimal 2-Parameter State `(i, cur_sum)` **T(N * S), S(N * S)**
+#### 1. Minimal 2-Parameter State `(i, cur_sum)`
 
 We do NOT care *which* signs produced `cur_sum` before index `i` — only `(i, cur_sum)` determines future valid completions!
 
@@ -10661,7 +10661,7 @@ console.log(countTargetSumWays([1, 1, 1, 1, 1], 3));  // 5
 console.log(countTargetSumWays([1], 1));              // 1
 
 // Time Complexity: O(N * S) where S is range of achievable sums.
-// Space Complexity: O(N * S).
+// Space Complexity: O(N * S) - memo cache for (i, sum) states plus O(N) call stack.
 ```
 
 > **Interactive animation:** `q-target-sum-minimal`
@@ -10772,7 +10772,7 @@ to maximize total value without exceeding W.
 Example: weights = [1, 3, 4, 5], values = [1, 4, 5, 7], W = 7 -> 9 (items of wt 3 & 4: 4 + 5)
 ```
 
-#### 1. Top-Down Memoized Pick / Skip `dfs(i, cap)` **T(N * W), S(N * W)**
+#### 1. Top-Down Memoized Pick / Skip `dfs(i, cap)`
 
 At item `i`, evaluates skipping (`dfs(i + 1, cap)`) vs taking (`values[i] + dfs(i + 1, cap - weights[i])`) and caches `(i, cap)`.
 
@@ -10835,7 +10835,7 @@ into two subsets with equal sum, else False.
 Example: [1, 5, 11, 5] -> True ([1, 5, 5] and [11]); [1, 2, 3, 5] -> False
 ```
 
-#### 1. Memoized Subset-Sum `dfs(i, rem)` **T(N * S), S(N * S)**
+#### 1. Memoized Subset-Sum `dfs(i, rem)`
 
 If `sum(nums)` is odd, returns `False` immediately; otherwise runs standard 0/1 Pick-Skip memoization for `target = total // 2`.
 
@@ -10888,8 +10888,8 @@ function canPartition(nums) {
 console.log(canPartition([1, 5, 11, 5]));  // true
 console.log(canPartition([1, 2, 3, 5]));   // false
 
-// Time Complexity: O(N * S).
-// Space Complexity: O(N * S).
+// Time Complexity: O(N * S) - N items times S achievable sum states.
+// Space Complexity: O(N * S) - memo cache for (i, sum) states plus O(N) call stack.
 ```
 
 > **Interactive animation:** `q-partition-equal-sum`
@@ -10902,7 +10902,7 @@ number of DISTINCT combinations (order does NOT matter) that make up amount.
 Example: coins = [1, 2, 5], amount = 5 -> 4 (5, 2+2+1, 2+1+1+1, 1+1+1+1+1)
 ```
 
-#### 1. Unbounded Knapsack `dfs(i, rem)` (`take` stays at `i`!) **T(N * A), S(N * A)**
+#### 1. Unbounded Knapsack `dfs(i, rem)` (`take` stays at `i`!)
 
 Passing `i` (not `0`) prevents duplicate orderings like `1+2` vs `2+1`, while the **take** branch stays at `i` (`dfs(i, rem - coins[i])`) for unlimited reuse!
 
@@ -10950,8 +10950,8 @@ function changeCombinations(amount, coins) {
 console.log(changeCombinations(5, [1, 2, 5]));  // 4
 console.log(changeCombinations(3, [2]));        // 0
 
-// Time Complexity: O(N * A).
-// Space Complexity: O(N * A).
+// Time Complexity: O(N * A) - N coins times A remaining amount states.
+// Space Complexity: O(N * A) - memo table for (i, rem) states plus O(N + A) call stack.
 ```
 
 > **Interactive animation:** `q-coin-change-ii-unbounded`
@@ -10964,7 +10964,7 @@ coins (out-of-bounds boundaries act as 1). Return the maximum coins obtainable.
 Example: nums = [3, 1, 5, 8] -> 167 (burst 1 -> 5 -> 3 -> 8)
 ```
 
-#### 1. Reverse-Perspective Interval Split `dfs(l, r)` **T(N^3), S(N^2)**
+#### 1. Reverse-Perspective Interval Split `dfs(l, r)`
 
 Pad `arr = [1] + nums + [1]`. Picking which balloon `k` bursts **LAST** inside open interval `(l, r)` guarantees its neighbors are fixed as `arr[l]` and `arr[r]`, keeping `(l, k)` and `(k, r)` completely independent!
 
@@ -11020,8 +11020,8 @@ function maxBurstCoins(nums) {
 console.log(maxBurstCoins([3, 1, 5, 8]));  // 167
 console.log(maxBurstCoins([1, 5]));        // 10
 
-// Time Complexity: O(N^3).
-// Space Complexity: O(N^2).
+// Time Complexity: O(N^3) - O(N^2) intervals times O(N) choices of last balloon k.
+// Space Complexity: O(N^2) - memo table for interval pairs (l, r) plus O(N) call stack.
 ```
 
 > **Interactive animation:** `q-burst-balloons-interval`
@@ -11126,7 +11126,7 @@ and compare how many leaf nodes plain Minimax vs Alpha-Beta Pruning visits.
 Example: optimal value = 5 (Minimax visits 8 leaves; Alpha-Beta prunes branches!)
 ```
 
-#### 1. Plain Minimax Recursion **T(b^d), S(d)**
+#### 1. Plain Minimax Recursion
 
 Explores every single leaf unconditionally (`8` leaves), alternating `max` and `min` at each depth.
 
@@ -11178,7 +11178,7 @@ console.log(minimaxEval([3, 5, 6, 9, 1, 2, 0, -1]));  // [ 5, 8 ]
 // Space Complexity: O(d) - stack depth d.
 ```
 
-#### 2. Alpha-Beta Pruning **T(b^(d/2)) best, S(d)**
+#### 2. Alpha-Beta Pruning
 
 Passes `(alpha, beta)` guarantees downward and cuts off the right child whenever `beta <= alpha`, returning the exact same optimal value `5` while skipping hopeless leaves!
 
@@ -11257,7 +11257,7 @@ takes the last stone wins. Return True if the current player can force a win wit
 Example: n = 4 -> False (every move leaves 1..3 for opponent); n = 5 -> True (take 1 -> leave 4!)
 ```
 
-#### 1. Boolean Win/Lose Memoized Negamax **T(N), S(N)**
+#### 1. Boolean Win/Lose Memoized Negamax
 
 Applies the golden game rule: `can_win(n)` is `True` iff **at least one** move `take in (1, 2, 3)` leaves `not can_win(n - take)`.
 
@@ -11302,8 +11302,8 @@ function canWinNim(n) {
 console.log([1, 2, 3, 4, 5, 6, 7, 8].map(canWinNim));
 // [ true, true, true, false, true, true, true, false ]
 
-// Time Complexity: O(N).
-// Space Complexity: O(N).
+// Time Complexity: O(N) - N states * 3 moves each.
+// Space Complexity: O(N) - memo dict + stack depth N.
 ```
 
 > **Interactive animation:** `q-nim-win-lose`
@@ -11316,7 +11316,7 @@ to their score. Return True if Player 1 can achieve score >= Player 2 under opti
 Example: [1, 5, 2] -> False; [1, 5, 233, 7] -> True
 ```
 
-#### 1. Zero-Sum Negamax Score Difference + Memo **T(N^2), S(N^2)**
+#### 1. Zero-Sum Negamax Score Difference + Memo
 
 Defines `diff(l, r)` as (current player score − opponent score) on `nums[l..r]` — eliminating the `turn` flag completely!
 
@@ -11360,8 +11360,8 @@ function predictWinner(nums) {
 console.log(predictWinner([1, 5, 2]));        // false
 console.log(predictWinner([1, 5, 233, 7]));   // true
 
-// Time Complexity: O(N^2).
-// Space Complexity: O(N^2).
+// Time Complexity: O(N^2) - N^2 unique (l, r) subranges, O(1) transition each.
+// Space Complexity: O(N^2) - memo table for interval pairs (l, r) plus O(N) call stack.
 ```
 
 > **Interactive animation:** `q-predict-winner-negamax`
@@ -11487,7 +11487,7 @@ Given two strings word1 and word2, return the minimum number of operations
 Example: word1 = "horse", word2 = "ros" -> 3 (horse -> rorse -> rose -> ros)
 ```
 
-#### 1. Top-Down Memoized Recursion **T(M * N), S(M * N)**
+#### 1. Top-Down Memoized Recursion
 
 Directly mirrors the 3 edit choices (replace, delete, insert) on suffixes `(i, j)`.
 
@@ -11552,7 +11552,7 @@ console.log(editDistanceMemo("intention", "execution"));  // 5
 // Space Complexity: O(M * N) - 2D memo table + O(M + N) stack.
 ```
 
-#### 2. Bottom-Up Rolling-Row DP **T(M * N), S(N)**
+#### 2. Bottom-Up Rolling-Row DP
 
 Translates the exact recurrence backward (`i = m-1..0`, `j = n-1..0`) and keeps only two rows (`next_row` and `cur_row`), slashing memory from `O(M * N)` to `O(N)` with zero call stack!
 
@@ -11618,7 +11618,7 @@ Convert recursive House Robber dfs(i) = max(nums[i] + dfs(i + 2), dfs(i + 1)) in
 Example: [2, 7, 9, 3, 1] -> 12
 ```
 
-#### 1. Bottom-Up 1D Table (`i` Backward From `N - 1` to `0`) **T(N), S(N)**
+#### 1. Bottom-Up 1D Table (`i` Backward From `N - 1` to `0`)
 
 Directly reverses the recursion direction `i -> i + 1, i + 2` into a backward loop filling `dp[i]`.
 
@@ -11651,11 +11651,11 @@ function robTable(nums) {
 
 console.log(robTable([2, 7, 9, 3, 1]));  // 12
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - single iterative loop.
 // Space Complexity: O(N) table, zero call stack.
 ```
 
-#### 2. Step 4 Rolling-Variable Compression **T(N), S(1)**
+#### 2. Step 4 Rolling-Variable Compression
 
 Since `dp[i]` reads only `dp[i + 1]` and `dp[i + 2]`, collapses the whole array into two scalars (`next1`, `next2`)!
 
@@ -11691,8 +11691,8 @@ function robO1(nums) {
 console.log(robO1([2, 7, 9, 3, 1]));  // 12
 console.log(robO1([2, 1, 1, 2]));     // 4
 
-// Time Complexity: O(N).
-// Space Complexity: O(1).
+// Time Complexity: O(N) - single pass.
+// Space Complexity: O(1) - keeps only two scalar variables with zero call stack.
 ```
 
 > **Interactive animation:** `q-rob-3stage-bridge`
@@ -11705,7 +11705,7 @@ DP table that handles amount = 10,000+ safely without hitting recursion depth li
 Example: coins = [1, 3, 4], amount = 6 -> 2
 ```
 
-#### 1. Bottom-Up Forward Tabulation `dp[1..amount]` **T(A * C), S(A)**
+#### 1. Bottom-Up Forward Tabulation `dp[1..amount]`
 
 Since `dfs(rem)` depends on *smaller* values `rem - c`, loops `a` **forward** from `1` up to `amount`, seeding `dp[0] = 0`.
 
@@ -11746,7 +11746,7 @@ function coinChangeDP(coins, amount) {
 console.log(coinChangeDP([1, 3, 4], 6));  // 2
 console.log(coinChangeDP([2], 3));        // -1
 
-// Time Complexity: O(A * C).
+// Time Complexity: O(A * C) - A unique amount states with C coin transitions each.
 // Space Complexity: O(A) - iterative, safe for large amounts.
 ```
 
@@ -11850,7 +11850,7 @@ Convert recursive Fibonacci F(n) into:
 Example: n = 10 -> 55
 ```
 
-#### 1. Tail-Recursive Two-Accumulator Form **T(N), S(N) in Py/JS (O(1) with TCO)**
+#### 1. Tail-Recursive Two-Accumulator Form
 
 Carries `(a, b) = (F(k), F(k + 1))` forward as parameters; each call updates `(a, b) -> (b, a + b)` in tail position.
 
@@ -11884,7 +11884,7 @@ console.log(fibTail(20));  // 6765
 // Space Complexity: O(N) in V8/Node (no TCO); O(1) in TCO engines.
 ```
 
-#### 2. Mechanical TCO-to-`while` Loop Translation **T(N), S(1)**
+#### 2. Mechanical TCO-to-`while` Loop Translation
 
 Replaces the tail call `return fib_tail(n - 1, b, a + b)` directly with parameter reassignment inside `while True` — guaranteed `O(1)` space in every language!
 
@@ -11929,7 +11929,7 @@ recursive call): (a) array sum, and (b) linked-list reversal passing `prev` as a
 Example: sum [4, 7, 2, 9] -> 22; reverse 1->2->3 -> [3, 2, 1]
 ```
 
-#### 1. Tail-Positioned Accumulator Passing (`prev` & `acc`) **T(N), S(N) Py/JS (O(1) TCO)**
+#### 1. Tail-Positioned Accumulator Passing (`prev` & `acc`)
 
 Reverses each link **before** making the recursive tail call (`cur.next = prev`), leaving zero work after the call returns!
 
@@ -11994,7 +11994,7 @@ const out = [];
 while (h) { out.push(h.val); h = h.next; }
 console.log(out);  // [ 3, 2, 1 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) for both.
 // Space Complexity: O(1) with TCO (O(N) in V8).
 ```
 
@@ -12008,7 +12008,7 @@ its exact manual TCO while-loop translation.
 Example: "recursion" -> "noisrucer"
 ```
 
-#### 1. Tail Buffer Accumulation -> Manual TCO Loop **T(N), S(N) output, O(1) stack**
+#### 1. Tail Buffer Accumulation -> Manual TCO Loop
 
 Walks index `i` from `len(s) - 1` down to `0` pushing into `buf` in tail position — translating directly into a zero-stack `while i >= 0` loop.
 
@@ -12063,7 +12063,7 @@ function reverseStrLoop(s) {
 console.log(reverseStrTail("recursion"));  // noisrucer
 console.log(reverseStrLoop("recursion"));  // noisrucer
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - linear pass + O(N) join.
 // Space Complexity: O(1) stack frames for loop.
 ```
 
@@ -12162,7 +12162,7 @@ in Python and JavaScript without overflowing the call stack, using a Trampoline.
 Example: n = 5000 -> is_even True; n = 5001 -> is_even False
 ```
 
-#### 1. Trampolined Thunk Mutual Recursion **T(N), S(1) stack**
+#### 1. Trampolined Thunk Mutual Recursion
 
 Both `even_step` and `odd_step` return zero-argument thunks to each other; `trampoline` loops until a boolean value returns.
 
@@ -12221,7 +12221,7 @@ Rewrite factorial(n) in pure Continuation-Passing Style (CPS): fact_cps(n, k) pa
 Example: fact_cps(5, identity) -> 120
 ```
 
-#### 1. Pure CPS Transformation **T(N), S(N) heap continuations**
+#### 1. Pure CPS Transformation
 
 Instead of returning `n * fact(n - 1)`, wraps `n * res` inside a fresh continuation `lambda res: k(n * res)` passed downward!
 
@@ -12265,7 +12265,7 @@ Sum all node values in a skewed binary tree of depth 2,500 (2.5x past Python's d
 Example: chain 1 -> 2 -> ... -> 2500 -> sum = 3126250
 ```
 
-#### 1. Trampolined CPS Tree Sum **T(N), S(1) call stack / O(D) heap**
+#### 1. Trampolined CPS Tree Sum
 
 Combines CPS continuations (handling two-branch tree recursion cleanly!) with thunk returns driven by a 4-line trampoline loop!
 
@@ -12338,7 +12338,7 @@ let root = null;
 for (let v = 2500; v >= 1; v--) root = new Node(v, root, null);
 console.log(trampoline(treeSumCPS(root, (ans) => ans)));  // 3126250
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - visits each node once via heap thunks.
 // Space Complexity: O(1) call stack, O(D) heap continuations.
 ```
 
@@ -12463,7 +12463,7 @@ without using any recursive function calls.
 Example: [4, 2, 6, 1, 3] -> [1, 2, 3, 4, 6]
 ```
 
-#### 1. Classic Left-Spine Pointer Stack **T(N), S(H)**
+#### 1. Classic Left-Spine Pointer Stack
 
 Drives `cur` down the left spine pushing paused parents onto `stack`, pops and records one node, then shifts `cur = node.right`.
 
@@ -12528,7 +12528,7 @@ console.log(inorderSpine(t));  // [ 1, 2, 3, 4, 6 ]
 // Space Complexity: O(H) - heap stack bounded by tree height.
 ```
 
-#### 2. Universal `(node, expanded)` Phase Stack **T(N), S(H)**
+#### 2. Universal `(node, expanded)` Phase Stack
 
 Emulates the exact call-stack frames using a boolean phase marker — pushing `(right, False)`, `(node, True)`, `(left, False)` in exact reverse of `(Left, Node, Right)`.
 
@@ -12608,7 +12608,7 @@ without needing phase booleans — pushing RIGHT before LEFT so LEFT pops first!
 Example: [4, 2, 6, 1, 3] -> [4, 2, 1, 3, 6]
 ```
 
-#### 1. Simple Explicit Heap Stack (Push Right Then Left) **T(N), S(H)**
+#### 1. Simple Explicit Heap Stack (Push Right Then Left)
 
 Because Pre-Order visits the root immediately before its children, a plain node stack works cleanly as long as you push children in reverse order (`right`, then `left`).
 
@@ -12668,7 +12668,7 @@ function preorderIterative(root) {
 const t = new TreeNode(4, new TreeNode(2, new TreeNode(1), new TreeNode(3)), new TreeNode(6));
 console.log(preorderIterative(t));  // [ 4, 2, 1, 3, 6 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - every node pushed and popped once.
 // Space Complexity: O(H) heap stack.
 ```
 
@@ -12682,7 +12682,7 @@ into a 100% iterative loop using explicit phase-tagged stack frames!
 Example: n = 3 -> 7 exact moves matching recursive hanoi(3, 'A', 'B', 'C')
 ```
 
-#### 1. Explicit `(is_move, k, src, aux, dst)` Frame Stack **T(2^N), S(N)**
+#### 1. Explicit `(is_move, k, src, aux, dst)` Frame Stack
 
 Pushes the 3 sub-tasks in exact **reverse** order onto an explicit heap stack: `(False, k-1, aux, src, dst)`, `(True, k, src, aux, dst)`, `(False, k-1, src, dst, aux)`!
 
@@ -12735,7 +12735,7 @@ function hanoiIterative(n, src = "A", aux = "B", dst = "C") {
 console.log(hanoiIterative(3));
 // [ 'D1:A->C', 'D2:A->B', 'D1:C->B', 'D3:A->C', 'D1:B->A', 'D2:B->C', 'D1:A->C' ]
 
-// Time Complexity: O(2^N).
+// Time Complexity: O(2^N) - emits all 2^N - 1 disk moves.
 // Space Complexity: O(N) heap stack.
 ```
 
@@ -12846,7 +12846,7 @@ Compute the sum of an array of integers using:
 Example: sum(1..5000) -> 12502500
 ```
 
-#### 1. Divide-and-Conquer Balanced Sum (`O(log N)` Stack Depth!) **T(N), S(log N)**
+#### 1. Divide-and-Conquer Balanced Sum (`O(log N)` Stack Depth!)
 
 Surprising pro trick: if you MUST stay recursive on `N = 5,000` elements in Python (past the 1,000-frame limit!), splitting the range in **half** uses only **`ceil(log2(5000)) = 13` stack frames** instead of 5,000!
 
@@ -12897,7 +12897,7 @@ after every call) instead of a leaking method-level cache, and report exact cach
 Example: solver.ways(15) -> (answer=987, hits=13, misses=16)
 ```
 
-#### 1. Request-Scoped Local Cache With Hit/Miss Telemetry **T(N), S(N) transient**
+#### 1. Request-Scoped Local Cache With Hit/Miss Telemetry
 
 Keeping the cache strictly inside `ways(n)` ensures zero `self`-reference retention between requests while still delivering full `O(N)` memoization speedup.
 
@@ -12948,7 +12948,7 @@ const solver = new StairSolver();
 console.log(solver.ways(15));  // [ 987, 13, 16 ]
 console.log(solver.ways(10));  // [ 89, 8, 11 ]
 
-// Time Complexity: O(N).
+// Time Complexity: O(N) - linear unique states.
 // Space Complexity: O(N) transient, immediately GC-eligible on return.
 ```
 
@@ -12962,7 +12962,7 @@ max_depth (preventing stack-overflow DoS attacks) while counting total scalar le
 Example: {"a": {"b": [1, 2]}}, max_depth = 4 -> 2; max_depth = 1 -> error
 ```
 
-#### 1. Explicit `max_depth` Defensive Guard **T(N), S(min(D, max_depth))**
+#### 1. Explicit `max_depth` Defensive Guard
 
 Checks `if depth > max_depth` BEFORE descending into child dicts/lists so malicious 5,000-deep payloads fail cleanly in microseconds instead of crashing the server!
 
@@ -13011,7 +13011,7 @@ try {
 }
 
 // Time Complexity: O(N) within safe depth.
-// Space Complexity: O(min(D, maxDepth)).
+// Space Complexity: O(min(D, maxDepth)) - call stack depth capped by maxDepth, preventing stack overflow.
 ```
 
 > **Interactive animation:** `q-untrusted-depth-guard`
@@ -13105,7 +13105,7 @@ from arbitrarily nested arrays, allowing a caller to take just the first k value
 Example: nested = [1, [2, [3, 4], 5], [6]], take first 3 -> [1, 2, 3]
 ```
 
-#### 1. Recursive Delegation Generator (`yield from` / `yield*`) **T(K visited), S(D)**
+#### 1. Recursive Delegation Generator (`yield from` / `yield*`)
 
 Uses `yield from` (Python) and `yield*` (JavaScript) to pause execution at every single leaf without materializing the full flattened list.
 
@@ -13162,7 +13162,7 @@ their outputs on a non-associative operator like string grouping `f"({a}-{b})"`.
 Example: arr = ["a", "b", "c"], init = "0" -> fold_left: "(((0-a)-b)-c)", fold_right: "(a-(b-(c-0)))"
 ```
 
-#### 1. Top-Down `fold_left` vs Bottom-Up `fold_right` **T(N), S(N)**
+#### 1. Top-Down `fold_left` vs Bottom-Up `fold_right`
 
 Shows directly why `fold_left` is parameterized tail recursion (associating left-to-right) while `fold_right` is post-work functional recursion (associating right-to-left)!
 
@@ -13219,7 +13219,7 @@ Implement:
 Example: unfold Collatz(6) -> [6, 3, 10, 5, 16, 8, 4, 2, 1]; Z-combinator pow2(8) -> 256
 ```
 
-#### 1. Anamorphism `unfold` + Strict Z-Combinator **T(K), S(K)**
+#### 1. Anamorphism `unfold` + Strict Z-Combinator
 
 Demonstrates both the exact dual of `fold` (`unfold`) and nameless recursion via self-application!
 
