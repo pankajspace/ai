@@ -353,52 +353,144 @@
         },
     };
 
-    /* 11. q-subsequences-decision-tree */
+    /* 11. q-subsequences-decision-tree (Q5: "abc" -> 8 leaves) */
     VIZ["q-subsequences-decision-tree"] = {
-        title: 'Decision Tree (Input / Output) for Subsequences of "ab"',
-        legend: [["lg-act", "active decision node"], ["lg-cmp", "ancestor path"], ["lg-done", "collected leaf"]],
+        title: 'Decision Tree (Input / Output) for Subsequences of "abc" (8 Leaves)',
+        legend: [["lg-act", "active call / branch"], ["lg-cmp", "ancestor / input"], ["lg-done", "collected leaf"]],
         build() {
-            const nodes = {
-                r: { x: 260, y: 26, label: '("ab", "")' },
-                n0: { x: 145, y: 90, label: '("b", "")' },
-                n1: { x: 375, y: 90, label: '("b", "a")' },
-                n00: { x: 80, y: 158, label: '""' },
-                n01: { x: 205, y: 158, label: '"b"' },
-                n10: { x: 315, y: 158, label: '"a"' },
-                n11: { x: 440, y: 158, label: '"ab"' },
-            };
-            const edges = [["r", "n0"], ["r", "n1"], ["n0", "n00"], ["n0", "n01"], ["n1", "n10"], ["n1", "n11"]];
-            return [
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-act" }), note: 'Start at root <code>inp = "ab", out = ""</code>. Left branch <b>excludes</b> <code>inp[0]</code>, right branch <b>includes</b> <code>inp[0]</code>.' },
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-act" }, { "r>n0": "e-act" }), note: 'Exclude <code>\'a\'</code> → <code>solve("b", "")</code>. Input shrunk from <code>"ab"</code> to <code>"b"</code>.' },
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-cmp", n00: "n-done" }, { "r>n0": "e-act", "n0>n00": "e-done" }), note: 'Exclude <code>\'b\'</code> → <code>inp == ""</code> (leaf)! Record <code>""</code>.' },
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done" }, { "r>n0": "e-done", "n0>n00": "e-done", "n0>n01": "e-done" }), note: 'Include <code>\'b\'</code> → leaf <code>"b"</code>! Left subtree complete (zero <code>pop()</code> needed).' },
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done", n1: "n-act", n10: "n-done" }, { "r>n0": "e-done", "r>n1": "e-act", "n1>n10": "e-done" }), note: 'Back at root, include <code>\'a\'</code> → <code>solve("b", "a")</code>, then exclude <code>\'b\'</code> → record leaf <code>"a"</code>.' },
-                { stage: treeSVG(520, 198, nodes, edges, { r: "n-done", n0: "n-done", n1: "n-done", n00: "n-done", n01: "n-done", n10: "n-done", n11: "n-done" }, { "r>n0": "e-done", "r>n1": "e-done", "n0>n00": "e-done", "n0>n01": "e-done", "n1>n10": "e-done", "n1>n11": "e-done" }), note: '<b>Conclusion.</b> Include <code>\'b\'</code> → leaf <code>"ab"</code>. All <code>2^2 = 4</code> subsequences (<code>["", "b", "a", "ab"]</code>) collected at the leaves!' },
+            const res = [];
+            const stk = [];
+            const frames = [];
+            const code = [
+                "def solve(inp, out):",
+                "    if len(inp) == 0: result.append(out); return",
+                "    solve(inp[1:], out)           # Branch 1: Exclude inp[0]",
+                "    solve(inp[1:], out + inp[0])  # Branch 2: Include inp[0]",
             ];
+            const snap = (inp, out, cm, note) => {
+                frames.push({
+                    stage: stackHTML(
+                        panesHTML([
+                            { title: "Active Call (inp, out)", items: [{ text: `inp = "${inp}"`, cls: inp ? "is-act" : "is-done" }, { text: `out = "${out}"`, cls: inp ? "is-cmp" : "is-done" }] },
+                            { title: "Call Stack", stack: true, empty: "empty", items: stk.slice().reverse().map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
+                            { title: "Subsequences", empty: "[]", items: res.map((r, i) => ({ text: `"${r}"`, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
+                        ]),
+                        codeHTML(code, cm)
+                    ),
+                    note,
+                });
+            };
+            stk.push('solve("abc", "")');
+            snap("abc", "", { 0: "is-act" }, 'Start at root <code>inp = "abc", out = ""</code>. Each character splits into 2 branches: <b>Exclude</b> vs <b>Include</b> → <code>2³ = 8</code> leaves.');
+            const run = (inp, out) => {
+                if (inp.length === 0) {
+                    res.push(out);
+                    snap("", out, { 1: "is-done" }, `Leaf #${res.length}/8 reached (<code>inp == ""</code>): emit <code>"${out}"</code>!`);
+                    return;
+                }
+                const ch = inp[0];
+                const rest = inp.slice(1);
+                if (inp.length >= 2) {
+                    snap(inp, out, { 2: "is-act" }, `At <code>solve("${inp}", "${out}")</code>: Branch 1 <b>excludes</b> <code>'${ch}'</code> → call <code>solve("${rest}", "${out}")</code>.`);
+                }
+                stk.push(`solve("${rest}", "${out}")`);
+                run(rest, out);
+                stk.pop();
+                if (inp.length === 3) {
+                    snap(inp, out, { 3: "is-act" }, `Left subtree (without <code>'a'</code>) finished! Now Branch 2 <b>includes</b> <code>'a'</code> → call <code>solve("bc", "a")</code>.`);
+                }
+                stk.push(`solve("${rest}", "${out + ch}")`);
+                run(rest, out + ch);
+                stk.pop();
+            };
+            run("abc", "");
+            stk.pop();
+            snap("", "", { 1: "is-done" }, '<b>Conclusion.</b> All <code>2³ = 8</code> subsequences of <code>"abc"</code> collected cleanly at the leaves with zero <code>pop()</code> or backtracking!');
+            return frames;
         },
     };
 
-    /* 12. q-climb-stairs */
+    /* 11b. q-subsets-decision-tree (Q6: [1, 2, 3] -> 8 subsets) */
+    VIZ["q-subsets-decision-tree"] = {
+        title: "Decision Tree (Input / Output) for Subsets of [1, 2, 3] (8 Subsets)",
+        legend: [["lg-act", "active decision"], ["lg-cmp", "current output"], ["lg-done", "recorded subset"]],
+        build() {
+            const res = [];
+            const stk = [];
+            const frames = [];
+            const code = [
+                "def solve(inp, out):",
+                "    if len(inp) == 0: result.append(out); return",
+                "    solve(inp[1:], out)            # Exclude inp[0]",
+                "    solve(inp[1:], out + [inp[0]]) # Include inp[0]",
+            ];
+            const snap = (inp, out, cm, note) => {
+                frames.push({
+                    stage: stackHTML(
+                        rowHTML("inp (undecided)", inp.length ? cellsHTML(inp, { 0: "is-active" }, { 0: "decide" }) : cellsHTML(["∅"], { 0: "is-done" }, { 0: "empty" })),
+                        panesHTML([
+                            { title: "out (subset so far)", items: [{ text: `[${out.join(", ")}]`, cls: inp.length === 0 ? "is-done" : "is-act" }] },
+                            { title: "Call Stack", stack: true, empty: "empty", items: stk.slice().reverse().map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
+                            { title: "Subsets", empty: "[]", items: res.map((r, i) => ({ text: r, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
+                        ]),
+                        codeHTML(code, cm)
+                    ),
+                    note,
+                });
+            };
+            stk.push("solve([1,2,3], [])");
+            snap([1, 2, 3], [], { 0: "is-act" }, "Start with <code>inp = [1, 2, 3]</code> and <code>out = []</code>. Decide Exclude vs Include on <code>inp[0]</code> at every level.");
+            const run = (inp, out) => {
+                if (inp.length === 0) {
+                    res.push(`[${out.join(",")}]`);
+                    snap([], out, { 1: "is-done" }, `Leaf #${res.length}/8 reached (<code>inp == []</code>): record subset <code>[${out.join(", ")}]</code>!`);
+                    return;
+                }
+                const first = inp[0];
+                const rest = inp.slice(1);
+                if (inp.length === 3) {
+                    snap(inp, out, { 2: "is-act" }, `Branch 1: <b>exclude</b> <code>${first}</code> → call <code>solve([${rest.join(",")}], [])</code>.`);
+                }
+                stk.push(`solve([${rest.join(",")}], [${out.join(",")}])`);
+                run(rest, out);
+                stk.pop();
+                if (inp.length === 3) {
+                    snap(inp, out, { 3: "is-act" }, `All 4 subsets without <code>1</code> recorded! Branch 2: <b>include</b> <code>1</code> → call <code>solve([2,3], [1])</code>.`);
+                }
+                const nextOut = [...out, first];
+                stk.push(`solve([${rest.join(",")}], [${nextOut.join(",")}])`);
+                run(rest, nextOut);
+                stk.pop();
+            };
+            run([1, 2, 3], []);
+            stk.pop();
+            snap([], [], { 1: "is-done" }, "<b>Conclusion.</b> All <code>2³ = 8</code> subsets generated purely via <code>(inp, out)</code> with zero mutation or <code>pop()</code>!");
+            return frames;
+        },
+    };
+
+    /* 12. q-climb-stairs (Q3: n = 5 -> 8 ways, Pure 15 calls vs Memoized 9 calls) */
     VIZ["q-climb-stairs"] = {
-        title: "Climbing Stairs (n = 4): Pure Tree O(2^N) vs Memoized Cache O(N)",
+        title: "Climbing Stairs (n = 5 -> 8 Ways): Pure Tree (15 Calls) vs Memoized (9 Calls)",
         legend: [["lg-act", "computing"], ["lg-cmp", "cache hit / ancestor"], ["lg-done", "solved"], ["lg-out", "duplicate recomputation"]],
         options: [
-            { value: "pure", label: "1. Pure Tree O(2^N)" },
-            { value: "memo", label: "2. Memoized Cache O(N)" },
+            { value: "pure", label: "1. Pure Tree O(2^N) — 15 Calls" },
+            { value: "memo", label: "2. Memoized Cache O(N) — 9 Calls" },
         ],
         build(opt = "pure") {
             if (opt === "memo") {
                 const nodes = {
-                    n4: { x: 260, y: 26, label: "w(4)" },
-                    n3: { x: 160, y: 80, label: "w(3)" },
-                    n2r: { x: 370, y: 80, label: "w(2)" },
-                    n2l: { x: 105, y: 136, label: "w(2)" },
-                    n1a: { x: 215, y: 136, label: "w(1)" },
-                    n1b: { x: 70, y: 190, label: "w(1)" },
-                    n0b: { x: 140, y: 190, label: "w(0)" },
+                    n5: { x: 260, y: 22, label: "w(5)" },
+                    n4: { x: 165, y: 68, label: "w(4)" },
+                    n3r: { x: 370, y: 68, label: "w(3)" },
+                    n3l: { x: 110, y: 116, label: "w(3)" },
+                    n2a: { x: 225, y: 116, label: "w(2)" },
+                    n2l: { x: 70, y: 164, label: "w(2)" },
+                    n1a: { x: 155, y: 164, label: "w(1)" },
+                    n1b: { x: 40, y: 210, label: "w(1)" },
+                    n0b: { x: 105, y: 210, label: "w(0)" },
                 };
-                const edges = [["n4", "n3"], ["n4", "n2r"], ["n3", "n2l"], ["n3", "n1a"], ["n2l", "n1b"], ["n2l", "n0b"]];
+                const edges = [["n5", "n4"], ["n5", "n3r"], ["n4", "n3l"], ["n4", "n2a"], ["n3l", "n2l"], ["n3l", "n1a"], ["n2l", "n1b"], ["n2l", "n0b"]];
                 const memoPane = (entries, hitKey) => panesHTML([
                     {
                         title: "memo Cache (O(1) lookup)",
@@ -407,49 +499,140 @@
                     },
                 ]);
                 return [
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act" }), memoPane([])), note: "Start <code>ways(4)</code> with an empty <code>memo = {}</code> cache." },
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-act", n2l: "n-act" }, { "n4>n3": "e-act", "n3>n2l": "e-act" }), memoPane([])), note: "Left spine descends: <code>w(4) → w(3) → w(2)</code> (not in <code>memo</code> yet)." },
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3>n2l": "e-done", "n3>n1a": "e-done" }, { n3: "=3", n2l: "=2", n1a: "=1" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act", n3: "n-done", n2r: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-act" }, { n3: "=3", n2r: "CACHE HIT=2" }), memoPane([[2, 2], [3, 3]], 2)), note: "<b>CACHE HIT!</b> Right child <code>w(2)</code> reads <code>memo[2] = 2</code> in <code>O(1)</code> — <b>no children expanded!</b>" },
-                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-done", n3: "n-done", n2r: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-done" }, { n4: "=5", n3: "=3", n2r: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 4)), note: "<b>Conclusion.</b> Memoization returns <code>5</code> with only <b>7 calls</b> (0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act" }), memoPane([])), note: "Start <code>ways(5)</code> with empty <code>memo = {}</code>. Notice how memoization will prune <b>both</b> <code>w(2)</code> and <code>w(3)</code> on the right!" },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-act" }, { "n5>n4": "e-act", "n4>n3l": "e-act", "n3l>n2l": "e-act" }), memoPane([])), note: "Left spine descends all the way down: <code>w(5) → w(4) → w(3) → w(2)</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done" }, { n3l: "=3", n2l: "=2" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = w(2) + w(1) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2a: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3l": "e-done", "n4>n2a": "e-act" }, { n4: "=5", n3l: "=3", n2a: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 2)), note: "<b>CACHE HIT #1!</b> Right child of <code>w(4)</code> asks for <code>w(2)</code> → returns <code>memo[2] = 2</code> in <code>O(1)</code>! So <code>w(4) = 3 + 2 = 5</code> → store <code>memo[4] = 5</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3r: "n-cmp", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-act" }, { n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5]], 3)), note: "<b>CACHE HIT #2!</b> Right child of <code>w(5)</code> asks for <code>w(3)</code> → returns <code>memo[3] = 3</code> in <code>O(1)</code>! The entire 5-node <code>w(3)</code> subtree vanishes!" },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3r: "n-done", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5], [5, 8]], 5)), note: "<b>Conclusion.</b> <code>w(5) = 5 + 3 = 8</code> in just <b>9 total calls</b> (2 cache hits, 0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space!" },
                 ];
             }
 
-            // Pure Recursion Tree: full 9-node unpruned tree showing duplicate w(2) -> w(1), w(0) subtree
+            // Pure Tree for n = 5 (full 15-node unpruned tree!)
             const nodes = {
-                n4: { x: 260, y: 26, label: "w(4)" },
-                n3: { x: 155, y: 80, label: "w(3)" },
-                n2r: { x: 375, y: 80, label: "w(2)" },
-                n2l: { x: 95, y: 136, label: "w(2)" },
-                n1a: { x: 210, y: 136, label: "w(1)" },
-                n1b: { x: 55, y: 190, label: "w(1)" },
-                n0b: { x: 135, y: 190, label: "w(0)" },
-                n1r: { x: 330, y: 136, label: "w(1)" },
-                n0r: { x: 420, y: 136, label: "w(0)" },
+                n5: { x: 260, y: 20, label: "w(5)" },
+                n4: { x: 145, y: 64, label: "w(4)" },
+                n3r: { x: 385, y: 64, label: "w(3)" },
+                n3l: { x: 85, y: 112, label: "w(3)" },
+                n2a: { x: 215, y: 112, label: "w(2)" },
+                n2r: { x: 335, y: 112, label: "w(2)" },
+                n1r: { x: 440, y: 112, label: "w(1)" },
+                n2l: { x: 48, y: 162, label: "w(2)" },
+                n1a: { x: 122, y: 162, label: "w(1)" },
+                n1c: { x: 185, y: 162, label: "w(1)" },
+                n0c: { x: 245, y: 162, label: "w(0)" },
+                n1d: { x: 305, y: 162, label: "w(1)" },
+                n0d: { x: 365, y: 162, label: "w(0)" },
+                n1b: { x: 26, y: 210, label: "w(1)" },
+                n0b: { x: 74, y: 210, label: "w(0)" },
             };
             const edges = [
-                ["n4", "n3"], ["n4", "n2r"],
-                ["n3", "n2l"], ["n3", "n1a"],
+                ["n5", "n4"], ["n5", "n3r"],
+                ["n4", "n3l"], ["n4", "n2a"],
+                ["n3r", "n2r"], ["n3r", "n1r"],
+                ["n3l", "n2l"], ["n3l", "n1a"],
+                ["n2a", "n1c"], ["n2a", "n0c"],
+                ["n2r", "n1d"], ["n2r", "n0d"],
                 ["n2l", "n1b"], ["n2l", "n0b"],
-                ["n2r", "n1r"], ["n2r", "n0r"],
             ];
             const statPane = (calls, dups) => panesHTML([
                 {
                     title: "Pure Recursion Stats (No Cache)",
                     items: [
-                        { text: `Calls so far: ${calls}`, cls: "is-act" },
+                        { text: `Total calls: ${calls} / 15`, cls: "is-act" },
+                        { text: `Wasted duplicate calls: ${dups}`, cls: dups > 0 ? "is-out" : "is-cmp" },
+                    ],
+                },
+            ]);
+            return [
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act" }), statPane(1, 0)), note: "Start <code>ways(5)</code> with <b>no cache</b> — watch how duplicate subtrees explode to <b>15 calls</b>!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done", "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n3l: "=3", n2l: "=2" }), statPane(7, 0)), note: "Left subtree solves <code>w(2) = 2</code> and <code>w(3) = 3</code> (7 calls so far), then forgets both!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out" }, { "n4>n3l": "e-done", "n4>n2a": "e-act", "n2a>n1c": "e-act", "n2a>n0c": "e-act" }, { n4: "=5", n2a: "DUP #1!" }), statPane(10, 3)), note: "<b>Duplicate Subtree #1!</b> Right child of <code>w(4)</code> recomputes <code>w(2) → w(1), w(0)</code> from scratch (+3 wasted calls)!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n3r": "e-act", "n3r>n2r": "e-act", "n3r>n1r": "e-act", "n2r>n1d": "e-act", "n2r>n0d": "e-act" }, { n3r: "DUP #2!", n2r: "3rd w(2)!" }), statPane(15, 8)), note: "<b>Duplicate Subtree #2!</b> Right child of <code>w(5)</code> recomputes the ENTIRE 5-node <code>w(3)</code> subtree (including a <b>3rd</b> copy of <code>w(2)</code>)!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "=3 (dup)" }), statPane(15, 8)), note: "<b>Conclusion.</b> Pure recursion returns <code>8</code> in <b>15 calls</b> (8 red duplicate calls!). Switch to <b>2. Memoized Cache O(N)</b> to see all red nodes disappear." },
+            ];
+        },
+    };
+
+    /* 12b. q-fib-recursion-tree (Q4: fib(5) -> 5, Pure 15 calls vs Memoized 9 calls) */
+    VIZ["q-fib-recursion-tree"] = {
+        title: "Fibonacci fib(5) -> 5: Pure Tree (15 Calls) vs Memoized Cache (9 Calls)",
+        legend: [["lg-act", "computing"], ["lg-cmp", "cache hit / ancestor"], ["lg-done", "solved"], ["lg-out", "duplicate recomputation"]],
+        options: [
+            { value: "pure", label: "1. Pure Tree O(2^N) — 15 Calls" },
+            { value: "memo", label: "2. Memoized Cache O(N) — 9 Calls" },
+        ],
+        build(opt = "pure") {
+            if (opt === "memo") {
+                const nodes = {
+                    f5: { x: 260, y: 22, label: "F(5)" },
+                    f4: { x: 165, y: 68, label: "F(4)" },
+                    f3r: { x: 370, y: 68, label: "F(3)" },
+                    f3l: { x: 110, y: 116, label: "F(3)" },
+                    f2a: { x: 225, y: 116, label: "F(2)" },
+                    f2l: { x: 70, y: 164, label: "F(2)" },
+                    f1a: { x: 155, y: 164, label: "F(1)" },
+                    f1b: { x: 40, y: 210, label: "F(1)" },
+                    f0b: { x: 105, y: 210, label: "F(0)" },
+                };
+                const edges = [["f5", "f4"], ["f5", "f3r"], ["f4", "f3l"], ["f4", "f2a"], ["f3l", "f2l"], ["f3l", "f1a"], ["f2l", "f1b"], ["f2l", "f0b"]];
+                const memoPane = (entries, hitKey) => panesHTML([
+                    {
+                        title: "memo Cache (O(1) lookup)",
+                        empty: "{}",
+                        items: entries.map(([k, v]) => ({ text: `memo[${k}] = ${v}`, cls: k === hitKey ? "is-act" : "is-done" })),
+                    },
+                ]);
+                return [
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-act" }), memoPane([])), note: "Compute <code>F(5)</code> with <code>memo = {}</code>. Base cases: <code>F(0)=0, F(1)=1</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-cmp", f2l: "n-done", f1b: "n-done", f0b: "n-done" }, { "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f2l: "=1" }), memoPane([[2, 1]], 2)), note: "<code>F(2) = F(1) + F(0) = 1 + 0 = 1</code> → cache <code>memo[2] = 1</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done" }, { f3l: "=2", f2l: "=1" }), memoPane([[2, 1], [3, 2]], 3)), note: "<code>F(3) = 1 + 1 = 2</code> → cache <code>memo[3] = 2</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2a: "n-cmp", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f4>f3l": "e-done", "f4>f2a": "e-act" }, { f4: "=3", f2a: "HIT=1" }), memoPane([[2, 1], [3, 2], [4, 3]], 2)), note: "<b>CACHE HIT #1:</b> <code>F(2)</code> returns <code>memo[2] = 1</code> in <code>O(1)</code> → <code>F(4) = 2 + 1 = 3</code>." },
+                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3r: "n-done", f3l: "n-done", f2a: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f5>f4": "e-done", "f5>f3r": "e-done" }, { f5: "=5", f4: "=3", f3r: "HIT=2" }), memoPane([[2, 1], [3, 2], [4, 3], [5, 5]], 3)), note: "<b>Conclusion.</b> <b>CACHE HIT #2</b> on <code>F(3) = 2</code> gives <code>F(5) = 3 + 2 = 5</code> in just <b>9 calls</b> → <code>O(N)</code> time!" },
+                ];
+            }
+
+            const nodes = {
+                f5: { x: 260, y: 20, label: "F(5)" },
+                f4: { x: 145, y: 64, label: "F(4)" },
+                f3r: { x: 385, y: 64, label: "F(3)" },
+                f3l: { x: 85, y: 112, label: "F(3)" },
+                f2a: { x: 215, y: 112, label: "F(2)" },
+                f2r: { x: 335, y: 112, label: "F(2)" },
+                f1r: { x: 440, y: 112, label: "F(1)" },
+                f2l: { x: 48, y: 162, label: "F(2)" },
+                f1a: { x: 122, y: 162, label: "F(1)" },
+                f1c: { x: 185, y: 162, label: "F(1)" },
+                f0c: { x: 245, y: 162, label: "F(0)" },
+                f1d: { x: 305, y: 162, label: "F(1)" },
+                f0d: { x: 365, y: 162, label: "F(0)" },
+                f1b: { x: 26, y: 210, label: "F(1)" },
+                f0b: { x: 74, y: 210, label: "F(0)" },
+            };
+            const edges = [
+                ["f5", "f4"], ["f5", "f3r"],
+                ["f4", "f3l"], ["f4", "f2a"],
+                ["f3r", "f2r"], ["f3r", "f1r"],
+                ["f3l", "f2l"], ["f3l", "f1a"],
+                ["f2a", "f1c"], ["f2a", "f0c"],
+                ["f2r", "f1d"], ["f2r", "f0d"],
+                ["f2l", "f1b"], ["f2l", "f0b"],
+            ];
+            const statPane = (calls, dups) => panesHTML([
+                {
+                    title: "Pure Fibonacci Stats (No Cache)",
+                    items: [
+                        { text: `Total calls: ${calls} / 15`, cls: "is-act" },
                         { text: `Duplicate recomputed calls: ${dups}`, cls: dups > 0 ? "is-out" : "is-cmp" },
                     ],
                 },
             ]);
             return [
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act" }), statPane(1, 0)), note: "Start <code>ways(4) = ways(3) + ways(2)</code> with <b>no cache</b>." },
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-act", n2l: "n-act" }, { "n4>n3": "e-act", "n3>n2l": "e-act" }), statPane(3, 0)), note: "Left spine descends: <code>w(4) → w(3) → w(2)</code>." },
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), statPane(5, 0)), note: "Left <code>w(2)</code> expands <code>w(1) + w(0) = 2</code>, but the answer is <b>forgotten</b> once popped!" },
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3>n2l": "e-done", "n3>n1a": "e-done" }, { n3: "=3", n2l: "=2", n1a: "=1" }), statPane(6, 0)), note: "Left subtree finishes: <code>w(3) = 2 + 1 = 3</code>." },
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2r: "n-out", n1r: "n-out", n0r: "n-out" }, { "n4>n3": "e-done", "n4>n2r": "e-act", "n2r>n1r": "e-act", "n2r>n0r": "e-act" }, { n3: "=3", n2r: "RECOMPUTED!", n1r: "dup", n0r: "dup" }), statPane(9, 3)), note: "<b>Wasted Work!</b> Right child <code>w(2)</code> has no cache, so it <b>re-expands</b> <code>w(1)</code> and <code>w(0)</code> all over again (+3 duplicate calls)!" },
-                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-done", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2r: "n-out", n1r: "n-out", n0r: "n-out" }, { "n4>n3": "e-done", "n4>n2r": "e-done", "n2r>n1r": "e-done", "n2r>n0r": "e-done" }, { n4: "=5", n3: "=3", n2r: "=2 (dup)" }), statPane(9, 3)), note: "<b>Conclusion.</b> Pure recursion returns <code>5</code> in <b>9 calls</b> (3 duplicate recomputations). As <code>n</code> grows, duplicate subtrees explode to <code>O(2^N)</code>! Switch to <b>2. Memoized Cache O(N)</b> to see the right subtree vanish." },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-act" }), statPane(1, 0)), note: "Pure <code>fib(5)</code> with <b>no cache</b>: watch <code>F(3)</code> run 2× and <code>F(2)</code> run 3×!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done", "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f3l: "=2", f2l: "=1" }), statPane(7, 0)), note: "Left spine finishes <code>F(2) = 1</code> and <code>F(3) = 2</code> (7 calls)." },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out" }, { "f4>f2a": "e-act", "f2a>f1c": "e-act", "f2a>f0c": "e-act" }, { f4: "=3", f2a: "DUP!" }), statPane(10, 3)), note: "<b>Duplicate #1:</b> <code>F(4)</code>'s right child recomputes <code>F(2)</code> from scratch!" },
+                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out", f3r: "n-out", f2r: "n-out", f1r: "n-out", f1d: "n-out", f0d: "n-out" }, { "f5>f4": "e-done", "f5>f3r": "e-done", "f3r>f2r": "e-done", "f3r>f1r": "e-done", "f2r>f1d": "e-done", "f2r>f0d": "e-done" }, { f5: "=5", f4: "=3", f3r: "DUP=2" }), statPane(15, 8)), note: "<b>Conclusion.</b> <code>F(5)</code>'s right child recomputes the entire <code>F(3)</code> subtree (15 total calls, 8 wasted!). That's why the Recursion Tree immediately tells you to add memoization." },
             ];
         },
     };
@@ -2309,52 +2492,97 @@
         },
     };
 
-    /* N6. q-sum-n-boxes */
+    /* N6. q-sum-n-boxes (Q1: sum_first_n(5) -> 15) */
     VIZ["q-sum-n-boxes"] = {
-        title: "Call Stack Boxes: sum_first_n(4) Winding & Unwinding",
+        title: "Call Stack Boxes: sum_first_n(5) Winding & Unwinding -> 15",
         legend: [["lg-act", "active top frame"], ["lg-cmp", "paused waiting frame"], ["lg-done", "returned sum"]],
         build() {
+            const stk = (items) => panesHTML([{ title: "Call Stack (top first)", stack: true, items }]);
             return [
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(4): waiting for 4 + sum(3)", cls: "is-act" }] }]),
-                    note: "Push frame <code>sum(4)</code>: pauses at <code>4 + sum(3)</code> and calls <code>sum(3)</code>.",
-                },
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(3): waiting for 3 + sum(2)", cls: "is-act" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
-                    note: "Push frame <code>sum(3)</code> on top of <code>sum(4)</code>.",
-                },
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(1): BASE CASE -> returns 1", cls: "is-done" }, { text: "sum(2): waiting for 2 + ?", cls: "is-cmp" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
-                    note: "Peak stack depth <code>N = 4</code>! Top frame <code>sum(1)</code> hits base case <code>n &lt;= 1</code> and returns <code>1</code>.",
-                },
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(2): 2 + 1 = 3 -> returns 3", cls: "is-done" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
-                    note: "Unwind: <code>sum(2)</code> receives <code>1</code>, computes <code>2 + 1 = 3</code>, and pops!",
-                },
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(3): 3 + 3 = 6 -> returns 6", cls: "is-done" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
-                    note: "Unwind: <code>sum(3)</code> receives <code>3</code>, computes <code>3 + 3 = 6</code>, and pops!",
-                },
-                {
-                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(4): 4 + 6 = 10 -> DONE!", cls: "is-done" }] }]),
-                    note: "<b>Conclusion.</b> Root <code>sum(4)</code> receives <code>6</code> and returns <code>4 + 6 = 10</code>. Exactly <code>N = 4</code> frames pushed and popped → <code>O(N)</code> time and <code>O(N)</code> stack space.",
-                },
+                { stage: stk([{ text: "sum(5): waiting for 5 + sum(4)", cls: "is-act" }]), note: "<b>Push #1:</b> <code>sum(5)</code> pauses at <code>5 + sum(4)</code> and pushes <code>sum(4)</code>." },
+                { stage: stk([{ text: "sum(4): waiting for 4 + sum(3)", cls: "is-act" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #2:</b> <code>sum(4)</code> pauses at <code>4 + sum(3)</code>." },
+                { stage: stk([{ text: "sum(3): waiting for 3 + sum(2)", cls: "is-act" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #3:</b> <code>sum(3)</code> pauses at <code>3 + sum(2)</code>." },
+                { stage: stk([{ text: "sum(2): waiting for 2 + sum(1)", cls: "is-act" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #4:</b> <code>sum(2)</code> pauses at <code>2 + sum(1)</code>." },
+                { stage: stk([{ text: "sum(1): BASE CASE -> returns 1", cls: "is-done" }, { text: "sum(2): waiting for 2 + ?", cls: "is-cmp" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Peak Depth N = 5!</b> Top box <code>sum(1)</code> hits base case <code>n &lt;= 1</code> and returns <code>1</code>." },
+                { stage: stk([{ text: "sum(2): 2 + 1 = 3 -> pops", cls: "is-done" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #1:</b> <code>sum(2)</code> receives <code>1</code>, computes <code>2 + 1 = 3</code>, and pops." },
+                { stage: stk([{ text: "sum(3): 3 + 3 = 6 -> pops", cls: "is-done" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #2:</b> <code>sum(3)</code> receives <code>3</code>, computes <code>3 + 3 = 6</code>, and pops." },
+                { stage: stk([{ text: "sum(4): 4 + 6 = 10 -> pops", cls: "is-done" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #3:</b> <code>sum(4)</code> receives <code>6</code>, computes <code>4 + 6 = 10</code>, and pops." },
+                { stage: stk([{ text: "sum(5): 5 + 10 = 15 -> DONE!", cls: "is-done" }]), note: "<b>Conclusion.</b> Root <code>sum(5)</code> computes <code>5 + 10 = 15</code>. Exactly 5 frames pushed &amp; popped → <code>O(N)</code> time and <code>O(N)</code> stack space." },
             ];
         },
     };
 
-    /* N7. q-box-reduction-max */
+    /* N6b. q-print-1-to-n-boxes (Q2: N to 1 Winding vs 1 to N Unwinding on n = 5) */
+    VIZ["q-print-1-to-n-boxes"] = {
+        title: "Call Stack Boxes (n = 5): N to 1 (Winding) vs 1 to N (Unwinding)",
+        legend: [["lg-act", "active top frame"], ["lg-cmp", "paused frame"], ["lg-done", "recorded output"]],
+        options: [
+            { value: "n_to_1", label: "1. N to 1 (Work While Pushing)" },
+            { value: "1_to_n", label: "2. 1 to N (Work While Popping)" },
+        ],
+        build(opt = "n_to_1") {
+            const view = (stkItems, outArr) => panesHTML([
+                { title: "Call Stack (top first)", stack: true, empty: "empty", items: stkItems },
+                { title: "Output List", empty: "[]", items: outArr.map((v, i) => ({ text: String(v), cls: i === outArr.length - 1 ? "is-act" : "is-done" })) },
+            ]);
+            if (opt === "1_to_n") {
+                return [
+                    { stage: view([{ text: "f(5): calls f(4) first...", cls: "is-act" }], []), note: "Push <code>f(5)</code>: calls <code>f(4)</code> <b>before</b> appending anything — output is still empty!" },
+                    { stage: view([{ text: "f(3): calls f(2) first...", cls: "is-act" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], []), note: "Frames stack up <code>f(5) → f(4) → f(3)</code> with output still <code>[]</code>." },
+                    { stage: view([{ text: "f(0): BASE CASE -> return", cls: "is-done" }, { text: "f(1): paused", cls: "is-cmp" }, { text: "f(2): paused", cls: "is-cmp" }, { text: "f(3): paused", cls: "is-cmp" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], []), note: "Peak depth! <code>f(0)</code> hits base case and starts LIFO unwinding." },
+                    { stage: view([{ text: "f(1): append(1) & pop!", cls: "is-done" }, { text: "f(2): paused", cls: "is-cmp" }, { text: "f(3): paused", cls: "is-cmp" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [1]), note: "<b>Pop #1:</b> <code>f(1)</code> resumes and appends <code>1</code>!" },
+                    { stage: view([{ text: "f(3): append(3) & pop!", cls: "is-done" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [1, 2, 3]), note: "<b>Pops #2–#3:</b> <code>f(2)</code> then <code>f(3)</code> unwind → <code>[1, 2, 3]</code>." },
+                    { stage: view([], [1, 2, 3, 4, 5]), note: "<b>Conclusion.</b> <code>f(4)</code> then <code>f(5)</code> pop last → <code>[1, 2, 3, 4, 5]</code>! Post-work automatically reverses stack order." },
+                ];
+            }
+            return [
+                { stage: view([{ text: "f(5): append(5), then call f(4)", cls: "is-act" }], [5]), note: "Push <code>f(5)</code>: records <code>5</code> <b>immediately</b> before recursing!" },
+                { stage: view([{ text: "f(4): append(4), then call f(3)", cls: "is-act" }, { text: "f(5): done pre-work", cls: "is-cmp" }], [5, 4]), note: "Push <code>f(4)</code>: records <code>4</code> → <code>[5, 4]</code>." },
+                { stage: view([{ text: "f(3): append(3), then call f(2)", cls: "is-act" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [5, 4, 3]), note: "Push <code>f(3)</code>: records <code>3</code> → <code>[5, 4, 3]</code>." },
+                { stage: view([{ text: "f(1): append(1), then call f(0)", cls: "is-act" }, { text: "f(2)..f(5): paused", cls: "is-cmp" }], [5, 4, 3, 2, 1]), note: "Pushes <code>f(2)</code> then <code>f(1)</code> → output is already complete: <code>[5, 4, 3, 2, 1]</code>!" },
+                { stage: view([], [5, 4, 3, 2, 1]), note: "<b>Conclusion.</b> <code>f(0)</code> returns and all frames pop cleanly with nothing left to do → <code>[5, 4, 3, 2, 1]</code>! Switch to <b>2. 1 to N</b> to see post-work flip the order." },
+            ];
+        },
+    };
+
+    /* N7. q-box-reduction-max (Q7: [3, 9, 2, 7, 5] -> 9) */
     VIZ["q-box-reduction-max"] = {
-        title: "Box Reduction (IBH): Peel Head vs Trusted Suffix Max on [3, 9, 2, 7]",
+        title: "Box Reduction (IBH): Find Maximum of [3, 9, 2, 7, 5] -> 9",
         legend: [["lg-act", "peeled head element"], ["lg-cmp", "trusted smaller box"], ["lg-done", "bubbled maximum"]],
         build() {
             return [
-                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "head=3", 2: "trust suffix box" }), note: "<b>Hypothesis:</b> Peel head <code>3</code>; trust <code>find_max([9, 2, 7])</code> to return <code>9</code>." },
-                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-dim", 1: "is-active", 2: "is-cmp", 3: "is-cmp" }, { 1: "head=9", 2: "smaller box" }), note: "Shrink box: peel <code>9</code>; trust <code>find_max([2, 7])</code> to return <code>7</code>." },
-                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-done" }, { 3: "base -> 7" }), note: "<b>Base Case:</b> 1-element box <code>[7]</code> at <code>idx == 3</code> returns <code>7</code> immediately!" },
-                { stage: cellsHTML(["3", "9", "7", "7"], { 2: "is-done", 3: "is-done" }, { 2: "max(2,7)=7" }), note: "<b>Induction:</b> Unwind <code>idx = 2</code> → <code>max(2, 7) = 7</code>." },
-                { stage: cellsHTML(["3", "9", "7", "7"], { 1: "is-done", 2: "is-done", 3: "is-done" }, { 1: "max(9,7)=9" }), note: "Unwind <code>idx = 1</code> → <code>max(9, 7) = 9</code>." },
-                { stage: cellsHTML(["9", "9", "7", "7"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 0: "max(3,9)=9" }), note: "<b>Conclusion.</b> Root combines <code>max(3, 9) = 9</code>! Box-Reduction solves array max in <code>O(N)</code> time and <code>O(N)</code> stack depth." },
+                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 0: "head=3", 2: "trust suffix box" }), note: "<b>Hypothesis:</b> Peel head <code>3</code>; trust <code>find_max([9, 2, 7, 5])</code> to return <code>9</code>." },
+                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-active", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 1: "head=9", 3: "smaller box" }), note: "Shrink box: peel <code>9</code>; recurse on <code>[2, 7, 5]</code>." },
+                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-active", 3: "is-cmp", 4: "is-cmp" }, { 2: "head=2", 4: "smaller box" }), note: "Shrink box: peel <code>2</code>; recurse on <code>[7, 5]</code>." },
+                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 4: "is-done" }, { 4: "BASE -> 5" }), note: "<b>Base Case (B):</b> 1-element box <code>[5]</code> at <code>idx == 4</code> returns <code>5</code> immediately!" },
+                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 3: "is-done", 4: "is-done" }, { 3: "max(7,5)=7" }), note: "<b>Induction (I):</b> Unwind <code>idx = 3</code> → <code>max(7, 5) = 7</code>." },
+                { stage: cellsHTML(["3", "9", "7", "7", "5"], { 2: "is-done", 3: "is-done", 4: "is-done" }, { 2: "max(2,7)=7" }), note: "Unwind <code>idx = 2</code> → <code>max(2, 7) = 7</code>." },
+                { stage: cellsHTML(["3", "9", "7", "7", "5"], { 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 1: "max(9,7)=9" }), note: "Unwind <code>idx = 1</code> → <code>max(9, 7) = 9</code>." },
+                { stage: cellsHTML(["9", "9", "7", "7", "5"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "max(3,9)=9" }), note: "<b>Conclusion.</b> Root combines <code>max(3, 9) = 9</code>! Box-Reduction solves array max in <code>O(N)</code> time and <code>O(N)</code> stack depth." },
+            ];
+        },
+    };
+
+    /* N7b. q-box-reduction-reverse (Q8: "hello" -> "olleh") */
+    VIZ["q-box-reduction-reverse"] = {
+        title: 'Box Reduction (IBH): Reverse "hello" -> "olleh"',
+        legend: [["lg-act", "peeled first char"], ["lg-cmp", "smaller suffix box"], ["lg-done", "reversed result"]],
+        build() {
+            const view = (boxStr, head, resStr) => panesHTML([
+                { title: "Current Box", items: [{ text: `"${boxStr}"`, cls: boxStr.length <= 1 ? "is-done" : "is-cmp" }] },
+                { title: "Peeled Head", empty: "—", items: head ? [{ text: `'${head}'`, cls: "is-act" }] : [] },
+                { title: "Returned Reverse", empty: "waiting...", items: resStr ? [{ text: `"${resStr}"`, cls: "is-done" }] : [] },
+            ]);
+            return [
+                { stage: view("hello", "h", ""), note: '<b>Hypothesis:</b> Peel <code>\'h\'</code> from <code>"hello"</code>; trust <code>reverse("ello")</code> to return <code>"olle"</code>.' },
+                { stage: view("ello", "e", ""), note: 'Shrink box: peel <code>\'e\'</code> from <code>"ello"</code>; recurse on <code>"llo"</code>.' },
+                { stage: view("llo", "l", ""), note: 'Shrink box: peel <code>\'l\'</code> from <code>"llo"</code>; recurse on <code>"lo"</code>.' },
+                { stage: view("lo", "l", ""), note: 'Shrink box: peel <code>\'l\'</code> from <code>"lo"</code>; recurse on <code>"o"</code>.' },
+                { stage: view("o", "", "o"), note: '<b>Base Case (B):</b> 1-char box <code>"o"</code> is already reversed → returns <code>"o"</code>!' },
+                { stage: view("lo", "l", "ol"), note: '<b>Induction (I):</b> Glue peeled <code>\'l\'</code> to back of <code>"o"</code> → <code>"ol"</code>.' },
+                { stage: view("llo", "l", "oll"), note: 'Glue peeled <code>\'l\'</code> to back of <code>"ol"</code> → <code>"oll"</code>.' },
+                { stage: view("ello", "e", "olle"), note: 'Glue peeled <code>\'e\'</code> to back of <code>"oll"</code> → <code>"olle"</code>.' },
+                { stage: view("hello", "h", "olleh"), note: '<b>Conclusion.</b> Root glues <code>\'h\'</code> onto <code>"olle"</code> → <code>"olleh"</code>! Use Solution 2 (index pointer + list join) to avoid <code>O(N²)</code> string slicing.' },
             ];
         },
     };

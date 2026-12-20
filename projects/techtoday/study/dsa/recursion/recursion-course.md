@@ -1438,65 +1438,88 @@ subsetDecisionTree("ab");
 
 ```text
 Given a non-negative integer n, return the sum 1 + 2 + ... + n using recursion.
-Example: n = 4 -> 1 + 2 + 3 + 4 = 10
+Example: n = 5 -> 1 + 2 + 3 + 4 + 5 = 15
 ```
 
 #### 1. Recursive Call Stack Accumulation
 
-Each call pushes one stack box holding `n`, waits for `sum_first_n(n - 1)`, then unwinds bottom-up adding `n` on the way back.
+Each call pushes one stack box holding `n`, pauses until `sum_first_n(n - 1)` finishes, then unwinds bottom-up adding `n` on the way back.
 
 ```python
-# Approach: Linear Recursion (Lens 1 — Call Stack Boxes)
-# Goal: Visualize each pending `n + ...` waiting inside its own call stack box.
-#
-# Stack push (winding):   sum(4) -> sum(3) -> sum(2) -> sum(1) [base: 1]
-# Stack pop (unwinding):  1 -> 2+1=3 -> 3+3=6 -> 4+6=10
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
+# ==============================================================================
+# 1. Define the contract: `sum_first_n(n)` returns 1 + 2 + ... + n.
+# 2. Base Case: when `n <= 1`, stop pushing new stack boxes and return `n`
+#    (handles both n = 0 -> 0 and n = 1 -> 1).
+# 3. Winding Phase (Pushing Boxes): each frame pauses at `n + sum_first_n(n - 1)`
+#    and pushes a smaller frame on top:
+#      sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) [hits base: returns 1]
+# 4. Unwinding Phase (Popping Boxes): each paused frame receives its child's
+#    return value, adds its own `n`, and pops:
+#      1 -> 2+1=3 -> 3+3=6 -> 4+6=10 -> 5+10=15
+# ==============================================================================
+
 def sum_first_n(n):
-    # Base case: sum(0) = 0 and sum(1) = 1 (top box stops pushing and returns)
+    # Base case: top stack box stops recursing and returns 0 or 1
     if n <= 1:
         return n
-    # Recursive step: pause this box, wait for smaller box sum_first_n(n - 1), then add n
+
+    # Recursive step: pause this box, wait for sum_first_n(n - 1), then add n
     return n + sum_first_n(n - 1)
 
 
 print(sum_first_n(0))   # 0
-print(sum_first_n(4))   # 10
+print(sum_first_n(5))   # 15
 print(sum_first_n(10))  # 55
 
-# Time Complexity: O(N) - makes N recursive calls with O(1) addition per call.
+# Time Complexity: O(N) - makes N recursive calls with O(1) addition per frame.
 # Space Complexity: O(N) - N call stack boxes live simultaneously at peak depth.
 ```
 
 ```javascript
-// Approach: Linear Recursion (Lens 1 — Call Stack Boxes)
-// Winding: sum(4) -> sum(3) -> sum(2) -> sum(1) [returns 1]
-// Unwinding: 1 -> 2+1=3 -> 3+3=6 -> 4+6=10
+/**
+ * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
+ * --------------------------------------------------
+ * 1. Contract: `sumFirstN(n)` returns 1 + 2 + ... + n.
+ * 2. Base Case: if `n <= 1`, return `n` immediately (stops stack growth).
+ * 3. Winding (Push): sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) [returns 1].
+ * 4. Unwinding (Pop): 1 -> 2+1=3 -> 3+3=6 -> 4+6=10 -> 5+10=15.
+ */
+
 function sumFirstN(n) {
     // Base case: stop pushing stack boxes at n <= 1
     if (n <= 1) return n;
+
     // Pause this frame until sumFirstN(n - 1) returns, then add n
     return n + sumFirstN(n - 1);
 }
 
 console.log(sumFirstN(0));   // 0
-console.log(sumFirstN(4));   // 10
+console.log(sumFirstN(5));   // 15
 console.log(sumFirstN(10));  // 55
 
 // Time Complexity: O(N) - N recursive calls with O(1) addition each.
-// Space Complexity: O(N) - call stack holds N frames simultaneously at max depth.
+// Space Complexity: O(N) - call stack holds N frames simultaneously at peak depth.
 ```
 
 #### 2. Gauss Formula Baseline
 
-Closed-form arithmetic formula `n * (n + 1) // 2` — zero stack boxes needed.
+Closed-form arithmetic formula `n * (n + 1) // 2` — zero call stack boxes needed.
 
 ```python
-# Approach: Direct Closed-Form Formula (Baseline Comparison)
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Closed-Form Baseline):
+# ==============================================================================
+# 1. Pair terms from both ends: (1 + n), (2 + n - 1), ... -> n / 2 pairs of (n + 1).
+# 2. Compute `n * (n + 1) // 2` directly in O(1) time and O(1) space.
+# ==============================================================================
+
 def sum_first_n_formula(n):
     return n * (n + 1) // 2
 
 
-print(sum_first_n_formula(4))   # 10
+print(sum_first_n_formula(5))   # 15
 print(sum_first_n_formula(10))  # 55
 
 # Time Complexity: O(1) - constant number of arithmetic operations.
@@ -1504,12 +1527,18 @@ print(sum_first_n_formula(10))  # 55
 ```
 
 ```javascript
-// Approach: Direct Closed-Form Formula (Baseline Comparison)
+/**
+ * STEP-BY-STEP APPROACH (Closed-Form Baseline):
+ * ---------------------------------------------
+ * 1. Sum of arithmetic progression 1..n equals n * (n + 1) / 2.
+ * 2. Computes the answer directly without using the call stack.
+ */
+
 function sumFirstNFormula(n) {
     return (n * (n + 1)) / 2;
 }
 
-console.log(sumFirstNFormula(4));   // 10
+console.log(sumFirstNFormula(5));   // 15
 console.log(sumFirstNFormula(10));  // 55
 
 // Time Complexity: O(1) - single constant-time arithmetic expression.
@@ -1518,150 +1547,486 @@ console.log(sumFirstNFormula(10));  // 55
 
 > **Interactive animation:** `q-sum-n-boxes`
 
-2. Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)
+2. Collect Numbers N to 1 vs 1 to N (Lens 1 — Call Stack Boxes)
+
+```text
+Given a positive integer n, return [n, n-1, ..., 1] (work while winding) and [1, 2, ..., n] (work while unwinding).
+Example: n = 5 -> N to 1: [5, 4, 3, 2, 1] | 1 to N: [1, 2, 3, 4, 5]
+```
+
+#### 1. N to 1 — Work Before Recursive Call (Winding Phase)
+
+Appending `n` **before** recursing executes work as each stack box is **pushed**, producing descending order `[5, 4, 3, 2, 1]`.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 1 — Winding / Pre-Order Work):
+# ==============================================================================
+# 1. Base Case: when `n == 0`, return the accumulated list (stop pushing boxes).
+# 2. Pre-Work (Before Call): append `n` BEFORE calling `collect_n_to_1(n - 1)`.
+# 3. Because work happens on the way DOWN the call stack (winding):
+#      push(5) records 5 -> push(4) records 4 -> ... -> push(1) records 1 -> base(0)
+# 4. Result: [5, 4, 3, 2, 1].
+# ==============================================================================
+
+def collect_n_to_1(n, out=None):
+    if out is None:
+        out = []
+
+    # Base case: no more numbers left to record
+    if n == 0:
+        return out
+
+    # Pre-work (Winding): record `n` as this stack box is pushed
+    out.append(n)
+
+    # Push the next smaller box onto the call stack
+    return collect_n_to_1(n - 1, out)
+
+
+print(collect_n_to_1(5))  # [5, 4, 3, 2, 1]
+
+# Time Complexity: O(N) - visits each integer from N down to 1 once with O(1) append.
+# Space Complexity: O(N) - N call stack frames + O(N) output list.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 1 — Winding / Pre-Order Work):
+ * ----------------------------------------------------------
+ * 1. Base Case: when `n === 0`, return `out` (stop pushing frames).
+ * 2. Pre-Work: push `n` into `out` BEFORE the recursive call.
+ * 3. Output builds on the way DOWN the stack: [5, 4, 3, 2, 1].
+ */
+
+function collectNTo1(n, out = []) {
+    // Base case: stop recursing when n reaches 0
+    if (n === 0) return out;
+
+    // Pre-work (Winding): record n as this frame is pushed
+    out.push(n);
+
+    // Recurse to push the next smaller frame
+    return collectNTo1(n - 1, out);
+}
+
+console.log(collectNTo1(5)); // [ 5, 4, 3, 2, 1 ]
+
+// Time Complexity: O(N) - N recursive calls with O(1) push each.
+// Space Complexity: O(N) - N call stack frames + O(N) output array.
+```
+
+#### 2. 1 to N — Work After Recursive Call (Unwinding Phase)
+
+Moving `out.append(n)` **after** the recursive call delays work until each stack box is **popped** (LIFO), reversing the order to `[1, 2, 3, 4, 5]`!
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 1 — Unwinding / Post-Order Work):
+# ==============================================================================
+# 1. Base Case: when `n == 0`, return immediately (all 5 boxes are now stacked).
+# 2. Recursive Call First: push(5) -> push(4) -> push(3) -> push(2) -> push(1) -> base(0).
+# 3. Post-Work (After Call): as boxes pop in LIFO order:
+#      pop(1) records 1 -> pop(2) records 2 -> ... -> pop(5) records 5
+# 4. Just swapping two lines flips [5, 4, 3, 2, 1] into [1, 2, 3, 4, 5]!
+# ==============================================================================
+
+def collect_1_to_n(n, out=None):
+    if out is None:
+        out = []
+
+    # Base case: reached 0, now start popping stack boxes in LIFO order
+    if n == 0:
+        return out
+
+    # Recurse FIRST: push all smaller frames onto the stack before recording `n`
+    collect_1_to_n(n - 1, out)
+
+    # Post-work (Unwinding): record `n` as this stack box pops
+    out.append(n)
+    return out
+
+
+print(collect_1_to_n(5))  # [1, 2, 3, 4, 5]
+
+# Time Complexity: O(N) - N recursive calls with O(1) append on unwind.
+# Space Complexity: O(N) - N call stack frames + O(N) output list.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 1 — Unwinding / Post-Order Work):
+ * -------------------------------------------------------------
+ * 1. Base Case: when `n === 0`, return `out` and begin unwinding.
+ * 2. Recurse FIRST so frames 5, 4, 3, 2, 1 stack up on the call stack.
+ * 3. Post-Work: push `n` AFTER the call returns (LIFO pop order) -> [1, 2, 3, 4, 5].
+ */
+
+function collect1ToN(n, out = []) {
+    // Base case: stop pushing and start unwinding
+    if (n === 0) return out;
+
+    // Recurse first: reach n = 1 at the top of the stack
+    collect1ToN(n - 1, out);
+
+    // Post-work (Unwinding): record n as this frame pops
+    out.push(n);
+    return out;
+}
+
+console.log(collect1ToN(5)); // [ 1, 2, 3, 4, 5 ]
+
+// Time Complexity: O(N) - N recursive calls with O(1) push on unwind.
+// Space Complexity: O(N) - N call stack frames + O(N) output array.
+```
+
+> **Interactive animation:** `q-print-1-to-n-boxes`
+
+3. Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)
 
 ```text
 You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
 Return the number of distinct ways to reach the top.
-Example: n = 4 -> 5 (1+1+1+1, 1+1+2, 1+2+1, 2+1+1, 2+2)
+Example: n = 5 -> 8 ways (n = 4 -> 5 ways)
 ```
 
 #### 1. Pure Recursion Tree
 
-Visualizes each state `ways(k)` branching into `ways(k - 1)` and `ways(k - 2)` — making overlapping subproblems immediately visible.
+Every step branches into two subproblems `ways(n - 1) + ways(n - 2)`. Drawing the Recursion Tree for `n = 5` immediately exposes repeated subtrees (`w(3)` computed 2×, `w(2)` computed 3×).
 
 ```python
-# Approach: Pure Branching Recursion Tree
-# Contract: ways(k) returns the number of ways to climb k steps.
-def climb_stairs_rec(n):
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 2 — Pure Recursion Tree):
+# ==============================================================================
+# 1. State Meaning: `climb_pure(n)` = number of distinct ways to climb `n` stairs.
+# 2. Base Cases:
+#    - n = 0 -> 1 way (already at the top: take 0 steps)
+#    - n = 1 -> 1 way (take a single 1-step)
+# 3. Two-Way Branching Recurrence:
+#    - Last jump was 1 step  -> `climb_pure(n - 1)` ways
+#    - Last jump was 2 steps -> `climb_pure(n - 2)` ways
+#    - Total = `climb_pure(n - 1) + climb_pure(n - 2)`
+# 4. Why the Recursion Tree warns us: for n = 5, `w(3)` is solved 2 times and
+#    `w(2)` is solved 3 times (15 total calls!), exploding exponentially to O(2^N).
+# ==============================================================================
+
+def climb_pure(n):
+    # Base cases: 0 or 1 stair left -> exactly 1 way to finish
     if n <= 1:
         return 1
-    return climb_stairs_rec(n - 1) + climb_stairs_rec(n - 2)
+
+    # Two recursive branches: take 1 step OR take 2 steps
+    return climb_pure(n - 1) + climb_pure(n - 2)
 
 
-print(climb_stairs_rec(4))  # 5
-print(climb_stairs_rec(5))  # 8
+print(climb_pure(4))  # 5
+print(climb_pure(5))  # 8
 
-# Time Complexity: O(2^N) - recursion tree duplicates subproblems exponentially.
-# Space Complexity: O(N) - longest root-to-leaf path has length N.
+# Time Complexity: O(2^N) - binary recursion tree recomputes overlapping subproblems (15 calls for n=5).
+# Space Complexity: O(N) - maximum recursion stack depth is N along the leftmost spine.
 ```
 
 ```javascript
-// Approach: Pure Branching Recursion Tree
-function climbStairsRec(n) {
+/**
+ * STEP-BY-STEP APPROACH (Lens 2 — Pure Recursion Tree):
+ * -----------------------------------------------------
+ * 1. Base Case: if `n <= 1`, return 1 (1 way to stand at step 0 or climb 1 step).
+ * 2. Recurrence: from step `n`, branch into `climbPure(n - 1) + climbPure(n - 2)`.
+ * 3. Tree Insight: at `n = 5`, `w(3)` runs 2x and `w(2)` runs 3x (15 total calls),
+ *    visually proving why pure branching costs O(2^N) time.
+ */
+
+function climbPure(n) {
+    // Base cases: 0 or 1 step remaining -> 1 way
     if (n <= 1) return 1;
-    return climbStairsRec(n - 1) + climbStairsRec(n - 2);
+
+    // Two branches: 1-step jump + 2-step jump
+    return climbPure(n - 1) + climbPure(n - 2);
 }
 
-console.log(climbStairsRec(4));  // 5
-console.log(climbStairsRec(5));  // 8
+console.log(climbPure(4)); // 5
+console.log(climbPure(5)); // 8
 
-// Time Complexity: O(2^N) - binary recursion tree without caching.
-// Space Complexity: O(N) - stack depth N.
+// Time Complexity: O(2^N) - unpruned binary recursion tree duplicates subtrees exponentially.
+// Space Complexity: O(N) - call stack reaches depth N along the leftmost path.
 ```
 
 #### 2. Memoized Recursion DAG
 
-Caches each computed node in the recursion tree so every state `0..n` is solved at most once.
+Caching each solved stair count in `memo[n]` collapses every duplicate subtree into an `O(1)` cache hit — turning the exponential tree into a linear `O(N)` DAG.
 
 ```python
-# Approach: Recursion Tree Pruned with Memoization
-# Goal: Turn the exponential tree into a linear DAG by caching visited states.
-def climb_stairs_memo(n, memo=None):
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 2 — Memoized Recursion DAG):
+# ==============================================================================
+# 1. Keep a dictionary `memo` mapping `n -> ways(n)`.
+# 2. Base Case: if `n <= 1`, return 1.
+# 3. Cache Check: if `n in memo`, return `memo[n]` in O(1) — pruning the entire
+#    duplicate subtree!
+# 4. Compute & Store: `memo[n] = climb_memo(n - 1) + climb_memo(n - 2)` and return it.
+# 5. For n = 5, total calls drop from 15 to 9 (and for n = 40, from 331 million to 79!).
+# ==============================================================================
+
+def climb_memo(n, memo=None):
     if memo is None:
         memo = {}
+
+    # Base case: 0 or 1 step left -> 1 way
     if n <= 1:
         return 1
+
+    # O(1) cache hit: reuse previously computed answer instead of re-expanding subtree
     if n in memo:
         return memo[n]
-    memo[n] = climb_stairs_memo(n - 1, memo) + climb_stairs_memo(n - 2, memo)
+
+    # Solve once, cache in `memo[n]`, and return
+    memo[n] = climb_memo(n - 1, memo) + climb_memo(n - 2, memo)
     return memo[n]
 
 
-print(climb_stairs_memo(4))   # 5
-print(climb_stairs_memo(10))  # 89
+print(climb_memo(5))   # 8
+print(climb_memo(10))  # 89
 
-# Time Complexity: O(N) - each state 0..N is computed once.
-# Space Complexity: O(N) - memo table + recursion stack depth N.
+# Time Complexity: O(N) - each stair count 0..N is computed at most once; repeated calls hit memo in O(1).
+# Space Complexity: O(N) - memo dictionary stores N entries plus O(N) recursion stack depth.
 ```
 
 ```javascript
-// Approach: Recursion Tree Pruned with Memoization
-function climbStairsMemo(n, memo = {}) {
+/**
+ * STEP-BY-STEP APPROACH (Lens 2 — Memoized Recursion DAG):
+ * --------------------------------------------------------
+ * 1. Store solved stair counts in `memo` so no subproblem is ever solved twice.
+ * 2. Base Case: `n <= 1` returns 1.
+ * 3. Cache Hit: if `n in memo`, return `memo[n]` in O(1) without recursing.
+ * 4. Otherwise compute, store in `memo[n]`, and return.
+ */
+
+function climbMemo(n, memo = {}) {
+    // Base case: 0 or 1 step remaining
     if (n <= 1) return 1;
+
+    // Cache hit: prune duplicate subtree in O(1)
     if (n in memo) return memo[n];
-    memo[n] = climbStairsMemo(n - 1, memo) + climbStairsMemo(n - 2, memo);
+
+    // Solve once and save in memo
+    memo[n] = climbMemo(n - 1, memo) + climbMemo(n - 2, memo);
     return memo[n];
 }
 
-console.log(climbStairsMemo(4));   // 5
-console.log(climbStairsMemo(10));  // 89
+console.log(climbMemo(5));  // 8
+console.log(climbMemo(10)); // 89
 
-// Time Complexity: O(N) - each subproblem 0..N evaluated once.
-// Space Complexity: O(N) - cache and stack both O(N).
+// Time Complexity: O(N) - each subproblem 0..N is computed once with O(1) cache lookups.
+// Space Complexity: O(N) - memo object + O(N) call stack depth.
 ```
 
 > **Interactive animation:** `q-climb-stairs`
 
-3. Generate All Subsequences of a String (Lens 3 — Decision Tree)
+4. Nth Fibonacci Number (Lens 2 — Recursion Tree)
+
+```text
+Given a non-negative integer n, return the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
+Example: n = 5 -> 5 (sequence: 0, 1, 1, 2, 3, 5)
+```
+
+#### 1. Pure Recursion Tree
+
+Direct translation of `F(n) = F(n - 1) + F(n - 2)`. For `n = 5`, the Recursion Tree spawns 15 calls with `F(3)` repeated 2× and `F(2)` repeated 3×.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 2 — Pure Fibonacci Recursion Tree):
+# ==============================================================================
+# 1. Base Cases: F(0) = 0 and F(1) = 1 (combined cleanly as `if n <= 1: return n`).
+# 2. Two-Way Recurrence: every node spawns left child `fib_pure(n - 1)` and right
+#    child `fib_pure(n - 2)`, then adds their return values.
+# 3. Recursion Tree Diagnosis (n = 5):
+#      fib(5) calls fib(4) + fib(3)
+#      fib(4) ALSO calls fib(3) + fib(2) -> entire fib(3) subtree is recomputed!
+# ==============================================================================
+
+def fib_pure(n):
+    # Base cases: F(0) = 0, F(1) = 1
+    if n <= 1:
+        return n
+
+    # Binary branching: sum of previous two Fibonacci numbers
+    return fib_pure(n - 1) + fib_pure(n - 2)
+
+
+print(fib_pure(5))  # 5
+print(fib_pure(7))  # 13
+
+# Time Complexity: O(2^N) - unpruned binary tree recomputes overlapping subtrees exponentially (15 calls for n=5).
+# Space Complexity: O(N) - recursion stack reaches depth N along the left spine.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 2 — Pure Fibonacci Recursion Tree):
+ * ---------------------------------------------------------------
+ * 1. Base Cases: F(0) = 0, F(1) = 1 (`if (n <= 1) return n`).
+ * 2. Recurrence: return `fibPure(n - 1) + fibPure(n - 2)`.
+ * 3. Tree Diagnosis: at `n = 5`, `fib(3)` runs twice and `fib(2)` runs 3 times (15 calls).
+ */
+
+function fibPure(n) {
+    // Base cases: F(0) = 0, F(1) = 1
+    if (n <= 1) return n;
+
+    // Two recursive branches
+    return fibPure(n - 1) + fibPure(n - 2);
+}
+
+console.log(fibPure(5)); // 5
+console.log(fibPure(7)); // 13
+
+// Time Complexity: O(2^N) - binary recursion tree duplicates subproblems exponentially.
+// Space Complexity: O(N) - max recursion stack depth is N.
+```
+
+#### 2. Memoized Recursion DAG
+
+Storing every computed `F(k)` in `memo` cuts `fib(5)` from 15 calls down to 9 and scales effortlessly to `n = 50+`.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 2 — Memoized Fibonacci DAG):
+# ==============================================================================
+# 1. Base Cases: if `n <= 1`, return `n`.
+# 2. Cache Hit: if `n in memo`, return `memo[n]` in O(1) — zero subtree expansion.
+# 3. Compute Once: save `memo[n] = fib_memo(n - 1) + fib_memo(n - 2)` and return it.
+# ==============================================================================
+
+def fib_memo(n, memo=None):
+    if memo is None:
+        memo = {}
+
+    # Base cases: F(0) = 0, F(1) = 1
+    if n <= 1:
+        return n
+
+    # O(1) cache lookup prunes duplicate subtrees
+    if n in memo:
+        return memo[n]
+
+    # Compute once, store in memo, and return
+    memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]
+
+
+print(fib_memo(5))   # 5
+print(fib_memo(10))  # 55
+
+# Time Complexity: O(N) - each state F(0)..F(N) is computed at most once.
+# Space Complexity: O(N) - memo cache + O(N) recursion call stack.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 2 — Memoized Fibonacci DAG):
+ * --------------------------------------------------------
+ * 1. Base Cases: F(0) = 0, F(1) = 1.
+ * 2. Cache Check: if `n in memo`, return `memo[n]` in O(1).
+ * 3. Compute once, cache in `memo[n]`, and return.
+ */
+
+function fibMemo(n, memo = {}) {
+    if (n <= 1) return n;
+    if (n in memo) return memo[n];
+
+    memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+    return memo[n];
+}
+
+console.log(fibMemo(5));  // 5
+console.log(fibMemo(10)); // 55
+
+// Time Complexity: O(N) - computes each Fibonacci number 0..N once.
+// Space Complexity: O(N) - memo dictionary + O(N) call stack depth.
+```
+
+> **Interactive animation:** `q-fib-recursion-tree`
+
+5. Generate All Subsequences of a String (Lens 3 — Decision Tree)
 
 ```text
 Given a string s, return all 2^N subsequences using the Input / Output decision tree.
-Example: s = "ab" -> ["", "b", "a", "ab"]
+Example: s = "abc" -> ["", "c", "b", "bc", "a", "ac", "ab", "abc"]
 ```
 
 #### 1. Input / Output Decision Tree (Exclude vs Include)
 
-At each character, split into two decision branches: **exclude** `inp[0]` or **include** `inp[0]`. Every leaf where `inp == ""` is one complete subsequence.
+Maintain two separate variables: `inp` (undecided characters) and `out` (subsequence built so far). At each step, branch into **exclude** vs **include** `inp[0]` until `inp == ""`.
 
 ```python
-# Approach: Decision / State-Space Tree (Lens 3 — Input / Output Method)
-# Goal: At each step, decide whether to EXCLUDE or INCLUDE inp[0].
-#
-# Mini decision tree for "ab":
-#   solve("ab", "")
-#     |-- skip 'a' -> solve("b", "")  -> skip 'b' -> ""  | take 'b' -> "b"
-#     +-- take 'a' -> solve("b", "a") -> skip 'b' -> "a" | take 'b' -> "ab"
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 3 — Input / Output Decision Tree):
+# ==============================================================================
+# 1. State Variables:
+#    - `inp`: remaining characters we still need to decide on (starts as `s`).
+#    - `out`: subsequence built from earlier choices (starts as `""`).
+# 2. Base Case (Leaf): when `len(inp) == 0`, every character has been decided;
+#    record `out` into `result` and return.
+# 3. Two Decision Branches for `inp[0]`:
+#    - Branch 1 (Exclude): `solve(inp[1:], out)`           (drop inp[0], keep out)
+#    - Branch 2 (Include): `solve(inp[1:], out + inp[0])`  (drop inp[0], append inp[0])
+# 4. Because strings are immutable, neither branch mutates shared state -> no undo!
+# 5. For s = "abc" (N = 3), the binary decision tree has 2^3 = 8 leaves.
+# ==============================================================================
+
 def all_subsequences(s):
     result = []
 
     def solve(inp, out):
-        # Base case: no remaining input characters -> leaf reached!
+        # Base case: no characters left in `inp` -> leaf reached!
         if len(inp) == 0:
             result.append(out)
             return
 
-        # Branch 1 (Exclude): drop inp[0], keep `out` unchanged
+        # Branch 1 (Exclude): skip inp[0] and shrink `inp`
         solve(inp[1:], out)
-        # Branch 2 (Include): drop inp[0], append inp[0] to a fresh string
+
+        # Branch 2 (Include): take inp[0] into a fresh `out` string and shrink `inp`
         solve(inp[1:], out + inp[0])
 
+    # Start at root with full string as `inp` and empty string as `out`
     solve(s, "")
     return result
 
 
-print(all_subsequences("ab"))   # ['', 'b', 'a', 'ab']
-print(len(all_subsequences("abc")))  # 8
+print(all_subsequences("abc"))
+# ['', 'c', 'b', 'bc', 'a', 'ac', 'ab', 'abc']
 
 # Time Complexity: O(N * 2^N) - visits 2^(N + 1) - 1 decision nodes with O(N) string slicing/copying across 2^N leaves.
-# Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N stack with O(N) string copies per active frame plus 2^N stored subsequences.
+# Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N stack holding O(N) copied characters per frame plus 2^N output strings.
 ```
 
 ```javascript
-// Approach: Decision / State-Space Tree (Lens 3 — Input / Output Method)
-// Each node branches on Exclude vs Include for input[0].
+/**
+ * STEP-BY-STEP APPROACH (Lens 3 — Input / Output Decision Tree):
+ * --------------------------------------------------------------
+ * 1. State: `input` (undecided chars) and `output` (subsequence built so far).
+ * 2. Base Case: when `input.length === 0`, push `output` to `result` and return.
+ * 3. Decision Branches for `input[0]`:
+ *    - Exclude: `solve(input.slice(1), output)`
+ *    - Include: `solve(input.slice(1), output + input[0])`
+ * 4. For "abc", the binary tree produces all 2^3 = 8 subsequences at its leaves.
+ */
+
 function allSubsequences(s) {
     const result = [];
 
     function solve(input, output) {
-        // Base case: input is empty -> emit the built subsequence at this leaf
+        // Base case: input is empty -> emit this leaf's subsequence
         if (input.length === 0) {
             result.push(output);
             return;
         }
 
-        // Branch 1 (Exclude): drop input[0], leave output unchanged
+        // Branch 1 (Exclude): drop input[0], keep output unchanged
         solve(input.slice(1), output);
+
         // Branch 2 (Include): drop input[0], append input[0] to a fresh string
         solve(input.slice(1), output + input[0]);
     }
@@ -1670,8 +2035,8 @@ function allSubsequences(s) {
     return result;
 }
 
-console.log(allSubsequences("ab"));         // [ '', 'b', 'a', 'ab' ]
-console.log(allSubsequences("abc").length); // 8
+console.log(allSubsequences("abc"));
+// [ '', 'c', 'b', 'bc', 'a', 'ac', 'ab', 'abc' ]
 
 // Time Complexity: O(N * 2^N) - 2^(N + 1) - 1 decision nodes with O(N) string slicing/concatenation across 2^N leaves.
 // Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N call stack holding O(N) copied characters per frame plus 2^N output strings.
@@ -1679,67 +2044,309 @@ console.log(allSubsequences("abc").length); // 8
 
 > **Interactive animation:** `q-subsequences-decision-tree`
 
-4. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
+6. Generate All Subsets of an Array (Lens 3 — Decision Tree)
+
+```text
+Given an array of distinct integers nums, return all 2^N subsets (the power set) using the Input / Output decision tree.
+Example: nums = [1, 2, 3] -> [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
+```
+
+#### 1. Input / Output Decision Tree (Exclude vs Include)
+
+Exact same Decision Tree pattern as Q5 applied to arrays: shrink `inp` via `inp[1:]` and branch between `out` (exclude) and `out + [inp[0]]` (include).
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 3 — Array Subsets via Input / Output Tree):
+# ==============================================================================
+# 1. State Variables:
+#    - `inp`: remaining numbers to decide on (starts as `nums`).
+#    - `out`: subset built so far (starts as `[]`).
+# 2. Base Case (Leaf): when `len(inp) == 0`, append `out` to `result` and return.
+# 3. Two Decision Branches for `inp[0]`:
+#    - Exclude: `solve(inp[1:], out)`
+#    - Include: `solve(inp[1:], out + [inp[0]])` (creates a new list -> no pop()!)
+# 4. For nums = [1, 2, 3], the binary decision tree emits all 2^3 = 8 subsets.
+# ==============================================================================
+
+def all_subsets(nums):
+    result = []
+
+    def solve(inp, out):
+        # Base case: decided on every element -> leaf holds one complete subset
+        if len(inp) == 0:
+            result.append(out)
+            return
+
+        # Branch 1 (Exclude): skip inp[0]
+        solve(inp[1:], out)
+
+        # Branch 2 (Include): append inp[0] into a fresh list copy
+        solve(inp[1:], out + [inp[0]])
+
+    # Start at root with full array as `inp` and empty list as `out`
+    solve(nums, [])
+    return result
+
+
+print(all_subsets([1, 2, 3]))
+# [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
+
+# Time Complexity: O(N * 2^N) - visits 2^(N + 1) - 1 nodes with O(N) list slicing/copying across 2^N subsets.
+# Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N stack with O(N) copied elements per frame plus 2^N stored subsets.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 3 — Array Subsets via Input / Output Tree):
+ * -----------------------------------------------------------------------
+ * 1. State: `input` (undecided numbers) and `output` (subset built so far).
+ * 2. Base Case: when `input.length === 0`, push `output` to `result` and return.
+ * 3. Decision Branches for `input[0]`:
+ *    - Exclude: `solve(input.slice(1), output)`
+ *    - Include: `solve(input.slice(1), [...output, input[0]])`
+ * 4. For [1, 2, 3], generates all 2^3 = 8 subsets with zero push/pop backtracking.
+ */
+
+function allSubsets(nums) {
+    const result = [];
+
+    function solve(input, output) {
+        // Base case: no undecided elements left -> record this subset
+        if (input.length === 0) {
+            result.push(output);
+            return;
+        }
+
+        // Branch 1 (Exclude): skip input[0]
+        solve(input.slice(1), output);
+
+        // Branch 2 (Include): copy output with input[0] appended
+        solve(input.slice(1), [...output, input[0]]);
+    }
+
+    solve(nums, []);
+    return result;
+}
+
+console.log(allSubsets([1, 2, 3]));
+// [ [], [ 3 ], [ 2 ], [ 2, 3 ], [ 1 ], [ 1, 3 ], [ 1, 2 ], [ 1, 2, 3 ] ]
+
+// Time Complexity: O(N * 2^N) - 2^(N + 1) - 1 decision nodes with O(N) array slicing/spreading across 2^N leaves.
+// Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N call stack holding O(N) copied elements per frame plus 2^N output arrays.
+```
+
+> **Interactive animation:** `q-subsets-decision-tree`
+
+7. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
 
 ```text
 Given a non-empty array of integers arr, return the largest element using the Box-Reduction (IBH) lens.
-Example: arr = [3, 9, 2, 7] -> 9
+Example: arr = [3, 9, 2, 7, 5] -> 9
 ```
 
 #### 1. Box-Reduction Head + Suffix Maximum (IBH)
 
-Peel off `arr[idx]` and shrink the remaining box to `arr[idx+1..]`. Trust the **Hypothesis** that the smaller box returns its maximum, then take `max(arr[idx], rest_max)`.
+Peel off `arr[idx]` and shrink the remaining box to `arr[idx+1..]`. Trust the **Hypothesis** that the smaller box returns its maximum, then combine via `max(arr[idx], rest_max)`.
 
 ```python
-# Approach: Box-Reduction / IBH Diagram (Lens 4 — Induction, Base, Hypothesis)
-# - Base Case (B): 1-element box [7] -> its maximum is 7.
-# - Hypothesis (H): trust find_max(arr, idx + 1) returns the max of the smaller box arr[idx+1..].
-# - Induction (I): return max(arr[idx], rest_max).
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 4 — Box-Reduction / IBH):
+# ==============================================================================
+# 1. Base Case (B): when the box shrinks to 1 element (`idx == len(arr) - 1`),
+#    that single element is trivially the maximum -> return `arr[idx]`.
+# 2. Hypothesis (H): trust that `find_max(arr, idx + 1)` correctly returns the
+#    maximum of the smaller suffix box `arr[idx + 1 ..]`.
+# 3. Induction (I): combine the peeled head `arr[idx]` with `rest_max`:
+#      return `max(arr[idx], rest_max)`.
+# 4. Trace on [3, 9, 2, 7, 5]:
+#      [5]->5 | max(7,5)=7 | max(2,7)=7 | max(9,7)=9 | max(3,9)=9.
+# ==============================================================================
+
 def find_max(arr, idx=0):
-    # Base case: box shrunk to a single element arr[idx]
+    # Base case (B): 1-element box -> return its only element
     if idx == len(arr) - 1:
         return arr[idx]
 
-    # Hypothesis: get the maximum of the smaller suffix box arr[idx+1..]
+    # Hypothesis (H): trust recursive call on the smaller suffix box arr[idx+1..]
     rest_max = find_max(arr, idx + 1)
 
-    # Induction step: combine peeled head arr[idx] with smaller box's answer
+    # Induction (I): compare peeled head against smaller box's maximum
     return arr[idx] if arr[idx] > rest_max else rest_max
 
 
-print(find_max([3, 9, 2, 7]))   # 9
-print(find_max([-5, -2, -8]))   # -2
-print(find_max([42]))           # 42
+print(find_max([3, 9, 2, 7, 5]))  # 9
+print(find_max([-5, -2, -8]))     # -2
+print(find_max([42]))             # 42
 
 # Time Complexity: O(N) - visits each index once with O(1) comparison per box.
-# Space Complexity: O(N) - N stack frames (zero array slicing, index pointer only).
+# Space Complexity: O(N) - N stack frames (uses index pointer, zero array slicing).
 ```
 
 ```javascript
-// Approach: Box-Reduction / IBH Diagram (Lens 4 — Induction, Base, Hypothesis)
-// Base: 1-element box returns arr[idx].
-// Hypothesis: findMax(arr, idx + 1) returns the max of the smaller suffix box.
-// Induction: compare arr[idx] against restMax.
+/**
+ * STEP-BY-STEP APPROACH (Lens 4 — Box-Reduction / IBH):
+ * -----------------------------------------------------
+ * 1. Base Case (B): single-element box (`idx === arr.length - 1`) returns `arr[idx]`.
+ * 2. Hypothesis (H): trust `findMax(arr, idx + 1)` returns the max of `arr[idx + 1..]`.
+ * 3. Induction (I): return the larger of `arr[idx]` and `restMax`.
+ * 4. Trace on [3, 9, 2, 7, 5]: 5 -> 7 -> 7 -> 9 -> 9.
+ */
+
 function findMax(arr, idx = 0) {
-    // Base case: single-element box
+    // Base case (B): single-element box
     if (idx === arr.length - 1) return arr[idx];
 
-    // Hypothesis: trust recursive call on the smaller suffix box
+    // Hypothesis (H): trust recursive call on the smaller suffix box
     const restMax = findMax(arr, idx + 1);
 
-    // Induction: combine head element with smaller box's maximum
+    // Induction (I): combine peeled head with smaller box's maximum
     return arr[idx] > restMax ? arr[idx] : restMax;
 }
 
-console.log(findMax([3, 9, 2, 7]));  // 9
-console.log(findMax([-5, -2, -8]));  // -2
-console.log(findMax([42]));          // 42
+console.log(findMax([3, 9, 2, 7, 5])); // 9
+console.log(findMax([-5, -2, -8]));    // -2
+console.log(findMax([42]));            // 42
 
 // Time Complexity: O(N) - one recursive call and O(1) comparison per element.
 // Space Complexity: O(N) - N stack frames (no array slicing).
 ```
 
 > **Interactive animation:** `q-box-reduction-max`
+
+8. Reverse a String Recursively (Lens 4 — Box-Reduction / IBH)
+
+```text
+Given a string s, return its reverse using the Box-Reduction (IBH) lens.
+Example: s = "hello" -> "olleh"
+```
+
+#### 1. Box-Reduction Peel First Character (IBH)
+
+Peel off `s[0]`, trust the **Hypothesis** that `reverse(s[1:])` reverses the smaller box `"ello" → "olle"`, then glue `s[0]` onto the back: `"olle" + "h" = "olleh"`.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 4 — Box-Reduction / IBH on Strings):
+# ==============================================================================
+# 1. Base Case (B): empty or 1-character string (`len(s) <= 1`) is already reversed.
+# 2. Hypothesis (H): trust `reverse_str(s[1:])` returns the reverse of the
+#    smaller box `s[1:]` (e.g., "ello" -> "olle").
+# 3. Induction (I): place the peeled first character `s[0]` at the END:
+#      `reverse_str("hello") = reverse_str("ello") + "h" = "olle" + "h" = "olleh"`.
+# ==============================================================================
+
+def reverse_str_ibh(s):
+    # Base case (B): 0 or 1 character is already its own reverse
+    if len(s) <= 1:
+        return s
+
+    # Hypothesis (H) + Induction (I): reverse smaller box s[1:], then append s[0]
+    return reverse_str_ibh(s[1:]) + s[0]
+
+
+print(reverse_str_ibh("hello"))      # olleh
+print(reverse_str_ibh("recursion"))  # noisrucer
+
+# Time Complexity: O(N^2) - slicing s[1:] and concatenating strings copies O(N) chars across N calls.
+# Space Complexity: O(N^2) - N stack frames holding sliced substrings of total length N + (N-1) + ... + 1.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 4 — Box-Reduction / IBH on Strings):
+ * ----------------------------------------------------------------
+ * 1. Base Case (B): string of length <= 1 is already reversed.
+ * 2. Hypothesis (H): trust `reverseStrIBH(s.slice(1))` reverses the suffix box.
+ * 3. Induction (I): append peeled `s[0]` to the end of the reversed suffix.
+ */
+
+function reverseStrIBH(s) {
+    // Base case (B): 0 or 1 char
+    if (s.length <= 1) return s;
+
+    // Hypothesis (H) + Induction (I): reverse suffix box, then glue s[0] at the back
+    return reverseStrIBH(s.slice(1)) + s[0];
+}
+
+console.log(reverseStrIBH("hello"));     // olleh
+console.log(reverseStrIBH("recursion")); // noisrucer
+
+// Time Complexity: O(N^2) - string slicing and concatenation cost O(N) per call across N calls.
+// Space Complexity: O(N^2) - N stack frames each holding a sliced suffix copy.
+```
+
+#### 2. Index-Pointer Box-Reduction (No Slicing — O(N))
+
+Same IBH Box-Reduction without string slicing: shrink the box using an index pointer `idx + 1` and collect characters into a mutable list on unwind, then `join()` once in `O(N)`.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 4 — Slicing-Free IBH in O(N)):
+# ==============================================================================
+# 1. Instead of slicing `s[1:]` (O(N^2)), represent the shrinking box by `idx`.
+# 2. Base Case (B): when `idx == len(s)`, the box is empty -> return.
+# 3. Hypothesis (H): `helper(idx + 1)` appends the reverse of `s[idx + 1 ..]` into `chars`.
+# 4. Induction (I): append `s[idx]` AFTER the recursive call, then `"".join(chars)` once!
+# ==============================================================================
+
+def reverse_str_index(s):
+    chars = []
+
+    def helper(idx):
+        # Base case (B): reached end of string (empty suffix box)
+        if idx == len(s):
+            return
+        # Hypothesis (H): reverse smaller suffix box starting at idx + 1 first
+        helper(idx + 1)
+        # Induction (I): append peeled head s[idx] at the back on unwind
+        chars.append(s[idx])
+
+    helper(0)
+    return "".join(chars)
+
+
+print(reverse_str_index("hello"))      # olleh
+print(reverse_str_index("recursion"))  # noisrucer
+
+# Time Complexity: O(N) - visits each index once with O(1) list append and one O(N) join.
+# Space Complexity: O(N) - N stack frames + O(N) output character buffer.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 4 — Slicing-Free IBH in O(N)):
+ * ----------------------------------------------------------
+ * 1. Shrink the box using index `idx + 1` (zero string slicing!).
+ * 2. Base Case (B): `idx === s.length` returns immediately.
+ * 3. Hypothesis + Induction: recurse on `idx + 1` first, then push `s[idx]` on unwind.
+ * 4. Join once at the end in O(N).
+ */
+
+function reverseStrIndex(s) {
+    const chars = [];
+
+    function helper(idx) {
+        // Base case (B): empty suffix box
+        if (idx === s.length) return;
+        // Hypothesis (H): reverse smaller suffix box first
+        helper(idx + 1);
+        // Induction (I): append peeled head s[idx] on unwind
+        chars.push(s[idx]);
+    }
+
+    helper(0);
+    return chars.join("");
+}
+
+console.log(reverseStrIndex("hello"));     // olleh
+console.log(reverseStrIndex("recursion")); // noisrucer
+
+// Time Complexity: O(N) - O(1) push per index + one O(N) join at the end.
+// Space Complexity: O(N) - N call stack frames + O(N) character array.
+```
+
+> **Interactive animation:** `q-box-reduction-reverse`
 
 ---
 
