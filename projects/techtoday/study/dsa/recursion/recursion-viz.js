@@ -353,118 +353,164 @@
         },
     };
 
-    /* 11. q-subsequences-decision-tree (Q5: "abc" -> 8 leaves) */
+    /* 11. q-subsequences-decision-tree (Q5: "abc" -> 8-leaf visual binary Decision Tree) */
     VIZ["q-subsequences-decision-tree"] = {
         title: 'Decision Tree (Input / Output) for Subsequences of "abc" (8 Leaves)',
-        legend: [["lg-act", "active call / branch"], ["lg-cmp", "ancestor / input"], ["lg-done", "collected leaf"]],
+        legend: [["lg-act", "active decision node"], ["lg-cmp", "active path"], ["lg-done", "collected leaf"]],
         build() {
-            const res = [];
-            const stk = [];
-            const frames = [];
-            const code = [
-                "def solve(inp, out):",
-                "    if len(inp) == 0: result.append(out); return",
-                "    solve(inp[1:], out)           # Branch 1: Exclude inp[0]",
-                "    solve(inp[1:], out + inp[0])  # Branch 2: Include inp[0]",
+            const nodes = {
+                r:   { x: 310, y: 24,  label: '""' },
+                n0:  { x: 155, y: 80,  label: '""' },
+                n1:  { x: 465, y: 80,  label: '"a"' },
+                n00: { x: 80,  y: 140, label: '""' },
+                n01: { x: 230, y: 140, label: '"b"' },
+                n10: { x: 390, y: 140, label: '"a"' },
+                n11: { x: 540, y: 140, label: '"ab"' },
+                l0:  { x: 42,  y: 204, label: '""' },
+                l1:  { x: 118, y: 204, label: '"c"' },
+                l2:  { x: 194, y: 204, label: '"b"' },
+                l3:  { x: 270, y: 204, label: '"bc"' },
+                l4:  { x: 350, y: 204, label: '"a"' },
+                l5:  { x: 426, y: 204, label: '"ac"' },
+                l6:  { x: 502, y: 204, label: '"ab"' },
+                l7:  { x: 578, y: 204, label: '"abc"' },
+            };
+            const edges = [
+                ["r", "n0"], ["r", "n1"],
+                ["n0", "n00"], ["n0", "n01"],
+                ["n1", "n10"], ["n1", "n11"],
+                ["n00", "l0"], ["n00", "l1"],
+                ["n01", "l2"], ["n01", "l3"],
+                ["n10", "l4"], ["n10", "l5"],
+                ["n11", "l6"], ["n11", "l7"],
             ];
-            const snap = (inp, out, cm, note) => {
+            const subs = { r: "a?", n0: "skip a", n1: "+a", n00: "skip b", n01: "+b", n10: "skip b", n11: "+b" };
+            const pane = (inp, out, res) => panesHTML([
+                { title: "Active Call (inp, out)", items: [{ text: `inp = "${inp}"`, cls: inp ? "is-act" : "is-done" }, { text: `out = "${out}"`, cls: inp ? "is-cmp" : "is-done" }] },
+                { title: "Collected Leaves", empty: "[]", items: res.map((x, i) => ({ text: `"${x}"`, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
+            ]);
+            const frames = [];
+            const doneN = {};
+            const doneE = {};
+            const res = [];
+
+            const pushFrame = (actId, pathN, pathE, inp, out, note) => {
+                const ns = { ...doneN };
+                pathN.forEach((id) => { ns[id] = "n-cmp"; });
+                if (actId) ns[actId] = "n-act";
+                const es = { ...doneE };
+                pathE.forEach((k) => { es[k] = "e-act"; });
                 frames.push({
-                    stage: stackHTML(
-                        panesHTML([
-                            { title: "Active Call (inp, out)", items: [{ text: `inp = "${inp}"`, cls: inp ? "is-act" : "is-done" }, { text: `out = "${out}"`, cls: inp ? "is-cmp" : "is-done" }] },
-                            { title: "Call Stack", stack: true, empty: "empty", items: stk.slice().reverse().map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
-                            { title: "Subsequences", empty: "[]", items: res.map((r, i) => ({ text: `"${r}"`, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
-                        ]),
-                        codeHTML(code, cm)
-                    ),
+                    stage: stackHTML(treeSVG(620, 240, nodes, edges, ns, es, subs, 17), pane(inp, out, res)),
                     note,
                 });
             };
-            stk.push('solve("abc", "")');
-            snap("abc", "", { 0: "is-act" }, 'Start at root <code>inp = "abc", out = ""</code>. Each character splits into 2 branches: <b>Exclude</b> vs <b>Include</b> → <code>2³ = 8</code> leaves.');
-            const run = (inp, out) => {
-                if (inp.length === 0) {
-                    res.push(out);
-                    snap("", out, { 1: "is-done" }, `Leaf #${res.length}/8 reached (<code>inp == ""</code>): emit <code>"${out}"</code>!`);
-                    return;
-                }
-                const ch = inp[0];
-                const rest = inp.slice(1);
-                if (inp.length >= 2) {
-                    snap(inp, out, { 2: "is-act" }, `At <code>solve("${inp}", "${out}")</code>: Branch 1 <b>excludes</b> <code>'${ch}'</code> → call <code>solve("${rest}", "${out}")</code>.`);
-                }
-                stk.push(`solve("${rest}", "${out}")`);
-                run(rest, out);
-                stk.pop();
-                if (inp.length === 3) {
-                    snap(inp, out, { 3: "is-act" }, `Left subtree (without <code>'a'</code>) finished! Now Branch 2 <b>includes</b> <code>'a'</code> → call <code>solve("bc", "a")</code>.`);
-                }
-                stk.push(`solve("${rest}", "${out + ch}")`);
-                run(rest, out + ch);
-                stk.pop();
-            };
-            run("abc", "");
-            stk.pop();
-            snap("", "", { 1: "is-done" }, '<b>Conclusion.</b> All <code>2³ = 8</code> subsequences of <code>"abc"</code> collected cleanly at the leaves with zero <code>pop()</code> or backtracking!');
+
+            pushFrame("r", [], [], "abc", "", 'Root <code>solve("abc", "")</code>: left edge <b>excludes</b> <code>inp[0]</code>, right edge <b>includes</b> <code>inp[0]</code> → <code>2³ = 8</code> leaves!');
+            pushFrame("n0", ["r"], ["r>n0"], "bc", "", 'Branch 1 (Exclude <code>\'a\'</code>): move left to <code>solve("bc", "")</code>.');
+            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "c", "", 'Exclude <code>\'b\'</code>: move left to <code>solve("c", "")</code>.');
+
+            const leaves = [
+                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "", desc: 'Exclude <code>\'c\'</code> → leaf #1 <code>""</code>!' },
+                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "c", desc: 'Include <code>\'c\'</code> → leaf #2 <code>"c"</code>! Subtree <code>("c","")</code> done.' },
+                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "b", desc: 'Include <code>\'b\'</code> then exclude <code>\'c\'</code> → leaf #3 <code>"b"</code>!' },
+                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "bc", desc: 'Include <code>\'b\'</code> and <code>\'c\'</code> → leaf #4 <code>"bc"</code>! Entire left half (without <code>\'a\'</code>) complete.' },
+                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "a", desc: 'Right half (Include <code>\'a\'</code>): exclude <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #5 <code>"a"</code>!' },
+                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "ac", desc: 'Include <code>\'a\'</code>, exclude <code>\'b\'</code>, include <code>\'c\'</code> → leaf #6 <code>"ac"</code>!' },
+                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "ab", desc: 'Include <code>\'a\'</code> and <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #7 <code>"ab"</code>!' },
+                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "abc", desc: '<b>Conclusion.</b> Include <code>\'a\'</code>, <code>\'b\'</code>, and <code>\'c\'</code> → leaf #8 <code>"abc"</code>! Every root-to-leaf path in this Decision Tree encodes one of the <code>2³ = 8</code> subsequences.' },
+            ];
+            leaves.forEach((lf, idx) => {
+                res.push(lf.val);
+                doneN[lf.id] = "n-done";
+                doneE[lf.e[lf.e.length - 1]] = "e-done";
+                if (idx === 1) { doneN.n00 = "n-done"; doneE["n0>n00"] = "e-done"; }
+                if (idx === 3) { doneN.n01 = "n-done"; doneN.n0 = "n-done"; doneE["n0>n01"] = "e-done"; doneE["r>n0"] = "e-done"; }
+                if (idx === 5) { doneN.n10 = "n-done"; doneE["n1>n10"] = "e-done"; }
+                if (idx === 7) { doneN.n11 = "n-done"; doneN.n1 = "n-done"; doneN.r = "n-done"; doneE["n1>n11"] = "e-done"; doneE["r>n1"] = "e-done"; }
+                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.desc);
+            });
             return frames;
         },
     };
 
-    /* 11b. q-subsets-decision-tree (Q6: [1, 2, 3] -> 8 subsets) */
+    /* 11b. q-subsets-decision-tree (Q6: [1, 2, 3] -> 8-leaf visual binary Decision Tree) */
     VIZ["q-subsets-decision-tree"] = {
-        title: "Decision Tree (Input / Output) for Subsets of [1, 2, 3] (8 Subsets)",
-        legend: [["lg-act", "active decision"], ["lg-cmp", "current output"], ["lg-done", "recorded subset"]],
+        title: "Decision Tree (Input / Output) for Subsets of [1, 2, 3] (8 Leaves)",
+        legend: [["lg-act", "active decision node"], ["lg-cmp", "active path"], ["lg-done", "recorded subset"]],
         build() {
-            const res = [];
-            const stk = [];
-            const frames = [];
-            const code = [
-                "def solve(inp, out):",
-                "    if len(inp) == 0: result.append(out); return",
-                "    solve(inp[1:], out)            # Exclude inp[0]",
-                "    solve(inp[1:], out + [inp[0]]) # Include inp[0]",
+            const nodes = {
+                r:   { x: 310, y: 24,  label: "[]" },
+                n0:  { x: 155, y: 80,  label: "[]" },
+                n1:  { x: 465, y: 80,  label: "[1]" },
+                n00: { x: 80,  y: 140, label: "[]" },
+                n01: { x: 230, y: 140, label: "[2]" },
+                n10: { x: 390, y: 140, label: "[1]" },
+                n11: { x: 540, y: 140, label: "[1,2]" },
+                l0:  { x: 42,  y: 204, label: "[]" },
+                l1:  { x: 118, y: 204, label: "[3]" },
+                l2:  { x: 194, y: 204, label: "[2]" },
+                l3:  { x: 270, y: 204, label: "[2,3]" },
+                l4:  { x: 350, y: 204, label: "[1]" },
+                l5:  { x: 426, y: 204, label: "[1,3]" },
+                l6:  { x: 502, y: 204, label: "[1,2]" },
+                l7:  { x: 578, y: 204, label: "[1,2,3]" },
+            };
+            const edges = [
+                ["r", "n0"], ["r", "n1"],
+                ["n0", "n00"], ["n0", "n01"],
+                ["n1", "n10"], ["n1", "n11"],
+                ["n00", "l0"], ["n00", "l1"],
+                ["n01", "l2"], ["n01", "l3"],
+                ["n10", "l4"], ["n10", "l5"],
+                ["n11", "l6"], ["n11", "l7"],
             ];
-            const snap = (inp, out, cm, note) => {
+            const subs = { r: "1?", n0: "skip 1", n1: "+1", n00: "skip 2", n01: "+2", n10: "skip 2", n11: "+2" };
+            const pane = (inp, out, res) => panesHTML([
+                { title: "Active Call (inp, out)", items: [{ text: `inp = [${inp}]`, cls: inp ? "is-act" : "is-done" }, { text: `out = ${out}`, cls: inp ? "is-cmp" : "is-done" }] },
+                { title: "Recorded Subsets", empty: "[]", items: res.map((x, i) => ({ text: x, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
+            ]);
+            const frames = [];
+            const doneN = {};
+            const doneE = {};
+            const res = [];
+
+            const pushFrame = (actId, pathN, pathE, inp, out, note) => {
+                const ns = { ...doneN };
+                pathN.forEach((id) => { ns[id] = "n-cmp"; });
+                if (actId) ns[actId] = "n-act";
+                const es = { ...doneE };
+                pathE.forEach((k) => { es[k] = "e-act"; });
                 frames.push({
-                    stage: stackHTML(
-                        inp.length ? cellsHTML(inp, { 0: "is-active" }, { 0: "decide" }) : cellsHTML(["∅"], { 0: "is-done" }, { 0: "empty" }),
-                        panesHTML([
-                            { title: "out (subset so far)", items: [{ text: `[${out.join(", ")}]`, cls: inp.length === 0 ? "is-done" : "is-act" }] },
-                            { title: "Call Stack", stack: true, empty: "empty", items: stk.slice().reverse().map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
-                            { title: "Subsets", empty: "[]", items: res.map((r, i) => ({ text: r, cls: i === res.length - 1 ? "is-act" : "is-done" })) },
-                        ]),
-                        codeHTML(code, cm)
-                    ),
+                    stage: stackHTML(treeSVG(620, 240, nodes, edges, ns, es, subs, 17), pane(inp, out, res)),
                     note,
                 });
             };
-            stk.push("solve([1,2,3], [])");
-            snap([1, 2, 3], [], { 0: "is-act" }, "Start with <code>inp = [1, 2, 3]</code> and <code>out = []</code>. Decide Exclude vs Include on <code>inp[0]</code> at every level.");
-            const run = (inp, out) => {
-                if (inp.length === 0) {
-                    res.push(`[${out.join(",")}]`);
-                    snap([], out, { 1: "is-done" }, `Leaf #${res.length}/8 reached (<code>inp == []</code>): record subset <code>[${out.join(", ")}]</code>!`);
-                    return;
-                }
-                const first = inp[0];
-                const rest = inp.slice(1);
-                if (inp.length === 3) {
-                    snap(inp, out, { 2: "is-act" }, `Branch 1: <b>exclude</b> <code>${first}</code> → call <code>solve([${rest.join(",")}], [])</code>.`);
-                }
-                stk.push(`solve([${rest.join(",")}], [${out.join(",")}])`);
-                run(rest, out);
-                stk.pop();
-                if (inp.length === 3) {
-                    snap(inp, out, { 3: "is-act" }, `All 4 subsets without <code>1</code> recorded! Branch 2: <b>include</b> <code>1</code> → call <code>solve([2,3], [1])</code>.`);
-                }
-                const nextOut = [...out, first];
-                stk.push(`solve([${rest.join(",")}], [${nextOut.join(",")}])`);
-                run(rest, nextOut);
-                stk.pop();
-            };
-            run([1, 2, 3], []);
-            stk.pop();
-            snap([], [], { 1: "is-done" }, "<b>Conclusion.</b> All <code>2³ = 8</code> subsets generated purely via <code>(inp, out)</code> with zero mutation or <code>pop()</code>!");
+
+            pushFrame("r", [], [], "1,2,3", "[]", "Root <code>solve([1,2,3], [])</code>: left branch <b>excludes</b> <code>inp[0]</code>, right branch <b>includes</b> <code>inp[0]</code>.");
+            pushFrame("n0", ["r"], ["r>n0"], "2,3", "[]", "Exclude <code>1</code> → <code>solve([2,3], [])</code>.");
+            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "3", "[]", "Exclude <code>2</code> → <code>solve([3], [])</code>.");
+
+            const leaves = [
+                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "[]", desc: "Exclude <code>3</code> → leaf #1 <code>[]</code>!" },
+                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "[3]", desc: "Include <code>3</code> → leaf #2 <code>[3]</code>!" },
+                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "[2]", desc: "Include <code>2</code>, exclude <code>3</code> → leaf #3 <code>[2]</code>!" },
+                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "[2,3]", desc: "Include <code>2</code> and <code>3</code> → leaf #4 <code>[2,3]</code>! Left half (without <code>1</code>) done." },
+                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "[1]", desc: "Right half (Include <code>1</code>): exclude <code>2</code>, exclude <code>3</code> → leaf #5 <code>[1]</code>!" },
+                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "[1,3]", desc: "Include <code>1</code>, exclude <code>2</code>, include <code>3</code> → leaf #6 <code>[1,3]</code>!" },
+                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "[1,2]", desc: "Include <code>1</code> and <code>2</code>, exclude <code>3</code> → leaf #7 <code>[1,2]</code>!" },
+                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "[1,2,3]", desc: "<b>Conclusion.</b> Include <code>1, 2, 3</code> → leaf #8 <code>[1,2,3]</code>! All <code>2³ = 8</code> subsets appear cleanly as the 8 leaves of this binary Decision Tree." },
+            ];
+            leaves.forEach((lf, idx) => {
+                res.push(lf.val);
+                doneN[lf.id] = "n-done";
+                doneE[lf.e[lf.e.length - 1]] = "e-done";
+                if (idx === 1) { doneN.n00 = "n-done"; doneE["n0>n00"] = "e-done"; }
+                if (idx === 3) { doneN.n01 = "n-done"; doneN.n0 = "n-done"; doneE["n0>n01"] = "e-done"; doneE["r>n0"] = "e-done"; }
+                if (idx === 5) { doneN.n10 = "n-done"; doneE["n1>n10"] = "e-done"; }
+                if (idx === 7) { doneN.n11 = "n-done"; doneN.n1 = "n-done"; doneN.r = "n-done"; doneE["n1>n11"] = "e-done"; doneE["r>n1"] = "e-done"; }
+                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.desc);
+            });
             return frames;
         },
     };
