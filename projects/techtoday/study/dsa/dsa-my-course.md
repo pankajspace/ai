@@ -17807,18 +17807,18 @@ Invalid Parentheses:
 #### 1. Pure Recursion — Generate All Strings & Filter Valid (Without Backtracking)
 
 ```python
-# ALGORITHM EXPLANATION (Pure Recursion — Generate All & Filter, Without Backtracking):
-# --------------------------------------------------------------------------------------
-# Generates every possible string of length 2 * n made of '(' and ')' using pure
-# input/output recursion (no pruning and no undo/backtracking step), then checks at
-# the base case whether the completed string is balanced.
+# ALGORITHM EXPLANATION (Pure Recursion — Input / Output Method, Without Backtracking):
+# -------------------------------------------------------------------------------------
+# Uses separate `inp` (number of slots left to fill, starting at 2 * n) and `out`
+# (parenthesis string built so far, starting at "") variables to generate every
+# length 2 * n string of '(' and ')', then keeps only balanced strings at the base case.
 #
 # Core Steps:
 # 1. Helper `is_valid(s)`: tracks running balance (+1 for '(', -1 for ')').
-#    Returns False immediately if balance ever drops below 0, and True iff balance == 0 at the end.
-# 2. Base Case: when `len(output) == 2 * n`, append `output` to `result` if `is_valid(output)`.
-# 3. Recursive Step: pass two fresh immutable strings `output + "("` and `output + ")"`
-#    to recursive calls — no shared mutable state and no backtracking cleanup needed.
+#    Returns False if balance ever drops below 0, and True iff balance == 0 at the end.
+# 2. Base Case: when `inp == 0`, append `out` to `result` if `is_valid(out)`.
+# 3. Recursive Step: pass `(inp - 1, out + "(")` and `(inp - 1, out + ")")`
+#    to recursive calls — no shared mutable state and no backtracking needed.
 
 def generate_parentheses_recursive(n):
     result = []
@@ -17831,18 +17831,18 @@ def generate_parentheses_recursive(n):
                 return False
         return balance == 0
 
-    def solve(output):
-        # Base case: string reached length 2 * n, check validity
-        if len(output) == 2 * n:
-            if is_valid(output):
-                result.append(output)
+    def solve(inp, out):
+        # Base case: no remaining slots left in input
+        if inp == 0:
+            if is_valid(out):
+                result.append(out)
             return
 
-        # Pure recursion: explore both '(' and ')' with fresh string copies
-        solve(output + "(")
-        solve(output + ")")
+        # Branch with '(' and ')' using fresh immutable strings (no backtracking)
+        solve(inp - 1, out + "(")
+        solve(inp - 1, out + ")")
 
-    solve("")
+    solve(2 * n, "")
     return result
 
 
@@ -17855,10 +17855,10 @@ print(generate_parentheses_recursive(3))
 
 ```javascript
 /**
- * Algorithm: Pure Recursion — Generate All Strings & Filter Valid (Without Backtracking).
- * --------------------------------------------------------------------------------------
- * Explores every binary combination of '(' and ')' of length 2 * n by passing fresh
- * immutable strings down the recursion tree, then filters balanced strings at the leaves.
+ * Algorithm: Pure Recursion — Input / Output Method (Without Backtracking).
+ * -------------------------------------------------------------------------
+ * Uses separate `input` (remaining slots left to fill, starting at 2 * n) and
+ * `output` (string built so far) variables, then filters balanced strings at the leaves.
  */
 
 function generateParenthesesRecursive(n) {
@@ -17873,21 +17873,21 @@ function generateParenthesesRecursive(n) {
         return balance === 0;
     }
 
-    function solve(output) {
-        // Base case: completed a string of length 2 * n
-        if (output.length === 2 * n) {
+    function solve(input, output) {
+        // Base case: no remaining slots left in input
+        if (input === 0) {
             if (isValid(output)) {
                 result.push(output);
             }
             return;
         }
 
-        // Pure recursion: branch with '(' and ')' without mutating shared state
-        solve(output + "(");
-        solve(output + ")");
+        // Branch with '(' and ')' using fresh immutable strings (no backtracking)
+        solve(input - 1, output + "(");
+        solve(input - 1, output + ")");
     }
 
-    solve("");
+    solve(2 * n, "");
     return result;
 }
 
@@ -18358,33 +18358,29 @@ Given an array of distinct elements, return all possible subsets using recursion
 ```python
 # ALGORITHM EXPLANATION (Recursion — Input / Output Method, Without Backtracking):
 # --------------------------------------------------------------------------------
-# Generates all subsets by passing two fresh lists at every call:
-# - `remaining`: elements left to decide on (the input)
-# - `output`: subset built so far (the output)
+# Generates all subsets using separate `inp` (undecided elements) and `out`
+# (subset built so far) variables on every call:
 #
 # Core Steps:
-# 1. Base Case: when `remaining` is empty, `output` is a complete subset; append it to `result`.
-# 2. Recursive Step: take `first = remaining[0]` and `rest = remaining[1:]`:
-#    - Exclude `first`: recurse with `(rest, output)`.
-#    - Include `first`: recurse with `(rest, output + [first])`.
-# 3. Because each call gets its own new list copies, no `pop()` / backtracking step is needed.
+# 1. Base Case: when `len(inp) == 0`, `out` is a complete subset; append it to `result`.
+# 2. Recursive Step: recurse on two branches with `inp[1:]`:
+#    - Exclude `inp[0]`: `solve(inp[1:], out)`.
+#    - Include `inp[0]`: `solve(inp[1:], out + [inp[0]])`.
+# 3. Because each branch passes fresh list copies without mutating shared state, no `pop()` / backtracking is needed.
 
 def generate_subsets_io(nums):
     result = []
 
-    def solve(remaining, output):
-        # Base case: no remaining elements left to decide on
-        if len(remaining) == 0:
-            result.append(output)
+    def solve(inp, out):
+        # Base case: input is empty, output holds a complete subset
+        if len(inp) == 0:
+            result.append(out)
             return
 
-        first = remaining[0]
-        rest = remaining[1:]
-
-        # Branch 1: exclude `first`
-        solve(rest, output)
-        # Branch 2: include `first` in a fresh output list (no mutation / no backtracking)
-        solve(rest, output + [first])
+        # Exclude inp[0]
+        solve(inp[1:], out)
+        # Include inp[0]
+        solve(inp[1:], out + [inp[0]])
 
     solve(nums, [])
     return result
@@ -18401,27 +18397,24 @@ print(generate_subsets_io([1, 2, 3]))
 /**
  * Algorithm: Recursion — Input / Output Method (Without Backtracking).
  * --------------------------------------------------------------------
- * Splits each step into `remaining` (undecided input) and `output` (subset so far).
- * Creates new arrays on every recursive call so no push/pop backtracking is required.
+ * Uses separate `input` (undecided elements) and `output` (subset so far) parameters.
+ * Passes fresh array copies on each branch so no push/pop backtracking is required.
  */
 
 function generateSubsetsIO(nums) {
     const result = [];
 
-    function solve(remaining, output) {
-        // Base case: all elements have been decided
-        if (remaining.length === 0) {
+    function solve(input, output) {
+        // Base case: input is empty, output holds a complete subset
+        if (input.length === 0) {
             result.push(output);
             return;
         }
 
-        const first = remaining[0];
-        const rest = remaining.slice(1);
-
-        // Branch 1: exclude `first`
-        solve(rest, output);
-        // Branch 2: include `first` using a fresh array copy (no backtracking needed)
-        solve(rest, [...output, first]);
+        // Exclude input[0]
+        solve(input.slice(1), output);
+        // Include input[0]
+        solve(input.slice(1), [...output, input[0]]);
     }
 
     solve(nums, []);
@@ -18642,32 +18635,29 @@ Given a string A of distinct characters, find and print all possible permutation
 ```python
 # ALGORITHM EXPLANATION (Recursion — Input / Output Method, Without Backtracking):
 # --------------------------------------------------------------------------------
-# Generates and prints all permutations by shrinking the `remaining` input string
-# and growing the `output` string on each recursive call — with no shared mutable
-# state and no backtracking undo step.
+# Generates and prints all permutations using separate `inp` (remaining characters)
+# and `out` (permutation built so far) variables on each recursive call — with no
+# shared mutable state and no backtracking undo step.
 #
 # Core Steps:
-# 1. Base Case: when `len(remaining) == 0`, every character has been placed; print `output`.
-# 2. Recursive Step: for each index `i` in `remaining`:
-#    - Pick `ch = remaining[i]`.
-#    - Build `new_remaining = remaining[:i] + remaining[i + 1:]` (input without `ch`).
-#    - Build `new_output = output + ch` (output with `ch` appended).
-#    - Recurse `solve(new_remaining, new_output)`.
+# 1. Base Case: when `len(inp) == 0`, every character has been placed; print `out`.
+# 2. Recursive Step: for each index `i` in `inp`:
+#    - Build separate `next_inp = inp[:i] + inp[i + 1:]` (input without `inp[i]`).
+#    - Build separate `next_out = out + inp[i]` (output with `inp[i]` appended).
+#    - Recurse `solve(next_inp, next_out)`.
 
 def print_all_permutations_io(s):
-    def solve(remaining, output):
-        # Base case: no characters left in input, print completed permutation
-        if len(remaining) == 0:
-            print(output)
+    def solve(inp, out):
+        # Base case: input is empty, output holds a complete permutation
+        if len(inp) == 0:
+            print(out)
             return
 
-        # Try picking each remaining character as the next character in output
-        for i in range(len(remaining)):
-            ch = remaining[i]
-            new_remaining = remaining[:i] + remaining[i + 1:]
-            new_output = output + ch
-            # Pure recursion: fresh strings passed down, so no undo/backtrack needed
-            solve(new_remaining, new_output)
+        # Move each character from `inp` into `out` using separate input/output variables
+        for i in range(len(inp)):
+            next_inp = inp[:i] + inp[i + 1:]
+            next_out = out + inp[i]
+            solve(next_inp, next_out)
 
     solve(s, "")
 
@@ -18688,26 +18678,24 @@ print_all_permutations_io("abc")
 /**
  * Algorithm: Recursion — Input / Output Method (Without Backtracking).
  * --------------------------------------------------------------------
- * At each step, removes one character from `remaining` (input) and appends it
- * to `output`. Because fresh immutable strings are passed to each call, no
- * visited array or backtracking cleanup is required.
+ * Uses separate `input` (remaining characters) and `output` (built permutation)
+ * variables. Because fresh immutable strings (`nextInput`, `nextOutput`) are
+ * passed to each call, no visited array or backtracking cleanup is required.
  */
 
 function printAllPermutationsIO(str) {
-    function solve(remaining, output) {
-        // Base case: input is empty, print the built permutation
-        if (remaining.length === 0) {
+    function solve(input, output) {
+        // Base case: input is empty, output holds a complete permutation
+        if (input.length === 0) {
             console.log(output);
             return;
         }
 
-        // Try each character in `remaining` as the next character in `output`
-        for (let i = 0; i < remaining.length; i++) {
-            const ch = remaining[i];
-            const newRemaining = remaining.slice(0, i) + remaining.slice(i + 1);
-            const newOutput = output + ch;
-            // Pure recursion: no shared state mutated, no backtracking step needed
-            solve(newRemaining, newOutput);
+        // Move each character from `input` into `output` using separate variables
+        for (let i = 0; i < input.length; i++) {
+            const nextInput = input.slice(0, i) + input.slice(i + 1);
+            const nextOutput = output + input[i];
+            solve(nextInput, nextOutput);
         }
     }
 
