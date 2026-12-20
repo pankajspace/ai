@@ -18678,42 +18678,50 @@ subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 
 3. Print all possible permutations
 
 ```text
-Given a string A of distinct characters, find and print all possible permutations of the characters in the string.
+Given a string A (which may contain duplicate characters), find and print all unique permutations of the characters in the string.
 ```
 
 #### 1. Recursion — Input / Output Method (Without Backtracking)
 
 ```python
-# ALGORITHM EXPLANATION (Recursion — Input / Output Method, Without Backtracking):
-# --------------------------------------------------------------------------------
-# Generates and prints all permutations using separate `inp` (remaining characters)
-# and `out` (permutation built so far) variables on each recursive call — with no
-# shared mutable state and no backtracking undo step.
+# ALGORITHM EXPLANATION (Recursion — Input / Output Method with Per-Level Dedup):
+# -------------------------------------------------------------------------------
+# Generates and prints all UNIQUE permutations using separate `inp` (remaining
+# characters) and `out` (permutation built so far) variables — with no shared
+# mutable state and no backtracking undo step.
 #
-# Core Steps:
-# 1. Base Case: when `len(inp) == 0`, every character has been placed; print `out`.
-# 2. Recursive Step: for each index `i` in `inp`:
-#    - Build separate `next_inp = inp[:i] + inp[i + 1:]` (input without `inp[i]`).
-#    - Build separate `next_out = out + inp[i]` (output with `inp[i]` appended).
-#    - Recurse `solve(next_inp, next_out)`.
+# Handling Duplicates:
+# - At each recursion level, keep a local `level_seen` set.
+# - If `inp[i]` was already tried at this exact recursion level, skip it!
+#   Otherwise, picking the second copy of the same character produces the exact
+#   same `(next_inp, next_out)` subtree and duplicate outputs.
 
 def print_all_permutations_io(s):
     # Input / Output recursive helper:
     # - `inp`: characters not yet placed in the permutation
     # - `out`: permutation prefix built so far
     #
-    # Mini trace for "ab":
-    #   solve("ab", "")
-    #     |-- i=0: pick 'a' -> solve("b", "a") -> pick 'b' -> solve("", "ab") -> prints "ab"
-    #     +-- i=1: pick 'b' -> solve("a", "b") -> pick 'a' -> solve("", "ba") -> prints "ba"
+    # Mini trace for "aab":
+    #   solve("aab", "")
+    #     |-- i=0 ('a'): level_seen={'a'} -> solve("ab", "a") -> "aab", "aba"
+    #     |-- i=1 ('a'): 'a' already in level_seen -> SKIP duplicate subtree!
+    #     +-- i=2 ('b'): level_seen={'a','b'} -> solve("aa", "b") -> "baa"
     def solve(inp, out):
         # Base case: every character has been moved from `inp` into `out`
         if len(inp) == 0:
             print(out)
             return
 
-        # Try placing each remaining character `inp[i]` as the next character in `out`
+        # Tracks which character values we already tried at THIS recursion level
+        level_seen = set()
+
+        # Try placing each distinct remaining character `inp[i]` next in `out`
         for i in range(len(inp)):
+            # Skip duplicate character values at the same decision level
+            if inp[i] in level_seen:
+                continue
+            level_seen.add(inp[i])
+
             # Remove character at index `i` to form the smaller remaining input
             next_inp = inp[:i] + inp[i + 1:]
             # Append that chosen character to the output prefix
@@ -18725,25 +18733,22 @@ def print_all_permutations_io(s):
     solve(s, "")
 
 
-print_all_permutations_io("abc")
-# abc
-# acb
-# bac
-# bca
-# cab
-# cba
+print_all_permutations_io("aab")
+# aab
+# aba
+# baa
 
-# Time Complexity: O(N * N!) - Explores O(N!) recursive states, slicing remaining[:i] + remaining[i + 1:] and concatenating output + ch in O(N) per call, and prints N! length-N permutations.
-# Space Complexity: O(N^2) - Recursion stack reaches depth N and each active frame holds fresh `remaining` and `output` strings totaling N characters (N * N = O(N^2) total string memory across active frames).
+# Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case when all characters are distinct) - Each state does O(N) string slicing/concatenation and prints U length-N permutations.
+# Space Complexity: O(N^2) - Recursion stack reaches depth N; each active frame holds fresh `inp`/`out` strings and a local `level_seen` set totaling O(N) per frame (O(N^2) across active frames).
 ```
 
 ```javascript
 /**
- * Algorithm: Recursion — Input / Output Method (Without Backtracking).
- * --------------------------------------------------------------------
- * Uses separate `input` (remaining characters) and `output` (built permutation)
- * variables. Because fresh immutable strings (`nextInput`, `nextOutput`) are
- * passed to each call, no visited array or backtracking cleanup is required.
+ * Algorithm: Recursion — Input / Output Method with Per-Level Dedup (Without Backtracking).
+ * -----------------------------------------------------------------------------------------
+ * Uses separate `input` (remaining characters) and `output` (built permutation) variables.
+ * A local `levelSeen` Set at each recursion level skips duplicate character choices so
+ * only unique permutations are printed, without needing sorting or backtracking cleanup.
  */
 
 function printAllPermutationsIO(str) {
@@ -18751,10 +18756,11 @@ function printAllPermutationsIO(str) {
     // - `input`: characters still available to choose from
     // - `output`: permutation prefix built so far
     //
-    // Mini trace for "ab":
-    //   solve("ab", "")
-    //     |-- i=0: pick 'a' -> solve("b", "a") -> pick 'b' -> solve("", "ab") -> logs "ab"
-    //     +-- i=1: pick 'b' -> solve("a", "b") -> pick 'a' -> solve("", "ba") -> logs "ba"
+    // Mini trace for "aab":
+    //   solve("aab", "")
+    //     |-- i=0 ('a'): levelSeen={'a'} -> solve("ab", "a") -> "aab", "aba"
+    //     |-- i=1 ('a'): 'a' already in levelSeen -> SKIP duplicate subtree!
+    //     +-- i=2 ('b'): levelSeen={'a','b'} -> solve("aa", "b") -> "baa"
     function solve(input, output) {
         // Base case: no characters left in `input`, so `output` is a complete permutation
         if (input.length === 0) {
@@ -18762,8 +18768,15 @@ function printAllPermutationsIO(str) {
             return;
         }
 
-        // Try each remaining character `input[i]` as the next character in `output`
+        // Tracks character values already tried at THIS recursion level
+        const levelSeen = new Set();
+
+        // Try each distinct remaining character `input[i]` as the next character in `output`
         for (let i = 0; i < input.length; i++) {
+            // Skip duplicate character values at the same decision level
+            if (levelSeen.has(input[i])) continue;
+            levelSeen.add(input[i]);
+
             // Build a new input string with character `i` removed
             const nextInput = input.slice(0, i) + input.slice(i + 1);
             // Append the chosen character to build the next output string
@@ -18777,162 +18790,152 @@ function printAllPermutationsIO(str) {
     solve(str, "");
 }
 
-printAllPermutationsIO("abc");
-// abc
-// acb
-// bac
-// bca
-// cab
-// cba
+printAllPermutationsIO("aab");
+// aab
+// aba
+// baa
 
-// Time Complexity: O(N * N!) - Visits O(N!) recursive states with O(N) string slicing/concatenation per call and logs all N! length-N permutations.
-// Space Complexity: O(N^2) - Call stack depth is N and each active frame holds `remaining` + `output` strings totaling N characters (O(N^2) string memory across active frames).
+// Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case when all characters are distinct) - Each state does O(N) string slicing/concatenation and logs U length-N permutations.
+// Space Complexity: O(N^2) - Call stack depth is N; each active frame holds `input`/`output` strings and a local `levelSeen` Set totaling O(N) per frame (O(N^2) across active frames).
 ```
 
 #### 2. Backtracking + Visited Array (DFS)
 
 ```python
-# ALGORITHM EXPLANATION (Backtracking with Visited Array / DFS):
-# --------------------------------------------------------------
-# Generates and prints all permutations of a given string using backtracking
-# and a boolean `visited` array to track which characters are already used.
+# ALGORITHM EXPLANATION (Backtracking + Visited Array with Duplicate Skipping):
+# -----------------------------------------------------------------------------
+# Generates and prints all UNIQUE permutations using backtracking and a boolean
+# `visited` array to track which indices are currently used.
 #
-# Core Steps:
-# 1. Maintain `visited` (booleans of length len(s)) to avoid reusing characters.
-# 2. Base Case: When `len(current) == len(s)`, all characters are placed;
-#    print `current` and return.
-# 3. Recursive Step: Loop through every index `i`:
-#    - If `not visited[i]`:
-#      a. Choose: mark `visited[i] = True`.
-#      b. Explore: recurse with `current + s[i]` to fill the next position.
-#      c. Backtrack: reset `visited[i] = False` so the character can be placed
-#         in other positions on sibling branches.
+# Handling Duplicates (Sort + Skip Rule):
+# 1. Sort the characters first so identical characters sit adjacent to each other.
+# 2. In the loop, skip index `i` if:
+#    `i > 0 and chars[i] == chars[i - 1] and not visited[i - 1]`
+#    Why `not visited[i - 1]`?
+#    - If `visited[i - 1]` is False, the previous identical character was already
+#      used and backtracked at this exact slot, so picking `chars[i]` now would
+#      rebuild the exact same permutations again!
+#    - If `visited[i - 1]` is True, `chars[i - 1]` is an ancestor in the current
+#      path, so picking `chars[i]` is valid (e.g., placing the second 'a' in "aab").
 
 def print_all_permutations(s):
-    # Store the length of the input string
-    n = len(s)
-    # Tracks which indices in `s` are currently used in `current`
+    # Sort characters so duplicate letters are grouped adjacent to each other
+    chars = sorted(s)
+    n = len(chars)
+    # Tracks which indices in `chars` are currently used in `current`
     visited = [False] * n
 
-    # Recursive DFS helper to build permutations one character at a time
+    # Recursive DFS helper to build unique permutations one character at a time
     def backtrack(current):
-        # Base case: current permutation contains all characters
+        # Base case: current permutation contains all `n` characters
         if len(current) == n:
             print(current)
             return
 
         # Try placing each unused character in the next slot
         for i in range(n):
-            # Skip characters already included in this recursion path
-            if not visited[i]:
-                # Choose: mark index i as used
-                visited[i] = True
-                # Explore: recurse with the chosen character appended
-                backtrack(current + s[i])
-                # Backtrack: unmark index i so it is available for other paths
-                visited[i] = False
+            # Skip indices already active in this recursion path
+            if visited[i]:
+                continue
+
+            # Duplicate-skip rule: if chars[i] equals chars[i - 1] and the earlier
+            # duplicate is NOT currently in use, skip to avoid duplicate permutations
+            if i > 0 and chars[i] == chars[i - 1] and not visited[i - 1]:
+                continue
+
+            # 1. Choose: mark index `i` as used
+            visited[i] = True
+            # 2. Explore: recurse with the chosen character appended
+            backtrack(current + chars[i])
+            # 3. Backtrack: unmark index `i` so it is available for sibling branches
+            visited[i] = False
 
     # Begin backtracking with an empty string
     backtrack("")
 
 
-print_all_permutations("abc")
-# abc
-# acb
-# bac
-# bca
-# cab
-# cba
+print_all_permutations("aab")
+# aab
+# aba
+# baa
 
-# Time Complexity: O(N * N!) - Explores O(N!) internal recursion states (each scanning N indices in for i in range(n) and concatenating current + s[i]) and prints N! length-N permutations at the base case.
-# Space Complexity: O(N^2) (O(N) stack depth and visited array) - visited and the depth-N call stack take O(N) space, while passing a new immutable string current + s[i] of length 1..N to each active stack frame holds 1 + 2 + ... + N = O(N^2) characters simultaneously (O(N) with a mutable list).
+# Time Complexity: O(N log N + N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Sorting takes O(N log N), and DFS explores only unique branches while printing U length-N permutations.
+# Space Complexity: O(N^2) (O(N) for sorted chars, visited array, and stack depth) - `chars`, `visited`, and the depth-N call stack take O(N) space, while per-frame string copies `current + chars[i]` hold up to O(N^2) characters across active frames (O(N) with a mutable list).
 ```
 
 ```javascript
 /**
- * Algorithm: Backtracking with Visited Array (DFS approach).
- * ---------------------------------------------------------------------------------------------------
- * This algorithm generates and prints all permutations of a given string using backtracking
- * and a visited array to track used characters.
- * 1. Define a 'visited' array to track used characters.
- * 2. Define a recursive helper function that builds the string.
- * 3. Loop through input characters:
- *    - If character is unused:
- *      a. Mark as used (visited[i] = true).
- *      b. Recurse with new string (current + char).
- *      c. Backtrack: Mark as unused (visited[i] = false) to explore other paths.
- * 4. Base case: If current string length === input length, print and return.
+ * Algorithm: Backtracking + Visited Array (DFS) with Duplicate Skipping.
+ * ----------------------------------------------------------------------
+ * Sorts the characters so identical letters are adjacent, then uses a boolean
+ * `visited` array plus the duplicate-skip rule:
+ *   if (i > 0 && chars[i] === chars[i - 1] && !visited[i - 1]) continue;
+ * This guarantees every unique permutation is printed exactly once.
  */
 
 function printAllPermutations(str) {
-    // Store the length of the input string for easy access
-    const n = str.length;
+    // Sort characters so duplicate letters are adjacent
+    const chars = str.split("").sort();
+    const n = chars.length;
 
-    // Create a boolean array initialized to 'false' to track which characters
-    // are currently in use in the specific recursion stack
+    // Boolean array tracking which indices are currently used in this recursion path
     const visited = Array(n).fill(false);
 
-    // Helper function to perform the recursive backtracking
+    // Recursive DFS helper to build unique permutations
     function backtrack(current) {
-        // Base Case: Check if the current permutation is complete
+        // Base case: current permutation has reached full length
         if (current.length === n) {
-            console.log(current); // Print the valid permutation
-            return; // Exit this recursive branch
+            console.log(current);
+            return;
         }
 
-        // Iterate through each character and try to include it in the current permutation
-        // if it hasn't been visited yet.
+        // Try placing each unused character in the next slot
         for (let i = 0; i < n; i++) {
-            // Check if the character at index 'i' has already been used in this path
-            if (!visited[i]) {
-                // Choose: mark the character as visited so it isn't reused in this branch
-                visited[i] = true;
+            // Skip indices already used in the active path
+            if (visited[i]) continue;
 
-                // Explore: call function again, appending the chosen character
-                backtrack(current + str[i]);
+            // Duplicate-skip rule: if the previous identical char is NOT in the active path,
+            // we already explored all permutations starting with it at this slot -> skip!
+            if (i > 0 && chars[i] === chars[i - 1] && !visited[i - 1]) continue;
 
-                // Backtrack: unmark the character as visited so it can be used in other branches
-                visited[i] = false;
-            }
+            // 1. Choose: mark index `i` as visited
+            visited[i] = true;
+            // 2. Explore: recurse with chars[i] appended
+            backtrack(current + chars[i]);
+            // 3. Backtrack: unmark index `i` for sibling branches
+            visited[i] = false;
         }
     }
 
-    // Initial call to start the recursion with an empty string
+    // Initial call with an empty string
     backtrack("");
 }
 
-printAllPermutations("abc");
-// abc
-// acb
-// bac
-// bca
-// cab
-// cba
+printAllPermutations("aab");
+// aab
+// aba
+// baa
 
-// Time Complexity: O(N * N!) - Visits O(N!) internal states (each running a length-N for loop over visited and concatenating current + str[i]) and logs all N! permutations of length N.
-// Space Complexity: O(N^2) (O(N) stack depth and visited array) - visited array and backtrack recursion depth each take O(N), while per-frame string prefixes current + str[i] of lengths 1..N occupy up to O(N^2) string memory across active frames (O(N) with a shared mutable buffer).
+// Time Complexity: O(N log N + N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Sorting takes O(N log N), and DFS explores only unique branches while logging U length-N permutations.
+// Space Complexity: O(N^2) (O(N) for chars, visited array, and stack depth) - `chars`, `visited`, and the depth-N call stack take O(N) space, while per-frame string copies `current + chars[i]` hold up to O(N^2) characters (O(N) with a mutable buffer).
 ```
 
 #### 3. Backtracking + Seen Hash Set
 
 ```python
-# ALGORITHM EXPLANATION (Backtracking + Seen Hash Set):
-# -----------------------------------------------------
-# Tracks used characters in a hash set `seen` (O(1) membership lookup) and builds
-# the permutation in a shared mutable `path` list to avoid per-frame string copies.
-#
-# Core Steps:
-# 1. Base Case: when `len(path) == len(s)`, join and print `path`.
-# 2. Recursive Step: iterate over every character `ch` in `s`:
-#    - If `ch in seen`: skip (`continue`).
-#    - Choose: `seen.add(ch)` and `path.append(ch)`.
-#    - Explore: recurse `backtrack()`.
-#    - Backtrack: `path.pop()` and `seen.remove(ch)` to restore state for sibling branches.
+# ALGORITHM EXPLANATION (Backtracking + Seen Hash Set with Duplicate Handling):
+# -----------------------------------------------------------------------------
+# Uses two O(1) hash sets — no sorting required — plus a shared mutable `path` list:
+# 1. `used_indices` (shared across the recursion path): tracks which character
+#    INDICES are currently placed in `path` (so two copies of 'a' at indices 0 and 1
+#    can both appear in the same permutation like "aab").
+# 2. `level_seen` (local to each recursion call): tracks which character VALUES
+#    were already tried at the current slot, pruning duplicate sibling branches.
 
 def print_all_permutations_set(s):
     n = len(s)
-    # Hash set of characters already placed in `path` (gives O(1) membership check)
-    seen = set()
+    # Tracks indices currently placed in `path` (O(1) membership check)
+    used_indices = set()
     # Shared mutable list holding the current permutation prefix (avoids string copies)
     path = []
 
@@ -18942,52 +18945,57 @@ def print_all_permutations_set(s):
             print("".join(path))
             return
 
-        # Try every character in `s` for the next slot
-        for ch in s:
-            # Skip characters already present in the current path (O(1) lookup)
-            if ch in seen:
+        # Local hash set of character values already tried at THIS slot
+        level_seen = set()
+
+        # Try every index `i` in `s` for the next slot
+        for i, ch in enumerate(s):
+            # Skip if index `i` is already used in `path` OR char value `ch` was already tried here
+            if i in used_indices or ch in level_seen:
                 continue
 
-            # 1. Choose: mark `ch` as used and append it to the current path
-            seen.add(ch)
+            # Record `ch` as tried at this level (never removed within this level's loop)
+            level_seen.add(ch)
+
+            # 1. Choose: mark index `i` as used and append `ch` to `path`
+            used_indices.add(i)
             path.append(ch)
 
             # 2. Explore: recursively fill the remaining slots
             backtrack()
 
-            # 3. Backtrack (Un-choose): remove `ch` from both `path` and `seen`
-            #    so sibling branches can use `ch` in later positions
+            # 3. Backtrack (Un-choose): remove `ch` from `path` and index `i` from `used_indices`
             path.pop()
-            seen.remove(ch)
+            used_indices.remove(i)
 
-    # Start backtracking with an empty `path` and empty `seen` set
+    # Start backtracking with an empty `path` and empty `used_indices` set
     backtrack()
 
 
-print_all_permutations_set("abc")
-# abc
-# acb
-# bac
-# bca
-# cab
-# cba
+print_all_permutations_set("aab")
+# aab
+# aba
+# baa
 
-# Time Complexity: O(N * N!) - Explores O(N!) recursion states (scanning N characters with O(1) hash-set lookups) and joins/prints N! length-N permutations at the base case.
-# Space Complexity: O(N) - `seen` hash set, mutable `path` buffer, and recursion call stack each hold at most N items (no per-frame string copies).
+# Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Explores only unique states with O(1) hash-set lookups and joins/prints U length-N permutations.
+# Space Complexity: O(N^2) worst-case (O(N) for `used_indices`, `path`, and call stack; up to O(N^2) across all active local `level_seen` sets along depth N).
 ```
 
 ```javascript
 /**
- * Algorithm: Backtracking + Seen Hash Set.
- * ----------------------------------------
- * Uses a `Set` for O(1) membership checks and a shared mutable `path` array
- * so no intermediate strings are copied along the recursion stack.
+ * Algorithm: Backtracking + Seen Hash Set (with Duplicate Handling).
+ * ------------------------------------------------------------------
+ * Uses two O(1) Sets and a shared mutable `path` array (no sorting required):
+ * 1. `usedIndices`: tracks which indices are currently in `path` so duplicate letters
+ *    at different positions (like both 'a's in "aab") can still be used together.
+ * 2. `levelSeen`: local to each call, prevents trying the same character value twice
+ *    at the exact same slot.
  */
 
 function printAllPermutationsSet(str) {
     const n = str.length;
-    // Tracks characters already used in the current path (O(1) lookup via Set)
-    const seen = new Set();
+    // Tracks indices currently used in the active path (O(1) lookup via Set)
+    const usedIndices = new Set();
     // Shared mutable array holding the current permutation prefix
     const path = [];
 
@@ -18998,73 +19006,81 @@ function printAllPermutationsSet(str) {
             return;
         }
 
-        // Try placing each character from `str` into the next slot
-        for (const ch of str) {
-            // Skip if this character is already in the active path
-            if (seen.has(ch)) continue;
+        // Tracks character values already tried at THIS recursion level
+        const levelSeen = new Set();
 
-            // 1. Choose: mark `ch` as seen and push it onto `path`
-            seen.add(ch);
+        // Try placing each index `i` into the next slot
+        for (let i = 0; i < n; i++) {
+            const ch = str[i];
+            // Skip if index `i` is already in `path` OR value `ch` was already tried at this slot
+            if (usedIndices.has(i) || levelSeen.has(ch)) continue;
+
+            // Mark `ch` as tried for this slot
+            levelSeen.add(ch);
+
+            // 1. Choose: mark index `i` as used and push `ch` onto `path`
+            usedIndices.add(i);
             path.push(ch);
 
             // 2. Explore: fill the remaining positions recursively
             backtrack();
 
-            // 3. Backtrack (Un-choose): restore `path` and `seen` before trying the next char
+            // 3. Backtrack (Un-choose): restore `path` and `usedIndices` for sibling branches
             path.pop();
-            seen.delete(ch);
+            usedIndices.delete(i);
         }
     }
 
-    // Start backtracking with empty `path` and empty `seen` Set
+    // Start backtracking with empty `path` and empty `usedIndices` Set
     backtrack();
 }
 
-printAllPermutationsSet("abc");
-// abc
-// acb
-// bac
-// bca
-// cab
-// cba
+printAllPermutationsSet("aab");
+// aab
+// aba
+// baa
 
-// Time Complexity: O(N * N!) - Visits O(N!) states (scanning N characters with O(1) Set lookups) and joins/logs all N! length-N permutations at the base case.
-// Space Complexity: O(N) - `seen` Set, mutable `path` array, and recursion call stack each store at most N items.
+// Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Visits only unique states with O(1) Set lookups and joins/logs U length-N permutations.
+// Space Complexity: O(N^2) worst-case (O(N) for `usedIndices`, `path`, and call stack; up to O(N^2) across active local `levelSeen` Sets along depth N).
 ```
 
 #### 4. Backtracking + In-Place Swapping
 
 ```python
-# ALGORITHM EXPLANATION (Backtracking + In-Place Swapping):
-# ---------------------------------------------------------
-# Eliminates both the `visited` array and `seen` hash set by partitioning a mutable
-# character array `chars` at index `start`:
+# ALGORITHM EXPLANATION (Backtracking + In-Place Swapping with Duplicate Handling):
+# ---------------------------------------------------------------------------------
+# Partitions a mutable character list `chars` at index `start`:
 # - `chars[0 .. start - 1]` is the fixed prefix chosen so far.
-# - `chars[start .. n - 1]` are the remaining unused candidates.
+# - `chars[start .. n - 1]` are the remaining candidates eligible for slot `start`.
 #
-# Core Steps:
-# 1. Base Case: when `start == n`, join and print `chars`.
-# 2. Recursive Step: for each `i` from `start` to `n - 1`:
-#    - Choose: swap `chars[start]` and `chars[i]` to fix `chars[i]` at position `start`.
-#    - Explore: recurse `backtrack(start + 1)`.
-#    - Backtrack: swap `chars[start]` and `chars[i]` back to restore the array order.
+# Handling Duplicates:
+# - Inside each `backtrack(start)` call, keep a local `level_seen` set.
+# - If `chars[i]` is already in `level_seen`, we already swapped that exact
+#   character value into slot `start` — skip it to avoid duplicate permutations!
+# - No sorting is needed (and sorting alone would break once swaps rearrange the suffix).
 
 def print_all_permutations_swap(s):
     # Convert immutable string into a mutable list so we can swap characters in place
     chars = list(s)
     n = len(chars)
 
-    # `start` divides `chars` into two regions:
-    # - chars[0 .. start - 1] : already fixed prefix
-    # - chars[start .. n - 1] : remaining candidates we can place at index `start`
+    # `start` divides `chars` into fixed prefix [0 .. start - 1] and candidates [start .. n - 1]
     def backtrack(start):
-        # Base case: all indices 0 .. n - 1 are fixed -> print this permutation
+        # Base case: all indices 0 .. n - 1 are fixed -> print this unique permutation
         if start == n:
             print("".join(chars))
             return
 
-        # Try swapping every candidate from `start` through `n - 1` into slot `start`
+        # Tracks character values already placed into slot `start` at this recursion level
+        level_seen = set()
+
+        # Try swapping every distinct candidate from `start` through `n - 1` into slot `start`
         for i in range(start, n):
+            # Skip duplicate character values already tried at slot `start`
+            if chars[i] in level_seen:
+                continue
+            level_seen.add(chars[i])
+
             # 1. Choose: swap candidate chars[i] into the current `start` slot
             chars[start], chars[i] = chars[i], chars[start]
 
@@ -19072,31 +19088,28 @@ def print_all_permutations_swap(s):
             backtrack(start + 1)
 
             # 3. Backtrack (Un-choose): swap back so `chars` returns to its prior state
-            #    before trying the next candidate `i + 1`
             chars[start], chars[i] = chars[i], chars[start]
 
     # Begin fixing positions starting from index 0
     backtrack(0)
 
 
-print_all_permutations_swap("abc")
-# abc
-# acb
-# bac
-# bca
-# cba
-# cab
+print_all_permutations_swap("aab")
+# aab
+# aba
+# baa
 
-# Time Complexity: O(N * N!) - Performs O(1) in-place swaps per branch across O(N!) recursion nodes and joins/prints N! length-N permutations at the base case.
-# Space Complexity: O(N) - Uses O(N) space for the mutable `chars` list (strings are immutable in Python) plus O(N) recursion call stack; no `visited` array or `seen` set needed.
+# Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Performs O(1) swaps per unique branch and joins/prints U length-N permutations at the base case.
+# Space Complexity: O(N^2) worst-case (O(N) for `chars` list and call stack; up to O(N^2) across active local `level_seen` sets along depth N).
 ```
 
 ```javascript
 /**
- * Algorithm: Backtracking + In-Place Swapping.
- * --------------------------------------------
- * Partitions a mutable character array at `start`: elements before `start` are fixed,
- * and elements from `start` to `n - 1` are candidates swapped into position `start`.
+ * Algorithm: Backtracking + In-Place Swapping (with Duplicate Handling).
+ * ----------------------------------------------------------------------
+ * Partitions a mutable character array at `start` into fixed prefix [0 .. start - 1]
+ * and candidates [start .. n - 1]. A local `levelSeen` Set at each `start` slot skips
+ * swapping duplicate character values into the same position (no sorting required).
  */
 
 function printAllPermutationsSwap(str) {
@@ -19104,18 +19117,23 @@ function printAllPermutationsSwap(str) {
     const chars = str.split("");
     const n = chars.length;
 
-    // `start` separates the fixed prefix from the remaining candidates:
-    // - chars[0 .. start - 1] : fixed prefix chosen so far
-    // - chars[start .. n - 1] : unused candidates eligible for slot `start`
+    // `start` separates the fixed prefix from the remaining candidates
     function backtrack(start) {
-        // Base case: all positions are fixed -> join and print the permutation
+        // Base case: all positions are fixed -> join and print the unique permutation
         if (start === n) {
             console.log(chars.join(""));
             return;
         }
 
-        // Try each candidate from `start` to `n - 1` in position `start`
+        // Tracks character values already placed into slot `start` at this level
+        const levelSeen = new Set();
+
+        // Try each distinct candidate from `start` to `n - 1` in position `start`
         for (let i = start; i < n; i++) {
+            // Skip duplicate character values already tried at slot `start`
+            if (levelSeen.has(chars[i])) continue;
+            levelSeen.add(chars[i]);
+
             // 1. Choose: swap candidate chars[i] into slot `start`
             [chars[start], chars[i]] = [chars[i], chars[start]];
 
@@ -19131,16 +19149,13 @@ function printAllPermutationsSwap(str) {
     backtrack(0);
 }
 
-printAllPermutationsSwap("abc");
-// abc
-// acb
-// bac
-// bca
-// cba
-// cab
+printAllPermutationsSwap("aab");
+// aab
+// aba
+// baa
 
-// Time Complexity: O(N * N!) - Performs O(1) swaps per branch across O(N!) nodes and joins/logs N! length-N permutations at the base case.
-// Space Complexity: O(N) - O(N) for the mutable `chars` array (strings are immutable in JS) plus O(N) call stack depth; no visited array or Set required.
+// Time Complexity: O(N * U) where U <= N! is the number of unique permutations (O(N * N!) worst-case) - Performs O(1) swaps per unique branch and joins/logs U length-N permutations at the base case.
+// Space Complexity: O(N^2) worst-case (O(N) for `chars` array and call stack; up to O(N^2) across active local `levelSeen` Sets along depth N).
 ```
 
 > **Interactive animation:** `my-t40-q03`

@@ -21130,19 +21130,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
-    /* ---- my-t40-q03: Fitness Meets Variety / Permutations (Visited vs Swapping) ---- */
+    /* ---- my-t40-q03: Unique Permutations with Duplicates ("AAB") ---- */
     VIZ["my-t40-q03"] = {
-        title: "FitBit Workout Arrangements for ['R', 'Y', 'H']",
+        title: "Unique Permutations with Duplicates for 'AAB'",
         legend: [
             ["lg-act", "chosen / swapped"],
             ["lg-cmp", "used / fixed prefix"],
-            ["lg-done", "complete workout"],
+            ["lg-done", "unique permutation"],
+            ["lg-out", "duplicate skipped"],
         ],
         options: [
-            { value: "io", label: "1. Recursion — Input / Output (No Backtracking)" },
-            { value: "visited", label: "2. Backtracking + Visited Array" },
-            { value: "seen_set", label: "3. Backtracking + Seen Hash Set" },
-            { value: "swap", label: "4. Backtracking + In-Place Swapping" },
+            { value: "io", label: "1. Recursion — Input / Output (Per-Level Dedup)" },
+            { value: "visited", label: "2. Backtracking + Visited Array (Sorted Skip)" },
+            { value: "seen_set", label: "3. Backtracking + Seen Hash Set (Index + Level)" },
+            { value: "swap", label: "4. Backtracking + In-Place Swapping (Level Set)" },
         ],
         build(opt = "io") {
             const frames = [];
@@ -21151,25 +21152,34 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 const code = [
                     "def solve(inp, out):",
                     "    if len(inp) == 0: print(out); return",
+                    "    level_seen = set()",
                     "    for i in range(len(inp)):",
-                    "        next_inp = inp[:i] + inp[i + 1:]",
-                    "        next_out = out + inp[i]",
-                    "        solve(next_inp, next_out)",
+                    "        if inp[i] in level_seen: continue  # skip duplicate!",
+                    "        level_seen.add(inp[i])",
+                    "        solve(inp[:i] + inp[i+1:], out + inp[i])",
                 ];
                 const res = [];
                 const callStack = [];
 
-                const snapIO = (inp, out, pickIdx, cm, note) => {
+                const snapIO = (inp, out, pickIdx, skipIdx, levelSeen, cm, note) => {
                     const chars = inp.split("");
                     const iMarks = {};
-                    if (pickIdx !== null && pickIdx < chars.length) iMarks[pickIdx] = "is-active";
+                    const iLabels = {};
+                    if (pickIdx !== null && pickIdx < chars.length) {
+                        iMarks[pickIdx] = "is-active";
+                        iLabels[pickIdx] = `pick i=${pickIdx}`;
+                    }
+                    if (skipIdx !== null && skipIdx < chars.length) {
+                        iMarks[skipIdx] = "is-out";
+                        iLabels[skipIdx] = `dup skip`;
+                    }
                     frames.push({
                         stage: stackHTML(
-                            rowHTML("inp (remaining)", chars.length ? cellsHTML(chars, iMarks, pickIdx !== null ? { [pickIdx]: `pick i=${pickIdx}` } : {}) : chipsHTML(["∅ (empty)"], { 0: "is-done" })),
+                            rowHTML("inp (remaining)", chars.length ? cellsHTML(chars, iMarks, iLabels) : chipsHTML(["∅ (empty)"], { 0: "is-done" })),
                             panesHTML([
                                 { title: "out (built prefix)", empty: '""', items: out ? [{ text: `"${out}"`, cls: inp.length === 0 ? "is-done" : "is-act" }] : [] },
-                                { title: "Call Stack (inp, out)", stack: true, empty: "empty", items: callStack.slice().reverse().map((c, idx) => ({ text: c, cls: idx === 0 ? "is-act" : "is-cmp" })) },
-                                { title: "workouts", empty: "[]", items: res.map((w, idx) => ({ text: w, cls: idx === res.length - 1 ? "is-act" : "is-done" })) },
+                                { title: "level_seen (this call)", empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
+                                { title: "unique perms", empty: "[]", items: res.map((w, idx) => ({ text: w, cls: idx === res.length - 1 ? "is-act" : "is-done" })) },
                             ]),
                             codeHTML(code, cm)
                         ),
@@ -21177,60 +21187,68 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     });
                 };
 
-                callStack.push('solve("RYH", "")');
-                snapIO("RYH", "", null, { 0: "is-act" }, `<b>Input / Output Recursion on <code>"RYH"</code>:</b> Start with <code>inp = "RYH"</code> and <code>out = ""</code>. On each call, remove one character from <code>inp</code> and append it to <code>out</code> — no <code>visited</code> array, no <code>seen</code> set, and no backtracking undo needed!`);
+                callStack.push('solve("AAB", "")');
+                snapIO("AAB", "", null, null, [], { 0: "is-act" }, `<b>Input / Output Recursion on <code>"AAB"</code>:</b> Start with <code>inp = "AAB"</code> and <code>out = ""</code>. Each call keeps a local <code>level_seen</code> set to skip duplicate letters at the same slot — no sorting and no backtracking undo needed!`);
 
                 const run = (inp, out) => {
                     if (inp.length === 0) {
                         res.push(out);
-                        snapIO("", out, null, { 1: "is-done" }, `Base case <code>len(inp) == 0</code>: all characters placed! Print/record workout <code>"${out}"</code> (#${res.length} of 6).`);
+                        snapIO("", out, null, null, [], { 1: "is-done" }, `Base case <code>len(inp) == 0</code>: record unique permutation <code>"${out}"</code> (#${res.length} of 3)!`);
                         return;
                     }
+                    const levelSeen = [];
                     for (let i = 0; i < inp.length; i += 1) {
-                        const nextInp = inp.slice(0, i) + inp.slice(i + 1);
-                        const nextOut = out + inp[i];
-                        if (inp.length === 3 || (res.length === 0 && inp.length === 2)) {
-                            snapIO(inp, out, i, { 3: "is-act", 4: "is-act", 5: "is-cmp" }, `Pick <code>inp[${i}] = "${inp[i]}"</code>: build fresh <code>next_inp = "${nextInp}"</code> and <code>next_out = "${nextOut}"</code>, then call <code>solve("${nextInp}", "${nextOut}")</code>.`);
+                        const ch = inp[i];
+                        if (levelSeen.includes(ch)) {
+                            snapIO(inp, out, null, i, levelSeen, { 4: "is-out" }, `At <code>solve("${inp}", "${out}")</code>, <code>inp[${i}] = '${ch}'</code> is already in <code>level_seen = {${levelSeen.map((x) => `'${x}'`).join(", ")}}</code> → <b>skip duplicate branch!</b>`);
+                            continue;
                         }
+                        levelSeen.push(ch);
+                        const nextInp = inp.slice(0, i) + inp.slice(i + 1);
+                        const nextOut = out + ch;
+                        snapIO(inp, out, i, null, levelSeen, { 5: "is-cmp", 6: "is-act" }, `Pick <code>inp[${i}] = '${ch}'</code>: add to <code>level_seen</code> and recurse <code>solve("${nextInp}", "${nextOut}")</code>.`);
                         callStack.push(`solve("${nextInp}", "${nextOut}")`);
                         run(nextInp, nextOut);
                         callStack.pop();
                     }
                 };
-                run("RYH", "");
+                run("AAB", "");
                 callStack.pop();
 
-                snapIO("", "", null, { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! = 6</code> workout permutations printed cleanly using only <code>(inp, out)</code>! Zero shared state means zero undo step. Time: <code>O(N · N!)</code>, Space: <code>O(N²)</code> from per-frame string copies.`);
+                snapIO("", "", null, null, [], { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! / 2! = 3</code> unique permutations (<code>"AAB"</code>, <code>"ABA"</code>, <code>"BAA"</code>) generated with zero duplicates! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code>.`);
                 return frames;
             }
 
             if (opt === "seen_set") {
-                const nums = [1, 2, 3];
-                const seen = [];
+                const chars = ["A", "A", "B"];
+                const usedIdx = [];
                 const path = [];
                 const res = [];
                 const code = [
-                    "def dfs(path, seen):",
-                    "    if len(path) == len(nums): res.append(path[:]); return",
-                    "    for x in nums:",
-                    "        if x in seen: continue        # O(1) hash lookup",
-                    "        seen.add(x); path.append(x)",
-                    "        dfs(path, seen)",
-                    "        path.pop(); seen.remove(x)    # un-choose",
+                    "def backtrack():",
+                    "    if len(path) == n: print(''.join(path)); return",
+                    "    level_seen = set()",
+                    "    for i, ch in enumerate(s):",
+                    "        if i in used_indices or ch in level_seen: continue",
+                    "        level_seen.add(ch); used_indices.add(i); path.append(ch)",
+                    "        backtrack()",
+                    "        path.pop(); used_indices.remove(i)  # un-choose",
                 ];
-                const snapSet = (actVal, cm, note) => {
+                const snapSet = (actIdx, skipIdx, levelSeen, cm, note) => {
                     const nMarks = {};
-                    nums.forEach((v, idx) => {
-                        if (v === actVal) nMarks[idx] = "is-active";
-                        else if (seen.includes(v)) nMarks[idx] = "is-cmp";
+                    const nLabels = {};
+                    chars.forEach((v, idx) => {
+                        if (idx === actIdx) { nMarks[idx] = "is-active"; nLabels[idx] = `pick`; }
+                        else if (idx === skipIdx) { nMarks[idx] = "is-out"; nLabels[idx] = `dup skip`; }
+                        else if (usedIdx.includes(idx)) { nMarks[idx] = "is-cmp"; nLabels[idx] = `used`; }
                     });
                     frames.push({
                         stage: stackHTML(
-                            rowHTML("nums", cellsHTML(nums, nMarks)),
+                            rowHTML("s (indices 0,1,2)", cellsHTML(chars, nMarks, nLabels)),
                             panesHTML([
-                                { title: "seen (Hash Set — O(1) lookup)", empty: "∅", items: seen.map((v) => ({ text: String(v), cls: v === actVal ? "is-act" : "is-cmp" })) },
-                                { title: "path (current permutation)", empty: "[]", items: path.map((v, k) => ({ text: String(v), cls: k === path.length - 1 ? "is-act" : "is-done" })) },
-                                { title: "permutations", empty: "[]", items: res.map((r, k) => ({ text: r, cls: k === res.length - 1 ? "is-act" : "is-done" })) },
+                                { title: "used_indices (path)", empty: "∅", items: usedIdx.map((i) => ({ text: `${i}('${chars[i]}')`, cls: i === actIdx ? "is-act" : "is-cmp" })) },
+                                { title: "level_seen (this slot)", empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
+                                { title: "unique perms", empty: "[]", items: res.map((r, k) => ({ text: r, cls: k === res.length - 1 ? "is-act" : "is-done" })) },
                             ]),
                             codeHTML(code, cm)
                         ),
@@ -21238,185 +21256,213 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     });
                 };
 
-                snapSet(null, { 0: "is-act" }, `<b>Backtracking + Seen Set on <code>nums = [1, 2, 3]</code>:</b> Instead of indexing a boolean <code>visited[i]</code> array, store chosen distinct values directly in a hash set <code>seen</code> for <code>O(1)</code> average membership checks.`);
+                snapSet(null, null, [], { 0: "is-act" }, `<b>Backtracking + Seen Hash Set on <code>"AAB"</code>:</b> Track active positions in <code>used_indices</code> (so both <code>'A'</code>s at index <code>0</code> and <code>1</code> can appear in <code>"AAB"</code>) and deduplicate sibling branches with local <code>level_seen</code>!`);
 
                 const run = () => {
                     if (path.length === 3) {
-                        res.push(`[${path.join(",")}]`);
-                        snapSet(null, { 1: "is-done" }, `<code>len(path) == 3</code>: record permutation <code>[${path.join(", ")}]</code> (#${res.length} of 6)!`);
+                        const w = path.join("");
+                        res.push(w);
+                        snapSet(null, null, [], { 1: "is-done" }, `<code>len(path) == 3</code>: record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`);
                         return;
                     }
-                    for (const x of nums) {
-                        if (seen.includes(x)) continue;
-                        seen.push(x);
-                        path.push(x);
-                        if (path.length === 1 || (res.length === 0 && path.length === 2)) {
-                            snapSet(x, { 3: "is-cmp", 4: "is-act" }, `<code>${x} not in seen</code> → <code>seen.add(${x})</code>, append to <code>path = [${path.join(", ")}]</code>, and recurse.`);
+                    const levelSeen = [];
+                    for (let i = 0; i < chars.length; i += 1) {
+                        const ch = chars[i];
+                        if (usedIdx.includes(i)) continue;
+                        if (levelSeen.includes(ch)) {
+                            snapSet(null, i, levelSeen, { 4: "is-out" }, `At <code>path = "${path.join("")}"</code>, <code>s[${i}] = '${ch}'</code> is already in <code>level_seen</code> → <b>skip duplicate branch!</b>`);
+                            continue;
+                        }
+                        levelSeen.push(ch);
+                        usedIdx.push(i);
+                        path.push(ch);
+                        if (path.length <= 2) {
+                            snapSet(i, null, levelSeen, { 5: "is-act", 6: "is-cmp" }, `Choose <code>i = ${i} ('${ch}')</code>: add to <code>level_seen</code> &amp; <code>used_indices</code>, <code>path = "${path.join("")}"</code>, recurse.`);
                         }
                         run();
                         path.pop();
-                        seen.splice(seen.indexOf(x), 1);
-                        if (path.length === 0 && x < 3) {
-                            snapSet(null, { 6: "is-act" }, `Backtrack to root: <code>path.pop()</code> and <code>seen.remove(${x})</code> so <code>${x}</code> can be placed in later positions.`);
-                        }
+                        usedIdx.splice(usedIdx.indexOf(i), 1);
                     }
                 };
                 run();
 
-                snapSet(null, { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! = 6</code> permutations generated cleanly using <code>O(1)</code> hash-set membership tests! Time: <code>O(N · N!)</code>, Auxiliary Space: <code>O(N)</code> for <code>seen</code> + call stack.`);
+                snapSet(null, null, [], { 1: "is-done" }, `<b>Conclusion.</b> All <code>3</code> unique permutations generated in <code>O(1)</code> hash-set lookups with zero sorting! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`);
                 return frames;
             }
 
             if (opt === "swap") {
                 const code = [
-                    "def backtrack(first=0):",
-                    "    if first == n: result.append(arr[:]); return",
-                    "    for i in range(first, n):",
-                    "        arr[first], arr[i] = arr[i], arr[first]  # choose",
-                    "        backtrack(first + 1)",
-                    "        arr[first], arr[i] = arr[i], arr[first]  # unswap",
+                    "def backtrack(start=0):",
+                    "    if start == n: print(''.join(chars)); return",
+                    "    level_seen = set()",
+                    "    for i in range(start, n):",
+                    "        if chars[i] in level_seen: continue  # skip dup!",
+                    "        level_seen.add(chars[i])",
+                    "        chars[start], chars[i] = chars[i], chars[start]",
+                    "        backtrack(start + 1)",
+                    "        chars[start], chars[i] = chars[i], chars[start]",
                 ];
-                const arr = ["R", "Y", "H"];
+                const arr = ["A", "A", "B"];
                 const res = [];
                 frames.push({
                     stage: stackHTML(
-                        rowHTML("arr", cellsHTML(arr)),
-                        rowHTML("workouts", chipsHTML([])),
+                        rowHTML("chars", cellsHTML(arr)),
+                        panesHTML([
+                            { title: "level_seen (at start)", empty: "∅", items: [] },
+                            { title: "unique perms", empty: "[]", items: [] },
+                        ]),
                         codeHTML(code, { 0: "is-act" })
                     ),
-                    note: `FitBit exercises <code>["R", "Y", "H"]</code> (Run, Yoga, HIIT). In-place swapping fixes slot <code>first</code> by swapping each candidate <code>arr[i]</code> (<code>i ≥ first</code>) into <code>arr[first]</code>, eliminating the <code>visited</code> array!`,
+                    note: `<b>In-Place Swapping on <code>["A", "A", "B"]</code>:</b> Partition at <code>start</code> and keep a local <code>level_seen</code> set so we never swap the same character value into slot <code>start</code> twice!`,
                 });
 
-                const bt = (first) => {
-                    if (first === 3) {
+                const bt = (start) => {
+                    if (start === 3) {
                         const w = arr.join("");
                         res.push(w);
-                        const rMarks = {};
-                        res.forEach((_, k) => { rMarks[k] = k === res.length - 1 ? "is-act" : "is-done"; });
                         frames.push({
                             stage: stackHTML(
-                                rowHTML("arr", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "fixed", 1: "fixed", 2: "fixed" })),
-                                rowHTML("workouts", chipsHTML(res, rMarks)),
+                                rowHTML("chars", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "fixed", 1: "fixed", 2: "fixed" })),
+                                panesHTML([
+                                    { title: "level_seen (at start)", empty: "∅", items: [] },
+                                    { title: "unique perms", empty: "[]", items: res.map((x, k) => ({ text: x, cls: k === res.length - 1 ? "is-act" : "is-done" })) },
+                                ]),
                                 codeHTML(code, { 1: "is-done" })
                             ),
-                            note: `<code>first == 3</code>: all slots fixed → record workout <code>"${w}"</code> (#${res.length} of 6)!`,
+                            note: `<code>start == 3</code>: all slots fixed → record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`,
                         });
                         return;
                     }
-                    for (let i = first; i < 3; i += 1) {
-                        [arr[first], arr[i]] = [arr[i], arr[first]];
-                        if (first === 0 || (first === 1 && i === 2)) {
+                    const levelSeen = [];
+                    for (let i = start; i < 3; i += 1) {
+                        if (levelSeen.includes(arr[i])) {
                             const marks = {};
-                            for (let p = 0; p < first; p += 1) marks[p] = "is-cmp";
-                            marks[first] = "is-active";
-                            if (i !== first) marks[i] = "is-active";
+                            for (let p = 0; p < start; p += 1) marks[p] = "is-cmp";
+                            marks[i] = "is-out";
                             frames.push({
                                 stage: stackHTML(
-                                    rowHTML("arr", cellsHTML(arr, marks, i === first ? { [first]: `f=${first}` } : { [first]: `f=${first}`, [i]: `i=${i}` })),
-                                    rowHTML("workouts", chipsHTML(res)),
-                                    codeHTML(code, { 3: "is-act", 4: "is-cmp" })
+                                    rowHTML("chars", cellsHTML(arr, marks, { [start]: `start=${start}`, [i]: `dup skip` })),
+                                    panesHTML([
+                                        { title: `level_seen (start=${start})`, empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
+                                        { title: "unique perms", empty: "[]", items: res.map((x) => ({ text: x, cls: "is-done" })) },
+                                    ]),
+                                    codeHTML(code, { 4: "is-out" })
                                 ),
-                                note: i === first
-                                    ? `Depth <code>first = ${first}</code>: keep <code>"${arr[first]}"</code> at slot <code>${first}</code> (self-swap <code>i = ${i}</code>) and recurse.`
-                                    : `Depth <code>first = ${first}</code>: swap <code>arr[${first}] ↔ arr[${i}]</code> to place <code>"${arr[first]}"</code> at slot <code>${first}</code>, then recurse.`,
+                                note: `At <code>start = ${start}</code>, candidate <code>chars[${i}] = '${arr[i]}'</code> is already in <code>level_seen</code> → <b>skip duplicate swap!</b>`,
                             });
+                            continue;
                         }
-                        bt(first + 1);
-                        [arr[first], arr[i]] = [arr[i], arr[first]];
-                        if (first === 0 && i > 0) {
+                        levelSeen.push(arr[i]);
+                        [arr[start], arr[i]] = [arr[i], arr[start]];
+                        if (start <= 1) {
+                            const marks = {};
+                            for (let p = 0; p < start; p += 1) marks[p] = "is-cmp";
+                            marks[start] = "is-active";
+                            if (i !== start) marks[i] = "is-active";
                             frames.push({
                                 stage: stackHTML(
-                                    rowHTML("arr", cellsHTML(arr, { [first]: "is-cmp", [i]: "is-cmp" }, { [first]: "restored", [i]: "restored" })),
-                                    rowHTML("workouts", chipsHTML(res)),
-                                    codeHTML(code, { 5: "is-act" })
+                                    rowHTML("chars", cellsHTML(arr, marks, i === start ? { [start]: `s=${start}` } : { [start]: `s=${start}`, [i]: `i=${i}` })),
+                                    panesHTML([
+                                        { title: `level_seen (start=${start})`, empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
+                                        { title: "unique perms", empty: "[]", items: res.map((x) => ({ text: x, cls: "is-done" })) },
+                                    ]),
+                                    codeHTML(code, { 5: "is-cmp", 6: "is-act", 7: "is-cmp" })
                                 ),
-                                note: `Backtrack at <code>first = 0</code>: revert swap <code>arr[0] ↔ arr[${i}]</code>, restoring <code>[${arr.join(", ")}]</code> cleanly!`,
+                                note: i === start
+                                    ? `Depth <code>start = ${start}</code>: keep <code>'${arr[start]}'</code> at slot <code>${start}</code>, add to <code>level_seen</code>, and recurse.`
+                                    : `Depth <code>start = ${start}</code>: swap <code>chars[${start}] ↔ chars[${i}]</code> to place <code>'${arr[start]}'</code> at slot <code>${start}</code>, then recurse.`,
                             });
                         }
+                        bt(start + 1);
+                        [arr[start], arr[i]] = [arr[i], arr[start]];
                     }
                 };
                 bt(0);
 
-                const allDone = {};
-                res.forEach((_, k) => { allDone[k] = "is-done"; });
                 frames.push({
                     stage: stackHTML(
-                        rowHTML("arr", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" })),
-                        rowHTML("workouts", chipsHTML(res, allDone)),
+                        rowHTML("chars", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" })),
+                        panesHTML([
+                            { title: "level_seen", empty: "∅", items: [] },
+                            { title: "unique perms", empty: "[]", items: res.map((x) => ({ text: x, cls: "is-done" })) },
+                        ]),
                         codeHTML(code, { 1: "is-done" })
                     ),
-                    note: `<b>Conclusion.</b> All <code>3! = 6</code> FitBit workout arrangements generated in-place with zero extra boolean array! Time: <code>O(N · N!)</code>, Auxiliary Space: <code>O(N)</code> recursion stack.`,
+                    note: `<b>Conclusion.</b> All <code>3</code> unique permutations generated via in-place swapping + per-level <code>level_seen</code> without sorting! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`,
                 });
                 return frames;
             }
 
-            // Default: Visited Array DFS
-            const acts = ["R", "Y", "H"];
+            // Default: Visited Array DFS (Sorted + Duplicate Skip)
+            const acts = ["A", "A", "B"];
             const visited = [false, false, false];
             const curr = [];
             const res = [];
             const code = [
+                "chars = sorted(s)  # group duplicates adjacent",
                 "def backtrack(current):",
-                "    if len(current) == n: result.append(current[:]); return",
+                "    if len(current) == n: print(current); return",
                 "    for i in range(n):",
-                "        if not visited[i]:",
-                "            visited[i] = True; current.append(A[i])",
-                "            backtrack(current)",
-                "            current.pop(); visited[i] = False",
+                "        if visited[i]: continue",
+                "        if i > 0 and chars[i] == chars[i-1] and not visited[i-1]: continue",
+                "        visited[i] = True; backtrack(current + chars[i]); visited[i] = False",
             ];
 
-            const renderVisited = (actIdx, codeMarks, note) => {
+            const renderVisited = (actIdx, skipIdx, codeMarks, note) => {
                 const aMarks = {};
                 const vMarks = {};
+                const aLabels = {};
                 visited.forEach((v, i) => {
                     if (i === actIdx) {
                         aMarks[i] = "is-active";
                         vMarks[i] = "is-active";
+                        aLabels[i] = "pick";
+                    } else if (i === skipIdx) {
+                        aMarks[i] = "is-out";
+                        vMarks[i] = "is-out";
+                        aLabels[i] = "dup skip";
                     } else if (v) {
                         aMarks[i] = "is-cmp";
                         vMarks[i] = "is-cmp";
                     }
                 });
-                const slots = [curr[0] || "·", curr[1] || "·", curr[2] || "·"];
-                const sMarks = {};
-                curr.forEach((_, i) => { sMarks[i] = i === curr.length - 1 ? "is-active" : "is-done"; });
                 const rMarks = {};
                 res.forEach((_, i) => { rMarks[i] = i === res.length - 1 ? "is-act" : "is-done"; });
                 frames.push({
                     stage: stackHTML(
-                        rowHTML("A", cellsHTML(acts, aMarks)),
+                        rowHTML("chars (sorted)", cellsHTML(acts, aMarks, aLabels)),
                         rowHTML("visited", cellsHTML(visited.map((v) => (v ? "T" : "F")), vMarks)),
-                        rowHTML("current", cellsHTML(slots, sMarks)),
-                        rowHTML("result", chipsHTML(res, rMarks)),
+                        rowHTML("current", chipsHTML(curr.length ? [curr.join("")] : ['""'], { 0: curr.length === 3 ? "is-done" : "is-act" })),
+                        rowHTML("unique perms", chipsHTML(res, rMarks)),
                         codeHTML(code, codeMarks)
                     ),
                     note,
                 });
             };
 
-            renderVisited(-1, { 0: "is-act" }, `Start with <code>A = ["R", "Y", "H"]</code> (Run, Yoga, HIIT) and <code>visited = [F, F, F]</code>. At each slot, scan all indices <code>0..2</code> and pick any unvisited exercise.`);
+            renderVisited(null, null, { 0: "is-act" }, `<b>Visited Array DFS on sorted <code>["A", "A", "B"]</code>:</b> Sorting puts identical letters next to each other so <code>chars[i] == chars[i - 1] and not visited[i - 1]</code> cleanly skips duplicate sibling branches!`);
 
             const dfs = () => {
                 if (curr.length === 3) {
                     const w = curr.join("");
                     res.push(w);
-                    renderVisited(-1, { 1: "is-done" }, `<code>len(current) == 3</code>: all exercises placed → save workout <code>"${w}"</code> (#${res.length} of 6)!`);
+                    renderVisited(null, null, { 2: "is-done" }, `<code>len(current) == 3</code>: record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`);
                     return;
                 }
                 for (let i = 0; i < 3; i += 1) {
-                    if (!visited[i]) {
-                        visited[i] = true;
-                        curr.push(acts[i]);
-                        if (curr.length === 1 || (res.length === 0 && curr.length === 2)) {
-                            renderVisited(i, { 3: "is-cmp", 4: "is-act" }, `Choose unused <code>A[${i}] = "${acts[i]}"</code>: set <code>visited[${i}] = True</code>, append to <code>current = [${curr.join(", ")}]</code>, and recurse.`);
-                        }
-                        dfs();
-                        curr.pop();
-                        visited[i] = false;
-                        if (curr.length === 0 && i < 2) {
-                            renderVisited(-1, { 6: "is-act" }, `Backtrack to root: pop <code>"${acts[i]}"</code> and reset <code>visited[${i}] = False</code> so <code>"${acts[i]}"</code> can be used in later positions on sibling branches.`);
-                        }
+                    if (visited[i]) continue;
+                    if (i > 0 && acts[i] === acts[i - 1] && !visited[i - 1]) {
+                        renderVisited(null, i, { 5: "is-out" }, `At <code>current = "${curr.join("")}"</code>, <code>chars[${i}] == chars[${i - 1}] == 'A'</code> and <code>visited[${i - 1}] == False</code> → earlier <code>'A'</code> already explored this slot, <b>skip!</b>`);
+                        continue;
                     }
+                    visited[i] = true;
+                    curr.push(acts[i]);
+                    if (curr.length <= 2) {
+                        renderVisited(i, null, { 6: "is-act" }, `Choose <code>chars[${i}] = '${acts[i]}'</code>: set <code>visited[${i}] = True</code>, <code>current = "${curr.join("")}"</code>, and recurse.`);
+                    }
+                    dfs();
+                    curr.pop();
+                    visited[i] = false;
                 }
             };
             dfs();
@@ -21425,17 +21471,16 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             res.forEach((_, i) => { allDone[i] = "is-done"; });
             frames.push({
                 stage: stackHTML(
-                    rowHTML("A", cellsHTML(acts, { 0: "is-done", 1: "is-done", 2: "is-done" })),
+                    rowHTML("chars (sorted)", cellsHTML(acts, { 0: "is-done", 1: "is-done", 2: "is-done" })),
                     rowHTML("visited", cellsHTML(["F", "F", "F"])),
-                    rowHTML("result", chipsHTML(res, allDone)),
-                    codeHTML(code, { 1: "is-done" })
+                    rowHTML("unique perms", chipsHTML(res, allDone)),
+                    codeHTML(code, { 2: "is-done" })
                 ),
-                note: `<b>Conclusion.</b> Generated all <code>3! = 6</code> unique workout sequences in lexicographic input order! Time: <code>O(N · N!)</code>, Space: <code>O(N)</code> for <code>visited</code>, <code>current</code>, and recursion depth.`,
+                note: `<b>Conclusion.</b> Generated all <code>3! / 2! = 3</code> unique permutations in sorted order (<code>"AAB"</code>, <code>"ABA"</code>, <code>"BAA"</code>)! Time: <code>O(N log N + N · U)</code>, Space: <code>O(N)</code> auxiliary (with mutable buffer).`,
             });
             return frames;
         },
     };
-
     /* ======================================================================
        Topic 41 — Linked List, Sorting and Fast + Slow Pointer (my-t41-q01 .. q04)
        ====================================================================== */
