@@ -427,7 +427,7 @@
             const snap = (inp, out, cm, note) => {
                 frames.push({
                     stage: stackHTML(
-                        rowHTML("inp (undecided)", inp.length ? cellsHTML(inp, { 0: "is-active" }, { 0: "decide" }) : cellsHTML(["∅"], { 0: "is-done" }, { 0: "empty" })),
+                        inp.length ? cellsHTML(inp, { 0: "is-active" }, { 0: "decide" }) : cellsHTML(["∅"], { 0: "is-done" }, { 0: "empty" }),
                         panesHTML([
                             { title: "out (subset so far)", items: [{ text: `[${out.join(", ")}]`, cls: inp.length === 0 ? "is-done" : "is-act" }] },
                             { title: "Call Stack", stack: true, empty: "empty", items: stk.slice().reverse().map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
