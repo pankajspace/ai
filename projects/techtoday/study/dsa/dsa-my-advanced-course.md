@@ -127,7 +127,7 @@ Complexity, arrays, prefix sums, carry forward, sliding window, sorting basics, 
 
 1. Count factors of a number
 
-#### Square-Root Factor Pairing
+#### 1. Square-Root Factor Pairing
 
 ```python
 
@@ -205,7 +205,7 @@ function countFactors(A) {
 
 2. Prime Number Check, Prime Number is a number which has exactly 2 factors. 1 and the number itself.
 
-#### Factor Count Check
+#### 1. Factor Count Check
 
 ```python
 
@@ -272,7 +272,7 @@ function isPrime(N) {
 
 1. Count factors of a number
 
-#### Square-Root Factor Pairing
+#### 1. Square-Root Factor Pairing
 
 ```python
 
@@ -376,7 +376,7 @@ function countFactors(N) {
 
 2. Prime Number Check, Prime Number is a number which has exactly 2 factors. 1 and the number itself.
 
-#### Factor Count Check
+#### 1. Factor Count Check
 
 ```python
 
@@ -441,7 +441,7 @@ function isPrime(N) {
 
 1. Find Perfect Number, Perfect Number is a positive integer which is equal to the sum of its proper positive divisors.
 
-#### Solution — Is Perfect
+#### 1. Solution — Is Perfect
 
 ```python
 
@@ -547,7 +547,7 @@ function isPerfect(A) {
 
 2. Count Prime Numbers below given number
 
-#### Trial Division per Number
+#### 1. Trial Division per Number
 
 ```python
 
@@ -733,7 +733,7 @@ Space complexity measures how an algorithm's memory usage scales with input size
 
 1. Reversing an array involves swapping elements from the start and end.
 
-#### In-Place Two-Pointer Swap
+#### 1. In-Place Two-Pointer Swap
 
 ```python
 
@@ -809,7 +809,7 @@ function reverse(Arr, start, end){
 
 2. Rotating an array involves reversing segments of the array.
 
-#### Three-Step Array Reversal
+#### 1. Three-Step Array Reversal
 
 ```python
 
@@ -904,7 +904,7 @@ function rotateArray(A, B) {
 
 1. Good Pair / Check if pair of elements have given sum exists in the array
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -983,7 +983,7 @@ function goodPair(A, B) {
 
 2. Reverse Array in a Range
 
-#### Solution — Reverse
+#### 1. Solution — Reverse
 
 ```python
 
@@ -1064,7 +1064,7 @@ function reverse(A, B, C) {
 
 3. Array Rotation
 
-#### Solution — Rotate
+#### 1. Solution — Rotate
 
 ```python
 
@@ -1158,7 +1158,7 @@ function rotate(A, B) {
 
 4. Sum of Max & Min in an Array
 
-#### Solution — Sum Max Min
+#### 1. Solution — Sum Max Min
 
 ```python
 
@@ -1243,7 +1243,7 @@ function sumMaxMin(A) {
 
 1. Linear Search - Multiple Occurrences / Count of occurrences of an element in an array
 
-#### Solution — Count Occrrences
+#### 1. Solution — Count Occrrences
 
 ```python
 
@@ -1314,7 +1314,7 @@ function countOccrrences(A, B) {
 
 2. Time to Equality. Find minimum time to make all elements equal by incrementing elements by 1
 
-#### Solution — Time To Equality
+#### 1. Solution — Time To Equality
 
 ```python
 
@@ -1397,7 +1397,7 @@ function timeToEquality(A) {
 
 3. Count of elements in an Array which have at least one element greater than itself
 
-#### Solution — Count Greater
+#### 1. Solution — Count Greater
 
 ```python
 
@@ -1480,7 +1480,7 @@ function countGreater(A) {
 
 4. Find Second Largest Element in an Array
 
-#### Solution — Find Second Largest
+#### 1. Solution — Find Second Largest
 
 ```python
 
@@ -1585,7 +1585,7 @@ function findSecondLargest(A) {
 
 1. Create a prefix sum array.
 
-#### Prefix Sum Construction
+#### 1. Prefix Sum Construction
 
 ```python
 
@@ -1653,7 +1653,7 @@ function createPrefixSumArray(A) {
 
 2. Create a prefix sum array to calculate the sum of elements in a given range.
 
-#### Solution — Create Prefix Sum Array Alt
+#### 1. Solution — Create Prefix Sum Array Alt
 
 ```python
 
@@ -1743,7 +1743,7 @@ function createPrefixSumArrayAlt(A) {
 
 3. Create a prefix sum array to calculate the sum of even indexed elements in a given range.
 
-#### Solution — Prefix Sum Even
+#### 1. Solution — Prefix Sum Even
 
 ```python
 
@@ -1832,7 +1832,7 @@ function prefixSumEven(A, Q) {
 
 4. Create a prefix sum array to calculate the sum of odd indexed elements in a given range.
 
-#### Solution — Prefix Sum Odd
+#### 1. Solution — Prefix Sum Odd
 
 ```python
 
@@ -1921,7 +1921,7 @@ function prefixSumOdd(A, Q) {
 
 5. Find the number of special indices in an array. Special indices are indices such that removing an element at that index makes the sum of even indexed elements equal to the sum of odd indexed elements.
 
-#### Solution — Count Special Indices Optimized
+#### 1. Solution — Count Special Indices Optimized
 
 ```python
 
@@ -2167,7 +2167,7 @@ function countSpecialIndicesOptimized(A) {
 
 1. Range Sum Query / Sum of elements in a given range.
 
-#### Solution — Prefix Sum
+#### 1. Solution — Prefix Sum
 
 ```python
 
@@ -2263,7 +2263,7 @@ function prefixSum(A, Q) {
 
 2. Find the number of special indices in an array. Special indices are indices such that removing an element at that index makes the sum of even indexed elements equal to the sum of odd indexed elements.
 
-#### Solution — Prefix Sum Even
+#### 1. Solution — Prefix Sum Even
 
 ```python
 
@@ -2352,7 +2352,7 @@ function prefixSumEven(A, Q) {
 
 3. In place prefix sum.
 
-#### In-Place Prefix Sum
+#### 1. In-Place Prefix Sum
 
 ```python
 
@@ -2419,7 +2419,7 @@ function inPlacePrefixSum(A) {
 
 1. Equilibrium index of an array. Sum of elements at lower indexes is equal to the sum of elements at higher indexes.
 
-#### Solution — Equilibrium Index Prefix Sum
+#### 1. Solution — Equilibrium Index Prefix Sum
 
 ```python
 
@@ -2522,7 +2522,7 @@ Carry forward allows computing properties of subarrays or pairs in a single line
 
 1. Count of pairs of two given characters in an array
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -2601,7 +2601,7 @@ function countOfPairs(A) {
 
 2. Print elements of the subarray that starts from the start index and ends at the end index
 
-#### Simple iteration
+#### 1. Simple iteration
 
 ```python
 
@@ -2658,7 +2658,7 @@ printSubarray([1, 2, 3, 4, 5], 1, 3); // 2, 3, 4
 
 3. Print all possible subarrays of the array. No optimised solution available
 
-#### Brute Force
+#### 1. Brute Force
 
 ```python
 
@@ -2736,7 +2736,7 @@ function printAllSubarrays(A) {
 
 4. Smallest subarray containing min and max elements
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -2862,7 +2862,7 @@ function smallestSubarrayContainingMinMax(A) {
 
 5. Best Time to Buy and Sell Stocks 1
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -3034,7 +3034,7 @@ function maxProfit(A) {
 
 1. Closest MinMax Subarray / Smallest subarray containing min and max elements
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -3160,7 +3160,7 @@ function smallestSubarrayContainingMinMax(A) {
 
 2. Subarray in a given range
 
-#### Simple iteration
+#### 1. Simple iteration
 
 ```python
 
@@ -3240,7 +3240,7 @@ function subarrayInRange(A, B, C) {
 
 3. Generate all subarrays
 
-#### Brute Force
+#### 1. Brute Force
 
 ```python
 
@@ -3318,7 +3318,7 @@ function printAllSubarrays(A) {
 
 4. Special Subsequence "AG" / Count of pairs of two given characters in an array
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -3396,7 +3396,7 @@ function countOfPairs(A) {
 
 1. Pick from both sides in given no of operations, maximize the picked elements sum
 
-#### Carry Forward (Prefix + Suffix) | Sliding window Fixed
+#### 1. Carry Forward (Prefix + Suffix) | Sliding window Fixed
 
 ```python
 
@@ -3528,7 +3528,7 @@ const B2 = 4;
 
 2. Leaders in an array. An element is a leader if it is strictly greater than all the elements to its right side
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -3612,7 +3612,7 @@ function findLeaders(A) {
 
 3. Best Time to Buy and Sell Stocks 1 / Maximum profit
 
-#### Carry Forward technique
+#### 1. Carry Forward technique
 
 ```python
 
@@ -3756,7 +3756,7 @@ Subarray [3..6] : [7, -9, 4, 3]         ──> Subarray Sum = 2 + 3  =  5  (Tot
 Subarray [3..7] : [7, -9, 4, 3, -2]     ──> Subarray Sum = 5 + -2 =  3  (Total: 15)
 ```
 
-#### Carry Forward Technique
+#### 1. Carry Forward Technique
 
 ```python
 
@@ -3857,7 +3857,7 @@ A[2] = -1  ──> -1 * (2 + 1) * (3 - 2) = -1 * 3 * 1 =  -3
                                Total Sum of Subarrays =  47
 ```
 
-#### Solution — Sum Of All Subarrays
+#### 1. Solution — Sum Of All Subarrays
 
 ```python
 
@@ -3925,7 +3925,7 @@ function sumOfAllSubarrays(A) {
 
 3. Print and Count all Subarrays of given length K
 
-#### While Loop
+#### 1. While Loop
 
 ```python
 
@@ -4014,7 +4014,7 @@ function countSubarraysOfLengthK(A, K) {
    2. **Prefix Sum**: Time $O(N)$, Auxiliary Space $O(N)$
    3. **Sliding Window Fixed**: Time $O(N)$, Auxiliary Space $O(1)$
 
-#### Fixed-Size Sliding Window
+#### 1. Fixed-Size Sliding Window
 
 ```python
 
@@ -4093,7 +4093,7 @@ function maxSubarraySum(A, K) {
 
 5. Count of subarrays with sum less than or equal to given sum. All numbers are positive
 
-#### Sliding Window Dynamic / Two Pointers
+#### 1. Sliding Window Dynamic / Two Pointers
 
 ```python
 
@@ -4218,7 +4218,7 @@ const target2 = 10;
 
 1. Maximum Subarray Sum less than or equal to given sum
 
-#### Brute Force | Sliding Window Dynamic
+#### 1. Brute Force | Sliding Window Dynamic
 
 ```python
 
@@ -4361,7 +4361,7 @@ A[2] = -1  ──> -1 * (2 + 1) * (3 - 2) = -1 * 3 * 1 =  -3
                                Total Sum of Subarrays =  47
 ```
 
-#### Contribution technique
+#### 1. Contribution technique
 
 ```python
 
@@ -4433,7 +4433,7 @@ function sumOfAllSubarraysSums(A) {
 
 3. Subarray with given sum and length
 
-#### Sliding Window Fixed
+#### 1. Sliding Window Fixed
 
 ```python
 
@@ -4535,7 +4535,7 @@ function subarrayWithGivenSum(arr, subarrayLength, targetSum) {
 
 1. Good Subarrays
 
-#### Brute Force (Carry forward technique) | Fenwick Tree (BIT) + Coordinate Compression
+#### 1. Brute Force (Carry forward technique) | Fenwick Tree (BIT) + Coordinate Compression
 
 ```python
 
@@ -4788,7 +4788,7 @@ const B4 = 65;
 
 2. Subarray with least average
 
-#### Sliding Window Fixed
+#### 1. Sliding Window Fixed
 
 ```python
 
@@ -4908,7 +4908,7 @@ function subarrayWithLeastAverage(A, B) {
 
 3. Counting Subarrays with Sum Less Than given Number
 
-#### Brute Force (Carry forward technique) | Sliding Window Dynamic / Two Pointers
+#### 1. Brute Force (Carry forward technique) | Sliding Window Dynamic / Two Pointers
 
 ```python
 
@@ -5114,7 +5114,7 @@ Assign the largest values to the smallest multipliers!
 => Strategy: Sort the array in DESCENDING order!
 ```
 
-#### Sorting & Contribution | Sorting & Prefix sum
+#### 1. Sorting & Contribution | Sorting & Prefix sum
 
 ```python
 
@@ -5180,7 +5180,7 @@ function minCostToEmptyArray(arr) {
 
 2. Find count of Noble Integers
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -5246,7 +5246,7 @@ function countNobleIntegers(arr) {
 
 3. Find count of Nobel integers (Not Distinct)
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -5329,7 +5329,7 @@ function countNobleIntegers(arr) {
 
 4. Selection Sort
 
-#### Solution — Selection Sort
+#### 1. Solution — Selection Sort
 
 ```python
 
@@ -5424,7 +5424,7 @@ function selectionSort(arr) {
 
 5. Insertion Sort
 
-#### Solution — Insertion Sort
+#### 1. Solution — Insertion Sort
 
 ```python
 
@@ -5514,7 +5514,7 @@ function insertionSort(arr) {
 
 6. Bubble Sort
 
-#### Solution — Bubble Sort
+#### 1. Solution — Bubble Sort
 
 ```python
 
@@ -5646,7 +5646,7 @@ Assign the largest values to the smallest multipliers!
 => Strategy: Sort the array in DESCENDING order!
 ```
 
-#### Sorting & contribution
+#### 1. Sorting & contribution
 
 ```python
 
@@ -5712,7 +5712,7 @@ function minCostToEmptyArray(arr) {
 
 2. Nobel number in an array
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -5792,7 +5792,7 @@ function nobelNumber(A) {
 
 3. Kth smallest element
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -5848,7 +5848,7 @@ function kthSmallestElement(A, B) {
 
 1. Check Arithmetic Progression
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -5924,7 +5924,7 @@ function checkArithmeticProgression(A) {
 
 1. Creating and printing a 2D Array
 
-#### Nested Loops Matrix Traversal
+#### 1. Nested Loops Matrix Traversal
 
 ```python
 
@@ -5996,7 +5996,7 @@ for (let i = 0; i < rows; i++) {
 
 2. Given a matrix print row-wise sum
 
-#### Row-Major Traversal
+#### 1. Row-Major Traversal
 
 ```python
 
@@ -6073,7 +6073,7 @@ function rowWiseSum(arr) {
 
 3. Given a matrix print col-wise sum
 
-#### Column-Major Traversal
+#### 1. Column-Major Traversal
 
 ```python
 
@@ -6149,7 +6149,7 @@ function colWiseSum(arr) {
 
 4. Given a square matrix print principal diagonal
 
-#### Single-Loop Diagonal Traversal
+#### 1. Single-Loop Diagonal Traversal
 
 ```python
 
@@ -6213,7 +6213,7 @@ function printMainDiagonal(arr){
 
 5. Given a square matrix print anti-diagonal
 
-#### Two-Pointer Anti-Diagonal Traversal
+#### 1. Two-Pointer Anti-Diagonal Traversal
 
 ```python
 
@@ -6304,7 +6304,7 @@ const matrix = [
 
 6. Print all anti-diagonals in a rec matrix (right to left)
 
-#### Top-Row & Right-Column Anti-Diagonals
+#### 1. Top-Row & Right-Column Anti-Diagonals
 
 ```python
 
@@ -6427,7 +6427,7 @@ const matrix2 = [
 
 7. Transpose of a square matrix
 
-#### Solution — Transpose
+#### 1. Solution — Transpose
 
 ```python
 
@@ -6521,7 +6521,7 @@ const matrix = [
 
 8. Rotate a matrix to 90 degree clockwise
 
-#### Solution — Rotate Matrix
+#### 1. Solution — Rotate Matrix
 
 ```python
 
@@ -6630,7 +6630,7 @@ const matrix = [
 
 9. Sum of main diagonal elements of a matrix
 
-#### Solution — Main Diagonal Sum
+#### 1. Solution — Main Diagonal Sum
 
 ```python
 
@@ -6707,7 +6707,7 @@ console.log(mainDiagonalSum([
 
 1. Column Sum
 
-#### Solution — Col Wise Sum
+#### 1. Solution — Col Wise Sum
 
 ```python
 
@@ -6777,7 +6777,7 @@ function colWiseSum(arr) {
 
 2. Main Diagonal Sum
 
-#### Solution — Print Main Diagonal
+#### 1. Solution — Print Main Diagonal
 
 ```python
 
@@ -6841,7 +6841,7 @@ function printMainDiagonal(arr){
 
 3. Anti Diagonals Array
 
-#### Solution — Print Anti Diagonals
+#### 1. Solution — Print Anti Diagonals
 
 ```python
 
@@ -6958,7 +6958,7 @@ const matrix2 = [
 
 4. Matrix Transpose Rectangular
 
-#### Solution — Transpose
+#### 1. Solution — Transpose
 
 ```python
 
@@ -7054,7 +7054,7 @@ const matrix = [
 
 5. Rotate Matrix
 
-#### Solution — Rotate Matrix
+#### 1. Solution — Rotate Matrix
 
 ```python
 
@@ -7162,7 +7162,7 @@ const matrix = [
 
 1. Matrix Scalar Product
 
-#### Solution — Scalar Product
+#### 1. Solution — Scalar Product
 
 ```python
 
@@ -7247,7 +7247,7 @@ console.log(scalarProduct(
 
 2. Add the matrices
 
-#### Solution — Sum Matrices
+#### 1. Solution — Sum Matrices
 
 ```python
 
@@ -7334,7 +7334,7 @@ console.log(sumMatrices(
 
 3. Minor Diagonal Sum
 
-#### Solution — Minor Diagonal Sum
+#### 1. Solution — Minor Diagonal Sum
 
 ```python
 
@@ -7402,7 +7402,7 @@ function minorDiagonalSum(A) {
 
 4. Row Sum
 
-#### Solution — Row Wise Sum
+#### 1. Solution — Row Wise Sum
 
 ```python
 
@@ -7509,7 +7509,7 @@ a   b   a & b   a | b   a ^ b   ~a
 
 1. Binary to Decimal Conversion
 
-#### Positional Base-2 Accumulation
+#### 1. Positional Base-2 Accumulation
 
 ```python
 
@@ -7585,7 +7585,7 @@ binaryToDecimal(1101) // 13
 
 2. Decimal to Binary Conversion
 
-#### Repeated Division by 2
+#### 1. Repeated Division by 2
 
 ```python
 
@@ -7661,7 +7661,7 @@ binaryToDecimal(1101) // 13
 
 3. Addition of Decimal Numbers
 
-#### Solution — Add Decimal Numbers
+#### 1. Solution — Add Decimal Numbers
 
 ```python
 
@@ -7749,7 +7749,7 @@ addDecimalNumbers(193, 456) // 649
 
 4. Addition of Binary Numbers
 
-#### Solution — Add Binary Numbers
+#### 1. Solution — Add Binary Numbers
 
 ```python
 
@@ -7838,7 +7838,7 @@ addBinaryNumbers(1011, 1101) // 11000
 
 1. Add Binary Strings
 
-#### Solution — Add Binary
+#### 1. Solution — Add Binary
 
 ```python
 
@@ -7956,7 +7956,7 @@ const ans2 = addBinary('1010110111001101101000', '1000011011000000111100110') //
 
 1. Toggling case of a string
 
-#### String data type
+#### 1. String data type
 
 ```python
 
@@ -8045,7 +8045,7 @@ function toggleCaseString(str) {
 
 2. Toggling case of a string
 
-#### Bit manipulation
+#### 1. Bit manipulation
 
 ```python
 
@@ -8126,7 +8126,7 @@ function toggleCaseString(str) {
 
 3. Checking whether the given substring is palindrome or not
 
-#### Two Pointers
+#### 1. Two Pointers
 
 ```python
 
@@ -8200,7 +8200,7 @@ function isPalindrome(str, startIndex, endIndex) {
 
 4. Longest palindrome substring
 
-#### Two Pointers
+#### 1. Two Pointers
 
 ```python
 
@@ -8321,7 +8321,7 @@ function longestPalindromeSubstring(str) {
 
 5. Longest palindrome substring
 
-#### Expand Around Center
+#### 1. Expand Around Center
 
 ```python
 
@@ -8463,7 +8463,7 @@ function longestPalindromeSubstring(str) {
 
 1. Toggling Case of each character in a string
 
-#### Bit Manipulation
+#### 1. Bit Manipulation
 
 ```python
 
@@ -8542,7 +8542,7 @@ function toggleCaseString(str) {
 
 2. Reverse the string
 
-#### String Methods
+#### 1. String Methods
 
 ```python
 
@@ -8612,7 +8612,7 @@ function reverseString(str) {
 
 3. Reverse the sentence
 
-#### String Methods
+#### 1. String Methods
 
 ```python
 
@@ -8682,7 +8682,7 @@ function reverseSentence(str) {
 
 4. Longest palindrome substring
 
-#### Two Pointers
+#### 1. Two Pointers
 
 ```python
 
@@ -8794,7 +8794,7 @@ function longestPalindromeSubstring(str) {
 
 1. Longest common prefix in an array of strings
 
-#### Simple Iteration
+#### 1. Simple Iteration
 
 ```python
 
@@ -8875,7 +8875,7 @@ function longestCommonPrefix(strs) {
 
 2. Count occurrences of a given substring in a string
 
-#### String Methods
+#### 1. String Methods
 
 ```python
 
@@ -8968,7 +8968,7 @@ function countOccurrences(A, sub) {
 
 3. Count all the substrings of a string starting with a vowel
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -9055,7 +9055,7 @@ function countVowelSubstrings(A) {
 
 4. Check if the given string contains all alphanumeric characters
 
-#### Simple Iteration
+#### 1. Simple Iteration
 
 ```python
 
@@ -9142,7 +9142,7 @@ function isAlphanumeric(str) {
 
 1. Length of longest consecutive 1's after replacement of 0 to 1 only once
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -9262,7 +9262,7 @@ function longestConsecutiveOnesReplace(arr) {
 
 2. Length of longest consecutive 1's after swapping 0 to 1 only once
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -9411,7 +9411,7 @@ function longestConsecutiveOnesSwap(arr) {
 
 3. Majority Element
 
-#### Boyer-Moore Voting Algorithm
+#### 1. Boyer-Moore Voting Algorithm
 
 ```python
 
@@ -9522,7 +9522,7 @@ function findMajorityElement(arr) {
 
 4. Matrix replace every row and column with 0 if any element is 0
 
-#### Matrix
+#### 1. Matrix
 
 ```python
 
@@ -9653,7 +9653,7 @@ function rowToColumnZero(matrix) {
 
 1. Length of longest consecutive ones after swapping 0 to 1 only once
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -9795,7 +9795,7 @@ function longestConsecutiveOnesSwap(A) {
 
 2. Majority Element
 
-#### Boyer-Moore Voting Algorithm
+#### 1. Boyer-Moore Voting Algorithm
 
 ```python
 
@@ -9907,7 +9907,7 @@ function majorityElement(A) {
 
 3. Count Increasing Triplets
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -10011,7 +10011,7 @@ function countIncreasingTriplets(A) {
 
 1. N/3 Repeat Number
 
-#### Boyer-Moore Voting Algorithm
+#### 1. Boyer-Moore Voting Algorithm
 
 ```python
 
@@ -10144,7 +10144,7 @@ function repeatedNumber(A) {
 
 2. Check anagrams
 
-#### Sorting
+#### 1. Sorting
 
 ```python
 
@@ -10230,7 +10230,7 @@ function checkAnagrams(A, B) {
 
 3. Colorful Number
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -10353,7 +10353,7 @@ function isColorful(A) {
 
 1. Toggle String
 
-#### Strings
+#### 1. Strings
 
 ```python
 
@@ -10415,7 +10415,7 @@ function toggleString(str) {
 
 2. Prefix Sum of counter
 
-#### Prefix Sums
+#### 1. Prefix Sums
 
 ```python
 from collections import Counter
@@ -10492,7 +10492,7 @@ function prefixSumCounter(A, B) {
 
 3. Range Sum Query of average
 
-#### Sliding Window
+#### 1. Sliding Window
 
 ```python
 
@@ -10576,7 +10576,7 @@ function rangeSumQueryAverage(A, B, C) {
 
 4. Reverse vowels in a string
 
-#### Strings
+#### 1. Strings
 
 ```python
 
@@ -10667,7 +10667,7 @@ function reverseVowels(str) {
 
 5. Rotate a matrix by 90 degrees
 
-#### 2D Arrays
+#### 1. 2D Arrays
 
 ```python
 
@@ -10739,7 +10739,7 @@ function rotateMatrix(A) {
 
 6. Amazing Subarrays
 
-#### Contribution Technique
+#### 1. Contribution Technique
 
 ```python
 
@@ -10814,7 +10814,7 @@ function amazingSubstrings(S) {
 
 7. Jenny and Negative numbers / Longest negative subarray
 
-#### Kadane's Algorithm
+#### 1. Kadane's Algorithm
 
 ```python
 
@@ -10895,7 +10895,7 @@ function longestNegativeSubarray(A) {
 
 8. Bob the Builder
 
-#### Prefix Sum
+#### 1. Prefix Sum
 
 ```python
 
@@ -11077,7 +11077,7 @@ Kadane's Algorithm finds the **optimal contiguous subarray** in $O(N)$ time and 
 
 1. Find Maximum Subarray Sum i.e. The subarray with maximum sum
 
-#### brute force
+#### 1. brute force
 
 ```python
 
@@ -11163,7 +11163,7 @@ function findMaximumSubarraySum(arr) {
 
 2. Find Maximum Subarray Sum i.e. The subarray with maximum sum
 
-#### Prefix Sum
+#### 1. Prefix Sum
 
 ```python
 
@@ -11262,7 +11262,7 @@ function findMaximumSubarraySum(arr) {
 
 3. Find Maximum Subarray Sum i.e. The subarray with maximum sum
 
-#### Carry Forward
+#### 1. Carry Forward
 
 ```python
 
@@ -11358,7 +11358,7 @@ maxSum:     -2     1     1     4     4     5     6     6     6
 Max contiguous subarray = [4, -1, 2, 1] with maximum sum = 6.
 ```
 
-#### Kadane's Algorithm
+#### 1. Kadane's Algorithm
 
 ```python
 
@@ -11472,7 +11472,7 @@ P[4] = 10 + (-10)                 ──>   0  (Restored to 0!)
 Final Array: [ 0, 10, 10, 10, 0 ]
 ```
 
-#### Prefix Sum
+#### 1. Prefix Sum
 
 ```python
 
@@ -11569,7 +11569,7 @@ let queries2 = [[1, 2], [0, 3], [4, 5], [0, -6]];
 
 6. Zero Based Queries II (Perform multiple Queries from index i to j) (Beggars Outside Temple)
 
-#### Prefix Sum
+#### 1. Prefix Sum
 
 ```python
 
@@ -11681,7 +11681,7 @@ Trace:
 Final Merged Intervals: [ [1, 6], [8, 10], [15, 18] ]
 ```
 
-#### Interval Technique
+#### 1. Interval Technique
 
 ```python
 
@@ -11828,7 +11828,7 @@ let intervals3 = [[5, 6], [0, 3], [4, 7], [6, 9]];
 
 8. Find the maximum subarray sum as well as the subarray itself
 
-#### Kadane's Algorithm
+#### 1. Kadane's Algorithm
 
 ```python
 
@@ -11924,7 +11924,7 @@ function findMaximumSubarraySum(arr) {
 
 9. Zero Based Queries III (Perform multiple Queries from index i to j) (Beggars Outside Temple)
 
-#### Prefix Sum when the initial array is non zero
+#### 1. Prefix Sum when the initial array is non zero
 
 ```python
 
@@ -12018,7 +12018,7 @@ let queries = [[0, 2, 2], [1, 3, 3], [2, 4, 4]];
 
 1. Add One To Number
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -12115,7 +12115,7 @@ function plusOne(digits) {
 
 2. Flip. Maximize 1s in Binary String. Return indices of flip
 
-#### Kadane's Algorithm
+#### 1. Kadane's Algorithm
 
 ```python
 
@@ -12282,7 +12282,7 @@ Example for 2 x 3 Matrix:
 
 1. Find element in rowwise and colwise sorted matrix
 
-#### Staircase Search Technique
+#### 1. Staircase Search Technique
 
 ```python
 
@@ -12402,7 +12402,7 @@ const mat = [
 
 2. Print Boundary Elements of a 2D Matrix in Clockwise Manner
 
-#### Matrix Traversal
+#### 1. Matrix Traversal
 
 ```python
 
@@ -12522,7 +12522,7 @@ const matrix = [
 
 3. Lawn Mowing Problem / Print whole matrix in a clockwise manner
 
-#### Matrix Traversal
+#### 1. Matrix Traversal
 
 ```python
 
@@ -12716,7 +12716,7 @@ Example for 2 x 3 Matrix:
                        Total Submatrices Sum = 166
 ```
 
-#### Contribution Technique
+#### 1. Contribution Technique
 
 ```python
 
@@ -12837,7 +12837,7 @@ function sumOfSubmatricesSums(matrix) {
 
 5. Find First Missing Natural Number if negative numbers may be present in the array
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -12960,7 +12960,7 @@ function firstMissingPositive(A) {
 
 1. First Missing Integer
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -13117,7 +13117,7 @@ Example for 2 x 3 Matrix:
                        Total Submatrices Sum = 166
 ```
 
-#### Contribution Technique
+#### 1. Contribution Technique
 
 ```python
 
@@ -13254,7 +13254,7 @@ function sumOfSubmatricesSums(matrix) {
 
 3. Search element in a row wise and column wise sorted matrix
 
-#### Staircase Search Technique
+#### 1. Staircase Search Technique
 
 ```python
 
@@ -13349,7 +13349,7 @@ function searchMatrix(A, B) {
 
 1. Minimum Swaps. In given array bring all numbers less than or equal to given number together
 
-#### Sliding Window Fixed
+#### 1. Sliding Window Fixed
 
 ```python
 
@@ -13590,7 +13590,7 @@ const k2 = 5;
 
 2. Row with maximum number of ones
 
-#### Staircase Search Technique
+#### 1. Staircase Search Technique
 
 ```python
 
@@ -13683,7 +13683,7 @@ function maxOnesRow(A) {
 
 1. Print boundary elements of a 2D matrix
 
-#### Boundary traversal technique
+#### 1. Boundary traversal technique
 
 ```python
 
@@ -13810,7 +13810,7 @@ Trapped Water     :  0   1   4   1   2   3   0   ==> Total Trapped Water = 11 un
 (min(L,R) - A[i])
 ```
 
-#### Two Pointer Technique or Prefix Sum Technique
+#### 1. Two Pointer Technique or Prefix Sum Technique
 
 ```python
 
@@ -13911,7 +13911,7 @@ function trap(A) {
 
 2. 2D Matrix Spiral Traversal. Print the all the elements of a given 2D matrix in a clockwise manner
 
-#### Spiral traversal technique
+#### 1. Spiral traversal technique
 
 ```python
 
@@ -14060,7 +14060,7 @@ function generateMatrix(A) {
 
 3. Next Permutation. Find the next lexicographical permutation of a given array of numbers
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -14191,7 +14191,7 @@ function nextPermutation(A) {
 
 1. Add One To Number. Increment a number represented as an array of digits by one, handling carry and leading zeros appropriately
 
-#### Arrays Miscellaneous
+#### 1. Arrays Miscellaneous
 
 ```python
 
@@ -14311,7 +14311,7 @@ function plusOne(A) {
 
 1. Checking even/odd. Check if the last bit is 0, then number is even, else odd.
 
-#### Bitwise AND with 1 (LSB Check)
+#### 1. Bitwise AND with 1 (LSB Check)
 
 ```python
 
@@ -14377,7 +14377,7 @@ function isEven(num) {
    - Check ith bit
    - Unset ith bit
 
-#### Solution — Set Bit
+#### 1. Solution — Set Bit
 
 ```python
 
@@ -14441,7 +14441,7 @@ function setBit(n, i) {
 
 3. Check whether ith bit is set or not using left shift and AND operator.
 
-#### Solution — Is Ith Bit Set
+#### 1. Solution — Is Ith Bit Set
 
 ```python
 
@@ -14502,7 +14502,7 @@ function isIthBitSet(num, i) {
 
 4. Single Number 1. Every element appears twice except one.
 
-#### Bitwise XOR Cancellation
+#### 1. Bitwise XOR Cancellation
 
 ```python
 
@@ -14572,7 +14572,7 @@ function singleNumber(nums) {
 
 5. Single Number 2. Every element appears thrice except one.
 
-#### 32-Bit Position Counting (mod 3)
+#### 1. 32-Bit Position Counting (mod 3)
 
 ```python
 
@@ -14705,7 +14705,7 @@ function singleNumber(nums, k) {
 
 6. Single Number 3. Every element appears twice except two.
 
-#### XOR + Distinguishing Bit Partition
+#### 1. XOR + Distinguishing Bit Partition
 
 ```python
 
@@ -14879,7 +14879,7 @@ function singleNumber(A) {
 
 1. Number of 1 Bits. Count the number of 1 bits in binary representation.
 
-#### Right-Shift LSB Counting
+#### 1. Right-Shift LSB Counting
 
 ```python
 
@@ -14947,7 +14947,7 @@ function numSetBits(A) {
 
 2. Single Number I. Every element appear twice except one.
 
-#### Solution — Single Number
+#### 1. Solution — Single Number
 
 ```python
 
@@ -15015,7 +15015,7 @@ function singleNumber(A) {
 
 3. Single Number III. Every element appear twice except two.
 
-#### Solution — Single Number
+#### 1. Solution — Single Number
 
 ```python
 
@@ -15126,7 +15126,7 @@ function singleNumber(A) {
 
 4. Unset i-th bit.
 
-#### Solution — Unset Ith Bit
+#### 1. Solution — Unset Ith Bit
 
 ```python
 
@@ -15192,7 +15192,7 @@ function unsetIthBit(A, B) {
 
 5. Toggle i-th bit.
 
-#### Solution — Toggle Ith Bit
+#### 1. Solution — Toggle Ith Bit
 
 ```python
 
@@ -15253,7 +15253,7 @@ function toggleIthBit(A, B) {
 
 6. Set Bits. Set the A-th bit and B-th bit in 0 and return output in decimal Number System.
 
-#### Solution — Set Bits
+#### 1. Solution — Set Bits
 
 ```python
 
@@ -15319,7 +15319,7 @@ function setBits(A, B) {
 
 1. Find n-th Magic Number. A magic number is defined as a number that can be expressed as a power of 5 or a sum of unique powers of 5.
 
-#### Solution — Nth Magic Number
+#### 1. Solution — Nth Magic Number
 
 ```python
 
@@ -15407,7 +15407,7 @@ function nthMagicNumber(A) {
 
 2. Help From Sam. Counts the number of set bits (1s) in the binary representation of A.
 
-#### Solution — Help From Sam
+#### 1. Solution — Help From Sam
 
 ```python
 
@@ -15486,7 +15486,7 @@ function helpFromSam(A) {
 
 3. Unset x bits from right.
 
-#### Solution — Unset Xbits From Right
+#### 1. Solution — Unset Xbits From Right
 
 ```python
 
@@ -15580,7 +15580,7 @@ function unsetXBitsFromRight(A, B) {
 
 1. Subarrays with OR 0. Count the number of subarrays where the bitwise OR of all elements in the subarray is 0
 
-#### Arrays Miscellaneous | Subarrays counting
+#### 1. Arrays Miscellaneous | Subarrays counting
 
 ```python
 
@@ -15678,7 +15678,7 @@ function subarraysWithOR0(A) {
 
 2. Number of 1 Bits. Count the number of 1 bits in the binary representation of a number.
 
-#### Solution — Num Set Bits
+#### 1. Solution — Num Set Bits
 
 ```python
 
@@ -15746,7 +15746,7 @@ function numSetBits(A) {
 
 3. Single Number II. Every element appears thrice except for one, which occurs once.
 
-#### Solution — Single Number
+#### 1. Solution — Single Number
 
 ```python
 
@@ -15832,7 +15832,7 @@ function singleNumber(A) {
 
 4. Finding Good Days. Count the number of set bits in the binary representation of a number.
 
-#### Solution — Find Good Days
+#### 1. Solution — Find Good Days
 
 ```python
 
@@ -15903,7 +15903,7 @@ function findGoodDays(A) {
 
 5. Subarrays with OR 1. Count the number of subarrays where the bitwise OR of all elements in the subarray is 1
 
-#### Arrays Miscellaneous | Subarrays counting
+#### 1. Arrays Miscellaneous | Subarrays counting
 
 ```python
 
@@ -16015,7 +16015,7 @@ function subarraysWithOR1(A) {
 
 1. Min XOR value. Find the pair of integers in the array which have minimum XOR value.
 
-#### Solution — Find Min Xor
+#### 1. Solution — Find Min Xor
 
 ```python
 
@@ -16094,7 +16094,7 @@ function findMinXor(A) {
 
 2. Strange Equality. Based on the fact that for two numbers M and N, M ^ N = M + N if and only if M & N = 0.
 
-#### Solution — Strange Equality
+#### 1. Solution — Strange Equality
 
 ```python
 
@@ -16192,7 +16192,7 @@ function strangeEquality(A) {
 
 3. SUBARRAY OR. Calculate the sum of the bitwise OR of all subarrays of an array
 
-#### Arrays Miscellaneous | Subarrays counting
+#### 1. Arrays Miscellaneous | Subarrays counting
 
 ```python
 
@@ -16318,7 +16318,7 @@ Every recursive problem can be solved iteratively using explicit data structures
 
 1. Sum of n natural numbers
 
-#### Linear Recursion
+#### 1. Linear Recursion
 
 ```python
 
@@ -16375,7 +16375,7 @@ function sum(n) {
 
 2. Factorial of a number
 
-#### Linear Recursion
+#### 1. Linear Recursion
 
 ```python
 
@@ -16432,7 +16432,7 @@ function factorial(n) {
 
 3. Increasing order
 
-#### Solution — Increasing
+#### 1. Solution — Increasing
 
 ```python
 
@@ -16493,7 +16493,7 @@ increasing(5); // 1 2 3 4 5
 
 4. Decreasing order / Whirpool's countdown timer
 
-#### Solution — Decreasing
+#### 1. Solution — Decreasing
 
 ```python
 
@@ -16554,7 +16554,7 @@ decreasing(5); // 5 4 3 2 1
 
 5. Fibonacci series
 
-#### Solution — Fibonacci
+#### 1. Solution — Fibonacci
 
 ```python
 
@@ -16627,7 +16627,7 @@ function fibonacci(n) {
 
 6. Fibonacci series using Memoization
 
-#### Solution — Fibonacci
+#### 1. Solution — Fibonacci
 
 ```python
 
@@ -16708,7 +16708,7 @@ function fibonacci(n, memo = {}) {
 
 7. Fibonacci series using Tabulation
 
-#### Solution — Fibonacci
+#### 1. Solution — Fibonacci
 
 ```python
 
@@ -16779,7 +16779,7 @@ function fibonacci(n) {
 
 1. Find Factorial!
 
-#### Solution — Factorial
+#### 1. Solution — Factorial
 
 ```python
 
@@ -16836,7 +16836,7 @@ function factorial(n) {
 
 2. Find Fibonacci - II. Find Nth Fibonacci number using recursion.
 
-#### Solution — Fibonacci
+#### 1. Solution — Fibonacci
 
 ```python
 
@@ -16907,7 +16907,7 @@ function fibonacci(n) {
 
 3. Print A to 1 function.
 
-#### Optimal Solution
+#### 1. Optimal Solution
 
 ```python
 
@@ -16979,7 +16979,7 @@ solve(0);
 
 1. Print 1 to A function.
 
-#### Optimal Solution
+#### 1. Optimal Solution
 
 ```python
 
@@ -17050,7 +17050,7 @@ solve(0);
 
 2. Sum of Digits! Find the sum of digits of a given number using recursion.
 
-#### Recursive Digit Extraction (mod 10)
+#### 1. Recursive Digit Extraction (mod 10)
 
 ```python
 
@@ -17116,7 +17116,7 @@ function sumOfDigits(n) {
 
 3. Decreasing & Increasing in one function.
 
-#### Solution — Dec Inc
+#### 1. Solution — Dec Inc
 
 ```python
 
@@ -17195,7 +17195,7 @@ decInc(5); // 5 4 3 2 1 1 2 3 4 5
 
 1. Power function
 
-#### Linear Recursion
+#### 1. Linear Recursion
 
 ```python
 
@@ -17341,7 +17341,7 @@ function fastPowerIncorrect(base, exponent) {
 
 3. Print array using recursion
 
-#### Solution — Print Arr
+#### 1. Solution — Print Arr
 
 ```python
 
@@ -17405,7 +17405,7 @@ printArr([1, 2, 3, 4, 5]); // 1 2 3 4 5
 
 4. Find all indices of an element in an array
 
-#### Solution — Find All Indices
+#### 1. Solution — Find All Indices
 
 ```python
 
@@ -17552,7 +17552,7 @@ const letterIndices = findAllIndices(anotherArray, anotherTarget);
 
 5. Check palindrome using recursion
 
-#### Solution — Palindrome
+#### 1. Solution — Palindrome
 
 ```python
 
@@ -17636,7 +17636,7 @@ function palindrome(A) {
 
 1. Check Palindrome using Recursion
 
-#### Solution — Palindrome
+#### 1. Solution — Palindrome
 
 ```python
 
@@ -17717,7 +17717,7 @@ function palindrome(A) {
 
 2. Tower of Hanoi
 
-#### Solution — Tower Of Hanoi
+#### 1. Solution — Tower Of Hanoi
 
 ```python
 
@@ -17804,7 +17804,7 @@ function towerOfHanoi(A) {
 
 3. Find all indices of an element in an array
 
-#### Solution — Find All Indices
+#### 1. Solution — Find All Indices
 
 ```python
 
@@ -17880,7 +17880,7 @@ function findAllIndices(arr, target, index = 0, acc = []) {
 
 4. Print array using Recursion
 
-#### Solution — Print Arr
+#### 1. Solution — Print Arr
 
 ```python
 
@@ -17942,7 +17942,7 @@ printArr([1, 2, 3, 4, 5]); // 1 2 3 4 5
 
 5. Fast Power function
 
-#### Optimal Recursive Approach (Binary Exponentiation — Single Recursive Call)
+#### 1. Optimal Recursive Approach (Binary Exponentiation — Single Recursive Call)
 
 ```python
 
@@ -18012,7 +18012,7 @@ function power(A, B) {
 
 1. Is magic number check / Sum of digits till a single digit is 1 or not
 
-#### Solution — Is Magic Number
+#### 1. Solution — Is Magic Number
 
 ```python
 
@@ -18137,7 +18137,7 @@ function isMagicNumber(A) {
 
 2. Get max element of an array using Recursion
 
-#### Solution — Get Max
+#### 1. Solution — Get Max
 
 ```python
 
@@ -18211,7 +18211,7 @@ function getMax(A) {
 
 3. Get first index of an element in an array using Recursion
 
-#### Solution — First Index
+#### 1. Solution — First Index
 
 ```python
 
@@ -18291,7 +18291,7 @@ function firstIndex(A, B) {
 
 4. Get last index of an element in an array using Recursion
 
-#### Solution — Last Index
+#### 1. Solution — Last Index
 
 ```python
 
@@ -18390,7 +18390,7 @@ function lastIndex(A, B) {
 
 1. Fast Power with mod using recursion
 
-#### Solution — Fast Power
+#### 1. Solution — Fast Power
 
 ```python
 
@@ -18463,7 +18463,7 @@ function fastPower(a, b, m) {
 
 2. Count pairs whose sum is a multiple of m
 
-#### Solution — Count Pairs With Map
+#### 1. Solution — Count Pairs With Map
 
 ```python
 
@@ -18605,7 +18605,7 @@ function countPairsWithMap(arr, m) {
 
 3. Function to find GCD
 
-#### Solution — Gcd
+#### 1. Solution — Gcd
 
 ```python
 
@@ -18682,7 +18682,7 @@ function gcd(a, b) {
 
 4. GCD of an array
 
-#### Solution — Gcd Array
+#### 1. Solution — Gcd Array
 
 ```python
 
@@ -18751,7 +18751,7 @@ function gcdArray(arr) {
 
 1. Implement Power Function
 
-#### Solution — Fast Power
+#### 1. Solution — Fast Power
 
 ```python
 
@@ -18893,7 +18893,7 @@ function fastPower(a, b, m) {
 
 2. Greatest Common Divisor
 
-#### Solution — Gcd
+#### 1. Solution — Gcd
 
 ```python
 
@@ -18955,7 +18955,7 @@ function gcd(a, b) {
 
 3. Pair Sum divisible by B. Find and return the number of pairs in A whose sum is divisible by B.
 
-#### Solution — Count Divisible Pairs
+#### 1. Solution — Count Divisible Pairs
 
 ```python
 
@@ -19061,7 +19061,7 @@ function countDivisiblePairs(A, B) {
 
 1. Largest Coprime Divisor.
 
-#### Solution — Find Largest Coprime Divisor PF
+#### 1. Solution — Find Largest Coprime Divisor PF
 
 ```python
 
@@ -19189,7 +19189,7 @@ function findLargestCoprimeDivisorPF(A, B) {
 
 2. Divisor game. Find the number of special integers less than or equal to A.
 
-#### Solution — Count Special
+#### 1. Solution — Count Special
 
 ```python
 
@@ -19294,7 +19294,7 @@ function countSpecial(A, B, C) {
 
 3. Mod Sum. Find the sum of A [i] % A [j] for all possible i, j pairs.
 
-#### Solution — Sum Mod All Pairs
+#### 1. Solution — Sum Mod All Pairs
 
 ```python
 
@@ -19466,7 +19466,7 @@ function sumModAllPairs(A) {
 
 4. A, B and Modulo. Find the greatest possible positive integer M, such that A % M = B % M.
 
-#### Solution — Greatest Common Modulus
+#### 1. Solution — Greatest Common Modulus
 
 ```python
 
@@ -19543,7 +19543,7 @@ function greatestCommonModulus(A, B) {
 
 5. Delete one. Delete one element such that the GCD of the remaining array is maximum.
 
-#### Solution — Max Gcd After One Deletion
+#### 1. Solution — Max Gcd After One Deletion
 
 ```python
 
@@ -19709,7 +19709,7 @@ function maxGcdAfterOneDeletion(A) {
 
 1. Frequency of given elements
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -19788,7 +19788,7 @@ function frequency(arr, queries) {
 
 2. Count of Distinct Elements
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -19844,7 +19844,7 @@ const arr = [2, 6, 3, 8, 2, 8, 2, 8, 10, 6]
 
 3. Check if pair of Sum K exists
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -19955,7 +19955,7 @@ function subarraySumZero(arr) {
 
 4. Count no. of pairs with sum K
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20054,7 +20054,7 @@ function countPairsSum(arr, k) {
 
 1. Check Pair Sum K / Check whether pair with given sum exists
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -20133,7 +20133,7 @@ function goodPair(arr, K) {
 
 2. Count of Distinct Elements
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -20189,7 +20189,7 @@ const arr = [2, 6, 3, 8, 2, 8, 2, 8, 10, 6]
 
 3. Count no of Pairs with given Sum
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20287,7 +20287,7 @@ function countPairsK(arr, k) {
 
 4. Frequency of element query / Count frequence of elements in array
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20381,7 +20381,7 @@ function frequency(arr, queries) {
 
 1. Find common elements in 2 arrays
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20484,7 +20484,7 @@ function commonElements(A, B) {
 
 2. Count unique elements in array
 
-#### Set
+#### 1. Set
 
 ```python
 
@@ -20564,7 +20564,7 @@ function countUnique(A) {
 
 3. Count no of Pairs with given Difference
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20768,7 +20768,7 @@ function countPairDifferenceHashMap(A, B) {
 
 1. Longest Substring Without Repeating Characters
 
-#### Set & Two Pointers
+#### 1. Set & Two Pointers
 
 ```python
 
@@ -20869,7 +20869,7 @@ function lengthOfLongestSubstring(s) {
 
 2. First non repeating element
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -20945,7 +20945,7 @@ function firstNonRepeating(arr) {
 
 3. Check if subarray sum 0 exists
 
-#### Set & Prefix Sum
+#### 1. Set & Prefix Sum
 
 ```python
 
@@ -21048,7 +21048,7 @@ function subarraySumZero(arr) {
 
 4. Count subarrays with sum 0
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -21155,7 +21155,7 @@ function countSubarraysWithSumZero(arr) {
 
 5. Check subarray with sum k exists
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -21251,7 +21251,7 @@ function subarraySumK(arr, k) {
 
 6. Count subarrays with sum k
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -21362,7 +21362,7 @@ function countSubarraysWithSumK(arr, k) {
 
 7. Length of Longest Subarray with Sum K
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -21472,7 +21472,7 @@ function longestSubarrayWithSumK(arr, k) {
 
 1. Longest Substring Without Repeating Characters
 
-#### Set & Two Pointers
+#### 1. Set & Two Pointers
 
 ```python
 
@@ -21557,7 +21557,7 @@ function lengthOfLongestSubstring(s) {
 
 2. Check Sub-array with 0 sum exists
 
-#### Set & Prefix Sum
+#### 1. Set & Prefix Sum
 
 ```python
 
@@ -21634,7 +21634,7 @@ function subarrayWithZeroSum(arr) {
 
 3. Count Subarrays with Sum Equals K
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -21722,7 +21722,7 @@ function subarraySumK(arr, k) {
 
 4. Find First Repeating element
 
-#### Map
+#### 1. Map
 
 ```python
 
@@ -21815,7 +21815,7 @@ function firstRepeatingElement(arr) {
 
 1. Find Distinct Numbers in Window
 
-#### Map & Sliding Window
+#### 1. Map & Sliding Window
 
 ```python
 
@@ -21929,7 +21929,7 @@ function distinctNumbersInWindow(arr, k) {
 
 2. Find First Subarray with given Sum
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -22054,7 +22054,7 @@ function subarrWithSumK(arr, k) {
 
 3. Length of the Longest Subarray with Zero Sum
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 
@@ -22164,7 +22164,7 @@ function longestSubarrayWithZeroSum(arr) {
 
 4. Count Subarrays with Zero Sum
 
-#### Map & Prefix Sum
+#### 1. Map & Prefix Sum
 
 ```python
 

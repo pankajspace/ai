@@ -165,7 +165,7 @@ index: 0 1 2 3 4
 
 *How do fundamental array operations work?*
 
-#### Arrays
+#### 1. Arrays
 Review indexing, appending to the end in amortized `O(1)` time, inserting or deleting in the middle requiring `O(n)` element shifts, and allocating multi-dimensional grid structures.
 
 
@@ -231,7 +231,7 @@ Arrays.fill(wrong, new int[4]);      // wrong: 3 references to the same row
 
 <a id="why-append-is-cheap"></a>
 
-#### Why appending is cheap
+#### 2. Why appending is cheap
 
 A fixed block of memory cannot grow, so how is `append` `O(1)`? The array quietly reserves spare capacity. When it fills up, the language allocates a block **twice the size** and copies everything across — an `O(n)` operation. Because the size doubles, that copy happens exponentially rarely: across `n` appends the total copying is less than `2n`. Spread over all of them that is `O(1)` each, which is what **amortised** means — a long run is fast, not that every single call is.
 
@@ -239,7 +239,7 @@ A fixed block of memory cannot grow, so how is `append` `O(1)`? The array quietl
 
 *Move every zero in an array to the end, keeping the order of the other numbers, and do it in place. `[0, 3, 0, 5, 9, 0, 2]` becomes `[3, 5, 9, 2, 0, 0, 0]`.*
 
-#### Move zeroes in place
+#### 1. Move zeroes in place
 Building a new array is easy but not "in place". Instead use **two pointers**: one reads every element, the other marks where the next non-zero belongs. Swapping them pushes zeroes rightward automatically, and because the reader only ever moves forward this is a single `O(n)` pass with no extra memory.
 
 
@@ -304,7 +304,7 @@ System.out.println(Arrays.toString(data)); // [3, 5, 9, 2, 0, 0, 0]
 
 *You are given an array where `prices[i]` is the stock price on day `i`. You may complete only one transaction — buy on one day, sell on a later day. Return the maximum profit, or `0` if none is possible.*
 
-#### Best time to buy and sell stock
+#### 1. Best time to buy and sell stock
 A brute-force pair check is `O(n²)`. Instead track the **cheapest price seen so far** in a single `O(n)` pass with `O(1)` extra space: on any day, the best possible profit if you sold today is today's price minus that running minimum, so keep the largest such value as you go.
 
 
@@ -362,7 +362,7 @@ System.out.println(maxProfit(new int[]{7, 1, 5, 3, 6, 4})); // 5 (buy at 1, sell
 
 *Given a sorted array, remove the duplicates in place so every unique value appears once, keeping the relative order, and return the count of unique values. `[0,0,1,1,1,2,2,3,3,4]` becomes `[0,1,2,3,4,...]` with count `5`.*
 
-#### Remove duplicates from a sorted array
+#### 1. Remove duplicates from a sorted array
 Two pointers again: a slow `write` pointer marks the last unique value placed, a fast `read` pointer scans ahead. Because the array is sorted, duplicates are always adjacent, so a value is genuinely new exactly when it differs from the one already at `write` — taking `O(n)` time and `O(1)` auxiliary space.
 
 
@@ -455,7 +455,7 @@ A string is an array of characters with one extra rule that changes everything: 
 
 *How do you build and edit strings without going quadratic?*
 
-#### Strings, done right
+#### 1. Strings, done right
 Collect the pieces and join them once, and reach for a mutable character list whenever you genuinely need to overwrite positions. The rest is the everyday toolkit — splitting, searching, reversing and counting characters, which is the single highest-value habit for string problems.
 
 
@@ -559,7 +559,7 @@ for (char ch : "mississippi".toCharArray()) {
 
 *Decide whether a string is a palindrome, counting only letters and digits and ignoring case. `"A man, a plan, a canal: Panama"` is one.*
 
-#### Valid palindrome with two pointers
+#### 1. Valid palindrome with two pointers
 Stripping the punctuation into a cleaned copy and comparing it with its reverse works, but allocates two more strings — and on an immutable type that is the expensive thing.
 
 Walk **two pointers** inwards from both ends instead, skipping anything that is not alphanumeric as you go. Nothing is copied, so it is `O(n)` time and `O(1)` space.
@@ -636,7 +636,7 @@ System.out.println(isPalindrome("race a car"));                     // false
 
 *Given two strings, decide whether the second is an anagram of the first — the same letters, the same number of times, in any order. `"anagram"` and `"nagaram"` are; `"rat"` and `"car"` are not.*
 
-#### Valid anagram by letter counts
+#### 1. Valid anagram by letter counts
 If the lengths differ they cannot match. Otherwise count the letters of one string and compare against the counts of the other — identical multisets of letters mean an anagram in `O(n)` time and `O(1)` space for a fixed 26-letter alphabet (`O(k)` space for `k` distinct Unicode characters).
 
 
@@ -701,7 +701,7 @@ System.out.println(isAnagram("rat", "car"));         // false
 
 *Find the index of the first character in a string that does not repeat anywhere else in it. Return `-1` if every character repeats. `"leetcode"` → `0` (the `l`); `"loveleetcode"` → `2` (the `v`).*
 
-#### First unique character by counting
+#### 1. First unique character by counting
 Count every character in one pass, then walk the string again in order and return the first character whose count is exactly `1`. The counting pass makes each lookup `O(1)` instead of rescanning the remainder for every candidate, running in `O(n)` time and `O(1)` space for a fixed alphabet (`O(k)` for `k` distinct characters).
 
 
@@ -794,7 +794,7 @@ Linked lists fix the array's shifting problem by giving up contiguity. Data is s
 
 *How do you construct and traverse a singly linked list?*
 
-#### Defining a node and walking the chain
+#### 1. Defining a node and walking the chain
 Define a self-referential node holding a value and a reference pointer, wire consecutive nodes together into a chain, and walk from head to tail using a temporary pointer until reaching null in `O(n)` time and `O(1)` auxiliary space (`O(n)` space for the `n` nodes).
 
 
@@ -864,7 +864,7 @@ public static void walk(Node head) {
 
 *How do you reverse a singly linked list in place?*
 
-#### Reversing a list in place
+#### 1. Reversing a list in place
 Reversing a list is the single most asked linked-list question. Given the head of a list, flip every node's next pointer backwards in `O(n)` time and `O(1)` memory using three pointers (`prev`, `curr`, and `next`) so you don't lose the remaining chain during reassignment.
 
 
@@ -927,7 +927,7 @@ public static Node reverse(Node head) {     // O(n) time, O(1) space
 
 *Merge two already-sorted linked lists into one sorted list by splicing their existing nodes together — no new nodes are created.*
 
-#### Merge two sorted lists
+#### 1. Merge two sorted lists
 Use a dummy head so the first real node needs no special case. Repeatedly compare the two current nodes and attach whichever is smaller, advancing only that list's pointer. When one list runs out, attach the remainder of the other whole — it is already sorted, giving `O(n + m)` time and `O(1)` auxiliary space.
 
 
@@ -1035,7 +1035,7 @@ System.out.println(out);                    // [1, 2, 3, 4, 5, 6]
 
 *Given the head of a linked list, determine whether it contains a cycle — some node's `next` pointer loops back to an earlier node instead of eventually reaching `None`.*
 
-#### Detect a cycle with two pointers
+#### 1. Detect a cycle with two pointers
 Use Floyd's tortoise and hare: a slow pointer moves one node at a time, a fast pointer moves two. If there is no cycle the fast pointer reaches the end first; if there is one, the fast pointer eventually laps the slow pointer and they meet in `O(n)` time and `O(1)` space — no `O(n)` visited set needed.
 
 
@@ -1152,7 +1152,7 @@ That restriction sounds limiting until you notice it is the exact shape of **nes
 
 *How do you determine if brackets and parentheses are balanced?*
 
-#### Balanced brackets — the classic stack problem
+#### 1. Balanced brackets — the classic stack problem
 Given a string containing brackets like `()[]{}`, verify that every opening bracket has an identically matching closing bracket in the proper nesting order by pushing opening tokens onto a stack and popping to validate pairs upon encountering closing tokens in `O(n)` time and `O(n)` worst-case space.
 
 
@@ -1229,7 +1229,7 @@ System.out.println(isBalanced("{[(])}"));   // false - right count, wrong nestin
 
 *You are keeping a running record of a baseball game from a list of operations: an integer is a new score, `"+"` records the sum of the previous two scores, `"D"` records double the previous score, and `"C"` invalidates and removes the previous score. Return the sum of the scores left on the record.*
 
-#### Baseball game score with a stack
+#### 1. Baseball game score with a stack
 A stack is the natural fit because every operation only ever looks at what was recorded most recently. Push new scores, and for `+`/`D`/`C` peek or pop the top one or two entries instead of scanning the whole history — `O(n)` time across `n` operations and `O(n)` space for the score stack.
 
 
@@ -1303,7 +1303,7 @@ System.out.println(calPoints(new String[]{"5", "2", "C", "D", "+"})); // 30
 
 *Repeatedly remove any two adjacent, identical letters from a string until none remain, then return the result. `"abbaca"` becomes `"ca"`.*
 
-#### Cancel adjacent duplicates with a stack
+#### 1. Cancel adjacent duplicates with a stack
 Scan left to right, pushing each character onto a stack. If it matches the character already on top, that is an adjacent duplicate pair, so pop instead of pushing — removing a pair can expose a new pair right behind it, which the stack handles for free in `O(n)` time and `O(n)` space.
 
 
@@ -1396,7 +1396,7 @@ Both a stack and a queue accept the same items — only the *exit rule* differs.
 
 *How do you implement an efficient queue in practice?*
 
-#### Queues, done right
+#### 1. Queues, done right
 Use Python's `collections.deque` or Java's `ArrayDeque` for `O(1)` appends and pops on both ends in `O(n)` space, and in JavaScript maintain a head-pointer offset over an array to avoid `O(n)` `shift()` re-indexing (noting uncompacted head-index arrays retain `O(m)` space across `m` enqueues).
 
 
@@ -1462,7 +1462,7 @@ q.pollLast();
 
 <a id="priority-queue-heap"></a>
 
-#### The priority queue, up close
+#### 2. The priority queue, up close
 
 A **heap** is the usual implementation. It answers exactly one question fast — *what is the smallest item right now?* — and deliberately keeps everything else unsorted, which is why it is cheaper than a full tree. It needs no pointers at all: store the tree in a plain `O(n)`-space array where the children of index `i` live at `2i+1` and `2i+2`. Peeking at the top takes `O(1)`, pushing or popping sifts along the tree height in `O(log n)`, and building a heap bottom-up from `n` items takes `O(n)`.
 
@@ -1637,7 +1637,7 @@ System.out.println(topK(new int[]{7, 2, 9, 4, 1, 8}, 3)); // [9, 8, 7]
 
 *Implement a FIFO queue using only two stacks. You may only use push, pop, peek and "is empty".*
 
-#### Queue from two stacks
+#### 1. Queue from two stacks
 Push incoming items directly onto an `in` stack. When dequeuing, pull from an `out` stack; if `out` is empty, transfer all elements from `in` to `out`, reversing their order to achieve FIFO. The trick is to refill `out` **only when it is empty**. Each element is moved between stacks at most once, so although a single `dequeue` may cost `O(n)`, the average over many calls is `O(1)` — amortised, using `O(n)` total space across the two stacks.
 
 
@@ -1750,7 +1750,7 @@ System.out.println(q.dequeue() + " " + q.dequeue() + " " + q.dequeue()); // 1 2 
 
 *Implement a LIFO stack using only queue operations (enqueue, dequeue, peek at the front, is-empty).*
 
-#### Stack from one queue
+#### 1. Stack from one queue
 Keep a single queue. After enqueuing a new element, rotate the queue by dequeuing and re-enqueuing every earlier element behind it — that puts the newest element back at the front, so the queue's own front always doubles as the stack's top. With a true `O(1)` queue, `push` costs `O(n)` while `pop` and `top` are `O(1)` in `O(n)` space (whereas using a plain JavaScript array's `O(n)` `shift()` degrades `push` to `O(n²)` and `pop` to `O(n)`).
 
 
@@ -1855,7 +1855,7 @@ System.out.println(s.pop() + " " + s.pop() + " " + s.pop()); // 3 2 1 - LIFO pre
 
 *Implement a counter where each call `ping(t)` (with a strictly increasing timestamp `t` in milliseconds) returns how many calls, including this one, occurred in the trailing window `[t - 3000, t]`.*
 
-#### Recent request counter
+#### 1. Recent request counter
 Keep a queue of timestamps in arrival order. Every call appends the new timestamp, then pops any timestamps from the front that have fallen out of the trailing window. Because timestamps only increase, the front is always the oldest — each timestamp enters and leaves once for `O(1)` amortised time per `ping`, using `O(W)` space for the `W` active calls in the window (at most `3001` integer milliseconds when evicted via a real deque, or `O(N)` across `N` total calls in an uncompacted head-index array).
 
 
@@ -1964,7 +1964,7 @@ A **set** is the same machinery with the values thrown away — it stores only u
 
 *How do you eliminate nested loops using a hash table?*
 
-#### The O(n²) → O(n) rewrite
+#### 1. The O(n²) → O(n) rewrite
 Solve the classic Two Sum problem — finding two numbers in an unsorted array that add up to a target sum — by querying an auxiliary hash map for the required complement (`target - x`) in average `O(1)` time instead of scanning the remainder with an inner loop. This trades `O(n)` auxiliary space (storing seen values and indices) to reduce runtime from `O(n²)` to `O(n)` average time.
 
 
@@ -2051,7 +2051,7 @@ System.out.println(Arrays.toString(twoSum(new int[]{2, 7, 11, 15}, 9))); // [0, 
 
 *Given two strings `ransom_note` and `magazine`, decide whether the note can be built from the magazine's letters, using each magazine letter at most once. `"aa"` from `"aab"` works; `"aa"` from `"ab"` does not.*
 
-#### Ransom note with a letter count
+#### 1. Ransom note with a letter count
 Searching the magazine for every letter of the note is `O(n·m)`. Use the key-value side of a hash table instead: count every magazine letter once into a dictionary, then walk the note and spend one copy per letter. The moment a needed letter's remaining count is already zero, the note is impossible. One pass over each string takes `O(n + m)` time and `O(1)` auxiliary space for a fixed 26-letter alphabet (or `O(k)` for `k` distinct characters).
 
 
@@ -2120,7 +2120,7 @@ System.out.println(canConstruct("aa", "ab"));  // false
 
 *Given an array of integers, determine whether any value appears at least twice.*
 
-#### Contains duplicate with a set
+#### 1. Contains duplicate with a set
 Comparing every pair is `O(n²)`. A hash set turns "have I seen this before?" into an `O(1)` average lookup: walk the array once, and if a value is already in the set the answer is immediate; otherwise add it and continue. This runs in `O(n)` average time and uses `O(n)` auxiliary space for the set.
 
 
@@ -2180,7 +2180,7 @@ System.out.println(containsDuplicate(new int[]{1, 2, 3, 4})); // false
 
 *Given two integer arrays, return the unique values that appear in both, in any order.*
 
-#### Intersection of two arrays with sets
+#### 1. Intersection of two arrays with sets
 Convert the first array into a set for `O(1)` membership checks, then walk the second array once and keep whichever values are present in that set, collecting the results in a set of their own so duplicates in the second array don't produce repeats. Building the lookup set and scanning the second array takes `O(n + m)` average time and `O(n)` space (where `n` is the first array's length, since the result holds at most `min(n, m) <= n` items).
 
 
@@ -2926,7 +2926,7 @@ System.out.println(trie.autocomplete("car", 10)); // [car, card, care]
 
 *Find the maximum depth of a binary tree — the number of nodes on the longest path from the root down to a leaf.*
 
-#### Maximum depth of a binary tree
+#### 1. Maximum depth of a binary tree
 This is the tree pattern in its purest form, and it is worth memorising because almost every tree question is a variation of it: **solve the left subtree, solve the right subtree, combine.**
 
 The base case is an empty tree, which has depth `0`. Anything else is one (for the current node) plus whichever child subtree runs deeper. You never write a loop — the recursion visits each node exactly once in `O(n)` time and uses `O(h)` call-stack space (where `h` is the tree height: `O(log n)` balanced, `O(n)` skewed).
@@ -3010,7 +3010,7 @@ System.out.println(maxDepth(tree));         // 3
 
 *Given the root of a binary tree, invert it — every node's left and right children are swapped, all the way down.*
 
-#### Invert a binary tree
+#### 1. Invert a binary tree
 Same recursive shape as maximum depth: invert the left subtree, invert the right subtree, then swap the two (already inverted) results onto the current node. There is no separate combining step beyond the swap itself. Every node is visited and swapped once in `O(n)` time, using `O(h)` recursion stack space in place.
 
 
@@ -3105,7 +3105,7 @@ System.out.println(tree.left.value + " " + tree.right.value); // 7 2
 
 *Given the root of a binary tree, check whether it is a mirror of itself — the left and right subtrees are reflections of each other.*
 
-#### Symmetric tree by mirrored recursion
+#### 1. Symmetric tree by mirrored recursion
 Write a helper that compares two nodes at a time: their values must match, the left of one must mirror the right of the other, and vice versa. Recursing on those diagonal pairs is what makes the whole comparison work in one pass, visiting each node at most once in `O(n)` time with `O(h)` recursion stack space.
 
 
@@ -3198,23 +3198,23 @@ System.out.println(isSymmetric(tree));      // true
 
 <a id="tree-traversals"></a>
 
-#### Tree Traversals
+#### 2. Tree Traversals
 
 On a binary tree, systematic traversal produces four standard orders. The three depth-first ones differ only in *when* the node itself is visited relative to its children — a one-line change with completely different uses. In-order on a BST comes out perfectly sorted. All three recursive depth-first traversals run in `O(n)` time and `O(h)` auxiliary call-stack space (`O(n)` total space when collecting all `n` values into an output list).
 
-#### In-order traversal (Left → Root → Right)
+#### 3. In-order traversal (Left → Root → Right)
 
 Visits the left subtree, then the root, then the right subtree. Produces sorted order on any valid binary search tree.
 
 > **Interactive animation:** `traversal` (option=inorder) — rendered by the page script in the HTML version.
 
-#### Pre-order traversal (Root → Left → Right)
+#### 4. Pre-order traversal (Root → Left → Right)
 
 Visits the root before its children. Ideal for serialising, copying, or prefix-evaluating trees.
 
 > **Interactive animation:** `traversal` (option=preorder) — rendered by the page script in the HTML version.
 
-#### Post-order traversal (Left → Right → Root)
+#### 5. Post-order traversal (Left → Right → Root)
 
 Visits both children before the parent. Essential for bottom-up calculations, directory size accumulation, and deletions.
 
@@ -3344,7 +3344,7 @@ postOrder(tree, post); // [4, 5, 2, 3, 1]
 // Space Complexity: O(h) auxiliary, O(n) including output - The recursion stack reaches tree height O(h) (O(log n) balanced, O(n) skewed), while each output ArrayList stores n integers.
 ```
 
-#### Level-order traversal (BFS)
+#### 6. Level-order traversal (BFS)
 
 Visits nodes row by row from top to bottom using a FIFO queue in `O(n)` time and `O(w)` auxiliary queue space (where `w <= (n + 1) / 2` is the widest level, `O(n)` worst-case), plus `O(n)` output space.
 
@@ -3464,7 +3464,7 @@ Graphs are the most general structure there is: **vertices** (the data points) j
 
 *How do you represent and build a graph?*
 
-#### Building a graph
+#### 1. Building a graph
 You almost always store a graph as an **adjacency list** — a map from each vertex to its list of neighbours. Building it from `E` edges takes `O(E)` average time (`O(V + E)` when initialising all `V` vertices), costs `O(V + E)` space, and makes "who is next to me?" instant, which is exactly what every traversal asks.
 
 
@@ -3543,7 +3543,7 @@ int[][] DIRECTIONS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
 *Given a grid of `1` (land) and `0` (water) containing exactly one island — land connected horizontally or vertically — return the island's perimeter.*
 
-#### Island perimeter by counting edges
+#### 1. Island perimeter by counting edges
 The insight that unlocks a whole family of problems: **a grid is a graph**. Every cell is a vertex, and its up/down/left/right neighbours are its edges — nobody has to hand you an adjacency list.
 
 Here you only need to look at those edges. Every land cell brings 4 sides; wherever two land cells touch, the shared side disappears from both of them. So count land cells and shared sides — checking only up and left counts each shared side exactly once — and the answer is `4 × land − 2 × shared`. A single grid pass solves this in `O(rows · cols)` time and `O(1)` auxiliary space.
@@ -3627,7 +3627,7 @@ System.out.println(islandPerimeter(grid));  // 16
 
 *Given a starting pixel in a grid of colours, change that pixel and every pixel connected to it (up, down, left, right) that shares the starting colour, to a new colour.*
 
-#### Flood fill by connected-component DFS
+#### 1. Flood fill by connected-component DFS
 This time you actually walk from cell to connected cell — a connected-component DFS — repainting each cell as you visit it. The repainting doubles as the visited check, since a neighbour is only worth visiting if it still has the old colour. Each pixel is repainted at most once in `O(rows · cols)` time, while recursive DFS uses up to `O(rows · cols)` call-stack space in the worst case when the region spans the grid.
 
 
@@ -3713,7 +3713,7 @@ for (int[] row : canvas) System.out.println(Arrays.toString(row));
 
 *Given an undirected graph as a list of edges, and two vertices `source` and `destination`, decide whether a path exists between them.*
 
-#### Reachability with breadth-first search
+#### 1. Reachability with breadth-first search
 Build an adjacency list, then run a plain reachability search from `source`, marking each vertex visited exactly once. If `destination` is ever reached, a path exists. No shortest distance is needed — only "can I get there at all". Building the adjacency list from the edge array and running BFS takes `O(V + E)` time and `O(V + E)` auxiliary space.
 
 
@@ -3815,7 +3815,7 @@ System.out.println(validPath(3, edges, 0, 2)); // true
 
 <a id="graph-traversals"></a>
 
-#### Graph Traversals & Shortest Paths
+#### 2. Graph Traversals & Shortest Paths
 
 Once data sits in a graph, you need a systematic way to explore its vertices and edges without getting trapped in cycles. There are two primary strategies, and they differ by a single detail: **which vertex you take out of the waiting frontier next.**
 
@@ -3836,7 +3836,7 @@ Once data sits in a graph, you need a systematic way to explore its vertices and
 
 *How do you traverse a graph layer-by-layer using breadth-first search (BFS)?*
 
-#### Breadth-first search
+#### 1. Breadth-first search
 Initialize a FIFO queue with the starting node and track visited vertices in a set; repeatedly dequeue the oldest node, process it, and enqueue all unvisited neighbors, exploring vertices in order of increasing distance in `O(V + E)` time and `O(V)` space for the visited set, queue, and traversal order.
 
 
@@ -3927,7 +3927,7 @@ System.out.println(bfs(network, "A"));      // [A, B, C, D, E]
 
 *How do you traverse deep into a graph iteratively using a stack (DFS)?*
 
-#### Depth-first search (iterative)
+#### 1. Depth-first search (iterative)
 Swap the BFS queue for a LIFO stack. By taking the *newest* item instead of the oldest, the same loop dives down a single branch instead of spreading in rings. Pushing neighbours in reverse ensures they pop in identical order to the recursive walk. Each reachable vertex is expanded once in `O(V + E)` time; because vertices are marked visited when popped rather than pushed, the stack can hold up to `O(E)` duplicate pending entries on dense graphs (`O(V + E)` worst-case auxiliary space).
 
 
@@ -4018,7 +4018,7 @@ System.out.println(dfsIterative(treeNet, "A")); // [A, B, D, E, C, F]
 
 <a id="dijkstra"></a>
 
-#### Dijkstra's algorithm — shortest path with costs
+#### 2. Dijkstra's algorithm — shortest path with costs
 
 BFS finds the fewest *hops*. When edges have costs — kilometres, minutes, money — you need **Dijkstra**. It keeps a **min-heap** (priority queue) of the cheapest place to go next, and **relaxes** edges as it goes: whenever a shortcut is found, the recorded cost is lowered. With a binary min-heap and lazy deletion, Dijkstra runs in `O((V + E) log V)` time (on simple graphs) and uses `O(V + E)` auxiliary space (`O(V)` for distance/visited maps plus up to `O(E)` queued heap entries). This is what powers Google Maps.
 
@@ -4213,7 +4213,7 @@ Structures hold the data. Algorithms are the disciplined, step-by-step methods f
 
 *How do you implement binary search iteratively on a sorted array?*
 
-#### Binary search
+#### 1. Binary search
 Given a sorted array and a target value, repeatedly compare the target against the middle element; adjust the low or high pointer to halve the remaining search space on every iteration, achieving `O(log n)` time with `O(1)` auxiliary space.
 
 
@@ -4280,7 +4280,7 @@ System.out.println(binarySearch(new int[]{-1, 0, 3, 5, 9, 12}, 2)); // -1
 
 *Given a sorted list of lowercase letters and a `target` letter, return the smallest letter in the list that is strictly greater than `target`. If there is none, wrap around and return the first letter. `["c", "f", "j"]` with `"c"` → `"f"`; with `"j"` → `"c"`.*
 
-#### Next greatest letter by binary search
+#### 1. Next greatest letter by binary search
 A linear scan works but ignores the sorting. Binary search for the **first position whose letter is greater than the target**: whenever `letters[mid] <= target`, the answer lies strictly right of `mid`; otherwise `mid` itself might be it, so keep it in range. If `lo` runs off the end, nothing was larger, and `lo % len(letters)` wraps back to index `0`. Halving the search range each step runs in `O(log n)` time with `O(1)` auxiliary space.
 
 
@@ -4348,7 +4348,7 @@ System.out.println(nextGreatestLetter(new char[]{'c', 'f', 'j'}, 'c')); // 'f'
 
 *Given a sorted array of distinct integers and a target, return the index if the target is found; otherwise return the index where it would be inserted to keep the array sorted.*
 
-#### Search insert position
+#### 1. Search insert position
 Plain binary search with one twist: instead of returning `-1` on failure, `lo` converges, by the time the loop ends, on exactly the first position where the target could be inserted without breaking the order — every value skipped on the left was smaller. Runs in `O(log n)` time with `O(1)` auxiliary space.
 
 
@@ -4416,7 +4416,7 @@ System.out.println(searchInsert(new int[]{1, 3, 5, 6}, 7)); // 4
 
 *You call a remote `is_bad_version(version)` check that returns whether a given version is bad. Every version after the first bad one is bad too. Find the first bad version while calling the check as few times as possible.*
 
-#### First bad version by binary search on the answer
+#### 1. First bad version by binary search on the answer
 Binary search over the **answer space** rather than an array — the results are monotonic (good, good, …, bad, bad), so halving the range of candidate versions each time still eliminates half the remaining possibilities, converging in `O(log n)` API calls (`O(log n)` time assuming an `O(1)` check) with `O(1)` auxiliary space instead of checking every version.
 
 
@@ -4956,7 +4956,7 @@ Two words get used constantly when comparing sorts. A sort is **stable** if item
 
 *Move all the even numbers in an array to the front, followed by all the odd numbers, in place. Any order within each group is fine. `[3, 1, 2, 4]` can become `[2, 4, 3, 1]`.*
 
-#### Sort array by parity with one partition pass
+#### 1. Sort array by parity with one partition pass
 Calling `sort()` with a parity key works in `O(n log n)`, but there are only **two** categories, so a full sort is overkill. This is exactly the **partition** step at the heart of quicksort: keep a `write` pointer marking where the next even number belongs, scan with `i`, and swap every even value you find down to `write`. One pass: `O(n)` time and `O(1)` auxiliary space.
 
 
@@ -5020,7 +5020,7 @@ System.out.println(Arrays.toString(nums));  // [2, 4, 3, 1]
 
 *`nums1` has length `m + n`, with the first `m` slots holding sorted values and the last `n` slots empty (zero-filled). Merge `nums2`'s `n` sorted values into `nums1` in place so the whole array ends up sorted.*
 
-#### Merge sorted array from the back
+#### 1. Merge sorted array from the back
 Merging from the front would require shifting elements every time. Instead fill from the back: compare the largest remaining candidates in each array and place the bigger one in the last open slot, working backwards so nothing already placed is ever overwritten. Each step places one value into its final slot in `nums1`, running in `O(m + n)` time with `O(1)` auxiliary space.
 
 
@@ -5084,7 +5084,7 @@ System.out.println(Arrays.toString(nums1)); // [1, 2, 2, 3, 5, 6]
 
 *Given an array sorted in non-decreasing order that may contain negative numbers, return an array of the squares of each number, also sorted in non-decreasing order.*
 
-#### Squares of a sorted array with two pointers
+#### 1. Squares of a sorted array with two pointers
 Squaring can flip the order — the most negative numbers become the largest squares — but the biggest square is always at one of the two ends of the original array. Walk two pointers inward from both ends, compare the squares, and place the larger one at the back of the result, filling it in already sorted. The two pointers visit each element once in `O(n)` time using `O(1)` auxiliary space (`O(n)` including the returned array).
 
 
@@ -5179,7 +5179,7 @@ Almost every algorithm is built on one of four mindsets. Recognising which one a
 
 *You load boxes onto a truck that holds at most `truck_size` boxes. `box_types[i] = [count, units_per_box]` means there are `count` boxes that each hold `units_per_box` units. Return the maximum total units you can load. `[[1, 3], [2, 2], [3, 1]]` with room for 4 boxes → `8`.*
 
-#### Maximum units on a truck, richest boxes first
+#### 1. Maximum units on a truck, richest boxes first
 Every box takes exactly one slot, so the only difference between boxes is how many units they carry. That makes the greedy rule safe: sort the box types by units per box, richest first, and keep loading until the truck is full. Swapping any loaded box for a poorer one could only lower the total. Sorting the `n` box types dominates at `O(n log n)` time, using `O(n)` auxiliary space for the sorted copy / Timsort merge buffer.
 
 
@@ -5246,7 +5246,7 @@ System.out.println(maximumUnits(new int[][]{{5, 10}, {2, 5}, {4, 7}, {3, 9}}, 10
 
 *Each child `i` has a greed factor `g[i]` — the minimum cookie size that will content them. Each cookie `j` has a size `s[j]`. Each child gets at most one cookie. Maximise the number of content children.*
 
-#### Assign cookies greedily
+#### 1. Assign cookies greedily
 Sort both children and cookies, then walk both with two pointers: try to satisfy the least-greedy remaining child with the smallest remaining cookie. If the current cookie is too small for the current child, it is too small for every greedier child too, so discard it; otherwise both are used up and both pointers advance. Sorting `n` children and `m` cookies takes `O(n log n + m log m)` time (followed by an `O(min(n, m))` sweep), using `O(n + m)` auxiliary space for Python/JS copies and Timsort (`O(log n + log m)` stack space for Java's primitive quicksort).
 
 
@@ -5312,7 +5312,7 @@ System.out.println(findContentChildren(new int[]{1, 2}, new int[]{1, 2, 3}));   
 
 *Lemonade costs $5. Customers pay with a $5, $10, or $20 bill, one at a time, and you must give correct change from what you're holding. Starting with no change, decide whether you can serve every customer.*
 
-#### Lemonade change greedily
+#### 1. Lemonade change greedily
 Only $5 and $10 bills are ever useful as change — nobody hands back a $20 — so the only state worth tracking is how many of each you hold. For a $20 payment, prefer breaking a $10 plus a $5 over three $5s: a $5 works as change for anything, but a $10 only works for a $10, so keeping $5s in reserve is strictly more flexible.
 
 
@@ -5419,7 +5419,7 @@ All of it runs on **recursion** — a function that calls itself on a smaller in
 
 *Given an array sorted in ascending order, build a height-balanced binary search tree from it — one where the two subtrees of every node differ in height by at most one.*
 
-#### Sorted array to balanced BST
+#### 1. Sorted array to balanced BST
 Divide and conquer in its purest form. The **middle** element must be the root: everything to its left is smaller and becomes the left subtree, everything to its right is larger and becomes the right subtree, and the two halves are the same size so the tree stays balanced. Build each half by the same method; the base case is an empty range, which is an empty tree. Every element becomes a node exactly once, so building the tree takes `O(n)` time and `O(log n)` auxiliary recursion-stack space (`O(n)` total space for the `n` tree nodes).
 
 
@@ -5517,7 +5517,7 @@ System.out.println(bst.value);              // 0
 
 *Given an array of size `n`, find the element that appears more than `⌊n / 2⌋` times. It is guaranteed to exist.*
 
-#### Majority element by divide and conquer
+#### 1. Majority element by divide and conquer
 Split the array in half, recursively find the majority element of each half, and combine: if the two halves agree, that is the answer for the whole array. If they disagree, count how many times each candidate actually appears across the combined range and keep whichever wins — a majority element of the whole array must be a majority element of at least one half. Splitting in half and linearly recounting on disagreements gives `T(n) = 2T(n/2) + O(n) = O(n log n)` time and `O(log n)` call-stack space.
 
 
@@ -5601,7 +5601,7 @@ System.out.println(majorityElement(new int[]{2, 2, 1, 1, 1, 2, 2})); // 2
 
 *Given a non-negative integer `x`, return the integer square root — the largest integer `r` such that `r * r <= x` — without using a built-in power or sqrt function.*
 
-#### Integer square root by binary search
+#### 1. Integer square root by binary search
 Rather than testing every candidate from `0` upward, binary-search the answer itself: the integers whose square is `<= x` form a contiguous run starting at `0`, so halving the search range each time — the same halving trick as merge sort's split, applied to a range of candidate answers instead of an array — finds the boundary in `O(log x)` time and `O(1)` space.
 
 
@@ -5688,7 +5688,7 @@ Fibonacci is the standard demonstration. Naive recursion recomputes the same val
 
 *Why is naive recursive Fibonacci calculation inefficient?*
 
-#### The naive version — exponential
+#### 1. The naive version — exponential
 Evaluate the recurrence `fib(n) = fib(n-1) + fib(n-2)` directly without memoization; because identical subproblems are recomputed repeatedly across branching recursive calls, the time complexity balloons exponentially to `O(2ⁿ)`, while the recursion call stack reaches `O(n)` depth.
 
 
@@ -5730,7 +5730,7 @@ System.out.println(fibSlow(10));            // 55
 
 *How does top-down memoization optimize recursive overlapping subproblems?*
 
-#### With memoisation — linear
+#### 1. With memoisation — linear
 Add a lookup table or hash map cache to record subproblem results as they are computed; whenever `fib(n)` is requested again, retrieve the cached value in `O(1)` time, collapsing the entire recursion tree from `O(2ⁿ)` down to linear `O(n)` time, using `O(n)` space for the cache and recursion stack.
 
 
@@ -5790,7 +5790,7 @@ System.out.println(fibMemo(50));            // 12586269025L
 
 *How do you convert top-down recursion into space-optimized bottom-up dynamic programming?*
 
-#### Bottom-up — linear time, constant space
+#### 1. Bottom-up — linear time, constant space
 Once you see that each answer depends only on the two before it, you can drop the recursion entirely and sweep forward with two variables — same result, no stack frames, constant memory.
 
 
@@ -5843,7 +5843,7 @@ System.out.println(fibIterative(90));       // 2880067194370816120L
 
 *You climb a staircase of `n` steps, taking 1 or 2 steps at a time. How many distinct ways are there to reach the top?*
 
-#### Climbing stairs
+#### 1. Climbing stairs
 To arrive at step `n` you must have come from `n - 1` or `n - 2`, so `ways(n) = ways(n - 1) + ways(n - 2)` — Fibonacci in disguise. Since only the last two values are ever needed, the table collapses into two variables: `O(n)` time, `O(1)` space.
 
 
@@ -5897,7 +5897,7 @@ System.out.println(climbStairs(5));         // 8
 
 *Generate the first `numRows` rows of Pascal's triangle, where each number is the sum of the two numbers directly above it, and each row starts and ends with `1`.*
 
-#### Pascal's triangle by tabulation
+#### 1. Pascal's triangle by tabulation
 This is dynamic programming in its most visual form — a 2D table where each cell's answer is built directly from two already-solved cells in the previous row, exactly like the diary analogy: nothing above the current row is ever recomputed. Filling `1 + 2 + … + numRows` cells takes `O(numRows²)` time and `O(1)` auxiliary space (`O(numRows²)` space for the returned triangle).
 
 
@@ -5979,7 +5979,7 @@ for (List<Integer> row : generate(5)) {
 
 *Each step `i` of a staircase has a cost `cost[i]`. From step `i` you may climb 1 or 2 steps, paying `cost[i]` each time you leave a step. You may start at step 0 or step 1. Find the minimum cost to reach just past the top.*
 
-#### Min cost climbing stairs
+#### 1. Min cost climbing stairs
 The same recurrence as climbing stairs, with a cost attached: the cheapest way to reach step `i` is the cheaper of arriving from `i - 1` or `i - 2`, plus whichever of those steps you actually paid to leave. Only the previous two answers are ever needed, so it collapses to two variables just like before.
 
 
@@ -6062,7 +6062,7 @@ def backtrack(state):
 
 *How do you generate all possible subsets (the power set) of a collection using backtracking?*
 
-#### Backtracking: every subset of a list
+#### 1. Backtracking: every subset of a list
 At each element index, branch into two decisions: include the element or exclude it; recursively explore down each choice branch, record the accumulated state upon reaching each leaf, and un-choose the element to restore state for sibling branches. Copying `path` at each of the `2ⁿ` leaves takes `O(n · 2ⁿ)` time, using `O(n)` auxiliary space for `path` and the recursion stack (`O(n · 2ⁿ)` total space including the output power set).
 
 
@@ -6149,7 +6149,7 @@ System.out.println(subsets(new int[]{1, 2, 3}));
 
 *Given the root of a binary tree, return every root-to-leaf path as a string, such as `"1->2->5"`.*
 
-#### Binary tree paths by backtracking
+#### 1. Binary tree paths by backtracking
 This is the choose / explore / un-choose skeleton on a tree. Push the current node onto a shared `path` (choose), recurse into its children (explore), then pop it off before returning (un-choose) so the sibling branch starts from a clean path. Whenever the node is a leaf, the path is complete — record it. Each node is visited once (`O(n)` recursive calls), while joining `path` of length `O(h)` across all leaves takes `O(n log n)` time on a balanced tree (`O(n²)` worst case), using `O(h)` auxiliary space for `path` and the call stack.
 
 
@@ -6270,7 +6270,7 @@ System.out.println(binaryTreePaths(tree));  // ["1->2->5", "1->3"]
 
 *A binary watch has 4 LEDs for hours (0–11) and 6 LEDs for minutes (0–59). Given a number of LEDs that are lit, return every possible time the watch could be showing.*
 
-#### Binary watch by backtracking over LEDs
+#### 1. Binary watch by backtracking over LEDs
 Choose which of the 10 LED positions are lit, exactly like generating subsets — for each LED, decide to light it or not, tracking the running hour and minute totals. Whenever exactly the target number of LEDs are lit and the totals form a valid time, record it, then un-choose and try the next possibility. Because the watch has a fixed `10` LEDs, backtracking visits at most `2¹⁰ = 1,024` states — `O(1)` time and `O(1)` stack space (generalising to `O(2ᴸ)` time and `O(L)` stack space for `L` LEDs).
 
 
@@ -6365,7 +6365,7 @@ System.out.println(readBinaryWatch(1)); // [0:01, 0:02, 0:04, 0:08, 0:16, 0:32, 
 
 *For an array, the XOR total of a subset is the XOR of all its elements (`0` for the empty subset). Return the sum of the XOR totals of every possible subset.*
 
-#### Subset XOR sum by backtracking
+#### 1. Subset XOR sum by backtracking
 The exact same choose/explore shape as generating the power set, except instead of collecting each subset you fold its running XOR into a total the moment a leaf is reached. The XOR is passed by value rather than mutated in a shared list, so there is no separate un-choose step to write. Folding an integer in `O(1)` at each leaf (with no list copying) runs in `O(2ⁿ)` time and `O(n)` call-stack space.
 
 
@@ -6552,7 +6552,7 @@ The material is arranged so that each section only depends on the ones before it
 
 *How do language ergonomics and standard collections differ between Python and JavaScript?*
 
-#### The same idea, two languages
+#### 1. The same idea, two languages
 Python and JavaScript were chosen because they are the two languages most people already have. They are also instructive together: Python hands you `list`, `dict`, `set`, `heapq` and `deque` out of the box, while JavaScript gives you `Array`, `Map` and `Set` but *no* heap and no real deque. Where a language lacks a structure, this course implements it, which is the best possible way to learn how it works.
 
 
@@ -6646,7 +6646,7 @@ You should also separate **best / average / worst** case from these notations �
 
 *How do you calculate the Big-O time complexity of various loop structures?*
 
-#### Counting practice
+#### 1. Counting practice
 Analyze single loops, nested iterations, independent sequential passes, and halving step counters to count precise operation bounds.
 
 
@@ -6769,7 +6769,7 @@ The CPU does not fetch one byte at a time. It fetches a **cache line** — typic
 
 *What causes a stack overflow in recursive execution?*
 
-#### Watching the stack limit
+#### 1. Watching the stack limit
 Observe recursion depth limits by invoking self-calling functions until the process call stack exhausts its frame capacity.
 
 
@@ -6850,7 +6850,7 @@ The cost is rigidity. Inserting into the middle means every later element must s
 
 *How do dynamic array operations behave in Python and JavaScript?*
 
-#### Array fundamentals
+#### 1. Array fundamentals
 Examine random indexing, appending, shifting insertions, element removals, and multi-dimensional array initialization traps.
 
 
@@ -6929,7 +6929,7 @@ original [1, 2, 3, 4, 5, 6, 7] k = 3
 
 *How do you rotate an array by k positions in O(1) extra space?*
 
-#### Rotate right by k in O(1) space
+#### 1. Rotate right by k in O(1) space
 Reverse the entire array, reverse the first `k` elements, and reverse the remaining elements to cyclically shift all values in `O(n)` time without auxiliary memory.
 
 
@@ -6998,7 +6998,7 @@ console.log(data);     // [5, 6, 7, 1, 2, 3, 4]
 
 *Return an array where each position holds the product of every *other* element. `[1, 2, 3, 4]` becomes `[24, 12, 8, 6]`. Division is banned, and it must run in `O(n)`.*
 
-#### Product of array except self
+#### 1. Product of array except self
 Division would be a one-liner — until a single zero appears and the whole thing collapses. The division-free answer is two sweeps: one left-to-right accumulating the product of everything *before* each index, one right-to-left folding in everything *after*. The output array doubles as the scratch space, so the extra memory is `O(1)`.
 
 
@@ -7056,7 +7056,7 @@ console.log(productExceptSelf([0, 4, 0]));      // [0, 0, 0]
 
 *Given daily stock prices, return the largest profit from a single buy followed by a later sell, or `0` if no trade is profitable.*
 
-#### Best time to buy and sell stock
+#### 1. Best time to buy and sell stock
 The pairwise scan is `O(n²)`. Note that the best sale on any given day depends only on the **cheapest price seen so far** — a running minimum. That turns the problem into one pass over the array with two scalars, `O(n)` time and `O(1)` space.
 
 
@@ -7107,7 +7107,7 @@ console.log(maxProfit([7, 6, 4, 3, 1]));      // 0 - never profitable
 
 *Why is repeated string concatenation expensive?*
 
-#### The quadratic concatenation trap
+#### 1. The quadratic concatenation trap
 A string is an array of characters with one crucial extra property in both Python and JavaScript: **it is immutable**. You cannot change a character in place; every "modification" builds a whole new string. That single property is responsible for the most common accidental `O(n²)` in beginner code, whereas collecting pieces in a list/array and joining once runs in `O(n)` time and `O(n)` space.
 
 
@@ -7180,7 +7180,7 @@ Both languages index strings by code unit, not by "what a human calls a characte
 
 *How do you verify if two strings are anagrams?*
 
-#### Anagrams by frequency count
+#### 1. Anagrams by frequency count
 A very large share of string problems — anagrams, permutations, "can we rearrange…", "longest substring with…" — reduce to counting characters. Tallying character frequencies checks whether two length-`n` strings are anagrams in `O(n)` time and `O(k)` auxiliary space (`k` distinct characters), whereas grouping words by sorting each word's letters takes `O(N log L)` time and `O(N)` space across `N` total characters (max word length `L`).
 
 
@@ -7254,7 +7254,7 @@ console.log(groupAnagrams(["eat", "tea", "tan", "ate"])); // [['eat','tea','ate'
 
 *Decide whether a string is a palindrome, considering only letters and digits and ignoring case. `"A man, a plan, a canal: Panama"` is one.*
 
-#### Valid palindrome with two pointers
+#### 1. Valid palindrome with two pointers
 Building a cleaned copy and comparing it with its reverse is correct but allocates two extra strings. Two pointers walking inwards from both ends — skipping anything that is not alphanumeric — settles it in `O(n)` time and `O(1)` space.
 
 
@@ -7303,7 +7303,7 @@ console.log(isPalindrome("race a car"));                       // false
 
 *Find the longest common prefix shared by an array of strings. `["flower", "flow", "flight"]` gives `"fl"`.*
 
-#### Longest common prefix
+#### 1. Longest common prefix
 The prefix can never be longer than the shortest word, and it can only shrink. Walk the characters of the first word column by column and stop the instant one string disagrees — worst case `O(total characters)` time (plus `O(m)` auxiliary space if slicing `m` words via `words[1:]`, or `O(1)` auxiliary space when indexing directly, and `O(L)` output space for a length-`L` prefix).
 
 
@@ -7369,7 +7369,7 @@ Two pointers is the first genuine *technique* rather than a structure. The insig
 
 *How do two pointers locate a target pair in a sorted array?*
 
-#### Converging: two-sum on a sorted array
+#### 1. Converging: two-sum on a sorted array
 Place pointers at opposite boundaries; if their sum is too small, advance the left pointer, and if too large, decrement the right pointer to find the target in `O(n)` time and `O(1)` space.
 
 
@@ -7446,7 +7446,7 @@ console.log(isPalindrome("A man, a plan, a canal: Panama")); // true
 
 *How do you remove duplicates from a sorted array in place?*
 
-#### Fast/slow: remove duplicates in place
+#### 1. Fast/slow: remove duplicates in place
 Advance a fast reading pointer across every position while maintaining a slow writing pointer that only increments when discovering a novel value, preserving unique elements in `O(n)` time and `O(1)` auxiliary space.
 
 
@@ -7520,7 +7520,7 @@ console.log(z);                          // [3, 5, 9, 2, 0, 0, 0]
 
 *Each entry of an array is the height of a vertical line. Pick two lines that, with the x-axis, hold the most water. `[1, 8, 6, 2, 5, 4, 8, 3, 7]` holds `49`.*
 
-#### Container with most water
+#### 1. Container with most water
 Every pair is `O(n²)`. Start with the widest possible container — one pointer at each end — and move the pointer at the **shorter** line inwards. Moving the taller one can only lose area (the width shrinks and the height is still capped by the short line), so nothing better is ever skipped — `O(n)` time and `O(1)` space.
 
 
@@ -7584,7 +7584,7 @@ Sliding window is two pointers specialised for **contiguous** ranges. Instead of
 
 *How do you find the longest substring without repeating characters using a sliding window?*
 
-#### Variable window: longest substring without repeats
+#### 1. Variable window: longest substring without repeats
 The variable form looks like a nested loop but is still `O(n)`: each index enters the window exactly once and leaves at most once, so the inner `while` runs at most `n` times in total across the whole outer loop — `O(n)` time, with `O(k)` auxiliary space for a character-index map (`k` distinct characters) or `O(1)` space for running numeric totals.
 
 
@@ -7672,7 +7672,7 @@ console.log(minSubarraySum([2, 3, 1, 2, 4, 3], 7));   // 2
 
 *Given strings `s` and `t`, find the shortest substring of `s` that contains every character of `t` including duplicates. `("ADOBECODEBANC", "ABC")` gives `"BANC"`.*
 
-#### Minimum window substring
+#### 1. Minimum window substring
 This is the hardest shape of the pattern, and the trick is the bookkeeping. Keep a count of what is still *missing* and a single `have` counter of how many distinct requirements are already satisfied. Expand the right edge until the window is valid, then shrink the left edge as far as it stays valid. Each index enters and leaves once: `O(n + m)` time and `O(k)` auxiliary space for the character frequency map (`k` distinct characters, plus `O(n)` worst-case output space for the returned substring slice).
 
 
@@ -7744,7 +7744,7 @@ console.log(minWindow("ADOBECODEBANC", "ABC"));   // "BANC"
 
 *Given an array of positive integers and a target, find the length of the shortest contiguous subarray whose sum is at least the target, or `0` if none exists. `([2, 3, 1, 2, 4, 3], 7)` gives `2` (the run `[4, 3]`).*
 
-#### Minimum size subarray sum
+#### 1. Minimum size subarray sum
 This is the canonical *variable* window. Grow the right edge until the sum qualifies, then shrink the left edge for as long as it still qualifies, recording the best length each time. Because all values are positive, growing only ever increases the sum and shrinking only ever decreases it — that monotonicity is exactly what makes the two-pointer sweep valid, and each index enters and leaves once for `O(n)` time and `O(1)` space.
 
 
@@ -7814,7 +7814,7 @@ nums = [ 3, 1, 4, 1, 5, 9, 2 ]
 
 *How do prefix sums allow O(1) range sum queries?*
 
-#### 1-D prefix sums
+#### 1. 1-D prefix sums
 Precompute running totals where each entry stores the cumulative sum up to that index; building the table takes `O(n)` time and `O(n)` space, after which any range sum `sum(nums[i..j])` is computed in `O(1)` time and `O(1)` auxiliary space via `prefix[j+1] - prefix[i]`.
 
 
@@ -7857,7 +7857,7 @@ console.log(rangeSum(2, 5));              // 19
 
 *How do you count subarrays that sum to k when numbers can be negative?*
 
-#### Counting subarrays with a given sum
+#### 1. Counting subarrays with a given sum
 Pairing prefix sums with a hash map answers a harder question: *how many* subarrays sum to exactly `k`. Because it never assumes the running total only grows, this one works with negative numbers in `O(n)` time and `O(n)` space (storing prefix-sum frequencies) — which is precisely where a sliding window fails.
 
 
@@ -7903,7 +7903,7 @@ console.log(subarraysSummingTo([1, 2, -1, 2, 1], 3));   // 3
 
 *How do you compute sub-matrix region sums in O(1) time?*
 
-#### 2-D prefix sums
+#### 1. 2-D prefix sums
 The same idea lifts to two dimensions. Each cell stores the sum of the rectangle from the origin to it, built by **inclusion-exclusion** — add the cell above and the cell to the left, then subtract the corner you just counted twice. Building the table costs `O(rows · cols)` time and `O(rows · cols)` space; any sub-rectangle sum query then costs four lookups in `O(1)` time.
 
 
@@ -7943,7 +7943,7 @@ function buildPrefix2D(grid) {
 
 *Find the index where the sum of everything to its left equals the sum of everything to its right. `[1, 7, 3, 6, 5, 6]` gives `3`.*
 
-#### Find the pivot index
+#### 1. Find the pivot index
 Recomputing both sides at every index is `O(n²)`. One total plus a running left sum is enough: the right side is always `total − left − nums[i]`. A single pass, `O(n)` time and `O(1)` space.
 
 
@@ -7987,7 +7987,7 @@ console.log(pivotIndex([1, 2, 3]));            // -1
 
 *In a binary array, find the longest subarray containing an equal number of `0`s and `1`s. `[0, 1, 0, 0, 1, 1, 0]` gives `6`.*
 
-#### Contiguous array of equal 0s and 1s
+#### 1. Contiguous array of equal 0s and 1s
 Rewrite every `0` as `−1`. An equal-count subarray is now a subarray summing to zero, which means the running total is the *same* at both ends. Store the first index at which each running total appears and the answer falls out in one pass: `O(n)` time and `O(n)` space for the hash map.
 
 
@@ -8036,7 +8036,7 @@ console.log(findMaxLength([0, 1, 0, 0, 1, 1, 0]));   // 6
 
 *How do you perform multiple range updates efficiently using a difference array?*
 
-#### Range updates in O(1) each
+#### 1. Range updates in O(1) each
 Prefix sums make range *queries* cheap on static data. A difference array makes range *updates* cheap when you only need the final state. To add `v` to every element in `[i, j]`, record `+v` at `i` and `−v` at `j+1`; after all updates, one prefix-sum pass materialises the result. Each update is `O(1)` instead of `O(j − i)`, so applying `u` updates and materialising the length-`n` array takes `O(n + u)` total time and `O(n)` space.
 
 
@@ -8126,7 +8126,7 @@ Both schemes rely on the **load factor** (items ÷ buckets) staying low. When it
 
 *What types can serve as hash table keys and how are maps and sets used?*
 
-#### Maps and sets in practice
+#### 1. Maps and sets in practice
 A key must be **hashable**, which in practice means immutable — if a key mutates after insertion, its hash changes and the entry becomes unreachable. In Python that rules out `list`, `set` and `dict` as keys (use `tuple` or `frozenset`). JavaScript's plain objects stringify every key, so `obj[1]` and `obj["1"]` collide; `Map` does not do this and should be your default.
 
 
@@ -8224,7 +8224,7 @@ function tally(items) {
 
 *How do you implement a hash map from scratch using separate chaining?*
 
-#### A hash map with separate chaining
+#### 1. A hash map with separate chaining
 Implementing a hash map with chaining takes about thirty lines and removes all the mystery: hash each key into a bucket index, store key-value pairs in buckets, and rehash into a larger table when the load factor exceeds a threshold — giving `O(1)` average/amortised time for `put`, `get`, and `remove` (`O(n)` worst-case on full collision or resize) and `O(n)` space.
 
 
@@ -8340,7 +8340,7 @@ class HashMap {
 
 *Return the indices of the two numbers in an unsorted array that add up to a target. Exactly one answer exists.*
 
-#### Two sum in one pass
+#### 1. Two sum in one pass
 The nested-loop answer is `O(n²)`. Instead ask a different question at each element: *have I already seen my complement?* A dictionary from value to index answers that in `O(1)` average time, so one pass settles it in `O(n)` time and `O(n)` space — and the map is filled *after* the lookup so an element never pairs with itself.
 
 
@@ -8383,7 +8383,7 @@ console.log(twoSum([3, 3], 6));         // [0, 1]
 
 *Group a list of words so that anagrams land in the same bucket: `["eat", "tea", "tan", "ate", "nat", "bat"]` becomes `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]`.*
 
-#### Group anagrams
+#### 1. Group anagrams
 Comparing every word against every other is `O(n²·L)`. Build a **canonical key** that all anagrams of a word share and use it as a dictionary key. Sorting a word's letters is the easy key at `O(L log L)` per word (`O(n · L log L)` total); a 26-slot letter count is `O(L)` per word, giving `O(n · L)` total time and `O(n · L)` space across `n` words.
 
 
@@ -8431,7 +8431,7 @@ console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));
 
 *Find the length of the longest run of consecutive integers in an unsorted array, in `O(n)` — so sorting is off the table. `[100, 4, 200, 1, 3, 2]` gives `4`.*
 
-#### Longest consecutive sequence
+#### 1. Longest consecutive sequence
 Drop everything into a set for `O(1)` membership tests. The linear bound comes from one guard: only begin counting at a value whose predecessor is absent, i.e. the true start of a run. Every run is then walked exactly once, so the whole algorithm runs in `O(n)` average time and `O(n)` space for the set.
 
 
@@ -8506,7 +8506,7 @@ A linked list gives up contiguity. Each node stores a value and the address of t
 
 *How do you define a linked list node and build a chain?*
 
-#### Node type, and building a list
+#### 1. Node type, and building a list
 Construct a node holding a value and reference link, and populate nodes in reverse order so each points forward to its subsequent neighbor in `O(n)` time and `O(n)` output space (`O(1)` auxiliary space).
 
 
@@ -8564,7 +8564,7 @@ function toArray(head) {
 
 *How do you reverse a linked list in place?*
 
-#### Reversing in place
+#### 1. Reversing in place
 Reversal is the canonical linked-list question. The whole trick is that you need three references live at once — save `next` before overwriting it, or the rest of the list becomes unreachable. Walking the chain once reverses it in `O(n)` time and `O(1)` auxiliary space.
 
 
@@ -8609,7 +8609,7 @@ console.log(toArray(reverse(fromArray([1, 2, 3, 4, 5]))));  // [5,4,3,2,1]
 
 *How do fast and slow pointers detect cycles and locate midpoints?*
 
-#### Fast and slow pointers: cycle detection and midpoint
+#### 1. Fast and slow pointers: cycle detection and midpoint
 These two belong together: both run a slow pointer at one step and a fast pointer at two, and differ only in what they do with the result. One detects a loop, the other lands on the midpoint — the same mechanism answering two questions in a single `O(n)` pass with `O(1)` auxiliary space.
 
 
@@ -8673,7 +8673,7 @@ function middle(head) {
 
 *How do you design a Least Recently Used (LRU) Cache with O(1) operations?*
 
-#### LRU cache in O(1)
+#### 1. LRU cache in O(1)
 An LRU cache needs `O(1)` lookup *and* `O(1)` "move this item to most recently used". A hash map alone gives the first; a doubly linked list alone gives the second. Combining them — map from key to node, list maintaining recency order — gives `O(1)` average time for both `get` and `put` in `O(capacity)` space, and it is exactly how `OrderedDict` and JavaScript's `Map` are implemented internally.
 
 
@@ -8825,7 +8825,7 @@ A stack is any collection where you only add and remove at one end. That restric
 
 *How do you validate balanced brackets using a stack?*
 
-#### Balanced brackets - the canonical stack problem
+#### 1. Balanced brackets - the canonical stack problem
 Push opening symbols onto a LIFO stack; when encountering a closing symbol, pop the top element to verify that they form a matching pair in `O(n)` time and `O(n)` worst-case space.
 
 
@@ -8901,7 +8901,7 @@ temps = [73, 74, 75, 71, 69, 72, 76, 73]
 
 *How does a monotonic stack find the next greater element in O(n) time?*
 
-#### Monotonic stack: next greater element
+#### 1. Monotonic stack: next greater element
 Maintain a stack of indices with decreasing values; pop and record answers for all elements smaller than the current value before pushing the new index. Because each index is pushed once and popped at most once, this runs in `O(n)` time and `O(n)` space.
 
 
@@ -8984,7 +8984,7 @@ console.log(largestRectangle([2, 1, 5, 6, 2, 3]));   // 10
 
 *Design a stack with `push`, `pop`, `top` and `get_min`, every one of them `O(1)`.*
 
-#### Min stack
+#### 1. Min stack
 Caching a single minimum breaks as soon as it is popped — you would have to rescan. The fix is to notice that the history of minima is itself a stack: push the running minimum alongside every value so the two structures rise and fall together. `O(1)` everywhere, `O(n)` extra memory.
 
 
@@ -9098,7 +9098,7 @@ capacity 6, head=4, tail=1, size=3 (tail is the next free slot)
 
 *How do you implement a fixed-capacity circular queue using modular arithmetic?*
 
-#### Circular queue in fixed memory
+#### 1. Circular queue in fixed memory
 Use modulo math `(head + size) % capacity` to wrap around array indices so enqueue and dequeue operations run in `O(1)` time within `O(capacity)` fixed space.
 
 
@@ -9182,7 +9182,7 @@ q.enqueue("d");                       // reuses slot 0, no growth
 
 *How do you implement an efficient queue in Python and JavaScript?*
 
-#### Queues, done correctly
+#### 1. Queues, done correctly
 In Python, use `collections.deque` for `O(1)` operations at both ends; in JavaScript, use an array with a tracked head index (and periodic compaction) for `O(1)` amortised enqueue/dequeue and `O(n)` space.
 
 
@@ -9260,7 +9260,7 @@ console.log(q.dequeue(), q.size);       // 'a' 1
 
 *How do you find the sliding window maximum in linear time?*
 
-#### Sliding window maximum in O(n)
+#### 1. Sliding window maximum in O(n)
 Finding the maximum of every window of size `k` naively costs `O(n·k)`. Keep a deque of indices whose values are decreasing: the front is always the current maximum, and any element smaller than the one arriving can never be the maximum again, so it is discarded immediately. With a true `O(1)` deque, each index is pushed and popped at most once, giving `O(n)` time and `O(k)` auxiliary space (`O(n)` including output) — note that calling `Array.shift()` in JavaScript degrades worst-case time to `O(n·k)` on decreasing inputs unless a head-indexed deque is used.
 
 
@@ -9318,7 +9318,7 @@ console.log(windowMax([1, 3, -1, -3, 5, 3, 6, 7], 3));
 
 *A grid holds empty cells (`0`), fresh oranges (`1`) and rotten ones (`2`). Every minute a rotten orange rots its four neighbours. Return the minutes until nothing fresh is left, or `-1` if that never happens.*
 
-#### Rotting oranges (multi-source BFS)
+#### 1. Rotting oranges (multi-source BFS)
 Rot spreads from many sources at once, so a per-orange BFS would recount the same cells. Seed the queue with *every* rotten orange, then drain it **one level at a time** — each drained level is one minute. This multi-source BFS is the standard way to answer "how long until everything is reached" questions, in `O(rows × cols)` time and `O(rows × cols)` worst-case queue space.
 
 
@@ -9426,7 +9426,7 @@ Every recursive function needs exactly three things:
 
 *Why is naive recursion inefficient for overlapping subproblems?*
 
-#### Naive recursion — exponential
+#### 1. Naive recursion — exponential
 Computing `fib(n) = fib(n-1) + fib(n-2)` naively recomputes identical subtrees an exponential number of times, causing `O(2ⁿ)` runtime while using `O(n)` call-stack space (only one root-to-leaf path of depth `n` is active at any moment).
 
 
@@ -9457,7 +9457,7 @@ function fibNaive(n) {                  // O(2^n) time, O(n) stack space
 
 *How does memoization convert exponential recursion into linear time?*
 
-#### Memoised recursion — linear
+#### 1. Memoised recursion — linear
 The logic above is already correct — it is just wasteful, recomputing identical subtrees. Caching each result the first time it is produced collapses `O(2ⁿ)` to `O(n)` time using `O(n)` space (for the memo table plus `O(n)` call-stack depth) without changing a single line of the recurrence.
 
 
@@ -9501,7 +9501,7 @@ console.log(fibMemo(90));               // 2880067194370816000 (float precision!
 
 *How do you eliminate recursion using bottom-up iteration?*
 
-#### Bottom-up iteration — constant space
+#### 1. Bottom-up iteration — constant space
 Once you notice each value depends only on the previous two, the recursion is unnecessary. Sweeping forward with two variables gives the same answer in `O(n)` time and `O(1)` space with no stack frames at all.
 
 
@@ -9536,7 +9536,7 @@ console.log(fibIterative(90));          // use BigInt beyond 2^53 - 1
 
 *How do you convert recursion into iteration using an explicit stack?*
 
-#### Explicit stack instead of the call stack
+#### 1. Explicit stack instead of the call stack
 Any recursion can be rewritten with an explicit stack, which is what the runtime was doing for you. Do this when the depth could exceed the stack limit — deep trees, long linked lists, large graphs. Both versions visit `n` nodes in `O(n)` time and `O(h)` space (`O(log n)` balanced, `O(n)` skewed), moving the `O(h)` frames from the limited call stack onto the heap.
 
 
@@ -9594,7 +9594,7 @@ function dfsIterative(root, visit) {    // our stack lives on the heap
 
 *Move a tower of `n` discs from peg A to peg C using peg B, never placing a larger disc on a smaller one. Print the moves.*
 
-#### Towers of Hanoi
+#### 1. Towers of Hanoi
 The recursive statement is almost the whole solution: move the top `n − 1` discs out of the way, move the biggest disc across, then move the `n − 1` back on top. Each disc doubles the work, so the move count is `2ⁿ − 1` (`O(2ⁿ)` time, `O(n)` call-stack space) — the canonical demonstration that a tidy recurrence can still be exponential.
 
 
@@ -9634,7 +9634,7 @@ hanoi(3);                                   // 7 moves = 2^3 - 1
 
 *Flatten an arbitrarily nested array of integers into a flat list: `[1, [2, [3, [4]], 5]]` becomes `[1, 2, 3, 4, 5]`.*
 
-#### Flatten a nested list
+#### 1. Flatten a nested list
 This is the shape recursion exists for — the structure is defined in terms of itself, so the code should be too. Each element is either a value (emit it) or another list (recurse). Because each recursive call returns a new list that is copied into its parent via `extend` / `push(...)`, work is `O(n · d)` where `n` is total elements plus sublists and `d` is maximum nesting depth (up to `O(n²)` on deeply nested wrappers; passing one shared output list down achieves `O(n)` time). Call-stack depth is `O(d)` and total space including the flattened lists is `O(n)`.
 
 
@@ -9677,7 +9677,7 @@ console.log(flatten([1, [2, [3, [4]], 5]]));   // [1, 2, 3, 4, 5]
 
 *Reverse a singly linked list recursively, and say what it costs compared with the iterative version.*
 
-#### Recursive list reversal
+#### 1. Recursive list reversal
 Recurse to the tail first, then on the way back out make the next node point *backwards* and sever the old link. It is elegant, but honesty matters here: the stack grows to `O(n)`, so for a million-node list the iterative version is the one that survives. Interviewers usually want both, plus that trade-off stated.
 
 
@@ -9745,7 +9745,7 @@ An algorithm that only compares elements is walking a decision tree: each compar
 
 *How does bubble sort repeatedly swap adjacent elements to sort an array?*
 
-#### Bubble sort
+#### 1. Bubble sort
 Compare adjacent elements in pairwise passes, swapping out-of-order pairs so the largest remaining value bubbles to the end of the array after each pass. Runs in `O(n²)` worst/average time and `O(1)` auxiliary space; if a full pass makes zero swaps, early termination finishes in `O(n)` best-case time.
 
 
@@ -9799,7 +9799,7 @@ console.log(bubbleSort([38, 12, 47, 5, 29]));      // [5, 12, 29, 38, 47]
 
 *How does selection sort minimise write operations?*
 
-#### Selection sort
+#### 1. Selection sort
 Scan the unsorted portion of the array for its minimum value and perform exactly one swap to place it at the boundary of the sorted prefix. It always performs `O(n²)` comparisons across all inputs in `O(1)` auxiliary space, but with at most `n − 1` swaps (`O(n)` writes) it makes the fewest writes of any comparison sort.
 
 
@@ -9848,7 +9848,7 @@ console.log(selectionSort([38, 12, 47, 5, 29]));   // [5, 12, 29, 38, 47]
 
 *How does insertion sort achieve linear time on nearly-sorted data?*
 
-#### Insertion sort
+#### 1. Insertion sort
 Maintain a sorted prefix and slide each subsequent element leftward into its correct slot. Runs in `O(n²)` worst/average time and `O(1)` auxiliary space, but when data is already near its final place, inner while-loops exit almost immediately for `O(n)` best-case time with very small constant factors.
 
 
@@ -9897,7 +9897,7 @@ console.log(insertionSort([38, 12, 47, 5, 29]));   // [5, 12, 29, 38, 47]
 
 *How does merge sort guarantee O(n log n) stable sorting?*
 
-#### Merge sort
+#### 1. Merge sort
 Recursively divide the input in half until single items remain, then merge sorted halves back together in linear time using two pointers — guaranteeing `O(n log n)` time in all cases using `O(n)` auxiliary space (`O(n)` slice/merge buffers plus `O(log n)` call-stack depth).
 
 
@@ -9964,7 +9964,7 @@ console.log(mergeSort([38, 12, 47, 5, 29]));       // [5, 12, 29, 38, 47]
 
 *How does quicksort partition in place without extra space?*
 
-#### Quicksort with Lomuto partitioning
+#### 1. Quicksort with Lomuto partitioning
 Quicksort does its work while *splitting* rather than while merging, which is why it needs no second array. Two details make this version production-grade: a median-of-three pivot to avoid the `O(n²)` worst case on sorted input, and recursing into the smaller partition while looping on the larger, which caps stack depth at `O(log n)`.
 
 
@@ -10055,7 +10055,7 @@ console.log(quicksort([38, 12, 47, 5, 29]));       // [5, 12, 29, 38, 47]
 
 *How does heapsort achieve guaranteed O(n log n) sorting in place?*
 
-#### Heapsort
+#### 1. Heapsort
 Build a max-heap in place using bottom-up sift-down in `O(n)` time, then repeatedly swap the root maximum to the end of the array and restore the heap invariant in `O(log n)` time per element — guaranteeing `O(n log n)` time and `O(1)` auxiliary space.
 
 
@@ -10124,7 +10124,7 @@ console.log(heapSort([38, 12, 47, 5, 29]));        // [5, 12, 29, 38, 47]
 
 *How does counting sort achieve O(n + k) time without comparing elements?*
 
-#### Counting sort
+#### 1. Counting sort
 Both of the above compare elements, so both are stuck behind the `n log n` barrier. Counting sort escapes it by not comparing at all — it uses the values themselves as array indices, running in `O(n + k)` time and `O(n + k)` space (`O(k)` count array plus `O(n)` output array, where `k` is the value range).
 
 
@@ -10174,7 +10174,7 @@ console.log(countingSort([4, 1, 3, 1, 4, 0], 4));  // [0, 1, 1, 3, 4, 4]
 
 *How does radix sort achieve linear time on fixed-width integers?*
 
-#### Radix sort (LSD)
+#### 1. Radix sort (LSD)
 Sort numbers digit by digit from least significant digit (LSD) to most significant digit using a stable counting sort on each digit. Earlier digit orderings are preserved by stability, sorting in `O(d · (n + b))` time and `O(n + b)` space (`O(n)` for fixed base `b = 10`), where `d` is the digit count.
 
 
@@ -10240,7 +10240,7 @@ console.log(radixSort([170, 45, 75, 90, 802, 24, 2, 66]));
 
 *How does bucket sort distribute and sort uniformly distributed data in linear average time?*
 
-#### Bucket sort
+#### 1. Bucket sort
 Divide the value interval `[0, 1)` into `n` equal sub-buckets. Distribute elements into their corresponding bucket, sort each bucket (built-in Timsort below gives `O(n log n)` worst-case time if all values cluster in one bucket, versus `O(n²)` with insertion sort), and concatenate the buckets in `O(n)` average time and `O(n)` space.
 
 
@@ -10292,7 +10292,7 @@ console.log(bucketSort([0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12, 0.23, 0.
 
 *How do you sort complex objects by custom keys idiomatically?*
 
-#### Sorting by keys the idiomatic way
+#### 1. Sorting by keys the idiomatic way
 Python's `sort` is **Timsort**: it finds naturally sorted runs, extends short ones with insertion sort, and merges them. It is stable, `O(n)` best-case time on already-sorted runs, `O(n log n)` worst/average time, and uses `O(n)` worst-case auxiliary merge/key space. V8's `Array.prototype.sort` has been Timsort since 2018 and is also stable. Both are better than anything you will write by hand — the reason to know the alternatives is to recognise when the *problem* wants a different structure entirely.
 
 
@@ -10335,7 +10335,7 @@ console.log([10, 9, 1].sort((a, b) => a - b)); // [1, 9, 10]  - right
 
 *An array holds only `0`, `1` and `2`. Sort it in a single pass with constant extra space — no counting pass, no library sort.*
 
-#### Sort colours (Dutch national flag)
+#### 1. Sort colours (Dutch national flag)
 Counting each value and rewriting the array takes two passes. The **Dutch national flag** partition does it in one: three pointers carve the array into *done-zeros*, *done-ones*, *unexamined* and *done-twos*. The subtlety is that swapping a `2` in from the back brings an unexamined value, so the cursor must not advance.
 
 
@@ -10386,7 +10386,7 @@ console.log(data);                      // [0, 0, 1, 1, 2, 2]
 
 *Merge a sorted array `b` into a sorted array `a` that already has enough trailing space. Do it in place.*
 
-#### Merge sorted array in place
+#### 1. Merge sorted array in place
 Merging forwards means shifting elements out of the way, which is `O(n·m)`. Fill **from the back** instead: the largest remaining value goes into the last free slot, and that slot is always beyond anything still unread. One reverse pass in `O(n + m)` time and `O(1)` auxiliary space.
 
 
@@ -10432,7 +10432,7 @@ console.log(a);                         // [1, 2, 2, 3, 5, 6]
 
 *Arrange a list of non-negative integers so that concatenating them forms the largest possible number. `[3, 30, 34, 5, 9]` gives `"9534330"`.*
 
-#### Largest number via a custom comparator
+#### 1. Largest number via a custom comparator
 Sorting descending numerically is wrong: `30` beats `3` numerically, yet `"330" > "303"`. The right comparator asks which *concatenation* is larger, `a + b` versus `b + a`. This is the classic reminder that a custom comparator must define a consistent total order, and the leading-zero case still needs handling. Sorting `n` numbers of average digit length `k` takes `O(n · k log n)` time and `O(n · k)` space (`O(n log n)` time and `O(n)` space for fixed-width integers).
 
 
@@ -10495,7 +10495,7 @@ Binary search is the most valuable twenty lines of code in this course, and the 
 
 *How do you implement exact-match binary search iteratively?*
 
-#### Exact-match binary search
+#### 1. Exact-match binary search
 Maintain an inclusive range `[lo, hi]` and compare target with mid; adjust boundaries to discard halves while guaranteeing progress until the target is found or bounds cross in `O(log n)` time and `O(1)` space.
 
 
@@ -10542,7 +10542,7 @@ console.log(binarySearch([1, 3, 3, 3, 7, 9], 7));      // 4
 
 *How do you find the first and last boundary indices of duplicate values?*
 
-#### Lower and upper bound
+#### 1. Lower and upper bound
 Exact match is rarely what you actually want. With duplicates you need *boundaries*: the first index not below the target, and the first index above it. These two are mirror images — the only difference is `<` versus `<=` — so they belong side by side. Note they use the half-open range `[lo, hi)`, which is why the loop condition changes to `lo < hi`. Both run in `O(log n)` time and `O(1)` space.
 
 
@@ -10617,7 +10617,7 @@ console.log(lowerBound(data, 3), upperBound(data, 3)); // 1 4
 
 *How do you apply binary search to find the minimum feasible answer over a predicate?*
 
-#### Binary search over a monotonic predicate
+#### 1. Binary search over a monotonic predicate
 The real power move: you do not need an array at all. If you can write a predicate `feasible(x)` that is **false, false, …, false, true, true, …, true** as `x` increases, you can binary search the answer space directly. Minimum capacity to ship packages in `d` days, minimum eating speed, smallest largest-subarray-sum — all the same template. For package shipping below, binary searching capacities in `[max(weights), sum(weights)]` runs `O(log W)` probes (`W = sum(weights)`), each doing an `O(n)` greedy scan for `O(n log W)` total time and `O(1)` space (note JS `Math.max(...weights)` uses `O(n)` call-stack argument slots unless written with `reduce`).
 
 
@@ -10691,7 +10691,7 @@ console.log(minShipCapacity([1,2,3,4,5,6,7,8,9,10], 5));   // 15
 
 *A sorted array of distinct values was rotated at an unknown pivot — `[4, 5, 6, 7, 0, 1, 2]` — and you must find a target in `O(log n)`.*
 
-#### Search in a rotated sorted array
+#### 1. Search in a rotated sorted array
 Scanning is `O(n)` and throws the sortedness away. The key observation: cut anywhere and **at least one half is still perfectly sorted**. Work out which half that is by comparing the ends, check whether the target lies inside it, and discard the other half. Same `O(log n)` time and `O(1)` space (assuming distinct values), one extra branch.
 
 
@@ -10813,7 +10813,7 @@ Visits both subtrees before visiting the current node. Essential for bottom-up c
 
 *How do you implement a binary tree node and the three depth-first traversals (pre-order, in-order, and post-order)?*
 
-#### The node, and the three depth-first orders
+#### 1. The node, and the three depth-first orders
 Pre-order visits the current node before its subtrees, in-order yields elements in sorted order on a BST, and post-order processes both subtrees before the current node. All three visit every node once in `O(n)` time using `O(h)` auxiliary call-stack space (`O(log n)` balanced, `O(n)` skewed; `O(n)` total space including the returned output list).
 
 
@@ -10894,7 +10894,7 @@ function postorder(node, out = []) {    // left, right, node
 
 *How do you traverse a binary tree level by level using breadth-first search?*
 
-#### Level-order (BFS)
+#### 1. Level-order (BFS)
 Level-order is the odd one out: it is not depth-first at all, so it uses a queue rather than the call stack. Snapshotting the queue length at the top of each round is what lets you emit one list per level instead of one flat sequence, visiting all `n` nodes in `O(n)` time and `O(w)` auxiliary queue space (`w <= ⌈n/2⌉` is the widest level, so `O(n)` worst-case on balanced trees and `O(n)` total with output).
 
 
@@ -10950,7 +10950,7 @@ function levelOrder(root) {             // BFS, one array per level
 
 *How do you perform an in-order tree traversal iteratively using an explicit stack?*
 
-#### In-order without recursion
+#### 1. In-order without recursion
 Finally, the same in-order walk with the recursion removed. Worth knowing because it is what you reach for when a tree is deep enough to overflow the call stack — still `O(n)` time and `O(h)` auxiliary stack space (`O(n)` with output), but allocated safely on the heap.
 
 
@@ -10996,7 +10996,7 @@ function inorderIterative(root) {       // explicit stack, no recursion
 
 *How do you perform pre-order and post-order tree traversals iteratively using an explicit stack?*
 
-#### Pre-order and post-order without recursion
+#### 1. Pre-order and post-order without recursion
 Iterative pre-order visits the current node and pushes children (right child first so left pops first). Iterative post-order pops each node, records its value, pushes its left then right child, and returns the reversed output (or uses two stacks) to produce the exact `Left → Right → Root` sequence without recursion in `O(n)` time and `O(h)` auxiliary stack space (`O(n)` including the output list).
 
 
@@ -11072,7 +11072,7 @@ function postorderIterative(root) {     // Left, Right, Root
 
 *How do you compute the height, balance, and diameter of a binary tree?*
 
-#### Depth, balance and diameter from one pattern
+#### 1. Depth, balance and diameter from one pattern
 Almost every tree question fits one shape: solve the left subtree, solve the right subtree, combine. Get comfortable with it and depth, diameter, balance checking and path sums all become five-line functions that run in a single `O(n)` post-order pass with `O(h)` call-stack space (`O(log n)` balanced, `O(n)` skewed).
 
 
@@ -11174,7 +11174,7 @@ function lowestCommonAncestor(node, a, b) {
 
 *Given two nodes `p` and `q` in a binary tree (no parent pointers, not a search tree), find their lowest common ancestor — the deepest node that has both of them below it.*
 
-#### Lowest common ancestor of a binary tree
+#### 1. Lowest common ancestor of a binary tree
 Collecting the root-to-node path for each and comparing them works but needs two traversals and extra memory. The recursive answer is four lines: ask each subtree *"did you find either node?"*. A node whose two children both report a find **is** the answer; otherwise pass up whichever side reported one. Single `O(n)` pass, `O(h)` stack.
 
 
@@ -11236,7 +11236,7 @@ A BST adds one rule to a binary tree: for every node, all values in the left sub
 
 *How do you implement a Binary Search Tree (BST) supporting insertion, search, and node deletion?*
 
-#### A complete BST, including deletion
+#### 1. A complete BST, including deletion
 The BST's advantage over a hash map is **order**. A hash map answers "is `x` present?" faster, but a BST also answers "what is the smallest value greater than `x`?", "give me everything between 10 and 50", and "iterate in sorted order" — none of which a hash map can do at all. Single-path operations (`insert`, `contains`, `delete`) run in `O(h)` time (`O(1)` extra space iteratively, `O(h)` call-stack space recursively), and `in_order` yields all `n` keys in `O(n)` time using an `O(h)` stack.
 
 
@@ -11392,7 +11392,7 @@ console.log([...tree.inOrder()]);       // [1,3,4,6,7,8,10,13,14]
 
 *Given a binary tree, decide whether it is a valid binary search tree.*
 
-#### Validate a BST in O(n)
+#### 1. Validate a BST in O(n)
 The tempting answer — check that each node sits between its own two children — is **wrong**. The BST rule is not local: *every* value in the left subtree must be smaller, not just the immediate child. A tree like `[10, 5, 15, null, null, 6, 20]` passes the naive check but is invalid, because `6` sits in `10`'s right subtree while being smaller than `10`.
 
 The fix is to carry the permitted range down as you descend. Each step narrows one side of the window, so a node is valid only if it falls inside the interval it inherited. Visiting every node once takes `O(n)` time and `O(h)` recursion stack space.
@@ -11451,7 +11451,7 @@ function isValidBST(root) {             // O(n) time, O(h) stack
 
 *Return the `k`-th smallest value in a binary search tree.*
 
-#### Kth smallest element in a BST
+#### 1. Kth smallest element in a BST
 Flattening the whole tree into a sorted list is `O(n)` time *and* `O(n)` memory. The BST property means an in-order walk already emits values in sorted order, so an explicit stack lets you stop the moment the `k`-th value pops out: `O(h + k)` time and `O(h)` stack space. If the question becomes "and now handle frequent updates", the follow-up answer is to augment each node with its subtree size.
 
 
@@ -11495,7 +11495,7 @@ function kthSmallest(root, k) {         // O(h + k) time, O(h) space
 
 *Find the lowest common ancestor of two nodes in a *binary search tree*. How is this easier than the same question on a plain binary tree?*
 
-#### Lowest common ancestor of a BST
+#### 1. Lowest common ancestor of a BST
 On a plain tree you must search both subtrees. In a BST the ordering tells you where to go without looking: if both values sit below the current node, walk left; if both sit above, walk right. The first node that lands *between* them is the split point, and therefore the answer. No recursion needed — `O(h)` time and `O(1)` space.
 
 
@@ -11588,7 +11588,7 @@ You rarely build an AVL or red-black tree by hand. Every major language wraps on
 
 *Given a stream of integers, support two operations: `add(val)` inserts a value, and `find_closest(target)` returns the element in the set nearest to `target` (break ties by returning the smaller one). Both operations must be `O(log n)`.*
 
-#### Nearest value using a sorted set
+#### 1. Nearest value using a sorted set
 A `HashSet` cannot answer "nearest" without scanning all elements. A `TreeSet` answers both `add` and `find_closest` in `O(log n)` time using `O(n)` space via `floor` and `ceiling`: look one step below and one step above, then pick the closer one. (In Python, `SortedList` gives `O(log n)` `bisect_left` queries and `~O(log n)` practical / `O(√n)` chunked inserts; the standalone JavaScript demo below uses a flat sorted array for clarity, so `findClosest` is `O(log n)` while `splice` makes `add` `O(n)`.)
 
 
@@ -11706,7 +11706,7 @@ B+ tree, branching factor 4 (real ones are ~500)
 
 *How do AVL tree rotations maintain O(log n) height during insertions?*
 
-#### AVL insertion with rotations
+#### 1. AVL insertion with rotations
 Check the balance factor after standard BST insertion; perform single or double rotations (left or right) in `O(1)` time to restore balance whenever a subtree height difference exceeds one. Keeping the tree balanced guarantees `O(log n)` time and `O(log n)` recursion stack space per insertion (`O(n)` space for `n` nodes).
 
 
@@ -11843,7 +11843,7 @@ console.log(root.value, root.height);   // 20 3
 
 *Convert a sorted array into a height-balanced binary search tree.*
 
-#### Sorted array to a balanced BST
+#### 1. Sorted array to a balanced BST
 Inserting the sorted values one by one is exactly the disaster described above — you get a right-leaning chain of height `n`. Balance has to be built in from the start.
 
 Since the array is already sorted, its **middle element** is the median, so making it the root splits the remaining values evenly in two. Recurse on each half and the halving guarantees a height of `⌈log n⌉` — no rotations required, because you never create the imbalance in the first place. Touching each index once via `[lo, hi]` bounds takes `O(n)` time and `O(log n)` auxiliary recursion stack space (`O(n)` including the constructed tree).
@@ -11897,7 +11897,7 @@ console.log(tree.value);            // 4 - the median becomes the root
 
 *Convert a balanced binary search tree into a sorted, circular doubly linked list **in place** — reuse `left` as `previous` and `right` as `next`, allocating no new nodes.*
 
-#### BST to sorted circular doubly linked list
+#### 1. BST to sorted circular doubly linked list
 This is the question that checks whether you really understand in-order traversal. Walking the tree in order visits the values in exactly the sequence the list needs, so all that is left is to stitch each visited node to the previously visited one. Keep a `previous` pointer across the recursion, then close the ring between head and tail at the end: `O(n)` time, `O(h)` stack, zero allocations.
 
 
@@ -11978,7 +11978,7 @@ The elegant part is that a heap needs no pointers at all. Store the complete bin
 
 *How do binary heap operations (heapify, push, and pop) maintain heap order?*
 
-#### Using and building a heap
+#### 1. Using and building a heap
 Map a complete binary tree into a flat array using index arithmetic `2i+1` and `2i+2`, restoring heap invariants via sift-up and sift-down in `O(log n)` time (`O(1)` peek, `O(n)` bottom-up heapify in `O(1)` auxiliary space, and `O(n)` storage for `n` items).
 
 
@@ -12117,7 +12117,7 @@ Sifting down from the bottom up, half the nodes are leaves and need zero work, a
 
 *Merge `k` sorted linked lists into one sorted list.*
 
-#### Merge k sorted lists in O(N log k)
+#### 1. Merge k sorted lists in O(N log k)
 Concatenating everything and sorting is `O(N log N)` over all `N` elements and throws away the fact that each list is *already* sorted. The smallest unused value can only ever be at the head of one of the `k` lists — so you only ever need the minimum of `k` candidates, which is exactly what a heap gives you.
 
 Hold one entry per list in a min-heap. Pop the smallest, append it, then push that list's next node. The heap never exceeds `k` items, giving `O(N log k)` time and `O(k)` auxiliary space (since list nodes are relinked in place) — a real improvement when `k` is much smaller than `N`.
@@ -12185,7 +12185,7 @@ function mergeKLists(lists) {           // O(N log k) time, O(k) space
 
 *Numbers arrive one at a time. After each arrival you may be asked for the median of everything seen so far. Design a structure that keeps both operations fast.*
 
-#### Find median from a data stream
+#### 1. Find median from a data stream
 Re-sorting on every query is `O(n log n)` per call. Split the data at the median instead: a **max-heap** for the lower half and a **min-heap** for the upper half. The two roots straddle the middle, so the median is either one root or the average of both. Keep the sizes within one of each other and insertion is `O(log n)`, the median query is `O(1)`, and the two heaps use `O(n)` total space across `n` stream elements.
 
 
@@ -12250,7 +12250,7 @@ class MedianFinder {                    // add: O(log n), median: O(1)
 
 *Given points on a plane, return the `k` closest to the origin.*
 
-#### K closest points to origin
+#### 1. K closest points to origin
 Sorting everything is `O(n log n)` when only `k` results are wanted. Keep a **max-heap of size k**: push each point and evict the worst whenever the heap overflows, so it always holds the best `k` seen so far. That is `O(n log k)` time and `O(k)` memory — and it works on a stream, where sorting cannot. Comparing squared distances avoids a pointless square root.
 
 
@@ -12307,7 +12307,7 @@ The headline property is that lookup time depends on the **length of the key**, 
 
 *How does a trie perform prefix matching and autocomplete in O(L) time?*
 
-#### A trie with autocomplete
+#### 1. A trie with autocomplete
 Store characters along tree edges where descendant nodes share common prefix paths, enabling `O(L)` word `insert`/`search`, `O(P)` `starts_with`/`count_prefix` in `O(1)` extra space, and subtree DFS for `autocomplete` (`O(T)` total space for `T` stored characters).
 
 
@@ -12456,7 +12456,7 @@ console.log(trie.autocomplete("car"));  // ['car','card','care']
 
 *Given a dictionary of roots and a sentence, replace every word that has a root as its prefix with the *shortest* such root. For roots `["cat", "bat", "rat"]` and the sentence `"the cattle was rattled by the battery"`, the answer is `"the cat was rat by the bat"`.*
 
-#### Replace words with their roots
+#### 1. Replace words with their roots
 Checking every word against every root is `O(words × roots × length)`. A trie collapses that: walk the word's characters down the trie and stop at the first node flagged as end-of-word. Because you stop at the first flag, you automatically get the shortest root — no comparison needed. Building the trie over `R` root characters and scanning a sentence of length `S` runs in `O(R + S)` time and `O(R + S)` space.
 
 
@@ -12517,7 +12517,7 @@ console.log(replaceWords(["cat", "bat", "rat"],
 
 *Design a dictionary supporting `add_word` and `search`, where a search string may contain `.` as a wildcard matching any single character.*
 
-#### Design add and search words
+#### 1. Design add and search words
 Adding is an ordinary trie insert. The wildcard is what makes it interesting: at a `.` the walk is no longer a single path, so the search has to branch into *every* child and succeed if any branch does — a depth-first search over the trie. A concrete word costs `O(L)`; a query that is all wildcards degrades to `O(min(T, 26^L))` (bounded by `T` total trie nodes), using `O(L)` recursion stack space and `O(T)` trie storage — worth stating out loud.
 
 
@@ -12624,7 +12624,7 @@ A `HashMap` with string keys gives `O(L)` average-case lookup (hashing the key c
 
 *Build a `TrieMap` that maps string keys to integer values. Support `put(key, value)`, `get(key)`, and `keys_with_prefix(prefix)` — return all key-value pairs whose key starts with `prefix`.*
 
-#### TrieMap with prefix lookup
+#### 1. TrieMap with prefix lookup
 This extends the basic trie from above: each end-of-word node stores a value instead of just a boolean flag. The prefix-collection walk is unchanged — DFS the subtree and collect nodes that carry a value (`O(L)` `put`/`get`, `O(P + M · L)` `keys_with_prefix` over `M` subtree nodes, and `O(T)` trie space).
 
 
@@ -12761,7 +12761,7 @@ Two optimisations turn a potentially `O(n)` structure into an effectively consta
 
 *How do path compression and union by rank optimize disjoint-set operations?*
 
-#### Union-Find, fully optimised
+#### 1. Union-Find, fully optimised
 Maintain parent pointers representing sets; during `find`, compress paths directly to the root, and during `union`, attach shallower trees beneath deeper ones to achieve near-constant `O(α(n))` amortized time with `O(n)` storage and `O(1)` extra space per iterative query.
 
 
@@ -12870,7 +12870,7 @@ console.log(uf.connected(0, 3), uf.count);   // true 4
 
 *You are given an `n × n` matrix where `grid[i][j] = 1` means city `i` and city `j` are directly connected. A province is a group of cities connected directly or indirectly. How many provinces are there?*
 
-#### Count provinces
+#### 1. Count provinces
 This is Union-Find's home territory: you are told about connections one at a time and asked how many groups survive. Union every connected pair, and the answer is simply how many groups remain — which the structure already tracks in `count`.
 
 Only the upper triangle needs scanning, since the matrix is symmetric and `union` is order-independent: inspecting `n(n − 1)/2` pairs takes `O(n² · α(n))` time and `O(n)` space.
@@ -12926,7 +12926,7 @@ console.log(countProvinces([[1, 1, 0],
 
 *A tree of `n` nodes had one extra edge added, creating exactly one cycle. Given the edge list, return the edge that can be removed — the last one in the input if several qualify.*
 
-#### Redundant connection
+#### 1. Redundant connection
 A DFS after every insertion re-walks the graph and lands at `O(n²)`. Union-find answers it in one pass: process edges in order and union each pair. The first edge whose two endpoints are **already in the same set** is the one that closed the cycle, so it is the answer. With path compression and union by rank the whole scan runs in `O(n · α(n))` time (effectively `O(n)`) and `O(n)` space.
 
 
@@ -12994,7 +12994,7 @@ A graph is just vertices and edges — the most general structure there is. Tree
 
 *How do you construct and represent an adjacency list for unweighted and weighted graphs?*
 
-#### Adjacency list — unweighted and weighted
+#### 1. Adjacency list — unweighted and weighted
 An adjacency list associates each vertex with an array of its neighbors (and edge weights for weighted graphs), building from `E` edges in `O(E)` time while providing `O(V + E)` space complexity and fast neighbor iteration.
 
 
@@ -13056,7 +13056,7 @@ function buildWeighted(edges) {         // edges: [a, b, weight]
 
 *How do you represent a graph using an adjacency matrix?*
 
-#### Adjacency matrix
+#### 1. Adjacency matrix
 The matrix representation trades memory for a constant-time "is there an edge?" test. It is the right choice only when the graph is dense, or when an algorithm indexes edges directly — Floyd-Warshall being the obvious case. Allocating an `n × n` grid and marking `E` edges takes `O(V²)` time and `O(V²)` space.
 
 
@@ -13090,7 +13090,7 @@ function buildMatrix(n, edges) {        // O(V^2)
 
 *How do you model and traverse a 2D grid as an implicit graph?*
 
-#### A grid as an implicit graph
+#### 1. A grid as an implicit graph
 Grids need no builder at all. Each cell is a vertex and its edges are implicit in the four compass offsets — which is why so many "matrix" problems are really graph traversals in disguise. Yielding up to four in-bounds neighbors of any cell takes `O(1)` time and `O(1)` space.
 
 
@@ -13130,7 +13130,7 @@ function* gridNeighbours(grid, r, c) {
 
 *Given a reference to a node in a connected undirected graph, return a deep copy of the whole graph. Every node holds a value and a list of neighbours.*
 
-#### Clone an undirected graph
+#### 1. Clone an undirected graph
 The difficulty is not the traversal — it is the **cycles**. Copying naively recurses forever, because `A`'s neighbour is `B` and `B`'s neighbour is `A`.
 
 The fix is a map from *original node* to *its copy*. It does double duty: it is the visited set that stops the recursion, and it is how you find the already-made copy to wire up as a neighbour. Create the copy and record it in the map **before** recursing, or you loop. DFS visits every vertex and adjacency entry once in `O(V + E)` time, using `O(V)` auxiliary space for the map and recursion stack (`O(V + E)` including the cloned graph).
@@ -13184,7 +13184,7 @@ function cloneGraph(node) {         // O(V + E)
 
 *A grid of `"1"` (land) and `"0"` (water) is given. Count the islands — groups of land connected horizontally or vertically.*
 
-#### Number of islands
+#### 1. Number of islands
 This is the question that turns a grid into a graph: every cell is a vertex and its four neighbours are its edges. Scan for an unvisited land cell, then flood the whole island with DFS or BFS so it is never counted twice; the number of times you had to start a flood is the number of islands. Sinking each visited cell to `"0"` avoids a separate visited set, giving `O(rows × cols)` time, though recursive DFS can still use up to `O(rows × cols)` call-stack space on a large connected island.
 
 
@@ -13247,7 +13247,7 @@ function numIslands(grid) {             // O(rows * cols)
 
 *In a board of `"X"` and `"O"`, flip every region of `"O"`s that is completely surrounded by `"X"`s. A region touching the border is not surrounded and must survive.*
 
-#### Surrounded regions
+#### 1. Surrounded regions
 Testing each region for "does it touch the border?" repeats work. Invert the problem: start from the border `"O"`s only and mark everything reachable from them as **safe**. Whatever is still `"O"` afterwards must be enclosed, so flip it. Two sweeps and one flood run in `O(rows × cols)` time in place on the board, using up to `O(rows × cols)` worst-case DFS call-stack space. Working from the guaranteed-safe boundary inwards is a pattern that reappears in many grid questions.
 
 
@@ -13338,7 +13338,7 @@ The single thing you must not forget on a graph — as opposed to a tree — is 
 
 *How do you traverse an unweighted graph level-by-level using Breadth-First Search (BFS)?*
 
-#### Breadth-first search
+#### 1. Breadth-first search
 Starting from a given node, enqueue it, mark it visited immediately upon enqueueing to avoid duplicates, and process each node's unvisited neighbors in FIFO order.
 
 
@@ -13399,7 +13399,7 @@ function bfs(graph, start) {            // O(V + E)
 
 *How do you traverse deep into a graph recursively using Depth-First Search (DFS)?*
 
-#### Depth-first search (recursive)
+#### 1. Depth-first search (recursive)
 DFS dives along each branch until it hits a dead end or an already-visited vertex before backtracking. By relying on the call stack, each recursive call visits an unvisited neighbour. A `visited` set is mandatory on graphs to prevent infinite loops in cycles.
 
 
@@ -13462,7 +13462,7 @@ console.log(dfsRecursive(graph, "A"));  // ['A', 'B', 'D', 'C']
 
 *How do you traverse deep into a graph iteratively using a stack (DFS)?*
 
-#### Depth-first search (iterative)
+#### 1. Depth-first search (iterative)
 Swap the queue for a stack and the identical loop becomes depth-first. Note the `reversed` push order: pushing neighbours in reverse means they *pop* in the original order, so the walk matches the recursive version. Because nodes are marked `visited` on *pop* rather than on push to preserve that exact visit order, duplicate unvisited neighbours can sit on the explicit stack simultaneously — still `O(V + E)` time, with up to `O(V + E)` worst-case stack space.
 
 
@@ -13519,7 +13519,7 @@ function dfsIterative(graph, start) {   // O(V + E) time, O(V + E) space
 
 *How do you reconstruct the shortest path between two nodes in an unweighted graph?*
 
-#### Shortest path reconstruction (unweighted)
+#### 1. Shortest path reconstruction (unweighted)
 Recording a **parent pointer** as each node is discovered turns BFS into a shortest-path finder. Because BFS reaches every node by the fewest edges, the first time you see the goal you already have the optimal route — just walk the parents backwards.
 
 
@@ -13583,7 +13583,7 @@ function shortestPath(graph, start, goal) {   // unweighted only
 
 *How do you find all connected components in an undirected graph?*
 
-#### Connected components
+#### 1. Connected components
 Start a fresh traversal from every unvisited node. Each new start is one more disconnected piece, and the flood fill claims everything reachable from it.
 
 
@@ -13639,7 +13639,7 @@ function connectedComponents(graph, nodes) {
 
 *How do you detect a cycle in an undirected graph using DFS?*
 
-#### Cycle detection in an undirected graph
+#### 1. Cycle detection in an undirected graph
 In an undirected graph, every edge is bidirectional. As DFS explores from `node` to `neighbour`, if `neighbour` has already been visited and is **not the parent** we just came from, an alternative path connects them — proving a **cycle exists**.
 
 
@@ -13705,7 +13705,7 @@ function hasCycleUndirected(graph, nodes) {  // O(V + E) time, O(V) space
 
 *How do you detect a cycle in a directed graph using DFS (three-state / recursion stack)?*
 
-#### Cycle detection in a directed graph
+#### 1. Cycle detection in a directed graph
 In a directed graph, visiting an already-visited vertex does *not* imply a cycle (it could be a cross edge or forward edge). A cycle exists if and only if DFS encounters a node that is currently on the **active recursion stack** (a back edge). We track 3 states: `0 = unvisited` (WHITE), `1 = visiting` / on call stack (GREY), and `2 = visited` / completely explored (BLACK).
 
 
@@ -13774,7 +13774,7 @@ function hasCycleDirected(graph, nodes) {  // O(V + E) time, O(V) space
 
 *How do you determine if a graph is bipartite (2-colorable) using traversal?*
 
-#### Bipartite graph verification (2-coloring)
+#### 1. Bipartite graph verification (2-coloring)
 A graph is **bipartite** if vertices can be split into two sets such that no two adjacent nodes share the same set — which is mathematically equivalent to the graph having **no odd-length cycles**. We 2-color the graph during BFS: assign color 0 to the source, and for every neighbour, assign color `1 - color[u]`. If an adjacent neighbour already has the *same* color, the graph cannot be bipartite.
 
 
@@ -13849,7 +13849,7 @@ function isBipartite(graph, nodes) {    // O(V + E) time, O(V) space
 
 *How do you find all simple paths between two nodes using DFS with backtracking?*
 
-#### All paths from source to target (backtracking)
+#### 1. All paths from source to target (backtracking)
 Standard graph traversal marks a vertex as visited permanently. To find **all distinct paths** from source to target, we use **backtracking**: add the node to the current path, mark it visited, recursively explore all unvisited neighbours, and upon return, *unmark* (backtrack) the node so alternative routes can traverse through it. On a DAG there are at most `2^(V−2)` paths of length up to `V`, costing `O(V · 2^V)` time; on a general graph with cycles, intermediate vertices can permute across up to `O((V−2)!)` simple paths (`O(V · V!)` worst-case time), while `path`, `visited`, and the recursion stack use `O(V)` auxiliary space.
 
 
@@ -13929,7 +13929,7 @@ console.log(allPathsSourceTarget(graph, 0, 3));  // [[0, 1, 3], [0, 2, 3]]
 
 *How do you simulate simultaneous multi-source wave propagation using BFS?*
 
-#### Multi-source BFS on a grid
+#### 1. Multi-source BFS on a grid
 Seed the queue with *several* starting nodes at distance 0 and BFS normally. Every node then learns its distance to the *nearest* source in a single `O(V + E)` pass, rather than one BFS per source. Rotting oranges, nearest exit from a maze, and "distance to the closest 0 in a matrix" are all solved this way.
 
 
@@ -14037,7 +14037,7 @@ edges: shirt → tie → jacket socks → shoes pants → shoes, pants →
 
 *How do you find a topological ordering of a Directed Acyclic Graph (DAG) using Kahn's algorithm or DFS?*
 
-#### Kahn's algorithm and the DFS variant
+#### 1. Kahn's algorithm and the DFS variant
 Kahn's algorithm iteratively removes nodes with zero in-degree using a queue, while the DFS variant performs a post-order traversal and reverses the resulting list, also detecting cycles via three-color recursion tracking.
 
 
@@ -14166,7 +14166,7 @@ console.log(topoSortKahn(2, [[0, 1], [1, 0]]));                  // null
 
 *There are `n` courses labelled `0…n-1` and a list of pairs `[a, b]` meaning "you must take `b` before `a`". Return any valid order in which to take all the courses, or an empty list if it is impossible.*
 
-#### Course schedule ordering
+#### 1. Course schedule ordering
 "Must come before" is a directed edge, so this is a topological sort with one extra requirement: the impossible case. Kahn's algorithm reports it for free — if the queue empties before every course is placed, the leftovers are stuck waiting on each other, which is a cycle.
 
 Watch the edge direction: the pair `[a, b]` reads "b before a", so the edge runs `b → a` and it is `a`'s in-degree that increases. Reversing this is the most common mistake in the problem.
@@ -14243,7 +14243,7 @@ console.log(findOrder(2, [[1, 0], [0, 1]]));                  // [] - circular
 
 *You are given a list of words sorted according to an unknown alphabet. Recover an ordering of the letters consistent with that dictionary, or report that the input is contradictory.*
 
-#### Alien dictionary letter order
+#### 1. Alien dictionary letter order
 The hard half is realising this *is* a topological sort: comparing two adjacent words, the first position where they differ yields one ordering constraint — an edge. Build the graph from those edges and run Kahn's algorithm; a leftover node count means a cycle, i.e. no valid alphabet. Watch the trap case `["abc", "ab"]`: a prefix appearing *after* its own extension is invalid, and no edge would catch it.
 
 
@@ -14358,7 +14358,7 @@ Always finalise the unvisited node with the smallest tentative distance. Because
 
 *How does Dijkstra's algorithm find single-source shortest paths on non-negative weighted graphs?*
 
-#### Dijkstra with a priority queue
+#### 1. Dijkstra with a priority queue
 By repeatedly extracting the unvisited vertex with the minimum tentative distance using a priority queue and relaxing its neighbors, Dijkstra computes shortest paths in \(O((V + E) \log V)\) time.
 
 
@@ -14484,7 +14484,7 @@ console.log(rebuildPath(prev, "A", "F"));       // ['A','C','B','D','F']
 
 *How do you compute shortest paths when edge weights can be negative, or between all pairs of vertices?*
 
-#### Bellman-Ford and Floyd-Warshall
+#### 1. Bellman-Ford and Floyd-Warshall
 Bellman-Ford relaxes all edges \(V-1\) times to handle negative weights and detect negative cycles in \(O(V \cdot E)\), while Floyd-Warshall computes all-pairs shortest paths via dynamic programming across intermediate vertices in \(O(V^3)\).
 
 
@@ -14577,7 +14577,7 @@ function floydWarshall(matrix) {        // O(V^3) time, O(V^2) space
 
 *A network has `n` nodes labelled `1…n`. Given travel times as directed edges `[from, to, time]`, a signal is sent from node `k`. How long until *every* node receives it, or `-1` if some node never does?*
 
-#### Network delay time
+#### 1. Network delay time
 "Time for all to receive" is the **maximum** of the shortest paths from `k` to every node — the last arrival sets the answer. Weights are positive travel times, so Dijkstra applies directly; run it once from `k` and take the largest finalised distance.
 
 The unreachable case falls out naturally: if any distance is still infinite when the queue drains, that node has no route from `k`.
@@ -14667,7 +14667,7 @@ Note the difference from shortest paths: an MST minimises the *total* weight of 
 
 *How do you construct a Minimum Spanning Tree (MST) using Kruskal's or Prim's algorithm?*
 
-#### Kruskal and Prim
+#### 1. Kruskal and Prim
 Both are greedy, and both are provably optimal because of the **cut property**: for any way of splitting the vertices into two groups, the lightest edge crossing the split is in some MST.
 
 
@@ -14764,7 +14764,7 @@ console.log(kruskal(4, [[4, 0, 1], [2, 0, 2], [1, 1, 2], [5, 1, 3], [8, 2, 3]]))
 
 *Given points on a plane, the cost of connecting two of them is their Manhattan distance `|x1-x2| + |y1-y2|`. Find the minimum total cost to connect all points so that there is exactly one path between any two.*
 
-#### Minimum cost to connect all points
+#### 1. Minimum cost to connect all points
 "Connect everything for the least total cost, exactly one path between any pair" is the definition of a minimum spanning tree. The only twist is that no edge list is given — every pair is implicitly an edge, so you generate all `n(n-1)/2` of them and run Kruskal.
 
 Note this is *not* a shortest-path problem. The MST minimises the total wiring, not the distance between any particular pair — the route between two points in the result may well be a detour.
@@ -14835,7 +14835,7 @@ console.log(minCostConnect([[0,0],[2,2],[3,10],[5,2],[7,0]]));   // 20
 
 *Each of `n` houses can get water either by digging its own well at a cost, or by laying a pipe to another house at a cost. Supply every house for the least total cost.*
 
-#### Optimize water distribution
+#### 1. Optimize water distribution
 Wells and pipes look like two different problems, which is what makes this a good MST question. The trick is a **virtual node 0** representing the water source: digging a well at house `i` becomes an edge `0 — i` priced at the well cost. Now every option is just an edge, and the cheapest way to connect all `n + 1` nodes is a plain minimum spanning tree — Kruskal over the combined edge list, `O(E log E)`.
 
 
@@ -14908,7 +14908,7 @@ Two properties must hold:
 
 *How do you find the maximum number of mutually compatible, non-overlapping intervals?*
 
-#### Interval scheduling — sort by end time
+#### 1. Interval scheduling — sort by end time
 Sort intervals by their finish times and greedily select the interval that ends earliest; finishing earliest leaves maximal remaining time for subsequent intervals.
 
 
@@ -14954,7 +14954,7 @@ console.log(maxMeetings([[1, 3], [2, 5], [4, 7], [6, 8]]));   // 2
 
 *How do you determine if you can reach the last index of an array (Jump Game)?*
 
-#### Jump game — can you reach the end?
+#### 1. Jump game — can you reach the end?
 Track the furthest index reachable so far. If the scan ever passes that frontier, no earlier jump could have bridged the gap and the answer is settled.
 
 
@@ -14995,7 +14995,7 @@ console.log(canJump([2, 3, 1, 1, 4]), canJump([3, 2, 1, 0, 4])); // true false
 
 *How do you calculate the minimum number of platforms needed for a train schedule?*
 
-#### Minimum platforms — two-pointer greedy
+#### 1. Minimum platforms — two-pointer greedy
 Sort arrivals and departures into two independent lists and walk them with two pointers — the same sweep-line counting used for intervals, expressed without building an event list.
 
 
@@ -15060,7 +15060,7 @@ Break the problem into independent subproblems of the same type, solve them recu
 
 *How do you find the k-th smallest element in an unsorted array in O(n) average time using Quickselect?*
 
-#### Quickselect — k-th smallest in O(n)
+#### 1. Quickselect — k-th smallest in O(n)
 Like quicksort, partition the array around a pivot, but narrow only into the one side that can contain the k-th element, turning \(O(n \log n)\) sorting into \(O(n)\) average selection (\(O(n^2)\) worst case if every pivot is extreme; \(O(1)\) auxiliary space in place, or \(O(n)\) when copying the input array).
 
 
@@ -15132,7 +15132,7 @@ console.log(quickselect([7, 2, 9, 4, 1, 8], 2));    // 4
 
 *How do you compute powers in O(log n) time using binary exponentiation?*
 
-#### Binary exponentiation
+#### 1. Binary exponentiation
 Rather than multiplying `base` by itself `n` times, square repeatedly and peel off a factor whenever the exponent is odd — turning `O(n)` multiplications into `O(log n)`.
 
 
@@ -15176,7 +15176,7 @@ console.log(power(2, 30).toString());               // 1073741824
 
 *How do you count inversions in an array in O(n log n) time?*
 
-#### Counting inversions during a merge sort
+#### 1. Counting inversions during a merge sort
 Counting inversions is divide and conquer hiding inside a sort. The pairs that are out of order are counted for free during the merge: whenever a value is taken from the right run, every element still left in the left run forms an inversion with it — so a whole batch is counted in one addition.
 
 
@@ -15269,7 +15269,7 @@ def backtrack(state):
 
 *How do you generate all possible subsets (the power set) of an array using backtracking?*
 
-#### Subsets — take it or skip it
+#### 1. Subsets — take it or skip it
 At each index, branch into two decisions: skip the element or include it, explore recursively, and backtrack by popping the chosen element.
 
 
@@ -15324,7 +15324,7 @@ console.log(subsets([1, 2, 3]).length); // 8
 
 *How do you generate all permutations of an array in place using backtracking?*
 
-#### Permutations — swap into place
+#### 1. Permutations — swap into place
 Instead of taking or skipping, swap each remaining candidate into the current slot. Swapping in place avoids building a "used" set.
 
 
@@ -15380,7 +15380,7 @@ console.log(permutations([1, 2, 3]).length);  // 6
 
 *How do you generate combinations of k numbers with optimal search pruning?*
 
-#### Combinations — with pruning
+#### 1. Combinations — with pruning
 If there are not enough numbers left to ever reach length `k`, the loop stops rather than exploring a branch that cannot succeed.
 
 
@@ -15438,7 +15438,7 @@ console.log(combinations(5, 3).length);  // 10
 
 *How do you solve the N-Queens puzzle with constant-time conflict checking?*
 
-#### N-Queens — pruning with constant-time conflict checks
+#### 1. N-Queens — pruning with constant-time conflict checks
 The three sets make each conflict check `O(1)`, using the fact that cells on a `\` diagonal share `row - col` and cells on a `/` diagonal share `row + col`.
 
 
@@ -15548,7 +15548,7 @@ Two conditions must hold. **Optimal substructure**: the best solution is built f
 
 *How many distinct ways can you climb a staircase of n steps taking 1 or 2 steps at a time?*
 
-#### Climbing stairs — Fibonacci in disguise
+#### 1. Climbing stairs — Fibonacci in disguise
 Notice that this is Fibonacci in disguise: the number of ways to reach step \(n\) is \(dp[n] = dp[n-1] + dp[n-2]\), which can be computed iteratively in \(O(n)\) time and \(O(1)\) space.
 
 
@@ -15583,7 +15583,7 @@ console.log(climbStairs(10));                  // 89
 
 *How do you find the maximum loot you can rob without alerting police by robbing adjacent houses?*
 
-#### House robber — no two adjacent
+#### 1. House robber — no two adjacent
 House robber adds a constraint to the same linear shape: you may not take two adjacent items. That turns one running value into two — the best if you take the current house, and the best if you skip it.
 
 
@@ -15622,7 +15622,7 @@ console.log(rob([2, 7, 9, 3, 1]));             // 12
 
 *How do you find the fewest coins needed to make up a given amount?*
 
-#### Coin change — fewest coins
+#### 1. Coin change — fewest coins
 Coin change needs a real table rather than two variables, because the answer for an amount can depend on any smaller amount, not just the previous one or two.
 
 
@@ -15665,7 +15665,7 @@ console.log(coinChange([1, 5, 10, 25], 30));   // 2
 
 *How do you find the length of the Longest Increasing Subsequence (LIS) in O(n log n) time?*
 
-#### Longest increasing subsequence — patience sorting
+#### 1. Longest increasing subsequence — patience sorting
 Longest increasing subsequence has an obvious `O(n²)` DP, but the version below is the one worth knowing: it keeps an array of smallest possible tails and binary searches it, giving `O(n log n)` time and `O(n)` space.
 
 
@@ -15725,7 +15725,7 @@ When the state needs two indices — two strings, or items plus remaining capaci
 
 *How do you find the length of the Longest Common Subsequence (LCS) between two strings?*
 
-#### Longest common subsequence
+#### 1. Longest common subsequence
 Model a 2D recurrence where \(dp[i][j]\) is the LCS of prefixes \(a[:i]\) and \(b[:j]\): if characters match, \(dp[i][j] = dp[i-1][j-1] + 1\); otherwise take \(\max(dp[i-1][j], dp[i][j-1])\). Because row \(i\) only reads row \(i - 1\), keeping two 1D rows (`prev` and `cur`) reduces space from \(O(n \cdot m)\) to \(O(\min(n, m))\) (or \(O(m)\)) while keeping \(O(n \cdot m)\) time.
 
 
@@ -15775,7 +15775,7 @@ console.log(lcsLength("ABCBDAB", "BDCABA"));               // 4
 
 *How do you compute the minimum edit distance (Levenshtein distance) between two strings?*
 
-#### Edit distance (Levenshtein)
+#### 1. Edit distance (Levenshtein)
 Edit distance uses the same two-string grid but three choices instead of two, one per allowed edit. Matching characters cost nothing and move diagonally; otherwise you pay 1 and take the cheapest of delete, insert or replace.
 
 
@@ -15836,7 +15836,7 @@ console.log(editDistance("kitten", "sitting"));            // 3
 
 *How do you solve the 0/1 Knapsack problem using a space-optimized 1D array?*
 
-#### 0/1 knapsack, space-optimised
+#### 1. 0/1 knapsack, space-optimised
 Knapsack shows the space optimisation that applies to most 2-D DP: since each row only ever reads the row above, one array suffices. The direction of the inner loop is the whole trick — iterate capacity **downwards** or an item can be picked twice.
 
 
@@ -15917,7 +15917,7 @@ Bit manipulation trades readability for speed and compactness. Its real value in
 
 *What are the essential bit manipulation idioms for single-bit and whole-value operations?*
 
-#### The bit idioms worth memorising
+#### 1. The bit idioms worth memorising
 The most frequent bitwise patterns include setting, clearing, toggling, and reading individual bits, as well as clearing the lowest set bit (\(x \ \& \ (x - 1)\)) and isolating it (\(x \ \& \ -x\)).
 
 
@@ -15964,7 +15964,7 @@ Math.clz32(x);          // count leading zeros -> highest set bit position
 
 *How do you find the single unique number in an array where every other number appears twice?*
 
-#### XOR to find the single number
+#### 1. XOR to find the single number
 Exploiting the property that XOR is its own inverse (\(a \oplus a = 0\) and \(a \oplus 0 = a\)), XORing all elements together cancels out duplicate pairs, leaving the unique number in \(O(n)\) time and \(O(1)\) auxiliary memory.
 
 
@@ -15999,7 +15999,7 @@ console.log(singleNumber([4, 1, 2, 1, 2]));   // 4
 
 *How do you count the number of set bits (population count / Hamming weight) in an integer?*
 
-#### Population count (Brian Kernighan)
+#### 1. Population count (Brian Kernighan)
 Counting set bits naively tests all 32 or 64 positions. Brian Kernighan's trick instead clears the lowest set bit each round, so the loop runs once per *set* bit — far fewer iterations on sparse values.
 
 
@@ -16038,7 +16038,7 @@ console.log(countBits(0b1011));         // 3
 
 *How do you generate all subsets of a collection using bitmask enumeration?*
 
-#### Enumerating subsets with a bitmask
+#### 1. Enumerating subsets with a bitmask
 Finally, the bridge to bitmask DP: an `n`-bit integer *is* a subset of `n` items. Counting from `0` to `2ⁿ - 1` therefore enumerates every subset exactly once.
 
 
@@ -16078,7 +16078,7 @@ console.log([...allSubsets(["a", "b"])]);     // [[], ['a'], ['b'], ['a','b']]
 
 *For every number from `0` to `n`, count how many `1` bits it has. Return the counts as an array, and do it in `O(n)` total.*
 
-#### Counting bits for 0..n
+#### 1. Counting bits for 0..n
 Calling a popcount on each number independently is `O(n log n)`. The linear solution is a small piece of dynamic programming over bits: every number `i` is some previously-seen number with one bit removed.
 
 Use dynamic programming over bits: since `i & (i - 1)` clears the lowest set bit and is therefore strictly smaller than `i` — its answer is already computed, making each entry one lookup plus one addition.
@@ -16134,7 +16134,7 @@ console.log(countBits(8));      // [0, 1, 1, 2, 1, 2, 2, 3, 1]
 
 *How do you compute the Greatest Common Divisor (GCD) and Least Common Multiple (LCM) of two integers?*
 
-#### GCD and LCM
+#### 1. GCD and LCM
 Euclid's algorithm computes the GCD in \(O(\log \min(a, b))\) by repeatedly taking remainders (\(a, b = b, a \pmod b\)). LCM is then derived via \((a \cdot b) / \gcd(a, b)\), dividing first to avoid integer overflow.
 
 
@@ -16175,7 +16175,7 @@ console.log(gcd(48, 18), lcm(4, 6));    // 6 12
 
 *How do you find all prime numbers up to n using the Sieve of Eratosthenes?*
 
-#### Sieve of Eratosthenes
+#### 1. Sieve of Eratosthenes
 The sieve generates *every* prime below `n` at once. Crossing out starts at `p*p` rather than `2p`, because any smaller multiple of `p` already has a smaller prime factor and was struck out on an earlier pass.
 
 
@@ -16220,7 +16220,7 @@ console.log(sieve(30));                            // [2,3,...,29]
 
 *How do you find all prime factors of an integer using trial division?*
 
-#### Prime factorisation
+#### 1. Prime factorisation
 Trial division only has to reach `√n`, because at most one prime factor can exceed it — whatever remains at the end is itself prime.
 
 
@@ -16267,7 +16267,7 @@ console.log(primeFactors(360));                    // [2,2,2,3,3,5]
 
 *How do you compute (base ^ exponent) % mod efficiently without integer overflow?*
 
-#### Modular exponentiation
+#### 1. Modular exponentiation
 Modular exponentiation is binary exponentiation with a `% mod` after every step, so the numbers never grow. It underpins RSA, hashing and every "answer modulo 10⁹+7" problem.
 
 
@@ -16346,7 +16346,7 @@ index: 1 2 3 4 5 6 7 8
 
 *How do you implement a Fenwick Tree (Binary Indexed Tree) for dynamic prefix sums and point updates?*
 
-#### Fenwick tree
+#### 1. Fenwick tree
 Store cumulative sums where node \(i\) covers \(i \ \& \ -i\) elements ending at \(i\), enabling prefix sum queries and point updates in \(O(\log n)\) time using bitwise jumps.
 
 
@@ -16428,7 +16428,7 @@ console.log(fw.rangeSum(2, 5));         // 29
 
 *How do you implement an iterative Segment Tree supporting arbitrary associative range queries and point updates?*
 
-#### Iterative segment tree, any associative operation
+#### 1. Iterative segment tree, any associative operation
 More code than a Fenwick tree, but far more general: it works for *any* associative combine function — minimum, maximum, GCD, sum, bitwise OR — and supports range assignment with lazy propagation. The iterative bottom-up version below is short enough to memorise.
 
 
@@ -16530,7 +16530,7 @@ console.log(sums.query(0, 4));          // 16
 
 *Design a structure over an integer array supporting two operations, both efficient and interleaved arbitrarily: `update(i, value)` sets one element, and `sumRange(i, j)` returns the sum of an inclusive range.*
 
-#### Mutable range sum
+#### 1. Mutable range sum
 The trap is picking one extreme. A plain array makes `update` `O(1)` but `sumRange` `O(n)`; a prefix-sum array flips it — `O(1)` queries but an `O(n)` rebuild on every write. If the question interleaves both, either choice is `O(n)` per operation overall.
 
 A Fenwick tree balances them at `O(log n)` each. One wrinkle: it stores *deltas*, so to *set* a value you must add the difference from the current one — which means keeping the plain array alongside it.
@@ -16622,7 +16622,7 @@ pattern: A B A B C
 
 *How does the Knuth-Morris-Pratt (KMP) algorithm achieve O(n + m) substring search?*
 
-#### KMP — failure table and search
+#### 1. KMP — failure table and search
 Precompute the longest proper prefix that is also a suffix (LPS table) for each prefix of the pattern. On a mismatch, use the LPS value to shift the pattern without ever decrementing the text pointer.
 
 
@@ -16716,7 +16716,7 @@ A completely different escape from the same waste. Instead of being clever about
 
 *How does the Rabin-Karp algorithm use rolling hashes for substring search?*
 
-#### Rabin-Karp substring search
+#### 1. Rabin-Karp substring search
 Hashes can collide, so a hit must always be verified against the real substring. That keeps it correct, and with a decent modulus collisions are rare enough that the expected cost stays `O(n + m)`.
 
 
@@ -16793,7 +16793,7 @@ console.log(rabinKarp("abracadabra", "abra"));               // [0, 7]
 
 *How do you find the longest palindromic substring by expanding around centers?*
 
-#### Longest palindromic substring
+#### 1. Longest palindromic substring
 Every palindrome has a centre — either a character (odd length) or a gap between two characters (even length). There are `2n − 1` centres, and expanding each is `O(n)`, giving `O(n²)` time and `O(1)` auxiliary space — beating the `O(n³)` brute force. Manacher's algorithm reaches `O(n)` but is rarely required.
 
 
@@ -16883,7 +16883,7 @@ intervals: [1,3] [2,6] [8,10] [15,18]
 
 *How do you merge overlapping intervals?*
 
-#### Merging overlapping intervals
+#### 1. Merging overlapping intervals
 Sort intervals by start time. Iterate through them, merging the current interval with the previous one if its start is \(\le\) the previous interval's end, or appending a new interval if there is a gap.
 
 
@@ -16935,7 +16935,7 @@ console.log(mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]]));
 
 *How do you insert an interval into an already sorted list of non-overlapping intervals in O(n) time?*
 
-#### Inserting into a sorted interval list
+#### 1. Inserting into a sorted interval list
 If the list is *already* sorted and non-overlapping, inserting one new interval does not need a re-sort at all — a single `O(n)` pass in three phases: copy everything that ends before the new one starts, absorb everything that touches it, then copy the rest.
 
 
@@ -16988,7 +16988,7 @@ console.log(insertInterval([[1, 3], [6, 9]], [2, 5]));   // [[1,5],[6,9]]
 
 *How do you find the maximum number of concurrent intervals using a sweep-line algorithm (Meeting Rooms II)?*
 
-#### Sweep line — peak concurrency
+#### 1. Sweep line — peak concurrency
 Rather than manipulating intervals as objects, split each into a `+1` arrival and a `−1` departure, sort all the events, and run a counter along the timeline.
 
 
