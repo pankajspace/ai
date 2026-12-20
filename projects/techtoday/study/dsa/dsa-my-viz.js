@@ -20777,12 +20777,75 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-out", "pruned / invalid"],
         ],
         options: [
-            { value: "proactive", label: "Proactive Backtracking (Pruned)" },
-            { value: "reactive", label: "Reactive Backtracking (Reject Invalid)" },
-            { value: "stack", label: "Iterative DFS with Stack" },
+            { value: "pure_io", label: "1. Pure Recursion — Input / Output (Filter Valid)" },
+            { value: "proactive", label: "2. Proactive Backtracking (Pruned)" },
+            { value: "reactive", label: "3. Reactive Backtracking (Reject Invalid)" },
+            { value: "stack", label: "4. Iterative DFS with Stack" },
         ],
-        build(opt = "proactive") {
+        build(opt = "pure_io") {
             const frames = [];
+
+            if (opt === "pure_io") {
+                const code = [
+                    "def solve(inp, out):",
+                    "    if inp == 0:",
+                    "        if is_valid(out): result.append(out)",
+                    "        return",
+                    '    solve(inp - 1, out + "(")   # branch 1: place "("',
+                    '    solve(inp - 1, out + ")")   # branch 2: place ")"',
+                ];
+                const steps = [
+                    {
+                        inp: 4, out: '""', stk: ['solve(4, "")'], checked: [], valid: [], cm: { 0: "is-act" },
+                        note: `<b>Pure Input / Output Recursion for <code>n = 2</code> (<code>2n = 4</code> slots):</b> Start with <code>inp = 4</code> remaining slots and <code>out = ""</code>. Every call branches on both <code>"("</code> and <code>")"</code> with zero pruning and zero backtracking undo.`,
+                    },
+                    {
+                        inp: 3, out: '"("', stk: ['solve(3, "(")', 'solve(4, "")'], checked: [], valid: [], cm: { 4: "is-act" },
+                        note: `Branch 1 at root: decrement <code>inp</code> to <code>3</code> and pass fresh immutable string <code>out + "(" = "("</code>.`,
+                    },
+                    {
+                        inp: 0, out: '"(((("', stk: ['solve(0, "((((")', 'solve(1, "(((")', 'solve(2, "((")', 'solve(3, "(")'], checked: [{ text: '"((((" ✗', cls: "is-out" }], valid: [], cm: { 1: "is-cmp", 2: "is-out" },
+                        note: `Taking <code>"("</code> four times hits base case <code>inp == 0</code> with <code>out = "(((("</code> → <code>is_valid</code> sees final balance <code>+4 ≠ 0</code> → rejected!`,
+                    },
+                    {
+                        inp: 0, out: '"((()"', stk: ['solve(0, "((()")', 'solve(1, "(((")', 'solve(2, "((")'], checked: [{ text: '"((((" ✗', cls: "is-out" }, { text: '"((()" ✗', cls: "is-out" }], valid: [], cm: { 5: "is-cmp", 2: "is-out" },
+                        note: `Sibling leaf <code>"((()"</code> also fails <code>is_valid</code> (balance <code>+2 ≠ 0</code>). Notice no undo step was needed — <code>solve(1, "(((")</code> still has its own untouched <code>out</code>!`,
+                    },
+                    {
+                        inp: 0, out: '"(())"', stk: ['solve(0, "(())")', 'solve(1, "(()")', 'solve(2, "((")'], checked: [{ text: '"((((" ✗', cls: "is-out" }, { text: '"((()" ✗', cls: "is-out" }, { text: '"(())" ✓', cls: "is-done" }], valid: ["(())"], cm: { 1: "is-cmp", 2: "is-done" },
+                        note: `Path <code>"(" → "((" → "(()" → "(())"</code> reaches <code>inp == 0</code>! Balance stays <code>≥ 0</code> and ends at <code>0</code> → <code>is_valid("(())") == True</code>, append <code>"(())"</code>!`,
+                    },
+                    {
+                        inp: 0, out: '"()()"', stk: ['solve(0, "()()")', 'solve(1, "()(")', 'solve(2, "()")'], checked: [{ text: '"((((" ✗', cls: "is-out" }, { text: '"((()" ✗', cls: "is-out" }, { text: '"(())" ✓', cls: "is-done" }, { text: '"()()" ✓', cls: "is-done" }], valid: ["(())", "()()"], cm: { 1: "is-cmp", 2: "is-done" },
+                        note: `Path <code>"(" → "()" → "()(" → "()()"</code> hits <code>inp == 0</code> with valid balance → append <code>"()()"</code>!`,
+                    },
+                    {
+                        inp: 0, out: '")(((" .. "))))"', stk: ['solve(3, ")")', 'solve(4, "")'], checked: [{ text: '"(())" ✓', cls: "is-done" }, { text: '"()()" ✓', cls: "is-done" }, { text: '8 leaves starting with ")" ✗', cls: "is-out" }], valid: ["(())", "()()"], cm: { 5: "is-cmp", 2: "is-out" },
+                        note: `Finally root's right subtree <code>solve(3, ")")</code> still explores all <code>2³ = 8</code> strings starting with <code>")"</code> — every one fails <code>is_valid</code> (balance drops to <code>-1</code> immediately).`,
+                    },
+                    {
+                        inp: 0, out: 'done', stk: [], checked: [{ text: '14 invalid leaves ✗', cls: "is-out" }, { text: '2 valid leaves ✓', cls: "is-done" }], valid: ["(())", "()()"], cm: { 2: "is-done" },
+                        note: `<b>Conclusion.</b> Pure Input / Output recursion is dead simple (no pruning or undo), but checks all <code>2^(2n) = 16</code> leaves to find just <code>2</code> valid strings! Time: <code>O(n · 4^n)</code>, Space: <code>O(n²)</code> auxiliary. Compare with <b>2. Proactive Backtracking</b> to see why pruning saves exponential work.`,
+                    },
+                ];
+                steps.forEach((s) => {
+                    frames.push({
+                        stage: stackHTML(
+                            panesHTML([
+                                { title: "Current Call (inp, out)", items: [{ text: `inp = ${s.inp}`, cls: "is-act" }, { text: `out = ${s.out}`, cls: s.out === '"(())"' || s.out === '"()()"' ? "is-done" : "is-cmp" }] },
+                                { title: "Call Stack (independent copies)", stack: true, empty: "empty", items: s.stk.map((x, i) => ({ text: x, cls: i === 0 ? "is-act" : "is-cmp" })) },
+                            ]),
+                            panesHTML([
+                                { title: "Leaves Checked by is_valid(out)", empty: "none yet", items: s.checked },
+                                { title: "Valid Result", empty: "[]", items: s.valid.map((x) => ({ text: x, cls: "is-done" })) },
+                            ]),
+                            codeHTML(code, s.cm)
+                        ),
+                        note: s.note,
+                    });
+                });
+                return frames;
+            }
 
             if (opt === "reactive") {
                 const nodes = [
@@ -20897,10 +20960,48 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "recorded subset"],
         ],
         options: [
-            { value: "forloop", label: "1. For-Loop Include-First DFS" },
-            { value: "exclude_first", label: "2. Two-Branch Exclude-Before-Include" },
+            { value: "io", label: "1. Recursion — Input / Output (No Backtracking)" },
+            { value: "forloop", label: "2. For-Loop Include-First DFS" },
+            { value: "exclude_first", label: "3. Two-Branch Exclude-Before-Include" },
         ],
-        build(opt = "forloop") {
+        build(opt = "io") {
+            if (opt === "io") {
+                const nodes = [
+                    { v: "[]", x: 260, y: 24, l: 1, r: 2, sub: "inp=[1,2]" },
+                    { v: "[]", x: 140, y: 92, l: 3, r: 4, sub: "inp=[2]" },
+                    { v: "[1]", x: 380, y: 92, l: 5, r: 6, sub: "inp=[2]" },
+                    { v: "[]", x: 80, y: 168, l: null, r: null, sub: "inp=[]" },
+                    { v: "[2]", x: 200, y: 168, l: null, r: null, sub: "inp=[]" },
+                    { v: "[1]", x: 320, y: 168, l: null, r: null, sub: "inp=[]" },
+                    { v: "[1,2]", x: 440, y: 168, l: null, r: null, sub: "inp=[]" },
+                ];
+                const code = [
+                    "def solve(inp, out):",
+                    "    if len(inp) == 0: result.append(out); return",
+                    "    solve(inp[1:], out)              # exclude inp[0]",
+                    "    solve(inp[1:], out + [inp[0]])   # include inp[0] (new list!)",
+                ];
+                const steps = [
+                    { st: { 0: "n-act" }, inp: "[1, 2]", out: "[]", res: [], cm: { 0: "is-act" }, note: `<b>Input / Output Recursion on <code>nums = [1, 2]</code>:</b> Start with <code>inp = [1, 2]</code> and <code>out = []</code>. Every call shrinks <code>inp</code> by slicing <code>inp[1:]</code> and passes fresh lists — zero <code>pop()</code> or backtracking needed!` },
+                    { st: { 0: "n-cmp", 1: "n-act" }, inp: "[2]", out: "[]", res: [], cm: { 2: "is-act" }, note: `Branch 1 (Exclude <code>1</code>): call <code>solve([2], [])</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done" }, inp: "[]", out: "[]", res: ["[]"], cm: { 2: "is-cmp", 1: "is-done" }, note: `Exclude <code>2</code> → <code>solve([], [])</code> hits base case <code>len(inp) == 0</code>! Append <code>[]</code> to <code>result</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done", 4: "n-done" }, inp: "[]", out: "[2]", res: ["[]", "[2]"], cm: { 3: "is-act", 1: "is-done" }, note: `Back in <code>solve([2], [])</code>, take Branch 2 (Include <code>2</code>): <code>out + [2]</code> creates a brand-new list <code>[2]</code> → leaf appends <code>[2]</code>! No <code>pop()</code> needed.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-act" }, inp: "[2]", out: "[1]", res: ["[]", "[2]"], cm: { 3: "is-act" }, note: `Back at root <code>solve([1, 2], [])</code>, take Branch 2 (Include <code>1</code>): call <code>solve([2], [1])</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-cmp", 5: "n-done" }, inp: "[]", out: "[1]", res: ["[]", "[2]", "[1]"], cm: { 2: "is-act", 1: "is-done" }, note: `From <code>solve([2], [1])</code>, Exclude <code>2</code> → <code>solve([], [1])</code> hits base case and appends <code>[1]</code>.` },
+                    { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done" }, inp: "[]", out: "[1, 2]", res: ["[]", "[2]", "[1]", "[1,2]"], cm: { 3: "is-done", 1: "is-done" }, note: `<b>Conclusion.</b> Finally Include <code>2</code> → <code>solve([], [1, 2])</code> appends <code>[1, 2]</code>! All <code>2^N = 4</code> subsets produced purely via <code>(inp, out)</code> with zero mutation. Time: <code>O(N · 2^N)</code>, Auxiliary Space: <code>O(N²)</code> due to list copies per frame.` },
+                ];
+                return steps.map((s) => ({
+                    stage: stackHTML(
+                        treeSVG(nodes, { w: 520, h: 204, states: s.st, radius: 18 }),
+                        panesHTML([
+                            { title: "Active Call (inp, out)", items: [{ text: `inp = ${s.inp}`, cls: "is-act" }, { text: `out = ${s.out}`, cls: "is-cmp" }] },
+                            { title: "Subsets", empty: "[]", items: s.res.map((r, i) => ({ text: r, cls: i === s.res.length - 1 ? "is-act" : "is-done" })) },
+                        ]),
+                        codeHTML(code, s.cm)
+                    ),
+                    note: s.note,
+                }));
+            }
             if (opt === "exclude_first") {
                 const nodes = [
                     { v: "[]", x: 260, y: 24, l: 1, r: 2, sub: "idx=0 (1?)" },
@@ -21038,12 +21139,70 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             ["lg-done", "complete workout"],
         ],
         options: [
-            { value: "visited", label: "1. Backtracking + Visited Array" },
-            { value: "seen_set", label: "2. Backtracking + Seen Hash Set" },
-            { value: "swap", label: "3. Backtracking + In-Place Swapping" },
+            { value: "io", label: "1. Recursion — Input / Output (No Backtracking)" },
+            { value: "visited", label: "2. Backtracking + Visited Array" },
+            { value: "seen_set", label: "3. Backtracking + Seen Hash Set" },
+            { value: "swap", label: "4. Backtracking + In-Place Swapping" },
         ],
-        build(opt = "visited") {
+        build(opt = "io") {
             const frames = [];
+
+            if (opt === "io") {
+                const code = [
+                    "def solve(inp, out):",
+                    "    if len(inp) == 0: print(out); return",
+                    "    for i in range(len(inp)):",
+                    "        next_inp = inp[:i] + inp[i + 1:]",
+                    "        next_out = out + inp[i]",
+                    "        solve(next_inp, next_out)",
+                ];
+                const res = [];
+                const callStack = [];
+
+                const snapIO = (inp, out, pickIdx, cm, note) => {
+                    const chars = inp.split("");
+                    const iMarks = {};
+                    if (pickIdx !== null && pickIdx < chars.length) iMarks[pickIdx] = "is-active";
+                    frames.push({
+                        stage: stackHTML(
+                            rowHTML("inp (remaining)", chars.length ? cellsHTML(chars, iMarks, pickIdx !== null ? { [pickIdx]: `pick i=${pickIdx}` } : {}) : chipsHTML(["∅ (empty)"], { 0: "is-done" })),
+                            panesHTML([
+                                { title: "out (built prefix)", empty: '""', items: out ? [{ text: `"${out}"`, cls: inp.length === 0 ? "is-done" : "is-act" }] : [] },
+                                { title: "Call Stack (inp, out)", stack: true, empty: "empty", items: callStack.slice().reverse().map((c, idx) => ({ text: c, cls: idx === 0 ? "is-act" : "is-cmp" })) },
+                                { title: "workouts", empty: "[]", items: res.map((w, idx) => ({ text: w, cls: idx === res.length - 1 ? "is-act" : "is-done" })) },
+                            ]),
+                            codeHTML(code, cm)
+                        ),
+                        note,
+                    });
+                };
+
+                callStack.push('solve("RYH", "")');
+                snapIO("RYH", "", null, { 0: "is-act" }, `<b>Input / Output Recursion on <code>"RYH"</code>:</b> Start with <code>inp = "RYH"</code> and <code>out = ""</code>. On each call, remove one character from <code>inp</code> and append it to <code>out</code> — no <code>visited</code> array, no <code>seen</code> set, and no backtracking undo needed!`);
+
+                const run = (inp, out) => {
+                    if (inp.length === 0) {
+                        res.push(out);
+                        snapIO("", out, null, { 1: "is-done" }, `Base case <code>len(inp) == 0</code>: all characters placed! Print/record workout <code>"${out}"</code> (#${res.length} of 6).`);
+                        return;
+                    }
+                    for (let i = 0; i < inp.length; i += 1) {
+                        const nextInp = inp.slice(0, i) + inp.slice(i + 1);
+                        const nextOut = out + inp[i];
+                        if (inp.length === 3 || (res.length === 0 && inp.length === 2)) {
+                            snapIO(inp, out, i, { 3: "is-act", 4: "is-act", 5: "is-cmp" }, `Pick <code>inp[${i}] = "${inp[i]}"</code>: build fresh <code>next_inp = "${nextInp}"</code> and <code>next_out = "${nextOut}"</code>, then call <code>solve("${nextInp}", "${nextOut}")</code>.`);
+                        }
+                        callStack.push(`solve("${nextInp}", "${nextOut}")`);
+                        run(nextInp, nextOut);
+                        callStack.pop();
+                    }
+                };
+                run("RYH", "");
+                callStack.pop();
+
+                snapIO("", "", null, { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! = 6</code> workout permutations printed cleanly using only <code>(inp, out)</code>! Zero shared state means zero undo step. Time: <code>O(N · N!)</code>, Space: <code>O(N²)</code> from per-frame string copies.`);
+                return frames;
+            }
 
             if (opt === "seen_set") {
                 const nums = [1, 2, 3];

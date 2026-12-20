@@ -21672,27 +21672,40 @@ Invalid Parentheses:
 #    to recursive calls — no shared mutable state and no backtracking needed.
 
 def generate_parentheses_recursive(n):
+    # Collects every valid parenthesis string discovered at the leaves
     result = []
 
+    # Helper to verify if a completed string of length 2 * n is properly balanced
     def is_valid(s):
-        balance = 0
+        balance = 0  # Tracks how many '(' are currently open and waiting for a ')'
         for ch in s:
+            # '(' opens a new pair (+1); ')' closes an existing pair (-1)
             balance += 1 if ch == "(" else -1
+            # If balance drops below 0, we have a ')' before a matching '(' -> invalid!
             if balance &lt; 0:
                 return False
+        # Valid only if every opened '(' was closed (final balance is exactly 0)
         return balance == 0
 
+    # Input / Output recursive helper:
+    # - `inp`: how many character slots are still left to fill (starts at 2 * n)
+    # - `out`: the parenthesis string built so far (starts at "")
     def solve(inp, out):
-        # Base case: no remaining slots left in input
+        # Base case: all 2 * n slots are filled (no more input left)
         if inp == 0:
+            # Keep `out` only if it forms a valid balanced parenthesis sequence
             if is_valid(out):
                 result.append(out)
             return
 
-        # Branch with '(' and ')' using fresh immutable strings (no backtracking)
+        # Choice 1: place '(' in the next slot and shrink remaining input by 1
+        # (strings are immutable, so `out + "("` creates a brand-new string -> no undo needed)
         solve(inp - 1, out + "(")
+
+        # Choice 2: place ')' in the next slot and shrink remaining input by 1
         solve(inp - 1, out + ")")
 
+    # Start with 2 * n empty slots to fill and an empty output string
     solve(2 * n, "")
     return result
 
@@ -21714,31 +21727,44 @@ print(generate_parentheses_recursive(3))
  */
 
 function generateParenthesesRecursive(n) {
+    // Stores all valid balanced parenthesis strings found at the leaves
     const result = [];
 
+    // Helper to check whether a completed length-(2 * n) string is balanced
     function isValid(s) {
-        let balance = 0;
+        let balance = 0; // Count of currently unmatched '(' characters
         for (const ch of s) {
+            // '(' increases open count by 1; ')' closes one open bracket (-1)
             balance += ch === "(" ? 1 : -1;
+            // Negative balance means a ')' appeared without a prior matching '('
             if (balance &lt; 0) return false;
         }
+        // Balanced only if every '(' has been matched with a ')'
         return balance === 0;
     }
 
+    // Input / Output recursive helper:
+    // - `input`: number of character slots remaining to fill (starts at 2 * n)
+    // - `output`: parenthesis string constructed so far (starts at "")
     function solve(input, output) {
-        // Base case: no remaining slots left in input
+        // Base case: no remaining slots left to fill
         if (input === 0) {
+            // Filter: only record the string if it is validly balanced
             if (isValid(output)) {
                 result.push(output);
             }
             return;
         }
 
-        // Branch with '(' and ')' using fresh immutable strings (no backtracking)
+        // Choice 1: append '(' to a new string and decrement remaining input slots
+        // (JS strings are immutable, so no shared state is mutated and no undo is needed)
         solve(input - 1, output + "(");
+
+        // Choice 2: append ')' to a new string and decrement remaining input slots
         solve(input - 1, output + ")");
     }
 
+    // Kick off recursion with 2 * n slots to fill and an empty output string
     solve(2 * n, "");
     return result;
 }
@@ -22236,19 +22262,32 @@ printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 # 3. Because each branch passes fresh list copies without mutating shared state, no `pop()` / backtracking is needed.
 
 def generate_subsets_io(nums):
+    # Collects every generated subset at the leaves of the decision tree
     result = []
 
+    # Input / Output recursive helper:
+    # - `inp`: remaining elements we still need to make a keep/skip decision on
+    # - `out`: the subset built so far from earlier decisions
+    #
+    # Mini trace for [1, 2]:
+    #   solve([1, 2], [])
+    #     |-- skip 1 -> solve([2], [])    -> skip 2 -> []  | take 2 -> [2]
+    #     +-- take 1 -> solve([2], [1])   -> skip 2 -> [1] | take 2 -> [1, 2]
     def solve(inp, out):
-        # Base case: input is empty, output holds a complete subset
+        # Base case: input is empty, meaning we have decided on every element
         if len(inp) == 0:
+            # `out` is already a fresh list, so we can append it directly
             result.append(out)
             return
 
-        # Exclude inp[0]
+        # Branch 1 (Exclude): drop inp[0] from input, leave `out` unchanged
         solve(inp[1:], out)
-        # Include inp[0]
+
+        # Branch 2 (Include): drop inp[0] from input, append inp[0] to a NEW list
+        # Because `out + [inp[0]]` creates a new list, `out` is never mutated -> no pop() needed!
         solve(inp[1:], out + [inp[0]])
 
+    # Start with all elements in `inp` and an empty subset `[]` in `out`
     solve(nums, [])
     return result
 
@@ -22270,21 +22309,33 @@ print(generate_subsets_io([1, 2, 3]))
  */
 
 function generateSubsetsIO(nums) {
+    // Stores all subsets reached at the leaves of the decision tree
     const result = [];
 
+    // Input / Output recursive helper:
+    // - `input`: undecided elements remaining to process
+    // - `output`: subset accumulated so far from earlier choices
+    //
+    // Mini trace for [1, 2]:
+    //   solve([1, 2], [])
+    //     |-- skip 1 -> solve([2], [])    -> skip 2 -> []  | take 2 -> [2]
+    //     +-- take 1 -> solve([2], [1])   -> skip 2 -> [1] | take 2 -> [1, 2]
     function solve(input, output) {
-        // Base case: input is empty, output holds a complete subset
+        // Base case: no elements left in `input`, so `output` is a complete subset
         if (input.length === 0) {
             result.push(output);
             return;
         }
 
-        // Exclude input[0]
+        // Branch 1 (Exclude): remove input[0] via slice(1), keep `output` as-is
         solve(input.slice(1), output);
-        // Include input[0]
+
+        // Branch 2 (Include): remove input[0] and spread into a NEW array with input[0]
+        // No shared array is mutated, so no pop() / backtracking step is required
         solve(input.slice(1), [...output, input[0]]);
     }
 
+    // Start with the full array as `input` and an empty array [] as `output`
     solve(nums, []);
     return result;
 }
@@ -22521,18 +22572,30 @@ subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 
 #    - Recurse `solve(next_inp, next_out)`.
 
 def print_all_permutations_io(s):
+    # Input / Output recursive helper:
+    # - `inp`: characters not yet placed in the permutation
+    # - `out`: permutation prefix built so far
+    #
+    # Mini trace for "ab":
+    #   solve("ab", "")
+    #     |-- i=0: pick 'a' -> solve("b", "a") -> pick 'b' -> solve("", "ab") -> prints "ab"
+    #     +-- i=1: pick 'b' -> solve("a", "b") -> pick 'a' -> solve("", "ba") -> prints "ba"
     def solve(inp, out):
-        # Base case: input is empty, output holds a complete permutation
+        # Base case: every character has been moved from `inp` into `out`
         if len(inp) == 0:
             print(out)
             return
 
-        # Move each character from `inp` into `out` using separate input/output variables
+        # Try placing each remaining character `inp[i]` as the next character in `out`
         for i in range(len(inp)):
+            # Remove character at index `i` to form the smaller remaining input
             next_inp = inp[:i] + inp[i + 1:]
+            # Append that chosen character to the output prefix
             next_out = out + inp[i]
+            # Recurse with fresh strings (no shared state mutated -> no backtracking needed)
             solve(next_inp, next_out)
 
+    # Start with the full string as `inp` and an empty string "" as `out`
     solve(s, "")
 
 
@@ -22559,21 +22622,33 @@ print_all_permutations_io("abc")
  */
 
 function printAllPermutationsIO(str) {
+    // Input / Output recursive helper:
+    // - `input`: characters still available to choose from
+    // - `output`: permutation prefix built so far
+    //
+    // Mini trace for "ab":
+    //   solve("ab", "")
+    //     |-- i=0: pick 'a' -> solve("b", "a") -> pick 'b' -> solve("", "ab") -> logs "ab"
+    //     +-- i=1: pick 'b' -> solve("a", "b") -> pick 'a' -> solve("", "ba") -> logs "ba"
     function solve(input, output) {
-        // Base case: input is empty, output holds a complete permutation
+        // Base case: no characters left in `input`, so `output` is a complete permutation
         if (input.length === 0) {
             console.log(output);
             return;
         }
 
-        // Move each character from `input` into `output` using separate variables
+        // Try each remaining character `input[i]` as the next character in `output`
         for (let i = 0; i &lt; input.length; i++) {
+            // Build a new input string with character `i` removed
             const nextInput = input.slice(0, i) + input.slice(i + 1);
+            // Append the chosen character to build the next output string
             const nextOutput = output + input[i];
+            // Recurse with fresh immutable strings (no visited array or undo needed)
             solve(nextInput, nextOutput);
         }
     }
 
+    // Start with the full string as `input` and an empty string "" as `output`
     solve(str, "");
 }
 
@@ -22736,28 +22811,36 @@ printAllPermutations("abc");
 
 def print_all_permutations_set(s):
     n = len(s)
+    # Hash set of characters already placed in `path` (gives O(1) membership check)
     seen = set()
+    # Shared mutable list holding the current permutation prefix (avoids string copies)
     path = []
 
     def backtrack():
-        # Base case: all characters placed in `path`
+        # Base case: `path` has all `n` characters -> join into a string and print
         if len(path) == n:
             print("".join(path))
             return
 
+        # Try every character in `s` for the next slot
         for ch in s:
-            # O(1) hash lookup to skip characters already in the current path
+            # Skip characters already present in the current path (O(1) lookup)
             if ch in seen:
                 continue
-            # Choose
+
+            # 1. Choose: mark `ch` as used and append it to the current path
             seen.add(ch)
             path.append(ch)
-            # Explore
+
+            # 2. Explore: recursively fill the remaining slots
             backtrack()
-            # Backtrack (un-choose)
+
+            # 3. Backtrack (Un-choose): remove `ch` from both `path` and `seen`
+            #    so sibling branches can use `ch` in later positions
             path.pop()
             seen.remove(ch)
 
+    # Start backtracking with an empty `path` and empty `seen` set
     backtrack()
 
 
@@ -22784,30 +22867,37 @@ print_all_permutations_set("abc")
 
 function printAllPermutationsSet(str) {
     const n = str.length;
+    // Tracks characters already used in the current path (O(1) lookup via Set)
     const seen = new Set();
+    // Shared mutable array holding the current permutation prefix
     const path = [];
 
     function backtrack() {
-        // Base case: path contains all characters
+        // Base case: all `n` characters have been placed -> join and print
         if (path.length === n) {
             console.log(path.join(""));
             return;
         }
 
+        // Try placing each character from `str` into the next slot
         for (const ch of str) {
-            // O(1) hash-set lookup
+            // Skip if this character is already in the active path
             if (seen.has(ch)) continue;
-            // Choose
+
+            // 1. Choose: mark `ch` as seen and push it onto `path`
             seen.add(ch);
             path.push(ch);
-            // Explore
+
+            // 2. Explore: fill the remaining positions recursively
             backtrack();
-            // Backtrack (un-choose)
+
+            // 3. Backtrack (Un-choose): restore `path` and `seen` before trying the next char
             path.pop();
             seen.delete(ch);
         }
     }
 
+    // Start backtracking with empty `path` and empty `seen` Set
     backtrack();
 }
 
@@ -22843,23 +22933,32 @@ printAllPermutationsSet("abc");
 #    - Backtrack: swap `chars[start]` and `chars[i]` back to restore the array order.
 
 def print_all_permutations_swap(s):
+    # Convert immutable string into a mutable list so we can swap characters in place
     chars = list(s)
     n = len(chars)
 
+    # `start` divides `chars` into two regions:
+    # - chars[0 .. start - 1] : already fixed prefix
+    # - chars[start .. n - 1] : remaining candidates we can place at index `start`
     def backtrack(start):
-        # Base case: every slot from 0 to n - 1 is fixed
+        # Base case: all indices 0 .. n - 1 are fixed -> print this permutation
         if start == n:
             print("".join(chars))
             return
 
+        # Try swapping every candidate from `start` through `n - 1` into slot `start`
         for i in range(start, n):
-            # Choose: place chars[i] at the current `start` position
-            chars[start], chars[i] = chars[i], chars[start]
-            # Explore: permute the remaining suffix starting at start + 1
-            backtrack(start + 1)
-            # Backtrack: restore original order before trying the next candidate
+            # 1. Choose: swap candidate chars[i] into the current `start` slot
             chars[start], chars[i] = chars[i], chars[start]
 
+            # 2. Explore: recursively fix all remaining slots from `start + 1` onward
+            backtrack(start + 1)
+
+            # 3. Backtrack (Un-choose): swap back so `chars` returns to its prior state
+            #    before trying the next candidate `i + 1`
+            chars[start], chars[i] = chars[i], chars[start]
+
+    # Begin fixing positions starting from index 0
     backtrack(0)
 
 
@@ -22885,26 +22984,34 @@ print_all_permutations_swap("abc")
  */
 
 function printAllPermutationsSwap(str) {
+    // Convert string into a mutable character array for in-place swapping
     const chars = str.split("");
     const n = chars.length;
 
+    // `start` separates the fixed prefix from the remaining candidates:
+    // - chars[0 .. start - 1] : fixed prefix chosen so far
+    // - chars[start .. n - 1] : unused candidates eligible for slot `start`
     function backtrack(start) {
-        // Base case: all positions fixed
+        // Base case: all positions are fixed -> join and print the permutation
         if (start === n) {
             console.log(chars.join(""));
             return;
         }
 
+        // Try each candidate from `start` to `n - 1` in position `start`
         for (let i = start; i &lt; n; i++) {
-            // Choose: swap candidate chars[i] into slot `start`
+            // 1. Choose: swap candidate chars[i] into slot `start`
             [chars[start], chars[i]] = [chars[i], chars[start]];
-            // Explore: fix remaining positions
+
+            // 2. Explore: recursively permute the remaining suffix starting at `start + 1`
             backtrack(start + 1);
-            // Backtrack: swap back to restore array state
+
+            // 3. Backtrack (Un-choose): swap back to restore the array for the next branch
             [chars[start], chars[i]] = [chars[i], chars[start]];
         }
     }
 
+    // Begin fixing positions starting from index 0
     backtrack(0);
 }
 
