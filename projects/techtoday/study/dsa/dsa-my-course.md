@@ -18733,6 +18733,14 @@ def print_all_permutations_io(s):
     solve(s, "")
 
 
+print_all_permutations_io("abc")
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
+
 print_all_permutations_io("aab")
 # aab
 # aba
@@ -18789,6 +18797,14 @@ function printAllPermutationsIO(str) {
     // Start with the full string as `input` and an empty string "" as `output`
     solve(str, "");
 }
+
+printAllPermutationsIO("abc");
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
 
 printAllPermutationsIO("aab");
 // aab
@@ -18854,6 +18870,14 @@ def print_all_permutations(s):
     backtrack("")
 
 
+print_all_permutations("abc")
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
+
 print_all_permutations("aab")
 # aab
 # aba
@@ -18910,6 +18934,14 @@ function printAllPermutations(str) {
     // Initial call with an empty string
     backtrack("");
 }
+
+printAllPermutations("abc");
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
 
 printAllPermutations("aab");
 // aab
@@ -18971,6 +19003,14 @@ def print_all_permutations_set(s):
     # Start backtracking with an empty `path` and empty `used_indices` set
     backtrack()
 
+
+print_all_permutations_set("abc")
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
 
 print_all_permutations_set("aab")
 # aab
@@ -19035,6 +19075,14 @@ function printAllPermutationsSet(str) {
     backtrack();
 }
 
+printAllPermutationsSet("abc");
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
+
 printAllPermutationsSet("aab");
 // aab
 // aba
@@ -19094,6 +19142,14 @@ def print_all_permutations_swap(s):
     backtrack(0)
 
 
+print_all_permutations_swap("abc")
+# abc
+# acb
+# bac
+# bca
+# cba
+# cab
+
 print_all_permutations_swap("aab")
 # aab
 # aba
@@ -19148,6 +19204,14 @@ function printAllPermutationsSwap(str) {
     // Begin fixing positions starting from index 0
     backtrack(0);
 }
+
+printAllPermutationsSwap("abc");
+// abc
+// acb
+// bac
+// bca
+// cba
+// cab
 
 printAllPermutationsSwap("aab");
 // aab
