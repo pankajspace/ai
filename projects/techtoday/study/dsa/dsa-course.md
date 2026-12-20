@@ -9532,10 +9532,6 @@ console.log(fibIterative(90));          // use BigInt beyond 2^53 - 1
 // Space Complexity: O(1) - Uses only constant scalar variables a, b, and loop index i.
 ```
 
-<a id="recursion-to-iteration"></a>
-
-### Turning recursion into iteration
-
 **Q4**
 
 *How do you convert recursion into iteration using an explicit stack?*

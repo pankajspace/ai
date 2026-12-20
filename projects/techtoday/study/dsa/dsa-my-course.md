@@ -9919,7 +9919,7 @@ An array element is considered a peak if it is not smaller than its neighbors.
 For corner elements, we need to consider only one neighbor.
 ```
 
-#### Solution
+#### 1. Solution
 We can optimize this to **O(log N) time** and **O(1) auxiliary space** using iterative Binary Search (note: if strict peaks are required across flat duplicate plateaus where `A[mid] == A[mid + 1]`, shrinking by 1 step degrades to **O(N)** worst-case time). The observation is that if we are at an element that is smaller than its neighbor, we can move towards the larger neighbor to find a peak. This is because if we climb the "slope," we are guaranteed to eventually hit a peak (either a local maximum or the end of the array).
 
 1. Find the middle element `mid`.
@@ -17804,7 +17804,101 @@ Invalid Parentheses:
 ((()))]
 ```
 
-#### Recursive Proactive Approach
+#### 1. Pure Recursion — Generate All Strings & Filter Valid (Without Backtracking)
+
+```python
+# ALGORITHM EXPLANATION (Pure Recursion — Generate All & Filter, Without Backtracking):
+# --------------------------------------------------------------------------------------
+# Generates every possible string of length 2 * n made of '(' and ')' using pure
+# input/output recursion (no pruning and no undo/backtracking step), then checks at
+# the base case whether the completed string is balanced.
+#
+# Core Steps:
+# 1. Helper `is_valid(s)`: tracks running balance (+1 for '(', -1 for ')').
+#    Returns False immediately if balance ever drops below 0, and True iff balance == 0 at the end.
+# 2. Base Case: when `len(output) == 2 * n`, append `output` to `result` if `is_valid(output)`.
+# 3. Recursive Step: pass two fresh immutable strings `output + "("` and `output + ")"`
+#    to recursive calls — no shared mutable state and no backtracking cleanup needed.
+
+def generate_parentheses_recursive(n):
+    result = []
+
+    def is_valid(s):
+        balance = 0
+        for ch in s:
+            balance += 1 if ch == "(" else -1
+            if balance < 0:
+                return False
+        return balance == 0
+
+    def solve(output):
+        # Base case: string reached length 2 * n, check validity
+        if len(output) == 2 * n:
+            if is_valid(output):
+                result.append(output)
+            return
+
+        # Pure recursion: explore both '(' and ')' with fresh string copies
+        solve(output + "(")
+        solve(output + ")")
+
+    solve("")
+    return result
+
+
+print(generate_parentheses_recursive(3))
+# ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(n * 2^(2n)) (equivalently O(n * 4^n)) - Explores all 2^(2n) binary parenthesis strings of length 2n and validates each leaf in O(n) time.
+# Space Complexity: O(n^2) auxiliary (O(n * C_n) for output) - Recursion depth is 2n and immutable string copies across active frames hold 1 + 2 + ... + 2n = O(n^2) characters, plus O(n * C_n) to store all valid Catalan strings in result.
+```
+
+```javascript
+/**
+ * Algorithm: Pure Recursion — Generate All Strings & Filter Valid (Without Backtracking).
+ * --------------------------------------------------------------------------------------
+ * Explores every binary combination of '(' and ')' of length 2 * n by passing fresh
+ * immutable strings down the recursion tree, then filters balanced strings at the leaves.
+ */
+
+function generateParenthesesRecursive(n) {
+    const result = [];
+
+    function isValid(s) {
+        let balance = 0;
+        for (const ch of s) {
+            balance += ch === "(" ? 1 : -1;
+            if (balance < 0) return false;
+        }
+        return balance === 0;
+    }
+
+    function solve(output) {
+        // Base case: completed a string of length 2 * n
+        if (output.length === 2 * n) {
+            if (isValid(output)) {
+                result.push(output);
+            }
+            return;
+        }
+
+        // Pure recursion: branch with '(' and ')' without mutating shared state
+        solve(output + "(");
+        solve(output + ")");
+    }
+
+    solve("");
+    return result;
+}
+
+console.log(generateParenthesesRecursive(3));
+// [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(n * 2^(2n)) (equivalently O(n * 4^n)) - Generates all 2^(2n) strings of length 2n and runs an O(n) balance check on every leaf.
+// Space Complexity: O(n^2) auxiliary (O(n * C_n) for output) - Call stack depth reaches 2n while per-frame string copies occupy O(n^2) total memory, plus O(n * C_n) to store valid strings in result.
+```
+
+#### 2. Recursive Proactive Approach | Backtracking
 
 ```python
 # ==========================================================================================
@@ -17931,7 +18025,7 @@ printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 // Space Complexity: O(n^2) (O(n) stack depth) - With n = A, proactiveGenerate recurses to depth 2A (O(n) stack frames), holding per-frame prefix strings currentString up to length 2A (O(n^2) string memory if copied per frame; O(n) with a mutable buffer) and storing no output array.
 ```
 
-#### Recursive Reactive Approach
+#### 3. Recursive Reactive Approach | Backtracking
 
 ```python
 # ==========================================================================================
@@ -18097,7 +18191,7 @@ printValidParenthesisReactive(3); // ((())), (()()), (())(), ()((), ()()()
 // Space Complexity: O(n^2) (O(n) stack depth) - With n = A, recursion depth reaches 2A + 1 (O(n) active stack frames), retaining per-frame currentString prefixes up to length 2A + 1 (O(n^2) string memory if eagerly copied; O(n) with a shared buffer) without storing an output list.
 ```
 
-#### Iterative Approach using Stack
+#### 4. Iterative Approach using Stack | Backtracking
 
 ```python
 # ==============================================================================
@@ -18253,13 +18347,95 @@ printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 
 > **Interactive animation:** `my-t40-q01`
 
-2. Generate All Subsets | Backtracking **T(N * 2^N), S(N) auxiliary (S(N * 2^N) with output)**
+2. Generate All Subsets
 
 ```text
 Given an array of distinct elements, return all possible subsets using recursion.
 ```
 
-#### 1. Backtracking (For-Loop / Include-First DFS)
+#### 1. Recursion — Input / Output Method (Without Backtracking)
+
+```python
+# ALGORITHM EXPLANATION (Recursion — Input / Output Method, Without Backtracking):
+# --------------------------------------------------------------------------------
+# Generates all subsets by passing two fresh lists at every call:
+# - `remaining`: elements left to decide on (the input)
+# - `output`: subset built so far (the output)
+#
+# Core Steps:
+# 1. Base Case: when `remaining` is empty, `output` is a complete subset; append it to `result`.
+# 2. Recursive Step: take `first = remaining[0]` and `rest = remaining[1:]`:
+#    - Exclude `first`: recurse with `(rest, output)`.
+#    - Include `first`: recurse with `(rest, output + [first])`.
+# 3. Because each call gets its own new list copies, no `pop()` / backtracking step is needed.
+
+def generate_subsets_io(nums):
+    result = []
+
+    def solve(remaining, output):
+        # Base case: no remaining elements left to decide on
+        if len(remaining) == 0:
+            result.append(output)
+            return
+
+        first = remaining[0]
+        rest = remaining[1:]
+
+        # Branch 1: exclude `first`
+        solve(rest, output)
+        # Branch 2: include `first` in a fresh output list (no mutation / no backtracking)
+        solve(rest, output + [first])
+
+    solve(nums, [])
+    return result
+
+
+print(generate_subsets_io([1, 2, 3]))
+# [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
+
+# Time Complexity: O(N * 2^N) - Visits 2^(N + 1) - 1 recursive calls, slicing remaining[1:] and creating output + [first] in O(N) work across 2^N subsets.
+# Space Complexity: O(N^2) auxiliary, O(N * 2^N) total - Recursion depth is N and each active frame holds fresh remaining and output copies totaling O(N) elements (O(N^2) auxiliary), plus O(N * 2^N) to store all 2^N subsets in result.
+```
+
+```javascript
+/**
+ * Algorithm: Recursion — Input / Output Method (Without Backtracking).
+ * --------------------------------------------------------------------
+ * Splits each step into `remaining` (undecided input) and `output` (subset so far).
+ * Creates new arrays on every recursive call so no push/pop backtracking is required.
+ */
+
+function generateSubsetsIO(nums) {
+    const result = [];
+
+    function solve(remaining, output) {
+        // Base case: all elements have been decided
+        if (remaining.length === 0) {
+            result.push(output);
+            return;
+        }
+
+        const first = remaining[0];
+        const rest = remaining.slice(1);
+
+        // Branch 1: exclude `first`
+        solve(rest, output);
+        // Branch 2: include `first` using a fresh array copy (no backtracking needed)
+        solve(rest, [...output, first]);
+    }
+
+    solve(nums, []);
+    return result;
+}
+
+console.log(generateSubsetsIO([1, 2, 3]));
+// [ [], [ 3 ], [ 2 ], [ 2, 3 ], [ 1 ], [ 1, 3 ], [ 1, 2 ], [ 1, 2, 3 ] ]
+
+// Time Complexity: O(N * 2^N) - Traverses 2^(N + 1) - 1 recursive calls, slicing remaining and spreading [...output, first] in O(N) work across 2^N subsets.
+// Space Complexity: O(N^2) auxiliary, O(N * 2^N) total - Call stack depth reaches N with O(N) copied input/output elements per active frame (O(N^2) auxiliary), plus O(N * 2^N) to hold all 2^N subsets in result.
+```
+
+#### 2. Backtracking (For-Loop / Include-First DFS)
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking / DFS):
@@ -18376,7 +18552,7 @@ subsets([1, 2, 3]); // [1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []
 // Space Complexity: O(N) - generateSubset recurses to depth N + 1 and mutates a single shared currentSubset array of length at most N in-place, printing subsets directly without storing an output array.
 ```
 
-#### 2. Backtracking (Exclude Before Include)
+#### 3. Backtracking (Exclude Before Include)
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking - Exclude Before Include):
@@ -18455,11 +18631,102 @@ subsetsReverse([1, 2, 3]); // [], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 
 
 > **Interactive animation:** `my-t40-q02`
 
-3. Print all possible permutations | Backtracking with Visited Array (DFS) **T(N * N!), S(N^2) with per-frame string copies (S(N) with mutable buffer)**
+3. Print all possible permutations
 
 ```text
 Given a string A of distinct characters, find and print all possible permutations of the characters in the string.
 ```
+
+#### 1. Recursion — Input / Output Method (Without Backtracking)
+
+```python
+# ALGORITHM EXPLANATION (Recursion — Input / Output Method, Without Backtracking):
+# --------------------------------------------------------------------------------
+# Generates and prints all permutations by shrinking the `remaining` input string
+# and growing the `output` string on each recursive call — with no shared mutable
+# state and no backtracking undo step.
+#
+# Core Steps:
+# 1. Base Case: when `len(remaining) == 0`, every character has been placed; print `output`.
+# 2. Recursive Step: for each index `i` in `remaining`:
+#    - Pick `ch = remaining[i]`.
+#    - Build `new_remaining = remaining[:i] + remaining[i + 1:]` (input without `ch`).
+#    - Build `new_output = output + ch` (output with `ch` appended).
+#    - Recurse `solve(new_remaining, new_output)`.
+
+def print_all_permutations_io(s):
+    def solve(remaining, output):
+        # Base case: no characters left in input, print completed permutation
+        if len(remaining) == 0:
+            print(output)
+            return
+
+        # Try picking each remaining character as the next character in output
+        for i in range(len(remaining)):
+            ch = remaining[i]
+            new_remaining = remaining[:i] + remaining[i + 1:]
+            new_output = output + ch
+            # Pure recursion: fresh strings passed down, so no undo/backtrack needed
+            solve(new_remaining, new_output)
+
+    solve(s, "")
+
+
+print_all_permutations_io("abc")
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
+
+# Time Complexity: O(N * N!) - Explores O(N!) recursive states, slicing remaining[:i] + remaining[i + 1:] and concatenating output + ch in O(N) per call, and prints N! length-N permutations.
+# Space Complexity: O(N^2) - Recursion stack reaches depth N and each active frame holds fresh `remaining` and `output` strings totaling N characters (N * N = O(N^2) total string memory across active frames).
+```
+
+```javascript
+/**
+ * Algorithm: Recursion — Input / Output Method (Without Backtracking).
+ * --------------------------------------------------------------------
+ * At each step, removes one character from `remaining` (input) and appends it
+ * to `output`. Because fresh immutable strings are passed to each call, no
+ * visited array or backtracking cleanup is required.
+ */
+
+function printAllPermutationsIO(str) {
+    function solve(remaining, output) {
+        // Base case: input is empty, print the built permutation
+        if (remaining.length === 0) {
+            console.log(output);
+            return;
+        }
+
+        // Try each character in `remaining` as the next character in `output`
+        for (let i = 0; i < remaining.length; i++) {
+            const ch = remaining[i];
+            const newRemaining = remaining.slice(0, i) + remaining.slice(i + 1);
+            const newOutput = output + ch;
+            // Pure recursion: no shared state mutated, no backtracking step needed
+            solve(newRemaining, newOutput);
+        }
+    }
+
+    solve(str, "");
+}
+
+printAllPermutationsIO("abc");
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
+
+// Time Complexity: O(N * N!) - Visits O(N!) recursive states with O(N) string slicing/concatenation per call and logs all N! length-N permutations.
+// Space Complexity: O(N^2) - Call stack depth is N and each active frame holds `remaining` + `output` strings totaling N characters (O(N^2) string memory across active frames).
+```
+
+#### 2. Backtracking + Visited Array (DFS)
 
 ```python
 # ALGORITHM EXPLANATION (Backtracking with Visited Array / DFS):
@@ -18581,6 +18848,204 @@ printAllPermutations("abc");
 
 // Time Complexity: O(N * N!) - Visits O(N!) internal states (each running a length-N for loop over visited and concatenating current + str[i]) and logs all N! permutations of length N.
 // Space Complexity: O(N^2) (O(N) stack depth and visited array) - visited array and backtrack recursion depth each take O(N), while per-frame string prefixes current + str[i] of lengths 1..N occupy up to O(N^2) string memory across active frames (O(N) with a shared mutable buffer).
+```
+
+#### 3. Backtracking + Seen Hash Set
+
+```python
+# ALGORITHM EXPLANATION (Backtracking + Seen Hash Set):
+# -----------------------------------------------------
+# Tracks used characters in a hash set `seen` (O(1) membership lookup) and builds
+# the permutation in a shared mutable `path` list to avoid per-frame string copies.
+#
+# Core Steps:
+# 1. Base Case: when `len(path) == len(s)`, join and print `path`.
+# 2. Recursive Step: iterate over every character `ch` in `s`:
+#    - If `ch in seen`: skip (`continue`).
+#    - Choose: `seen.add(ch)` and `path.append(ch)`.
+#    - Explore: recurse `backtrack()`.
+#    - Backtrack: `path.pop()` and `seen.remove(ch)` to restore state for sibling branches.
+
+def print_all_permutations_set(s):
+    n = len(s)
+    seen = set()
+    path = []
+
+    def backtrack():
+        # Base case: all characters placed in `path`
+        if len(path) == n:
+            print("".join(path))
+            return
+
+        for ch in s:
+            # O(1) hash lookup to skip characters already in the current path
+            if ch in seen:
+                continue
+            # Choose
+            seen.add(ch)
+            path.append(ch)
+            # Explore
+            backtrack()
+            # Backtrack (un-choose)
+            path.pop()
+            seen.remove(ch)
+
+    backtrack()
+
+
+print_all_permutations_set("abc")
+# abc
+# acb
+# bac
+# bca
+# cab
+# cba
+
+# Time Complexity: O(N * N!) - Explores O(N!) recursion states (scanning N characters with O(1) hash-set lookups) and joins/prints N! length-N permutations at the base case.
+# Space Complexity: O(N) - `seen` hash set, mutable `path` buffer, and recursion call stack each hold at most N items (no per-frame string copies).
+```
+
+```javascript
+/**
+ * Algorithm: Backtracking + Seen Hash Set.
+ * ----------------------------------------
+ * Uses a `Set` for O(1) membership checks and a shared mutable `path` array
+ * so no intermediate strings are copied along the recursion stack.
+ */
+
+function printAllPermutationsSet(str) {
+    const n = str.length;
+    const seen = new Set();
+    const path = [];
+
+    function backtrack() {
+        // Base case: path contains all characters
+        if (path.length === n) {
+            console.log(path.join(""));
+            return;
+        }
+
+        for (const ch of str) {
+            // O(1) hash-set lookup
+            if (seen.has(ch)) continue;
+            // Choose
+            seen.add(ch);
+            path.push(ch);
+            // Explore
+            backtrack();
+            // Backtrack (un-choose)
+            path.pop();
+            seen.delete(ch);
+        }
+    }
+
+    backtrack();
+}
+
+printAllPermutationsSet("abc");
+// abc
+// acb
+// bac
+// bca
+// cab
+// cba
+
+// Time Complexity: O(N * N!) - Visits O(N!) states (scanning N characters with O(1) Set lookups) and joins/logs all N! length-N permutations at the base case.
+// Space Complexity: O(N) - `seen` Set, mutable `path` array, and recursion call stack each store at most N items.
+```
+
+#### 4. Backtracking + In-Place Swapping
+
+```python
+# ALGORITHM EXPLANATION (Backtracking + In-Place Swapping):
+# ---------------------------------------------------------
+# Eliminates both the `visited` array and `seen` hash set by partitioning a mutable
+# character array `chars` at index `start`:
+# - `chars[0 .. start - 1]` is the fixed prefix chosen so far.
+# - `chars[start .. n - 1]` are the remaining unused candidates.
+#
+# Core Steps:
+# 1. Base Case: when `start == n`, join and print `chars`.
+# 2. Recursive Step: for each `i` from `start` to `n - 1`:
+#    - Choose: swap `chars[start]` and `chars[i]` to fix `chars[i]` at position `start`.
+#    - Explore: recurse `backtrack(start + 1)`.
+#    - Backtrack: swap `chars[start]` and `chars[i]` back to restore the array order.
+
+def print_all_permutations_swap(s):
+    chars = list(s)
+    n = len(chars)
+
+    def backtrack(start):
+        # Base case: every slot from 0 to n - 1 is fixed
+        if start == n:
+            print("".join(chars))
+            return
+
+        for i in range(start, n):
+            # Choose: place chars[i] at the current `start` position
+            chars[start], chars[i] = chars[i], chars[start]
+            # Explore: permute the remaining suffix starting at start + 1
+            backtrack(start + 1)
+            # Backtrack: restore original order before trying the next candidate
+            chars[start], chars[i] = chars[i], chars[start]
+
+    backtrack(0)
+
+
+print_all_permutations_swap("abc")
+# abc
+# acb
+# bac
+# bca
+# cba
+# cab
+
+# Time Complexity: O(N * N!) - Performs O(1) in-place swaps per branch across O(N!) recursion nodes and joins/prints N! length-N permutations at the base case.
+# Space Complexity: O(N) - Uses O(N) space for the mutable `chars` list (strings are immutable in Python) plus O(N) recursion call stack; no `visited` array or `seen` set needed.
+```
+
+```javascript
+/**
+ * Algorithm: Backtracking + In-Place Swapping.
+ * --------------------------------------------
+ * Partitions a mutable character array at `start`: elements before `start` are fixed,
+ * and elements from `start` to `n - 1` are candidates swapped into position `start`.
+ */
+
+function printAllPermutationsSwap(str) {
+    const chars = str.split("");
+    const n = chars.length;
+
+    function backtrack(start) {
+        // Base case: all positions fixed
+        if (start === n) {
+            console.log(chars.join(""));
+            return;
+        }
+
+        for (let i = start; i < n; i++) {
+            // Choose: swap candidate chars[i] into slot `start`
+            [chars[start], chars[i]] = [chars[i], chars[start]];
+            // Explore: fix remaining positions
+            backtrack(start + 1);
+            // Backtrack: swap back to restore array state
+            [chars[start], chars[i]] = [chars[i], chars[start]];
+        }
+    }
+
+    backtrack(0);
+}
+
+printAllPermutationsSwap("abc");
+// abc
+// acb
+// bac
+// bca
+// cba
+// cab
+
+// Time Complexity: O(N * N!) - Performs O(1) swaps per branch across O(N!) nodes and joins/logs N! length-N permutations at the base case.
+// Space Complexity: O(N) - O(N) for the mutable `chars` array (strings are immutable in JS) plus O(N) call stack depth; no visited array or Set required.
 ```
 
 > **Interactive animation:** `my-t40-q03`
@@ -27466,7 +27931,7 @@ Invalid Parentheses:
 ((()))]
 ```
 
-#### Recursive Proactive Approach
+#### 1. Recursive Proactive Approach
 
 ```python
 # ALGORITHM EXPLANATION (Proactive Backtracking):
@@ -27589,7 +28054,7 @@ printValidParenthesis(3); // ((())), (()()), (())(), ()(()), ()()()
 // Space Complexity: O(N^2) auxiliary (O(N) stack depth) - Recursion stack reaches depth 2 * A (O(N) frames for N = A pairs), holding prefix strings currentString of lengths 0..2A (O(N^2) string copies, no output array).
 ```
 
-#### Recursive Reactive Approach
+#### 2. Recursive Reactive Approach
 
 ```python
 # ALGORITHM EXPLANATION (Reactive Backtracking):
@@ -27733,7 +28198,7 @@ printValidParenthesisReactive(3); // ((())), (()()), (())(), ()(()), ()()()
 // Space Complexity: O(N^2) auxiliary (O(N) stack depth) - Recursion stack reaches depth 2 * A + 1 (O(N) frames for N = A pairs), storing prefix copies currentString of lengths 0..2A + 1 with no output list.
 ```
 
-#### Iterative Approach using Stack
+#### 3. Iterative Approach using Stack
 
 ```python
 # ALGORITHM EXPLANATION (Iterative DFS with Explicit Stack):
@@ -27871,7 +28336,7 @@ printValidParenthesisIterative(3); // ((())), (()()), (())(), ()(()), ()()()
 // Space Complexity: O(N^2) auxiliary (O(N) stack size) - Explicit stack holds at most O(N) pending state objects along any depth-2A DFS path (N = A pairs), storing currentString copies up to length 2A.
 ```
 
-#### Dynamic Programming
+#### 4. Dynamic Programming
 
 ```python
 # ALGORITHM EXPLANATION (Dynamic Programming):
@@ -31491,7 +31956,7 @@ Choose at most t jobs among those with deadline t
 Keep the highest profits using a min-heap; drop the smallest when over capacity.
 ```
 
-#### Solution
+#### 1. Solution
 
 ```python
 # Min-Heap using Python's built-in heapq module
@@ -33857,7 +34322,7 @@ Example Explanation:
 Two BSTs: root=1 with right child=2, and root=2 with left child=1.
 ```
 
-#### Solution
+#### 1. Solution
 
 ```python
 # ALGORITHM EXPLANATION:
@@ -34006,7 +34471,7 @@ Compress each column to its best pick: [max(1,2)=2, max(2,3)=3, max(3,4)=4, max(
 Now choose non-adjacent elements to maximize sum → 3 + 5 = 8.
 ```
 
-#### Solution
+#### 1. Solution
 
 ```python
 # Compute the maximum sum of selected numbers from a 2 x N grid (matrix) such that
@@ -34221,7 +34686,7 @@ Example Explanation:
 Only valid number is 3.
 ```
 
-#### Solution
+#### 1. Solution
 
 ```python
 # Count A-digit numbers (with no leading zeros) whose digits sum to exactly B.
@@ -35107,7 +35572,7 @@ The algorithm is as follows:
 
 This greedy approach works for the fractional version because we can always top up the knapsack with the best available item, ensuring no capacity is wasted.
 
-#### Greedy Approach
+#### 1. Greedy Approach
 
 ```python
 # Solves the Fractional Knapsack problem using a greedy approach.
@@ -38289,7 +38754,7 @@ The new graph would look like this (with new dummy nodes 6, 7, 8):
 
 Now, all edges have weight 1, and we can run BFS.
 
-#### Graph Transformation + BFS
+#### 1. Graph Transformation + BFS
 This solution modifies the graph structure first and then applies a standard BFS.
 
 ```python
@@ -38537,7 +39002,7 @@ Dijkstra Algorithm State Trace:
 
 **Final distances from source 0:** `[0, 10, 20, 30, 32, 35, 38]`
 
-#### Dijkstra's Algorithm with Min-Priority Queue
+#### 1. Dijkstra's Algorithm with Min-Priority Queue
 
 ```python
 import heapq
