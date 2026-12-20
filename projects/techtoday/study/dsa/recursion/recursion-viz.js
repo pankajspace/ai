@@ -353,28 +353,28 @@
         },
     };
 
-    /* 11. q-binary-strings-tree */
-    VIZ["q-binary-strings-tree"] = {
-        title: "Decision Tree for Binary Strings of Length 2",
-        legend: [["lg-act", "exploring prefix"], ["lg-done", "collected leaf"]],
+    /* 11. q-subsequences-decision-tree */
+    VIZ["q-subsequences-decision-tree"] = {
+        title: 'Decision Tree (Input / Output) for Subsequences of "ab"',
+        legend: [["lg-act", "active decision node"], ["lg-cmp", "ancestor path"], ["lg-done", "collected leaf"]],
         build() {
             const nodes = {
-                r: { x: 260, y: 28, label: '""' },
-                n0: { x: 150, y: 90, label: '"0"' },
-                n1: { x: 370, y: 90, label: '"1"' },
-                n00: { x: 95, y: 155, label: '"00"' },
-                n01: { x: 205, y: 155, label: '"01"' },
-                n10: { x: 315, y: 155, label: '"10"' },
-                n11: { x: 425, y: 155, label: '"11"' },
+                r: { x: 260, y: 26, label: '("ab", "")' },
+                n0: { x: 145, y: 90, label: '("b", "")' },
+                n1: { x: 375, y: 90, label: '("b", "a")' },
+                n00: { x: 80, y: 158, label: '""' },
+                n01: { x: 205, y: 158, label: '"b"' },
+                n10: { x: 315, y: 158, label: '"a"' },
+                n11: { x: 440, y: 158, label: '"ab"' },
             };
             const edges = [["r", "n0"], ["r", "n1"], ["n0", "n00"], ["n0", "n01"], ["n1", "n10"], ["n1", "n11"]];
             return [
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-act" }), note: "Start at root <code>\"\"</code>. Branch left on <code>'0'</code>, right on <code>'1'</code>." },
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-cmp", n0: "n-act" }, { "r>n0": "e-act" }), note: "Choose <code>'0'</code> -> prefix <code>\"0\"</code> (length 1 &lt; 2)." },
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-cmp", n0: "n-cmp", n00: "n-done" }, { "r>n0": "e-act", "n0>n00": "e-done" }), note: "Choose <code>'0'</code> -> leaf <code>\"00\"</code>! Record <code>\"00\"</code> and backtrack." },
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done" }, { "r>n0": "e-done", "n0>n00": "e-done", "n0>n01": "e-done" }), note: "Choose <code>'1'</code> -> leaf <code>\"01\"</code>! Left subtree complete." },
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done", n1: "n-act", n10: "n-done" }, { "r>n0": "e-done", "r>n1": "e-act", "n1>n10": "e-done" }), note: "Explore right branch <code>\"1\"</code> -> record leaf <code>\"10\"</code>." },
-                { stage: treeSVG(520, 195, nodes, edges, { r: "n-done", n0: "n-done", n1: "n-done", n00: "n-done", n01: "n-done", n10: "n-done", n11: "n-done" }, { "r>n0": "e-done", "r>n1": "e-done", "n0>n00": "e-done", "n0>n01": "e-done", "n1>n10": "e-done", "n1>n11": "e-done" }), note: "<b>Conclusion.</b> Record <code>\"11\"</code>. All <code>2^2 = 4</code> strings collected in lexicographic order with stack depth <code>N = 2</code>." },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-act" }), note: 'Start at root <code>inp = "ab", out = ""</code>. Left branch <b>excludes</b> <code>inp[0]</code>, right branch <b>includes</b> <code>inp[0]</code>.' },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-act" }, { "r>n0": "e-act" }), note: 'Exclude <code>\'a\'</code> → <code>solve("b", "")</code>. Input shrunk from <code>"ab"</code> to <code>"b"</code>.' },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-cmp", n00: "n-done" }, { "r>n0": "e-act", "n0>n00": "e-done" }), note: 'Exclude <code>\'b\'</code> → <code>inp == ""</code> (leaf)! Record <code>""</code>.' },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done" }, { "r>n0": "e-done", "n0>n00": "e-done", "n0>n01": "e-done" }), note: 'Include <code>\'b\'</code> → leaf <code>"b"</code>! Left subtree complete (zero <code>pop()</code> needed).' },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-cmp", n0: "n-done", n00: "n-done", n01: "n-done", n1: "n-act", n10: "n-done" }, { "r>n0": "e-done", "r>n1": "e-act", "n1>n10": "e-done" }), note: 'Back at root, include <code>\'a\'</code> → <code>solve("b", "a")</code>, then exclude <code>\'b\'</code> → record leaf <code>"a"</code>.' },
+                { stage: treeSVG(520, 198, nodes, edges, { r: "n-done", n0: "n-done", n1: "n-done", n00: "n-done", n01: "n-done", n10: "n-done", n11: "n-done" }, { "r>n0": "e-done", "r>n1": "e-done", "n0>n00": "e-done", "n0>n01": "e-done", "n1>n10": "e-done", "n1>n11": "e-done" }), note: '<b>Conclusion.</b> Include <code>\'b\'</code> → leaf <code>"ab"</code>. All <code>2^2 = 4</code> subsequences (<code>["", "b", "a", "ab"]</code>) collected at the leaves!' },
             ];
         },
     };
@@ -2265,43 +2265,52 @@
         },
     };
 
-    /* N6. q-power-of-two-boxes */
-    VIZ["q-power-of-two-boxes"] = {
-        title: "Call Stack Box Chain: is_power_of_two(16) vs (12)",
-        legend: [["lg-act", "dividing by 2"], ["lg-done", "hit base 1 -> True"], ["lg-out", "odd != 1 -> False"]],
-        options: [
-            { value: "yes", label: "n = 16 (True)" },
-            { value: "no", label: "n = 12 (False)" },
-        ],
-        build(opt = "yes") {
-            if (opt === "no") {
-                return [
-                    { stage: cellsHTML(["12", "6", "3"], { 0: "is-active" }, { 0: "even -> /2" }), note: "<code>12</code> is even -> recurse on <code>6</code>." },
-                    { stage: cellsHTML(["12", "6", "3"], { 0: "is-dim", 1: "is-active" }, { 1: "even -> /2" }), note: "<code>6</code> is even -> recurse on <code>3</code>." },
-                    { stage: cellsHTML(["12", "6", "3"], { 2: "is-out" }, { 2: "3 % 2 != 0!" }), note: "<code>3</code> is odd and not <code>1</code> -> returns <code>False</code>!" },
-                    { stage: cellsHTML(["False", "False", "False"], { 0: "is-out", 1: "is-out", 2: "is-out" }), note: "<b>Conclusion.</b> <code>False</code> unwinds cleanly up the call stack in <code>O(log N)</code>." },
-                ];
-            }
-            const c = ["16", "8", "4", "2", "1"];
+    /* N6. q-sum-n-boxes */
+    VIZ["q-sum-n-boxes"] = {
+        title: "Call Stack Boxes: sum_first_n(4) Winding & Unwinding",
+        legend: [["lg-act", "active top frame"], ["lg-cmp", "paused waiting frame"], ["lg-done", "returned sum"]],
+        build() {
             return [
-                { stage: cellsHTML(c, { 0: "is-active" }, { 0: "/2" }), note: "<code>16</code> even -> call <code>f(8)</code>." },
-                { stage: cellsHTML(c, { 0: "is-dim", 1: "is-active", 2: "is-cmp" }, { 1: "/2" }), note: "<code>8 -&gt; 4 -&gt; 2</code> all divide cleanly by 2." },
-                { stage: cellsHTML(c, { 4: "is-done" }, { 4: "base=1!" }), note: "Reaches exact base case <code>n == 1</code> -> returns <code>True</code>!" },
-                { stage: cellsHTML(c, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "True" }), note: "<b>Conclusion.</b> Single straight stack chain solves power-of-two in <code>O(log N)</code> time and space." },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(4): waiting for 4 + sum(3)", cls: "is-act" }] }]),
+                    note: "Push frame <code>sum(4)</code>: pauses at <code>4 + sum(3)</code> and calls <code>sum(3)</code>.",
+                },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(3): waiting for 3 + sum(2)", cls: "is-act" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
+                    note: "Push frame <code>sum(3)</code> on top of <code>sum(4)</code>.",
+                },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(1): BASE CASE -> returns 1", cls: "is-done" }, { text: "sum(2): waiting for 2 + ?", cls: "is-cmp" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
+                    note: "Peak stack depth <code>N = 4</code>! Top frame <code>sum(1)</code> hits base case <code>n &lt;= 1</code> and returns <code>1</code>.",
+                },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(2): 2 + 1 = 3 -> returns 3", cls: "is-done" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
+                    note: "Unwind: <code>sum(2)</code> receives <code>1</code>, computes <code>2 + 1 = 3</code>, and pops!",
+                },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(3): 3 + 3 = 6 -> returns 6", cls: "is-done" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }] }]),
+                    note: "Unwind: <code>sum(3)</code> receives <code>3</code>, computes <code>3 + 3 = 6</code>, and pops!",
+                },
+                {
+                    stage: panesHTML([{ title: "Call Stack (top first)", stack: true, items: [{ text: "sum(4): 4 + 6 = 10 -> DONE!", cls: "is-done" }] }]),
+                    note: "<b>Conclusion.</b> Root <code>sum(4)</code> receives <code>6</code> and returns <code>4 + 6 = 10</code>. Exactly <code>N = 4</code> frames pushed and popped → <code>O(N)</code> time and <code>O(N)</code> stack space.",
+                },
             ];
         },
     };
 
-    /* N7. q-box-reduction-product */
-    VIZ["q-box-reduction-product"] = {
-        title: "Box Reduction: Peel Head * Trusted Suffix on [2, 3, 4, 5]",
-        legend: [["lg-act", "head element"], ["lg-cmp", "trusted black box"], ["lg-done", "combined product"]],
+    /* N7. q-box-reduction-max */
+    VIZ["q-box-reduction-max"] = {
+        title: "Box Reduction (IBH): Peel Head vs Trusted Suffix Max on [3, 9, 2, 7]",
+        legend: [["lg-act", "peeled head element"], ["lg-cmp", "trusted smaller box"], ["lg-done", "bubbled maximum"]],
         build() {
             return [
-                { stage: cellsHTML(["2", "3", "4", "5"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "head", 2: "trust suffix" }), note: "Peel <code>2</code> off front; trust <code>product([3, 4, 5])</code> to return <code>60</code>." },
-                { stage: cellsHTML(["2", "3", "4", "5", "1"], { 4: "is-done" }, { 4: "empty->1" }), note: "Base case at <code>i == 4</code> returns multiplicative identity <code>1</code>." },
-                { stage: cellsHTML(["2", "3", "20", "5", "1"], { 2: "is-done", 3: "is-done", 4: "is-done" }, { 2: "4*5=20" }), note: "Unwind: <code>5 * 1 = 5</code>, then <code>4 * 5 = 20</code>, then <code>3 * 20 = 60</code>." },
-                { stage: cellsHTML(["120", "60", "20", "5", "1"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "2*60=120" }), note: "<b>Conclusion.</b> Root combines <code>2 * 60 = 120</code> in <code>O(N)</code> time and stack depth." },
+                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp" }, { 0: "head=3", 2: "trust suffix box" }), note: "<b>Hypothesis:</b> Peel head <code>3</code>; trust <code>find_max([9, 2, 7])</code> to return <code>9</code>." },
+                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-dim", 1: "is-active", 2: "is-cmp", 3: "is-cmp" }, { 1: "head=9", 2: "smaller box" }), note: "Shrink box: peel <code>9</code>; trust <code>find_max([2, 7])</code> to return <code>7</code>." },
+                { stage: cellsHTML(["3", "9", "2", "7"], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-done" }, { 3: "base -> 7" }), note: "<b>Base Case:</b> 1-element box <code>[7]</code> at <code>idx == 3</code> returns <code>7</code> immediately!" },
+                { stage: cellsHTML(["3", "9", "7", "7"], { 2: "is-done", 3: "is-done" }, { 2: "max(2,7)=7" }), note: "<b>Induction:</b> Unwind <code>idx = 2</code> → <code>max(2, 7) = 7</code>." },
+                { stage: cellsHTML(["3", "9", "7", "7"], { 1: "is-done", 2: "is-done", 3: "is-done" }, { 1: "max(9,7)=9" }), note: "Unwind <code>idx = 1</code> → <code>max(9, 7) = 9</code>." },
+                { stage: cellsHTML(["9", "9", "7", "7"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, { 0: "max(3,9)=9" }), note: "<b>Conclusion.</b> Root combines <code>max(3, 9) = 9</code>! Box-Reduction solves array max in <code>O(N)</code> time and <code>O(N)</code> stack depth." },
             ];
         },
     };

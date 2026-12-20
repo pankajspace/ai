@@ -1434,69 +1434,91 @@ subsetDecisionTree("ab");
 
 ### Questions
 
-1. Generate All Binary Strings of Length N (Decision Tree Mental Model)
+1. Sum of First N Natural Numbers 1 + 2 + ... + N (Lens 1 — Call Stack Boxes)
 
 ```text
-Given an integer n, return all binary strings of length n in lexicographical order.
-Example: n = 2 -> ["00", "01", "10", "11"]
+Given a non-negative integer n, return the sum 1 + 2 + ... + n using recursion.
+Example: n = 4 -> 1 + 2 + 3 + 4 = 10
 ```
 
-#### 1. Decision Tree Exploration (Choose `'0'` or `'1'`)
+#### 1. Recursive Call Stack Accumulation
 
-Each node holds the prefix built so far; each level branches left on `'0'` and right on `'1'`, collecting answers at depth `n`.
+Each call pushes one stack box holding `n`, waits for `sum_first_n(n - 1)`, then unwinds bottom-up adding `n` on the way back.
 
 ```python
-# Approach: Decision Tree Recursion
-# Goal: At each position 0..n-1, branch on two choices: append '0' or '1'.
-def binary_strings(n):
-    result = []
-
-    def build(prefix):
-        # Base case: leaf of decision tree at depth n
-        if len(prefix) == n:
-            result.append(prefix)
-            return
-        # Choice 1: pick '0', Choice 2: pick '1'
-        build(prefix + "0")
-        build(prefix + "1")
-
-    build("")
-    return result
+# Approach: Linear Recursion (Lens 1 — Call Stack Boxes)
+# Goal: Visualize each pending `n + ...` waiting inside its own call stack box.
+#
+# Stack push (winding):   sum(4) -> sum(3) -> sum(2) -> sum(1) [base: 1]
+# Stack pop (unwinding):  1 -> 2+1=3 -> 3+3=6 -> 4+6=10
+def sum_first_n(n):
+    # Base case: sum(0) = 0 and sum(1) = 1 (top box stops pushing and returns)
+    if n <= 1:
+        return n
+    # Recursive step: pause this box, wait for smaller box sum_first_n(n - 1), then add n
+    return n + sum_first_n(n - 1)
 
 
-print(binary_strings(2))  # ['00', '01', '10', '11']
-print(binary_strings(3))  # ['000', '001', '010', '011', '100', '101', '110', '111']
+print(sum_first_n(0))   # 0
+print(sum_first_n(4))   # 10
+print(sum_first_n(10))  # 55
 
-# Time Complexity: O(N * 2^N) - 2^N leaves, each string copy takes O(N).
-# Space Complexity: O(N) - call stack height is N (excluding output array).
+# Time Complexity: O(N) - makes N recursive calls with O(1) addition per call.
+# Space Complexity: O(N) - N call stack boxes live simultaneously at peak depth.
 ```
 
 ```javascript
-// Approach: Decision Tree Recursion
-function binaryStrings(n) {
-    const result = [];
-    function build(prefix) {
-        if (prefix.length === n) {
-            result.push(prefix);
-            return;
-        }
-        build(prefix + "0");
-        build(prefix + "1");
-    }
-    build("");
-    return result;
+// Approach: Linear Recursion (Lens 1 — Call Stack Boxes)
+// Winding: sum(4) -> sum(3) -> sum(2) -> sum(1) [returns 1]
+// Unwinding: 1 -> 2+1=3 -> 3+3=6 -> 4+6=10
+function sumFirstN(n) {
+    // Base case: stop pushing stack boxes at n <= 1
+    if (n <= 1) return n;
+    // Pause this frame until sumFirstN(n - 1) returns, then add n
+    return n + sumFirstN(n - 1);
 }
 
-console.log(binaryStrings(2));  // [ '00', '01', '10', '11' ]
-console.log(binaryStrings(3));  // [ '000', '001', '010', '011', '100', '101', '110', '111' ]
+console.log(sumFirstN(0));   // 0
+console.log(sumFirstN(4));   // 10
+console.log(sumFirstN(10));  // 55
 
-// Time Complexity: O(N * 2^N) - 2^N strings of length N built.
-// Space Complexity: O(N) - call stack depth is N.
+// Time Complexity: O(N) - N recursive calls with O(1) addition each.
+// Space Complexity: O(N) - call stack holds N frames simultaneously at max depth.
 ```
 
-> **Interactive animation:** `q-binary-strings-tree`
+#### 2. Gauss Formula Baseline
 
-2. Climbing Stairs — Count Distinct Ways (Recursion Tree Mental Model)
+Closed-form arithmetic formula `n * (n + 1) // 2` — zero stack boxes needed.
+
+```python
+# Approach: Direct Closed-Form Formula (Baseline Comparison)
+def sum_first_n_formula(n):
+    return n * (n + 1) // 2
+
+
+print(sum_first_n_formula(4))   # 10
+print(sum_first_n_formula(10))  # 55
+
+# Time Complexity: O(1) - constant number of arithmetic operations.
+# Space Complexity: O(1) - zero recursion stack frames.
+```
+
+```javascript
+// Approach: Direct Closed-Form Formula (Baseline Comparison)
+function sumFirstNFormula(n) {
+    return (n * (n + 1)) / 2;
+}
+
+console.log(sumFirstNFormula(4));   // 10
+console.log(sumFirstNFormula(10));  // 55
+
+// Time Complexity: O(1) - single constant-time arithmetic expression.
+// Space Complexity: O(1) - zero call stack frames.
+```
+
+> **Interactive animation:** `q-sum-n-boxes`
+
+2. Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)
 
 ```text
 You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
@@ -1581,97 +1603,143 @@ console.log(climbStairsMemo(10));  // 89
 
 > **Interactive animation:** `q-climb-stairs`
 
-3. Check If Integer Is a Power of Two (Call Stack Boxes Lens)
+3. Generate All Subsequences of a String (Lens 3 — Decision Tree)
 
 ```text
-Given an integer n, return True if n is a power of two (n == 2^k for some k >= 0), else False.
-Example: n = 16 -> True; n = 12 -> False; n = 0 -> False
+Given a string s, return all 2^N subsequences using the Input / Output decision tree.
+Example: s = "ab" -> ["", "b", "a", "ab"]
 ```
 
-#### 1. Linear Halving Chain
+#### 1. Input / Output Decision Tree (Exclude vs Include)
 
-A single straight Call Stack Box chain divides `n` by `2` until hitting `1` (True) or an odd number / `<= 0` (False).
+At each character, split into two decision branches: **exclude** `inp[0]` or **include** `inp[0]`. Every leaf where `inp == ""` is one complete subsequence.
 
 ```python
-# Approach: Linear Halving (Call Stack Box Lens)
-# Contract: is_power_of_two(n) returns True iff n == 2^k.
-def is_power_of_two(n):
-    if n == 1:
-        return True
-    if n <= 0 or n % 2 != 0:
-        return False
-    return is_power_of_two(n // 2)
+# Approach: Decision / State-Space Tree (Lens 3 — Input / Output Method)
+# Goal: At each step, decide whether to EXCLUDE or INCLUDE inp[0].
+#
+# Mini decision tree for "ab":
+#   solve("ab", "")
+#     |-- skip 'a' -> solve("b", "")  -> skip 'b' -> ""  | take 'b' -> "b"
+#     +-- take 'a' -> solve("b", "a") -> skip 'b' -> "a" | take 'b' -> "ab"
+def all_subsequences(s):
+    result = []
+
+    def solve(inp, out):
+        # Base case: no remaining input characters -> leaf reached!
+        if len(inp) == 0:
+            result.append(out)
+            return
+
+        # Branch 1 (Exclude): drop inp[0], keep `out` unchanged
+        solve(inp[1:], out)
+        # Branch 2 (Include): drop inp[0], append inp[0] to a fresh string
+        solve(inp[1:], out + inp[0])
+
+    solve(s, "")
+    return result
 
 
-print(is_power_of_two(16))  # True
-print(is_power_of_two(12))  # False
-print(is_power_of_two(0))   # False
+print(all_subsequences("ab"))   # ['', 'b', 'a', 'ab']
+print(len(all_subsequences("abc")))  # 8
 
-# Time Complexity: O(log N) - divides by 2 each frame.
-# Space Complexity: O(log N) - call stack height log2(N).
+# Time Complexity: O(N * 2^N) - visits 2^(N + 1) - 1 decision nodes with O(N) string slicing/copying across 2^N leaves.
+# Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N stack with O(N) string copies per active frame plus 2^N stored subsequences.
 ```
 
 ```javascript
-// Approach: Linear Halving (Call Stack Box Lens)
-function isPowerOfTwo(n) {
-    if (n === 1) return true;
-    if (n <= 0 || n % 2 !== 0) return false;
-    return isPowerOfTwo(n / 2);
+// Approach: Decision / State-Space Tree (Lens 3 — Input / Output Method)
+// Each node branches on Exclude vs Include for input[0].
+function allSubsequences(s) {
+    const result = [];
+
+    function solve(input, output) {
+        // Base case: input is empty -> emit the built subsequence at this leaf
+        if (input.length === 0) {
+            result.push(output);
+            return;
+        }
+
+        // Branch 1 (Exclude): drop input[0], leave output unchanged
+        solve(input.slice(1), output);
+        // Branch 2 (Include): drop input[0], append input[0] to a fresh string
+        solve(input.slice(1), output + input[0]);
+    }
+
+    solve(s, "");
+    return result;
 }
 
-console.log(isPowerOfTwo(16));  // true
-console.log(isPowerOfTwo(12));  // false
-console.log(isPowerOfTwo(0));   // false
+console.log(allSubsequences("ab"));         // [ '', 'b', 'a', 'ab' ]
+console.log(allSubsequences("abc").length); // 8
 
-// Time Complexity: O(log N) - halves n on every call.
-// Space Complexity: O(log N) - logarithmic stack depth.
+// Time Complexity: O(N * 2^N) - 2^(N + 1) - 1 decision nodes with O(N) string slicing/concatenation across 2^N leaves.
+// Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N call stack holding O(N) copied characters per frame plus 2^N output strings.
 ```
 
-> **Interactive animation:** `q-power-of-two-boxes`
+> **Interactive animation:** `q-subsequences-decision-tree`
 
-4. Product of All Array Elements (Box-Reduction Diagram Lens)
+4. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
 
 ```text
-Given a non-empty array of integers arr, compute the product of all elements by peeling
-arr[i] off the front and trusting the box-reduced suffix product(arr, i + 1).
-Example: arr = [2, 3, 4, 5] -> 120
+Given a non-empty array of integers arr, return the largest element using the Box-Reduction (IBH) lens.
+Example: arr = [3, 9, 2, 7] -> 9
 ```
 
-#### 1. Box-Reduction Head + Suffix Product
+#### 1. Box-Reduction Head + Suffix Maximum (IBH)
 
-Separates index `i` from the trusted black box `arr[i+1:]` with empty-suffix identity `1`.
+Peel off `arr[idx]` and shrink the remaining box to `arr[idx+1..]`. Trust the **Hypothesis** that the smaller box returns its maximum, then take `max(arr[idx], rest_max)`.
 
 ```python
-# Approach: Box-Reduction Diagram (Head * Trusted Suffix)
-# Contract: array_product(arr, i) returns product of arr[i:].
-def array_product(arr, i=0):
-    if i == len(arr):
-        return 1  # Multiplicative identity for empty suffix
-    return arr[i] * array_product(arr, i + 1)
+# Approach: Box-Reduction / IBH Diagram (Lens 4 — Induction, Base, Hypothesis)
+# - Base Case (B): 1-element box [7] -> its maximum is 7.
+# - Hypothesis (H): trust find_max(arr, idx + 1) returns the max of the smaller box arr[idx+1..].
+# - Induction (I): return max(arr[idx], rest_max).
+def find_max(arr, idx=0):
+    # Base case: box shrunk to a single element arr[idx]
+    if idx == len(arr) - 1:
+        return arr[idx]
+
+    # Hypothesis: get the maximum of the smaller suffix box arr[idx+1..]
+    rest_max = find_max(arr, idx + 1)
+
+    # Induction step: combine peeled head arr[idx] with smaller box's answer
+    return arr[idx] if arr[idx] > rest_max else rest_max
 
 
-print(array_product([2, 3, 4, 5]))  # 120
-print(array_product([7]))           # 7
+print(find_max([3, 9, 2, 7]))   # 9
+print(find_max([-5, -2, -8]))   # -2
+print(find_max([42]))           # 42
 
-# Time Complexity: O(N) - visits each index once with O(1) multiplication.
-# Space Complexity: O(N) - call stack depth N.
+# Time Complexity: O(N) - visits each index once with O(1) comparison per box.
+# Space Complexity: O(N) - N stack frames (zero array slicing, index pointer only).
 ```
 
 ```javascript
-// Approach: Box-Reduction Diagram (Head * Trusted Suffix)
-function arrayProduct(arr, i = 0) {
-    if (i === arr.length) return 1;
-    return arr[i] * arrayProduct(arr, i + 1);
+// Approach: Box-Reduction / IBH Diagram (Lens 4 — Induction, Base, Hypothesis)
+// Base: 1-element box returns arr[idx].
+// Hypothesis: findMax(arr, idx + 1) returns the max of the smaller suffix box.
+// Induction: compare arr[idx] against restMax.
+function findMax(arr, idx = 0) {
+    // Base case: single-element box
+    if (idx === arr.length - 1) return arr[idx];
+
+    // Hypothesis: trust recursive call on the smaller suffix box
+    const restMax = findMax(arr, idx + 1);
+
+    // Induction: combine head element with smaller box's maximum
+    return arr[idx] > restMax ? arr[idx] : restMax;
 }
 
-console.log(arrayProduct([2, 3, 4, 5]));  // 120
-console.log(arrayProduct([7]));           // 7
+console.log(findMax([3, 9, 2, 7]));  // 9
+console.log(findMax([-5, -2, -8]));  // -2
+console.log(findMax([42]));          // 42
 
-// Time Complexity: O(N) - one call per element.
-// Space Complexity: O(N) - stack depth N.
+// Time Complexity: O(N) - one recursive call and O(1) comparison per element.
+// Space Complexity: O(N) - N stack frames (no array slicing).
 ```
 
-> **Interactive animation:** `q-box-reduction-product`
+> **Interactive animation:** `q-box-reduction-max`
 
 ---
 
