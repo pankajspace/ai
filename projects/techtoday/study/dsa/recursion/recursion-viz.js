@@ -381,32 +381,76 @@
 
     /* 12. q-climb-stairs */
     VIZ["q-climb-stairs"] = {
-        title: "Climbing Stairs (n = 4): Pure Tree vs Memoized Cache",
-        legend: [["lg-act", "computing"], ["lg-cmp", "duplicate / cache hit"], ["lg-done", "solved"]],
+        title: "Climbing Stairs (n = 4): Pure Tree O(2^N) vs Memoized Cache O(N)",
+        legend: [["lg-act", "computing"], ["lg-cmp", "cache hit / ancestor"], ["lg-done", "solved"], ["lg-out", "duplicate recomputation"]],
         options: [
-            { value: "memo", label: "Memoized O(N)" },
-            { value: "pure", label: "Pure Tree O(2^N)" },
+            { value: "pure", label: "1. Pure Tree O(2^N)" },
+            { value: "memo", label: "2. Memoized Cache O(N)" },
         ],
-        build(opt = "memo") {
+        build(opt = "pure") {
+            if (opt === "memo") {
+                const nodes = {
+                    n4: { x: 260, y: 26, label: "w(4)" },
+                    n3: { x: 160, y: 80, label: "w(3)" },
+                    n2r: { x: 370, y: 80, label: "w(2)" },
+                    n2l: { x: 105, y: 136, label: "w(2)" },
+                    n1a: { x: 215, y: 136, label: "w(1)" },
+                    n1b: { x: 70, y: 190, label: "w(1)" },
+                    n0b: { x: 140, y: 190, label: "w(0)" },
+                };
+                const edges = [["n4", "n3"], ["n4", "n2r"], ["n3", "n2l"], ["n3", "n1a"], ["n2l", "n1b"], ["n2l", "n0b"]];
+                const memoPane = (entries, hitKey) => panesHTML([
+                    {
+                        title: "memo Cache (O(1) lookup)",
+                        empty: "{}",
+                        items: entries.map(([k, v]) => ({ text: `memo[${k}] = ${v}`, cls: k === hitKey ? "is-act" : "is-done" })),
+                    },
+                ]);
+                return [
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act" }), memoPane([])), note: "Start <code>ways(4)</code> with an empty <code>memo = {}</code> cache." },
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-act", n2l: "n-act" }, { "n4>n3": "e-act", "n3>n2l": "e-act" }), memoPane([])), note: "Left spine descends: <code>w(4) → w(3) → w(2)</code> (not in <code>memo</code> yet)." },
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3>n2l": "e-done", "n3>n1a": "e-done" }, { n3: "=3", n2l: "=2", n1a: "=1" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act", n3: "n-done", n2r: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-act" }, { n3: "=3", n2r: "CACHE HIT=2" }), memoPane([[2, 2], [3, 3]], 2)), note: "<b>CACHE HIT!</b> Right child <code>w(2)</code> reads <code>memo[2] = 2</code> in <code>O(1)</code> — <b>no children expanded!</b>" },
+                    { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-done", n3: "n-done", n2r: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-done" }, { n4: "=5", n3: "=3", n2r: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 4)), note: "<b>Conclusion.</b> Memoization returns <code>5</code> with only <b>7 calls</b> (0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space." },
+                ];
+            }
+
+            // Pure Recursion Tree: full 9-node unpruned tree showing duplicate w(2) -> w(1), w(0) subtree
             const nodes = {
                 n4: { x: 260, y: 26, label: "w(4)" },
-                n3: { x: 160, y: 80, label: "w(3)" },
-                n2r: { x: 360, y: 80, label: "w(2)" },
-                n2l: { x: 105, y: 136, label: "w(2)" },
-                n1a: { x: 215, y: 136, label: "w(1)" },
-                n1b: { x: 70, y: 190, label: "w(1)" },
-                n0b: { x: 140, y: 190, label: "w(0)" },
+                n3: { x: 155, y: 80, label: "w(3)" },
+                n2r: { x: 375, y: 80, label: "w(2)" },
+                n2l: { x: 95, y: 136, label: "w(2)" },
+                n1a: { x: 210, y: 136, label: "w(1)" },
+                n1b: { x: 55, y: 190, label: "w(1)" },
+                n0b: { x: 135, y: 190, label: "w(0)" },
+                n1r: { x: 330, y: 136, label: "w(1)" },
+                n0r: { x: 420, y: 136, label: "w(0)" },
             };
-            const edges = [["n4", "n3"], ["n4", "n2r"], ["n3", "n2l"], ["n3", "n1a"], ["n2l", "n1b"], ["n2l", "n0b"]];
-            const frames = [
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-act" }), note: "Compute <code>ways(4) = ways(3) + ways(2)</code>." },
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-cmp", n3: "n-act", n2l: "n-act" }, { "n4>n3": "e-act", "n3>n2l": "e-act" }), note: "Left spine descends: <code>w(4) -&gt; w(3) -&gt; w(2)</code>." },
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-cmp", n3: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code>." + (opt === "memo" ? " Stored in <code>memo[2] = 2</code>!" : "") },
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-cmp", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3>n2l": "e-done", "n3>n1a": "e-done" }, { n3: "=3", n2l: "=2", n1a: "=1" }), note: "<code>w(3) = 2 + 1 = 3</code>." + (opt === "memo" ? " Stored in <code>memo[3] = 3</code>." : "") },
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-act", n3: "n-done", n2r: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-act" }, { n3: "=3", n2r: opt === "memo" ? "HIT=2" : "recompute!" }), note: opt === "memo" ? "Right child <code>w(2)</code> hits <code>memo[2] = 2</code> in <code>O(1)</code> — zero re-expansion!" : "Without memoization, right child <code>w(2)</code> re-runs its entire subtree from scratch!" },
-                { stage: treeSVG(520, 222, nodes, edges, { n4: "n-done", n3: "n-done", n2r: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3": "e-done", "n4>n2r": "e-done" }, { n4: "=5", n3: "=3", n2r: "=2" }), note: opt === "memo" ? "<b>Conclusion.</b> Memoization returns <code>5</code> in <code>O(N)</code> time by solving each stair count once." : "<b>Conclusion.</b> Pure recursion returns <code>5</code> but duplicates subtrees exponentially in <code>O(2^N)</code> time." },
+            const edges = [
+                ["n4", "n3"], ["n4", "n2r"],
+                ["n3", "n2l"], ["n3", "n1a"],
+                ["n2l", "n1b"], ["n2l", "n0b"],
+                ["n2r", "n1r"], ["n2r", "n0r"],
             ];
-            return frames;
+            const statPane = (calls, dups) => panesHTML([
+                {
+                    title: "Pure Recursion Stats (No Cache)",
+                    items: [
+                        { text: `Calls so far: ${calls}`, cls: "is-act" },
+                        { text: `Duplicate recomputed calls: ${dups}`, cls: dups > 0 ? "is-out" : "is-cmp" },
+                    ],
+                },
+            ]);
+            return [
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act" }), statPane(1, 0)), note: "Start <code>ways(4) = ways(3) + ways(2)</code> with <b>no cache</b>." },
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-act", n2l: "n-act" }, { "n4>n3": "e-act", "n3>n2l": "e-act" }), statPane(3, 0)), note: "Left spine descends: <code>w(4) → w(3) → w(2)</code>." },
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), statPane(5, 0)), note: "Left <code>w(2)</code> expands <code>w(1) + w(0) = 2</code>, but the answer is <b>forgotten</b> once popped!" },
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-cmp", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3>n2l": "e-done", "n3>n1a": "e-done" }, { n3: "=3", n2l: "=2", n1a: "=1" }), statPane(6, 0)), note: "Left subtree finishes: <code>w(3) = 2 + 1 = 3</code>." },
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-act", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2r: "n-out", n1r: "n-out", n0r: "n-out" }, { "n4>n3": "e-done", "n4>n2r": "e-act", "n2r>n1r": "e-act", "n2r>n0r": "e-act" }, { n3: "=3", n2r: "RECOMPUTED!", n1r: "dup", n0r: "dup" }), statPane(9, 3)), note: "<b>Wasted Work!</b> Right child <code>w(2)</code> has no cache, so it <b>re-expands</b> <code>w(1)</code> and <code>w(0)</code> all over again (+3 duplicate calls)!" },
+                { stage: stackHTML(treeSVG(520, 218, nodes, edges, { n4: "n-done", n3: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2r: "n-out", n1r: "n-out", n0r: "n-out" }, { "n4>n3": "e-done", "n4>n2r": "e-done", "n2r>n1r": "e-done", "n2r>n0r": "e-done" }, { n4: "=5", n3: "=3", n2r: "=2 (dup)" }), statPane(9, 3)), note: "<b>Conclusion.</b> Pure recursion returns <code>5</code> in <b>9 calls</b> (3 duplicate recomputations). As <code>n</code> grows, duplicate subtrees explode to <code>O(2^N)</code>! Switch to <b>2. Memoized Cache O(N)</b> to see the right subtree vanish." },
+            ];
         },
     };
 
