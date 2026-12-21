@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (191 widgets)
+   TechToday - Recursion Course Interactive Animations (188 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -237,24 +237,26 @@
 
     /* 7. rec-leap-of-faith */
     VIZ["rec-leap-of-faith"] = {
-        title: "Leap of Faith: Delegating n-1 Disks as a Black Box",
-        legend: [["lg-cmp", "trusted black-box call"], ["lg-act", "your ONE manual move"], ["lg-done", "goal reached"]],
+        title: "Leap of Faith: 1-Layer Black-Box Trust on array_sum([4, 2, 7, 1])",
+        legend: [["lg-act", "your 1-layer job"], ["lg-cmp", "sealed black box (trust!)"], ["lg-done", "final answer"]],
         build() {
             const nodes = {
-                src: { x: 24, y: 50, w: 130, h: 66, label: "Peg A (src)" },
-                aux: { x: 205, y: 50, w: 130, h: 66, label: "Peg B (aux)" },
-                dst: { x: 386, y: 50, w: 130, h: 66, label: "Peg C (dst)" },
+                inp: { x: 160, y: 12, w: 220, h: 42, label: "Input: [4, 2, 7, 1] (i = 0)" },
+                peel: { x: 24, y: 84, w: 185, h: 46, label: "Peel current: arr[0] = 4" },
+                box: { x: 270, y: 84, w: 245, h: 46, label: "BLACK BOX: array_sum(i = 1)" },
+                ans: { x: 150, y: 158, w: 240, h: 44, label: "Bridge: 4 + 10 = 14" },
             };
             const edges = [
-                { a: "src", b: "aux", id: "e1", label: "hanoi(n-1)" },
-                { a: "src", b: "dst", id: "e2", label: "Disk n", off: -18 },
-                { a: "aux", b: "dst", id: "e3", label: "hanoi(n-1)" },
+                { a: "inp", b: "peel", id: "ip" },
+                { a: "inp", b: "box", id: "ib" },
+                { a: "peel", b: "ans", id: "pa" },
+                { a: "box", b: "ans", id: "ba" },
             ];
             return [
-                { stage: scene(540, 160, nodes, edges, { n: { src: "n-act" }, sub: { src: "[1..n-1] + Disk n", aux: "empty", dst: "empty" }, e: { e1: "hide", e2: "hide", e3: "hide" } }), note: "Start: <code>n</code> disks on Peg A. Do NOT trace individual sub-moves — think only in 3 steps." },
-                { stage: scene(540, 160, nodes, edges, { n: { src: "n-idle", aux: "n-cmp" }, sub: { src: "Disk n only", aux: "[1..n-1] (trusted!)", dst: "empty" }, e: { e1: "e-act", e2: "hide", e3: "hide" } }), note: "<b>Step 1 (Leap of Faith):</b> Trust <code>hanoi(n-1, A, C, B)</code> to move top <code>n-1</code> disks onto Peg B." },
-                { stage: scene(540, 160, nodes, edges, { n: { aux: "n-cmp", dst: "n-act" }, sub: { src: "empty", aux: "[1..n-1]", dst: "Disk n" }, e: { e1: "e-idle", e2: "e-act", e3: "hide" } }), note: "<b>Step 2 (Your only real work):</b> Move the single largest <code>Disk n</code> directly from A -> C." },
-                { stage: scene(540, 160, nodes, edges, { n: { dst: "n-done" }, sub: { src: "empty", aux: "empty", dst: "[1..n-1] + Disk n" }, e: { e1: "e-done", e2: "e-done", e3: "e-done" } }), note: "<b>Conclusion.</b> <b>Step 3 (Leap of Faith):</b> Trust <code>hanoi(n-1, B, A, C)</code> to stack <code>n-1</code> disks onto Disk n. All <code>2^n - 1</code> moves emerge automatically!" },
+                { stage: scene(540, 216, nodes, edges, { n: { inp: "n-act", peel: "hide", box: "hide", ans: "hide" } }), note: "<b>Step 1 (Contract):</b> <code>array_sum(arr, i)</code> promises to return the sum of <code>arr[i:]</code>, with empty suffix <code>-&gt; 0</code>." },
+                { stage: scene(540, 216, nodes, edges, { n: { inp: "n-idle", peel: "n-act", box: "n-cmp", ans: "hide" }, e: { ip: "e-act", ib: "e-act" }, sub: { peel: "only look at arr[0]", box: "strictly smaller suffix [2, 7, 1]" } }), note: "<b>Step 2 (Black-Box Trust):</b> Peel <code>arr[0] = 4</code> and hand the strictly smaller suffix <code>i = 1</code> to the black box — do NOT unroll <code>i = 2, 3...</code>!" },
+                { stage: scene(540, 216, nodes, edges, { n: { inp: "n-idle", peel: "n-act", box: "n-cmp", ans: "hide" }, e: { ip: "e-idle", ib: "e-idle" }, sub: { peel: "4", box: "TRUSTED RETURN -> 10" } }), note: "<b>Read the promised output:</b> Trust that <code>array_sum(arr, 1)</code> returns <code>2 + 7 + 1 = 10</code> without peeking inside." },
+                { stage: scene(540, 216, nodes, edges, { n: { inp: "n-idle", peel: "n-done", box: "n-done", ans: "n-done" }, e: { pa: "e-done", ba: "e-done" }, sub: { peel: "4", box: "10", ans: "returns 14!" } }), note: "<b>Conclusion.</b> <b>Step 3 (1-Layer Bridge):</b> Combine <code>arr[0] + rest_sum = 4 + 10 = 14</code>. Your brain only ever holds 1 layer!" },
             ];
         },
     };
@@ -4682,101 +4684,7 @@
        TOPIC 3 DEEP-DIVE LEAP OF FAITH ANIMATIONS (4 New Dedicated Widgets)
        ====================================================================== */
 
-    /* T3-1. rec-lof-contract */
-    VIZ["rec-lof-contract"] = {
-        title: "Pillar 1 (Function Contract): Vague Spec vs Airtight Contract",
-        legend: [["lg-act", "checking contract"], ["lg-cmp", "ambiguity / bug"], ["lg-done", "locked & consistent"]],
-        options: [
-            { value: "airtight", label: "Airtight Contract (None -> 0)" },
-            { value: "vague", label: "Vague Contract (Off-by-1 Trap)" },
-        ],
-        build(opt = "airtight") {
-            const nodes = {
-                r: { x: 260, y: 30, label: "10" },
-                l: { x: 165, y: 95, label: "5" },
-                ri: { x: 355, y: 95, label: "20" },
-                ll: { x: 115, y: 160, label: "2" },
-            };
-            const edges = [["r", "l"], ["r", "ri"], ["l", "ll"]];
-            if (opt === "vague") {
-                return [
-                    { stage: stackHTML(panesHTML([{ title: "Vague Contract", items: [{ text: '"height(node) finds the height"', cls: "is-cmp" }, { text: "Empty node? 0 or -1? (Undecided!)", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-act" })), note: "Starting with a vague spec leaves empty-node and leaf conventions undefined." },
-                    { stage: stackHTML(panesHTML([{ title: "Base Case Guess", items: [{ text: "if node is None: return -1  (edge count)", cls: "is-cmp" }, { text: "Wait — did caller want node count?", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { ll: "n-cmp", ri: "n-cmp" }, {}, { ll: "0?", ri: "0?" })), note: "If base returns <code>-1</code>, leaves return <code>0</code> — mixing edge count with node count causes off-by-1 errors!" },
-                    { stage: stackHTML(panesHTML([{ title: "Broken Answer", items: [{ text: "Root returns 2 instead of expected 3!", cls: "is-cmp" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-cmp", l: "n-cmp", ri: "n-cmp", ll: "n-cmp" }, {}, { r: "ret 2 (off by 1!)", l: "1", ri: "0", ll: "0" })), note: "<b>Lesson:</b> Ambiguous contracts silently corrupt every layer above. Always state the exact empty-input value upfront!" },
-                ];
-            }
-            return [
-                { stage: stackHTML(panesHTML([{ title: "Airtight Contract (Locked Before Coding)", items: [{ text: "Returns longest root-to-leaf NODE count.", cls: "is-done" }, { text: "Convention: height(None) = 0; pure return.", cls: "is-act" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-act" })), note: "<b>Lock the contract first:</b> <code>height(node)</code> = node count on longest path, with <code>height(None) = 0</code>." },
-                { stage: stackHTML(panesHTML([{ title: "Leaf Behaviour Forced Automatically", items: [{ text: "Leaf 2: 1 + max(0, 0) = 1", cls: "is-done" }, { text: "Leaf 20: 1 + max(0, 0) = 1", cls: "is-done" }] }]), treeSVG(520, 190, nodes, edges, { ll: "n-done", ri: "n-done" }, {}, { ll: "ret 1", ri: "ret 1" })), note: "Because <code>None -&gt; 0</code> is locked, every leaf automatically returns <code>1 + max(0, 0) = 1</code> with zero extra special cases!" },
-                { stage: stackHTML(panesHTML([{ title: "Consistent Up to Root", items: [{ text: "Node 5: 1 + max(1, 0) = 2", cls: "is-done" }, { text: "Root 10: 1 + max(2, 1) = 3", cls: "is-done" }] }]), treeSVG(520, 190, nodes, edges, { r: "n-done", l: "n-done", ri: "n-done", ll: "n-done" }, { "r>l": "e-done", "r>ri": "e-done", "l>ll": "e-done" }, { r: "ret 3!", l: "ret 2", ri: "ret 1", ll: "ret 1" })), note: "<b>Conclusion.</b> An airtight contract makes base cases and inductive math consistent at every single node!" },
-            ];
-        },
-    };
-
-    /* T3-2. rec-lof-blackbox */
-    VIZ["rec-lof-blackbox"] = {
-        title: "Pillar 2 (Black-Box Trust): Sorting [8, 3, 5, 1] Without Peeking Inside",
-        legend: [["lg-act", "your 1-layer job"], ["lg-cmp", "sealed black box (DO NOT OPEN)"], ["lg-done", "merged final answer"]],
-        build() {
-            const nodes = {
-                inp: { x: 180, y: 12, w: 160, h: 42, label: "Input: [8, 3, 5, 1]" },
-                lb: { x: 24, y: 82, w: 205, h: 46, label: "BLACK BOX: sort([8, 3])" },
-                rb: { x: 290, y: 82, w: 205, h: 46, label: "BLACK BOX: sort([5, 1])" },
-                out: { x: 155, y: 158, w: 210, h: 46, label: "merge([3,8], [1,5])" },
-            };
-            const edges = [
-                { a: "inp", b: "lb", id: "il" },
-                { a: "inp", b: "rb", id: "ir" },
-                { a: "lb", b: "out", id: "lo" },
-                { a: "rb", b: "out", id: "ro" },
-            ];
-            return [
-                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-act", lb: "hide", rb: "hide", out: "hide" } }), note: "Start with <code>[8, 3, 5, 1]</code>. Split into two strictly smaller halves: <code>[8, 3]</code> and <code>[5, 1]</code>." },
-                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-cmp", rb: "n-cmp", out: "hide" }, e: { il: "e-act", ir: "e-act" }, sub: { lb: "strictly smaller (N/2)", rb: "strictly smaller (N/2)" } }), note: "<b>Hand off to sealed black boxes!</b> Both inputs have size <code>N/2 &lt; N</code>, so you are allowed to trust them completely." },
-                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-cmp", rb: "n-cmp", out: "hide" }, sub: { lb: "TRUSTED OUT -> [3, 8]", rb: "TRUSTED OUT -> [1, 5]" } }), note: "<b>Do NOT open either box!</b> Simply read their promised outputs: <code>[3, 8]</code> and <code>[1, 5]</code>." },
-                { stage: scene(520, 218, nodes, edges, { n: { inp: "n-idle", lb: "n-done", rb: "n-done", out: "n-done" }, e: { lo: "e-done", ro: "e-done" }, sub: { lb: "[3, 8]", rb: "[1, 5]", out: "=> [1, 3, 5, 8]!" } }), note: "<b>Conclusion.</b> Your ONLY coding work is merging two sorted halves! Cognitive load stays <code>O(1)</code> even for 1,000,000 elements." },
-            ];
-        },
-    };
-
-    /* T3-3. rec-lof-bridge */
-    VIZ["rec-lof-bridge"] = {
-        title: "Pillar 3 (Inductive Bridge): Wiring Current Layer to Trusted Output",
-        legend: [["lg-act", "current layer bridge"], ["lg-cmp", "trusted black-box answer"], ["lg-done", "assembled result"]],
-        options: [
-            { value: "tree", label: "Fan-Out Bridge: Tree Height" },
-            { value: "list", label: "Peel-1 Bridge: Reverse Linked List" },
-        ],
-        build(opt = "tree") {
-            if (opt === "list") {
-                const nodes = {
-                    h: { x: 20, y: 74, w: 96, h: 46, label: "head (1)" },
-                    sub: { x: 165, y: 74, w: 185, h: 46, label: "BLACK BOX: 4->3->2" },
-                    res: { x: 392, y: 74, w: 112, h: 46, label: "4->3->2->1" },
-                };
-                const edges = [{ a: "h", b: "sub", id: "hs", label: ".next -> 2" }, { a: "sub", b: "res", id: "sr", label: "rewire" }];
-                return [
-                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-act", sub: "n-cmp", res: "hide" }, e: { hs: "e-act", sr: "hide" }, sub: { sub: "rev(2->3->4) returns 4" } }), note: "Trust <code>rev(head.next)</code> to reverse <code>2-&gt;3-&gt;4</code> into <code>4-&gt;3-&gt;2</code> and return <code>newHead = 4</code>. Notice <code>head.next</code> STILL points to tail node <code>2</code>!" },
-                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-act", sub: "n-done", res: "n-act" }, e: { hs: "e-act", sr: "e-act" }, sub: { h: "2.next = 1; 1.next = None", res: "newHead = 4" } }), note: "<b>2-Line Bridge:</b> Set <code>head.next.next = head</code> (node 2 now points to 1!) and <code>head.next = None</code> (prevent cycle!)." },
-                    { stage: scene(520, 175, nodes, edges, { n: { h: "n-done", sub: "n-done", res: "n-done" }, e: { sr: "e-done" }, sub: { res: "returns 4!" } }), note: "<b>Conclusion.</b> Return <code>newHead (4)</code> unchanged. You bridged 1 node to a trusted black box — zero pointer juggling across all N nodes!" },
-                ];
-            }
-            const nodes = {
-                cur: { x: 190, y: 14, w: 140, h: 42, label: "Current Root (10)" },
-                lb: { x: 30, y: 86, w: 180, h: 46, label: "Trust h(left) -> 2" },
-                rb: { x: 310, y: 86, w: 180, h: 46, label: "Trust h(right) -> 1" },
-                ans: { x: 155, y: 160, w: 210, h: 44, label: "1 + max(2, 1) = 3" },
-            };
-            const edges = [{ a: "cur", b: "lb", id: "cl" }, { a: "cur", b: "rb", id: "cr" }, { a: "lb", b: "ans", id: "la" }, { a: "rb", b: "ans", id: "ra" }];
-            return [
-                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-act", lb: "hide", rb: "hide", ans: "hide" } }), note: "At <code>Root (10)</code>, do NOT inspect grandchildren — ask ONLY your two immediate children!" },
-                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-idle", lb: "n-cmp", rb: "n-cmp", ans: "hide" }, e: { cl: "e-act", cr: "e-act" }, sub: { lb: "returns 2", rb: "returns 1" } }), note: "<b>Trusted outputs arrive:</b> Left subtree promises height <code>2</code>; Right subtree promises height <code>1</code>." },
-                { stage: scene(520, 218, nodes, edges, { n: { cur: "n-done", lb: "n-done", rb: "n-done", ans: "n-done" }, e: { la: "e-done", ra: "e-done" }, sub: { ans: "+1 for Root (10)" } }), note: "<b>Conclusion.</b> <b>1-Layer Bridge:</b> <code>return 1 + max(left_h, right_h)</code> = <code>1 + max(2, 1) = 3</code>!" },
-            ];
-        },
-    };
-
-    /* T3-4. rec-lof-induction */
+    /* T4-1. rec-lof-induction */
     VIZ["rec-lof-induction"] = {
         title: "Pillar 4 (Strong Induction): Domino Chain Proving Every N",
         legend: [["lg-act", "currently proven domino"], ["lg-done", "mathematically guaranteed"]],

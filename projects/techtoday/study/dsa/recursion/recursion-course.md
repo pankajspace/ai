@@ -2370,260 +2370,85 @@ console.log(shrinkingTriangle(3));  // [ '***', '**', '*' ]
 - **Math Twin** `Strong Induction` <!-- good -->
 - **Design Scope** `1 Layer Only` <!-- great -->
 
-The #1 reason beginners get stuck on recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Human working memory holds only 4–7 items at once, so tracing a branching recursion tree collapses immediately. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write an airtight **contract** for what the function returns, treat any strictly smaller recursive call as an already-working **black box**, and spend 100% of their brainpower on **only the current layer**.
+The #1 reason beginners get stuck on recursion is trying to mentally simulate 5 or 10 levels of nested stack frames inside their head. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write an airtight **contract** for what the function returns, treat any strictly smaller recursive call as an already-working **black box**, and spend 100% of their brainpower on **only the current layer**.
 
-1. **Pillar 1 — State an Airtight Function Contract (Input → Output Promise):** Write one crisp sentence defining what `solve(input)` promises to return (and its exact base convention), before touching any code.
-2. **Pillar 2 — Treat Smaller Calls as a Trusted Black Box (The Hypothesis):** Pretend a senior teammate already implemented `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours — **never peek inside**.
-3. **Pillar 3 — Bridge ONLY the Current Layer (The Inductive Step):** Using only the current element(s) and the trusted answer(s) returned by `solve(smaller)`, assemble the answer for `input`.
-4. **Pillar 4 — Anchor the Base Case & Strict Shrinkage (Why Induction Holds):** Verify that the smallest input returns directly without recursing, and that every recursive call strictly shrinks the problem size toward that base case.
+1. **Pillar 1 — State an Airtight Contract:** Define in one sentence what `solve(arr, i)` promises to return and its exact empty-input value (for example, *"returns the sum of `arr[i:]`; empty suffix returns `0`"*).
+2. **Pillar 2 — Treat the Smaller Call as a Sealed Black Box:** Pretend a teammate already wrote `solve(arr, i + 1)` and it works for every strictly smaller suffix — **never peek inside** while designing.
+3. **Pillar 3 — Bridge ONLY the Current Layer:** Using only `arr[i]` and the trusted answer from `solve(arr, i + 1)`, assemble the answer for index `i`.
+4. **Pillar 4 — Anchor the Base Case (Why It Is Not Circular):** Because the base case returns directly without recursing and every call strictly shrinks the problem toward it, **Strong Mathematical Induction** guarantees correctness for every size `N`.
 
-#### Pillar 1 Deep Dive — State an Airtight Function Contract (Input → Output Promise)
-
-Every Leap of Faith stands or falls on how precisely you define your function's promise. A vague contract creates off-by-one bugs; an airtight contract practically writes the code for you.
-
-1. **Name the exact inputs and return value in one sentence:** Say *"returns the number of nodes on the longest root-to-leaf path from `node`"*, NOT *"finds tree height"* (which leaves empty-tree = `0` vs `-1` ambiguous!).
-2. **Lock down edge-case conventions upfront:** Explicitly state what happens for empty inputs (`None`, `[]`, `""`, `n == 0`) — for example, *"empty tree has height `0`"* vs *"empty tree has height `-1` (edge count)"*.
-3. **Decide Pure Return vs In-Place Mutation:** Clarify whether `solve(x)` returns a **new value** (like `reverse(s)` returning `"tac"`) or mutates a shared container / pointer structure in place (like `reverse_list(head)` rewiring `.next` pointers and returning the new head).
-4. **Keep the contract identical at every level:** Your function cannot promise one meaning at the root call and a slightly different meaning on recursive calls — if you need extra tracking state (like `min_val, max_val` or `index`), define a clean helper function with its own airtight contract!
+#### One-Layer Black-Box Design in Action
 
 ```text
-Vague vs Airtight Contracts — Spot the Difference:
+Unrolling Trap vs 1-Layer Black-Box Trust on array_sum([4, 2, 7, 1]):
 
-  VAGUE CONTRACT (causes bugs!)             AIRTIGHT CONTRACT (writes code for you!)
-  ---------------------------------------   ------------------------------------------------------
-  "height(node) finds the height"           "height(node) returns node-count on longest path from
-   -> Empty node: 0 or -1?                   node to a leaf; height(None) = 0."
-   -> Leaf node: 0 or 1?                     -> Immediately forces: Leaf = 1 + max(0, 0) = 1!
-
-  "reverse(head) reverses the list"         "reverse(head) reverses head..tail in place and
-   -> What does it return?                   returns the NEW head pointer (original tail), while
-   -> What is head.next afterward?           leaving head as the new tail with head.next = None."
+  UNROLLING TRAP (Brain Overload)            BLACK-BOX TRUST (1-Layer Clarity!)
+  sum([4, 2, 7, 1])                          Input: [4, 2, 7, 1]  (i = 0)
+   |- 4 + sum([2, 7, 1])                       |--> Peel current: arr[0] = 4
+       |- 2 + sum([7, 1])                      |--> [ BLACK BOX: sum(i = 1) ] ==> 10
+           |- 7 + sum([1])                     |
+               |- 1 + sum([])                  +--> 1-Layer Bridge: 4 + 10 = 14!
 ```
 
-> **Interactive animation:** `rec-lof-contract`
-
-#### Pillar 2 Deep Dive — Treat Smaller Calls as a Trusted Black Box (The Hypothesis)
-
-Once your contract is written, put an **opaque wall** around every recursive call. Your job during design is NOT to act like a CPU simulator — your job is to act like an architect calling a verified library function.
-
-1. **Why unrolling fails (`O(2^N)` vs `O(1)` brain load):** If you trace `hanoi(4)` -> `hanoi(3)` -> `hanoi(2)` -> `hanoi(1)`, your head fills with 15 frames and you lose track of which peg is `src` vs `aux`. Treating `hanoi(n - 1)` as one opaque black box collapses all `2^N - 1` moves into **one trusted step**.
-2. **Draw a literal sealed box on paper:** Label the box with the smaller call (`merge_sort([8, 3])`) and write its promised output underneath (`[3, 8]`) without ever asking *how* the box sorted it.
-3. **The Only Entrance Ticket — Strictly Smaller Input:** You are legally allowed to trust the black box **ONLY** if the argument you pass into it is strictly closer to the base case (`n - 1`, `n // 2`, `head.next`, `node.left`). Passing the same size (`f(n)`) is circular reasoning and causes infinite recursion!
-4. **Separate DESIGN time from DEBUG time:** Use **Black-Box Trust** while *writing* the code; switch to **Call Stack Boxes (Lens 1)** on `N = 2` or `N = 3` *only* if a test fails and you need to debug.
-
-```text
-Unrolling Trap vs Black-Box Trust on merge_sort([8, 3, 5, 1]):
-
-  UNROLLING TRAP (Brain Overload!)          BLACK-BOX TRUST (1-Level Clarity!)
-  merge_sort([8, 3, 5, 1])                  Input: [8, 3, 5, 1]
-   |- merge_sort([8, 3])                      |--> [ BLACK BOX: merge_sort([8, 3]) ] ==> [3, 8]
-   |   |- merge_sort([8]) -> [8]              |--> [ BLACK BOX: merge_sort([5, 1]) ] ==> [1, 5]
-   |   |- merge_sort([3]) -> [3]              |
-   |   `- merge([8],[3]) -> [3,8]             +--> Your ONLY job: merge([3, 8], [1, 5])
-   |- merge_sort([5, 1])                                       ==> [1, 3, 5, 8]!
-   |   |- ... (cognitive overflow!)
-```
-
-> **Interactive animation:** `rec-lof-blackbox`
-
-#### Pillar 3 Deep Dive — Bridge ONLY the Current Layer (The Inductive Step)
-
-With the trusted black-box output(s) sitting right in front of you, write the tiny glue code that connects the current layer to those answers. Almost every recursion problem uses one of **three classic bridge shapes**:
-
-1. **Shape A — Peel-1 & Combine (Linear Structures):** Peel off `arr[0]` or `head`, trust `solve(rest)`, and attach the peeled item before or after the returned answer (e.g., `sum(arr) = arr[0] + sum(arr[1:])`, `rev(s) = rev(s[1:]) + s[0]`).
-2. **Shape B — Fan-Out & Aggregate (Trees & Divide-and-Conquer):** Trust both sub-calls `left_ans = solve(node.left)` and `right_ans = solve(node.right)`, then aggregate them with the current node (`1 + max(left_ans, right_ans)` for height; `merge(left_sorted, right_sorted)` for Merge Sort).
-3. **Shape C — Multi-Step Delegation (Tower of Hanoi & Complex Rewiring):** Delegate a smaller sub-goal to clear the way, perform **your single manual action**, then delegate a second smaller sub-goal to finish the job (we solve Tower of Hanoi and multi-contract stack puzzles in full in Topic 15).
-4. **Never micromanage what the child already returned:** If `reverse_list(head.next)` already reversed `2 -> 3 -> 4` into `4 -> 3 -> 2` (with `head.next` pointing to `2`), your ONLY job is two lines: `head.next.next = head` and `head.next = None`!
-
-```text
-Applying the 1-Layer Bridge to Two Classic Problems:
-
-  1. Tower of Hanoi: hanoi(n, src, aux, dst)
-     Step A (Trust):  hanoi(n - 1, src, dst, aux)  -> moves top (n - 1) disks safely onto aux
-     Step B (Manual): Move single Disk n directly  -> src -> dst
-     Step C (Trust):  hanoi(n - 1, aux, src, dst)  -> moves (n - 1) disks from aux onto Disk n
-     Base Case: n == 0 -> do nothing! (You NEVER trace how n - 1 disks move!)
-
-  2. Binary Tree Height: tree_height(node)
-     Step A (Trust):  left_h  = tree_height(node.left)   -> exact height of left subtree
-     Step B (Trust):  right_h = tree_height(node.right)  -> exact height of right subtree
-     Step C (Bridge): return 1 + max(left_h, right_h)    -> add current node (+1)
-     Base Case: node is None -> return 0!
-```
-
-> **Interactive animation:** `rec-lof-bridge`
-
-#### Pillar 4 Deep Dive — Anchor the Base Case & Prove Strong Induction
-
-New learners often worry: *"Isn't assuming my own function works cheating — like circular logic?"* It is **NOT** circular — it is **Strong Mathematical Induction** running on a computer!
-
-1. **Domino 0 (The Base Case):** You prove by direct inspection that the smallest input (`n = 0` or `node is None`) returns the exact right answer **without making any recursive call**. Domino 0 definitely falls.
-2. **The Domino Rule (Your Inductive Bridge):** Your 1-layer bridge proves: *"IF the function is right for every size `< k`, THEN it is guaranteed right for size `k`."*
-3. **Why it is NOT circular:** Size `k` only depends on strictly smaller sizes (`k - 1`, `k // 2`, children of smaller height). Because natural numbers cannot decrease forever (the **Well-Ordering Principle**), every chain of dependencies MUST hit Domino 0 in finitely many steps!
-4. **The Chain Reaction:** Since Domino 0 is proven true -> Domino 1 is forced true -> Domino 2 is forced true -> ... -> Domino 10,000 is mathematically guaranteed true without ever tracing it!
-
-```text
-Strong Induction Domino Chain (Why the Leap of Faith Is Mathematically Airtight):
-
-  [ n = 0 ] ===> [ n = 1 ] ===> [ n = 2 ] ===> [ n = 3 ] ===> ... ===> [ n = N ]
-   BASE CASE      calls n=0      calls n=1      calls n=2               calls n=N-1
-   (Direct        (n=0 is        (n=1 is        (n=2 is                 (proven true
-    truth!)        proven!)       proven!)       proven!)                by chain!)
-
-  Two guarantees required:
-    1. Base Case is directly true (Domino 0 falls).
-    2. Every call strictly shrinks size AND bridges smaller -> current (Domino k-1 knocks k).
-```
+> **Interactive animation:** `rec-leap-of-faith`
 
 > **Interactive animation:** `rec-lof-induction`
 
-#### The Leap of Faith Design vs Debug Loop
-
-Know exactly when to **trust the black box** and when to **open the hood**:
+#### Design vs Debug Loop & 4 Ways People Break It
 
 ```mermaid
 flowchart TD
-    S["Start Recursion Problem"] --> C["Pillar 1: Write Airtight<br/>1-Sentence Contract"]:::hl
-    C --> B["Pillar 2 & 3: Trust f(smaller)<br/>& Write 1-Layer Bridge"]:::good
-    B --> A["Pillar 4: Anchor Base Case<br/>& Check Strict Shrinkage"]:::good
-    A --> T{"Run on N=0, N=1,<br/>and N=3 — Passes?"}
-    T -->|Yes| D["Done! Induction Guarantees<br/>Correctness for All N"]:::good
-    T -->|No| X["Switch to Debug Mode:<br/>Trace N=2 with Call Stack Boxes"]:::bad
-    X --> F["Find Which Pillar Broke<br/>(Contract / Bridge / Base)"]:::hl
-    F --> B
+    S["Start Recursion Problem"] --> C["1. Write 1-Sentence Contract"]:::hl
+    C --> B["2. Trust f(smaller) & Write 1-Layer Bridge"]:::good
+    B --> A["3. Anchor Base Case & Check Strict Shrinkage"]:::good
+    A --> T{"Passes on N=0, 1, 3?"}
+    T -->|Yes| D["Done! Proven for All N"]:::good
+    T -->|No| X["Debug Mode: Trace N=2 With Call Stack Boxes (Topic 2)"]:::bad
+    X --> B
 ```
 
-```text
-All 4 Pillars Side-by-Side Across 3 Classic Problems:
-1. Tower of Hanoi            2. Binary Tree Height         3. Reverse Linked List
-   Contract: Move n disks       Contract: Longest node-       Contract: Reverse list,
-    src->dst using aux.          count from node (None->0).    return new head pointer.
-   Black Box: hanoi(n-1)        Black Box: h(left), h(right)  Black Box: rev(head.next)
-   1-Layer Bridge:              1-Layer Bridge:               1-Layer Bridge:
-    move(n-1)->aux, Disk n,      return 1 + max(L, R)          head.next.next = head
-    move(n-1)->dst                                             head.next = None
-   Base: n == 0 -> return       Base: node is None -> 0       Base: !head or !head.next
-```
-
-#### 4 Ways People Accidentally Break the Leap of Faith
-
-1. **Shifting the Contract Mid-Function:** Returning an `int` in the base case (`0`) but forgetting a `return` statement in the recursive branch (returning `None`) breaks the contract for the caller waiting above.
-2. **Violating Strict Shrinkage (Circular Faith):** Calling `solve(n)` or `solve(mid, right)` where `mid == left` passes the *same* problem size into the black box — Domino `k` now depends on Domino `k`, causing `RecursionError`.
-3. **Corrupting Input Before Delegating:** Mutating a linked-list pointer (`head.next = prev`) or array before calling `solve(head.next)` destroys the smaller subproblem before the black box even sees it!
-4. **Micromanaging Two Levels Down:** Writing special cases like `if node.left and node.left.left:` instead of trusting `solve(node.left)` duplicates logic, explodes edge cases, and defeats the entire mental model.
+1. **Forgetting `return` on the Recursive Branch:** Returning an `int` in the base case but omitting `return` in the recursive line breaks the contract by returning `None`.
+2. **Not Shrinking Strictly:** Calling `solve(arr, i)` instead of `solve(arr, i + 1)` makes layer `i` depend on itself and crashes with `RecursionError`.
+3. **Shifting the Contract Mid-Function:** Keep the exact same meaning and return type at every call level — never return a count in one branch and a boolean in another.
+4. **Micromanaging Two Levels Down:** Writing extra checks for `arr[i + 2]` instead of trusting `solve(arr, i + 1)` duplicates work and creates off-by-one bugs.
 
 > **Analogy** 🎬
 >
 > **Picture it — Delegating to an expert assistant**
 >
-> Imagine you are a manager asked to sort 100 invoices. Instead of sorting all 100 yourself, you hand 50 to Assistant A and 50 to Assistant B, trust that each hands back a perfectly sorted pile, and spend your only energy merging two sorted piles. You never peek over their shoulders to watch how they hired their own assistants.
-
-> **Interactive animation:** `rec-leap-of-faith`
+> Suppose you need the total of 100 receipts. You keep the top receipt, hand the remaining 99 to a trusted assistant, and add your single receipt to the subtotal they hand back. You never peek over their shoulder to watch how they tallied the 99.
 
 ```python
-# Example 1: Tower of Hanoi solved purely via the Leap of Faith
-def hanoi(n, src, aux, dst, moves=None):
-    if moves is None:
-        moves = []
-    # Pillar 4 (Base case): 0 disks require 0 moves
-    if n == 0:
-        return moves
-    # Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
-    hanoi(n - 1, src, dst, aux, moves)
-    # Pillar 3 (Bridge): move the single largest disk directly to destination
-    moves.append(f"Disk {n}: {src} -> {dst}")
-    # Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
-    hanoi(n - 1, aux, src, dst, moves)
-    return moves
-
-
-# Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
-# Pillar 1 (Contract): returns longest root-to-leaf node count; None -> 0.
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val, self.left, self.right = val, left, right
-
-
-def tree_height(node):
-    if node is None:
+# Contract: array_sum(arr, i) returns the sum of elements in arr[i:].
+def array_sum(arr, i=0):
+    if i == len(arr):                 # Base case: empty suffix sums to 0
         return 0
-    left_h = tree_height(node.left)    # Trust black box on left subtree
-    right_h = tree_height(node.right)  # Trust black box on right subtree
-    return 1 + max(left_h, right_h)    # Bridge ONLY the current root
+    rest_sum = array_sum(arr, i + 1)  # Black box: trust sum of arr[i + 1:]
+    return arr[i] + rest_sum          # 1-layer bridge: add current element
 
 
-print("Hanoi(3) moves:", len(hanoi(3, "A", "B", "C")))  # Hanoi(3) moves: 7
-for step in hanoi(3, "A", "B", "C"):
-    print(step)
-# Disk 1: A -> C
-# Disk 2: A -> B
-# Disk 1: C -> B
-# Disk 3: A -> C
-# Disk 1: B -> A
-# Disk 2: B -> C
-# Disk 1: A -> C
-
-root = Node(10, Node(5, Node(2)), Node(20))
-print("Tree height:", tree_height(root))  # Tree height: 3
+print(array_sum([4, 2, 7, 1]))  # 14
+print(array_sum([]))            # 0
 ```
 
 ```javascript
-// Example 1: Tower of Hanoi solved purely via the Leap of Faith
-function hanoi(n, src, aux, dst, moves = []) {
-    // Pillar 4 (Base case): 0 disks require 0 moves
-    if (n === 0) return moves;
-    // Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
-    hanoi(n - 1, src, dst, aux, moves);
-    // Pillar 3 (Bridge): move the single largest disk directly to destination
-    moves.push(`Disk ${n}: ${src} -> ${dst}`);
-    // Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
-    hanoi(n - 1, aux, src, dst, moves);
-    return moves;
+// Contract: arraySum(arr, i) returns the sum of elements in arr[i..].
+function arraySum(arr, i = 0) {
+    if (i === arr.length) return 0;       // Base case: empty suffix sums to 0
+    const restSum = arraySum(arr, i + 1); // Black box: trust sum of arr[i + 1..]
+    return arr[i] + restSum;              // 1-layer bridge: add current element
 }
 
-// Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
-// Pillar 1 (Contract): returns longest root-to-leaf node count; null -> 0.
-class Node {
-    constructor(val, left = null, right = null) {
-        this.val = val;
-        this.left = left;
-        this.right = right;
-    }
-}
-
-function treeHeight(node) {
-    if (node === null) return 0;
-    const leftH = treeHeight(node.left);   // Trust black box on left subtree
-    const rightH = treeHeight(node.right); // Trust black box on right subtree
-    return 1 + Math.max(leftH, rightH);    // Bridge ONLY the current root
-}
-
-console.log("Hanoi(3) moves:", hanoi(3, "A", "B", "C").length);  // Hanoi(3) moves: 7
-for (const step of hanoi(3, "A", "B", "C")) {
-    console.log(step);
-}
-// Disk 1: A -> C
-// Disk 2: A -> B
-// Disk 1: C -> B
-// Disk 3: A -> C
-// Disk 1: B -> A
-// Disk 2: B -> C
-// Disk 1: A -> C
-
-const root = new Node(10, new Node(5, new Node(2)), new Node(20));
-console.log("Tree height:", treeHeight(root));  // Tree height: 3
+console.log(arraySum([4, 2, 7, 1]));  // 14
+console.log(arraySum([]));            // 0
 ```
 
-- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame and one clear contract instead of trying to juggle `2^n` frames at once.
-- **Weakness — Requires an airtight contract.** If you are vague about what your function returns (for example, forgetting whether an empty tree has height `0` or `-1`), the leap of faith silently builds on a broken assumption.
+- **Strength — Collapses mental load to 1 layer.** You reason about a single element and one contract instead of juggling dozens of nested frames at once.
+- **Weakness — Requires an airtight contract.** If you are vague about what the base case returns (for example, `0` vs `-1`), the leap of faith silently builds on a broken assumption.
 
-> **Key idea**
+> **Key Takeaway**
 >
-> The Leap of Faith is not blind guessing — it is **Strong Mathematical Induction**: an airtight **Contract**, a **Black-Box Hypothesis** on strictly smaller inputs, a **1-Layer Bridge**, and a directly verified **Base Case** together prove correctness for every `N`.
-
-> **Tip**
->
-> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay strictly at the one-level Leap of Faith.
+> **Design** using the 1-layer Leap of Faith; switch to **Call Stack Boxes (Topic 2)** on `N = 2` or `N = 3` *only* when a test fails and you need to debug.
 
 ### Questions
 
