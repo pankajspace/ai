@@ -70,6 +70,65 @@
         return svgHTML(W, H, s);
     };
 
+    const memoTreeSVG = (W, H, nodes, edges, nStates = {}, eStates = {}, subs = {}, prunedNodes = new Set(), prunedEdges = new Set(), hitNodes = new Set(), r = 18) => {
+        const F = 'font-family="ui-monospace,SFMono-Regular,Consolas,monospace"';
+        let s = "";
+        edges.forEach(([a, b, key]) => {
+            const k = key || `${a}>${b}`;
+            const A = nodes[a], B = nodes[b];
+            if (prunedEdges.has(k)) {
+                const isCut = hitNodes.has(a);
+                s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${isCut ? "#f7768e" : "#525d6b"}" stroke-width="1.6" stroke-dasharray="4 4" opacity="${isCut ? "0.65" : "0.45"}"/>`;
+                if (isCut) {
+                    const mx = A.x + (B.x - A.x) * 0.62;
+                    const my = A.y + (B.y - A.y) * 0.62;
+                    s += `<circle cx="${mx}" cy="${my}" r="6.5" fill="#0d1116" stroke="#f7768e" stroke-width="1.3"/>`;
+                    s += `<text x="${mx}" y="${my + 3}" fill="#f7768e" ${F} font-size="8.5" font-weight="700" text-anchor="middle">✕</text>`;
+                }
+                return;
+            }
+            const st = eStates[k] || "e-idle";
+            if (st === "hide") return;
+            s += edgeHTML(A.x, A.y, B.x, B.y, st);
+        });
+        Object.entries(nodes).forEach(([id, n]) => {
+            if (prunedNodes.has(id)) {
+                s += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="rgba(148,160,173,0.06)" stroke="#6d7986" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65"/>`;
+                s += `<line x1="${n.x - 11}" y1="${n.y + 11}" x2="${n.x + 11}" y2="${n.y - 11}" stroke="#f7768e" stroke-width="1.2" opacity="0.45"/>`;
+                s += `<text x="${n.x}" y="${n.y}" fill="#7f8c9a" ${F} font-size="10.5" text-anchor="middle" dominant-baseline="central" opacity="0.78">${esc(n.label)}</text>`;
+                if (subs[id]) {
+                    s += `<text x="${n.x}" y="${n.y + r + 12}" fill="#7f8c9a" ${F} font-size="9" font-weight="700" text-anchor="middle" opacity="0.85">${esc(subs[id])}</text>`;
+                }
+                return;
+            }
+            const st = nStates[id] || "n-idle";
+            if (st === "hide") return;
+            const nr = n.r || r;
+            const dark = st !== "n-idle" ? " n-label-dark" : "";
+            const isHit = hitNodes.has(id);
+            if (isHit) {
+                s += `<circle cx="${n.x}" cy="${n.y}" r="${nr + 4}" fill="none" stroke="#c586c0" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+            }
+            s += `<circle cx="${n.x}" cy="${n.y}" r="${nr}" class="${st}" stroke-width="2"/>`;
+            s += `<text x="${n.x}" y="${n.y}" class="n-label${dark}" style="font-size:11px">${esc(n.label)}</text>`;
+            const sub = subs[id] ?? n.sub ?? "";
+            if (sub) {
+                const sw = Math.max(28, sub.length * 6.2 + 8);
+                const sy = n.y + nr + 12;
+                s += `<rect x="${n.x - sw / 2}" y="${sy - 9}" width="${sw}" height="13" rx="4" fill="#0d1116" opacity="0.92"/>`;
+                s += `<text x="${n.x}" y="${sy}" class="n-sub" style="fill:${isHit ? "#c586c0" : ""}">${esc(sub)}</text>`;
+            }
+        });
+        // Inline legend badge in bottom-right empty space
+        s += `<rect x="196" y="${H - 28}" width="334" height="22" rx="6" fill="#0d1116" stroke="#3a4554" stroke-width="1.2"/>`;
+        s += `<circle cx="212" cy="${H - 17}" r="6" fill="none" stroke="#c586c0" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+        s += `<text x="223" y="${H - 14}" fill="#c586c0" ${F} font-size="9.5" font-weight="700">⚡ cache hit</text>`;
+        s += `<circle cx="316" cy="${H - 17}" r="6" fill="rgba(148,160,173,0.08)" stroke="#6d7986" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+        s += `<line x1="312" y1="${H - 13}" x2="320" y2="${H - 21}" stroke="#f7768e" stroke-width="1.2"/>`;
+        s += `<text x="328" y="${H - 14}" fill="#94a0ad" ${F} font-size="9.5" font-weight="700">pruned / skipped (not computed)</text>`;
+        return svgHTML(W, H, s);
+    };
+
     const makeStackPanes = (framesList, sideTitle, sideItems, sideEmpty = "waiting...") =>
         panesHTML([
             {
@@ -744,17 +803,35 @@
                     "}",
                 ];
                 const nodes = {
-                    n5: { x: 260, y: 22, label: "w(5)" },
-                    n4: { x: 165, y: 68, label: "w(4)" },
-                    n3r: { x: 370, y: 68, label: "w(3)" },
-                    n3l: { x: 110, y: 116, label: "w(3)" },
-                    n2a: { x: 225, y: 116, label: "w(2)" },
-                    n2l: { x: 70, y: 164, label: "w(2)" },
-                    n1a: { x: 155, y: 164, label: "w(1)" },
-                    n1b: { x: 40, y: 210, label: "w(1)" },
-                    n0b: { x: 105, y: 210, label: "w(0)" },
+                    n5:  { x: 270, y: 22,  label: "w(5)" },
+                    n4:  { x: 150, y: 68,  label: "w(4)" },
+                    n3r: { x: 395, y: 68,  label: "w(3)" },
+                    n3l: { x: 88,  y: 118, label: "w(3)" },
+                    n2a: { x: 220, y: 118, label: "w(2)" },
+                    n2r: { x: 342, y: 118, label: "w(2)" },
+                    n1r: { x: 452, y: 118, label: "w(1)" },
+                    n2l: { x: 48,  y: 170, label: "w(2)" },
+                    n1a: { x: 124, y: 170, label: "w(1)" },
+                    n1c: { x: 188, y: 170, label: "w(1)" },
+                    n0c: { x: 252, y: 170, label: "w(0)" },
+                    n1d: { x: 312, y: 170, label: "w(1)" },
+                    n0d: { x: 374, y: 170, label: "w(0)" },
+                    n1b: { x: 26,  y: 220, label: "w(1)" },
+                    n0b: { x: 74,  y: 220, label: "w(0)" },
                 };
-                const edges = [["n5", "n4"], ["n5", "n3r"], ["n4", "n3l"], ["n4", "n2a"], ["n3l", "n2l"], ["n3l", "n1a"], ["n2l", "n1b"], ["n2l", "n0b"]];
+                const edges = [
+                    ["n5", "n4"], ["n5", "n3r"],
+                    ["n4", "n3l"], ["n4", "n2a"],
+                    ["n3r", "n2r"], ["n3r", "n1r"],
+                    ["n3l", "n2l"], ["n3l", "n1a"],
+                    ["n2a", "n1c"], ["n2a", "n0c"],
+                    ["n2r", "n1d"], ["n2r", "n0d"],
+                    ["n2l", "n1b"], ["n2l", "n0b"],
+                ];
+                const prunedNodes = new Set(["n1c", "n0c", "n2r", "n1r", "n1d", "n0d"]);
+                const prunedEdges = new Set(["n2a>n1c", "n2a>n0c", "n3r>n2r", "n3r>n1r", "n2r>n1d", "n2r>n0d"]);
+                const mTree = (nSt, eSt = {}, subs = {}, hits = []) =>
+                    memoTreeSVG(540, 252, nodes, edges, nSt, eSt, subs, prunedNodes, prunedEdges, new Set(hits));
                 const memoPane = (entries, hitKey) => panesHTML([
                     {
                         title: "memo Cache (O(1) lookup)",
@@ -763,13 +840,13 @@
                     },
                 ]);
                 return [
-                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-act" }), memoPane([])), note: "Start <code>climbMemo(5)</code> with empty <code>memo = {}</code>. Notice how memoization will prune <b>both</b> <code>w(2)</code> and <code>w(3)</code> on the right!" },
-                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-act" }, { "n5>n4": "e-act", "n4>n3l": "e-act", "n3l>n2l": "e-act" }), memoPane([])), note: "Left spine descends all the way down: <code>w(5) → w(4) → w(3) → w(2)</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
-                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done" }, { n3l: "=3", n2l: "=2" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = w(2) + w(1) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
-                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2a: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3l": "e-done", "n4>n2a": "e-act" }, { n4: "=5", n3l: "=3", n2a: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 2)), note: "<b>CACHE HIT #1!</b> Right child of <code>w(4)</code> asks for <code>w(2)</code> → returns <code>memo[2] = 2</code> in <code>O(1)</code>! So <code>w(4) = 3 + 2 = 5</code> → store <code>memo[4] = 5</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3r: "n-cmp", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-act" }, { n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5]], 3)), note: "<b>CACHE HIT #2!</b> Right child of <code>w(5)</code> asks for <code>w(3)</code> → returns <code>memo[3] = 3</code> in <code>O(1)</code>! The entire 5-node <code>w(3)</code> subtree vanishes!" },
-                    { stage: stackHTML(codeHTML(memoSrc, { 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3r: "n-done", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5], [5, 8]], 5)), note: "<b>Conclusion.</b> <code>w(5) = 5 + 3 = 8</code> in just <b>9 total calls</b> (2 cache hits, 0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), mTree({ n5: "n-act" }), memoPane([])), note: "Start <code>climbMemo(5)</code> with empty <code>memo = {}</code>. Dashed crossed-out nodes on the right show the <b>6 calls memoization will skip</b>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act" }), mTree({ n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-act" }, { "n5>n4": "e-act", "n4>n3l": "e-act", "n3l>n2l": "e-act" }), memoPane([])), note: "Left spine descends all the way down: <code>w(5) → w(4) → w(3) → w(2)</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act", 4: "is-cmp" }), mTree({ n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), mTree({ n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done" }, { n3l: "=3", n2l: "=2" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = w(2) + w(1) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), mTree({ n5: "n-cmp", n4: "n-done", n3l: "n-done", n2a: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3l": "e-done", "n4>n2a": "e-act" }, { n4: "=5", n3l: "=3", n2a: "⚡ HIT=2", n1c: "skipped", n0c: "skipped" }, ["n2a"]), memoPane([[2, 2], [3, 3], [4, 5]], 2)), note: "<b>CACHE HIT #1!</b> <code>w(2)</code> returns <code>memo[2] = 2</code> in <code>O(1)</code> — its 2 dashed children (<code>w(1)</code>, <code>w(0)</code>) are <b>pruned (✕) and never calculated</b>! <code>w(4) = 3 + 2 = 5</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp" }), mTree({ n5: "n-act", n4: "n-done", n3r: "n-cmp", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-act" }, { n4: "=5", n2a: "⚡ HIT=2", n3r: "⚡ HIT=3", n2r: "skipped", n1r: "skipped" }, ["n2a", "n3r"]), memoPane([[2, 2], [3, 3], [4, 5]], 3)), note: "<b>CACHE HIT #2!</b> <code>w(3)</code> returns <code>memo[3] = 3</code> in <code>O(1)</code> — all 4 dashed nodes underneath it are <b>pruned (✕) and never calculated</b>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 4: "is-cmp" }), mTree({ n5: "n-done", n4: "n-done", n3r: "n-done", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n2a: "⚡ HIT=2", n3r: "⚡ HIT=3" }, ["n2a", "n3r"]), memoPane([[2, 2], [3, 3], [4, 5], [5, 8]], 5)), note: "<b>Conclusion.</b> <code>w(5) = 5 + 3 = 8</code> in just <b>9 computed calls</b> (2 ⚡ cache hits, 6 dashed nodes pruned/skipped) → <code>O(N)</code> time and <code>O(N)</code> space!" },
                 ];
             }
 
@@ -844,17 +921,35 @@
                     "}",
                 ];
                 const nodes = {
-                    f5: { x: 260, y: 22, label: "F(5)" },
-                    f4: { x: 165, y: 68, label: "F(4)" },
-                    f3r: { x: 370, y: 68, label: "F(3)" },
-                    f3l: { x: 110, y: 116, label: "F(3)" },
-                    f2a: { x: 225, y: 116, label: "F(2)" },
-                    f2l: { x: 70, y: 164, label: "F(2)" },
-                    f1a: { x: 155, y: 164, label: "F(1)" },
-                    f1b: { x: 40, y: 210, label: "F(1)" },
-                    f0b: { x: 105, y: 210, label: "F(0)" },
+                    f5:  { x: 270, y: 22,  label: "F(5)" },
+                    f4:  { x: 150, y: 68,  label: "F(4)" },
+                    f3r: { x: 395, y: 68,  label: "F(3)" },
+                    f3l: { x: 88,  y: 118, label: "F(3)" },
+                    f2a: { x: 220, y: 118, label: "F(2)" },
+                    f2r: { x: 342, y: 118, label: "F(2)" },
+                    f1r: { x: 452, y: 118, label: "F(1)" },
+                    f2l: { x: 48,  y: 170, label: "F(2)" },
+                    f1a: { x: 124, y: 170, label: "F(1)" },
+                    f1c: { x: 188, y: 170, label: "F(1)" },
+                    f0c: { x: 252, y: 170, label: "F(0)" },
+                    f1d: { x: 312, y: 170, label: "F(1)" },
+                    f0d: { x: 374, y: 170, label: "F(0)" },
+                    f1b: { x: 26,  y: 220, label: "F(1)" },
+                    f0b: { x: 74,  y: 220, label: "F(0)" },
                 };
-                const edges = [["f5", "f4"], ["f5", "f3r"], ["f4", "f3l"], ["f4", "f2a"], ["f3l", "f2l"], ["f3l", "f1a"], ["f2l", "f1b"], ["f2l", "f0b"]];
+                const edges = [
+                    ["f5", "f4"], ["f5", "f3r"],
+                    ["f4", "f3l"], ["f4", "f2a"],
+                    ["f3r", "f2r"], ["f3r", "f1r"],
+                    ["f3l", "f2l"], ["f3l", "f1a"],
+                    ["f2a", "f1c"], ["f2a", "f0c"],
+                    ["f2r", "f1d"], ["f2r", "f0d"],
+                    ["f2l", "f1b"], ["f2l", "f0b"],
+                ];
+                const prunedNodes = new Set(["f1c", "f0c", "f2r", "f1r", "f1d", "f0d"]);
+                const prunedEdges = new Set(["f2a>f1c", "f2a>f0c", "f3r>f2r", "f3r>f1r", "f2r>f1d", "f2r>f0d"]);
+                const mTree = (nSt, eSt = {}, subs = {}, hits = []) =>
+                    memoTreeSVG(540, 252, nodes, edges, nSt, eSt, subs, prunedNodes, prunedEdges, new Set(hits));
                 const memoPane = (entries, hitKey) => panesHTML([
                     {
                         title: "memo Cache (O(1) lookup)",
@@ -863,11 +958,11 @@
                     },
                 ]);
                 return [
-                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-act" }), memoPane([])), note: "Compute <code>fibMemo(5)</code> with <code>memo = {}</code>. Base cases: <code>F(0)=0, F(1)=1</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-cmp", f2l: "n-done", f1b: "n-done", f0b: "n-done" }, { "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f2l: "=1" }), memoPane([[2, 1]], 2)), note: "<code>F(2) = F(1) + F(0) = 1 + 0 = 1</code> → cache <code>memo[2] = 1</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done" }, { f3l: "=2", f2l: "=1" }), memoPane([[2, 1], [3, 2]], 3)), note: "<code>F(3) = 1 + 1 = 2</code> → cache <code>memo[3] = 2</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2a: "n-cmp", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f4>f3l": "e-done", "f4>f2a": "e-act" }, { f4: "=3", f2a: "HIT=1" }), memoPane([[2, 1], [3, 2], [4, 3]], 2)), note: "<b>CACHE HIT #1:</b> <code>F(2)</code> returns <code>memo[2] = 1</code> in <code>O(1)</code> → <code>F(4) = 2 + 1 = 3</code>." },
-                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3r: "n-done", f3l: "n-done", f2a: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f5>f4": "e-done", "f5>f3r": "e-done" }, { f5: "=5", f4: "=3", f3r: "HIT=2" }), memoPane([[2, 1], [3, 2], [4, 3], [5, 5]], 3)), note: "<b>Conclusion.</b> <b>CACHE HIT #2</b> on <code>F(3) = 2</code> gives <code>F(5) = 3 + 2 = 5</code> in just <b>9 calls</b> → <code>O(N)</code> time!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), mTree({ f5: "n-act" }), memoPane([])), note: "Compute <code>fibMemo(5)</code> with <code>memo = {}</code>. Dashed crossed-out nodes on the right show the <b>6 calls memoization will skip</b>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act" }), mTree({ f5: "n-cmp", f4: "n-cmp", f3l: "n-cmp", f2l: "n-done", f1b: "n-done", f0b: "n-done" }, { "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f2l: "=1" }), memoPane([[2, 1]], 2)), note: "<code>F(2) = F(1) + F(0) = 1 + 0 = 1</code> → cache <code>memo[2] = 1</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), mTree({ f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done" }, { f3l: "=2", f2l: "=1" }), memoPane([[2, 1], [3, 2]], 3)), note: "<code>F(3) = 1 + 1 = 2</code> → cache <code>memo[3] = 2</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), mTree({ f5: "n-cmp", f4: "n-done", f3l: "n-done", f2a: "n-cmp", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f4>f3l": "e-done", "f4>f2a": "e-act" }, { f4: "=3", f2a: "⚡ HIT=1", f1c: "skipped", f0c: "skipped" }, ["f2a"]), memoPane([[2, 1], [3, 2], [4, 3]], 2)), note: "<b>CACHE HIT #1:</b> <code>F(2)</code> returns <code>memo[2] = 1</code> in <code>O(1)</code> — its 2 dashed children are <b>pruned (✕) and never calculated</b>! <code>F(4) = 2 + 1 = 3</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 4: "is-cmp" }), mTree({ f5: "n-done", f4: "n-done", f3r: "n-done", f3l: "n-done", f2a: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f5>f4": "e-done", "f5>f3r": "e-done" }, { f5: "=5", f4: "=3", f2a: "⚡ HIT=1", f3r: "⚡ HIT=2" }, ["f2a", "f3r"]), memoPane([[2, 1], [3, 2], [4, 3], [5, 5]], 3)), note: "<b>Conclusion.</b> <b>CACHE HIT #2</b> on <code>F(3) = 2</code> prunes all 4 dashed nodes underneath it — <code>F(5) = 3 + 2 = 5</code> in just <b>9 computed calls</b> → <code>O(N)</code> time!" },
                 ];
             }
 
