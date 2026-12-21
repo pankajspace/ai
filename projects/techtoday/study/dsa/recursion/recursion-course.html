@@ -89,7 +89,7 @@
                     <span class="dot">&bull;</span>
                     <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 28 Topics</a>
                     <span class="dot">&bull;</span>
-                    <span>137 Concept Questions, 189 Interactive Animations &amp; Runnable Python + JS Code</span>
+                    <span>139 Concept Questions, 191 Interactive Animations &amp; Runnable Python + JS Code</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -1850,7 +1850,7 @@ console.log(reverseStrIndex("recursion")); // noisrucer
 <li><b>Memory</b> <code class="big-o o-ok">O(max_depth) stack frames</code></li>
 <li><b>Failure Mode</b> <code class="big-o o-bad">Stack Overflow</code></li>
 </ul>
-<p>Every time a function is called — recursive or not — the runtime pushes a <strong>stack frame</strong> onto the <strong>call stack</strong>. A stack frame is a private scratchpad holding that specific call&#x27;s parameters, local variables, and the exact instruction address to resume once any inner call finishes.</p>
+<p>In Topic 2 you sketched paused calls as <strong>Call Stack Boxes (Lens 1)</strong> — here we look inside what the runtime actually stores in each box. Every time a function is called — recursive or not — the runtime pushes a <strong>stack frame</strong> onto the <strong>call stack</strong>. A stack frame is a private scratchpad holding that specific call&#x27;s parameters, local variables, and the exact instruction address to resume once any inner call finishes.</p>
 <ol class="theory-ordered-list">
 <li><strong>Two Distinct Phases:</strong> Execution has a <strong>Winding (Descent) phase</strong> where frames are pushed onto the stack until a base case triggers, and an <strong>Unwinding (Ascent) phase</strong> where each frame receives its child&#x27;s return value, finishes its remaining lines, and pops off the stack.</li>
 <li><strong>Private Local Variables:</strong> Each frame owns its own copy of local variables. Changing <code>n</code> in <code>f(2)</code> never alters <code>n</code> in its paused caller <code>f(3)</code>.</li>
@@ -2232,7 +2232,7 @@ console.log(shrinkingTriangle(3));  // [ &#x27;***&#x27;, &#x27;**&#x27;, &#x27;
 <ol class="theory-ordered-list">
 <li><strong>Shape A — Peel-1 &amp; Combine (Linear Structures):</strong> Peel off <code>arr[0]</code> or <code>head</code>, trust <code>solve(rest)</code>, and attach the peeled item before or after the returned answer (e.g., <code>sum(arr) = arr[0] + sum(arr[1:])</code>, <code>rev(s) = rev(s[1:]) + s[0]</code>).</li>
 <li><strong>Shape B — Fan-Out &amp; Aggregate (Trees &amp; Divide-and-Conquer):</strong> Trust both sub-calls <code>left_ans = solve(node.left)</code> and <code>right_ans = solve(node.right)</code>, then aggregate them with the current node (<code>1 + max(left_ans, right_ans)</code> for height; <code>merge(left_sorted, right_sorted)</code> for Merge Sort).</li>
-<li><strong>Shape C — Multi-Step Delegation (Tower of Hanoi &amp; Complex Rewiring):</strong> Delegate a smaller sub-goal to clear the way, perform <strong>your single manual action</strong>, then delegate a second smaller sub-goal to finish the job.</li>
+<li><strong>Shape C — Multi-Step Delegation (Tower of Hanoi &amp; Complex Rewiring):</strong> Delegate a smaller sub-goal to clear the way, perform <strong>your single manual action</strong>, then delegate a second smaller sub-goal to finish the job (we solve Tower of Hanoi and multi-contract stack puzzles in full in Topic 15).</li>
 <li><strong>Never micromanage what the child already returned:</strong> If <code>reverse_list(head.next)</code> already reversed <code>2 -&gt; 3 -&gt; 4</code> into <code>4 -&gt; 3 -&gt; 2</code> (with <code>head.next</code> pointing to <code>2</code>), your ONLY job is two lines: <code>head.next.next = head</code> and <code>head.next = None</code>!</li>
 </ol>
 <div class="ascii">Applying the 1-Layer Bridge to Two Classic Problems:
@@ -2808,125 +2808,92 @@ console.log(countSubsetSum([2, 3, 5, 6], 0, 8));   // 2
             <div class="part-body" id="body-5-how-to-approach-any-recursion-problem-questions">
 <div class="worked">
     <b>Q1</b>
-    <p class="worked-q">Power Function <code>x^n</code> (Integer Exponent, Including Negative Exponents)</p>
-<div class="ascii">Compute x raised to the integer power n (x^n), supporting positive, zero, and negative n.
-Example: x = 2.0, n = 10 -&gt; 1024.0; x = 2.0, n = -2 -&gt; 0.25</div>
-<h4 id="5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" class="theory-subheading">1. Linear Reduction <code>x * pow(x, n - 1)</code><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-1-linear-reduction-x-pow-x-n-1" title="Permanent link">#</a></h4>
-<p>Shrinks <code>n</code> by <code>1</code> on each call — works for small <code>n</code> but overflows the stack for large <code>n</code>.</p>
+    <p class="worked-q">Find the First Index of a Target in an Array (5-Step Blueprint Walkthrough)</p>
+<div class="ascii">Given an array arr and a target value, return the first index where target appears, or -1 if absent.
+Example: arr = [4, 7, 2, 7, 9], target = 7 -&gt; 1; target = 5 -&gt; -1</div>
+<h4 id="5-how-to-approach-any-recursion-problem-q1-1-applying-the-5-step-blueprint-with-two-base-cases" class="theory-subheading">1. Applying the 5-Step Blueprint With Two Base Cases<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-1-applying-the-5-step-blueprint-with-two-base-cases" title="Permanent link">#</a></h4>
+<p><strong>Step 1 (Contract):</strong> <code>first_index(arr, target, i)</code> returns the first index <code>&gt;= i</code> matching <code>target</code>, or <code>-1</code>. <strong>Step 3 (Base Cases):</strong> <code>i == len(arr)</code> returns <code>-1</code> (not found); <code>arr[i] == target</code> returns <code>i</code> (found!). <strong>Step 4 (Recurse):</strong> otherwise delegate to <code>i + 1</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Linear Exponentiation
-# Contract: power_linear(x, n) returns x^n for any integer n.
-def power_linear(x, n):
-    if n == 0:
-        return 1.0
-    if n &lt; 0:
-        return 1.0 / power_linear(x, -n)
-    return x * power_linear(x, n - 1)
+# Approach: 5-Step Blueprint (Two Base Cases + Index Progress)
+# Contract: first_index(arr, target, i) returns first index &gt;= i where arr[idx] == target, else -1.
+def first_index(arr, target, i=0):
+    # Base case 1: reached end of array without finding target
+    if i == len(arr):
+        return -1
+    # Base case 2: current element matches -&gt; return index immediately
+    if arr[i] == target:
+        return i
+    # Recursive step: shrink remaining suffix via i -&gt; i + 1
+    return first_index(arr, target, i + 1)
 
 
-print(power_linear(2.0, 5))   # 32.0
-print(power_linear(2.0, -2))  # 0.25
+print(first_index([4, 7, 2, 7, 9], 7))  # 1
+print(first_index([4, 7, 2], 5))        # -1
 
-# Time Complexity: O(|N|) - multiplies x by itself |N| times.
-# Space Complexity: O(|N|) - stack depth is |N|.
+# Time Complexity: O(N) - checks each element at most once.
+# Space Complexity: O(N) - call stack depth up to N + 1.
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Linear Exponentiation
-function powerLinear(x, n) {
-    if (n === 0) return 1;
-    if (n &lt; 0) return 1 / powerLinear(x, -n);
-    return x * powerLinear(x, n - 1);
+// Approach: 5-Step Blueprint (Two Base Cases + Index Progress)
+function firstIndex(arr, target, i = 0) {
+    if (i === arr.length) return -1;
+    if (arr[i] === target) return i;
+    return firstIndex(arr, target, i + 1);
 }
 
-console.log(powerLinear(2, 5));   // 32
-console.log(powerLinear(2, -2));  // 0.25
+console.log(firstIndex([4, 7, 2, 7, 9], 7));  // 1
+console.log(firstIndex([4, 7, 2], 5));        // -1
 
-// Time Complexity: O(|N|) - linear recursion depth.
-// Space Complexity: O(|N|) - call stack grows linearly with |N|.
+// Time Complexity: O(N) - linear scan via index i.
+// Space Complexity: O(N) - call stack depth up to N + 1.
 </code></pre></div>
 </div>
-<h4 id="5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" class="theory-subheading">2. Halving Reduction (Binary Exponentiation)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q1-2-halving-reduction-binary-exponentiation" title="Permanent link">#</a></h4>
-<p>Shrinks <code>n</code> by <strong>half</strong> on every call: compute <code>half = pow(x, n // 2)</code> once, then square it (multiplying by <code>x</code> if <code>n</code> is odd).</p>
-<div class="code-tabs">
-<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Binary Exponentiation (Exponentiation by Squaring)
-# Contract: fast_pow(x, n) computes x^n in O(log |n|) multiplications.
-def fast_pow(x, n):
-    if n == 0:
-        return 1.0
-    if n &lt; 0:
-        return 1.0 / fast_pow(x, -n)
-    # Compute half ONCE (calling fast_pow twice would degrade to O(N)!)
-    half = fast_pow(x, n // 2)
-    return half * half if n % 2 == 0 else half * half * x
-
-
-print(fast_pow(2.0, 10))  # 1024.0
-print(fast_pow(2.0, -2))  # 0.25
-
-# Time Complexity: O(log |N|) - exponent halves on every call.
-# Space Complexity: O(log |N|) - call stack depth is floor(log2(|N|)) + 1.
-</code></pre></div>
-<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Binary Exponentiation (Exponentiation by Squaring)
-function fastPow(x, n) {
-    if (n === 0) return 1;
-    if (n &lt; 0) return 1 / fastPow(x, -n);
-    const half = fastPow(x, Math.floor(n / 2));
-    return n % 2 === 0 ? half * half : half * half * x;
-}
-
-console.log(fastPow(2, 10));  // 1024
-console.log(fastPow(2, -2));  // 0.25
-
-// Time Complexity: O(log |N|) - halves n at every step.
-// Space Complexity: O(log |N|) - logarithmic stack depth.
-</code></pre></div>
-</div>
-<div class="viz" data-viz="q-fast-pow"></div>
+<div class="viz" data-viz="q-first-index-blueprint"></div>
 </div>
 <div class="worked">
     <b>Q2</b>
-    <p class="worked-q">Josephus Problem — Find the Last Survivor in a Circle</p>
-<div class="ascii">n people numbered 0..n-1 stand in a circle. Starting at 0, every k-th person is eliminated
-until only one person remains. Return the 0-based index of the survivor.
-Example: n = 5, k = 2 -&gt; 2 (eliminations: 1, 3, 0, 4 -&gt; survivor 2)</div>
-<h4 id="5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" class="theory-subheading">1. Index-Shift Recurrence via 5-Step Blueprint<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q2-1-index-shift-recurrence-via-5-step-blueprint" title="Permanent link">#</a></h4>
-<p>After eliminating 1 person from a circle of <code>n</code>, <code>n - 1</code> people remain in an identical circle whose starting position shifted by <code>k</code>. By the Leap of Faith, shifting <code>josephus(n - 1, k)</code> forward by <code>k</code> (mod <code>n</code>) maps the smaller circle&#x27;s survivor back to the original circle!</p>
+    <p class="worked-q">Remove All Occurrences of a Character From a String (5-Step Blueprint Walkthrough)</p>
+<div class="ascii">Given a string s and a single character ch, return a new string with every occurrence of ch removed.
+Example: s = &quot;banana&quot;, ch = &quot;a&quot; -&gt; &quot;bnn&quot;; s = &quot;aaa&quot;, ch = &quot;a&quot; -&gt; &quot;&quot;</div>
+<h4 id="5-how-to-approach-any-recursion-problem-q2-1-5-step-blueprint-filter-on-unwind" class="theory-subheading">1. 5-Step Blueprint: Filter Current Character + Trusted Suffix<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-q2-1-5-step-blueprint-filter-on-unwind" title="Permanent link">#</a></h4>
+<p><strong>Step 1 (Contract):</strong> <code>remove_char(s, ch, i)</code> returns <code>s[i:]</code> with all <code>ch</code> removed. <strong>Step 3 (Base Case):</strong> <code>i == len(s)</code> returns <code>&quot;&quot;</code>. <strong>Step 4 (Recurse &amp; Post-Work):</strong> trust <code>rest = remove_char(s, ch, i + 1)</code> and prepend <code>s[i]</code> only when <code>s[i] != ch</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Mathematical Index-Shift Recurrence
-# Contract: josephus(n, k) returns the 0-based survivor index among n people.
-def josephus(n, k):
-    # Base case: with 1 person, index 0 is the survivor
-    if n == 1:
-        return 0
-    # Shift survivor index from the (n - 1)-person circle by k positions mod n
-    return (josephus(n - 1, k) + k) % n
+# Approach: 5-Step Blueprint (Index Passing + Post-Work Filter)
+# Contract: remove_char(s, ch, i) returns s[i:] with all copies of ch removed.
+def remove_char(s, ch, i=0):
+    # Base case: empty suffix returns empty string
+    if i == len(s):
+        return &quot;&quot;
+    # Recurse: trust remove_char on the strictly smaller suffix s[i + 1:]
+    rest = remove_char(s, ch, i + 1)
+    # Post-work: skip s[i] if it equals ch, otherwise prepend s[i]
+    return rest if s[i] == ch else s[i] + rest
 
 
-print(josephus(5, 2))  # 2
-print(josephus(7, 3))  # 3
+print(repr(remove_char(&quot;banana&quot;, &quot;a&quot;)))  # &#x27;bnn&#x27;
+print(repr(remove_char(&quot;aaa&quot;, &quot;a&quot;)))     # &#x27;&#x27;
 
-# Time Complexity: O(N) - N recursive steps, O(1) arithmetic each.
-# Space Complexity: O(N) - call stack depth is N.
+# Time Complexity: O(N^2) - string concatenation builds a new string at each kept character.
+# Space Complexity: O(N) - call stack depth is N + 1.
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Mathematical Index-Shift Recurrence
-function josephus(n, k) {
-    if (n === 1) return 0;
-    return (josephus(n - 1, k) + k) % n;
+// Approach: 5-Step Blueprint (Index Passing + Post-Work Filter)
+function removeChar(s, ch, i = 0) {
+    if (i === s.length) return &quot;&quot;;
+    const rest = removeChar(s, ch, i + 1);
+    return s[i] === ch ? rest : s[i] + rest;
 }
 
-console.log(josephus(5, 2));  // 2
-console.log(josephus(7, 3));  // 3
+console.log(JSON.stringify(removeChar(&quot;banana&quot;, &quot;a&quot;)));  // &quot;bnn&quot;
+console.log(JSON.stringify(removeChar(&quot;aaa&quot;, &quot;a&quot;)));     // &quot;&quot;
 
-// Time Complexity: O(N) - reduces n by 1 on each call.
-// Space Complexity: O(N) - recursion depth is N.
+// Time Complexity: O(N^2) - repeated string concatenation on unwind.
+// Space Complexity: O(N) - call stack depth N + 1.
 </code></pre></div>
 </div>
-<div class="viz" data-viz="q-josephus"></div>
+<div class="viz" data-viz="q-remove-char-blueprint"></div>
 </div>
 <div class="worked">
     <b>Q3</b>
@@ -5632,7 +5599,7 @@ console.log(binarySearch(nums, 20));  // -1
         <div class="part-section is-collapsed" id="13-divide-and-conquer-fundamentals-questions">
             <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-divide-and-conquer-fundamentals-questions">
                 <div class="part-header-left"><span class="part-indicator ind-questions"></span><h3 class="part-heading">Questions<a class="headerlink" href="#13-divide-and-conquer-fundamentals-questions" title="Permanent link">#</a></h3></div>
-                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+                <div class="part-header-right"><span class="part-counter">5</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-13-divide-and-conquer-fundamentals-questions">
 <div class="worked">
@@ -5875,6 +5842,86 @@ console.log(findPeak([1, 2, 3, 1]));           // 2
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-find-peak-dnc"></div>
+</div>
+<div class="worked">
+    <b>Q5</b>
+    <p class="worked-q">Power Function <code>x^n</code> (Integer Exponent, Including Negative Exponents)</p>
+<div class="ascii">Compute x raised to the integer power n (x^n), supporting positive, zero, and negative n.
+Example: x = 2.0, n = 10 -&gt; 1024.0; x = 2.0, n = -2 -&gt; 0.25</div>
+<h4 id="13-divide-and-conquer-fundamentals-q5-1-linear-reduction-x-pow-x-n-1" class="theory-subheading">1. Linear Reduction <code>x * pow(x, n - 1)</code><a class="headerlink" href="#13-divide-and-conquer-fundamentals-q5-1-linear-reduction-x-pow-x-n-1" title="Permanent link">#</a></h4>
+<p>Shrinks <code>n</code> by <code>1</code> on each call — works for small <code>n</code> but overflows the stack for large <code>n</code>.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Linear Exponentiation
+# Contract: power_linear(x, n) returns x^n for any integer n.
+def power_linear(x, n):
+    if n == 0:
+        return 1.0
+    if n &lt; 0:
+        return 1.0 / power_linear(x, -n)
+    return x * power_linear(x, n - 1)
+
+
+print(power_linear(2.0, 5))   # 32.0
+print(power_linear(2.0, -2))  # 0.25
+
+# Time Complexity: O(|N|) - multiplies x by itself |N| times.
+# Space Complexity: O(|N|) - stack depth is |N|.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Linear Exponentiation
+function powerLinear(x, n) {
+    if (n === 0) return 1;
+    if (n &lt; 0) return 1 / powerLinear(x, -n);
+    return x * powerLinear(x, n - 1);
+}
+
+console.log(powerLinear(2, 5));   // 32
+console.log(powerLinear(2, -2));  // 0.25
+
+// Time Complexity: O(|N|) - linear recursion depth.
+// Space Complexity: O(|N|) - call stack grows linearly with |N|.
+</code></pre></div>
+</div>
+<h4 id="13-divide-and-conquer-fundamentals-q5-2-halving-reduction-binary-exponentiation" class="theory-subheading">2. Halving Reduction (Binary Exponentiation)<a class="headerlink" href="#13-divide-and-conquer-fundamentals-q5-2-halving-reduction-binary-exponentiation" title="Permanent link">#</a></h4>
+<p>Shrinks <code>n</code> by <strong>half</strong> on every call: compute <code>half = pow(x, n // 2)</code> once, then square it (multiplying by <code>x</code> if <code>n</code> is odd).</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary Exponentiation (Exponentiation by Squaring)
+# Contract: fast_pow(x, n) computes x^n in O(log |n|) multiplications.
+def fast_pow(x, n):
+    if n == 0:
+        return 1.0
+    if n &lt; 0:
+        return 1.0 / fast_pow(x, -n)
+    # Compute half ONCE (calling fast_pow twice would degrade to O(N)!)
+    half = fast_pow(x, n // 2)
+    return half * half if n % 2 == 0 else half * half * x
+
+
+print(fast_pow(2.0, 10))  # 1024.0
+print(fast_pow(2.0, -2))  # 0.25
+
+# Time Complexity: O(log |N|) - exponent halves on every call.
+# Space Complexity: O(log |N|) - call stack depth is floor(log2(|N|)) + 1.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary Exponentiation (Exponentiation by Squaring)
+function fastPow(x, n) {
+    if (n === 0) return 1;
+    if (n &lt; 0) return 1 / fastPow(x, -n);
+    const half = fastPow(x, Math.floor(n / 2));
+    return n % 2 === 0 ? half * half : half * half * x;
+}
+
+console.log(fastPow(2, 10));  // 1024
+console.log(fastPow(2, -2));  // 0.25
+
+// Time Complexity: O(log |N|) - halves n at every step.
+// Space Complexity: O(log |N|) - logarithmic stack depth.
+</code></pre></div>
+</div>
+<div class="viz" data-viz="q-fast-pow"></div>
 </div>
             </div>
         </div>
@@ -6254,7 +6301,7 @@ console.log(collectEvensSafe([3, 6]));     // [ 6 ]
         <div class="part-section is-collapsed" id="15-classic-recursive-puzzles-and-multi-contract-challenges-questions">
             <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-15-classic-recursive-puzzles-and-multi-contract-challenges-questions">
                 <div class="part-header-left"><span class="part-indicator ind-questions"></span><h3 class="part-heading">Questions<a class="headerlink" href="#15-classic-recursive-puzzles-and-multi-contract-challenges-questions" title="Permanent link">#</a></h3></div>
-                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+                <div class="part-header-right"><span class="part-counter">5</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-15-classic-recursive-puzzles-and-multi-contract-challenges-questions">
 <div class="worked">
@@ -6483,6 +6530,48 @@ console.log(stk);  // [ 1, 2, 3, 4 ]
 </div>
 <div class="viz" data-viz="q-sort-stack-leap"></div>
 </div>
+<div class="worked">
+    <b>Q5</b>
+    <p class="worked-q">Josephus Problem — Find the Last Survivor in a Circle</p>
+<div class="ascii">n people numbered 0..n-1 stand in a circle. Starting at 0, every k-th person is eliminated
+until only one person remains. Return the 0-based index of the survivor.
+Example: n = 5, k = 2 -&gt; 2 (eliminations: 1, 3, 0, 4 -&gt; survivor 2)</div>
+<h4 id="15-classic-recursive-puzzles-and-multi-contract-challenges-q5-1-index-shift-recurrence-via-5-step-blueprint" class="theory-subheading">1. Index-Shift Recurrence via 5-Step Blueprint<a class="headerlink" href="#15-classic-recursive-puzzles-and-multi-contract-challenges-q5-1-index-shift-recurrence-via-5-step-blueprint" title="Permanent link">#</a></h4>
+<p>After eliminating 1 person from a circle of <code>n</code>, <code>n - 1</code> people remain in an identical circle whose starting position shifted by <code>k</code>. By the Leap of Faith, shifting <code>josephus(n - 1, k)</code> forward by <code>k</code> (mod <code>n</code>) maps the smaller circle&#x27;s survivor back to the original circle!</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Mathematical Index-Shift Recurrence
+# Contract: josephus(n, k) returns the 0-based survivor index among n people.
+def josephus(n, k):
+    # Base case: with 1 person, index 0 is the survivor
+    if n == 1:
+        return 0
+    # Shift survivor index from the (n - 1)-person circle by k positions mod n
+    return (josephus(n - 1, k) + k) % n
+
+
+print(josephus(5, 2))  # 2
+print(josephus(7, 3))  # 3
+
+# Time Complexity: O(N) - N recursive steps, O(1) arithmetic each.
+# Space Complexity: O(N) - call stack depth is N.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Mathematical Index-Shift Recurrence
+function josephus(n, k) {
+    if (n === 1) return 0;
+    return (josephus(n - 1, k) + k) % n;
+}
+
+console.log(josephus(5, 2));  // 2
+console.log(josephus(7, 3));  // 3
+
+// Time Complexity: O(N) - reduces n by 1 on each call.
+// Space Complexity: O(N) - recursion depth is N.
+</code></pre></div>
+</div>
+<div class="viz" data-viz="q-josephus"></div>
+</div>
             </div>
         </div>
     </div>
@@ -6509,12 +6598,13 @@ console.log(stk);  // [ 1, 2, 3, 4 ]
 <h4 id="16-basic-recap-core-takeaways-to-carry-into-advanced" class="theory-subheading">Core Takeaways to Carry Into Advanced<a class="headerlink" href="#16-basic-recap-core-takeaways-to-carry-into-advanced" title="Permanent link">#</a></h4>
 <ol class="theory-ordered-list">
 <li><strong>Self-Similarity &amp; Contract First:</strong> Every recursive function needs a one-sentence contract, at least one base case, and a recursive step that makes strict progress toward that base case.</li>
-<li><strong>Call Stack Mechanics:</strong> Winding pushes frames (Pre-Work); unwinding pops frames in LIFO order (Post-Work). Peak stack depth determines <strong>Space</strong>, while total frames × per-frame work determines <strong>Time</strong>.</li>
-<li><strong>The Leap of Faith:</strong> Never simulate 8 nested levels in your head while designing — trust that <code>f(smaller)</code> obeys its contract, and verify only the current layer plus the base case.</li>
-<li><strong>Pick the Right Visual Lens:</strong> Draw <strong>Call Stack Boxes</strong> for linear order &amp; debugging, <strong>Recursion Trees</strong> for branching &amp; complexity, <strong>Decision Trees</strong> for choices &amp; backtracking, and <strong>Box Reduction</strong> for linked lists &amp; induction.</li>
-<li><strong>Follow the 5-Step Blueprint:</strong> Contract → Draw <code>N = 2..3</code> → All Base Cases → Pre/Recurse/Post Recurrence → Verify Termination, Mutation &amp; Complexity.</li>
+<li><strong>Pick the Right Visual Lens (Topic 2):</strong> Draw <strong>Call Stack Boxes</strong> for linear order &amp; debugging, <strong>Recursion Trees</strong> for branching &amp; complexity, <strong>Decision Trees</strong> for choices &amp; backtracking, and <strong>Box Reduction</strong> for linked lists &amp; induction.</li>
+<li><strong>Call Stack Mechanics (Topic 3):</strong> Winding pushes frames (Pre-Work); unwinding pops frames in LIFO order (Post-Work). Peak stack depth determines <strong>Space</strong>, while total frames × per-frame work determines <strong>Time</strong>.</li>
+<li><strong>The Leap of Faith (Topic 4):</strong> Never simulate 8 nested levels in your head while designing — trust that <code>f(smaller)</code> obeys its contract, and verify only the current layer plus the base case.</li>
+<li><strong>Follow the 5-Step Blueprint (Topic 5):</strong> Contract → Draw <code>N = 2..3</code> → All Base Cases → Pre/Recurse/Post Recurrence → Verify Termination, Mutation &amp; Complexity.</li>
 <li><strong>Top-Down vs Bottom-Up:</strong> Pass state down (Parameterized) when accumulating paths or building tail recursion; return values up (Functional) when computing aggregates, counts, or memoizable DP states.</li>
 <li><strong>Everyday Hygiene:</strong> Pass indices <code>(i)</code> or <code>(l, r)</code> instead of slicing <code>O(N^2)</code> copies; snapshot mutable paths (<code>path[:]</code>); guard base cases with inequalities (<code>&lt;=</code>); and use an indented trace logger whenever stuck.</li>
+<li><strong>Multi-Contract Puzzles (Topic 15):</strong> When a 1-layer bridge needs recursion itself (like sorting or reversing a stack without loops), compose two separate recursive contracts — an outer function plus a focused recursive helper.</li>
 </ol>
 <h4 id="16-basic-recap-you-can-now-confidently" class="theory-subheading">You Can Now Confidently<a class="headerlink" href="#16-basic-recap-you-can-now-confidently" title="Permanent link">#</a></h4>
 <ol class="theory-ordered-list">

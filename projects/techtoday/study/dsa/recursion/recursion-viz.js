@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (189 widgets)
+   TechToday - Recursion Course Interactive Animations (191 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -5131,6 +5131,38 @@
                 { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 1): 4 + 0 = 4", cls: "is-done" }], "Running Sum", [{ text: "4", cls: "is-done" }]), note: "Unwind <code>b = 1</code>: <code>4 + 0 = 4</code>." },
                 { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + 4 = 8", cls: "is-done" }], "Running Sum", [{ text: "8", cls: "is-done" }]), note: "Unwind <code>b = 2</code>: <code>4 + 4 = 8</code>." },
                 { stage: makeStackPanes([{ text: "mul(4, 3): 4 + 8 = 12", cls: "is-done" }], "Running Sum", [{ text: "12", cls: "is-done" }]), note: "<b>Conclusion.</b> Unwinding adds <code>4</code> three times to return <code>12</code>." },
+            ];
+        },
+    };
+
+    /* q-first-index-blueprint */
+    VIZ["q-first-index-blueprint"] = {
+        title: "5-Step Blueprint: first_index([4, 7, 2, 7, 9], target = 7)",
+        legend: [["lg-act", "checking arr[i]"], ["lg-cmp", "not a match"], ["lg-done", "found index"]],
+        build() {
+            const arr = [4, 7, 2, 7, 9];
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-act" }), makeStackPanes([{ text: "first_index(i=0): arr[0]=4", cls: "is-act" }], "Blueprint Check", ["4 != 7 -> recurse(i=1)"])), note: "<code>i = 0</code>: <code>arr[0] = 4 != 7</code>. Delegate to smaller suffix <code>i = 1</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-cmp", 1: "is-done" }), makeStackPanes([{ text: "first_index(i=0): waiting", cls: "is-cmp" }, { text: "first_index(i=1): arr[1]=7!", cls: "is-done" }], "Blueprint Check", [{ text: "Hit Base Case -> return 1", cls: "is-done" }])), note: "<code>i = 1</code>: <code>arr[1] == 7</code>! Early-exit base case returns <code>1</code> immediately without scanning further." },
+                { stage: stackHTML(cellsHTML(arr, { 1: "is-done" }), makeStackPanes([{ text: "first_index(i=0) -> 1", cls: "is-done" }], "Final Answer", [{ text: "index = 1", cls: "is-done" }])), note: "<b>Conclusion.</b> Frame <code>i = 0</code> passes <code>1</code> straight back up. Two base cases (<code>i == len</code> and <code>arr[i] == target</code>) handle every input cleanly." },
+            ];
+        },
+    };
+
+    /* q-remove-char-blueprint */
+    VIZ["q-remove-char-blueprint"] = {
+        title: '5-Step Blueprint: remove_char("cat", "a") -> "ct"',
+        legend: [["lg-act", "inspect s[i]"], ["lg-cmp", "skipped char"], ["lg-done", "kept & combined"]],
+        build() {
+            const chars = ["c", "a", "t"];
+            return [
+                { stage: stackHTML(cellsHTML(chars, { 0: "is-act" }), makeStackPanes([{ text: 'i=0 ("c"): keep + ?', cls: "is-act" }], "Unwind Result", [])), note: '<code>i = 0</code>: <code>"c" != "a"</code> (keep). Recurse on <code>i = 1</code>.' },
+                { stage: stackHTML(cellsHTML(chars, { 1: "is-cmp" }), makeStackPanes([{ text: 'i=0 ("c"): "c" + ?', cls: "is-cmp" }, { text: 'i=1 ("a"): skip -> ?', cls: "is-act" }], "Unwind Result", [])), note: '<code>i = 1</code>: <code>"a" == "a"</code> (skip!). Recurse on <code>i = 2</code>.' },
+                { stage: stackHTML(cellsHTML(chars, { 2: "is-act" }), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skip', cls: "is-cmp" }, { text: 'i=2 ("t"): "t" + ?', cls: "is-act" }], "Unwind Result", [])), note: '<code>i = 2</code>: <code>"t" != "a"</code> (keep). Calls base case <code>i = 3</code>.' },
+                { stage: stackHTML(cellsHTML(chars, {}), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skip', cls: "is-cmp" }, { text: 'i=2: "t" + ?', cls: "is-cmp" }, { text: 'i=3 -> base ""', cls: "is-done" }], "Unwind Result", [{ text: '""', cls: "is-done" }])), note: 'Base case <code>i == len(s)</code> returns <code>""</code>.' },
+                { stage: stackHTML(cellsHTML(chars, { 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skip', cls: "is-cmp" }, { text: 'i=2: "t" + "" = "t"', cls: "is-done" }], "Unwind Result", [{ text: '"t"', cls: "is-done" }])), note: 'Unwind <code>i = 2</code>: keeps <code>"t"</code> -> returns <code>"t"</code>.' },
+                { stage: stackHTML(cellsHTML(chars, { 1: "is-cmp", 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skips "a" -> "t"', cls: "is-done" }], "Unwind Result", [{ text: '"t"', cls: "is-done" }])), note: 'Unwind <code>i = 1</code>: skips <code>"a"</code> and passes <code>"t"</code> through unchanged.' },
+                { stage: stackHTML(cellsHTML(chars, { 0: "is-done", 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + "t" = "ct"', cls: "is-done" }], "Unwind Result", [{ text: '"ct"', cls: "is-done" }])), note: '<b>Conclusion.</b> Unwind <code>i = 0</code> prepends <code>"c"</code> -> returns <code>"ct"</code>!' },
             ];
         },
     };
