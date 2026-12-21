@@ -1441,66 +1441,75 @@ Given a non-negative integer n, return the sum 1 + 2 + ... + n using recursion.
 Example: n = 5 -> 1 + 2 + 3 + 4 + 5 = 15
 ```
 
-#### 1. Recursive Call Stack Accumulation
+#### 1. Recursive Call Stack Accumulation (3-Step Trace)
 
-Each call pushes one stack box holding `n`, pauses until `sum_first_n(n - 1)` finishes, then unwinds bottom-up adding `n` on the way back.
+Split every frame into **3 numbered steps**: (1) check base case `n == 0` → return `0`, (2) pause and store `val = sum(n - 1)`, (3) resume on unwind and return `val + n`, wiping out each frame as it pops. (For example, the sum of the first 4 whole numbers `0 + 1 + 2 + 3 = 6`, and `sum(5) = 15`.)
 
 ```python
 # ==============================================================================
-# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
+# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
 # ==============================================================================
-# 1. Define the contract: `sum_first_n(n)` returns 1 + 2 + ... + n.
-# 2. Base Case: when `n <= 1`, stop pushing new stack boxes and return `n`
-#    (handles both n = 0 -> 0 and n = 1 -> 1).
-# 3. Winding Phase (Pushing Boxes): each frame pauses at `n + sum_first_n(n - 1)`
-#    and pushes a smaller frame on top:
-#      sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) [hits base: returns 1]
-# 4. Unwinding Phase (Popping Boxes): each paused frame receives its child's
-#    return value, adds its own `n`, and pops:
-#      1 -> 2+1=3 -> 3+3=6 -> 4+6=10 -> 5+10=15
+# 1. Step 1 (Base Case): if `n == 0`, return 0 and stop pushing frames.
+# 2. Step 2 (Winding / Push): each frame pauses at `val = sum_first_n(n - 1)`
+#    and pushes the next smaller frame onto the Call Stack:
+#      main -> sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) -> sum(0) [ret 0]
+# 3. Step 3 (Unwinding / Pop & Wipe Out): each frame receives `val` from the
+#    frame above it, computes `val + n`, returns the result, and is wiped out:
+#      n=1: 0+1=1 -> n=2: 1+2=3 -> n=3: 3+3=6 -> n=4: 6+4=10 -> n=5: 10+5=15
 # ==============================================================================
 
 def sum_first_n(n):
-    # Base case: top stack box stops recursing and returns 0 or 1
-    if n <= 1:
-        return n
+    # Step 1: Base case — stop pushing boxes and return 0
+    if n == 0:
+        return 0
 
-    # Recursive step: pause this box, wait for sum_first_n(n - 1), then add n
-    return n + sum_first_n(n - 1)
+    # Step 2: Pause this frame and wait for sum_first_n(n - 1) -> stored in `val`
+    val = sum_first_n(n - 1)
+
+    # Step 3: Resume on unwind, add `n`, return result, and wipe out this frame
+    return val + n
 
 
 print(sum_first_n(0))   # 0
+print(sum_first_n(3))   # 6  (sum of first 4 whole numbers: 0 + 1 + 2 + 3)
 print(sum_first_n(5))   # 15
 print(sum_first_n(10))  # 55
 
-# Time Complexity: O(N) - makes N recursive calls with O(1) addition per frame.
-# Space Complexity: O(N) - N call stack boxes live simultaneously at peak depth.
+# Time Complexity: O(N) - makes N + 1 calls with O(1) addition per frame.
+# Space Complexity: O(N) - N + 1 call stack boxes live simultaneously at peak depth.
 ```
 
 ```javascript
 /**
- * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
- * --------------------------------------------------
- * 1. Contract: `sumFirstN(n)` returns 1 + 2 + ... + n.
- * 2. Base Case: if `n <= 1`, return `n` immediately (stops stack growth).
- * 3. Winding (Push): sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) [returns 1].
- * 4. Unwinding (Pop): 1 -> 2+1=3 -> 3+3=6 -> 4+6=10 -> 5+10=15.
+ * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+ * ----------------------------------------------------------------
+ * 1. Step 1 (Base Case): if `n === 0`, return 0 immediately (stops stack growth).
+ * 2. Step 2 (Winding / Push): pause at `const val = sumFirstN(n - 1)` and push:
+ *    main -> sum(5) -> sum(4) -> sum(3) -> sum(2) -> sum(1) -> sum(0) [ret 0].
+ * 3. Step 3 (Unwinding / Pop): receive `val`, return `val + n`, wipe out frame:
+ *    0+1=1 -> 1+2=3 -> 3+3=6 -> 6+4=10 -> 10+5=15.
  */
 
 function sumFirstN(n) {
-    // Base case: stop pushing stack boxes at n <= 1
-    if (n <= 1) return n;
+    // Step 1: Base case — stop pushing stack boxes at n === 0
+    if (n === 0) {
+        return 0;
+    }
 
-    // Pause this frame until sumFirstN(n - 1) returns, then add n
-    return n + sumFirstN(n - 1);
+    // Step 2: Pause this frame until sumFirstN(n - 1) returns into `val`
+    const val = sumFirstN(n - 1);
+
+    // Step 3: Resume on unwind, compute val + n, return, and wipe out frame
+    return val + n;
 }
 
 console.log(sumFirstN(0));   // 0
+console.log(sumFirstN(3));   // 6  (0 + 1 + 2 + 3)
 console.log(sumFirstN(5));   // 15
 console.log(sumFirstN(10));  // 55
 
-// Time Complexity: O(N) - N recursive calls with O(1) addition each.
-// Space Complexity: O(N) - call stack holds N frames simultaneously at peak depth.
+// Time Complexity: O(N) - N + 1 calls with O(1) addition each.
+// Space Complexity: O(N) - call stack holds N + 1 frames at peak depth.
 ```
 
 #### 2. Gauss Formula Baseline
@@ -1545,6 +1554,24 @@ console.log(sumFirstNFormula(10));  // 55
 // Space Complexity: O(1) - zero call stack frames.
 ```
 
+```text
+Complete Call Stack Diagram — sum(5) -> 15:
+  | n = 0 | 1. ✓ -> Yes (return 0)           | -> (0)  [wiped out]
+  +------------------------------------------+
+  | n = 1 | val = 0  | 1.✓ 2.✓ 3. 0+1 = 1    | -> (1)  [wiped out]
+  +------------------------------------------+
+  | n = 2 | val = 1  | 1.✓ 2.✓ 3. 1+2 = 3    | -> (3)  [wiped out]
+  +------------------------------------------+
+  | n = 3 | val = 3  | 1.✓ 2.✓ 3. 3+3 = 6    | -> (6)  [wiped out]
+  +------------------------------------------+
+  | n = 4 | val = 6  | 1.✓ 2.✓ 3. 6+4 = 10   | -> (10) [wiped out]
+  +------------------------------------------+
+  | n = 5 | val = 10 | 1.✓ 2.✓ 3. 10+5 = 15  | -> (15) [wiped out]
+  +------------------------------------------+
+  | main  | sum(5) -> 15                     | op: 15
+  +------------------------------------------+
+```
+
 > **Interactive animation:** `q-sum-n-boxes`
 
 2. Collect Numbers N to 1 vs 1 to N (Lens 1 — Call Stack Boxes)
@@ -1573,14 +1600,14 @@ def collect_n_to_1(n, out=None):
     if out is None:
         out = []
 
-    # Base case: no more numbers left to record
+    # Step 1 (Base Case): stop pushing boxes when n == 0
     if n == 0:
         return out
 
-    # Pre-work (Winding): record `n` as this stack box is pushed
+    # Step 2 (Pre-Work / Winding): record `n` into shared `out` BEFORE recursing
     out.append(n)
 
-    # Push the next smaller box onto the call stack
+    # Step 3 (Recursive Call): push the next smaller box onto the call stack
     return collect_n_to_1(n - 1, out)
 
 
@@ -1600,13 +1627,13 @@ print(collect_n_to_1(5))  # [5, 4, 3, 2, 1]
  */
 
 function collectNTo1(n, out = []) {
-    // Base case: stop recursing when n reaches 0
+    // Step 1 (Base Case): stop recursing when n reaches 0
     if (n === 0) return out;
 
-    // Pre-work (Winding): record n as this frame is pushed
+    // Step 2 (Pre-Work / Winding): record n into shared `out` BEFORE recursing
     out.push(n);
 
-    // Recurse to push the next smaller frame
+    // Step 3 (Recursive Call): push the next smaller frame
     return collectNTo1(n - 1, out);
 }
 
@@ -1635,14 +1662,14 @@ def collect_1_to_n(n, out=None):
     if out is None:
         out = []
 
-    # Base case: reached 0, now start popping stack boxes in LIFO order
+    # Step 1 (Base Case): reached 0, now start popping stack boxes in LIFO order
     if n == 0:
         return out
 
-    # Recurse FIRST: push all smaller frames onto the stack before recording `n`
+    # Step 2 (Recursive Call FIRST): push all smaller frames before recording `n`
     collect_1_to_n(n - 1, out)
 
-    # Post-work (Unwinding): record `n` as this stack box pops
+    # Step 3 (Post-Work / Unwinding): record `n` into shared `out` as this frame pops
     out.append(n)
     return out
 
@@ -1663,13 +1690,13 @@ print(collect_1_to_n(5))  # [1, 2, 3, 4, 5]
  */
 
 function collect1ToN(n, out = []) {
-    // Base case: stop pushing and start unwinding
+    // Step 1 (Base Case): stop pushing and start unwinding
     if (n === 0) return out;
 
-    // Recurse first: reach n = 1 at the top of the stack
+    // Step 2 (Recursive Call FIRST): reach n = 0 at the top of the stack
     collect1ToN(n - 1, out);
 
-    // Post-work (Unwinding): record n as this frame pops
+    // Step 3 (Post-Work / Unwinding): record n into shared `out` as this frame pops
     out.push(n);
     return out;
 }
@@ -1680,9 +1707,186 @@ console.log(collect1ToN(5)); // [ 1, 2, 3, 4, 5 ]
 // Space Complexity: O(N) - N call stack frames + O(N) output array.
 ```
 
+```text
+Complete Call Stack Diagram — Decreasing N to 1: dec(5, out) -> [5, 4, 3, 2, 1]:
+  | n = 0 | 1. ✓ -> Yes (return)             |        [wiped out]
+  +------------------------------------------+
+  | n = 1 | out.add(1) ✓ | 1.✓ 2.✓ 3. dec(0) | (+1)   [wiped out]
+  +------------------------------------------+
+  | n = 2 | out.add(2) ✓ | 1.✓ 2.✓ 3. dec(1) | (+2)   [wiped out]
+  +------------------------------------------+
+  | n = 3 | out.add(3) ✓ | 1.✓ 2.✓ 3. dec(2) | (+3)   [wiped out]
+  +------------------------------------------+
+  | n = 4 | out.add(4) ✓ | 1.✓ 2.✓ 3. dec(3) | (+4)   [wiped out]
+  +------------------------------------------+
+  | n = 5 | out.add(5) ✓ | 1.✓ 2.✓ 3. dec(4) | (+5)   [wiped out]
+  +------------------------------------------+
+  | main  | dec(5, out) -> done              | op: [5,4,3,2,1]
+  +------------------------------------------+
+
+Complete Call Stack Diagram — Increasing 1 to N: inc(5, out) -> [1, 2, 3, 4, 5]:
+  | n = 0 | 1. ✓ -> Yes (return)             |        [wiped out]
+  +------------------------------------------+
+  | n = 1 | out.add(1) ✓ | 1.✓ 2.✓ 3. +1 ✓   | (+1)   [wiped out]
+  +------------------------------------------+
+  | n = 2 | out.add(2) ✓ | 1.✓ 2.✓ 3. +2 ✓   | (+2)   [wiped out]
+  +------------------------------------------+
+  | n = 3 | out.add(3) ✓ | 1.✓ 2.✓ 3. +3 ✓   | (+3)   [wiped out]
+  +------------------------------------------+
+  | n = 4 | out.add(4) ✓ | 1.✓ 2.✓ 3. +4 ✓   | (+4)   [wiped out]
+  +------------------------------------------+
+  | n = 5 | out.add(5) ✓ | 1.✓ 2.✓ 3. +5 ✓   | (+5)   [wiped out]
+  +------------------------------------------+
+  | main  | inc(5, out) -> done              | op: [1,2,3,4,5]
+  +------------------------------------------+
+```
+
 > **Interactive animation:** `q-print-1-to-n-boxes`
 
-3. Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)
+3. Factorial of a Number N! (Lens 1 — Call Stack Boxes)
+
+```text
+Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 using recursion (with 0! = 1).
+Example: n = 4 -> 4 * 3 * 2 * 1 = 24
+```
+
+#### 1. Recursive Call Stack Multiplication (3-Step Trace)
+
+Split every frame into **3 numbered steps**: (1) check base case `n == 0` → return `1`, (2) pause and store `a = fact(n - 1)`, (3) resume on unwind and return `a * n`, wiping out each frame as it pops.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+# ==============================================================================
+# 1. Step 1 (Base Case): if `n == 0`, return 1 (since 0! = 1) and stop pushing.
+# 2. Step 2 (Winding / Push): each frame pauses at `a = fact(n - 1)` and pushes
+#    the next smaller frame onto the Call Stack:
+#      main -> fact(4) -> fact(3) -> fact(2) -> fact(1) -> fact(0) [ret 1]
+# 3. Step 3 (Unwinding / Pop & Wipe Out): each frame receives `a` from the
+#    frame above it, computes `a * n`, returns the product, and is wiped out:
+#      n=1: 1*1=1 -> n=2: 1*2=2 -> n=3: 2*3=6 -> n=4: 6*4=24
+# ==============================================================================
+
+def fact(n):
+    # Step 1: Base case — 0! is 1, stop pushing stack boxes
+    if n == 0:
+        return 1
+
+    # Step 2: Pause this frame and wait for fact(n - 1) -> stored in `a`
+    a = fact(n - 1)
+
+    # Step 3: Resume on unwind, multiply a * n, return result, and wipe out frame
+    return a * n
+
+
+print(fact(0))  # 1
+print(fact(4))  # 24
+print(fact(5))  # 120
+
+# Time Complexity: O(N) - makes N + 1 calls with O(1) multiplication per frame.
+# Space Complexity: O(N) - N + 1 call stack boxes live simultaneously at peak depth.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+ * ----------------------------------------------------------------
+ * 1. Step 1 (Base Case): if `n === 0`, return 1 immediately (0! = 1).
+ * 2. Step 2 (Winding / Push): pause at `const a = fact(n - 1)` and push:
+ *    main -> fact(4) -> fact(3) -> fact(2) -> fact(1) -> fact(0) [ret 1].
+ * 3. Step 3 (Unwinding / Pop): receive `a`, return `a * n`, wipe out frame:
+ *    1*1=1 -> 1*2=2 -> 2*3=6 -> 6*4=24.
+ */
+
+function fact(n) {
+    // Step 1: Base case — stop pushing stack boxes at n === 0
+    if (n === 0) {
+        return 1;
+    }
+
+    // Step 2: Pause this frame until fact(n - 1) returns into `a`
+    const a = fact(n - 1);
+
+    // Step 3: Resume on unwind, compute a * n, return, and wipe out frame
+    return a * n;
+}
+
+console.log(fact(0)); // 1
+console.log(fact(4)); // 24
+console.log(fact(5)); // 120
+
+// Time Complexity: O(N) - N + 1 calls with O(1) multiplication each.
+// Space Complexity: O(N) - call stack holds N + 1 frames at peak depth.
+```
+
+#### 2. Iterative Loop Baseline (O(1) Space)
+
+Multiply `result` from `1` up to `n` in a single loop — same `O(N)` time, but `O(1)` space with zero extra stack frames.
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Iterative Baseline):
+# ==============================================================================
+# 1. Start with `res = 1` (handles n = 0 and n = 1 automatically).
+# 2. Multiply `res *= k` for k = 2..n in a single stack frame.
+# ==============================================================================
+
+def fact_iter(n):
+    res = 1
+    for k in range(2, n + 1):
+        res *= k
+    return res
+
+
+print(fact_iter(4))  # 24
+print(fact_iter(5))  # 120
+
+# Time Complexity: O(N) - single loop of N - 1 multiplications.
+# Space Complexity: O(1) - zero extra call stack frames.
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Iterative Baseline):
+ * -------------------------------------------
+ * 1. Initialize `res = 1` (handles n = 0 and n = 1).
+ * 2. Multiply `res *= k` from k = 2 to n in O(1) extra space.
+ */
+
+function factIter(n) {
+    let res = 1;
+    for (let k = 2; k <= n; k++) {
+        res *= k;
+    }
+    return res;
+}
+
+console.log(factIter(4)); // 24
+console.log(factIter(5)); // 120
+
+// Time Complexity: O(N) - single loop of N - 1 multiplications.
+// Space Complexity: O(1) - zero recursion stack frames.
+```
+
+```text
+Complete Call Stack Diagram — fact(4) -> 24:
+  | n = 0 | 1. ✓ -> Yes (return 1)          | -> (1)  [wiped out]
+  +-----------------------------------------+
+  | n = 1 | a = 1 | 1.✓ 2.✓ 3. 1*1 = 1      | -> (1)  [wiped out]
+  +-----------------------------------------+
+  | n = 2 | a = 1 | 1.✓ 2.✓ 3. 1*2 = 2      | -> (2)  [wiped out]
+  +-----------------------------------------+
+  | n = 3 | a = 2 | 1.✓ 2.✓ 3. 2*3 = 6      | -> (6)  [wiped out]
+  +-----------------------------------------+
+  | n = 4 | a = 6 | 1.✓ 2.✓ 3. 6*4 = 24     | -> (24) [wiped out]
+  +-----------------------------------------+
+  | main  | fact(4) -> 24                   | op: 24
+  +-----------------------------------------+
+```
+
+> **Interactive animation:** `q-fact-n-boxes`
+
+4. Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)
 
 ```text
 You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
@@ -1822,7 +2026,7 @@ console.log(climbMemo(10)); // 89
 
 > **Interactive animation:** `q-climb-stairs`
 
-4. Nth Fibonacci Number (Lens 2 — Recursion Tree)
+5. Nth Fibonacci Number (Lens 2 — Recursion Tree)
 
 ```text
 Given a non-negative integer n, return the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
@@ -1948,7 +2152,7 @@ console.log(fibMemo(10)); // 55
 
 > **Interactive animation:** `q-fib-recursion-tree`
 
-5. Generate All Subsequences of a String (Lens 3 — Decision Tree)
+6. Generate All Subsequences of a String (Lens 3 — Decision Tree)
 
 ```text
 Given a string s, return all 2^N subsequences using the Input / Output decision tree.
@@ -2044,7 +2248,7 @@ console.log(allSubsequences("abc"));
 
 > **Interactive animation:** `q-subsequences-decision-tree`
 
-6. Generate All Subsets of an Array (Lens 3 — Decision Tree)
+7. Generate All Subsets of an Array (Lens 3 — Decision Tree)
 
 ```text
 Given an array of distinct integers nums, return all 2^N subsets (the power set) using the Input / Output decision tree.
@@ -2138,7 +2342,7 @@ console.log(allSubsets([1, 2, 3]));
 
 > **Interactive animation:** `q-subsets-decision-tree`
 
-7. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
+8. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
 
 ```text
 Given a non-empty array of integers arr, return the largest element using the Box-Reduction (IBH) lens.
@@ -2214,7 +2418,7 @@ console.log(findMax([42]));            // 42
 
 > **Interactive animation:** `q-box-reduction-max`
 
-8. Reverse a String Recursively (Lens 4 — Box-Reduction / IBH)
+9. Reverse a String Recursively (Lens 4 — Box-Reduction / IBH)
 
 ```text
 Given a string s, return its reverse using the Box-Reduction (IBH) lens.

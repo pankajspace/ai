@@ -1552,6 +1552,7 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
             while (next) {
                 if (
                     next.classList.contains("viz") ||
+                    next.classList.contains("cs-diagram") ||
                     next.classList.contains("code-tabs") ||
                     next.classList.contains("solution-title-toggle") ||
                     next.classList.contains("solution-body")
@@ -1628,6 +1629,7 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
                 child.classList.contains("worked-q") ||
                 child.classList.contains("worked-arrow") ||
                 child.classList.contains("viz") ||
+                child.classList.contains("cs-diagram") ||
                 child.classList.contains("question-desc")
             ) {
                 continue;

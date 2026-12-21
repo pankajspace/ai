@@ -1398,7 +1398,7 @@ subsetDecisionTree(&quot;ab&quot;);
         <div class="part-section is-collapsed" id="4-four-ways-to-visualize-recursion-questions">
             <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-four-ways-to-visualize-recursion-questions">
                 <div class="part-header-left"><span class="part-indicator ind-questions"></span><h3 class="part-heading">Questions<a class="headerlink" href="#4-four-ways-to-visualize-recursion-questions" title="Permanent link">#</a></h3></div>
-                <div class="part-header-right"><span class="part-counter">8</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+                <div class="part-header-right"><span class="part-counter">9</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-4-four-ways-to-visualize-recursion-questions">
 <div class="worked">
@@ -1406,64 +1406,73 @@ subsetDecisionTree(&quot;ab&quot;);
     <p class="worked-q">Sum of First N Natural Numbers 1 + 2 + ... + N (Lens 1 — Call Stack Boxes)</p>
 <div class="ascii">Given a non-negative integer n, return the sum 1 + 2 + ... + n using recursion.
 Example: n = 5 -&gt; 1 + 2 + 3 + 4 + 5 = 15</div>
-<h4 id="4-four-ways-to-visualize-recursion-q1-1-recursive-call-stack-accumulation" class="theory-subheading">1. Recursive Call Stack Accumulation<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q1-1-recursive-call-stack-accumulation" title="Permanent link">#</a></h4>
-<p>Each call pushes one stack box holding <code>n</code>, pauses until <code>sum_first_n(n - 1)</code> finishes, then unwinds bottom-up adding <code>n</code> on the way back.</p>
+<h4 id="4-four-ways-to-visualize-recursion-q1-1-recursive-call-stack-accumulation" class="theory-subheading">1. Recursive Call Stack Accumulation (3-Step Trace)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q1-1-recursive-call-stack-accumulation" title="Permanent link">#</a></h4>
+<p>Split every frame into <strong>3 numbered steps</strong>: (1) check base case <code>n == 0</code> → return <code>0</code>, (2) pause and store <code>val = sum(n - 1)</code>, (3) resume on unwind and return <code>val + n</code>, wiping out each frame as it pops. (For example, the sum of the first 4 whole numbers <code>0 + 1 + 2 + 3 = 6</code>, and <code>sum(5) = 15</code>.)</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
 # ==============================================================================
-# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
+# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
 # ==============================================================================
-# 1. Define the contract: `sum_first_n(n)` returns 1 + 2 + ... + n.
-# 2. Base Case: when `n &lt;= 1`, stop pushing new stack boxes and return `n`
-#    (handles both n = 0 -&gt; 0 and n = 1 -&gt; 1).
-# 3. Winding Phase (Pushing Boxes): each frame pauses at `n + sum_first_n(n - 1)`
-#    and pushes a smaller frame on top:
-#      sum(5) -&gt; sum(4) -&gt; sum(3) -&gt; sum(2) -&gt; sum(1) [hits base: returns 1]
-# 4. Unwinding Phase (Popping Boxes): each paused frame receives its child's
-#    return value, adds its own `n`, and pops:
-#      1 -&gt; 2+1=3 -&gt; 3+3=6 -&gt; 4+6=10 -&gt; 5+10=15
+# 1. Step 1 (Base Case): if `n == 0`, return 0 and stop pushing frames.
+# 2. Step 2 (Winding / Push): each frame pauses at `val = sum_first_n(n - 1)`
+#    and pushes the next smaller frame onto the Call Stack:
+#      main -&gt; sum(5) -&gt; sum(4) -&gt; sum(3) -&gt; sum(2) -&gt; sum(1) -&gt; sum(0) [ret 0]
+# 3. Step 3 (Unwinding / Pop &amp; Wipe Out): each frame receives `val` from the
+#    frame above it, computes `val + n`, returns the result, and is wiped out:
+#      n=1: 0+1=1 -&gt; n=2: 1+2=3 -&gt; n=3: 3+3=6 -&gt; n=4: 6+4=10 -&gt; n=5: 10+5=15
 # ==============================================================================
 
 def sum_first_n(n):
-    # Base case: top stack box stops recursing and returns 0 or 1
-    if n &lt;= 1:
-        return n
+    # Step 1: Base case — stop pushing boxes and return 0
+    if n == 0:
+        return 0
 
-    # Recursive step: pause this box, wait for sum_first_n(n - 1), then add n
-    return n + sum_first_n(n - 1)
+    # Step 2: Pause this frame and wait for sum_first_n(n - 1) -&gt; stored in `val`
+    val = sum_first_n(n - 1)
+
+    # Step 3: Resume on unwind, add `n`, return result, and wipe out this frame
+    return val + n
 
 
 print(sum_first_n(0))   # 0
+print(sum_first_n(3))   # 6  (sum of first 4 whole numbers: 0 + 1 + 2 + 3)
 print(sum_first_n(5))   # 15
 print(sum_first_n(10))  # 55
 
-# Time Complexity: O(N) - makes N recursive calls with O(1) addition per frame.
-# Space Complexity: O(N) - N call stack boxes live simultaneously at peak depth.
+# Time Complexity: O(N) - makes N + 1 calls with O(1) addition per frame.
+# Space Complexity: O(N) - N + 1 call stack boxes live simultaneously at peak depth.
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
 /**
- * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes):
- * --------------------------------------------------
- * 1. Contract: `sumFirstN(n)` returns 1 + 2 + ... + n.
- * 2. Base Case: if `n &lt;= 1`, return `n` immediately (stops stack growth).
- * 3. Winding (Push): sum(5) -&gt; sum(4) -&gt; sum(3) -&gt; sum(2) -&gt; sum(1) [returns 1].
- * 4. Unwinding (Pop): 1 -&gt; 2+1=3 -&gt; 3+3=6 -&gt; 4+6=10 -&gt; 5+10=15.
+ * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+ * ----------------------------------------------------------------
+ * 1. Step 1 (Base Case): if `n === 0`, return 0 immediately (stops stack growth).
+ * 2. Step 2 (Winding / Push): pause at `const val = sumFirstN(n - 1)` and push:
+ *    main -&gt; sum(5) -&gt; sum(4) -&gt; sum(3) -&gt; sum(2) -&gt; sum(1) -&gt; sum(0) [ret 0].
+ * 3. Step 3 (Unwinding / Pop): receive `val`, return `val + n`, wipe out frame:
+ *    0+1=1 -&gt; 1+2=3 -&gt; 3+3=6 -&gt; 6+4=10 -&gt; 10+5=15.
  */
 
 function sumFirstN(n) {
-    // Base case: stop pushing stack boxes at n &lt;= 1
-    if (n &lt;= 1) return n;
+    // Step 1: Base case — stop pushing stack boxes at n === 0
+    if (n === 0) {
+        return 0;
+    }
 
-    // Pause this frame until sumFirstN(n - 1) returns, then add n
-    return n + sumFirstN(n - 1);
+    // Step 2: Pause this frame until sumFirstN(n - 1) returns into `val`
+    const val = sumFirstN(n - 1);
+
+    // Step 3: Resume on unwind, compute val + n, return, and wipe out frame
+    return val + n;
 }
 
 console.log(sumFirstN(0));   // 0
+console.log(sumFirstN(3));   // 6  (0 + 1 + 2 + 3)
 console.log(sumFirstN(5));   // 15
 console.log(sumFirstN(10));  // 55
 
-// Time Complexity: O(N) - N recursive calls with O(1) addition each.
-// Space Complexity: O(N) - call stack holds N frames simultaneously at peak depth.
+// Time Complexity: O(N) - N + 1 calls with O(1) addition each.
+// Space Complexity: O(N) - call stack holds N + 1 frames at peak depth.
 </code></pre></div>
 </div>
 <h4 id="4-four-ways-to-visualize-recursion-q1-2-gauss-formula-baseline" class="theory-subheading">2. Gauss Formula Baseline<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q1-2-gauss-formula-baseline" title="Permanent link">#</a></h4>
@@ -1506,6 +1515,7 @@ console.log(sumFirstNFormula(10));  // 55
 // Space Complexity: O(1) - zero call stack frames.
 </code></pre></div>
 </div>
+<div class="cs-diagram" data-cs-diagram="sum5"></div>
 <div class="viz" data-viz="q-sum-n-boxes"></div>
 </div>
 <div class="worked">
@@ -1531,14 +1541,14 @@ def collect_n_to_1(n, out=None):
     if out is None:
         out = []
 
-    # Base case: no more numbers left to record
+    # Step 1 (Base Case): stop pushing boxes when n == 0
     if n == 0:
         return out
 
-    # Pre-work (Winding): record `n` as this stack box is pushed
+    # Step 2 (Pre-Work / Winding): record `n` into shared `out` BEFORE recursing
     out.append(n)
 
-    # Push the next smaller box onto the call stack
+    # Step 3 (Recursive Call): push the next smaller box onto the call stack
     return collect_n_to_1(n - 1, out)
 
 
@@ -1557,13 +1567,13 @@ print(collect_n_to_1(5))  # [5, 4, 3, 2, 1]
  */
 
 function collectNTo1(n, out = []) {
-    // Base case: stop recursing when n reaches 0
+    // Step 1 (Base Case): stop recursing when n reaches 0
     if (n === 0) return out;
 
-    // Pre-work (Winding): record n as this frame is pushed
+    // Step 2 (Pre-Work / Winding): record n into shared `out` BEFORE recursing
     out.push(n);
 
-    // Recurse to push the next smaller frame
+    // Step 3 (Recursive Call): push the next smaller frame
     return collectNTo1(n - 1, out);
 }
 
@@ -1591,14 +1601,14 @@ def collect_1_to_n(n, out=None):
     if out is None:
         out = []
 
-    # Base case: reached 0, now start popping stack boxes in LIFO order
+    # Step 1 (Base Case): reached 0, now start popping stack boxes in LIFO order
     if n == 0:
         return out
 
-    # Recurse FIRST: push all smaller frames onto the stack before recording `n`
+    # Step 2 (Recursive Call FIRST): push all smaller frames before recording `n`
     collect_1_to_n(n - 1, out)
 
-    # Post-work (Unwinding): record `n` as this stack box pops
+    # Step 3 (Post-Work / Unwinding): record `n` into shared `out` as this frame pops
     out.append(n)
     return out
 
@@ -1618,13 +1628,13 @@ print(collect_1_to_n(5))  # [1, 2, 3, 4, 5]
  */
 
 function collect1ToN(n, out = []) {
-    // Base case: stop pushing and start unwinding
+    // Step 1 (Base Case): stop pushing and start unwinding
     if (n === 0) return out;
 
-    // Recurse first: reach n = 1 at the top of the stack
+    // Step 2 (Recursive Call FIRST): reach n = 0 at the top of the stack
     collect1ToN(n - 1, out);
 
-    // Post-work (Unwinding): record n as this frame pops
+    // Step 3 (Post-Work / Unwinding): record n into shared `out` as this frame pops
     out.push(n);
     return out;
 }
@@ -1635,15 +1645,139 @@ console.log(collect1ToN(5)); // [ 1, 2, 3, 4, 5 ]
 // Space Complexity: O(N) - N call stack frames + O(N) output array.
 </code></pre></div>
 </div>
+<div class="cs-diagram" data-cs-diagram="dec5"></div>
+<div class="cs-diagram" data-cs-diagram="inc5"></div>
 <div class="viz" data-viz="q-print-1-to-n-boxes"></div>
 </div>
 <div class="worked">
     <b>Q3</b>
+    <p class="worked-q">Factorial of a Number N! (Lens 1 — Call Stack Boxes)</p>
+<div class="ascii">Given a non-negative integer n, return n! = n * (n - 1) * ... * 1 using recursion (with 0! = 1).
+Example: n = 4 -&gt; 4 * 3 * 2 * 1 = 24</div>
+<h4 id="4-four-ways-to-visualize-recursion-q3-1-recursive-call-stack-multiplication" class="theory-subheading">1. Recursive Call Stack Multiplication (3-Step Trace)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-1-recursive-call-stack-multiplication" title="Permanent link">#</a></h4>
+<p>Split every frame into <strong>3 numbered steps</strong>: (1) check base case <code>n == 0</code> → return <code>1</code>, (2) pause and store <code>a = fact(n - 1)</code>, (3) resume on unwind and return <code>a * n</code>, wiping out each frame as it pops.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+# ==============================================================================
+# 1. Step 1 (Base Case): if `n == 0`, return 1 (since 0! = 1) and stop pushing.
+# 2. Step 2 (Winding / Push): each frame pauses at `a = fact(n - 1)` and pushes
+#    the next smaller frame onto the Call Stack:
+#      main -&gt; fact(4) -&gt; fact(3) -&gt; fact(2) -&gt; fact(1) -&gt; fact(0) [ret 1]
+# 3. Step 3 (Unwinding / Pop &amp; Wipe Out): each frame receives `a` from the
+#    frame above it, computes `a * n`, returns the product, and is wiped out:
+#      n=1: 1*1=1 -&gt; n=2: 1*2=2 -&gt; n=3: 2*3=6 -&gt; n=4: 6*4=24
+# ==============================================================================
+
+def fact(n):
+    # Step 1: Base case — 0! is 1, stop pushing stack boxes
+    if n == 0:
+        return 1
+
+    # Step 2: Pause this frame and wait for fact(n - 1) -&gt; stored in `a`
+    a = fact(n - 1)
+
+    # Step 3: Resume on unwind, multiply a * n, return result, and wipe out frame
+    return a * n
+
+
+print(fact(0))  # 1
+print(fact(4))  # 24
+print(fact(5))  # 120
+
+# Time Complexity: O(N) - makes N + 1 calls with O(1) multiplication per frame.
+# Space Complexity: O(N) - N + 1 call stack boxes live simultaneously at peak depth.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+/**
+ * STEP-BY-STEP APPROACH (Lens 1 — Call Stack Boxes, 3-Step Trace):
+ * ----------------------------------------------------------------
+ * 1. Step 1 (Base Case): if `n === 0`, return 1 immediately (0! = 1).
+ * 2. Step 2 (Winding / Push): pause at `const a = fact(n - 1)` and push:
+ *    main -&gt; fact(4) -&gt; fact(3) -&gt; fact(2) -&gt; fact(1) -&gt; fact(0) [ret 1].
+ * 3. Step 3 (Unwinding / Pop): receive `a`, return `a * n`, wipe out frame:
+ *    1*1=1 -&gt; 1*2=2 -&gt; 2*3=6 -&gt; 6*4=24.
+ */
+
+function fact(n) {
+    // Step 1: Base case — stop pushing stack boxes at n === 0
+    if (n === 0) {
+        return 1;
+    }
+
+    // Step 2: Pause this frame until fact(n - 1) returns into `a`
+    const a = fact(n - 1);
+
+    // Step 3: Resume on unwind, compute a * n, return, and wipe out frame
+    return a * n;
+}
+
+console.log(fact(0)); // 1
+console.log(fact(4)); // 24
+console.log(fact(5)); // 120
+
+// Time Complexity: O(N) - N + 1 calls with O(1) multiplication each.
+// Space Complexity: O(N) - call stack holds N + 1 frames at peak depth.
+</code></pre></div>
+</div>
+<h4 id="4-four-ways-to-visualize-recursion-q3-2-iterative-loop-baseline" class="theory-subheading">2. Iterative Loop Baseline (O(1) Space)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-2-iterative-loop-baseline" title="Permanent link">#</a></h4>
+<p>Multiply <code>result</code> from <code>1</code> up to <code>n</code> in a single loop — same <code>O(N)</code> time, but <code>O(1)</code> space with zero extra stack frames.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Iterative Baseline):
+# ==============================================================================
+# 1. Start with `res = 1` (handles n = 0 and n = 1 automatically).
+# 2. Multiply `res *= k` for k = 2..n in a single stack frame.
+# ==============================================================================
+
+def fact_iter(n):
+    res = 1
+    for k in range(2, n + 1):
+        res *= k
+    return res
+
+
+print(fact_iter(4))  # 24
+print(fact_iter(5))  # 120
+
+# Time Complexity: O(N) - single loop of N - 1 multiplications.
+# Space Complexity: O(1) - zero extra call stack frames.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+/**
+ * STEP-BY-STEP APPROACH (Iterative Baseline):
+ * -------------------------------------------
+ * 1. Initialize `res = 1` (handles n = 0 and n = 1).
+ * 2. Multiply `res *= k` from k = 2 to n in O(1) extra space.
+ */
+
+function factIter(n) {
+    let res = 1;
+    for (let k = 2; k <= n; k++) {
+        res *= k;
+    }
+    return res;
+}
+
+console.log(factIter(4)); // 24
+console.log(factIter(5)); // 120
+
+// Time Complexity: O(N) - single loop of N - 1 multiplications.
+// Space Complexity: O(1) - zero recursion stack frames.
+</code></pre></div>
+</div>
+<div class="cs-diagram" data-cs-diagram="fact4"></div>
+<div class="viz" data-viz="q-fact-n-boxes"></div>
+</div>
+<div class="worked">
+    <b>Q4</b>
     <p class="worked-q">Climbing Stairs — Count Distinct Ways (Lens 2 — Recursion Tree)</p>
 <div class="ascii">You are climbing a staircase with n steps. Each time you can climb 1 or 2 steps.
 Return the number of distinct ways to reach the top.
 Example: n = 5 -&gt; 8 ways (n = 4 -&gt; 5 ways)</div>
-<h4 id="4-four-ways-to-visualize-recursion-q3-1-pure-recursion-tree" class="theory-subheading">1. Pure Recursion Tree<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-1-pure-recursion-tree" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q4-1-pure-recursion-tree" class="theory-subheading">1. Pure Recursion Tree<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-1-pure-recursion-tree" title="Permanent link">#</a></h4>
 <p>Every step branches into two subproblems <code>ways(n - 1) + ways(n - 2)</code>. Drawing the Recursion Tree for <code>n = 5</code> immediately exposes repeated subtrees (<code>w(3)</code> computed 2×, <code>w(2)</code> computed 3×).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1702,7 +1836,7 @@ console.log(climbPure(5)); // 8
 // Space Complexity: O(N) - call stack reaches depth N along the leftmost path.
 </code></pre></div>
 </div>
-<h4 id="4-four-ways-to-visualize-recursion-q3-2-memoized-recursion-dag" class="theory-subheading">2. Memoized Recursion DAG<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q3-2-memoized-recursion-dag" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q4-2-memoized-recursion-dag" class="theory-subheading">2. Memoized Recursion DAG<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-2-memoized-recursion-dag" title="Permanent link">#</a></h4>
 <p>Caching each solved stair count in <code>memo[n]</code> collapses every duplicate subtree into an <code>O(1)</code> cache hit — turning the exponential tree into a linear <code>O(N)</code> DAG.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1772,11 +1906,11 @@ console.log(climbMemo(10)); // 89
 <div class="viz" data-viz="q-climb-stairs"></div>
 </div>
 <div class="worked">
-    <b>Q4</b>
+    <b>Q5</b>
     <p class="worked-q">Nth Fibonacci Number (Lens 2 — Recursion Tree)</p>
 <div class="ascii">Given a non-negative integer n, return the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2).
 Example: n = 5 -&gt; 5 (sequence: 0, 1, 1, 2, 3, 5)</div>
-<h4 id="4-four-ways-to-visualize-recursion-q4-1-pure-fibonacci-tree" class="theory-subheading">1. Pure Recursion Tree<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-1-pure-fibonacci-tree" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q5-1-pure-fibonacci-tree" class="theory-subheading">1. Pure Recursion Tree<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q5-1-pure-fibonacci-tree" title="Permanent link">#</a></h4>
 <p>Direct translation of <code>F(n) = F(n - 1) + F(n - 2)</code>. For <code>n = 5</code>, the Recursion Tree spawns 15 calls with <code>F(3)</code> repeated 2× and <code>F(2)</code> repeated 3×.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1830,7 +1964,7 @@ console.log(fibPure(7)); // 13
 // Space Complexity: O(N) - max recursion stack depth is N.
 </code></pre></div>
 </div>
-<h4 id="4-four-ways-to-visualize-recursion-q4-2-memoized-fibonacci-dag" class="theory-subheading">2. Memoized Recursion DAG<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q4-2-memoized-fibonacci-dag" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q5-2-memoized-fibonacci-dag" class="theory-subheading">2. Memoized Recursion DAG<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q5-2-memoized-fibonacci-dag" title="Permanent link">#</a></h4>
 <p>Storing every computed <code>F(k)</code> in <code>memo</code> cuts <code>fib(5)</code> from 15 calls down to 9 and scales effortlessly to <code>n = 50+</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1892,11 +2026,11 @@ console.log(fibMemo(10)); // 55
 <div class="viz" data-viz="q-fib-recursion-tree"></div>
 </div>
 <div class="worked">
-    <b>Q5</b>
+    <b>Q6</b>
     <p class="worked-q">Generate All Subsequences of a String (Lens 3 — Decision Tree)</p>
 <div class="ascii">Given a string s, return all 2^N subsequences using the Input / Output decision tree.
 Example: s = "abc" -&gt; ["", "c", "b", "bc", "a", "ac", "ab", "abc"]</div>
-<h4 id="4-four-ways-to-visualize-recursion-q5-1-input-output-decision-tree" class="theory-subheading">1. Input / Output Decision Tree (Exclude vs Include)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q5-1-input-output-decision-tree" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q6-1-input-output-decision-tree" class="theory-subheading">1. Input / Output Decision Tree (Exclude vs Include)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q6-1-input-output-decision-tree" title="Permanent link">#</a></h4>
 <p>Maintain two separate variables: <code>inp</code> (undecided characters) and <code>out</code> (subsequence built so far). At each step, branch into <strong>exclude</strong> vs <strong>include</strong> <code>inp[0]</code> until <code>inp == ""</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -1984,12 +2118,12 @@ console.log(allSubsequences("abc"));
 <div class="viz" data-viz="q-subsequences-decision-tree"></div>
 </div>
 <div class="worked">
-    <b>Q6</b>
+    <b>Q7</b>
     <p class="worked-q">Generate All Subsets of an Array (Lens 3 — Decision Tree)</p>
 <div class="ascii">Given an array of distinct integers nums, return all 2^N subsets (the power set) using the Input / Output decision tree.
 Example: nums = [1, 2, 3] -&gt; [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]</div>
-<h4 id="4-four-ways-to-visualize-recursion-q6-1-input-output-subsets-tree" class="theory-subheading">1. Input / Output Decision Tree (Exclude vs Include)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q6-1-input-output-subsets-tree" title="Permanent link">#</a></h4>
-<p>Exact same Decision Tree pattern as Q5 applied to arrays: shrink <code>inp</code> via <code>inp[1:]</code> and branch between <code>out</code> (exclude) and <code>out + [inp[0]]</code> (include).</p>
+<h4 id="4-four-ways-to-visualize-recursion-q7-1-input-output-subsets-tree" class="theory-subheading">1. Input / Output Decision Tree (Exclude vs Include)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q7-1-input-output-subsets-tree" title="Permanent link">#</a></h4>
+<p>Exact same Decision Tree pattern as Q6 applied to arrays: shrink <code>inp</code> via <code>inp[1:]</code> and branch between <code>out</code> (exclude) and <code>out + [inp[0]]</code> (include).</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
 # ==============================================================================
@@ -2074,11 +2208,11 @@ console.log(allSubsets([1, 2, 3]));
 <div class="viz" data-viz="q-subsets-decision-tree"></div>
 </div>
 <div class="worked">
-    <b>Q7</b>
+    <b>Q8</b>
     <p class="worked-q">Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)</p>
 <div class="ascii">Given a non-empty array of integers arr, return the largest element using the Box-Reduction (IBH) lens.
 Example: arr = [3, 9, 2, 7, 5] -&gt; 9</div>
-<h4 id="4-four-ways-to-visualize-recursion-q7-1-box-reduction-head-suffix-max" class="theory-subheading">1. Box-Reduction Head + Suffix Maximum (IBH)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q7-1-box-reduction-head-suffix-max" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q8-1-box-reduction-head-suffix-max" class="theory-subheading">1. Box-Reduction Head + Suffix Maximum (IBH)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q8-1-box-reduction-head-suffix-max" title="Permanent link">#</a></h4>
 <p>Peel off <code>arr[idx]</code> and shrink the remaining box to <code>arr[idx+1..]</code>. Trust the <strong>Hypothesis</strong> that the smaller box returns its maximum, then combine via <code>max(arr[idx], rest_max)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2146,11 +2280,11 @@ console.log(findMax([42]));            // 42
 <div class="viz" data-viz="q-box-reduction-max"></div>
 </div>
 <div class="worked">
-    <b>Q8</b>
+    <b>Q9</b>
     <p class="worked-q">Reverse a String Recursively (Lens 4 — Box-Reduction / IBH)</p>
 <div class="ascii">Given a string s, return its reverse using the Box-Reduction (IBH) lens.
 Example: s = "hello" -&gt; "olleh"</div>
-<h4 id="4-four-ways-to-visualize-recursion-q8-1-box-reduction-peel-head" class="theory-subheading">1. Box-Reduction Peel First Character (IBH)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q8-1-box-reduction-peel-head" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q9-1-box-reduction-peel-head" class="theory-subheading">1. Box-Reduction Peel First Character (IBH)<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q9-1-box-reduction-peel-head" title="Permanent link">#</a></h4>
 <p>Peel off <code>s[0]</code>, trust the <strong>Hypothesis</strong> that <code>reverse(s[1:])</code> reverses the smaller box <code>"ello" → "olle"</code>, then glue <code>s[0]</code> onto the back: <code>"olle" + "h" = "olleh"</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
@@ -2203,7 +2337,7 @@ console.log(reverseStrIBH("recursion")); // noisrucer
 // Space Complexity: O(N^2) - N stack frames each holding a sliced suffix copy.
 </code></pre></div>
 </div>
-<h4 id="4-four-ways-to-visualize-recursion-q8-2-index-pointer-box-reduction" class="theory-subheading">2. Index-Pointer Box-Reduction (No Slicing — O(N))<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q8-2-index-pointer-box-reduction" title="Permanent link">#</a></h4>
+<h4 id="4-four-ways-to-visualize-recursion-q9-2-index-pointer-box-reduction" class="theory-subheading">2. Index-Pointer Box-Reduction (No Slicing — O(N))<a class="headerlink" href="#4-four-ways-to-visualize-recursion-q9-2-index-pointer-box-reduction" title="Permanent link">#</a></h4>
 <p>Same IBH Box-Reduction without string slicing: shrink the box using an index pointer <code>idx + 1</code> and collect characters into a mutable list on unwind, then <code>join()</code> once in <code>O(N)</code>.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">

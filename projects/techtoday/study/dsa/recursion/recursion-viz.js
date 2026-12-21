@@ -2538,58 +2538,588 @@
         },
     };
 
-    /* N6. q-sum-n-boxes (Q1: sum_first_n(5) -> 15) */
+    /* Helper: whiteboard-style 3-step code + vertical Call Stack SVG (used by Q1 sum & Q3 fact) */
+    const detailedCallStackSVG = (cfg, state) => {
+        const { fnName, varName, N, baseRet, opSym, callColor, dividerColor, codeLines } = cfg;
+        const { activeStep, pushedUpTo, activeFrame, completedSteps = {}, varVals = {}, retVals = {}, wiped = {}, mainRet = null } = state;
+        const W = 760;
+        const topPad = 24;
+        const frameH = 54;
+        const mainH = 46;
+        const numRec = N + 1; // n = N down to n = 0
+        const stackX = 376;
+        const stackW = 236;
+        const stackTop = topPad;
+        const mainY = stackTop + numRec * frameH;
+        const stackBottom = mainY + mainH;
+        const H = stackBottom + 34;
+
+        // y coordinate of frame for given n (n=0 is at top, n=N is just above main)
+        const frameY = (n) => stackTop + n * frameH;
+
+        let s = "";
+
+        // ---- Left side: 3-step code card ----
+        const codeY = Math.max(24, Math.round((H - 252) / 2));
+        s += `<rect x="14" y="${codeY}" width="256" height="248" rx="10" fill="#0d1116" stroke="#28303a" stroke-width="1.5"/>`;
+        s += `<text x="28" y="${codeY + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">3-STEP RECURSIVE TRACE</text>`;
+        codeLines.forEach((ln, idx) => {
+            const ly = codeY + 42 + idx * 20;
+            const isAct = activeStep !== null && ln.step === activeStep;
+            if (isAct) {
+                s += `<rect x="18" y="${ly - 13}" width="248" height="19" rx="4" fill="rgba(224,175,104,0.18)" stroke="#e0af68" stroke-width="1"/>`;
+            }
+            if (ln.badge) {
+                const badgeColor = ln.badge === "1." ? "#4ec9b0" : ln.badge === "2." ? "#8cc8ff" : "#e0af68";
+                s += `<text x="24" y="${ly}" fill="${badgeColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">${esc(ln.badge)}</text>`;
+            }
+            s += `<text x="${ln.badge ? 44 : 24}" y="${ly}" fill="${isAct ? "#f3f8fc" : (ln.color || "#dce4ec")}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5">${esc(ln.text)}</text>`;
+        });
+
+        // ---- Right side: Call Stack outer U-shaped container (open at top) ----
+        s += `<path d="M ${stackX} ${stackTop - 6} L ${stackX} ${stackBottom} L ${stackX + stackW} ${stackBottom} L ${stackX + stackW} ${stackTop - 6}" fill="#0c1015" stroke="#8ea0b5" stroke-width="2"/>`;
+        s += `<text x="${stackX + stackW / 2}" y="${stackBottom + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="middle">Call Stack (LIFO)</text>`;
+
+        // ---- Bottom frame: main() ----
+        const mainAct = activeFrame === "main";
+        if (mainAct) {
+            s += `<rect x="${stackX + 2}" y="${mainY + 2}" width="${stackW - 4}" height="${mainH - 4}" rx="4" fill="rgba(224,175,104,0.14)"/>`;
+        }
+        s += `<line x1="${stackX + 1}" y1="${mainY}" x2="${stackX + stackW - 1}" y2="${mainY}" stroke="#8ea0b5" stroke-width="1.5"/>`;
+        s += `<text x="${stackX - 18}" y="${mainY + 26}" fill="#dce4ec" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end">main</text>`;
+        s += `<path d="M ${stackX - 14} ${mainY + 22} L ${stackX + 6} ${mainY + 22} M ${stackX + 1} ${mainY + 18} L ${stackX + 6} ${mainY + 22} L ${stackX + 1} ${mainY + 26}" fill="none" stroke="#dce4ec" stroke-width="1.6"/>`;
+        const mainCallTxt = mainRet !== null ? `${fnName}(${N})  →  ${mainRet}` : `${fnName}(${N})`;
+        s += `<text x="${stackX + 22}" y="${mainY + 27}" fill="${mainRet !== null ? "#73c991" : "#f3f8fc"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">${esc(mainCallTxt)}</text>`;
+        if (mainRet !== null) {
+            s += `<rect x="${stackX + stackW + 18}" y="${mainY + 9}" width="72" height="26" rx="13" fill="rgba(115,201,145,0.16)" stroke="#73c991" stroke-width="1.6"/>`;
+            s += `<text x="${stackX + stackW + 54}" y="${mainY + 26}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle">op: ${mainRet}</text>`;
+        }
+
+        // ---- Recursive frames: n = N down to pushedUpTo ----
+        // pushedUpTo is the smallest n pushed so far (e.g. N -> N-1 -> ... -> 0; null means only main)
+        if (pushedUpTo !== null) {
+            for (let n = N; n >= pushedUpTo; n--) {
+                const y = frameY(n);
+                const isWiped = Boolean(wiped[n]);
+                const isAct = activeFrame === n && !isWiped;
+                const steps = completedSteps[n] || 0; // 1, 2, or 3
+                const hasVar = varVals[n] !== undefined;
+                const hasRet = retVals[n] !== undefined;
+
+                // Highlight active frame
+                if (isAct) {
+                    s += `<rect x="${stackX + 2}" y="${y + 2}" width="${stackW - 4}" height="${frameH - 4}" rx="4" fill="rgba(224,175,104,0.15)"/>`;
+                }
+                // Top divider of frame
+                s += `<line x1="${stackX + 1}" y1="${y}" x2="${stackX + stackW - 1}" y2="${y}" stroke="${dividerColor}" stroke-width="1.3" opacity="${isWiped ? 0.45 : 0.9}"/>`;
+
+                // Curved upward call arrow on the left from caller (n+1 or main) to this frame
+                const fromY = n === N ? mainY + 14 : frameY(n + 1) + 26;
+                const toY = y + 24;
+                const midY = (fromY + toY) / 2;
+                const arcX = stackX - 42;
+                s += `<path d="M ${stackX - 2} ${fromY} C ${arcX} ${fromY}, ${arcX} ${toY}, ${stackX - 4} ${toY}" fill="none" stroke="${callColor}" stroke-width="1.7" opacity="${isWiped ? 0.4 : 0.9}"/>`;
+                s += `<path d="M ${stackX - 10} ${toY - 4} L ${stackX - 4} ${toY} L ${stackX - 10} ${toY + 4}" fill="none" stroke="${callColor}" stroke-width="1.7" opacity="${isWiped ? 0.4 : 0.9}"/>`;
+                s += `<text x="${arcX - 4}" y="${midY + 4}" fill="${callColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" font-weight="700" text-anchor="end" opacity="${isWiped ? 0.45 : 0.95}">${esc(fnName)}</text>`;
+
+                // Frame content
+                const contentOpacity = isWiped ? 0.78 : 1;
+                s += `<g opacity="${contentOpacity}">`;
+                if (n === 0) {
+                    s += `<text x="${stackX + 14}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">n = 0</text>`;
+                    if (steps >= 1) {
+                        s += `<text x="${stackX + 14}" y="${y + 40}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">1. ✓ → Yes  (return ${baseRet})</text>`;
+                    }
+                } else {
+                    const varText = hasVar ? `${varName} = ${varVals[n]}` : (steps >= 2 ? `${varName} = ?` : "");
+                    s += `<text x="${stackX + 14}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">n = ${n}</text>`;
+                    if (varText) {
+                        s += `<text x="${stackX + 86}" y="${y + 20}" fill="${hasVar ? "#f2c98a" : "#8cc8ff"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="700">${esc(varText)}</text>`;
+                    }
+                    let stepStr = "";
+                    if (steps >= 1) stepStr += "1. ✓  ";
+                    if (steps >= 2) stepStr += hasVar ? "2. ✓  " : "2. waiting…";
+                    if (steps >= 3 && hasRet) {
+                        stepStr += `3. ${varVals[n]}${opSym}${n} = ${retVals[n]}`;
+                    }
+                    if (stepStr) {
+                        s += `<text x="${stackX + 14}" y="${y + 41}" fill="${steps >= 3 ? "#73c991" : "#8cc8ff"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5">${esc(stepStr)}</text>`;
+                    }
+                }
+                s += `</g>`;
+
+                // Return arrow & circled value on the right once this frame returns
+                if (hasRet) {
+                    const rv = retVals[n];
+                    const cx = stackX + stackW + 26;
+                    const cy = y + 34;
+                    const targetY = n === N ? mainY + 24 : frameY(n + 1) + 18;
+                    s += `<circle cx="${cx}" cy="${cy}" r="13" fill="rgba(115,201,145,0.16)" stroke="#73c991" stroke-width="1.6"/>`;
+                    s += `<text x="${cx}" y="${cy + 4}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="middle">${rv}</text>`;
+                    s += `<path d="M ${cx} ${cy + 13} Q ${cx + 4} ${targetY}, ${stackX + stackW + 4} ${targetY}" fill="none" stroke="#73c991" stroke-width="1.6"/>`;
+                    s += `<path d="M ${stackX + stackW + 10} ${targetY - 4} L ${stackX + stackW + 4} ${targetY} L ${stackX + stackW + 10} ${targetY + 4}" fill="none" stroke="#73c991" stroke-width="1.6"/>`;
+                }
+
+                // Diagonal magenta strike-through + "wiped out" label when popped
+                if (isWiped) {
+                    s += `<line x1="${stackX + 6}" y1="${y + frameH - 8}" x2="${stackX + stackW + 56}" y2="${y + 10}" stroke="#e06c9f" stroke-width="2" stroke-linecap="round"/>`;
+                    s += `<text x="${stackX + stackW + 62}" y="${y + 14}" fill="#e06c9f" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700">wiped out</text>`;
+                }
+            }
+        }
+
+        return svgHTML(W, H, s);
+    };
+
+    /* N6. q-sum-n-boxes (Q1: sum(5) -> 15 with 3-step code & wiped-out call stack) */
     VIZ["q-sum-n-boxes"] = {
-        title: "Call Stack Boxes: sum_first_n(5) Winding & Unwinding -> 15",
-        legend: [["lg-act", "active top frame"], ["lg-cmp", "paused waiting frame"], ["lg-done", "returned sum"]],
+        title: "Call Stack Trace: sum(5) — 3-Step Winding, Return Flow & Wiped-Out Frames",
+        legend: [["lg-act", "active frame / step"], ["lg-done", "returned value"], ["lg-out", "wiped out (popped)"]],
         build() {
-            const stk = (items) => panesHTML([{ title: "Call Stack (top first)", stack: true, items }]);
-            return [
-                { stage: stk([{ text: "sum(5): waiting for 5 + sum(4)", cls: "is-act" }]), note: "<b>Push #1:</b> <code>sum(5)</code> pauses at <code>5 + sum(4)</code> and pushes <code>sum(4)</code>." },
-                { stage: stk([{ text: "sum(4): waiting for 4 + sum(3)", cls: "is-act" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #2:</b> <code>sum(4)</code> pauses at <code>4 + sum(3)</code>." },
-                { stage: stk([{ text: "sum(3): waiting for 3 + sum(2)", cls: "is-act" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #3:</b> <code>sum(3)</code> pauses at <code>3 + sum(2)</code>." },
-                { stage: stk([{ text: "sum(2): waiting for 2 + sum(1)", cls: "is-act" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Push #4:</b> <code>sum(2)</code> pauses at <code>2 + sum(1)</code>." },
-                { stage: stk([{ text: "sum(1): BASE CASE -> returns 1", cls: "is-done" }, { text: "sum(2): waiting for 2 + ?", cls: "is-cmp" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Peak Depth N = 5!</b> Top box <code>sum(1)</code> hits base case <code>n &lt;= 1</code> and returns <code>1</code>." },
-                { stage: stk([{ text: "sum(2): 2 + 1 = 3 -> pops", cls: "is-done" }, { text: "sum(3): waiting for 3 + ?", cls: "is-cmp" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #1:</b> <code>sum(2)</code> receives <code>1</code>, computes <code>2 + 1 = 3</code>, and pops." },
-                { stage: stk([{ text: "sum(3): 3 + 3 = 6 -> pops", cls: "is-done" }, { text: "sum(4): waiting for 4 + ?", cls: "is-cmp" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #2:</b> <code>sum(3)</code> receives <code>3</code>, computes <code>3 + 3 = 6</code>, and pops." },
-                { stage: stk([{ text: "sum(4): 4 + 6 = 10 -> pops", cls: "is-done" }, { text: "sum(5): waiting for 5 + ?", cls: "is-cmp" }]), note: "<b>Unwind #3:</b> <code>sum(4)</code> receives <code>6</code>, computes <code>4 + 6 = 10</code>, and pops." },
-                { stage: stk([{ text: "sum(5): 5 + 10 = 15 -> DONE!", cls: "is-done" }]), note: "<b>Conclusion.</b> Root <code>sum(5)</code> computes <code>5 + 10 = 15</code>. Exactly 5 frames pushed &amp; popped → <code>O(N)</code> time and <code>O(N)</code> stack space." },
-            ];
+            const cfg = {
+                fnName: "sum",
+                varName: "val",
+                N: 5,
+                baseRet: 0,
+                opSym: "+",
+                callColor: "#e0af68",
+                dividerColor: "#e0af68",
+                codeLines: [
+                    { text: "int sum(int n) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "      return 0;", step: 1, color: "#73c991" },
+                    { text: "  }", step: 1 },
+                    { badge: "2.", text: "int val = sum(n - 1);", step: 2 },
+                    { badge: "3.", text: "return val + n;", step: 3 },
+                    { text: "}", color: "#8cc8ff" },
+                    { text: "" },
+                    { text: "main() {", color: "#c586c0", step: "main" },
+                    { text: "  print(sum(5));  // 15", step: "main", color: "#f2c98a" },
+                    { text: "}", color: "#c586c0", step: "main" },
+                ],
+            };
+            const frames = [];
+            const snap = (state, note) => frames.push({ stage: detailedCallStackSVG(cfg, state), note });
+
+            // 0: main calls sum(5)
+            snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main" },
+                "<b>Start in <code>main()</code>:</b> Calls <code>sum(5)</code>. A new stack frame for <code>n = 5</code> is about to be pushed onto the Call Stack.");
+
+            // Winding: n = 5 down to 1
+            const cs = {};
+            for (let n = 5; n >= 1; n--) {
+                cs[n] = 2;
+                snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs } },
+                    `<b>Push <code>sum(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> pauses at <code>val = sum(${n - 1})</code> and pushes <code>n = ${n - 1}</code>.`);
+            }
+
+            // Base case: n = 0
+            cs[0] = 1;
+            const retVals = { 0: 0 };
+            snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, retVals: { ...retVals } },
+                "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Returns <code>0</code> down to <code>n = 1</code>'s <code>val</code>.");
+
+            // Unwinding: n = 0 wiped out, then n = 1..5 compute & wipe out
+            const wiped = { 0: true };
+            const varVals = {};
+            let acc = 0;
+            for (let n = 1; n <= 5; n++) {
+                varVals[n] = acc;
+                const nextAcc = acc + n;
+                cs[n] = 3;
+                retVals[n] = nextAcc;
+                snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, varVals: { ...varVals }, retVals: { ...retVals }, wiped: { ...wiped } },
+                    `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Receives <code>val = ${acc}</code> (Step <code>2. ✓</code>), computes Step <code>3. val + n = ${acc} + ${n} = ${nextAcc}</code>, and returns <code>${nextAcc}</code>.`);
+                wiped[n] = true;
+                acc = nextAcc;
+            }
+
+            // Final: all sum frames wiped out, main prints 15
+            snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, varVals: { ...varVals }, retVals: { ...retVals }, wiped: { ...wiped }, mainRet: 15 },
+                "<b>Conclusion.</b> Frame <code>n = 5</code> is wiped out and returns <code>15</code> to <code>main()</code> → prints <b><code>op: 15</code></b>! All 6 frames pushed and popped cleanly in LIFO order (<code>O(N)</code> time &amp; <code>O(N)</code> stack space).");
+            return frames;
         },
+    };
+
+    /* N6c. q-fact-n-boxes (Q3: fact(4) -> 24 with 3-step code & wiped-out call stack) */
+    VIZ["q-fact-n-boxes"] = {
+        title: "Call Stack Trace: fact(4) — 3-Step Winding, Return Flow & Wiped-Out Frames",
+        legend: [["lg-act", "active frame / step"], ["lg-done", "returned value"], ["lg-out", "wiped out (popped)"]],
+        build() {
+            const cfg = {
+                fnName: "fact",
+                varName: "a",
+                N: 4,
+                baseRet: 1,
+                opSym: "*",
+                callColor: "#4ec9b0",
+                dividerColor: "#4ec9b0",
+                codeLines: [
+                    { text: "int fact(int n) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "      return 1;", step: 1, color: "#73c991" },
+                    { text: "  }", step: 1 },
+                    { badge: "2.", text: "int a = fact(n - 1);", step: 2 },
+                    { badge: "3.", text: "return a * n;", step: 3 },
+                    { text: "}", color: "#8cc8ff" },
+                    { text: "" },
+                    { text: "main() {", color: "#c586c0", step: "main" },
+                    { text: "  print(fact(4)); // 24", step: "main", color: "#f2c98a" },
+                    { text: "}", color: "#c586c0", step: "main" },
+                ],
+            };
+            const frames = [];
+            const snap = (state, note) => frames.push({ stage: detailedCallStackSVG(cfg, state), note });
+
+            // 0: main calls fact(4)
+            snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main" },
+                "<b>Start in <code>main()</code>:</b> Calls <code>fact(4)</code>. A new stack frame for <code>n = 4</code> is pushed onto the Call Stack.");
+
+            // Winding: n = 4 down to 1
+            const cs = {};
+            for (let n = 4; n >= 1; n--) {
+                cs[n] = 2;
+                snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs } },
+                    `<b>Push <code>fact(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> pauses at <code>a = fact(${n - 1})</code> and pushes <code>n = ${n - 1}</code>.`);
+            }
+
+            // Base case: n = 0
+            cs[0] = 1;
+            const retVals = { 0: 1 };
+            snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, retVals: { ...retVals } },
+                "<b>Peak Depth (5 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Returns <code>1</code> (since <code>0! = 1</code>) down to <code>n = 1</code>'s <code>a</code>.");
+
+            // Unwinding: n = 0 wiped out, then n = 1..4 compute & wipe out
+            const wiped = { 0: true };
+            const varVals = {};
+            let acc = 1;
+            for (let n = 1; n <= 4; n++) {
+                varVals[n] = acc;
+                const nextAcc = acc * n;
+                cs[n] = 3;
+                retVals[n] = nextAcc;
+                snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, varVals: { ...varVals }, retVals: { ...retVals }, wiped: { ...wiped } },
+                    `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Receives <code>a = ${acc}</code> (Step <code>2. ✓</code>), computes Step <code>3. a * n = ${acc} * ${n} = ${nextAcc}</code>, and returns <code>${nextAcc}</code>.`);
+                wiped[n] = true;
+                acc = nextAcc;
+            }
+
+            // Final: all fact frames wiped out, main prints 24
+            snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, varVals: { ...varVals }, retVals: { ...retVals }, wiped: { ...wiped }, mainRet: 24 },
+                "<b>Conclusion.</b> Frame <code>n = 4</code> is wiped out and returns <code>24</code> to <code>main()</code> → prints <b><code>op: 24</code></b>! Every frame holds its own private <code>n</code> and <code>a</code> in <code>O(N)</code> time and <code>O(N)</code> stack space.");
+            return frames;
+        },
+    };
+
+    /* Helper: whiteboard-style 3-step code + shared `out` + vertical Call Stack SVG (Q2: N to 1 vs 1 to N) */
+    const orderCallStackSVG = (cfg, state) => {
+        const { fnName, mode, N, callColor, dividerColor, emitColor, codeLines } = cfg;
+        const { activeStep, pushedUpTo, activeFrame, completedSteps = {}, emitted = {}, wiped = {}, out = [], lastAdded = null, mainDone = false } = state;
+        const W = 760;
+        const topPad = 24;
+        const frameH = 54;
+        const mainH = 46;
+        const numRec = N + 1;
+        const stackX = 376;
+        const stackW = 236;
+        const stackTop = topPad;
+        const mainY = stackTop + numRec * frameH;
+        const stackBottom = mainY + mainH;
+        const H = stackBottom + 34;
+
+        const frameY = (n) => stackTop + n * frameH;
+        let s = "";
+
+        // ---- Left Top: 3-step code card ----
+        const codeY = 28;
+        s += `<rect x="14" y="${codeY}" width="256" height="260" rx="10" fill="#0d1116" stroke="#28303a" stroke-width="1.5"/>`;
+        s += `<text x="28" y="${codeY + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">${mode === "dec" ? "PRE-WORK (N → 1 WINDING)" : "POST-WORK (1 → N UNWINDING)"}</text>`;
+        codeLines.forEach((ln, idx) => {
+            const ly = codeY + 42 + idx * 19.5;
+            const isAct = activeStep !== null && ln.step === activeStep;
+            if (isAct) {
+                s += `<rect x="18" y="${ly - 13}" width="248" height="18.5" rx="4" fill="rgba(224,175,104,0.18)" stroke="#e0af68" stroke-width="1"/>`;
+            }
+            if (ln.badge) {
+                const badgeColor = ln.badge === "1." ? "#4ec9b0" : ln.badge === "2." ? "#8cc8ff" : "#e0af68";
+                s += `<text x="24" y="${ly}" fill="${badgeColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">${esc(ln.badge)}</text>`;
+            }
+            s += `<text x="${ln.badge ? 44 : 24}" y="${ly}" fill="${isAct ? "#f3f8fc" : (ln.color || "#dce4ec")}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2">${esc(ln.text)}</text>`;
+        });
+
+        // ---- Left Bottom: Shared `out` list tracker ----
+        const outY = codeY + 272;
+        s += `<rect x="14" y="${outY}" width="256" height="74" rx="10" fill="#0d1116" stroke="#28303a" stroke-width="1.5"/>`;
+        s += `<text x="28" y="${outY + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">SHARED VARIABLE: out</text>`;
+        if (out.length === 0) {
+            s += `<text x="28" y="${outY + 50}" fill="#6d7986" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" font-weight="700">out = [ ]   (empty)</text>`;
+        } else {
+            s += `<text x="24" y="${outY + 50}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">[</text>`;
+            out.forEach((v, i) => {
+                const bx = 38 + i * 42;
+                const isNew = v === lastAdded;
+                s += `<rect x="${bx}" y="${outY + 32}" width="34" height="28" rx="6" fill="${isNew ? "rgba(115,201,145,0.22)" : "#171c22"}" stroke="${isNew ? "#73c991" : emitColor}" stroke-width="1.5"/>`;
+                s += `<text x="${bx + 17}" y="${outY + 50}" fill="${isNew ? "#73c991" : "#f3f8fc"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700" text-anchor="middle">${v}</text>`;
+            });
+            s += `<text x="${38 + out.length * 42 + 4}" y="${outY + 50}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">]</text>`;
+        }
+
+        // ---- Right side: Call Stack outer U-shaped container ----
+        s += `<path d="M ${stackX} ${stackTop - 6} L ${stackX} ${stackBottom} L ${stackX + stackW} ${stackBottom} L ${stackX + stackW} ${stackTop - 6}" fill="#0c1015" stroke="#8ea0b5" stroke-width="2"/>`;
+        s += `<text x="${stackX + stackW / 2}" y="${stackBottom + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="middle">Call Stack (LIFO)</text>`;
+
+        // ---- Bottom frame: main() ----
+        const mainAct = activeFrame === "main";
+        if (mainAct) {
+            s += `<rect x="${stackX + 2}" y="${mainY + 2}" width="${stackW - 4}" height="${mainH - 4}" rx="4" fill="rgba(224,175,104,0.14)"/>`;
+        }
+        s += `<line x1="${stackX + 1}" y1="${mainY}" x2="${stackX + stackW - 1}" y2="${mainY}" stroke="#8ea0b5" stroke-width="1.5"/>`;
+        s += `<text x="${stackX - 18}" y="${mainY + 26}" fill="#dce4ec" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end">main</text>`;
+        s += `<path d="M ${stackX - 14} ${mainY + 22} L ${stackX + 6} ${mainY + 22} M ${stackX + 1} ${mainY + 18} L ${stackX + 6} ${mainY + 22} L ${stackX + 1} ${mainY + 26}" fill="none" stroke="#dce4ec" stroke-width="1.6"/>`;
+        const mainCallTxt = mainDone ? `${fnName}(${N}, out) → done` : `${fnName}(${N}, out)`;
+        s += `<text x="${stackX + 18}" y="${mainY + 27}" fill="${mainDone ? "#73c991" : "#f3f8fc"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" font-weight="700">${esc(mainCallTxt)}</text>`;
+        if (mainDone) {
+            const opTxt = `[${out.join(",")}]`;
+            s += `<rect x="${stackX + stackW + 14}" y="${mainY + 9}" width="122" height="26" rx="13" fill="rgba(115,201,145,0.16)" stroke="#73c991" stroke-width="1.6"/>`;
+            s += `<text x="${stackX + stackW + 75}" y="${mainY + 26}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2" font-weight="700" text-anchor="middle">op: ${esc(opTxt)}</text>`;
+        }
+
+        // ---- Recursive frames: n = N down to pushedUpTo ----
+        if (pushedUpTo !== null) {
+            for (let n = N; n >= pushedUpTo; n--) {
+                const y = frameY(n);
+                const isWiped = Boolean(wiped[n]);
+                const isAct = activeFrame === n && !isWiped;
+                const steps = completedSteps[n] || 0;
+                const didEmit = Boolean(emitted[n]);
+
+                if (isAct) {
+                    s += `<rect x="${stackX + 2}" y="${y + 2}" width="${stackW - 4}" height="${frameH - 4}" rx="4" fill="rgba(224,175,104,0.15)"/>`;
+                }
+                s += `<line x1="${stackX + 1}" y1="${y}" x2="${stackX + stackW - 1}" y2="${y}" stroke="${dividerColor}" stroke-width="1.3" opacity="${isWiped ? 0.45 : 0.9}"/>`;
+
+                // Curved upward call arrow on left
+                const fromY = n === N ? mainY + 14 : frameY(n + 1) + 26;
+                const toY = y + 24;
+                const midY = (fromY + toY) / 2;
+                const arcX = stackX - 42;
+                s += `<path d="M ${stackX - 2} ${fromY} C ${arcX} ${fromY}, ${arcX} ${toY}, ${stackX - 4} ${toY}" fill="none" stroke="${callColor}" stroke-width="1.7" opacity="${isWiped ? 0.4 : 0.9}"/>`;
+                s += `<path d="M ${stackX - 10} ${toY - 4} L ${stackX - 4} ${toY} L ${stackX - 10} ${toY + 4}" fill="none" stroke="${callColor}" stroke-width="1.7" opacity="${isWiped ? 0.4 : 0.9}"/>`;
+                s += `<text x="${arcX - 4}" y="${midY + 4}" fill="${callColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" font-weight="700" text-anchor="end" opacity="${isWiped ? 0.45 : 0.95}">${esc(fnName)}</text>`;
+
+                const contentOpacity = isWiped ? 0.78 : 1;
+                s += `<g opacity="${contentOpacity}">`;
+                if (n === 0) {
+                    s += `<text x="${stackX + 14}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">n = 0</text>`;
+                    if (steps >= 1) {
+                        s += `<text x="${stackX + 14}" y="${y + 40}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">1. ✓ → Yes  (return)</text>`;
+                    }
+                } else if (mode === "dec") {
+                    s += `<text x="${stackX + 14}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">n = ${n}</text>`;
+                    if (didEmit) {
+                        s += `<text x="${stackX + 82}" y="${y + 20}" fill="${emitColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">out.add(${n}) ✓</text>`;
+                    }
+                    let stepStr = "";
+                    if (steps >= 1) stepStr += "1. ✓  ";
+                    if (steps >= 2) stepStr += "2. ✓  ";
+                    if (steps >= 3) stepStr += isWiped ? `3. ${fnName}(${n - 1}) ✓` : `3. ${fnName}(${n - 1})…`;
+                    if (stepStr) {
+                        s += `<text x="${stackX + 14}" y="${y + 41}" fill="${isWiped ? "#73c991" : "#8cc8ff"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2">${esc(stepStr)}</text>`;
+                    }
+                } else {
+                    s += `<text x="${stackX + 14}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.5" font-weight="700">n = ${n}</text>`;
+                    if (didEmit) {
+                        s += `<text x="${stackX + 82}" y="${y + 20}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700">out.add(${n}) ✓</text>`;
+                    } else if (steps >= 2) {
+                        s += `<text x="${stackX + 82}" y="${y + 20}" fill="#8cc8ff" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2">paused @ 2.</text>`;
+                    }
+                    let stepStr = "";
+                    if (steps >= 1) stepStr += "1. ✓  ";
+                    if (steps >= 2) stepStr += steps >= 3 ? `2. ✓  3. +${n} ✓` : `2. ${fnName}(${n - 1})…`;
+                    if (stepStr) {
+                        s += `<text x="${stackX + 14}" y="${y + 41}" fill="${steps >= 3 ? "#73c991" : "#8cc8ff"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2">${esc(stepStr)}</text>`;
+                    }
+                }
+                s += `</g>`;
+
+                // Emitted value badge on the right when this frame appends n to out
+                if (didEmit) {
+                    const cx = stackX + stackW + 26;
+                    const cy = y + 34;
+                    const badgeFill = mode === "dec" ? "rgba(224,175,104,0.18)" : "rgba(115,201,145,0.18)";
+                    const badgeStroke = mode === "dec" ? "#e0af68" : "#73c991";
+                    s += `<circle cx="${cx}" cy="${cy}" r="13" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.6"/>`;
+                    s += `<text x="${cx}" y="${cy + 4}" fill="${badgeStroke}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="middle">+${n}</text>`;
+                }
+
+                // Diagonal magenta strike-through + "wiped out" label when popped
+                if (isWiped) {
+                    s += `<line x1="${stackX + 6}" y1="${y + frameH - 8}" x2="${stackX + stackW + 52}" y2="${y + 10}" stroke="#e06c9f" stroke-width="2" stroke-linecap="round"/>`;
+                    s += `<text x="${stackX + stackW + 58}" y="${y + 14}" fill="#e06c9f" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700">wiped out</text>`;
+                }
+            }
+        }
+
+        return svgHTML(W, H, s);
     };
 
     /* N6b. q-print-1-to-n-boxes (Q2: N to 1 Winding vs 1 to N Unwinding on n = 5) */
     VIZ["q-print-1-to-n-boxes"] = {
-        title: "Call Stack Boxes (n = 5): N to 1 (Winding) vs 1 to N (Unwinding)",
-        legend: [["lg-act", "active top frame"], ["lg-cmp", "paused frame"], ["lg-done", "recorded output"]],
+        title: "Call Stack Trace (n = 5): N to 1 (Pre-Work / Winding) vs 1 to N (Post-Work / Unwinding)",
+        legend: [["lg-act", "active frame / step"], ["lg-done", "appended to out"], ["lg-out", "wiped out (popped)"]],
         options: [
-            { value: "n_to_1", label: "1. N to 1 (Work While Pushing)" },
-            { value: "1_to_n", label: "2. 1 to N (Work While Popping)" },
+            { value: "n_to_1", label: "1. Decreasing N to 1 (Work While Pushing)" },
+            { value: "1_to_n", label: "2. Increasing 1 to N (Work While Popping)" },
         ],
         build(opt = "n_to_1") {
-            const view = (stkItems, outArr) => panesHTML([
-                { title: "Call Stack (top first)", stack: true, empty: "empty", items: stkItems },
-                { title: "Output List", empty: "[]", items: outArr.map((v, i) => ({ text: String(v), cls: i === outArr.length - 1 ? "is-act" : "is-done" })) },
-            ]);
+            const frames = [];
             if (opt === "1_to_n") {
-                return [
-                    { stage: view([{ text: "f(5): calls f(4) first...", cls: "is-act" }], []), note: "Push <code>f(5)</code>: calls <code>f(4)</code> <b>before</b> appending anything — output is still empty!" },
-                    { stage: view([{ text: "f(3): calls f(2) first...", cls: "is-act" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], []), note: "Frames stack up <code>f(5) → f(4) → f(3)</code> with output still <code>[]</code>." },
-                    { stage: view([{ text: "f(0): BASE CASE -> return", cls: "is-done" }, { text: "f(1): paused", cls: "is-cmp" }, { text: "f(2): paused", cls: "is-cmp" }, { text: "f(3): paused", cls: "is-cmp" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], []), note: "Peak depth! <code>f(0)</code> hits base case and starts LIFO unwinding." },
-                    { stage: view([{ text: "f(1): append(1) & pop!", cls: "is-done" }, { text: "f(2): paused", cls: "is-cmp" }, { text: "f(3): paused", cls: "is-cmp" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [1]), note: "<b>Pop #1:</b> <code>f(1)</code> resumes and appends <code>1</code>!" },
-                    { stage: view([{ text: "f(3): append(3) & pop!", cls: "is-done" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [1, 2, 3]), note: "<b>Pops #2–#3:</b> <code>f(2)</code> then <code>f(3)</code> unwind → <code>[1, 2, 3]</code>." },
-                    { stage: view([], [1, 2, 3, 4, 5]), note: "<b>Conclusion.</b> <code>f(4)</code> then <code>f(5)</code> pop last → <code>[1, 2, 3, 4, 5]</code>! Post-work automatically reverses stack order." },
-                ];
+                const cfg = {
+                    fnName: "inc",
+                    mode: "inc",
+                    N: 5,
+                    callColor: "#4ec9b0",
+                    dividerColor: "#4ec9b0",
+                    emitColor: "#73c991",
+                    codeLines: [
+                        { text: "void inc(int n, List out) {", color: "#8cc8ff" },
+                        { badge: "1.", text: "if (n == 0) {", step: 1 },
+                        { text: "      return;", step: 1, color: "#73c991" },
+                        { text: "  }", step: 1 },
+                        { badge: "2.", text: "inc(n - 1, out); // call", step: 2 },
+                        { badge: "3.", text: "out.add(n);      // post", step: 3 },
+                        { text: "}", color: "#8cc8ff" },
+                        { text: "" },
+                        { text: "main() {", color: "#c586c0", step: "main" },
+                        { text: "  List out = [];", step: "main", color: "#dce4ec" },
+                        { text: "  inc(5, out); // [1..5]", step: "main", color: "#f2c98a" },
+                        { text: "}", color: "#c586c0", step: "main" },
+                    ],
+                };
+                const snap = (state, note) => frames.push({ stage: orderCallStackSVG(cfg, state), note });
+                snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [] },
+                    "<b>Start in <code>main()</code>:</b> Initializes <code>out = []</code> and calls <code>inc(5, out)</code>.");
+
+                const cs = {};
+                for (let n = 5; n >= 1; n--) {
+                    cs[n] = 2;
+                    snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs }, out: [] },
+                        `<b>Push <code>inc(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> calls <code>inc(${n - 1})</code> <b>before</b> touching <code>out</code> — so <code>out</code> is still <code>[]</code>!`);
+                }
+
+                cs[0] = 1;
+                snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, out: [] },
+                    "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Returns immediately. Now LIFO unwinding begins!");
+
+                const wiped = { 0: true };
+                const emitted = {};
+                const out = [];
+                for (let n = 1; n <= 5; n++) {
+                    cs[n] = 3;
+                    emitted[n] = true;
+                    out.push(n);
+                    snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), lastAdded: n },
+                        `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Resumes after Step <code>2.</code> and executes Step <code>3. out.add(${n})</code> → <code>out = [${out.join(", ")}]</code>!`);
+                    wiped[n] = true;
+                }
+
+                snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true },
+                    "<b>Conclusion.</b> All frames are wiped out in LIFO order → <b><code>out = [1, 2, 3, 4, 5]</code></b>! Putting work <b>after</b> the recursive call produces increasing order.");
+                return frames;
             }
-            return [
-                { stage: view([{ text: "f(5): append(5), then call f(4)", cls: "is-act" }], [5]), note: "Push <code>f(5)</code>: records <code>5</code> <b>immediately</b> before recursing!" },
-                { stage: view([{ text: "f(4): append(4), then call f(3)", cls: "is-act" }, { text: "f(5): done pre-work", cls: "is-cmp" }], [5, 4]), note: "Push <code>f(4)</code>: records <code>4</code> → <code>[5, 4]</code>." },
-                { stage: view([{ text: "f(3): append(3), then call f(2)", cls: "is-act" }, { text: "f(4): paused", cls: "is-cmp" }, { text: "f(5): paused", cls: "is-cmp" }], [5, 4, 3]), note: "Push <code>f(3)</code>: records <code>3</code> → <code>[5, 4, 3]</code>." },
-                { stage: view([{ text: "f(1): append(1), then call f(0)", cls: "is-act" }, { text: "f(2)..f(5): paused", cls: "is-cmp" }], [5, 4, 3, 2, 1]), note: "Pushes <code>f(2)</code> then <code>f(1)</code> → output is already complete: <code>[5, 4, 3, 2, 1]</code>!" },
-                { stage: view([], [5, 4, 3, 2, 1]), note: "<b>Conclusion.</b> <code>f(0)</code> returns and all frames pop cleanly with nothing left to do → <code>[5, 4, 3, 2, 1]</code>! Switch to <b>2. 1 to N</b> to see post-work flip the order." },
-            ];
+
+            // Default: n_to_1 (Decreasing — Pre-Work / Winding)
+            const cfg = {
+                fnName: "dec",
+                mode: "dec",
+                N: 5,
+                callColor: "#e0af68",
+                dividerColor: "#e0af68",
+                emitColor: "#e0af68",
+                codeLines: [
+                    { text: "void dec(int n, List out) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "      return;", step: 1, color: "#73c991" },
+                    { text: "  }", step: 1 },
+                    { badge: "2.", text: "out.add(n);      // pre", step: 2 },
+                    { badge: "3.", text: "dec(n - 1, out); // call", step: 3 },
+                    { text: "}", color: "#8cc8ff" },
+                    { text: "" },
+                    { text: "main() {", color: "#c586c0", step: "main" },
+                    { text: "  List out = [];", step: "main", color: "#dce4ec" },
+                    { text: "  dec(5, out); // [5..1]", step: "main", color: "#f2c98a" },
+                    { text: "}", color: "#c586c0", step: "main" },
+                ],
+            };
+            const snap = (state, note) => frames.push({ stage: orderCallStackSVG(cfg, state), note });
+            snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [] },
+                "<b>Start in <code>main()</code>:</b> Initializes <code>out = []</code> and calls <code>dec(5, out)</code>.");
+
+            const cs = {};
+            const emitted = {};
+            const out = [];
+            for (let n = 5; n >= 1; n--) {
+                cs[n] = 3;
+                emitted[n] = true;
+                out.push(n);
+                snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, out: out.slice(), lastAdded: n },
+                    `<b>Push <code>dec(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> immediately runs <code>out.add(${n})</code> → <code>out = [${out.join(", ")}]</code>, then Step <code>3.</code> pushes <code>dec(${n - 1})</code>.`);
+            }
+
+            cs[0] = 1;
+            snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, emitted: { ...emitted }, out: out.slice() },
+                "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Notice <code>out = [5, 4, 3, 2, 1]</code> is already complete before unwinding even starts!");
+
+            const wiped = { 0: true };
+            for (let n = 1; n <= 5; n++) {
+                snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice() },
+                    `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Nothing left after Step <code>3.</code> — frame <code>n = ${n}</code> finishes and pops cleanly.`);
+                wiped[n] = true;
+            }
+
+            snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true },
+                "<b>Conclusion.</b> All frames are wiped out → <b><code>out = [5, 4, 3, 2, 1]</code></b>! Switch the dropdown to <b>2. Increasing 1 to N</b> to watch swapping Steps 2 &amp; 3 flip the output order.");
+            return frames;
         },
     };
+
+    /* Hydrate static whiteboard-style Call Stack Diagrams (complete trace with all wiped-out frames) */
+    const hydrateStaticCallStackDiagrams = () => {
+        const map = {
+            sum5: {
+                vizKey: "q-sum-n-boxes",
+                title: "Complete Call Stack Diagram — sum(5) → 15 (Every Frame Pushed, Returned & Wiped Out)",
+            },
+            dec5: {
+                vizKey: "q-print-1-to-n-boxes",
+                opt: "n_to_1",
+                title: "Complete Call Stack Diagram — Decreasing N to 1: dec(5, out) → [5, 4, 3, 2, 1] (Pre-Work on Push)",
+            },
+            inc5: {
+                vizKey: "q-print-1-to-n-boxes",
+                opt: "1_to_n",
+                title: "Complete Call Stack Diagram — Increasing 1 to N: inc(5, out) → [1, 2, 3, 4, 5] (Post-Work on Pop)",
+            },
+            fact4: {
+                vizKey: "q-fact-n-boxes",
+                title: "Complete Call Stack Diagram — fact(4) → 24 (Every Frame Pushed, Returned & Wiped Out)",
+            },
+        };
+        document.querySelectorAll(".cs-diagram[data-cs-diagram]").forEach((el) => {
+            const spec = map[el.dataset.csDiagram];
+            if (!spec || !VIZ[spec.vizKey]) return;
+            const frames = VIZ[spec.vizKey].build(spec.opt);
+            const finalFrame = frames[frames.length - 1];
+            el.innerHTML =
+                `<div class="cs-diagram-title">${esc(spec.title)}</div>` +
+                `<div class="cs-diagram-stage">${finalFrame.stage}</div>`;
+        });
+    };
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", hydrateStaticCallStackDiagrams);
+    } else {
+        hydrateStaticCallStackDiagrams();
+    }
 
     /* N7. q-box-reduction-max (Q7: [3, 9, 2, 7, 5] -> 9) */
     VIZ["q-box-reduction-max"] = {
