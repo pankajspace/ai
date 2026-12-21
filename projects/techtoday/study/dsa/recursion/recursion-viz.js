@@ -43,6 +43,33 @@
         return svgHTML(W, H, s);
     };
 
+    const pillTreeSVG = (W, H, nodes, edges, nStates = {}, eStates = {}, subs = {}, defW = 86, defH = 32) => {
+        let s = "";
+        edges.forEach(([a, b, key]) => {
+            const A = nodes[a], B = nodes[b];
+            const st = eStates[key || `${a}>${b}`] || "e-idle";
+            if (st === "hide") return;
+            s += edgeHTML(A.x, A.y, B.x, B.y, st);
+        });
+        Object.entries(nodes).forEach(([id, n]) => {
+            const st = nStates[id] || "n-idle";
+            if (st === "hide") return;
+            const w = n.w || defW;
+            const h = n.h || defH;
+            const dark = st !== "n-idle" ? " n-label-dark" : "";
+            const sub = subs[id] ?? n.sub ?? "";
+            s += `<rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="${Math.min(12, h / 2)}" class="${st}" stroke-width="2"/>`;
+            s += `<text x="${n.x}" y="${n.y}" class="n-label${dark}" style="font-size:11.5px">${esc(n.label)}</text>`;
+            if (sub) {
+                const sw = Math.max(26, sub.length * 6.4 + 10);
+                const sy = n.y + h / 2 + 13;
+                s += `<rect x="${n.x - sw / 2}" y="${sy - 9.5}" width="${sw}" height="14" rx="4" fill="#0d1116" opacity="0.92"/>`;
+                s += `<text x="${n.x}" y="${sy}" class="n-sub">${esc(sub)}</text>`;
+            }
+        });
+        return svgHTML(W, H, s);
+    };
+
     const makeStackPanes = (framesList, sideTitle, sideItems, sideEmpty = "waiting...") =>
         panesHTML([
             {
@@ -337,17 +364,17 @@
                 },
                 {
                     name: "2. Recursion Tree",
-                    stage: treeSVG(520, 170, { r: { x: 260, y: 28, label: "f(4)" }, a: { x: 160, y: 88, label: "f(3)" }, b: { x: 360, y: 88, label: "f(2)" }, c: { x: 110, y: 145, label: "f(2)" }, d: { x: 210, y: 145, label: "f(1)" } }, [["r", "a"], ["r", "b"], ["a", "c"], ["a", "d"]], { r: "n-act", b: "n-cmp", c: "n-cmp" }, { "r>a": "e-act", "r>b": "e-act" }),
+                    stage: treeSVG(520, 180, { r: { x: 260, y: 28, label: "f(4)" }, a: { x: 160, y: 88, label: "f(3)" }, b: { x: 360, y: 88, label: "f(2)" }, c: { x: 110, y: 148, label: "f(2)" }, d: { x: 210, y: 148, label: "f(1)" } }, [["r", "a"], ["r", "b"], ["a", "c"], ["a", "d"]], { r: "n-act", b: "n-cmp", c: "n-cmp" }, { "r>a": "e-act", "r>b": "e-act" }),
                     note: "<b>Lens 2 — Recursion Tree:</b> Nodes are subproblems. Draw this to count Time/Space complexity and spot duplicate nodes (<code>f(2)</code> appears twice -> Memoize!).",
                 },
                 {
                     name: "3. Decision Tree",
-                    stage: treeSVG(520, 170, { r: { x: 260, y: 28, label: '""' }, a: { x: 160, y: 92, label: '"0"' }, b: { x: 360, y: 92, label: '"1"' }, c: { x: 110, y: 148, label: '"00"' }, d: { x: 210, y: 148, label: '"01"' } }, [["r", "a"], ["r", "b"], ["a", "c"], ["a", "d"]], { r: "n-idle", a: "n-act", c: "n-done", d: "n-done" }, { "r>a": "e-act", "a>c": "e-done", "a>d": "e-done" }),
+                    stage: treeSVG(520, 180, { r: { x: 260, y: 28, label: '""' }, a: { x: 160, y: 88, label: '"0"' }, b: { x: 360, y: 88, label: '"1"' }, c: { x: 110, y: 148, label: '"00"' }, d: { x: 210, y: 148, label: '"01"' } }, [["r", "a"], ["r", "b"], ["a", "c"], ["a", "d"]], { r: "n-idle", a: "n-act", c: "n-done", d: "n-done" }, { "r>a": "e-act", "a>c": "e-done", "a>d": "e-done" }),
                     note: "<b>Lens 3 — Decision Tree:</b> Edges are choices (<code>pick/skip</code>, <code>0/1</code>). Draw this for Backtracking, Subsets, Permutations, and Combinations.",
                 },
                 {
                     name: "4. Box Reduction",
-                    stage: scene(520, 140, { h: { x: 40, y: 40, w: 110, h: 52, label: "head (1)" }, t: { x: 195, y: 40, w: 145, h: 52, label: "tail (N-1) [trust!]" }, out: { x: 385, y: 40, w: 110, h: 52, label: "Combine" } }, [{ a: "h", b: "out", id: "e1", off: -16 }, { a: "t", b: "out", id: "e2" }], { n: { h: "n-act", t: "n-cmp", out: "n-done" }, e: { e1: "e-act", e2: "e-done" } }),
+                    stage: scene(560, 144, { h: { x: 24, y: 46, w: 112, h: 52, label: "head (1)" }, t: { x: 176, y: 46, w: 196, h: 52, label: "tail (N-1) [trust!]" }, out: { x: 416, y: 46, w: 120, h: 52, label: "Combine" } }, [{ a: "h", b: "out", id: "e1", off: -28 }, { a: "t", b: "out", id: "e2" }], { n: { h: "n-act", t: "n-cmp", out: "n-done" }, e: { e1: "e-act", e2: "e-done" } }),
                     note: "<b>Conclusion.</b> <b>Lens 4 — Box Reduction:</b> Peel 1 element and trust the N-1 black box. Draw this to design clean Linked List, Tree, and Induction recurrences!",
                 },
             ];
@@ -3420,9 +3447,285 @@
         return svgHTML(W, H, s);
     };
 
-    /* Hydrate static whiteboard-style Diagrams for Section 4 IBH questions (Q8-Q9) */
+    /* Topic 2 Theory Static Colorful SVG Diagrams */
+    const lens1CallStackDiagramSVG = () => {
+        const W = 700, H = 266;
+        const F = 'font-family="ui-monospace,SFMono-Regular,Consolas,monospace"';
+        let s = "";
+
+        // Column headers
+        s += `<text x="180" y="22" fill="#e0af68" ${F} font-size="11" font-weight="700" text-anchor="middle">↑ WINDING (PUSH UPWARD)</text>`;
+        s += `<text x="530" y="22" fill="#73c991" ${F} font-size="11" font-weight="700" text-anchor="middle">↓ UNWINDING (SUBSTITUTE &amp; POP)</text>`;
+
+        // Left upward arrow
+        s += `<path d="M 18 202 L 18 44" fill="none" stroke="#e0af68" stroke-width="2"/>`;
+        s += `<path d="M 13 51 L 18 43 L 23 51" fill="none" stroke="#e0af68" stroke-width="2"/>`;
+
+        // Right downward arrow
+        s += `<path d="M 684 44 L 684 202" fill="none" stroke="#73c991" stroke-width="2"/>`;
+        s += `<path d="M 679 195 L 684 203 L 689 195" fill="none" stroke="#73c991" stroke-width="2"/>`;
+
+        const rows = [
+            {
+                y: 38,
+                lStroke: "#c586c0", lFill: "rgba(197,134,192,0.14)", lTag: "TOP FRAME — BASE CASE", lMain: "sum_odds(1)  →  ret 1",
+                rStroke: "#c586c0", rFill: "rgba(197,134,192,0.10)", rTag: "POPPED #1", rMain: "returns 1  (popped!)",
+            },
+            {
+                y: 98,
+                lStroke: "#8cc8ff", lFill: "rgba(140,200,255,0.12)", lTag: "FRAME 2 — PAUSED", lMain: "sum_odds(3):  3 + [waiting]",
+                rStroke: "#73c991", rFill: "rgba(115,201,145,0.12)", rTag: "POPPED #2", rMain: "3 + 1 = 4  (popped!)",
+            },
+            {
+                y: 158,
+                lStroke: "#e0af68", lFill: "rgba(224,175,104,0.12)", lTag: "FRAME 1 — BOTTOM CALLER", lMain: "sum_odds(5):  5 + [waiting]",
+                rStroke: "#73c991", rFill: "rgba(115,201,145,0.18)", rTag: "FINAL RESULT", rMain: "5 + 4 = 9  (final answer!)",
+            },
+        ];
+
+        rows.forEach((r) => {
+            const cy = r.y + 24;
+            // Left stack box
+            s += `<rect x="34" y="${r.y}" width="292" height="48" rx="9" fill="${r.lFill}" stroke="${r.lStroke}" stroke-width="1.8"/>`;
+            s += `<text x="180" y="${r.y + 17}" fill="${r.lStroke}" ${F} font-size="9.5" font-weight="700" text-anchor="middle">${esc(r.lTag)}</text>`;
+            s += `<text x="180" y="${r.y + 36}" fill="#f3f8fc" ${F} font-size="12.5" font-weight="700" text-anchor="middle">${esc(r.lMain)}</text>`;
+
+            // Connecting arrow
+            s += `<path d="M 332 ${cy} L 386 ${cy}" fill="none" stroke="#73c991" stroke-width="2" stroke-dasharray="4 3"/>`;
+            s += `<path d="M 380 ${cy - 5} L 388 ${cy} L 380 ${cy + 5}" fill="none" stroke="#73c991" stroke-width="2"/>`;
+
+            // Right unwind box
+            s += `<rect x="394" y="${r.y}" width="274" height="48" rx="9" fill="${r.rFill}" stroke="${r.rStroke}" stroke-width="1.8"/>`;
+            s += `<text x="531" y="${r.y + 17}" fill="${r.rStroke}" ${F} font-size="9.5" font-weight="700" text-anchor="middle">${esc(r.rTag)}</text>`;
+            s += `<text x="531" y="${r.y + 36}" fill="#f3f8fc" ${F} font-size="12.5" font-weight="700" text-anchor="middle">${esc(r.rMain)}</text>`;
+        });
+
+        // Bottom metric pill
+        s += `<rect x="34" y="222" width="634" height="30" rx="8" fill="#0d1116" stroke="#8ea0b5" stroke-width="1.4"/>`;
+        s += `<text x="351" y="241" fill="#dce4ec" ${F} font-size="11.5" font-weight="700" text-anchor="middle">Peak stack height = 3 frames  ⇒  Space Complexity = O(N)</text>`;
+
+        return svgHTML(W, H, s);
+    };
+
+    const lens2RecursionTreeDiagramSVG = () => {
+        const W = 720, H = 318;
+        const F = 'font-family="ui-monospace,SFMono-Regular,Consolas,monospace"';
+        let s = "";
+
+        const nodes = {
+            n1: { x: 360, y: 34, w: 122, h: 36, lbl: "#1 fib(4)", sub: "ret 2+1=3", stroke: "#8cc8ff", fill: "rgba(140,200,255,0.14)", subC: "#73c991" },
+            n2: { x: 205, y: 106, w: 116, h: 36, lbl: "#2 fib(3)", sub: "ret 2", stroke: "#8cc8ff", fill: "rgba(140,200,255,0.12)", subC: "#8cc8ff" },
+            n7: { x: 535, y: 106, w: 132, h: 36, lbl: "#7 fib(2) ★", sub: "ret 1  (DUP!)", stroke: "#e0af68", fill: "rgba(224,175,104,0.16)", subC: "#e0af68" },
+            n3: { x: 120, y: 178, w: 128, h: 36, lbl: "#3 fib(2) ★", sub: "ret 1  (DUP!)", stroke: "#e0af68", fill: "rgba(224,175,104,0.16)", subC: "#e0af68" },
+            n6: { x: 290, y: 178, w: 104, h: 36, lbl: "#6 fib(1)", sub: "base = 1", stroke: "#73c991", fill: "rgba(115,201,145,0.14)", subC: "#73c991" },
+            n8: { x: 472, y: 178, w: 104, h: 36, lbl: "#8 fib(1)", sub: "base = 1", stroke: "#73c991", fill: "rgba(115,201,145,0.14)", subC: "#73c991" },
+            n9: { x: 604, y: 178, w: 104, h: 36, lbl: "#9 fib(0)", sub: "base = 0", stroke: "#73c991", fill: "rgba(115,201,145,0.14)", subC: "#73c991" },
+            n4: { x: 66, y: 244, w: 102, h: 34, lbl: "#4 fib(1)", sub: "base = 1", stroke: "#73c991", fill: "rgba(115,201,145,0.14)", subC: "#73c991" },
+            n5: { x: 180, y: 244, w: 102, h: 34, lbl: "#5 fib(0)", sub: "base = 0", stroke: "#73c991", fill: "rgba(115,201,145,0.14)", subC: "#73c991" },
+        };
+
+        const edges = [
+            ["n1", "n2", "#8cc8ff"], ["n1", "n7", "#e0af68"],
+            ["n2", "n3", "#e0af68"], ["n2", "n6", "#8cc8ff"],
+            ["n3", "n4", "#73c991"], ["n3", "n5", "#73c991"],
+            ["n7", "n8", "#e0af68"], ["n7", "n9", "#e0af68"],
+        ];
+
+        edges.forEach(([a, b, col]) => {
+            const A = nodes[a], B = nodes[b];
+            s += `<line x1="${A.x}" y1="${A.y + A.h / 2}" x2="${B.x}" y2="${B.y - B.h / 2}" stroke="${col}" stroke-width="1.8" opacity="0.85"/>`;
+        });
+
+        // Duplicate callout badge next to n7
+        s += `<text x="608" y="96" fill="#e0af68" ${F} font-size="9.5" font-weight="700" text-anchor="start">← DUPLICATE</text>`;
+        s += `<text x="608" y="109" fill="#e0af68" ${F} font-size="9.5" font-weight="700" text-anchor="start">   SUBTREE!</text>`;
+
+        // Root return callout
+        s += `<text x="434" y="38" fill="#73c991" ${F} font-size="11" font-weight="700" text-anchor="start">→ returns 2 + 1 = 3</text>`;
+
+        Object.values(nodes).forEach((n) => {
+            s += `<rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="9" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.8"/>`;
+            s += `<text x="${n.x}" y="${n.y - 3}" fill="#f3f8fc" ${F} font-size="11.5" font-weight="700" text-anchor="middle">${esc(n.lbl)}</text>`;
+            s += `<text x="${n.x}" y="${n.y + 11}" fill="${n.subC}" ${F} font-size="9.5" font-weight="700" text-anchor="middle">${esc(n.sub)}</text>`;
+        });
+
+        // Bottom 3 insight pills
+        const pills = [
+            { x: 14, w: 218, stroke: "#8cc8ff", fill: "rgba(140,200,255,0.08)", txt: "Time: 9 nodes → O(1.618^N)" },
+            { x: 244, w: 204, stroke: "#c586c0", fill: "rgba(197,134,192,0.08)", txt: "Space: height 4 → O(N)" },
+            { x: 460, w: 246, stroke: "#e0af68", fill: "rgba(224,175,104,0.10)", txt: "★ Dup fib(2) → Memoize O(N)!" },
+        ];
+        pills.forEach((p) => {
+            s += `<rect x="${p.x}" y="278" width="${p.w}" height="28" rx="7" fill="${p.fill}" stroke="${p.stroke}" stroke-width="1.4"/>`;
+            s += `<text x="${p.x + p.w / 2}" y="296" fill="${p.stroke}" ${F} font-size="10.5" font-weight="700" text-anchor="middle">${esc(p.txt)}</text>`;
+        });
+
+        return svgHTML(W, H, s);
+    };
+
+    const lens3DecisionTreeDiagramSVG = () => {
+        const W = 700, H = 294;
+        const F = 'font-family="ui-monospace,SFMono-Regular,Consolas,monospace"';
+        let s = "";
+
+        const nodes = {
+            r:  { x: 350, y: 34, w: 174, h: 38, lbl: 'out="" | in="ab"', tag: "ROOT STATE", stroke: "#8ea0b5", fill: "#0d1116", tagC: "#94a0ad" },
+            l:  { x: 178, y: 116, w: 164, h: 38, lbl: 'out="a" | in="b"', tag: "CHOSE 'a'", stroke: "#8cc8ff", fill: "rgba(140,200,255,0.12)", tagC: "#8cc8ff" },
+            ri: { x: 522, y: 116, w: 164, h: 38, lbl: 'out="" | in="b"', tag: "SKIPPED 'a'", stroke: "#8cc8ff", fill: "rgba(140,200,255,0.12)", tagC: "#8cc8ff" },
+            l1: { x: 92,  y: 204, w: 138, h: 42, lbl: 'out="ab" | ""', tag: "LEAF!", stroke: "#73c991", fill: "rgba(115,201,145,0.15)", tagC: "#73c991" },
+            l2: { x: 264, y: 204, w: 138, h: 42, lbl: 'out="a" | ""', tag: "LEAF!", stroke: "#73c991", fill: "rgba(115,201,145,0.15)", tagC: "#73c991" },
+            r1: { x: 436, y: 204, w: 138, h: 42, lbl: 'out="b" | ""', tag: "LEAF!", stroke: "#73c991", fill: "rgba(115,201,145,0.15)", tagC: "#73c991" },
+            r2: { x: 608, y: 204, w: 138, h: 42, lbl: 'out="" | ""', tag: "LEAF!", stroke: "#73c991", fill: "rgba(115,201,145,0.15)", tagC: "#73c991" },
+        };
+
+        const edges = [
+            { a: "r",  b: "l",  lbl: "pick 'a'", col: "#e0af68", dx: -36, dy: -4 },
+            { a: "r",  b: "ri", lbl: "skip 'a'", col: "#c586c0", dx: 36,  dy: -4 },
+            { a: "l",  b: "l1", lbl: "pick 'b'", col: "#e0af68", dx: -32, dy: 0 },
+            { a: "l",  b: "l2", lbl: "skip 'b'", col: "#c586c0", dx: 32,  dy: 0 },
+            { a: "ri", b: "r1", lbl: "pick 'b'", col: "#e0af68", dx: -32, dy: 0 },
+            { a: "ri", b: "r2", lbl: "skip 'b'", col: "#c586c0", dx: 32,  dy: 0 },
+        ];
+
+        edges.forEach((e) => {
+            const A = nodes[e.a], B = nodes[e.b];
+            const x1 = A.x, y1 = A.y + A.h / 2;
+            const x2 = B.x, y2 = B.y - B.h / 2;
+            s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${e.col}" stroke-width="2"/>`;
+            const mx = (x1 + x2) / 2 + e.dx;
+            const my = (y1 + y2) / 2 + e.dy;
+            s += `<text x="${mx}" y="${my}" fill="${e.col}" ${F} font-size="10.5" font-weight="700" text-anchor="middle">${esc(e.lbl)}</text>`;
+        });
+
+        Object.values(nodes).forEach((n) => {
+            s += `<rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="9" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.8"/>`;
+            s += `<text x="${n.x}" y="${n.y - 4}" fill="${n.tagC}" ${F} font-size="9" font-weight="700" text-anchor="middle">${esc(n.tag)}</text>`;
+            s += `<text x="${n.x}" y="${n.y + 11}" fill="#f3f8fc" ${F} font-size="11.5" font-weight="700" text-anchor="middle">${esc(n.lbl)}</text>`;
+        });
+
+        // Bottom caption bar
+        s += `<rect x="23" y="254" width="654" height="28" rx="8" fill="#0d1116" stroke="#8ea0b5" stroke-width="1.4"/>`;
+        s += `<text x="350" y="272" fill="#dce4ec" ${F} font-size="10.8" font-weight="700" text-anchor="middle">Every edge = 1 choice in code (Choose ↓ / Unchoose ↑)  •  Every leaf (in == "") = 1 answer</text>`;
+
+        return svgHTML(W, H, s);
+    };
+
+    const fourLensesCompareSVG = () => {
+        const W = 720, H = 228;
+        const F = 'font-family="ui-monospace,SFMono-Regular,Consolas,monospace"';
+        let s = "";
+
+        const cards = [
+            { x: 10,  col: "#e0af68", fill: "rgba(224,175,104,0.08)", title: "1. CALL STACK", foot1: "Linear recursion,", foot2: "order & debugging" },
+            { x: 188, col: "#8cc8ff", fill: "rgba(140,200,255,0.08)", title: "2. RECURSION TREE", foot1: "Time/Space &", foot2: "Memoization DAGs" },
+            { x: 366, col: "#73c991", fill: "rgba(115,201,145,0.08)", title: "3. DECISION TREE", foot1: "Backtracking", foot2: "(edges = choices)" },
+            { x: 544, col: "#c586c0", fill: "rgba(197,134,192,0.08)", title: "4. BOX REDUCTION", foot1: "Designing clean", foot2: "recurrences (IBH)" },
+        ];
+
+        cards.forEach((c) => {
+            s += `<rect x="${c.x}" y="10" width="166" height="208" rx="10" fill="${c.fill}" stroke="${c.col}" stroke-width="1.6"/>`;
+            s += `<text x="${c.x + 83}" y="30" fill="${c.col}" ${F} font-size="10.5" font-weight="700" text-anchor="middle">${esc(c.title)}</text>`;
+            s += `<line x1="${c.x + 12}" y1="39" x2="${c.x + 154}" y2="39" stroke="${c.col}" stroke-opacity="0.35" stroke-width="1"/>`;
+            s += `<line x1="${c.x + 12}" y1="172" x2="${c.x + 154}" y2="172" stroke="${c.col}" stroke-opacity="0.35" stroke-width="1"/>`;
+            s += `<text x="${c.x + 83}" y="191" fill="#dce4ec" ${F} font-size="10" font-weight="700" text-anchor="middle">${esc(c.foot1)}</text>`;
+            s += `<text x="${c.x + 83}" y="206" fill="#94a0ad" ${F} font-size="10" font-weight="700" text-anchor="middle">${esc(c.foot2)}</text>`;
+        });
+
+        // Card 1 mini-diagram: vertical call stack boxes
+        [
+            { y: 50, txt: "f(1) → 1", st: "#73c991" },
+            { y: 90, txt: "f(2) = 2 * ?", st: "#e0af68" },
+            { y: 130, txt: "f(3) = 3 * ?", st: "#e0af68" },
+        ].forEach((b) => {
+            s += `<rect x="26" y="${b.y}" width="134" height="28" rx="6" fill="#0d1116" stroke="${b.st}" stroke-width="1.4"/>`;
+            s += `<text x="93" y="${b.y + 18}" fill="#f3f8fc" ${F} font-size="10.5" font-weight="700" text-anchor="middle">${esc(b.txt)}</text>`;
+        });
+
+        // Card 2 mini-diagram: recursion tree with duplicate highlight
+        s += `<line x1="271" y1="68" x2="236" y2="96" stroke="#8cc8ff" stroke-width="1.5"/>`;
+        s += `<line x1="271" y1="68" x2="306" y2="96" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="236" y1="118" x2="216" y2="142" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="236" y1="118" x2="256" y2="142" stroke="#73c991" stroke-width="1.5"/>`;
+        [
+            { x: 271, y: 58, w: 48, txt: "f(4)", st: "#8cc8ff" },
+            { x: 236, y: 106, w: 48, txt: "f(3)", st: "#8cc8ff" },
+            { x: 306, y: 106, w: 56, txt: "f(2)★", st: "#e0af68" },
+            { x: 216, y: 152, w: 54, txt: "f(2)★", st: "#e0af68" },
+            { x: 266, y: 152, w: 42, txt: "f(1)", st: "#73c991" },
+        ].forEach((n) => {
+            s += `<rect x="${n.x - n.w / 2}" y="${n.y - 11}" width="${n.w}" height="22" rx="6" fill="#0d1116" stroke="${n.st}" stroke-width="1.4"/>`;
+            s += `<text x="${n.x}" y="${n.y + 3}" fill="#f3f8fc" ${F} font-size="9.5" font-weight="700" text-anchor="middle">${esc(n.txt)}</text>`;
+        });
+
+        // Card 3 mini-diagram: decision tree
+        s += `<line x1="449" y1="68" x2="412" y2="96" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="449" y1="68" x2="486" y2="96" stroke="#c586c0" stroke-width="1.5"/>`;
+        s += `<line x1="412" y1="118" x2="390" y2="142" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="412" y1="118" x2="432" y2="142" stroke="#c586c0" stroke-width="1.5"/>`;
+        s += `<line x1="486" y1="118" x2="468" y2="142" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="486" y1="118" x2="508" y2="142" stroke="#c586c0" stroke-width="1.5"/>`;
+        [
+            { x: 449, y: 58, w: 72, txt: '""|"ab"', st: "#8ea0b5" },
+            { x: 412, y: 106, w: 62, txt: '"a"|"b"', st: "#8cc8ff" },
+            { x: 486, y: 106, w: 60, txt: '""|"b"', st: "#8cc8ff" },
+            { x: 390, y: 152, w: 34, txt: '"ab"', st: "#73c991" },
+            { x: 430, y: 152, w: 30, txt: '"a"', st: "#73c991" },
+            { x: 468, y: 152, w: 30, txt: '"b"', st: "#73c991" },
+            { x: 506, y: 152, w: 30, txt: '""', st: "#73c991" },
+        ].forEach((n) => {
+            s += `<rect x="${n.x - n.w / 2}" y="${n.y - 11}" width="${n.w}" height="22" rx="6" fill="#0d1116" stroke="${n.st}" stroke-width="1.4"/>`;
+            s += `<text x="${n.x}" y="${n.y + 3}" fill="#f3f8fc" ${F} font-size="9" font-weight="700" text-anchor="middle">${esc(n.txt)}</text>`;
+        });
+
+        // Card 4 mini-diagram: box reduction IBH
+        s += `<rect x="558" y="48" width="138" height="26" rx="6" fill="#0d1116" stroke="#8ea0b5" stroke-width="1.4"/>`;
+        s += `<text x="627" y="65" fill="#f3f8fc" ${F} font-size="9.5" font-weight="700" text-anchor="middle">[ head | tail(N-1) ]</text>`;
+        s += `<line x1="590" y1="74" x2="584" y2="94" stroke="#e0af68" stroke-width="1.5"/>`;
+        s += `<line x1="654" y1="74" x2="660" y2="94" stroke="#8cc8ff" stroke-width="1.5"/>`;
+        s += `<rect x="556" y="94" width="56" height="24" rx="6" fill="#0d1116" stroke="#e0af68" stroke-width="1.4"/>`;
+        s += `<text x="584" y="110" fill="#e0af68" ${F} font-size="9" font-weight="700" text-anchor="middle">head</text>`;
+        s += `<rect x="620" y="94" width="78" height="24" rx="6" fill="#0d1116" stroke="#8cc8ff" stroke-width="1.4"/>`;
+        s += `<text x="659" y="110" fill="#8cc8ff" ${F} font-size="9" font-weight="700" text-anchor="middle">trust ans</text>`;
+        s += `<line x1="584" y1="118" x2="612" y2="138" stroke="#73c991" stroke-width="1.5"/>`;
+        s += `<line x1="659" y1="118" x2="642" y2="138" stroke="#73c991" stroke-width="1.5"/>`;
+        s += `<rect x="558" y="138" width="138" height="24" rx="6" fill="rgba(115,201,145,0.14)" stroke="#73c991" stroke-width="1.4"/>`;
+        s += `<text x="627" y="154" fill="#f3f8fc" ${F} font-size="9.5" font-weight="700" text-anchor="middle">combine(head, ans)</text>`;
+
+        return svgHTML(W, H, s);
+    };
+
+    /* Hydrate static whiteboard-style Diagrams for Topic 2 Theory & IBH questions (Q8-Q9) */
     const hydrateStaticCallStackDiagrams = () => {
         const map = {
+            "t2-lens1-call-stack": {
+                title: "Lens 1 Example — Call Stack Boxes for sum_odds(5) = 5 + 3 + 1",
+                render: lens1CallStackDiagramSVG,
+            },
+            "t2-lens2-recursion-tree": {
+                title: "Lens 2 Example — Recursion Tree for fib(4) (DFS Order #1..#9, Duplicates Marked ★)",
+                render: lens2RecursionTreeDiagramSVG,
+            },
+            "t2-lens3-decision-tree": {
+                title: 'Lens 3 Example — Input-Output Decision Tree for Subsets of "ab"',
+                render: lens3DecisionTreeDiagramSVG,
+            },
+            "t2-lens4-box-reduction": {
+                title: 'Lens 4 Example — Box-Reduction (IBH) Diagram for Reversing "cat" → "tac"',
+                render: () => ibhBoxDiagramSVG({
+                    bigLabel: '[ "c"  |  "at" (size N - 1) ]',
+                    headText: 's[0] = "c"',
+                    tailText: '"at"',
+                    hypCall: 'reverse("at")',
+                    hypRet: '"ta"',
+                    combineExpr: '"ta" + "c"',
+                    finalAns: '"tac"',
+                    baseText: 'len(s) <= 1 → s',
+                }),
+            },
+            "t2-four-lenses-compare": {
+                title: "Side-by-Side Comparison of All 4 Visual Lenses",
+                render: fourLensesCompareSVG,
+            },
             "ibh-max": {
                 title: "Complete Box-Reduction (IBH) Diagram — find_max([3, 9, 2, 7, 5]) → 9",
                 render: () => ibhBoxDiagramSVG({
@@ -4565,13 +4868,13 @@
                 note,
             });
             return [
-                frame(0, [{ text: "sum_odds(5) | n=5 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 1", "Phase: Winding"], "Push bottom box <code>sum_odds(5)</code>. Since <code>5 &gt; 1</code>, it pauses at line 3 waiting for <code>sum_odds(3)</code>."),
-                frame(2, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3) | n=3 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 2", "Phase: Winding"], "Push <code>sum_odds(3)</code> directly on top. Notice <code>sum_odds(5)</code> stays frozen with its private <code>n=5</code>."),
-                frame(2, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(1) | n=1 | line 1", cls: "is-act" }], "Stack Metrics", ["Depth = 3 (PEAK!)", "Phase: Winding"], "Push <code>sum_odds(1)</code> on top. Peak stack height = <code>3</code> boxes -> determines <b>Space Complexity</b>!"),
-                frame(1, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(1) -> BASE ret 1", cls: "is-done" }], "Return Arrow", [{ text: "1 -> handed to sum_odds(3)", cls: "is-done" }], "Top box hits <b>Base Case</b> <code>n &lt;= 1</code>! Returns <code>1</code> and pops off the stack."),
-                frame(3, [{ text: "sum_odds(5): 5 + [waiting]", cls: "is-cmp" }, { text: "sum_odds(3): 3 + 1 = 4", cls: "is-done" }], "Return Arrow", [{ text: "4 -> handed to sum_odds(5)", cls: "is-done" }], "Unwind <code>sum_odds(3)</code>: substitutes <code>sub = 1</code> into <code>3 + [waiting]</code> -> computes <code>4</code> and pops!"),
-                frame(3, [{ text: "sum_odds(5): 5 + 4 = 9", cls: "is-done" }], "Final Result", [{ text: "returns 9!", cls: "is-done" }], "Unwind bottom box <code>sum_odds(5)</code>: substitutes <code>sub = 4</code> -> computes <code>5 + 4 = 9</code>."),
-                frame(3, [], "Summary", [{ text: "Answer = 9", cls: "is-done" }, { text: "Peak Height = 3 frames (Space)", cls: "is-done" }], "<b>Conclusion.</b> Call Stack Boxes expose private locals, paused post-work, LIFO return order, and exact peak stack space!"),
+                frame(0, [{ text: "sum_odds(5) | n=5", cls: "is-act" }], "Stack Metrics", ["Depth = 1", "Phase: Winding"], "Push bottom box <code>sum_odds(5)</code>. Since <code>5 &gt; 1</code>, it pauses at line 3 waiting for <code>sum_odds(3)</code>."),
+                frame(2, [{ text: "sum_odds(5): 5 + ?", cls: "is-cmp" }, { text: "sum_odds(3) | n=3", cls: "is-act" }], "Stack Metrics", ["Depth = 2", "Phase: Winding"], "Push <code>sum_odds(3)</code> directly on top. Notice <code>sum_odds(5)</code> stays frozen with its private <code>n=5</code>."),
+                frame(2, [{ text: "sum_odds(5): 5 + ?", cls: "is-cmp" }, { text: "sum_odds(3): 3 + ?", cls: "is-cmp" }, { text: "sum_odds(1) | n=1", cls: "is-act" }], "Stack Metrics", ["Depth = 3 (PEAK!)", "Phase: Winding"], "Push <code>sum_odds(1)</code> on top. Peak stack height = <code>3</code> boxes -> determines <b>Space Complexity</b>!"),
+                frame(1, [{ text: "sum_odds(5): 5 + ?", cls: "is-cmp" }, { text: "sum_odds(3): 3 + ?", cls: "is-cmp" }, { text: "sum_odds(1) -> ret 1", cls: "is-done" }], "Return Arrow", [{ text: "1 -> to sum_odds(3)", cls: "is-done" }], "Top box hits <b>Base Case</b> <code>n &lt;= 1</code>! Returns <code>1</code> and pops off the stack."),
+                frame(3, [{ text: "sum_odds(5): 5 + ?", cls: "is-cmp" }, { text: "sum_odds(3): 3+1 = 4", cls: "is-done" }], "Return Arrow", [{ text: "4 -> to sum_odds(5)", cls: "is-done" }], "Unwind <code>sum_odds(3)</code>: substitutes <code>sub = 1</code> into <code>3 + ?</code> -> computes <code>4</code> and pops!"),
+                frame(3, [{ text: "sum_odds(5): 5+4 = 9", cls: "is-done" }], "Final Result", [{ text: "returns 9!", cls: "is-done" }], "Unwind bottom box <code>sum_odds(5)</code>: substitutes <code>sub = 4</code> -> computes <code>5 + 4 = 9</code>."),
+                frame(3, [], "Summary", [{ text: "Answer = 9", cls: "is-done" }, { text: "Peak = 3 frames", cls: "is-done" }], "<b>Conclusion.</b> Call Stack Boxes expose private locals, paused post-work, LIFO return order, and exact peak stack space!"),
             ];
         },
     };
@@ -4582,25 +4885,25 @@
         legend: [["lg-act", "currently on stack"], ["lg-cmp", "duplicate fib(2)!"], ["lg-done", "returned & freed"]],
         build() {
             const nodes = {
-                n1: { x: 260, y: 26, label: "#1 f(4)" },
-                n2: { x: 160, y: 80, label: "#2 f(3)" },
-                n7: { x: 365, y: 80, label: "#7 f(2)" },
-                n3: { x: 105, y: 136, label: "#3 f(2)" },
-                n6: { x: 215, y: 136, label: "#6 f(1)" },
-                n4: { x: 65, y: 192, label: "#4 f(1)" },
-                n5: { x: 145, y: 192, label: "#5 f(0)" },
-                n8: { x: 325, y: 136, label: "#8 f(1)" },
-                n9: { x: 405, y: 136, label: "#9 f(0)" },
+                n1: { x: 295, y: 26, label: "#1 f(4)", w: 72 },
+                n2: { x: 180, y: 86, label: "#2 f(3)", w: 72 },
+                n7: { x: 430, y: 86, label: "#7 f(2)", w: 72 },
+                n3: { x: 112, y: 148, label: "#3 f(2)", w: 72 },
+                n6: { x: 252, y: 148, label: "#6 f(1)", w: 72 },
+                n4: { x: 64,  y: 212, label: "#4 f(1)", w: 72 },
+                n5: { x: 164, y: 212, label: "#5 f(0)", w: 72 },
+                n8: { x: 378, y: 148, label: "#8 f(1)", w: 72 },
+                n9: { x: 482, y: 148, label: "#9 f(0)", w: 72 },
             };
             const edges = [["n1", "n2"], ["n1", "n7"], ["n2", "n3"], ["n2", "n6"], ["n3", "n4"], ["n3", "n5"], ["n7", "n8"], ["n7", "n9"]];
             return [
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act" }), note: "Visit <code>#1 fib(4)</code>. Remember: execution runs <b>Depth-First Left-to-Right</b>, NOT level by level!" },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-act", n4: "n-act" }, { "n1>n2": "e-act", "n2>n3": "e-act", "n3>n4": "e-act" }, { n4: "base=1" }), note: "Left spine dives to <code>#4 f(1)</code>! Simultaneous stack depth hits peak = <b>4 frames (Tree Height = Space)</b>." },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-done", n4: "n-done", n5: "n-done" }, { "n3>n4": "e-done", "n3>n5": "e-done" }, { n3: "ret 1+0=1", n4: "1", n5: "0" }), note: "<code>#5 f(0)=0</code> returns -> <code>#3 f(2)</code> combines <code>1 + 0 = 1</code> and bubbles <code>1</code> up to <code>#2 f(3)</code>." },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-done", n4: "n-done", n5: "n-done", n6: "n-done" }, { "n2>n3": "e-done", "n2>n6": "e-done" }, { n2: "ret 1+1=2", n6: "1" }), note: "<code>#6 f(1)=1</code> returns -> entire left subtree <code>#2 f(3)=2</code> finishes and ALL its stack frames are popped!" },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp" }, { "n1>n7": "e-act" }, { n3: "DUP f(2)!", n7: "DUP f(2)!" }), note: "Now right branch enters <code>#7 f(2)</code> — <b>LOOK!</b> <code>f(2)</code> is circled TWICE (<code>#3</code> and <code>#7</code>) -> exact Memoization signal!" },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-done", n8: "n-done", n9: "n-done" }, { "n7>n8": "e-done", "n7>n9": "e-done" }, { n7: "ret 1", n8: "1", n9: "0" }), note: "Without memoization, <code>#7 f(2)</code> re-expands <code>#8 f(1)</code> and <code>#9 f(0)</code> to recompute <code>1</code>." },
-                { stage: treeSVG(520, 224, nodes, edges, { n1: "n-done", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp", n8: "n-done", n9: "n-done" }, { "n1>n2": "e-done", "n1>n7": "e-done" }, { n1: "2+1=3", n2: "2", n7: "1" }), note: "<b>Conclusion.</b> Recursion Tree reveals 3 facts at once: Time = <code>9</code> nodes (<code>O(2^N)</code>), Space = height <code>4</code> (<code>O(N)</code>), and duplicate <code>f(2)</code> -> Memoize!" },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act" }), note: "Visit <code>#1 fib(4)</code>. Remember: execution runs <b>Depth-First Left-to-Right</b>, NOT level by level!" },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-act", n4: "n-act" }, { "n1>n2": "e-act", "n2>n3": "e-act", "n3>n4": "e-act" }, { n4: "base=1" }), note: "Left spine dives to <code>#4 f(1)</code>! Simultaneous stack depth hits peak = <b>4 frames (Tree Height = Space)</b>." },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act", n2: "n-act", n3: "n-done", n4: "n-done", n5: "n-done" }, { "n3>n4": "e-done", "n3>n5": "e-done" }, { n3: "ret 1+0=1", n4: "1", n5: "0" }), note: "<code>#5 f(0)=0</code> returns -> <code>#3 f(2)</code> combines <code>1 + 0 = 1</code> and bubbles <code>1</code> up to <code>#2 f(3)</code>." },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-done", n4: "n-done", n5: "n-done", n6: "n-done" }, { "n2>n3": "e-done", "n2>n6": "e-done" }, { n2: "ret 1+1=2", n6: "1" }), note: "<code>#6 f(1)=1</code> returns -> entire left subtree <code>#2 f(3)=2</code> finishes and ALL its stack frames are popped!" },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp" }, { "n1>n7": "e-act" }, { n3: "DUP f(2)!", n7: "DUP f(2)!" }), note: "Now right branch enters <code>#7 f(2)</code> — <b>LOOK!</b> <code>f(2)</code> is circled TWICE (<code>#3</code> and <code>#7</code>) -> exact Memoization signal!" },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-act", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-done", n8: "n-done", n9: "n-done" }, { "n7>n8": "e-done", "n7>n9": "e-done" }, { n7: "ret 1", n8: "1", n9: "0" }), note: "Without memoization, <code>#7 f(2)</code> re-expands <code>#8 f(1)</code> and <code>#9 f(0)</code> to recompute <code>1</code>." },
+                { stage: pillTreeSVG(560, 250, nodes, edges, { n1: "n-done", n2: "n-done", n3: "n-cmp", n4: "n-done", n5: "n-done", n6: "n-done", n7: "n-cmp", n8: "n-done", n9: "n-done" }, { "n1>n2": "e-done", "n1>n7": "e-done" }, { n1: "2+1=3", n2: "2", n7: "1" }), note: "<b>Conclusion.</b> Recursion Tree reveals 3 facts at once: Time = <code>9</code> nodes (<code>O(2^N)</code>), Space = height <code>4</code> (<code>O(N)</code>), and duplicate <code>f(2)</code> -> Memoize!" },
             ];
         },
     };
@@ -4611,18 +4914,18 @@
         legend: [["lg-act", "down edge = Choose"], ["lg-cmp", "up edge = Unchoose"], ["lg-done", "leaf (in == '')"]],
         build() {
             const nodes = {
-                r: { x: 260, y: 26, label: '"" | "ab"' },
-                l: { x: 150, y: 88, label: '"a" | "b"' },
-                ri: { x: 370, y: 88, label: '"" | "b"' },
-                l1: { x: 85, y: 156, label: '"ab"|""' },
-                l2: { x: 215, y: 156, label: '"a"|""' },
-                r1: { x: 310, y: 156, label: '"b"|""' },
-                r2: { x: 435, y: 156, label: '""|""' },
+                r:  { x: 300, y: 28,  label: '"" | "ab"', w: 94 },
+                l:  { x: 155, y: 98,  label: '"a" | "b"', w: 94 },
+                ri: { x: 445, y: 98,  label: '"" | "b"',  w: 88 },
+                l1: { x: 78,  y: 170, label: '"ab" | ""', w: 94 },
+                l2: { x: 226, y: 170, label: '"a" | ""',  w: 86 },
+                r1: { x: 374, y: 170, label: '"b" | ""',  w: 86 },
+                r2: { x: 522, y: 170, label: '"" | ""',   w: 82 },
             };
             const edges = [["r", "l"], ["r", "ri"], ["l", "l1"], ["l", "l2"], ["ri", "r1"], ["ri", "r2"]];
             const make = (nSt, eSt, subs, res, note) => ({
                 stage: stackHTML(
-                    treeSVG(520, 194, nodes, edges, nSt, eSt, subs, 23),
+                    pillTreeSVG(600, 214, nodes, edges, nSt, eSt, subs, 90, 34),
                     rowHTML("Collected Leaves", res.length ? res.map((x) => ({ t: x, c: "is-done" })) : [{ t: "(none yet)", c: "is-ghost" }])
                 ),
                 note,
@@ -4650,32 +4953,32 @@
         build(opt = "str") {
             if (opt === "list") {
                 const nodes = {
-                    big: { x: 20, y: 20, w: 130, h: 48, label: "1 -> 2 -> 3" },
-                    head: { x: 20, y: 108, w: 110, h: 46, label: "Head: 1 (+1)" },
-                    sub: { x: 185, y: 108, w: 145, h: 46, label: "Tail [2->3] (Trust!)" },
-                    ans: { x: 380, y: 65, w: 120, h: 52, label: "1 + 2 = 3" },
+                    big:  { x: 14,  y: 66,  w: 136, h: 48, label: "1 -> 2 -> 3" },
+                    head: { x: 214, y: 16,  w: 144, h: 46, label: "Head: 1 (+1)" },
+                    sub:  { x: 186, y: 116, w: 200, h: 46, label: "Tail [2->3] (Trust!)" },
+                    ans:  { x: 438, y: 66,  w: 144, h: 48, label: "1 + 2 = 3" },
                 };
                 const edges = [{ a: "big", b: "head", id: "bh" }, { a: "big", b: "sub", id: "bs" }, { a: "head", b: "ans", id: "ha" }, { a: "sub", b: "ans", id: "sa" }];
                 return [
-                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>length(head)</code> using ONLY 2 boxes — never unroll all nodes!" },
-                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1 node", sub: "smaller list" } }), note: "<b>Split:</b> Peel off <code>head (1)</code> and pass <code>head.next</code> into the smaller black box." },
-                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: "HYPOTHESIS -> ret 2" } }), note: "<b>Hypothesis (H):</b> Assume <code>length(head.next)</code> magically returns the right answer <code>2</code>!" },
-                    { stage: scene(520, 175, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { ha: "e-done", sa: "e-done" }, sub: { ans: "Base: None -> 0" } }), note: "<b>Conclusion.</b> <b>Induction (I):</b> Combine <code>1 + length(head.next)</code>; <b>Base (B):</b> <code>None -&gt; 0</code>. Zero deep tracing needed!" },
+                    { stage: scene(600, 194, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>length(head)</code> using ONLY 2 boxes — never unroll all nodes!" },
+                    { stage: scene(600, 194, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1 node", sub: "smaller list" } }), note: "<b>Split:</b> Peel off <code>head (1)</code> and pass <code>head.next</code> into the smaller black box." },
+                    { stage: scene(600, 194, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: "HYPOTHESIS -> ret 2" } }), note: "<b>Hypothesis (H):</b> Assume <code>length(head.next)</code> magically returns the right answer <code>2</code>!" },
+                    { stage: scene(600, 194, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { bh: "e-done", bs: "e-done", ha: "e-done", sa: "e-done" }, sub: { ans: "Base: None -> 0" } }), note: "<b>Conclusion.</b> <b>Induction (I):</b> Combine <code>1 + length(head.next)</code>; <b>Base (B):</b> <code>None -&gt; 0</code>. Zero deep tracing needed!" },
                 ];
             }
             const nodes = {
-                big: { x: 20, y: 20, w: 125, h: 48, label: 'Input: "cat"' },
-                head: { x: 20, y: 108, w: 110, h: 46, label: 'Peel: "c"' },
-                sub: { x: 180, y: 108, w: 155, h: 46, label: 'Black Box: rev("at")' },
-                ans: { x: 382, y: 65, w: 120, h: 52, label: '"ta" + "c"' },
+                big:  { x: 14,  y: 66,  w: 136, h: 48, label: 'Input: "cat"' },
+                head: { x: 218, y: 16,  w: 136, h: 46, label: 'Peel: "c"' },
+                sub:  { x: 184, y: 116, w: 204, h: 46, label: 'Black Box: rev("at")' },
+                ans:  { x: 438, y: 66,  w: 144, h: 48, label: '"ta" + "c"' },
             };
             const edges = [{ a: "big", b: "head", id: "bh" }, { a: "big", b: "sub", id: "bs" }, { a: "head", b: "ans", id: "ha" }, { a: "sub", b: "ans", id: "sa" }];
             return [
-                { stage: scene(520, 175, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>reverse(\"cat\")</code> using the <b>IBH (Induction–Base–Hypothesis)</b> 2-box diagram." },
-                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1st char", sub: "size N - 1" } }), note: "<b>Peel 1 piece:</b> Separate <code>\"c\"</code> from smaller suffix <code>\"at\"</code>." },
-                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: 'HYPOTHESIS -> "ta"!' } }), note: "<b>Hypothesis (H):</b> Do NOT trace inside <code>rev(\"at\")</code> — trust it returns <code>\"ta\"</code>!" },
-                { stage: scene(520, 175, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "n-act" }, e: { ha: "e-act", sa: "e-act" }, sub: { ans: '=> "tac"!' } }), note: "<b>Induction (I):</b> Wire combine arrow: place peeled <code>\"c\"</code> at the END -> <code>rev(s[1:]) + s[0]</code>!" },
-                { stage: scene(520, 175, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { bh: "e-done", bs: "e-done", ha: "e-done", sa: "e-done" }, sub: { ans: 'Base: len<=1 -> s' } }), note: "<b>Conclusion.</b> <b>Base (B):</b> <code>len(s) &lt;= 1</code> returns <code>s</code>. The 2-box IBH diagram writes the entire recurrence in 15 seconds!" },
+                { stage: scene(600, 194, nodes, edges, { n: { big: "n-act", head: "hide", sub: "hide", ans: "hide" } }), note: "<b>Goal:</b> Design <code>reverse(\"cat\")</code> using the <b>IBH (Induction–Base–Hypothesis)</b> 2-box diagram." },
+                { stage: scene(600, 194, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, e: { bh: "e-act", bs: "e-act" }, sub: { head: "1st char", sub: "size N - 1" } }), note: "<b>Peel 1 piece:</b> Separate <code>\"c\"</code> from smaller suffix <code>\"at\"</code>." },
+                { stage: scene(600, 194, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "hide" }, sub: { sub: 'HYPOTHESIS -> "ta"!' } }), note: "<b>Hypothesis (H):</b> Do NOT trace inside <code>rev(\"at\")</code> — trust it returns <code>\"ta\"</code>!" },
+                { stage: scene(600, 194, nodes, edges, { n: { big: "n-idle", head: "n-act", sub: "n-cmp", ans: "n-act" }, e: { ha: "e-act", sa: "e-act" }, sub: { ans: '=> "tac"!' } }), note: "<b>Induction (I):</b> Wire combine arrow: place peeled <code>\"c\"</code> at the END -> <code>rev(s[1:]) + s[0]</code>!" },
+                { stage: scene(600, 194, nodes, edges, { n: { big: "n-done", head: "n-done", sub: "n-done", ans: "n-done" }, e: { bh: "e-done", bs: "e-done", ha: "e-done", sa: "e-done" }, sub: { ans: 'Base: len<=1 -> s' } }), note: "<b>Conclusion.</b> <b>Base (B):</b> <code>len(s) &lt;= 1</code> returns <code>s</code>. The 2-box IBH diagram writes the entire recurrence in 15 seconds!" },
             ];
         },
     };
