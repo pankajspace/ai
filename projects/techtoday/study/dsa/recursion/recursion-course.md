@@ -245,140 +245,140 @@ console.log(factorialIterative(5));  // 120
 
 > **Interactive animation:** `q-factorial-compare`
 
-2. Repeat a String n Times Recursively
+2. Sum of First n Natural Numbers (1 + 2 + ... + n)
 
 ```text
-Given a string s and a non-negative integer n, return s repeated n times without using loops or *.
-Example: s = "ha", n = 3 -> "hahaha"; n = 0 -> ""
+Given a non-negative integer n, return 1 + 2 + ... + n recursively (with sum_to_n(0) = 0).
+Example: n = 4 -> 4 + 3 + 2 + 1 = 10
 ```
 
-#### 1. Peel One Repetition Per Call
+#### 1. Add n to the Smaller Sum
 
-Repeating `s` zero times is the empty string `""` (base case). Otherwise, attach one copy of `s` in front of repeating `s` `n - 1` times.
+Mirrors Factorial with addition instead of multiplication: `sum_to_n(n) = n + sum_to_n(n - 1)` with base case `sum_to_n(0) = 0`.
 
 ```python
-# Approach: Direct Linear Self-Similarity
-# Goal: Repeat s n times by shrinking n -> n - 1 until n == 0.
-def repeat_str(s, n):
-    # Base case: repeating 0 times yields empty string
+# Approach: Direct Linear Recursion
+# Goal: Compute 1 + 2 + ... + n by reducing n -> n - 1 until n == 0.
+def sum_to_n(n):
+    # Base case: sum of 0 numbers is 0
     if n == 0:
-        return ""
-    # Recursive step: one copy of s + (n - 1) copies of s
-    return s + repeat_str(s, n - 1)
+        return 0
+    # Recursive step: add n to the sum of 1..(n - 1)
+    return n + sum_to_n(n - 1)
 
 
-print(repr(repeat_str("ha", 3)))  # 'hahaha'
-print(repr(repeat_str("hi", 0)))  # ''
+print(sum_to_n(4))  # 10
+print(sum_to_n(0))  # 0
 
-# Time Complexity: O(N^2 * L) - string concatenation copies growing result of length up to N * L.
-# Space Complexity: O(N) - N + 1 call stack frames (excluding output string).
+# Time Complexity: O(N) - makes N recursive calls, O(1) addition each.
+# Space Complexity: O(N) - call stack grows to depth N + 1.
 ```
 
 ```javascript
-// Approach: Direct Linear Self-Similarity
-function repeatStr(s, n) {
-    if (n === 0) return "";
-    return s + repeatStr(s, n - 1);
+// Approach: Direct Linear Recursion
+function sumToN(n) {
+    if (n === 0) return 0;
+    return n + sumToN(n - 1);
 }
 
-console.log(JSON.stringify(repeatStr("ha", 3)));  // "hahaha"
-console.log(JSON.stringify(repeatStr("hi", 0)));  // ""
+console.log(sumToN(4));  // 10
+console.log(sumToN(0));  // 0
 
-// Time Complexity: O(N^2 * L) - repeated string concatenation across N calls.
+// Time Complexity: O(N) - N recursive calls with O(1) work per call.
 // Space Complexity: O(N) - call stack depth N + 1.
 ```
 
-> **Interactive animation:** `q-repeat-str`
+> **Interactive animation:** `q-t1-sum-to-n`
 
-3. Compute the Length of a String Recursively
+3. Countdown From n Down to 1
 
 ```text
-Given a string s, return its character count recursively without using len() / .length.
-Example: s = "hello" -> 5; s = "" -> 0
+Given a non-negative integer n, return a list counting down from n to 1.
+Example: n = 4 -> [4, 3, 2, 1]; n = 0 -> []
 ```
 
-#### 1. Peel One Character and Add 1
+#### 1. Prepend n Before the Smaller Countdown
 
-An empty string has length `0` (base case). Any non-empty string has length `1` (for its first character) plus the length of the remaining characters.
+When `n == 0`, return the empty list `[]`. Otherwise, put `[n]` in front of `countdown(n - 1)`.
 
 ```python
-# Approach: Self-Similar String Peeling
-# Goal: Count characters by peeling one character per call until s == "".
-def str_length(s):
-    # Base case: empty string has 0 characters
-    if s == "":
-        return 0
-    # Recursive step: 1 for the first character + length of the rest
-    return 1 + str_length(s[1:])
+# Approach: Basic Self-Similar Countdown
+# Goal: Build [n, n - 1, ..., 1] by shrinking n -> n - 1 until n == 0.
+def countdown(n):
+    # Base case: nothing left to count
+    if n == 0:
+        return []
+    # Recursive step: n followed by countdown from n - 1
+    return [n] + countdown(n - 1)
 
 
-print(str_length("hello"))  # 5
-print(str_length(""))       # 0
+print(countdown(4))  # [4, 3, 2, 1]
+print(countdown(0))  # []
 
-# Time Complexity: O(N^2) - slicing s[1:] copies the remaining suffix at each step.
+# Time Complexity: O(N^2) - list concatenation copies the growing list at each step.
 # Space Complexity: O(N) - call stack depth is N + 1.
 ```
 
 ```javascript
-// Approach: Self-Similar String Peeling
-function strLength(s) {
-    if (s === "") return 0;
-    return 1 + strLength(s.slice(1));
+// Approach: Basic Self-Similar Countdown
+function countdown(n) {
+    if (n === 0) return [];
+    return [n, ...countdown(n - 1)];
 }
 
-console.log(strLength("hello"));  // 5
-console.log(strLength(""));       // 0
+console.log(countdown(4));  // [ 4, 3, 2, 1 ]
+console.log(countdown(0));  // []
 
-// Time Complexity: O(N^2) - s.slice(1) creates a new substring on each call.
+// Time Complexity: O(N^2) - array spread copies elements on each unwind.
 // Space Complexity: O(N) - call stack depth N + 1.
 ```
 
-> **Interactive animation:** `q-str-length`
+> **Interactive animation:** `q-t1-countdown`
 
-4. Multiply Two Non-Negative Integers Using Repeated Addition
+4. Count Up From 1 to n
 
 ```text
-Given two non-negative integers a and b, compute a * b recursively using only addition (+).
-Example: a = 4, b = 3 -> 4 + 4 + 4 = 12; a = 7, b = 0 -> 0
+Given a non-negative integer n, return a list counting up from 1 to n.
+Example: n = 4 -> [1, 2, 3, 4]; n = 0 -> []
 ```
 
-#### 1. Peel One Addition Per Call
+#### 1. Append n After the Smaller Count Up
 
-Uses the definition `a * b = a + a * (b - 1)` with base case `a * 0 = 0`, reducing `b` by `1` on every call.
+Same base case (`n == 0 -> []`) as Countdown, but places `[n]` *after* `count_up(n - 1)` instead of before — flipping the order cleanly.
 
 ```python
-# Approach: Linear Repeated Addition
-# Goal: Compute a * b by adding a to multiply(a, b - 1) until b == 0.
-def multiply(a, b):
-    # Base case: any number multiplied by 0 is 0
-    if b == 0:
-        return 0
-    # Recursive step: add one copy of a + product of a and (b - 1)
-    return a + multiply(a, b - 1)
+# Approach: Basic Self-Similar Count Up
+# Goal: Build [1, 2, ..., n] by attaching n after count_up(n - 1).
+def count_up(n):
+    # Base case: empty range returns []
+    if n == 0:
+        return []
+    # Recursive step: 1..(n - 1) followed by n
+    return count_up(n - 1) + [n]
 
 
-print(multiply(4, 3))  # 12
-print(multiply(7, 0))  # 0
+print(count_up(4))  # [1, 2, 3, 4]
+print(count_up(0))  # []
 
-# Time Complexity: O(B) - makes B recursive calls, O(1) addition each.
-# Space Complexity: O(B) - call stack grows to depth B + 1.
+# Time Complexity: O(N^2) - list concatenation copies elements at each step.
+# Space Complexity: O(N) - call stack depth is N + 1.
 ```
 
 ```javascript
-// Approach: Linear Repeated Addition
-function multiply(a, b) {
-    if (b === 0) return 0;
-    return a + multiply(a, b - 1);
+// Approach: Basic Self-Similar Count Up
+function countUp(n) {
+    if (n === 0) return [];
+    return [...countUp(n - 1), n];
 }
 
-console.log(multiply(4, 3));  // 12
-console.log(multiply(7, 0));  // 0
+console.log(countUp(4));  // [ 1, 2, 3, 4 ]
+console.log(countUp(0));  // []
 
-// Time Complexity: O(B) - B recursive calls with O(1) addition each.
-// Space Complexity: O(B) - call stack depth B + 1.
+// Time Complexity: O(N^2) - array spread copies elements on each unwind.
+// Space Complexity: O(N) - call stack depth N + 1.
 ```
 
-> **Interactive animation:** `q-multiply-add`
+> **Interactive animation:** `q-t1-count-up`
 ---
 
 <a id="2-four-ways-to-visualize-recursion"></a>
@@ -3501,6 +3501,51 @@ console.log(countDigits(4729));  // 4
 ```
 
 > **Interactive animation:** `q-count-digits`
+
+8. Multiply Two Non-Negative Integers Using Repeated Addition
+
+```text
+Given two non-negative integers a and b, compute a * b recursively using only addition (+).
+Example: a = 4, b = 3 -> 4 + 4 + 4 = 12; a = 7, b = 0 -> 0
+```
+
+#### 1. Peel One Addition Per Call
+
+Uses the definition `a * b = a + a * (b - 1)` with base case `a * 0 = 0`, reducing `b` by `1` on every call.
+
+```python
+# Approach: Linear Repeated Addition
+# Goal: Compute a * b by adding a to multiply(a, b - 1) until b == 0.
+def multiply(a, b):
+    # Base case: any number multiplied by 0 is 0
+    if b == 0:
+        return 0
+    # Recursive step: add one copy of a + product of a and (b - 1)
+    return a + multiply(a, b - 1)
+
+
+print(multiply(4, 3))  # 12
+print(multiply(7, 0))  # 0
+
+# Time Complexity: O(B) - makes B recursive calls, O(1) addition each.
+# Space Complexity: O(B) - call stack grows to depth B + 1.
+```
+
+```javascript
+// Approach: Linear Repeated Addition
+function multiply(a, b) {
+    if (b === 0) return 0;
+    return a + multiply(a, b - 1);
+}
+
+console.log(multiply(4, 3));  // 12
+console.log(multiply(7, 0));  // 0
+
+// Time Complexity: O(B) - B recursive calls with O(1) addition each.
+// Space Complexity: O(B) - call stack depth B + 1.
+```
+
+> **Interactive animation:** `q-multiply-add`
 ---
 
 <a id="7-accumulators-and-parameterized-vs-functional-recursion"></a>
@@ -4195,6 +4240,95 @@ console.log(replacePi("pip"));     // 3.14p
 
 > **Interactive animation:** `q-replace-pi-index`
 
+5. Repeat a String n Times Recursively
+
+```text
+Given a string s and a non-negative integer n, return s repeated n times without using loops or *.
+Example: s = "ha", n = 3 -> "hahaha"; n = 0 -> ""
+```
+
+#### 1. Peel One Repetition Per Call
+
+Repeating `s` zero times is the empty string `""` (base case). Otherwise, attach one copy of `s` in front of repeating `s` `n - 1` times.
+
+```python
+# Approach: Direct Linear Self-Similarity
+# Goal: Repeat s n times by shrinking n -> n - 1 until n == 0.
+def repeat_str(s, n):
+    # Base case: repeating 0 times yields empty string
+    if n == 0:
+        return ""
+    # Recursive step: one copy of s + (n - 1) copies of s
+    return s + repeat_str(s, n - 1)
+
+
+print(repr(repeat_str("ha", 3)))  # 'hahaha'
+print(repr(repeat_str("hi", 0)))  # ''
+
+# Time Complexity: O(N^2 * L) - string concatenation copies growing result of length up to N * L.
+# Space Complexity: O(N) - N + 1 call stack frames (excluding output string).
+```
+
+```javascript
+// Approach: Direct Linear Self-Similarity
+function repeatStr(s, n) {
+    if (n === 0) return "";
+    return s + repeatStr(s, n - 1);
+}
+
+console.log(JSON.stringify(repeatStr("ha", 3)));  // "hahaha"
+console.log(JSON.stringify(repeatStr("hi", 0)));  // ""
+
+// Time Complexity: O(N^2 * L) - repeated string concatenation across N calls.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-repeat-str`
+
+6. Compute the Length of a String Recursively
+
+```text
+Given a string s, return its character count recursively without using len() / .length.
+Example: s = "hello" -> 5; s = "" -> 0
+```
+
+#### 1. Peel One Character and Add 1
+
+An empty string has length `0` (base case). Any non-empty string has length `1` (for its first character) plus the length of the remaining characters.
+
+```python
+# Approach: Self-Similar String Peeling
+# Goal: Count characters by peeling one character per call until s == "".
+def str_length(s):
+    # Base case: empty string has 0 characters
+    if s == "":
+        return 0
+    # Recursive step: 1 for the first character + length of the rest
+    return 1 + str_length(s[1:])
+
+
+print(str_length("hello"))  # 5
+print(str_length(""))       # 0
+
+# Time Complexity: O(N^2) - slicing s[1:] copies the remaining suffix at each step.
+# Space Complexity: O(N) - call stack depth is N + 1.
+```
+
+```javascript
+// Approach: Self-Similar String Peeling
+function strLength(s) {
+    if (s === "") return 0;
+    return 1 + strLength(s.slice(1));
+}
+
+console.log(strLength("hello"));  // 5
+console.log(strLength(""));       // 0
+
+// Time Complexity: O(N^2) - s.slice(1) creates a new substring on each call.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-str-length`
 ---
 
 <a id="9-binary-branching-and-recursion-trees"></a>
