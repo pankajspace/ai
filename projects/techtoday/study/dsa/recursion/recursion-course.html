@@ -89,7 +89,7 @@
                     <span class="dot">&bull;</span>
                     <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 28 Topics</a>
                     <span class="dot">&bull;</span>
-                    <span>142 Concept Questions, 191 Interactive Animations &amp; Runnable Python + JS Code</span>
+                    <span>139 Concept Questions, 188 Interactive Animations &amp; Runnable Python + JS Code</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -200,7 +200,7 @@ console.log(countLayers([[[[]]]]));  // 4
         <div class="part-section is-collapsed" id="1-what-is-recursion-and-self-similarity-questions">
             <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-1-what-is-recursion-and-self-similarity-questions">
                 <div class="part-header-left"><span class="part-indicator ind-questions"></span><h3 class="part-heading">Questions<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-questions" title="Permanent link">#</a></h3></div>
-                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+                <div class="part-header-right"><span class="part-counter">1</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-1-what-is-recursion-and-self-similarity-questions">
 <div class="worked">
@@ -279,129 +279,6 @@ console.log(factorialIterative(5));  // 120
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-factorial-compare"></div>
-</div>
-<div class="worked">
-    <b>Q2</b>
-    <p class="worked-q">Sum of First n Natural Numbers (1 + 2 + ... + n)</p>
-<div class="ascii">Given a non-negative integer n, return 1 + 2 + ... + n recursively (with sum_to_n(0) = 0).
-Example: n = 4 -&gt; 4 + 3 + 2 + 1 = 10</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q2-1-add-n-to-smaller-sum" class="theory-subheading">1. Add n to the Smaller Sum<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q2-1-add-n-to-smaller-sum" title="Permanent link">#</a></h4>
-<p>Mirrors Factorial with addition instead of multiplication: <code>sum_to_n(n) = n + sum_to_n(n - 1)</code> with base case <code>sum_to_n(0) = 0</code>.</p>
-<div class="code-tabs">
-<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Direct Linear Recursion
-# Goal: Compute 1 + 2 + ... + n by reducing n -&gt; n - 1 until n == 0.
-def sum_to_n(n):
-    # Base case: sum of 0 numbers is 0
-    if n == 0:
-        return 0
-    # Recursive step: add n to the sum of 1..(n - 1)
-    return n + sum_to_n(n - 1)
-
-
-print(sum_to_n(4))  # 10
-print(sum_to_n(0))  # 0
-
-# Time Complexity: O(N) - makes N recursive calls, O(1) addition each.
-# Space Complexity: O(N) - call stack grows to depth N + 1.
-</code></pre></div>
-<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Direct Linear Recursion
-function sumToN(n) {
-    if (n === 0) return 0;
-    return n + sumToN(n - 1);
-}
-
-console.log(sumToN(4));  // 10
-console.log(sumToN(0));  // 0
-
-// Time Complexity: O(N) - N recursive calls with O(1) work per call.
-// Space Complexity: O(N) - call stack depth N + 1.
-</code></pre></div>
-</div>
-<div class="viz" data-viz="q-t1-sum-to-n"></div>
-</div>
-<div class="worked">
-    <b>Q3</b>
-    <p class="worked-q">Countdown From n Down to 1</p>
-<div class="ascii">Given a non-negative integer n, return a list counting down from n to 1.
-Example: n = 4 -&gt; [4, 3, 2, 1]; n = 0 -&gt; []</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q3-1-prepend-n-before-smaller-countdown" class="theory-subheading">1. Prepend n Before the Smaller Countdown<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q3-1-prepend-n-before-smaller-countdown" title="Permanent link">#</a></h4>
-<p>When <code>n == 0</code>, return the empty list <code>[]</code>. Otherwise, put <code>[n]</code> in front of <code>countdown(n - 1)</code>.</p>
-<div class="code-tabs">
-<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Basic Self-Similar Countdown
-# Goal: Build [n, n - 1, ..., 1] by shrinking n -&gt; n - 1 until n == 0.
-def countdown(n):
-    # Base case: nothing left to count
-    if n == 0:
-        return []
-    # Recursive step: n followed by countdown from n - 1
-    return [n] + countdown(n - 1)
-
-
-print(countdown(4))  # [4, 3, 2, 1]
-print(countdown(0))  # []
-
-# Time Complexity: O(N^2) - list concatenation copies the growing list at each step.
-# Space Complexity: O(N) - call stack depth is N + 1.
-</code></pre></div>
-<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Basic Self-Similar Countdown
-function countdown(n) {
-    if (n === 0) return [];
-    return [n, ...countdown(n - 1)];
-}
-
-console.log(countdown(4));  // [ 4, 3, 2, 1 ]
-console.log(countdown(0));  // []
-
-// Time Complexity: O(N^2) - array spread copies elements on each unwind.
-// Space Complexity: O(N) - call stack depth N + 1.
-</code></pre></div>
-</div>
-<div class="viz" data-viz="q-t1-countdown"></div>
-</div>
-<div class="worked">
-    <b>Q4</b>
-    <p class="worked-q">Count Up From 1 to n</p>
-<div class="ascii">Given a non-negative integer n, return a list counting up from 1 to n.
-Example: n = 4 -&gt; [1, 2, 3, 4]; n = 0 -&gt; []</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q4-1-append-n-after-smaller-count-up" class="theory-subheading">1. Append n After the Smaller Count Up<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q4-1-append-n-after-smaller-count-up" title="Permanent link">#</a></h4>
-<p>Same base case (<code>n == 0 -&gt; []</code>) as Countdown, but places <code>[n]</code> <em>after</em> <code>count_up(n - 1)</code> instead of before — flipping the order cleanly.</p>
-<div class="code-tabs">
-<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Basic Self-Similar Count Up
-# Goal: Build [1, 2, ..., n] by attaching n after count_up(n - 1).
-def count_up(n):
-    # Base case: empty range returns []
-    if n == 0:
-        return []
-    # Recursive step: 1..(n - 1) followed by n
-    return count_up(n - 1) + [n]
-
-
-print(count_up(4))  # [1, 2, 3, 4]
-print(count_up(0))  # []
-
-# Time Complexity: O(N^2) - list concatenation copies elements at each step.
-# Space Complexity: O(N) - call stack depth is N + 1.
-</code></pre></div>
-<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Basic Self-Similar Count Up
-function countUp(n) {
-    if (n === 0) return [];
-    return [...countUp(n - 1), n];
-}
-
-console.log(countUp(4));  // [ 1, 2, 3, 4 ]
-console.log(countUp(0));  // []
-
-// Time Complexity: O(N^2) - array spread copies elements on each unwind.
-// Space Complexity: O(N) - call stack depth N + 1.
-</code></pre></div>
-</div>
-<div class="viz" data-viz="q-t1-count-up"></div>
 </div>
             </div>
         </div>

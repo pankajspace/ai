@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (191 widgets)
+   TechToday - Recursion Course Interactive Animations (188 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -5071,61 +5071,6 @@
                 { stage: stackHTML(cellsHTML(chars, { 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skip', cls: "is-cmp" }, { text: 'i=2: "t" + "" = "t"', cls: "is-done" }], "Unwind Result", [{ text: '"t"', cls: "is-done" }])), note: 'Unwind <code>i = 2</code>: keeps <code>"t"</code> -> returns <code>"t"</code>.' },
                 { stage: stackHTML(cellsHTML(chars, { 1: "is-cmp", 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + ?', cls: "is-cmp" }, { text: 'i=1: skips "a" -> "t"', cls: "is-done" }], "Unwind Result", [{ text: '"t"', cls: "is-done" }])), note: 'Unwind <code>i = 1</code>: skips <code>"a"</code> and passes <code>"t"</code> through unchanged.' },
                 { stage: stackHTML(cellsHTML(chars, { 0: "is-done", 2: "is-done" }), makeStackPanes([{ text: 'i=0: "c" + "t" = "ct"', cls: "is-done" }], "Unwind Result", [{ text: '"ct"', cls: "is-done" }])), note: '<b>Conclusion.</b> Unwind <code>i = 0</code> prepends <code>"c"</code> -> returns <code>"ct"</code>!' },
-            ];
-        },
-    };
-
-    /* q-t1-sum-to-n */
-    VIZ["q-t1-sum-to-n"] = {
-        title: "sum_to_n(4): Adding 4 + 3 + 2 + 1 Recursively",
-        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned sum"]],
-        build() {
-            return [
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-act" }], "Returned Sum", []), note: "Push <code>sum(4)</code>: needs <code>sum(3)</code> first." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-act" }], "Returned Sum", []), note: "Push <code>sum(3)</code>: needs <code>sum(2)</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-cmp" }, { text: "sum(2): 2 + ?", cls: "is-act" }], "Returned Sum", []), note: "Push <code>sum(2)</code>: needs <code>sum(1)</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-cmp" }, { text: "sum(2): 2 + ?", cls: "is-cmp" }, { text: "sum(1): 1 + ?", cls: "is-act" }], "Returned Sum", []), note: "Push <code>sum(1)</code>: calls base case <code>sum(0)</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-cmp" }, { text: "sum(2): 2 + ?", cls: "is-cmp" }, { text: "sum(1): 1 + ?", cls: "is-cmp" }, { text: "sum(0) -> base 0", cls: "is-done" }], "Returned Sum", [{ text: "0", cls: "is-done" }]), note: "Base case <code>n == 0</code> returns <code>0</code>!" },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-cmp" }, { text: "sum(2): 2 + ?", cls: "is-cmp" }, { text: "sum(1): 1 + 0 = 1", cls: "is-done" }], "Returned Sum", [{ text: "1", cls: "is-done" }]), note: "Unwind: <code>1 + 0 = 1</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + ?", cls: "is-cmp" }, { text: "sum(2): 2 + 1 = 3", cls: "is-done" }], "Returned Sum", [{ text: "3", cls: "is-done" }]), note: "Unwind: <code>2 + 1 = 3</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + ?", cls: "is-cmp" }, { text: "sum(3): 3 + 3 = 6", cls: "is-done" }], "Returned Sum", [{ text: "6", cls: "is-done" }]), note: "Unwind: <code>3 + 3 = 6</code>." },
-                { stage: makeStackPanes([{ text: "sum(4): 4 + 6 = 10", cls: "is-done" }], "Returned Sum", [{ text: "10", cls: "is-done" }]), note: "<b>Conclusion.</b> Unwinding adds <code>4 + 6 = 10</code>." },
-            ];
-        },
-    };
-
-    /* q-t1-countdown */
-    VIZ["q-t1-countdown"] = {
-        title: "countdown(4): Returning [4, 3, 2, 1]",
-        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned list"]],
-        build() {
-            return [
-                { stage: makeStackPanes([{ text: "countdown(4): [4] + ?", cls: "is-act" }], "Built List", []), note: "Put <code>4</code> at the front, delegate <code>countdown(3)</code>." },
-                { stage: makeStackPanes([{ text: "countdown(4): [4] + ?", cls: "is-cmp" }, { text: "countdown(3): [3] + ?", cls: "is-act" }], "Built List", []), note: "Put <code>3</code> at the front, delegate <code>countdown(2)</code>." },
-                { stage: makeStackPanes([{ text: "countdown(4): [4] + ?", cls: "is-cmp" }, { text: "countdown(3): [3] + ?", cls: "is-cmp" }, { text: "countdown(2): [2] + ?", cls: "is-act" }], "Built List", []), note: "Put <code>2</code> at the front, delegate <code>countdown(1)</code>." },
-                { stage: makeStackPanes([{ text: "countdown(4): [4] + ?", cls: "is-cmp" }, { text: "countdown(3): [3] + ?", cls: "is-cmp" }, { text: "countdown(2): [2] + ?", cls: "is-cmp" }, { text: "countdown(1): [1] + ?", cls: "is-act" }], "Built List", []), note: "Put <code>1</code> at the front, call base case <code>countdown(0)</code>." },
-                { stage: makeStackPanes([{ text: "countdown(0) -> []", cls: "is-done" }], "Built List", [{ text: "[]", cls: "is-done" }]), note: "Base case <code>n == 0</code> returns empty list <code>[]</code>." },
-                { stage: makeStackPanes([{ text: "countdown(1) -> [1]", cls: "is-done" }], "Built List", [{ text: "[1]", cls: "is-done" }]), note: "Unwind: <code>[1] + [] = [1]</code>." },
-                { stage: makeStackPanes([{ text: "countdown(2) -> [2, 1]", cls: "is-done" }], "Built List", [{ text: "[2, 1]", cls: "is-done" }]), note: "Unwind: <code>[2] + [1] = [2, 1]</code>." },
-                { stage: makeStackPanes([{ text: "countdown(4) -> [4, 3, 2, 1]", cls: "is-done" }], "Built List", [{ text: "[4, 3, 2, 1]", cls: "is-done" }]), note: "<b>Conclusion.</b> Placing <code>[n]</code> BEFORE the smaller list produces <code>[4, 3, 2, 1]</code>." },
-            ];
-        },
-    };
-
-    /* q-t1-count-up */
-    VIZ["q-t1-count-up"] = {
-        title: "count_up(4): Returning [1, 2, 3, 4]",
-        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned list"]],
-        build() {
-            return [
-                { stage: makeStackPanes([{ text: "count_up(4): ? + [4]", cls: "is-act" }], "Built List", []), note: "Wait for <code>count_up(3)</code> first, then attach <code>[4]</code> at the end." },
-                { stage: makeStackPanes([{ text: "count_up(4): ? + [4]", cls: "is-cmp" }, { text: "count_up(3): ? + [3]", cls: "is-act" }], "Built List", []), note: "Wait for <code>count_up(2)</code>, then attach <code>[3]</code>." },
-                { stage: makeStackPanes([{ text: "count_up(4): ? + [4]", cls: "is-cmp" }, { text: "count_up(3): ? + [3]", cls: "is-cmp" }, { text: "count_up(2): ? + [2]", cls: "is-act" }], "Built List", []), note: "Wait for <code>count_up(1)</code>, then attach <code>[2]</code>." },
-                { stage: makeStackPanes([{ text: "count_up(4): ? + [4]", cls: "is-cmp" }, { text: "count_up(3): ? + [3]", cls: "is-cmp" }, { text: "count_up(2): ? + [2]", cls: "is-cmp" }, { text: "count_up(1): ? + [1]", cls: "is-act" }], "Built List", []), note: "Call base case <code>count_up(0)</code>." },
-                { stage: makeStackPanes([{ text: "count_up(0) -> []", cls: "is-done" }], "Built List", [{ text: "[]", cls: "is-done" }]), note: "Base case <code>n == 0</code> returns <code>[]</code>." },
-                { stage: makeStackPanes([{ text: "count_up(1) -> [1]", cls: "is-done" }], "Built List", [{ text: "[1]", cls: "is-done" }]), note: "Unwind: <code>[] + [1] = [1]</code>." },
-                { stage: makeStackPanes([{ text: "count_up(2) -> [1, 2]", cls: "is-done" }], "Built List", [{ text: "[1, 2]", cls: "is-done" }]), note: "Unwind: <code>[1] + [2] = [1, 2]</code>." },
-                { stage: makeStackPanes([{ text: "count_up(4) -> [1, 2, 3, 4]", cls: "is-done" }], "Built List", [{ text: "[1, 2, 3, 4]", cls: "is-done" }]), note: "<b>Conclusion.</b> Placing <code>[n]</code> AFTER the smaller list flips the order to <code>[1, 2, 3, 4]</code>!" },
             ];
         },
     };
