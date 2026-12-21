@@ -3523,3 +3523,37 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
         top: 8px;
     }
 }
+
+/* Static Whiteboard SVG Diagram cards (matching Recursion course .cs-diagram) */
+.cs-diagram {
+    margin: 18px 0;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.cs-diagram-title {
+    margin: 0 0 10px;
+    color: var(--accent-bright);
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cs-diagram-stage {
+    padding: 12px 6px;
+    overflow-x: auto;
+    background: var(--code);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+}
+
+.cs-diagram-stage svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+}
