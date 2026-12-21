@@ -16,7 +16,7 @@ Navigation: [TechToday](../../../index.html) · [← DSA Courses](../dsa-courses
 
 # Recursion
 
-Start with **Basic** (Topics 1–15) to build rock-solid mental models, visualize call stacks and recursion trees effortlessly, and solve linear, array, list, tree, and divide-and-conquer problems with a repeatable 5-step blueprint. Continue into **Advanced** (Topics 16–43) to master backtracking decision trees, graph/tree DP, recursive descent parsing, memoization-to-DP conversion, tail-call internals, trampolines, and a complete pattern-recognition playbook.
+Start with **Basic** (Topics 1–16) to build rock-solid mental models, visualize call stacks and recursion trees effortlessly, and solve linear, array, list, tree, and divide-and-conquer problems with a repeatable 5-step blueprint. Continue into **Advanced** (Topics 17–44) to master backtracking decision trees, graph/tree DP, recursive descent parsing, memoization-to-DP conversion, tail-call internals, trampolines, and a complete pattern-recognition playbook.
 
 <a id="table-of-contents"></a>
 
@@ -25,9 +25,9 @@ Start with **Basic** (Topics 1–15) to build rock-solid mental models, visualiz
 **Basic**
 
 1. [What Is Recursion & Self-Similarity](#1-what-is-recursion-and-self-similarity)
-2. [The Call Stack & Stack Frames](#2-the-call-stack-and-stack-frames)
-3. [The Leap of Faith Mental Model](#3-the-leap-of-faith-mental-model)
-4. [Four Ways to Visualize Recursion](#4-four-ways-to-visualize-recursion)
+2. [Four Ways to Visualize Recursion](#2-four-ways-to-visualize-recursion)
+3. [The Call Stack & Stack Frames](#3-the-call-stack-and-stack-frames)
+4. [The Leap of Faith Mental Model](#4-the-leap-of-faith-mental-model)
 5. [How to Approach Any Recursion Problem: 5-Step Blueprint](#5-how-to-approach-any-recursion-problem)
 6. [Linear Recursion: Pre-Work vs Post-Work](#6-linear-recursion-pre-vs-post-work)
 7. [Parameterized (Top-Down) vs Functional (Bottom-Up) Recursion](#7-accumulators-and-parameterized-vs-functional-recursion)
@@ -38,38 +38,39 @@ Start with **Basic** (Topics 1–15) to build rock-solid mental models, visualiz
 12. [Recursion on Binary Trees](#12-binary-tree-recursion)
 13. [Divide & Conquer Fundamentals](#13-divide-and-conquer-fundamentals)
 14. [Common Recursion Bugs, Debugging Tips & Tracing Tricks](#14-common-recursion-bugs-and-debugging-tips)
-15. [Basic Recap](#15-basic-recap)
+15. [Classic Recursive Puzzles & Multi-Contract Challenges](#15-classic-recursive-puzzles-and-multi-contract-challenges)
+16. [Basic Recap](#16-basic-recap)
 
 **Advanced**
 
-16. [The Backtracking Mental Model: Choose, Explore, Unchoose](#16-the-backtracking-mental-model)
-17. [Subsets & Include/Exclude Decision Trees](#17-subsets-and-power-set-patterns)
-18. [Combinations & Target-Sum Patterns](#18-combinations-and-target-sum-patterns)
-19. [Permutations: Visited Array vs In-Place Swapping](#19-permutations-and-swapping-trees)
-20. [String Partitioning & Valid Structure Generation](#20-string-partitioning-and-generation)
-21. [Constraint Satisfaction Backtracking: N-Queens & Sudoku](#21-constraint-satisfaction-backtracking)
-22. [Grid & Matrix DFS Recursion](#22-grid-and-matrix-dfs-recursion)
-23. [Advanced Tree Recursion: Multi-Value Returns & Rerooting](#23-tree-dp-and-multi-value-returns)
-24. [Graph Recursion: Cycles, 3-Color DFS & Topological Sort](#24-graph-dfs-cycles-and-topological-sort)
-25. [Advanced Divide & Conquer](#25-divide-and-conquer-advanced)
-26. [Recursive Descent Parsing & AST Evaluation](#26-expression-parsing-and-recursive-descent)
-27. [Mutual, Indirect & Structural Recursion](#27-indirect-mutual-and-structural-recursion)
-28. [Solving Recurrences & The Master Theorem](#28-master-theorem-and-recurrence-solving)
-29. [Overlapping Subproblems: Turning Trees into DAGs](#29-overlapping-subproblems-and-memoization)
-30. [Designing Minimal Recursive State](#30-designing-minimal-recursive-state)
-31. [Knapsack, Interval & Partition Recursion](#31-partition-interval-and-knapsack-recursion)
-32. [Game Theory Recursion: Minimax & Alpha-Beta Pruning](#32-game-theory-and-minimax-recursion)
-33. [Bridging Top-Down Recursion to Bottom-Up DP](#33-converting-memoized-recursion-to-bottom-up-dp)
-34. [Tail Recursion & Tail Call Optimization (TCO)](#34-tail-recursion-and-tco-internals)
-35. [Continuation-Passing Style (CPS) & Trampolines](#35-continuation-passing-style-and-trampolines)
-36. [Systematic Recursion-to-Iteration Conversion](#36-converting-recursion-to-iteration)
-37. [Stack Limits, Memory Overhead & Performance Profiling](#37-stack-limits-memory-overhead-and-performance)
-38. [Functional Recursion: Folds, Unfolds & Fixed-Point Combinators](#38-functional-recursion-patterns)
-39. [Visual Mental Model Gallery: Problem Type to Diagram](#39-visual-mental-model-gallery)
-40. [Practical Tips, Heuristics & Interview Signals](#40-recursion-tips-heuristics-and-interview-signals)
-41. [Recursion Cheat Sheet](#41-recursion-cheat-sheet)
-42. [Pattern-Recognition & Decision Playbook](#42-pattern-recognition-and-decision-playbook)
-43. [Where to Go Next](#43-where-to-go-next)
+17. [The Backtracking Mental Model: Choose, Explore, Unchoose](#17-the-backtracking-mental-model)
+18. [Subsets & Include/Exclude Decision Trees](#18-subsets-and-power-set-patterns)
+19. [Combinations & Target-Sum Patterns](#19-combinations-and-target-sum-patterns)
+20. [Permutations: Visited Array vs In-Place Swapping](#20-permutations-and-swapping-trees)
+21. [String Partitioning & Valid Structure Generation](#21-string-partitioning-and-generation)
+22. [Constraint Satisfaction Backtracking: N-Queens & Sudoku](#22-constraint-satisfaction-backtracking)
+23. [Grid & Matrix DFS Recursion](#23-grid-and-matrix-dfs-recursion)
+24. [Advanced Tree Recursion: Multi-Value Returns & Rerooting](#24-tree-dp-and-multi-value-returns)
+25. [Graph Recursion: Cycles, 3-Color DFS & Topological Sort](#25-graph-dfs-cycles-and-topological-sort)
+26. [Advanced Divide & Conquer](#26-divide-and-conquer-advanced)
+27. [Recursive Descent Parsing & AST Evaluation](#27-expression-parsing-and-recursive-descent)
+28. [Mutual, Indirect & Structural Recursion](#28-indirect-mutual-and-structural-recursion)
+29. [Solving Recurrences & The Master Theorem](#29-master-theorem-and-recurrence-solving)
+30. [Overlapping Subproblems: Turning Trees into DAGs](#30-overlapping-subproblems-and-memoization)
+31. [Designing Minimal Recursive State](#31-designing-minimal-recursive-state)
+32. [Knapsack, Interval & Partition Recursion](#32-partition-interval-and-knapsack-recursion)
+33. [Game Theory Recursion: Minimax & Alpha-Beta Pruning](#33-game-theory-and-minimax-recursion)
+34. [Bridging Top-Down Recursion to Bottom-Up DP](#34-converting-memoized-recursion-to-bottom-up-dp)
+35. [Tail Recursion & Tail Call Optimization (TCO)](#35-tail-recursion-and-tco-internals)
+36. [Continuation-Passing Style (CPS) & Trampolines](#36-continuation-passing-style-and-trampolines)
+37. [Systematic Recursion-to-Iteration Conversion](#37-converting-recursion-to-iteration)
+38. [Stack Limits, Memory Overhead & Performance Profiling](#38-stack-limits-memory-overhead-and-performance)
+39. [Functional Recursion: Folds, Unfolds & Fixed-Point Combinators](#39-functional-recursion-patterns)
+40. [Visual Mental Model Gallery: Problem Type to Diagram](#40-visual-mental-model-gallery)
+41. [Practical Tips, Heuristics & Interview Signals](#41-recursion-tips-heuristics-and-interview-signals)
+42. [Recursion Cheat Sheet](#42-recursion-cheat-sheet)
+43. [Pattern-Recognition & Decision Playbook](#43-pattern-recognition-and-decision-playbook)
+44. [Where to Go Next](#44-where-to-go-next)
 
 ---
 
@@ -77,7 +78,7 @@ Start with **Basic** (Topics 1–15) to build rock-solid mental models, visualiz
 
 ## Basic
 
-Foundational mental models, visual diagrams, the 5-step problem-solving blueprint, linear and branching recursion, and core recursive data structures. After Topic 15 you can reason about any recursive function without getting lost in mental tracing.
+Foundational mental models, visual diagrams, the 5-step problem-solving blueprint, linear and branching recursion, and core recursive data structures. After Topic 16 you can reason about any recursive function without getting lost in mental tracing.
 
 <a id="unit-1"></a>
 
@@ -289,894 +290,100 @@ console.log(sumDigits(4729));  // 22
 
 > **Interactive animation:** `q-sum-digits`
 
-3. Count Occurrences of Target in Arbitrarily Nested Lists (Self-Similar Reduction)
+3. Compute Power x^n Recursively (Simple Linear Multiplication)
 
 ```text
-Given a nested list containing integers and arbitrary sublists, count how many times
-target appears at any depth.
-Example: nested = [1, [2, [1, 3], 1], 4], target = 1 -> 3
+Given a base number x and a non-negative integer exponent n, compute x^n using recursion.
+Example: x = 2, n = 5 -> 32; x = 3, n = 0 -> 1
 ```
 
-#### 1. Self-Similar Element Dispatch
+#### 1. Peel One Multiplication Per Call
 
-Each element is either a smaller nested list (delegate recursively) or a scalar integer (base check against `target`).
+Uses the self-similar identity `x^n = x * x^(n - 1)` with base case `x^0 = 1`, reducing the exponent by `1` on every call.
 
 ```python
-# Approach: Self-Similar Structural Reduction
-# Contract: count_nested(items, target) returns total occurrences of target at any depth.
-def count_nested(items, target):
-    total = 0
-    for elem in items:
-        if isinstance(elem, list):
-            total += count_nested(elem, target)
-        elif elem == target:
-            total += 1
-    return total
-
-
-print(count_nested([1, [2, [1, 3], 1], 4], 1))  # 3
-print(count_nested([[], [[5]], 5], 5))          # 2
-
-# Time Complexity: O(N) - visits every scalar and sublist container once.
-# Space Complexity: O(D) - call stack depth equals maximum nesting depth D.
-```
-
-```javascript
-// Approach: Self-Similar Structural Reduction
-function countNested(items, target) {
-    let total = 0;
-    for (const elem of items) {
-        if (Array.isArray(elem)) total += countNested(elem, target);
-        else if (elem === target) total++;
-    }
-    return total;
-}
-
-console.log(countNested([1, [2, [1, 3], 1], 4], 1));  // 3
-console.log(countNested([[], [[5]], 5], 5));          // 2
-
-// Time Complexity: O(N) - inspects every item once.
-// Space Complexity: O(D) - stack depth equals nesting depth D.
-```
-
-> **Interactive animation:** `q-count-nested`
-
-4. Greatest Common Divisor via Euclidean Algorithm (Strict Progress Invariant)
-
-```text
-Given two non-negative integers a and b (not both zero), return their greatest common divisor.
-Example: a = 48, b = 18 -> 6
-```
-
-#### 1. Euclidean Remainder Reduction
-
-Every recursive call replaces `(a, b)` with `(b, a % b)`. Because `0 <= a % b < b`, the second argument strictly decreases toward the base case `b == 0`, guaranteeing termination in logarithmic steps.
-
-```python
-# Approach: Euclidean Remainder Reduction
-# Contract: gcd(a, b) returns the greatest common divisor of a and b.
-def gcd(a, b):
-    if b == 0:
-        return a
-    return gcd(b, a % b)
-
-
-print(gcd(48, 18))  # 6
-print(gcd(1071, 462))  # 21
-
-# Time Complexity: O(log min(a, b)) - remainder shrinks by at least half every 2 steps.
-# Space Complexity: O(log min(a, b)) - logarithmic call stack depth.
-```
-
-```javascript
-// Approach: Euclidean Remainder Reduction
-function gcd(a, b) {
-    if (b === 0) return a;
-    return gcd(b, a % b);
-}
-
-console.log(gcd(48, 18));    // 6
-console.log(gcd(1071, 462)); // 21
-
-// Time Complexity: O(log min(a, b)) - fast geometric shrinkage via modulo.
-// Space Complexity: O(log min(a, b)) - logarithmic recursion depth.
-```
-
-> **Interactive animation:** `q-euclidean-gcd`
-
----
-
-<a id="2-the-call-stack-and-stack-frames"></a>
-
-## 2. The Call Stack & Stack Frames
-
-### Theory
-
-- **Order** `LIFO (Last In, First Out)` <!-- great -->
-- **Memory** `O(max_depth) stack frames` <!-- ok -->
-- **Failure Mode** `Stack Overflow` <!-- bad -->
-
-Every time a function is called — recursive or not — the runtime pushes a **stack frame** onto the **call stack**. A stack frame is a private scratchpad holding that specific call's parameters, local variables, and the exact instruction address to resume once any inner call finishes.
-
-1. **Two Distinct Phases:** Execution has a **Winding (Descent) phase** where frames are pushed onto the stack until a base case triggers, and an **Unwinding (Ascent) phase** where each frame receives its child's return value, finishes its remaining lines, and pops off the stack.
-2. **Private Local Variables:** Each frame owns its own copy of local variables. Changing `n` in `f(2)` never alters `n` in its paused caller `f(3)`.
-3. **Paused Execution Point:** When `f(3)` calls `f(2)` on line 4, `f(3)` freezes right at line 4. It does not disappear; it waits patiently until `f(2)` returns.
-4. **Why Stack Overflow Happens:** The call stack has a fixed maximum size (around 1,000 frames by default in Python; ~10,000–15,000 frames in V8/Node depending on frame size). Infinite or overly deep recursion exhausts this limit and throws `RecursionError` (Python) or `RangeError: Maximum call stack size exceeded` (JavaScript).
-
-#### Anatomy of Stack Frames During `fact(3)`
-
-```text
-Winding (Pushing frames)           Unwinding (Returning & popping)
-+------------------------+         +------------------------+
-| fact(1): ret 1         |  --->   returns 1 (popped)
-+------------------------+         +------------------------+
-| fact(2): 2 * [waiting] |  --->   2 * 1 = 2 (popped)
-+------------------------+         +------------------------+
-| fact(3): 3 * [waiting] |  --->   3 * 2 = 6 (popped)
-+------------------------+         +------------------------+
-```
-
-> **Analogy** 🎬
->
-> **Picture it — A stack of sticky notes on your desk**
->
-> You are working on task #3, realize you need task #2 first, write task #3's paused status on a sticky note, and place task #2's note directly on top. You only ever work on the **top** note. When the top note finishes, you peel it off, hand its answer to the note underneath, and resume where you left off.
-
-> **Interactive animation:** `rec-call-stack`
-
-```python
-# Trace both winding (push) and unwinding (pop) phases explicitly
-def trace_stack(n):
-    print(f"PUSH  frame n={n}")
-    if n == 1:
-        print(f"BASE  frame n=1 -> returns 1")
+# Approach: Linear Exponent Reduction
+# Goal: Compute x^n by reducing n -> n - 1 until n == 0.
+def power(x, n):
+    # Base case: any number raised to 0 is 1
+    if n == 0:
         return 1
-    sub = trace_stack(n - 1)
-    ans = n + sub
-    print(f"POP   frame n={n} -> received {sub}, returns {ans}")
-    return ans
+    # Recursive step: multiply x by x^(n - 1)
+    return x * power(x, n - 1)
 
 
-print("Result:", trace_stack(3))
-# PUSH  frame n=3
-# PUSH  frame n=2
-# PUSH  frame n=1
-# BASE  frame n=1 -> returns 1
-# POP   frame n=2 -> received 1, returns 3
-# POP   frame n=3 -> received 3, returns 6
-# Result: 6
+print(power(2, 5))  # 32
+print(power(3, 0))  # 1
+
+# Time Complexity: O(N) - makes N recursive calls, O(1) work per call.
+# Space Complexity: O(N) - call stack grows to depth N.
 ```
 
 ```javascript
-// Trace both winding (push) and unwinding (pop) phases explicitly
-function traceStack(n) {
-    console.log(`PUSH  frame n=${n}`);
-    if (n === 1) {
-        console.log("BASE  frame n=1 -> returns 1");
-        return 1;
-    }
-    const sub = traceStack(n - 1);
-    const ans = n + sub;
-    console.log(`POP   frame n=${n} -> received ${sub}, returns ${ans}`);
-    return ans;
+// Approach: Linear Exponent Reduction
+function power(x, n) {
+    if (n === 0) return 1;
+    return x * power(x, n - 1);
 }
 
-console.log("Result:", traceStack(3));
-// PUSH  frame n=3
-// PUSH  frame n=2
-// PUSH  frame n=1
-// BASE  frame n=1 -> returns 1
-// POP   frame n=2 -> received 1, returns 3
-// POP   frame n=3 -> received 3, returns 6
-// Result: 6
+console.log(power(2, 5));  // 32
+console.log(power(3, 0));  // 1
+
+// Time Complexity: O(N) - N recursive calls with O(1) multiplication each.
+// Space Complexity: O(N) - call stack depth is N.
 ```
 
-- **Strength — Automatic state bookmarking.** The call stack remembers every paused variable and return address for you automatically.
-- **Weakness — Fixed depth ceiling.** Deep linear chains (like `N = 100,000` on a skewed linked list) will overflow the call stack even though the algorithm is `O(N)` time.
+> **Interactive animation:** `q-power-simple`
 
-> **Warning**
->
-> A common misconception is that recursion is slow because "functions call themselves". In reality, stack overflow happens because **paused frames stay alive in memory** until the deepest call returns.
-
-### Questions
-
-1. Predict Exact Execution Order Around a Recursive Call
+4. Count Total Digits in a Non-Negative Integer
 
 ```text
-Given countdown_and_up(n), trace what lines execute before vs after the recursive call for n = 3.
-Example: n = 3 -> ["down:3", "down:2", "down:1", "base:0", "up:1", "up:2", "up:3"]
+Given a non-negative integer n, return how many decimal digits it has without converting to a string.
+Example: n = 4729 -> 4; n = 0 -> 1
 ```
 
-#### 1. Recording Winding and Unwinding Phases
+#### 1. Peel One Digit and Add 1
 
-Appends before the recursive call (winding order) and after the recursive call (unwinding order) into a shared log list.
+Single-digit integers (`n < 10`) have exactly `1` digit. Otherwise, drop the rightmost digit via `n // 10` and add `1` to the recursive count.
 
 ```python
-# Approach: Pre-Call and Post-Call Instrumentation
-# Goal: Observe LIFO call-stack symmetry by logging before and after recursion.
-def countdown_and_up(n, log=None):
-    if log is None:
-        log = []
-    if n == 0:
-        log.append("base:0")
-        return log
-    # Runs during winding (frame push)
-    log.append(f"down:{n}")
-    countdown_and_up(n - 1, log)
-    # Runs during unwinding (frame pop, in exact reverse order)
-    log.append(f"up:{n}")
-    return log
+# Approach: Base-10 Digit Peeling
+# Goal: Count digits by dividing by 10 until a single digit remains.
+def count_digits(n):
+    # Base case: any single-digit number (0..9) has 1 digit
+    if n < 10:
+        return 1
+    # Recursive step: 1 for the peeled digit + digits in n // 10
+    return 1 + count_digits(n // 10)
 
 
-print(countdown_and_up(3))
-# ['down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3']
+print(count_digits(0))     # 1
+print(count_digits(4729))  # 4
 
-# Time Complexity: O(N) - visits each frame from N down to 0 once.
-# Space Complexity: O(N) - N + 1 stack frames plus O(N) output list.
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
 ```
 
 ```javascript
-// Approach: Pre-Call and Post-Call Instrumentation
-function countdownAndUp(n, log = []) {
-    if (n === 0) {
-        log.push("base:0");
-        return log;
-    }
-    log.push(`down:${n}`);
-    countdownAndUp(n - 1, log);
-    log.push(`up:${n}`);
-    return log;
+// Approach: Base-10 Digit Peeling
+function countDigits(n) {
+    if (n < 10) return 1;
+    return 1 + countDigits(Math.floor(n / 10));
 }
 
-console.log(countdownAndUp(3));
-// [ 'down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3' ]
+console.log(countDigits(0));     // 1
+console.log(countDigits(4729));  // 4
 
-// Time Complexity: O(N) - linear number of frames.
-// Space Complexity: O(N) - call stack depth N + 1.
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
 ```
 
-> **Interactive animation:** `q-call-order-mirror`
-
-2. Measure Maximum Stack Depth Reached by a Recursive Function
-
-```text
-Given a nested list containing integers and sublists, compute its maximum nesting depth.
-An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.
-```
-
-#### 1. Recursive Depth Tracking
-
-Each frame asks every nested sublist for its depth, takes the maximum, and adds `1` for the current list level.
-
-```python
-# Approach: Structural Depth Recursion
-# Goal: Return 1 + max depth among all nested list elements.
-def max_nesting_depth(items):
-    best_child = 0
-    for elem in items:
-        if isinstance(elem, list):
-            best_child = max(best_child, max_nesting_depth(elem))
-    # Add 1 for the current list container itself
-    return 1 + best_child
-
-
-print(max_nesting_depth([]))                # 1
-print(max_nesting_depth([1, [2, [3]], 4]))  # 3
-
-# Time Complexity: O(N) - inspects every element and sublist container once.
-# Space Complexity: O(D) - call stack reaches maximum nesting depth D.
-```
-
-```javascript
-// Approach: Structural Depth Recursion
-function maxNestingDepth(items) {
-    let bestChild = 0;
-    for (const elem of items) {
-        if (Array.isArray(elem)) {
-            bestChild = Math.max(bestChild, maxNestingDepth(elem));
-        }
-    }
-    return 1 + bestChild;
-}
-
-console.log(maxNestingDepth([]));                // 1
-console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
-
-// Time Complexity: O(N) - visits each item and nested array once.
-// Space Complexity: O(D) - stack depth equals max nesting depth D.
-```
-
-> **Interactive animation:** `q-nested-depth`
-
-3. Verify Private Local Variable Isolation Across Stacked Frames
-
-```text
-Demonstrate that reassigning a local variable `x` inside a child frame does NOT overwrite
-`x` inside its paused parent frame when control returns upward.
-Example: isolate_trace(3) -> ["enter:3", "enter:2", "enter:1", "exit:1", "exit:2", "exit:3"]
-```
-
-#### 1. Per-Frame Local Copy Proof
-
-Mutates a local variable `local_tag` inside every call and logs it before and after recursing, proving each stack frame preserves its own private bindings.
-
-```python
-# Approach: Per-Frame Local Variable Isolation Demo
-# Goal: Confirm paused parent frames retain their own local values after child calls return.
-def isolate_trace(n, log=None):
-    if log is None:
-        log = []
-    local_val = n * 10  # Private to THIS stack frame only
-    log.append(f"enter:{local_val}")
-    if n > 1:
-        isolate_trace(n - 1, log)
-    # local_val here is STILL n * 10 — completely untouched by deeper frames!
-    log.append(f"exit:{local_val}")
-    return log
-
-
-print(isolate_trace(3))
-# ['enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30']
-
-# Time Complexity: O(N) - N frames pushed and popped.
-# Space Complexity: O(N) - N private frame bindings alive at peak depth.
-```
-
-```javascript
-// Approach: Per-Frame Local Variable Isolation Demo
-function isolateTrace(n, log = []) {
-    const localVal = n * 10;
-    log.push(`enter:${localVal}`);
-    if (n > 1) isolateTrace(n - 1, log);
-    log.push(`exit:${localVal}`);
-    return log;
-}
-
-console.log(isolateTrace(3));
-// [ 'enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30' ]
-
-// Time Complexity: O(N) - visits N frames.
-// Space Complexity: O(N) - N private lexical scopes on the call stack.
-```
-
-> **Interactive animation:** `q-frame-isolation`
-
-4. Safe Depth-Bounded Recursive Folder Size Sum (Preventing Stack Overflow)
-
-```text
-Given a nested dictionary representing a folder tree (integers = file sizes, dicts = subfolders),
-compute total size while raising a clear ValueError if nesting exceeds max_depth.
-Example: {"a": 10, "sub": {"b": 20}}, max_depth = 3 -> 30
-```
-
-#### 1. Depth-Guarded Structural Sum
-
-Tracks `depth` downward and fails fast with a controlled error before OS/runtime stack overflow can ever happen.
-
-```python
-# Approach: Depth-Guarded Tree Aggregation
-# Contract: folder_size(node, depth, max_depth) sums file sizes safely up to max_depth.
-def folder_size(node, depth=0, max_depth=3):
-    if depth > max_depth:
-        raise ValueError(f"Nesting exceeded max_depth={max_depth}")
-    if isinstance(node, int):
-        return node
-    return sum(folder_size(child, depth + 1, max_depth) for child in node.values())
-
-
-fs = {"readme": 10, "src": {"main": 25, "util": {"math": 15}}}
-print(folder_size(fs, max_depth=4))  # 50
-try:
-    folder_size(fs, max_depth=1)
-except ValueError as err:
-    print(err)  # Nesting exceeded max_depth=1
-
-# Time Complexity: O(N) - visits every file and folder up to max_depth.
-# Space Complexity: O(min(D, max_depth)) - strictly capped call stack height.
-```
-
-```javascript
-// Approach: Depth-Guarded Tree Aggregation
-function folderSize(node, depth = 0, maxDepth = 3) {
-    if (depth > maxDepth) {
-        throw new Error(`Nesting exceeded maxDepth=${maxDepth}`);
-    }
-    if (typeof node === "number") return node;
-    let total = 0;
-    for (const child of Object.values(node)) {
-        total += folderSize(child, depth + 1, maxDepth);
-    }
-    return total;
-}
-
-const fs = { readme: 10, src: { main: 25, util: { math: 15 } } };
-console.log(folderSize(fs, 0, 4));  // 50
-try {
-    folderSize(fs, 0, 1);
-} catch (err) {
-    console.log(err.message);  // Nesting exceeded maxDepth=1
-}
-
-// Time Complexity: O(N) - sums all entries within safe depth.
-// Space Complexity: O(min(D, maxDepth)) - bounded stack depth.
-```
-
-> **Interactive animation:** `q-depth-guard-overflow`
-
+> **Interactive animation:** `q-count-digits`
 ---
 
-<a id="3-the-leap-of-faith-mental-model"></a>
+<a id="2-four-ways-to-visualize-recursion"></a>
 
-## 3. The Leap of Faith Mental Model
-
-### Theory
-
-- **Core Rule** `Trust the smaller call` <!-- great -->
-- **Anti-Pattern** `Unrolling every nested call` <!-- bad -->
-- **Math Twin** `Strong Induction` <!-- good -->
-- **Design Scope** `1 Layer Only` <!-- great -->
-
-The #1 reason beginners get stuck on recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Human working memory holds only 4–7 items at once, so tracing a branching recursion tree collapses immediately. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write an airtight **contract** for what the function returns, treat any strictly smaller recursive call as an already-working **black box**, and spend 100% of their brainpower on **only the current layer**.
-
-1. **Pillar 1 — State an Airtight Function Contract (Input → Output Promise):** Write one crisp sentence defining what `solve(input)` promises to return (and its exact base convention), before touching any code.
-2. **Pillar 2 — Treat Smaller Calls as a Trusted Black Box (The Hypothesis):** Pretend a senior teammate already implemented `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours — **never peek inside**.
-3. **Pillar 3 — Bridge ONLY the Current Layer (The Inductive Step):** Using only the current element(s) and the trusted answer(s) returned by `solve(smaller)`, assemble the answer for `input`.
-4. **Pillar 4 — Anchor the Base Case & Strict Shrinkage (Why Induction Holds):** Verify that the smallest input returns directly without recursing, and that every recursive call strictly shrinks the problem size toward that base case.
-
-#### Pillar 1 Deep Dive — State an Airtight Function Contract (Input → Output Promise)
-
-Every Leap of Faith stands or falls on how precisely you define your function's promise. A vague contract creates off-by-one bugs; an airtight contract practically writes the code for you.
-
-1. **Name the exact inputs and return value in one sentence:** Say *"returns the number of nodes on the longest root-to-leaf path from `node`"*, NOT *"finds tree height"* (which leaves empty-tree = `0` vs `-1` ambiguous!).
-2. **Lock down edge-case conventions upfront:** Explicitly state what happens for empty inputs (`None`, `[]`, `""`, `n == 0`) — for example, *"empty tree has height `0`"* vs *"empty tree has height `-1` (edge count)"*.
-3. **Decide Pure Return vs In-Place Mutation:** Clarify whether `solve(x)` returns a **new value** (like `reverse(s)` returning `"tac"`) or mutates a shared container / pointer structure in place (like `reverse_list(head)` rewiring `.next` pointers and returning the new head).
-4. **Keep the contract identical at every level:** Your function cannot promise one meaning at the root call and a slightly different meaning on recursive calls — if you need extra tracking state (like `min_val, max_val` or `index`), define a clean helper function with its own airtight contract!
-
-```text
-Vague vs Airtight Contracts — Spot the Difference:
-
-  VAGUE CONTRACT (causes bugs!)             AIRTIGHT CONTRACT (writes code for you!)
-  ---------------------------------------   ------------------------------------------------------
-  "height(node) finds the height"           "height(node) returns node-count on longest path from
-   -> Empty node: 0 or -1?                   node to a leaf; height(None) = 0."
-   -> Leaf node: 0 or 1?                     -> Immediately forces: Leaf = 1 + max(0, 0) = 1!
-
-  "reverse(head) reverses the list"         "reverse(head) reverses head..tail in place and
-   -> What does it return?                   returns the NEW head pointer (original tail), while
-   -> What is head.next afterward?           leaving head as the new tail with head.next = None."
-```
-
-> **Interactive animation:** `rec-lof-contract`
-
-#### Pillar 2 Deep Dive — Treat Smaller Calls as a Trusted Black Box (The Hypothesis)
-
-Once your contract is written, put an **opaque wall** around every recursive call. Your job during design is NOT to act like a CPU simulator — your job is to act like an architect calling a verified library function.
-
-1. **Why unrolling fails (`O(2^N)` vs `O(1)` brain load):** If you trace `hanoi(4)` -> `hanoi(3)` -> `hanoi(2)` -> `hanoi(1)`, your head fills with 15 frames and you lose track of which peg is `src` vs `aux`. Treating `hanoi(n - 1)` as one opaque black box collapses all `2^N - 1` moves into **one trusted step**.
-2. **Draw a literal sealed box on paper:** Label the box with the smaller call (`merge_sort([8, 3])`) and write its promised output underneath (`[3, 8]`) without ever asking *how* the box sorted it.
-3. **The Only Entrance Ticket — Strictly Smaller Input:** You are legally allowed to trust the black box **ONLY** if the argument you pass into it is strictly closer to the base case (`n - 1`, `n // 2`, `head.next`, `node.left`). Passing the same size (`f(n)`) is circular reasoning and causes infinite recursion!
-4. **Separate DESIGN time from DEBUG time:** Use **Black-Box Trust** while *writing* the code; switch to **Call Stack Boxes (Lens 1)** on `N = 2` or `N = 3` *only* if a test fails and you need to debug.
-
-```text
-Unrolling Trap vs Black-Box Trust on merge_sort([8, 3, 5, 1]):
-
-  UNROLLING TRAP (Brain Overload!)          BLACK-BOX TRUST (1-Level Clarity!)
-  merge_sort([8, 3, 5, 1])                  Input: [8, 3, 5, 1]
-   |- merge_sort([8, 3])                      |--> [ BLACK BOX: merge_sort([8, 3]) ] ==> [3, 8]
-   |   |- merge_sort([8]) -> [8]              |--> [ BLACK BOX: merge_sort([5, 1]) ] ==> [1, 5]
-   |   |- merge_sort([3]) -> [3]              |
-   |   `- merge([8],[3]) -> [3,8]             +--> Your ONLY job: merge([3, 8], [1, 5])
-   |- merge_sort([5, 1])                                       ==> [1, 3, 5, 8]!
-   |   |- ... (cognitive overflow!)
-```
-
-> **Interactive animation:** `rec-lof-blackbox`
-
-#### Pillar 3 Deep Dive — Bridge ONLY the Current Layer (The Inductive Step)
-
-With the trusted black-box output(s) sitting right in front of you, write the tiny glue code that connects the current layer to those answers. Almost every recursion problem uses one of **three classic bridge shapes**:
-
-1. **Shape A — Peel-1 & Combine (Linear Structures):** Peel off `arr[0]` or `head`, trust `solve(rest)`, and attach the peeled item before or after the returned answer (e.g., `sum(arr) = arr[0] + sum(arr[1:])`, `rev(s) = rev(s[1:]) + s[0]`).
-2. **Shape B — Fan-Out & Aggregate (Trees & Divide-and-Conquer):** Trust both sub-calls `left_ans = solve(node.left)` and `right_ans = solve(node.right)`, then aggregate them with the current node (`1 + max(left_ans, right_ans)` for height; `merge(left_sorted, right_sorted)` for Merge Sort).
-3. **Shape C — Multi-Step Delegation (Tower of Hanoi & Complex Rewiring):** Delegate a smaller sub-goal to clear the way, perform **your single manual action**, then delegate a second smaller sub-goal to finish the job.
-4. **Never micromanage what the child already returned:** If `reverse_list(head.next)` already reversed `2 -> 3 -> 4` into `4 -> 3 -> 2` (with `head.next` pointing to `2`), your ONLY job is two lines: `head.next.next = head` and `head.next = None`!
-
-```text
-Applying the 1-Layer Bridge to Two Classic Problems:
-
-  1. Tower of Hanoi: hanoi(n, src, aux, dst)
-     Step A (Trust):  hanoi(n - 1, src, dst, aux)  -> moves top (n - 1) disks safely onto aux
-     Step B (Manual): Move single Disk n directly  -> src -> dst
-     Step C (Trust):  hanoi(n - 1, aux, src, dst)  -> moves (n - 1) disks from aux onto Disk n
-     Base Case: n == 0 -> do nothing! (You NEVER trace how n - 1 disks move!)
-
-  2. Binary Tree Height: tree_height(node)
-     Step A (Trust):  left_h  = tree_height(node.left)   -> exact height of left subtree
-     Step B (Trust):  right_h = tree_height(node.right)  -> exact height of right subtree
-     Step C (Bridge): return 1 + max(left_h, right_h)    -> add current node (+1)
-     Base Case: node is None -> return 0!
-```
-
-> **Interactive animation:** `rec-lof-bridge`
-
-#### Pillar 4 Deep Dive — Anchor the Base Case & Prove Strong Induction
-
-New learners often worry: *"Isn't assuming my own function works cheating — like circular logic?"* It is **NOT** circular — it is **Strong Mathematical Induction** running on a computer!
-
-1. **Domino 0 (The Base Case):** You prove by direct inspection that the smallest input (`n = 0` or `node is None`) returns the exact right answer **without making any recursive call**. Domino 0 definitely falls.
-2. **The Domino Rule (Your Inductive Bridge):** Your 1-layer bridge proves: *"IF the function is right for every size `< k`, THEN it is guaranteed right for size `k`."*
-3. **Why it is NOT circular:** Size `k` only depends on strictly smaller sizes (`k - 1`, `k // 2`, children of smaller height). Because natural numbers cannot decrease forever (the **Well-Ordering Principle**), every chain of dependencies MUST hit Domino 0 in finitely many steps!
-4. **The Chain Reaction:** Since Domino 0 is proven true -> Domino 1 is forced true -> Domino 2 is forced true -> ... -> Domino 10,000 is mathematically guaranteed true without ever tracing it!
-
-```text
-Strong Induction Domino Chain (Why the Leap of Faith Is Mathematically Airtight):
-
-  [ n = 0 ] ===> [ n = 1 ] ===> [ n = 2 ] ===> [ n = 3 ] ===> ... ===> [ n = N ]
-   BASE CASE      calls n=0      calls n=1      calls n=2               calls n=N-1
-   (Direct        (n=0 is        (n=1 is        (n=2 is                 (proven true
-    truth!)        proven!)       proven!)       proven!)                by chain!)
-
-  Two guarantees required:
-    1. Base Case is directly true (Domino 0 falls).
-    2. Every call strictly shrinks size AND bridges smaller -> current (Domino k-1 knocks k).
-```
-
-> **Interactive animation:** `rec-lof-induction`
-
-#### The Leap of Faith Design vs Debug Loop
-
-Know exactly when to **trust the black box** and when to **open the hood**:
-
-```mermaid
-flowchart TD
-    S["Start Recursion Problem"] --> C["Pillar 1: Write Airtight<br/>1-Sentence Contract"]:::hl
-    C --> B["Pillar 2 & 3: Trust f(smaller)<br/>& Write 1-Layer Bridge"]:::good
-    B --> A["Pillar 4: Anchor Base Case<br/>& Check Strict Shrinkage"]:::good
-    A --> T{"Run on N=0, N=1,<br/>and N=3 — Passes?"}
-    T -->|Yes| D["Done! Induction Guarantees<br/>Correctness for All N"]:::good
-    T -->|No| X["Switch to Debug Mode:<br/>Trace N=2 with Call Stack Boxes"]:::bad
-    X --> F["Find Which Pillar Broke<br/>(Contract / Bridge / Base)"]:::hl
-    F --> B
-```
-
-```text
-All 4 Pillars Side-by-Side Across 3 Classic Problems:
-1. Tower of Hanoi            2. Binary Tree Height         3. Reverse Linked List
-   Contract: Move n disks       Contract: Longest node-       Contract: Reverse list,
-    src->dst using aux.          count from node (None->0).    return new head pointer.
-   Black Box: hanoi(n-1)        Black Box: h(left), h(right)  Black Box: rev(head.next)
-   1-Layer Bridge:              1-Layer Bridge:               1-Layer Bridge:
-    move(n-1)->aux, Disk n,      return 1 + max(L, R)          head.next.next = head
-    move(n-1)->dst                                             head.next = None
-   Base: n == 0 -> return       Base: node is None -> 0       Base: !head or !head.next
-```
-
-#### 4 Ways People Accidentally Break the Leap of Faith
-
-1. **Shifting the Contract Mid-Function:** Returning an `int` in the base case (`0`) but forgetting a `return` statement in the recursive branch (returning `None`) breaks the contract for the caller waiting above.
-2. **Violating Strict Shrinkage (Circular Faith):** Calling `solve(n)` or `solve(mid, right)` where `mid == left` passes the *same* problem size into the black box — Domino `k` now depends on Domino `k`, causing `RecursionError`.
-3. **Corrupting Input Before Delegating:** Mutating a linked-list pointer (`head.next = prev`) or array before calling `solve(head.next)` destroys the smaller subproblem before the black box even sees it!
-4. **Micromanaging Two Levels Down:** Writing special cases like `if node.left and node.left.left:` instead of trusting `solve(node.left)` duplicates logic, explodes edge cases, and defeats the entire mental model.
-
-> **Analogy** 🎬
->
-> **Picture it — Delegating to an expert assistant**
->
-> Imagine you are a manager asked to sort 100 invoices. Instead of sorting all 100 yourself, you hand 50 to Assistant A and 50 to Assistant B, trust that each hands back a perfectly sorted pile, and spend your only energy merging two sorted piles. You never peek over their shoulders to watch how they hired their own assistants.
-
-> **Interactive animation:** `rec-leap-of-faith`
-
-```python
-# Example 1: Tower of Hanoi solved purely via the Leap of Faith
-def hanoi(n, src, aux, dst, moves=None):
-    if moves is None:
-        moves = []
-    # Pillar 4 (Base case): 0 disks require 0 moves
-    if n == 0:
-        return moves
-    # Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
-    hanoi(n - 1, src, dst, aux, moves)
-    # Pillar 3 (Bridge): move the single largest disk directly to destination
-    moves.append(f"Disk {n}: {src} -> {dst}")
-    # Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
-    hanoi(n - 1, aux, src, dst, moves)
-    return moves
-
-
-# Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
-# Pillar 1 (Contract): returns longest root-to-leaf node count; None -> 0.
-class Node:
-    def __init__(self, val, left=None, right=None):
-        self.val, self.left, self.right = val, left, right
-
-
-def tree_height(node):
-    if node is None:
-        return 0
-    left_h = tree_height(node.left)    # Trust black box on left subtree
-    right_h = tree_height(node.right)  # Trust black box on right subtree
-    return 1 + max(left_h, right_h)    # Bridge ONLY the current root
-
-
-print("Hanoi(3) moves:", len(hanoi(3, "A", "B", "C")))  # Hanoi(3) moves: 7
-for step in hanoi(3, "A", "B", "C"):
-    print(step)
-# Disk 1: A -> C
-# Disk 2: A -> B
-# Disk 1: C -> B
-# Disk 3: A -> C
-# Disk 1: B -> A
-# Disk 2: B -> C
-# Disk 1: A -> C
-
-root = Node(10, Node(5, Node(2)), Node(20))
-print("Tree height:", tree_height(root))  # Tree height: 3
-```
-
-```javascript
-// Example 1: Tower of Hanoi solved purely via the Leap of Faith
-function hanoi(n, src, aux, dst, moves = []) {
-    // Pillar 4 (Base case): 0 disks require 0 moves
-    if (n === 0) return moves;
-    // Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
-    hanoi(n - 1, src, dst, aux, moves);
-    // Pillar 3 (Bridge): move the single largest disk directly to destination
-    moves.push(`Disk ${n}: ${src} -> ${dst}`);
-    // Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
-    hanoi(n - 1, aux, src, dst, moves);
-    return moves;
-}
-
-// Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
-// Pillar 1 (Contract): returns longest root-to-leaf node count; null -> 0.
-class Node {
-    constructor(val, left = null, right = null) {
-        this.val = val;
-        this.left = left;
-        this.right = right;
-    }
-}
-
-function treeHeight(node) {
-    if (node === null) return 0;
-    const leftH = treeHeight(node.left);   // Trust black box on left subtree
-    const rightH = treeHeight(node.right); // Trust black box on right subtree
-    return 1 + Math.max(leftH, rightH);    // Bridge ONLY the current root
-}
-
-console.log("Hanoi(3) moves:", hanoi(3, "A", "B", "C").length);  // Hanoi(3) moves: 7
-for (const step of hanoi(3, "A", "B", "C")) {
-    console.log(step);
-}
-// Disk 1: A -> C
-// Disk 2: A -> B
-// Disk 1: C -> B
-// Disk 3: A -> C
-// Disk 1: B -> A
-// Disk 2: B -> C
-// Disk 1: A -> C
-
-const root = new Node(10, new Node(5, new Node(2)), new Node(20));
-console.log("Tree height:", treeHeight(root));  // Tree height: 3
-```
-
-- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame and one clear contract instead of trying to juggle `2^n` frames at once.
-- **Weakness — Requires an airtight contract.** If you are vague about what your function returns (for example, forgetting whether an empty tree has height `0` or `-1`), the leap of faith silently builds on a broken assumption.
-
-> **Key idea**
->
-> The Leap of Faith is not blind guessing — it is **Strong Mathematical Induction**: an airtight **Contract**, a **Black-Box Hypothesis** on strictly smaller inputs, a **1-Layer Bridge**, and a directly verified **Base Case** together prove correctness for every `N`.
-
-> **Tip**
->
-> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay strictly at the one-level Leap of Faith.
-
-### Questions
-
-1. Tower of Hanoi — Minimum Moves & Sequence
-
-```text
-Move n disks stacked in increasing size from peg A to peg C using helper peg B.
-Rules: move one disk at a time, and never place a larger disk on top of a smaller disk.
-Example: n = 2 -> ["Disk 1: A -> B", "Disk 2: A -> C", "Disk 1: B -> C"]
-```
-
-#### 1. Leap-of-Faith Three-Step Recurrence
-
-Delegates moving `n - 1` disks twice and performs one direct move for disk `n`. Total moves equal `2^n - 1`.
-
-```python
-# Approach: Recursive Leap of Faith (Tower of Hanoi)
-# Contract: Move n disks from src to dst using aux, appending each move.
-def solve_hanoi(n, src="A", aux="B", dst="C"):
-    moves = []
-
-    def move(k, s, a, d):
-        if k == 0:
-            return
-        move(k - 1, s, d, a)
-        moves.append(f"{s}->{d}")
-        move(k - 1, a, s, d)
-
-    move(n, src, aux, dst)
-    return moves
-
-
-print(solve_hanoi(2))  # ['A->B', 'A->C', 'B->C']
-print(len(solve_hanoi(4)))  # 15
-
-# Time Complexity: O(2^N) - satisfies T(N) = 2*T(N - 1) + 1 = 2^N - 1.
-# Space Complexity: O(N) - call stack depth is N (excluding output list).
-```
-
-```javascript
-// Approach: Recursive Leap of Faith (Tower of Hanoi)
-function solveHanoi(n, src = "A", aux = "B", dst = "C") {
-    const moves = [];
-    function move(k, s, a, d) {
-        if (k === 0) return;
-        move(k - 1, s, d, a);
-        moves.push(`${s}->${d}`);
-        move(k - 1, a, s, d);
-    }
-    move(n, src, aux, dst);
-    return moves;
-}
-
-console.log(solveHanoi(2));        // [ 'A->B', 'A->C', 'B->C' ]
-console.log(solveHanoi(4).length); // 15
-
-// Time Complexity: O(2^N) - 2^N - 1 total moves.
-// Space Complexity: O(N) - maximum recursion depth is N.
-```
-
-> **Interactive animation:** `q-tower-of-hanoi`
-
-2. Reverse a Stack Using Only Recursion (No Extra Data Structures)
-
-```text
-Given a stack (Python list / JS array where the end is the top), reverse its elements in-place
-using only push/pop operations and recursion — no auxiliary arrays or loops.
-Example: [1, 2, 3, 4] (4 on top) -> [4, 3, 2, 1] (1 on top)
-```
-
-#### 1. Two-Level Leap of Faith (Reverse + Insert at Bottom)
-
-Pop the top element, trust `reverse_stack` to reverse the remaining `N - 1` elements, then trust a helper `insert_at_bottom` to place the popped element underneath the reversed stack.
-
-```python
-# Approach: Nested Leap of Faith (Helper Contract + Main Contract)
-# Helper Contract: insert_at_bottom(stack, val) places val at index 0.
-def insert_at_bottom(stack, val):
-    if not stack:
-        stack.append(val)
-        return
-    top = stack.pop()
-    insert_at_bottom(stack, val)
-    stack.append(top)
-
-
-# Main Contract: reverse_stack(stack) reverses stack in-place.
-def reverse_stack(stack):
-    if len(stack) <= 1:
-        return
-    top = stack.pop()
-    # Trust reverse_stack on the smaller stack of size N - 1
-    reverse_stack(stack)
-    # Put the original top at the very bottom
-    insert_at_bottom(stack, top)
-
-
-s = [1, 2, 3, 4]
-reverse_stack(s)
-print(s)  # [4, 3, 2, 1]
-
-# Time Complexity: O(N^2) - N calls to insert_at_bottom, taking O(N) each.
-# Space Complexity: O(N) - call stack reaches depth N.
-```
-
-```javascript
-// Approach: Nested Leap of Faith (Helper Contract + Main Contract)
-function insertAtBottom(stack, val) {
-    if (stack.length === 0) {
-        stack.push(val);
-        return;
-    }
-    const top = stack.pop();
-    insertAtBottom(stack, val);
-    stack.push(top);
-}
-
-function reverseStack(stack) {
-    if (stack.length <= 1) return;
-    const top = stack.pop();
-    reverseStack(stack);
-    insertAtBottom(stack, top);
-}
-
-const s = [1, 2, 3, 4];
-reverseStack(s);
-console.log(s);  // [ 4, 3, 2, 1 ]
-
-// Time Complexity: O(N^2) - each of N frames calls O(N) insertAtBottom.
-// Space Complexity: O(N) - call stack holds up to N paused elements.
-```
-
-> **Interactive animation:** `q-reverse-stack`
-
-3. Sort a Stack Recursively Using Only Push/Pop (Multi-Contract Leap of Faith)
-
-```text
-Given an unsorted stack (end = top), sort it in ascending order (largest on top) using
-only push/pop and recursion — no loops or auxiliary arrays.
-Example: [3, 1, 4, 2] -> [1, 2, 3, 4]
-```
-
-#### 1. Recursive Sort + Sorted-Insert Helper
-
-Pop `top`, trust `sort_stack` to sort the remaining `N - 1` items, and trust `insert_sorted` to slide `top` into its exact sorted slot.
-
-```python
-# Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
-def insert_sorted(stack, val):
-    if not stack or stack[-1] <= val:
-        stack.append(val)
-        return
-    higher = stack.pop()
-    insert_sorted(stack, val)
-    stack.append(higher)
-
-
-def sort_stack(stack):
-    if len(stack) <= 1:
-        return
-    top = stack.pop()
-    sort_stack(stack)           # Leap of faith: remaining N - 1 items are now sorted
-    insert_sorted(stack, top)   # Place popped element in sorted position
-
-
-stk = [3, 1, 4, 2]
-sort_stack(stk)
-print(stk)  # [1, 2, 3, 4]
-
-# Time Complexity: O(N^2) - N calls to O(N) insert_sorted.
-# Space Complexity: O(N) - call stack holds up to N popped values.
-```
-
-```javascript
-// Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
-function insertSorted(stack, val) {
-    if (stack.length === 0 || stack[stack.length - 1] <= val) {
-        stack.push(val);
-        return;
-    }
-    const higher = stack.pop();
-    insertSorted(stack, val);
-    stack.push(higher);
-}
-
-function sortStack(stack) {
-    if (stack.length <= 1) return;
-    const top = stack.pop();
-    sortStack(stack);
-    insertSorted(stack, top);
-}
-
-const stk = [3, 1, 4, 2];
-sortStack(stk);
-console.log(stk);  // [ 1, 2, 3, 4 ]
-
-// Time Complexity: O(N^2) - insertion sort behavior over stack frames.
-// Space Complexity: O(N) - stack depth N.
-```
-
-> **Interactive animation:** `q-sort-stack-leap`
-
----
-
-<a id="4-four-ways-to-visualize-recursion"></a>
-
-## 4. Four Ways to Visualize Recursion
+## 2. Four Ways to Visualize Recursion
 
 ### Theory
 
@@ -2813,6 +2020,757 @@ Box-Reduction (IBH) Diagram — reverse("hello") -> "olleh":
 
 ---
 
+<a id="3-the-call-stack-and-stack-frames"></a>
+
+## 3. The Call Stack & Stack Frames
+
+### Theory
+
+- **Order** `LIFO (Last In, First Out)` <!-- great -->
+- **Memory** `O(max_depth) stack frames` <!-- ok -->
+- **Failure Mode** `Stack Overflow` <!-- bad -->
+
+Every time a function is called — recursive or not — the runtime pushes a **stack frame** onto the **call stack**. A stack frame is a private scratchpad holding that specific call's parameters, local variables, and the exact instruction address to resume once any inner call finishes.
+
+1. **Two Distinct Phases:** Execution has a **Winding (Descent) phase** where frames are pushed onto the stack until a base case triggers, and an **Unwinding (Ascent) phase** where each frame receives its child's return value, finishes its remaining lines, and pops off the stack.
+2. **Private Local Variables:** Each frame owns its own copy of local variables. Changing `n` in `f(2)` never alters `n` in its paused caller `f(3)`.
+3. **Paused Execution Point:** When `f(3)` calls `f(2)` on line 4, `f(3)` freezes right at line 4. It does not disappear; it waits patiently until `f(2)` returns.
+4. **Why Stack Overflow Happens:** The call stack has a fixed maximum size (around 1,000 frames by default in Python; ~10,000–15,000 frames in V8/Node depending on frame size). Infinite or overly deep recursion exhausts this limit and throws `RecursionError` (Python) or `RangeError: Maximum call stack size exceeded` (JavaScript).
+
+#### Anatomy of Stack Frames During `fact(3)`
+
+```text
+Winding (Pushing frames)           Unwinding (Returning & popping)
++------------------------+         +------------------------+
+| fact(1): ret 1         |  --->   returns 1 (popped)
++------------------------+         +------------------------+
+| fact(2): 2 * [waiting] |  --->   2 * 1 = 2 (popped)
++------------------------+         +------------------------+
+| fact(3): 3 * [waiting] |  --->   3 * 2 = 6 (popped)
++------------------------+         +------------------------+
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — A stack of sticky notes on your desk**
+>
+> You are working on task #3, realize you need task #2 first, write task #3's paused status on a sticky note, and place task #2's note directly on top. You only ever work on the **top** note. When the top note finishes, you peel it off, hand its answer to the note underneath, and resume where you left off.
+
+> **Interactive animation:** `rec-call-stack`
+
+```python
+# Trace both winding (push) and unwinding (pop) phases explicitly
+def trace_stack(n):
+    print(f"PUSH  frame n={n}")
+    if n == 1:
+        print(f"BASE  frame n=1 -> returns 1")
+        return 1
+    sub = trace_stack(n - 1)
+    ans = n + sub
+    print(f"POP   frame n={n} -> received {sub}, returns {ans}")
+    return ans
+
+
+print("Result:", trace_stack(3))
+# PUSH  frame n=3
+# PUSH  frame n=2
+# PUSH  frame n=1
+# BASE  frame n=1 -> returns 1
+# POP   frame n=2 -> received 1, returns 3
+# POP   frame n=3 -> received 3, returns 6
+# Result: 6
+```
+
+```javascript
+// Trace both winding (push) and unwinding (pop) phases explicitly
+function traceStack(n) {
+    console.log(`PUSH  frame n=${n}`);
+    if (n === 1) {
+        console.log("BASE  frame n=1 -> returns 1");
+        return 1;
+    }
+    const sub = traceStack(n - 1);
+    const ans = n + sub;
+    console.log(`POP   frame n=${n} -> received ${sub}, returns ${ans}`);
+    return ans;
+}
+
+console.log("Result:", traceStack(3));
+// PUSH  frame n=3
+// PUSH  frame n=2
+// PUSH  frame n=1
+// BASE  frame n=1 -> returns 1
+// POP   frame n=2 -> received 1, returns 3
+// POP   frame n=3 -> received 3, returns 6
+// Result: 6
+```
+
+- **Strength — Automatic state bookmarking.** The call stack remembers every paused variable and return address for you automatically.
+- **Weakness — Fixed depth ceiling.** Deep linear chains (like `N = 100,000` on a skewed linked list) will overflow the call stack even though the algorithm is `O(N)` time.
+
+> **Warning**
+>
+> A common misconception is that recursion is slow because "functions call themselves". In reality, stack overflow happens because **paused frames stay alive in memory** until the deepest call returns.
+
+### Questions
+
+1. Predict Exact Execution Order Around a Recursive Call
+
+```text
+Given countdown_and_up(n), trace what lines execute before vs after the recursive call for n = 3.
+Example: n = 3 -> ["down:3", "down:2", "down:1", "base:0", "up:1", "up:2", "up:3"]
+```
+
+#### 1. Recording Winding and Unwinding Phases
+
+Appends before the recursive call (winding order) and after the recursive call (unwinding order) into a shared log list.
+
+```python
+# Approach: Pre-Call and Post-Call Instrumentation
+# Goal: Observe LIFO call-stack symmetry by logging before and after recursion.
+def countdown_and_up(n, log=None):
+    if log is None:
+        log = []
+    if n == 0:
+        log.append("base:0")
+        return log
+    # Runs during winding (frame push)
+    log.append(f"down:{n}")
+    countdown_and_up(n - 1, log)
+    # Runs during unwinding (frame pop, in exact reverse order)
+    log.append(f"up:{n}")
+    return log
+
+
+print(countdown_and_up(3))
+# ['down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3']
+
+# Time Complexity: O(N) - visits each frame from N down to 0 once.
+# Space Complexity: O(N) - N + 1 stack frames plus O(N) output list.
+```
+
+```javascript
+// Approach: Pre-Call and Post-Call Instrumentation
+function countdownAndUp(n, log = []) {
+    if (n === 0) {
+        log.push("base:0");
+        return log;
+    }
+    log.push(`down:${n}`);
+    countdownAndUp(n - 1, log);
+    log.push(`up:${n}`);
+    return log;
+}
+
+console.log(countdownAndUp(3));
+// [ 'down:3', 'down:2', 'down:1', 'base:0', 'up:1', 'up:2', 'up:3' ]
+
+// Time Complexity: O(N) - linear number of frames.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-call-order-mirror`
+
+2. Sum the First n Elements of an Array (Tracing Paused Stack Frames)
+
+```text
+Given an array arr and an integer n (0 <= n <= len(arr)), return the sum of the first n elements.
+Example: arr = [4, 2, 7, 1], n = 4 -> 14; n = 0 -> 0
+```
+
+#### 1. Winding Down and Summing on Unwind
+
+Each call pauses at `sub = sum_first_n(arr, n - 1)` while remembering its own local `n`. Once `n == 0` returns `0`, every frame resumes and adds `arr[n - 1]` as the stack unwinds.
+
+```python
+# Approach: Linear Prefix Sum via Call Stack Unwinding
+# Goal: Observe each paused frame holding its own n until the child returns.
+def sum_first_n(arr, n):
+    # Base case: sum of 0 elements is 0
+    if n == 0:
+        return 0
+    # Winding: pause this frame while computing the first (n - 1) elements
+    sub = sum_first_n(arr, n - 1)
+    # Unwinding: resume with our private n and add arr[n - 1]
+    return sub + arr[n - 1]
+
+
+print(sum_first_n([4, 2, 7, 1], 4))  # 14
+print(sum_first_n([4, 2, 7, 1], 0))  # 0
+
+# Time Complexity: O(N) - pushes and pops N + 1 frames.
+# Space Complexity: O(N) - call stack reaches depth N + 1.
+```
+
+```javascript
+// Approach: Linear Prefix Sum via Call Stack Unwinding
+function sumFirstN(arr, n) {
+    if (n === 0) return 0;
+    const sub = sumFirstN(arr, n - 1);
+    return sub + arr[n - 1];
+}
+
+console.log(sumFirstN([4, 2, 7, 1], 4));  // 14
+console.log(sumFirstN([4, 2, 7, 1], 0));  // 0
+
+// Time Complexity: O(N) - visits each prefix length once.
+// Space Complexity: O(N) - stack depth N + 1.
+```
+
+> **Interactive animation:** `q-sum-first-n-stack`
+
+3. Verify Private Local Variable Isolation Across Stacked Frames
+
+```text
+Demonstrate that reassigning a local variable `x` inside a child frame does NOT overwrite
+`x` inside its paused parent frame when control returns upward.
+Example: isolate_trace(3) -> ["enter:3", "enter:2", "enter:1", "exit:1", "exit:2", "exit:3"]
+```
+
+#### 1. Per-Frame Local Copy Proof
+
+Mutates a local variable `local_tag` inside every call and logs it before and after recursing, proving each stack frame preserves its own private bindings.
+
+```python
+# Approach: Per-Frame Local Variable Isolation Demo
+# Goal: Confirm paused parent frames retain their own local values after child calls return.
+def isolate_trace(n, log=None):
+    if log is None:
+        log = []
+    local_val = n * 10  # Private to THIS stack frame only
+    log.append(f"enter:{local_val}")
+    if n > 1:
+        isolate_trace(n - 1, log)
+    # local_val here is STILL n * 10 — completely untouched by deeper frames!
+    log.append(f"exit:{local_val}")
+    return log
+
+
+print(isolate_trace(3))
+# ['enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30']
+
+# Time Complexity: O(N) - N frames pushed and popped.
+# Space Complexity: O(N) - N private frame bindings alive at peak depth.
+```
+
+```javascript
+// Approach: Per-Frame Local Variable Isolation Demo
+function isolateTrace(n, log = []) {
+    const localVal = n * 10;
+    log.push(`enter:${localVal}`);
+    if (n > 1) isolateTrace(n - 1, log);
+    log.push(`exit:${localVal}`);
+    return log;
+}
+
+console.log(isolateTrace(3));
+// [ 'enter:30', 'enter:20', 'enter:10', 'exit:10', 'exit:20', 'exit:30' ]
+
+// Time Complexity: O(N) - visits N frames.
+// Space Complexity: O(N) - N private lexical scopes on the call stack.
+```
+
+> **Interactive animation:** `q-frame-isolation`
+
+4. Build a Star Triangle Pattern (Pre-Call vs Post-Call Stack Order)
+
+```text
+Given a positive integer n, collect n rows of stars representing a growing triangle
+(["*", "**", "***"]) vs a shrinking triangle (["***", "**", "*"]) by changing ONLY whether
+the append runs before or after the recursive call.
+```
+
+#### 1. Growing Triangle — Work After Recursive Call (Unwinding)
+
+Recurses down to `n == 0` first, then appends `"*" * n` as frames pop in LIFO order (`1, 2, ..., n`).
+
+```python
+# Approach: Post-Call Work (Unwinding Order)
+# Goal: Emit rows 1..n by appending after the recursive call returns.
+def growing_triangle(n, rows=None):
+    if rows is None:
+        rows = []
+    if n == 0:
+        return rows
+    growing_triangle(n - 1, rows)
+    rows.append("*" * n)  # Runs on unwind: 1, 2, ..., n
+    return rows
+
+
+print(growing_triangle(3))  # ['*', '**', '***']
+
+# Time Complexity: O(N^2) - total stars created across N rows is N*(N+1)/2.
+# Space Complexity: O(N) - call stack depth is N + 1 (excluding output).
+```
+
+```javascript
+// Approach: Post-Call Work (Unwinding Order)
+function growingTriangle(n, rows = []) {
+    if (n === 0) return rows;
+    growingTriangle(n - 1, rows);
+    rows.push("*".repeat(n));
+    return rows;
+}
+
+console.log(growingTriangle(3));  // [ '*', '**', '***' ]
+
+// Time Complexity: O(N^2) - total stars built across N rows.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+#### 2. Shrinking Triangle — Work Before Recursive Call (Winding)
+
+Moves the single `append` line *above* the recursive call so rows are emitted immediately during winding (`n, n - 1, ..., 1`).
+
+```python
+# Approach: Pre-Call Work (Winding Order)
+# Goal: Emit rows n..1 by appending before the recursive call.
+def shrinking_triangle(n, rows=None):
+    if rows is None:
+        rows = []
+    if n == 0:
+        return rows
+    rows.append("*" * n)  # Runs on wind: n, n - 1, ..., 1
+    shrinking_triangle(n - 1, rows)
+    return rows
+
+
+print(shrinking_triangle(3))  # ['***', '**', '*']
+
+# Time Complexity: O(N^2) - total stars created across N rows is N*(N+1)/2.
+# Space Complexity: O(N) - call stack depth is N + 1 (excluding output).
+```
+
+```javascript
+// Approach: Pre-Call Work (Winding Order)
+function shrinkingTriangle(n, rows = []) {
+    if (n === 0) return rows;
+    rows.push("*".repeat(n));
+    shrinkingTriangle(n - 1, rows);
+    return rows;
+}
+
+console.log(shrinkingTriangle(3));  // [ '***', '**', '*' ]
+
+// Time Complexity: O(N^2) - total stars built across N rows.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-star-triangle-stack`
+---
+
+<a id="4-the-leap-of-faith-mental-model"></a>
+
+## 4. The Leap of Faith Mental Model
+
+### Theory
+
+- **Core Rule** `Trust the smaller call` <!-- great -->
+- **Anti-Pattern** `Unrolling every nested call` <!-- bad -->
+- **Math Twin** `Strong Induction` <!-- good -->
+- **Design Scope** `1 Layer Only` <!-- great -->
+
+The #1 reason beginners get stuck on recursion is trying to mentally simulate 10 levels of nested stack frames inside their head. Human working memory holds only 4–7 items at once, so tracing a branching recursion tree collapses immediately. Professionals do the exact opposite: they use the **Recursive Leap of Faith** — write an airtight **contract** for what the function returns, treat any strictly smaller recursive call as an already-working **black box**, and spend 100% of their brainpower on **only the current layer**.
+
+1. **Pillar 1 — State an Airtight Function Contract (Input → Output Promise):** Write one crisp sentence defining what `solve(input)` promises to return (and its exact base convention), before touching any code.
+2. **Pillar 2 — Treat Smaller Calls as a Trusted Black Box (The Hypothesis):** Pretend a senior teammate already implemented `solve(smaller)` and it is 100% bug-free for every input strictly smaller than yours — **never peek inside**.
+3. **Pillar 3 — Bridge ONLY the Current Layer (The Inductive Step):** Using only the current element(s) and the trusted answer(s) returned by `solve(smaller)`, assemble the answer for `input`.
+4. **Pillar 4 — Anchor the Base Case & Strict Shrinkage (Why Induction Holds):** Verify that the smallest input returns directly without recursing, and that every recursive call strictly shrinks the problem size toward that base case.
+
+#### Pillar 1 Deep Dive — State an Airtight Function Contract (Input → Output Promise)
+
+Every Leap of Faith stands or falls on how precisely you define your function's promise. A vague contract creates off-by-one bugs; an airtight contract practically writes the code for you.
+
+1. **Name the exact inputs and return value in one sentence:** Say *"returns the number of nodes on the longest root-to-leaf path from `node`"*, NOT *"finds tree height"* (which leaves empty-tree = `0` vs `-1` ambiguous!).
+2. **Lock down edge-case conventions upfront:** Explicitly state what happens for empty inputs (`None`, `[]`, `""`, `n == 0`) — for example, *"empty tree has height `0`"* vs *"empty tree has height `-1` (edge count)"*.
+3. **Decide Pure Return vs In-Place Mutation:** Clarify whether `solve(x)` returns a **new value** (like `reverse(s)` returning `"tac"`) or mutates a shared container / pointer structure in place (like `reverse_list(head)` rewiring `.next` pointers and returning the new head).
+4. **Keep the contract identical at every level:** Your function cannot promise one meaning at the root call and a slightly different meaning on recursive calls — if you need extra tracking state (like `min_val, max_val` or `index`), define a clean helper function with its own airtight contract!
+
+```text
+Vague vs Airtight Contracts — Spot the Difference:
+
+  VAGUE CONTRACT (causes bugs!)             AIRTIGHT CONTRACT (writes code for you!)
+  ---------------------------------------   ------------------------------------------------------
+  "height(node) finds the height"           "height(node) returns node-count on longest path from
+   -> Empty node: 0 or -1?                   node to a leaf; height(None) = 0."
+   -> Leaf node: 0 or 1?                     -> Immediately forces: Leaf = 1 + max(0, 0) = 1!
+
+  "reverse(head) reverses the list"         "reverse(head) reverses head..tail in place and
+   -> What does it return?                   returns the NEW head pointer (original tail), while
+   -> What is head.next afterward?           leaving head as the new tail with head.next = None."
+```
+
+> **Interactive animation:** `rec-lof-contract`
+
+#### Pillar 2 Deep Dive — Treat Smaller Calls as a Trusted Black Box (The Hypothesis)
+
+Once your contract is written, put an **opaque wall** around every recursive call. Your job during design is NOT to act like a CPU simulator — your job is to act like an architect calling a verified library function.
+
+1. **Why unrolling fails (`O(2^N)` vs `O(1)` brain load):** If you trace `hanoi(4)` -> `hanoi(3)` -> `hanoi(2)` -> `hanoi(1)`, your head fills with 15 frames and you lose track of which peg is `src` vs `aux`. Treating `hanoi(n - 1)` as one opaque black box collapses all `2^N - 1` moves into **one trusted step**.
+2. **Draw a literal sealed box on paper:** Label the box with the smaller call (`merge_sort([8, 3])`) and write its promised output underneath (`[3, 8]`) without ever asking *how* the box sorted it.
+3. **The Only Entrance Ticket — Strictly Smaller Input:** You are legally allowed to trust the black box **ONLY** if the argument you pass into it is strictly closer to the base case (`n - 1`, `n // 2`, `head.next`, `node.left`). Passing the same size (`f(n)`) is circular reasoning and causes infinite recursion!
+4. **Separate DESIGN time from DEBUG time:** Use **Black-Box Trust** while *writing* the code; switch to **Call Stack Boxes (Lens 1)** on `N = 2` or `N = 3` *only* if a test fails and you need to debug.
+
+```text
+Unrolling Trap vs Black-Box Trust on merge_sort([8, 3, 5, 1]):
+
+  UNROLLING TRAP (Brain Overload!)          BLACK-BOX TRUST (1-Level Clarity!)
+  merge_sort([8, 3, 5, 1])                  Input: [8, 3, 5, 1]
+   |- merge_sort([8, 3])                      |--> [ BLACK BOX: merge_sort([8, 3]) ] ==> [3, 8]
+   |   |- merge_sort([8]) -> [8]              |--> [ BLACK BOX: merge_sort([5, 1]) ] ==> [1, 5]
+   |   |- merge_sort([3]) -> [3]              |
+   |   `- merge([8],[3]) -> [3,8]             +--> Your ONLY job: merge([3, 8], [1, 5])
+   |- merge_sort([5, 1])                                       ==> [1, 3, 5, 8]!
+   |   |- ... (cognitive overflow!)
+```
+
+> **Interactive animation:** `rec-lof-blackbox`
+
+#### Pillar 3 Deep Dive — Bridge ONLY the Current Layer (The Inductive Step)
+
+With the trusted black-box output(s) sitting right in front of you, write the tiny glue code that connects the current layer to those answers. Almost every recursion problem uses one of **three classic bridge shapes**:
+
+1. **Shape A — Peel-1 & Combine (Linear Structures):** Peel off `arr[0]` or `head`, trust `solve(rest)`, and attach the peeled item before or after the returned answer (e.g., `sum(arr) = arr[0] + sum(arr[1:])`, `rev(s) = rev(s[1:]) + s[0]`).
+2. **Shape B — Fan-Out & Aggregate (Trees & Divide-and-Conquer):** Trust both sub-calls `left_ans = solve(node.left)` and `right_ans = solve(node.right)`, then aggregate them with the current node (`1 + max(left_ans, right_ans)` for height; `merge(left_sorted, right_sorted)` for Merge Sort).
+3. **Shape C — Multi-Step Delegation (Tower of Hanoi & Complex Rewiring):** Delegate a smaller sub-goal to clear the way, perform **your single manual action**, then delegate a second smaller sub-goal to finish the job.
+4. **Never micromanage what the child already returned:** If `reverse_list(head.next)` already reversed `2 -> 3 -> 4` into `4 -> 3 -> 2` (with `head.next` pointing to `2`), your ONLY job is two lines: `head.next.next = head` and `head.next = None`!
+
+```text
+Applying the 1-Layer Bridge to Two Classic Problems:
+
+  1. Tower of Hanoi: hanoi(n, src, aux, dst)
+     Step A (Trust):  hanoi(n - 1, src, dst, aux)  -> moves top (n - 1) disks safely onto aux
+     Step B (Manual): Move single Disk n directly  -> src -> dst
+     Step C (Trust):  hanoi(n - 1, aux, src, dst)  -> moves (n - 1) disks from aux onto Disk n
+     Base Case: n == 0 -> do nothing! (You NEVER trace how n - 1 disks move!)
+
+  2. Binary Tree Height: tree_height(node)
+     Step A (Trust):  left_h  = tree_height(node.left)   -> exact height of left subtree
+     Step B (Trust):  right_h = tree_height(node.right)  -> exact height of right subtree
+     Step C (Bridge): return 1 + max(left_h, right_h)    -> add current node (+1)
+     Base Case: node is None -> return 0!
+```
+
+> **Interactive animation:** `rec-lof-bridge`
+
+#### Pillar 4 Deep Dive — Anchor the Base Case & Prove Strong Induction
+
+New learners often worry: *"Isn't assuming my own function works cheating — like circular logic?"* It is **NOT** circular — it is **Strong Mathematical Induction** running on a computer!
+
+1. **Domino 0 (The Base Case):** You prove by direct inspection that the smallest input (`n = 0` or `node is None`) returns the exact right answer **without making any recursive call**. Domino 0 definitely falls.
+2. **The Domino Rule (Your Inductive Bridge):** Your 1-layer bridge proves: *"IF the function is right for every size `< k`, THEN it is guaranteed right for size `k`."*
+3. **Why it is NOT circular:** Size `k` only depends on strictly smaller sizes (`k - 1`, `k // 2`, children of smaller height). Because natural numbers cannot decrease forever (the **Well-Ordering Principle**), every chain of dependencies MUST hit Domino 0 in finitely many steps!
+4. **The Chain Reaction:** Since Domino 0 is proven true -> Domino 1 is forced true -> Domino 2 is forced true -> ... -> Domino 10,000 is mathematically guaranteed true without ever tracing it!
+
+```text
+Strong Induction Domino Chain (Why the Leap of Faith Is Mathematically Airtight):
+
+  [ n = 0 ] ===> [ n = 1 ] ===> [ n = 2 ] ===> [ n = 3 ] ===> ... ===> [ n = N ]
+   BASE CASE      calls n=0      calls n=1      calls n=2               calls n=N-1
+   (Direct        (n=0 is        (n=1 is        (n=2 is                 (proven true
+    truth!)        proven!)       proven!)       proven!)                by chain!)
+
+  Two guarantees required:
+    1. Base Case is directly true (Domino 0 falls).
+    2. Every call strictly shrinks size AND bridges smaller -> current (Domino k-1 knocks k).
+```
+
+> **Interactive animation:** `rec-lof-induction`
+
+#### The Leap of Faith Design vs Debug Loop
+
+Know exactly when to **trust the black box** and when to **open the hood**:
+
+```mermaid
+flowchart TD
+    S["Start Recursion Problem"] --> C["Pillar 1: Write Airtight<br/>1-Sentence Contract"]:::hl
+    C --> B["Pillar 2 & 3: Trust f(smaller)<br/>& Write 1-Layer Bridge"]:::good
+    B --> A["Pillar 4: Anchor Base Case<br/>& Check Strict Shrinkage"]:::good
+    A --> T{"Run on N=0, N=1,<br/>and N=3 — Passes?"}
+    T -->|Yes| D["Done! Induction Guarantees<br/>Correctness for All N"]:::good
+    T -->|No| X["Switch to Debug Mode:<br/>Trace N=2 with Call Stack Boxes"]:::bad
+    X --> F["Find Which Pillar Broke<br/>(Contract / Bridge / Base)"]:::hl
+    F --> B
+```
+
+```text
+All 4 Pillars Side-by-Side Across 3 Classic Problems:
+1. Tower of Hanoi            2. Binary Tree Height         3. Reverse Linked List
+   Contract: Move n disks       Contract: Longest node-       Contract: Reverse list,
+    src->dst using aux.          count from node (None->0).    return new head pointer.
+   Black Box: hanoi(n-1)        Black Box: h(left), h(right)  Black Box: rev(head.next)
+   1-Layer Bridge:              1-Layer Bridge:               1-Layer Bridge:
+    move(n-1)->aux, Disk n,      return 1 + max(L, R)          head.next.next = head
+    move(n-1)->dst                                             head.next = None
+   Base: n == 0 -> return       Base: node is None -> 0       Base: !head or !head.next
+```
+
+#### 4 Ways People Accidentally Break the Leap of Faith
+
+1. **Shifting the Contract Mid-Function:** Returning an `int` in the base case (`0`) but forgetting a `return` statement in the recursive branch (returning `None`) breaks the contract for the caller waiting above.
+2. **Violating Strict Shrinkage (Circular Faith):** Calling `solve(n)` or `solve(mid, right)` where `mid == left` passes the *same* problem size into the black box — Domino `k` now depends on Domino `k`, causing `RecursionError`.
+3. **Corrupting Input Before Delegating:** Mutating a linked-list pointer (`head.next = prev`) or array before calling `solve(head.next)` destroys the smaller subproblem before the black box even sees it!
+4. **Micromanaging Two Levels Down:** Writing special cases like `if node.left and node.left.left:` instead of trusting `solve(node.left)` duplicates logic, explodes edge cases, and defeats the entire mental model.
+
+> **Analogy** 🎬
+>
+> **Picture it — Delegating to an expert assistant**
+>
+> Imagine you are a manager asked to sort 100 invoices. Instead of sorting all 100 yourself, you hand 50 to Assistant A and 50 to Assistant B, trust that each hands back a perfectly sorted pile, and spend your only energy merging two sorted piles. You never peek over their shoulders to watch how they hired their own assistants.
+
+> **Interactive animation:** `rec-leap-of-faith`
+
+```python
+# Example 1: Tower of Hanoi solved purely via the Leap of Faith
+def hanoi(n, src, aux, dst, moves=None):
+    if moves is None:
+        moves = []
+    # Pillar 4 (Base case): 0 disks require 0 moves
+    if n == 0:
+        return moves
+    # Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
+    hanoi(n - 1, src, dst, aux, moves)
+    # Pillar 3 (Bridge): move the single largest disk directly to destination
+    moves.append(f"Disk {n}: {src} -> {dst}")
+    # Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
+    hanoi(n - 1, aux, src, dst, moves)
+    return moves
+
+
+# Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
+# Pillar 1 (Contract): returns longest root-to-leaf node count; None -> 0.
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def tree_height(node):
+    if node is None:
+        return 0
+    left_h = tree_height(node.left)    # Trust black box on left subtree
+    right_h = tree_height(node.right)  # Trust black box on right subtree
+    return 1 + max(left_h, right_h)    # Bridge ONLY the current root
+
+
+print("Hanoi(3) moves:", len(hanoi(3, "A", "B", "C")))  # Hanoi(3) moves: 7
+for step in hanoi(3, "A", "B", "C"):
+    print(step)
+# Disk 1: A -> C
+# Disk 2: A -> B
+# Disk 1: C -> B
+# Disk 3: A -> C
+# Disk 1: B -> A
+# Disk 2: B -> C
+# Disk 1: A -> C
+
+root = Node(10, Node(5, Node(2)), Node(20))
+print("Tree height:", tree_height(root))  # Tree height: 3
+```
+
+```javascript
+// Example 1: Tower of Hanoi solved purely via the Leap of Faith
+function hanoi(n, src, aux, dst, moves = []) {
+    // Pillar 4 (Base case): 0 disks require 0 moves
+    if (n === 0) return moves;
+    // Pillar 2 (Trust): move top n - 1 disks to auxiliary peg
+    hanoi(n - 1, src, dst, aux, moves);
+    // Pillar 3 (Bridge): move the single largest disk directly to destination
+    moves.push(`Disk ${n}: ${src} -> ${dst}`);
+    // Pillar 2 (Trust): move n - 1 disks from auxiliary peg onto Disk n
+    hanoi(n - 1, aux, src, dst, moves);
+    return moves;
+}
+
+// Example 2: Binary Tree Height via the Leap of Faith (no unrolling!)
+// Pillar 1 (Contract): returns longest root-to-leaf node count; null -> 0.
+class Node {
+    constructor(val, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function treeHeight(node) {
+    if (node === null) return 0;
+    const leftH = treeHeight(node.left);   // Trust black box on left subtree
+    const rightH = treeHeight(node.right); // Trust black box on right subtree
+    return 1 + Math.max(leftH, rightH);    // Bridge ONLY the current root
+}
+
+console.log("Hanoi(3) moves:", hanoi(3, "A", "B", "C").length);  // Hanoi(3) moves: 7
+for (const step of hanoi(3, "A", "B", "C")) {
+    console.log(step);
+}
+// Disk 1: A -> C
+// Disk 2: A -> B
+// Disk 1: C -> B
+// Disk 3: A -> C
+// Disk 1: B -> A
+// Disk 2: B -> C
+// Disk 1: A -> C
+
+const root = new Node(10, new Node(5, new Node(2)), new Node(20));
+console.log("Tree height:", treeHeight(root));  // Tree height: 3
+```
+
+- **Strength — Collapses exponential complexity in your head to O(1) thinking.** You reason about one single frame and one clear contract instead of trying to juggle `2^n` frames at once.
+- **Weakness — Requires an airtight contract.** If you are vague about what your function returns (for example, forgetting whether an empty tree has height `0` or `-1`), the leap of faith silently builds on a broken assumption.
+
+> **Key idea**
+>
+> The Leap of Faith is not blind guessing — it is **Strong Mathematical Induction**: an airtight **Contract**, a **Black-Box Hypothesis** on strictly smaller inputs, a **1-Layer Bridge**, and a directly verified **Base Case** together prove correctness for every `N`.
+
+> **Tip**
+>
+> Whenever you catch yourself saying *"and then that calls `f(n-2)` which calls `f(n-3)`..."*, **STOP**. Trace the full call stack only for tiny inputs (`n = 2` or `n = 3`) while debugging; when *designing*, always stay strictly at the one-level Leap of Faith.
+
+### Questions
+
+1. Check If an Array Is Sorted (One-Layer Leap of Faith)
+
+```text
+Given an array of integers arr, return True if it is sorted in non-decreasing order, else False.
+Example: [1, 3, 5, 8] -> True; [1, 5, 3, 8] -> False
+```
+
+#### 1. One-Pair Check + Trusted Suffix
+
+**Contract:** `is_sorted(arr, i)` returns `True` iff the suffix `arr[i:]` is sorted. Check ONLY the adjacent pair `(arr[i], arr[i + 1])`, then trust the black box `is_sorted(arr, i + 1)` for the rest.
+
+```python
+# Approach: One-Layer Leap of Faith
+# Contract: is_sorted(arr, i) returns True iff arr[i:] is non-decreasing.
+def is_sorted(arr, i=0):
+    # Base case: 0 or 1 element remaining is always sorted
+    if i >= len(arr) - 1:
+        return True
+    # 1-layer check: if current pair is out of order, fail fast
+    if arr[i] > arr[i + 1]:
+        return False
+    # Leap of faith: trust is_sorted on the strictly smaller suffix arr[i + 1:]
+    return is_sorted(arr, i + 1)
+
+
+print(is_sorted([1, 3, 5, 8]))  # True
+print(is_sorted([1, 5, 3, 8]))  # False
+
+# Time Complexity: O(N) - compares at most N - 1 adjacent pairs.
+# Space Complexity: O(N) - call stack depth up to N.
+```
+
+```javascript
+// Approach: One-Layer Leap of Faith
+function isSorted(arr, i = 0) {
+    if (i >= arr.length - 1) return true;
+    if (arr[i] > arr[i + 1]) return false;
+    return isSorted(arr, i + 1);
+}
+
+console.log(isSorted([1, 3, 5, 8]));  // true
+console.log(isSorted([1, 5, 3, 8]));  // false
+
+// Time Complexity: O(N) - at most N - 1 adjacent comparisons.
+// Space Complexity: O(N) - call stack depth up to N.
+```
+
+> **Interactive animation:** `q-is-sorted-leap`
+
+2. Count Occurrences of a Target in an Array (One-Layer Leap of Faith)
+
+```text
+Given a flat array arr and a target value, return how many times target appears in arr.
+Example: arr = [2, 5, 2, 8, 2], target = 2 -> 3
+```
+
+#### 1. Peel One Element and Add Trusted Suffix Count
+
+**Contract:** `count_target(arr, target, i)` returns the count of `target` in `arr[i:]`. Check ONLY `arr[i]` (`1` if match else `0`) and add the trusted black-box answer for `i + 1`.
+
+```python
+# Approach: One-Layer Leap of Faith (Peel-1 & Combine)
+# Contract: count_target(arr, target, i) returns occurrences of target in arr[i:].
+def count_target(arr, target, i=0):
+    # Base case: empty suffix contains 0 matches
+    if i == len(arr):
+        return 0
+    # 1-layer bridge: current element contribution + trusted suffix count
+    match = 1 if arr[i] == target else 0
+    return match + count_target(arr, target, i + 1)
+
+
+print(count_target([2, 5, 2, 8, 2], 2))  # 3
+print(count_target([1, 3, 5], 2))        # 0
+
+# Time Complexity: O(N) - inspects each element once without slicing.
+# Space Complexity: O(N) - call stack reaches depth N + 1.
+```
+
+```javascript
+// Approach: One-Layer Leap of Faith (Peel-1 & Combine)
+function countTarget(arr, target, i = 0) {
+    if (i === arr.length) return 0;
+    const match = arr[i] === target ? 1 : 0;
+    return match + countTarget(arr, target, i + 1);
+}
+
+console.log(countTarget([2, 5, 2, 8, 2], 2));  // 3
+console.log(countTarget([1, 3, 5], 2));        // 0
+
+// Time Complexity: O(N) - visits each index once.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-count-target-leap`
+
+3. Sum All Even Numbers in an Array (One-Layer Leap of Faith)
+
+```text
+Given an array of integers arr, return the sum of all even elements using recursion.
+Example: arr = [3, 4, 7, 2, 6] -> 4 + 2 + 6 = 12
+```
+
+#### 1. Filter Current Element + Trusted Suffix Sum
+
+**Contract:** `sum_evens(arr, i)` returns the sum of all even numbers in `arr[i:]`. Decide whether `arr[i]` contributes `arr[i]` or `0`, and add the trusted black-box sum of `arr[i + 1:]`.
+
+```python
+# Approach: One-Layer Leap of Faith (Conditional Combine)
+# Contract: sum_evens(arr, i) returns sum of even integers in arr[i:].
+def sum_evens(arr, i=0):
+    # Base case: empty suffix sums to 0
+    if i == len(arr):
+        return 0
+    # 1-layer bridge: include arr[i] only if even, then trust suffix i + 1
+    add = arr[i] if arr[i] % 2 == 0 else 0
+    return add + sum_evens(arr, i + 1)
+
+
+print(sum_evens([3, 4, 7, 2, 6]))  # 12
+print(sum_evens([1, 3, 5]))        # 0
+
+# Time Complexity: O(N) - visits each element once.
+# Space Complexity: O(N) - call stack depth N + 1.
+```
+
+```javascript
+// Approach: One-Layer Leap of Faith (Conditional Combine)
+function sumEvens(arr, i = 0) {
+    if (i === arr.length) return 0;
+    const add = arr[i] % 2 === 0 ? arr[i] : 0;
+    return add + sumEvens(arr, i + 1);
+}
+
+console.log(sumEvens([3, 4, 7, 2, 6]));  // 12
+console.log(sumEvens([1, 3, 5]));        // 0
+
+// Time Complexity: O(N) - single pass across N indices.
+// Space Complexity: O(N) - call stack depth N + 1.
+```
+
+> **Interactive animation:** `q-sum-evens-leap`
+---
+
 <a id="5-how-to-approach-any-recursion-problem"></a>
 
 ## 5. How to Approach Any Recursion Problem: 5-Step Blueprint
@@ -2827,7 +2785,7 @@ Box-Reduction (IBH) Diagram — reverse("hello") -> "olleh":
 When staring at a blank editor in an interview or on a real engineering problem, beginners often jump straight into typing `def solve(...)` and hope the base cases work out later. That leads to missing boundaries, bloated state parameters, and frantic trial-and-error debugging. Instead, run **every** recursion problem — linear, tree, divide-and-conquer, backtracking, or DP — through this **5-Step Blueprint** in strict order **before writing line 1 of code**:
 
 1. **Step 1 — Define the Function Contract & Minimal State:** Write in one sentence what `f(state)` returns (or collects) and choose the leanest parameters that uniquely identify a subproblem (`index` instead of array slices, `(r, c)` on grids, `rem` for remaining target).
-2. **Step 2 — Pick the Right Visual Lens & Sketch `N = 2` or `N = 3`:** Choose one of the 4 lenses from Topic 4 and draw 2–3 levels on a tiny concrete input so the branching factor, parameter changes, and leaves jump off the page.
+2. **Step 2 — Pick the Right Visual Lens & Sketch `N = 2` or `N = 3`:** Choose one of the 4 lenses from Topic 2 and draw 2–3 levels on a tiny concrete input so the branching factor, parameter changes, and leaves jump off the page.
 3. **Step 3 — Identify Every Base Case (Valid + Invalid + Early-Exit):** List all stopping conditions — both **success/goal** hits and **invalid/out-of-bounds** guards — and put them in the exact order that prevents crashes or wrong counts.
 4. **Step 4 — Write the Recurrence (Pre-Work → Recurse → Post-Work):** Fill the three clean slots of the function body using the Leap of Faith, choosing either **Bottom-Up Return** or **Top-Down / Backtracking** flow.
 5. **Step 5 — Verify Termination, Shared Mutation & Complexity:** Run a 30-second audit proving every branch strictly shrinks toward a base case, every mutable container (`path`, `visited`) is copied/undone safely, and Time/Space stay within constraints.
@@ -2864,7 +2822,7 @@ Step 1 Comparison — Bloated State vs Minimal State:
 Never guess a recurrence in your head. Spending 20 seconds sketching the **smallest non-trivial example** exposes every detail before you touch the keyboard.
 
 1. **Pick the Goldilocks Input Size (`N = 2` or `N = 3`):** `N = 0` or `N = 1` hides the recursive transition; `N = 6` explodes into 64 nodes and wastes time. Always choose `N = 2` or `N = 3` with **distinct elements** (like `[2, 5, 7]` or `"ab"`) so you can tell which element went where!
-2. **Match the Lens to the Problem (Topic 4):**
+2. **Match the Lens to the Problem (Topic 2):**
    - Linear array / linked list / tree design -> **Box Reduction (IBH)** (2 boxes).
    - Counting / min-max / branching math -> **Recursion Tree** (with return arrows).
    - Generate all valid subsets / perms / boards -> **Decision Tree** (choices on edges).
@@ -4331,7 +4289,7 @@ When a single frame makes **two or more** recursive calls (like `fib(n - 1) + fi
 1. **Depth-First Exploration Order:** The CPU has only one call stack, so it **does NOT run both branches in parallel**. It fully explores the entire left subtree down to its leaves, unwinds back to the parent, and *only then* begins the right subtree!
 2. **Why Space Is Height, Not Total Nodes:** Once the left subtree finishes, every one of its stack frames is **popped and reclaimed** before the right subtree reuses that exact same stack memory. That is why Fibonacci takes `O(2^N)` **Time** (total nodes visited) yet only `O(N)` **Space** (tallest single path alive at once)!
 3. **Exponential Blowup (`b^d`):** Every extra level multiplies the number of calls by the branching factor `b`. At `b = 2` and `d = 40`, `2^40` is over **1 trillion calls** — completely unusable unless pruned or memoized.
-4. **Spotting Overlapping Subproblems Visually:** Drawing just 4 levels of `fib(5)` immediately reveals `fib(3)` computed twice and `fib(2)` computed three times — the visual trigger for Memoization (Topic 29).
+4. **Spotting Overlapping Subproblems Visually:** Drawing just 4 levels of `fib(5)` immediately reveals `fib(3)` computed twice and `fib(2)` computed three times — the visual trigger for Memoization (Topic 30).
 
 #### Depth-First Execution Order vs Simultaneous Stack Memory on `fib(4)`
 
@@ -6451,13 +6409,303 @@ console.log(collectEvensSafe([3, 6]));     // [ 6 ]
 
 ---
 
-<a id="15-basic-recap"></a>
+<a id="15-classic-recursive-puzzles-and-multi-contract-challenges"></a>
 
-## 15. Basic Recap
+## 15. Classic Recursive Puzzles & Multi-Contract Challenges
 
 ### Theory
 
-- **Level 1 Done** `14 Core Topics` <!-- great -->
+- **Pattern** `Multi-Contract Delegation` <!-- great -->
+- **Key Skill** `Composing 2 Black Boxes` <!-- good -->
+- **Pitfall** `Tracing Nested Calls` <!-- bad -->
+
+Now that you have practiced linear recursion, branching trees, linked lists, binary trees, and divide & conquer, you are ready for the famous **recursive puzzles** that trip up beginners when tackled too early. Each of these problems stretches the Leap of Faith one step further: instead of a single recursive call shrinking `n - 1`, you either **compose two separate recursive contracts** (one outer function plus one recursive helper), **swap parameter roles** across two recursive calls (Tower of Hanoi), or shrink arguments **non-linearly via modulo** (Euclidean GCD).
+
+1. **Multi-Contract Composition (Outer + Helper):** When the 1-layer bridge itself requires recursion (like inserting an element into the bottom or sorted position of a stack without loops), define a **second function with its own airtight contract** and treat BOTH functions as independent black boxes.
+2. **Role-Swapping Delegation:** In puzzles like Tower of Hanoi, the recursive calls pass the same three pegs in permuted roles (`(src, dst, aux)` and `(aux, src, dst)`) — trust the contract by *parameter role*, never by hardcoded peg names.
+3. **Non-Linear Progress Measures:** Strict progress does not have to be `n - 1`. In Euclidean GCD, `(a, b) -> (b, a % b)` strictly shrinks the second argument because `0 <= a % b < b`, reaching the base case in `O(log min(a, b))` calls.
+
+#### How Two Recursive Contracts Compose
+
+```text
+Multi-Contract Blueprint (Sort a Stack Without Loops):
+  Outer Contract:  sort_stack(s)        -> sorts all elements in s in place.
+  Helper Contract: insert_sorted(s, x)  -> inserts x into an ALREADY-SORTED stack s.
+
+  1-Layer Bridge for sort_stack(s):
+    1. top = s.pop()            (shrink stack from N to N - 1)
+    2. sort_stack(s)            (Black Box #1: trust remaining N - 1 are sorted)
+    3. insert_sorted(s, top)    (Black Box #2: trust helper places top in order)
+```
+
+> **Analogy** 🎬
+>
+> **Picture it — Two specialist teams on an assembly line**
+>
+> Team A knows how to sort a stack of trays by removing the top tray and handing the rest back to Team A. Once the smaller stack returns sorted, Team A hands the single leftover tray to Team B (the insertion specialist) to slide it into the right slot. Neither team needs to know how the other works internally.
+
+> **Interactive animation:** `rec-multi-contract-puzzles`
+
+- **Strength — Keeps each function 5 lines long.** Separating the outer recursion from the recursive helper prevents tangled state and makes both contracts easy to prove by induction.
+- **Weakness — Hidden quadratic time.** Calling an `O(N)` recursive helper inside each of `N` outer frames yields `O(N^2)` total work — always check per-frame helper cost!
+
+> **Tip**
+>
+> Whenever your 1-layer bridge feels too complicated to write in 2 lines, ask: *"What tiny helper contract would make this bridge 1 line?"* Write that helper separately with its own base case.
+
+### Questions
+
+1. Greatest Common Divisor via Euclidean Algorithm (Strict Progress Invariant)
+
+```text
+Given two non-negative integers a and b (not both zero), return their greatest common divisor.
+Example: a = 48, b = 18 -> 6
+```
+
+#### 1. Euclidean Remainder Reduction
+
+Every recursive call replaces `(a, b)` with `(b, a % b)`. Because `0 <= a % b < b`, the second argument strictly decreases toward the base case `b == 0`, guaranteeing termination in logarithmic steps.
+
+```python
+# Approach: Euclidean Remainder Reduction
+# Contract: gcd(a, b) returns the greatest common divisor of a and b.
+def gcd(a, b):
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+
+print(gcd(48, 18))  # 6
+print(gcd(1071, 462))  # 21
+
+# Time Complexity: O(log min(a, b)) - remainder shrinks by at least half every 2 steps.
+# Space Complexity: O(log min(a, b)) - logarithmic call stack depth.
+```
+
+```javascript
+// Approach: Euclidean Remainder Reduction
+function gcd(a, b) {
+    if (b === 0) return a;
+    return gcd(b, a % b);
+}
+
+console.log(gcd(48, 18));    // 6
+console.log(gcd(1071, 462)); // 21
+
+// Time Complexity: O(log min(a, b)) - fast geometric shrinkage via modulo.
+// Space Complexity: O(log min(a, b)) - logarithmic recursion depth.
+```
+
+> **Interactive animation:** `q-euclidean-gcd`
+
+2. Tower of Hanoi — Minimum Moves & Sequence
+
+```text
+Move n disks stacked in increasing size from peg A to peg C using helper peg B.
+Rules: move one disk at a time, and never place a larger disk on top of a smaller disk.
+Example: n = 2 -> ["Disk 1: A -> B", "Disk 2: A -> C", "Disk 1: B -> C"]
+```
+
+#### 1. Leap-of-Faith Three-Step Recurrence
+
+Delegates moving `n - 1` disks twice and performs one direct move for disk `n`. Total moves equal `2^n - 1`.
+
+```python
+# Approach: Recursive Leap of Faith (Tower of Hanoi)
+# Contract: Move n disks from src to dst using aux, appending each move.
+def solve_hanoi(n, src="A", aux="B", dst="C"):
+    moves = []
+
+    def move(k, s, a, d):
+        if k == 0:
+            return
+        move(k - 1, s, d, a)
+        moves.append(f"{s}->{d}")
+        move(k - 1, a, s, d)
+
+    move(n, src, aux, dst)
+    return moves
+
+
+print(solve_hanoi(2))  # ['A->B', 'A->C', 'B->C']
+print(len(solve_hanoi(4)))  # 15
+
+# Time Complexity: O(2^N) - satisfies T(N) = 2*T(N - 1) + 1 = 2^N - 1.
+# Space Complexity: O(N) - call stack depth is N (excluding output list).
+```
+
+```javascript
+// Approach: Recursive Leap of Faith (Tower of Hanoi)
+function solveHanoi(n, src = "A", aux = "B", dst = "C") {
+    const moves = [];
+    function move(k, s, a, d) {
+        if (k === 0) return;
+        move(k - 1, s, d, a);
+        moves.push(`${s}->${d}`);
+        move(k - 1, a, s, d);
+    }
+    move(n, src, aux, dst);
+    return moves;
+}
+
+console.log(solveHanoi(2));        // [ 'A->B', 'A->C', 'B->C' ]
+console.log(solveHanoi(4).length); // 15
+
+// Time Complexity: O(2^N) - 2^N - 1 total moves.
+// Space Complexity: O(N) - maximum recursion depth is N.
+```
+
+> **Interactive animation:** `q-tower-of-hanoi`
+
+3. Reverse a Stack Using Only Recursion (No Extra Data Structures)
+
+```text
+Given a stack (Python list / JS array where the end is the top), reverse its elements in-place
+using only push/pop operations and recursion — no auxiliary arrays or loops.
+Example: [1, 2, 3, 4] (4 on top) -> [4, 3, 2, 1] (1 on top)
+```
+
+#### 1. Two-Level Leap of Faith (Reverse + Insert at Bottom)
+
+Pop the top element, trust `reverse_stack` to reverse the remaining `N - 1` elements, then trust a helper `insert_at_bottom` to place the popped element underneath the reversed stack.
+
+```python
+# Approach: Nested Leap of Faith (Helper Contract + Main Contract)
+# Helper Contract: insert_at_bottom(stack, val) places val at index 0.
+def insert_at_bottom(stack, val):
+    if not stack:
+        stack.append(val)
+        return
+    top = stack.pop()
+    insert_at_bottom(stack, val)
+    stack.append(top)
+
+
+# Main Contract: reverse_stack(stack) reverses stack in-place.
+def reverse_stack(stack):
+    if len(stack) <= 1:
+        return
+    top = stack.pop()
+    # Trust reverse_stack on the smaller stack of size N - 1
+    reverse_stack(stack)
+    # Put the original top at the very bottom
+    insert_at_bottom(stack, top)
+
+
+s = [1, 2, 3, 4]
+reverse_stack(s)
+print(s)  # [4, 3, 2, 1]
+
+# Time Complexity: O(N^2) - N calls to insert_at_bottom, taking O(N) each.
+# Space Complexity: O(N) - call stack reaches depth N.
+```
+
+```javascript
+// Approach: Nested Leap of Faith (Helper Contract + Main Contract)
+function insertAtBottom(stack, val) {
+    if (stack.length === 0) {
+        stack.push(val);
+        return;
+    }
+    const top = stack.pop();
+    insertAtBottom(stack, val);
+    stack.push(top);
+}
+
+function reverseStack(stack) {
+    if (stack.length <= 1) return;
+    const top = stack.pop();
+    reverseStack(stack);
+    insertAtBottom(stack, top);
+}
+
+const s = [1, 2, 3, 4];
+reverseStack(s);
+console.log(s);  // [ 4, 3, 2, 1 ]
+
+// Time Complexity: O(N^2) - each of N frames calls O(N) insertAtBottom.
+// Space Complexity: O(N) - call stack holds up to N paused elements.
+```
+
+> **Interactive animation:** `q-reverse-stack`
+
+4. Sort a Stack Recursively Using Only Push/Pop (Multi-Contract Leap of Faith)
+
+```text
+Given an unsorted stack (end = top), sort it in ascending order (largest on top) using
+only push/pop and recursion — no loops or auxiliary arrays.
+Example: [3, 1, 4, 2] -> [1, 2, 3, 4]
+```
+
+#### 1. Recursive Sort + Sorted-Insert Helper
+
+Pop `top`, trust `sort_stack` to sort the remaining `N - 1` items, and trust `insert_sorted` to slide `top` into its exact sorted slot.
+
+```python
+# Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
+def insert_sorted(stack, val):
+    if not stack or stack[-1] <= val:
+        stack.append(val)
+        return
+    higher = stack.pop()
+    insert_sorted(stack, val)
+    stack.append(higher)
+
+
+def sort_stack(stack):
+    if len(stack) <= 1:
+        return
+    top = stack.pop()
+    sort_stack(stack)           # Leap of faith: remaining N - 1 items are now sorted
+    insert_sorted(stack, top)   # Place popped element in sorted position
+
+
+stk = [3, 1, 4, 2]
+sort_stack(stk)
+print(stk)  # [1, 2, 3, 4]
+
+# Time Complexity: O(N^2) - N calls to O(N) insert_sorted.
+# Space Complexity: O(N) - call stack holds up to N popped values.
+```
+
+```javascript
+// Approach: Two-Contract Leap of Faith (Sort + Sorted Insert)
+function insertSorted(stack, val) {
+    if (stack.length === 0 || stack[stack.length - 1] <= val) {
+        stack.push(val);
+        return;
+    }
+    const higher = stack.pop();
+    insertSorted(stack, val);
+    stack.push(higher);
+}
+
+function sortStack(stack) {
+    if (stack.length <= 1) return;
+    const top = stack.pop();
+    sortStack(stack);
+    insertSorted(stack, top);
+}
+
+const stk = [3, 1, 4, 2];
+sortStack(stk);
+console.log(stk);  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N^2) - insertion sort behavior over stack frames.
+// Space Complexity: O(N) - stack depth N.
+```
+
+> **Interactive animation:** `q-sort-stack-leap`
+
+---
+
+<a id="16-basic-recap"></a>
+
+## 16. Basic Recap
+
+### Theory
+
+- **Level 1 Done** `15 Core Topics` <!-- great -->
 - **Toolkit Ready** `4 Visual Lenses + 5-Step Blueprint` <!-- good -->
 
 You now have every fundamental mental model required to read, design, analyze, and debug everyday recursive code without ever getting tangled in manual frame unrolling.
@@ -6477,7 +6725,7 @@ You now have every fundamental mental model required to read, design, analyze, a
 1. Trace exact Pre-Work vs Post-Work execution order and explain why a `O(2^N)` branching tree still uses only `O(N)` call-stack space.
 2. Solve linear, array, string, linked-list, binary-tree, and divide-and-conquer recursion problems cleanly in Python and JavaScript.
 3. Estimate Time and Space complexity directly from a recursion tree and catch the 6 most common recursion bugs on sight.
-4. Step directly into **Advanced** (Topics 16–43) to master Backtracking decision trees, Graph/Tree DP, Memoization, Tail Call Optimization, Trampolines, and full pattern-recognition playbooks.
+4. Step directly into **Advanced** (Topics 17–44) to master Backtracking decision trees, Graph/Tree DP, Memoization, Tail Call Optimization, Trampolines, and full pattern-recognition playbooks.
 
 ---
 
@@ -6495,9 +6743,9 @@ Learn to model combinatorial search as a state-space tree with the universal Cho
 
 ---
 
-<a id="16-the-backtracking-mental-model"></a>
+<a id="17-the-backtracking-mental-model"></a>
 
-## 16. The Backtracking Mental Model: Choose, Explore, Unchoose
+## 17. The Backtracking Mental Model: Choose, Explore, Unchoose
 
 ### Theory
 
@@ -6914,9 +7162,9 @@ console.log(letterCasePermutation("a1b"));  // [ 'a1b', 'a1B', 'A1b', 'A1B' ]
 
 ---
 
-<a id="17-subsets-and-power-set-patterns"></a>
+<a id="18-subsets-and-power-set-patterns"></a>
 
-## 17. Subsets & Include/Exclude Decision Trees
+## 18. Subsets & Include/Exclude Decision Trees
 
 ### Theory
 
@@ -7266,9 +7514,9 @@ console.log(kSizeTargetSubsets([1, 2, 3, 4, 5], 3, 9));  // [ [ 1, 3, 5 ], [ 2, 
 
 ---
 
-<a id="18-combinations-and-target-sum-patterns"></a>
+<a id="19-combinations-and-target-sum-patterns"></a>
 
-## 18. Combinations & Target-Sum Patterns
+## 19. Combinations & Target-Sum Patterns
 
 ### Theory
 
@@ -7638,9 +7886,9 @@ console.log(combinationSum3(3, 7));  // [ [ 1, 2, 4 ] ]
 
 ---
 
-<a id="19-permutations-and-swapping-trees"></a>
+<a id="20-permutations-and-swapping-trees"></a>
 
-## 19. Permutations: Visited Array vs In-Place Swapping
+## 20. Permutations: Visited Array vs In-Place Swapping
 
 ### Theory
 
@@ -8032,9 +8280,9 @@ console.log(kPermutations([1, 2, 3], 2));
 
 ---
 
-<a id="20-string-partitioning-and-generation"></a>
+<a id="21-string-partitioning-and-generation"></a>
 
-## 20. String Partitioning & Valid Structure Generation
+## 21. String Partitioning & Valid Structure Generation
 
 ### Theory
 
@@ -8373,9 +8621,9 @@ console.log(restoreIpAddresses("0000"));         // [ '0.0.0.0' ]
 
 ---
 
-<a id="21-constraint-satisfaction-backtracking"></a>
+<a id="22-constraint-satisfaction-backtracking"></a>
 
-## 21. Constraint Satisfaction Backtracking: N-Queens & Sudoku
+## 22. Constraint Satisfaction Backtracking: N-Queens & Sudoku
 
 ### Theory
 
@@ -8751,9 +8999,9 @@ console.log(graphMColoring(g, 2));  // null
 
 ---
 
-<a id="22-grid-and-matrix-dfs-recursion"></a>
+<a id="23-grid-and-matrix-dfs-recursion"></a>
 
-## 22. Grid & Matrix DFS Recursion
+## 23. Grid & Matrix DFS Recursion
 
 ### Theory
 
@@ -9108,9 +9356,9 @@ Extend recursion to multi-value tree DP, 3-color graph cycle detection, inversio
 
 ---
 
-<a id="23-tree-dp-and-multi-value-returns"></a>
+<a id="24-tree-dp-and-multi-value-returns"></a>
 
-## 23. Advanced Tree Recursion: Multi-Value Returns & Rerooting
+## 24. Advanced Tree Recursion: Multi-Value Returns & Rerooting
 
 ### Theory
 
@@ -9496,9 +9744,9 @@ console.log(maxPathSum(t));  // 42
 
 ---
 
-<a id="24-graph-dfs-cycles-and-topological-sort"></a>
+<a id="25-graph-dfs-cycles-and-topological-sort"></a>
 
-## 24. Graph Recursion: Cycles, 3-Color DFS & Topological Sort
+## 25. Graph Recursion: Cycles, 3-Color DFS & Topological Sort
 
 ### Theory
 
@@ -9839,9 +10087,9 @@ console.log(findCourseOrder(2, [[1, 0], [0, 1]]));                  // []
 
 ---
 
-<a id="25-divide-and-conquer-advanced"></a>
+<a id="26-divide-and-conquer-advanced"></a>
 
-## 25. Advanced Divide & Conquer
+## 26. Advanced Divide & Conquer
 
 ### Theory
 
@@ -10218,9 +10466,9 @@ console.log(maxSubarrayDnc([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // 6
 
 ---
 
-<a id="26-expression-parsing-and-recursive-descent"></a>
+<a id="27-expression-parsing-and-recursive-descent"></a>
 
-## 26. Recursive Descent Parsing & AST Evaluation
+## 27. Recursive Descent Parsing & AST Evaluation
 
 ### Theory
 
@@ -10637,9 +10885,9 @@ console.log(evalBoolExpr("&(t,|(f,!(t)))"));    // false
 
 ---
 
-<a id="27-indirect-mutual-and-structural-recursion"></a>
+<a id="28-indirect-mutual-and-structural-recursion"></a>
 
-## 27. Mutual, Indirect & Structural Recursion
+## 28. Mutual, Indirect & Structural Recursion
 
 ### Theory
 
@@ -10902,11 +11150,113 @@ console.log(cloned !== orig, cloned.self === cloned, cloned.val);  // true true 
 
 > **Interactive animation:** `q-cycle-safe-clone`
 
+4. Count Occurrences of Target in Arbitrarily Nested Lists (Self-Similar Reduction)
+
+```text
+Given a nested list containing integers and arbitrary sublists, count how many times
+target appears at any depth.
+Example: nested = [1, [2, [1, 3], 1], 4], target = 1 -> 3
+```
+
+#### 1. Self-Similar Element Dispatch
+
+Each element is either a smaller nested list (delegate recursively) or a scalar integer (base check against `target`).
+
+```python
+# Approach: Self-Similar Structural Reduction
+# Contract: count_nested(items, target) returns total occurrences of target at any depth.
+def count_nested(items, target):
+    total = 0
+    for elem in items:
+        if isinstance(elem, list):
+            total += count_nested(elem, target)
+        elif elem == target:
+            total += 1
+    return total
+
+
+print(count_nested([1, [2, [1, 3], 1], 4], 1))  # 3
+print(count_nested([[], [[5]], 5], 5))          # 2
+
+# Time Complexity: O(N) - visits every scalar and sublist container once.
+# Space Complexity: O(D) - call stack depth equals maximum nesting depth D.
+```
+
+```javascript
+// Approach: Self-Similar Structural Reduction
+function countNested(items, target) {
+    let total = 0;
+    for (const elem of items) {
+        if (Array.isArray(elem)) total += countNested(elem, target);
+        else if (elem === target) total++;
+    }
+    return total;
+}
+
+console.log(countNested([1, [2, [1, 3], 1], 4], 1));  // 3
+console.log(countNested([[], [[5]], 5], 5));          // 2
+
+// Time Complexity: O(N) - inspects every item once.
+// Space Complexity: O(D) - stack depth equals nesting depth D.
+```
+
+> **Interactive animation:** `q-count-nested`
+
+5. Measure Maximum Nesting Depth of Arbitrarily Nested Lists
+
+```text
+Given a nested list containing integers and sublists, compute its maximum nesting depth.
+An empty list [] or flat list [1, 2] has depth 1; [1, [2, [3]]] has depth 3.
+```
+
+#### 1. Recursive Depth Tracking
+
+Each frame asks every nested sublist for its depth, takes the maximum, and adds `1` for the current list level.
+
+```python
+# Approach: Structural Depth Recursion
+# Goal: Return 1 + max depth among all nested list elements.
+def max_nesting_depth(items):
+    best_child = 0
+    for elem in items:
+        if isinstance(elem, list):
+            best_child = max(best_child, max_nesting_depth(elem))
+    # Add 1 for the current list container itself
+    return 1 + best_child
+
+
+print(max_nesting_depth([]))                # 1
+print(max_nesting_depth([1, [2, [3]], 4]))  # 3
+
+# Time Complexity: O(N) - inspects every element and sublist container once.
+# Space Complexity: O(D) - call stack reaches maximum nesting depth D.
+```
+
+```javascript
+// Approach: Structural Depth Recursion
+function maxNestingDepth(items) {
+    let bestChild = 0;
+    for (const elem of items) {
+        if (Array.isArray(elem)) {
+            bestChild = Math.max(bestChild, maxNestingDepth(elem));
+        }
+    }
+    return 1 + bestChild;
+}
+
+console.log(maxNestingDepth([]));                // 1
+console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
+
+// Time Complexity: O(N) - visits each item and nested array once.
+// Space Complexity: O(D) - stack depth equals max nesting depth D.
+```
+
+> **Interactive animation:** `q-nested-depth`
 ---
 
-<a id="28-master-theorem-and-recurrence-solving"></a>
+<a id="29-master-theorem-and-recurrence-solving"></a>
 
-## 28. Solving Recurrences & The Master Theorem
+## 29. Solving Recurrences & The Master Theorem
 
 ### Theory
 
@@ -11178,9 +11528,9 @@ Discover the exact moment an exponential recursion tree collapses into a polynom
 
 ---
 
-<a id="29-overlapping-subproblems-and-memoization"></a>
+<a id="30-overlapping-subproblems-and-memoization"></a>
 
-## 29. Overlapping Subproblems: Turning Trees into DAGs
+## 30. Overlapping Subproblems: Turning Trees into DAGs
 
 ### Theory
 
@@ -11269,7 +11619,7 @@ console.log(minCoins([2], 3));        // -1
 ```
 
 - **Strength — Turns exponential brute-force recursion into optimal DP in 3 lines.** Keeps the intuitive top-down mental model intact and computes only reachable states.
-- **Weakness — Still uses call-stack space (`O(depth)`) and hash-table overhead.** For `N = 100,000` deep chains, convert to iterative bottom-up DP (Topic 33).
+- **Weakness — Still uses call-stack space (`O(depth)`) and hash-table overhead.** For `N = 100,000` deep chains, convert to iterative bottom-up DP (Topic 34).
 
 > **Key idea**
 >
@@ -11499,9 +11849,9 @@ console.log(uniquePathsObstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
 
 ---
 
-<a id="30-designing-minimal-recursive-state"></a>
+<a id="31-designing-minimal-recursive-state"></a>
 
-## 30. Designing Minimal Recursive State
+## 31. Designing Minimal Recursive State
 
 ### Theory
 
@@ -11806,9 +12156,9 @@ console.log(countTargetSumWays([1], 1));              // 1
 
 ---
 
-<a id="31-partition-interval-and-knapsack-recursion"></a>
+<a id="32-partition-interval-and-knapsack-recursion"></a>
 
-## 31. Knapsack, Interval & Partition Recursion
+## 32. Knapsack, Interval & Partition Recursion
 
 ### Theory
 
@@ -12166,9 +12516,9 @@ console.log(maxBurstCoins([1, 5]));        // 10
 
 ---
 
-<a id="32-game-theory-and-minimax-recursion"></a>
+<a id="33-game-theory-and-minimax-recursion"></a>
 
-## 32. Game Theory Recursion: Minimax & Alpha-Beta Pruning
+## 33. Game Theory Recursion: Minimax & Alpha-Beta Pruning
 
 ### Theory
 
@@ -12506,9 +12856,9 @@ console.log(predictWinner([1, 5, 233, 7]));   // true
 
 ---
 
-<a id="33-converting-memoized-recursion-to-bottom-up-dp"></a>
+<a id="34-converting-memoized-recursion-to-bottom-up-dp"></a>
 
-## 33. Bridging Top-Down Recursion to Bottom-Up DP
+## 34. Bridging Top-Down Recursion to Bottom-Up DP
 
 ### Theory
 
@@ -12898,9 +13248,9 @@ Understand what happens inside compilers and language runtimes, how to eliminate
 
 ---
 
-<a id="34-tail-recursion-and-tco-internals"></a>
+<a id="35-tail-recursion-and-tco-internals"></a>
 
-## 34. Tail Recursion & Tail Call Optimization (TCO)
+## 35. Tail Recursion & Tail Call Optimization (TCO)
 
 ### Theory
 
@@ -13209,9 +13559,9 @@ console.log(reverseStrLoop("recursion"));  // noisrucer
 
 ---
 
-<a id="35-continuation-passing-style-and-trampolines"></a>
+<a id="36-continuation-passing-style-and-trampolines"></a>
 
-## 35. Continuation-Passing Style (CPS) & Trampolines
+## 36. Continuation-Passing Style (CPS) & Trampolines
 
 ### Theory
 
@@ -13484,9 +13834,9 @@ console.log(trampoline(treeSumCPS(root, (ans) => ans)));  // 3126250
 
 ---
 
-<a id="36-converting-recursion-to-iteration"></a>
+<a id="37-converting-recursion-to-iteration"></a>
 
-## 36. Systematic Recursion-to-Iteration Conversion
+## 37. Systematic Recursion-to-Iteration Conversion
 
 ### Theory
 
@@ -13881,9 +14231,9 @@ console.log(hanoiIterative(3));
 
 ---
 
-<a id="37-stack-limits-memory-overhead-and-performance"></a>
+<a id="38-stack-limits-memory-overhead-and-performance"></a>
 
-## 37. Stack Limits, Memory Overhead & Performance Profiling
+## 38. Stack Limits, Memory Overhead & Performance Profiling
 
 ### Theory
 
@@ -14154,11 +14504,72 @@ try {
 
 > **Interactive animation:** `q-untrusted-depth-guard`
 
+4. Safe Depth-Bounded Recursive Folder Size Sum (Preventing Stack Overflow)
+
+```text
+Given a nested dictionary representing a folder tree (integers = file sizes, dicts = subfolders),
+compute total size while raising a clear ValueError if nesting exceeds max_depth.
+Example: {"a": 10, "sub": {"b": 20}}, max_depth = 3 -> 30
+```
+
+#### 1. Depth-Guarded Structural Sum
+
+Tracks `depth` downward and fails fast with a controlled error before OS/runtime stack overflow can ever happen.
+
+```python
+# Approach: Depth-Guarded Tree Aggregation
+# Contract: folder_size(node, depth, max_depth) sums file sizes safely up to max_depth.
+def folder_size(node, depth=0, max_depth=3):
+    if depth > max_depth:
+        raise ValueError(f"Nesting exceeded max_depth={max_depth}")
+    if isinstance(node, int):
+        return node
+    return sum(folder_size(child, depth + 1, max_depth) for child in node.values())
+
+
+fs = {"readme": 10, "src": {"main": 25, "util": {"math": 15}}}
+print(folder_size(fs, max_depth=4))  # 50
+try:
+    folder_size(fs, max_depth=1)
+except ValueError as err:
+    print(err)  # Nesting exceeded max_depth=1
+
+# Time Complexity: O(N) - visits every file and folder up to max_depth.
+# Space Complexity: O(min(D, max_depth)) - strictly capped call stack height.
+```
+
+```javascript
+// Approach: Depth-Guarded Tree Aggregation
+function folderSize(node, depth = 0, maxDepth = 3) {
+    if (depth > maxDepth) {
+        throw new Error(`Nesting exceeded maxDepth=${maxDepth}`);
+    }
+    if (typeof node === "number") return node;
+    let total = 0;
+    for (const child of Object.values(node)) {
+        total += folderSize(child, depth + 1, maxDepth);
+    }
+    return total;
+}
+
+const fs = { readme: 10, src: { main: 25, util: { math: 15 } } };
+console.log(folderSize(fs, 0, 4));  // 50
+try {
+    folderSize(fs, 0, 1);
+} catch (err) {
+    console.log(err.message);  // Nesting exceeded maxDepth=1
+}
+
+// Time Complexity: O(N) - sums all entries within safe depth.
+// Space Complexity: O(min(D, maxDepth)) - bounded stack depth.
+```
+
+> **Interactive animation:** `q-depth-guard-overflow`
 ---
 
-<a id="38-functional-recursion-patterns"></a>
+<a id="39-functional-recursion-patterns"></a>
 
-## 38. Functional Recursion: Folds, Unfolds & Fixed-Point Combinators
+## 39. Functional Recursion: Folds, Unfolds & Fixed-Point Combinators
 
 ### Theory
 
@@ -14428,9 +14839,9 @@ Everything you need to recognize any recursion problem in seconds, draw the exac
 
 ---
 
-<a id="39-visual-mental-model-gallery"></a>
+<a id="40-visual-mental-model-gallery"></a>
 
-## 39. Visual Mental Model Gallery: Problem Type to Diagram
+## 40. Visual Mental Model Gallery: Problem Type to Diagram
 
 ### Theory
 
@@ -14469,9 +14880,9 @@ Visual Compass — 1-Second Diagram Picker:
 
 ---
 
-<a id="40-recursion-tips-heuristics-and-interview-signals"></a>
+<a id="41-recursion-tips-heuristics-and-interview-signals"></a>
 
-## 40. Practical Tips, Heuristics & Interview Signals
+## 41. Practical Tips, Heuristics & Interview Signals
 
 ### Theory
 
@@ -14508,9 +14919,9 @@ Experienced problem solvers read constraints and problem wording like X-rays. Ap
 
 ---
 
-<a id="41-recursion-cheat-sheet"></a>
+<a id="42-recursion-cheat-sheet"></a>
 
-## 41. Recursion Cheat Sheet
+## 42. Recursion Cheat Sheet
 
 ### Theory
 
@@ -14733,9 +15144,9 @@ console.log("T6:", iterativeDfsTemplate({ val: 2, left: { val: 1 }, right: { val
 
 ---
 
-<a id="42-pattern-recognition-and-decision-playbook"></a>
+<a id="43-pattern-recognition-and-decision-playbook"></a>
 
-## 42. Pattern-Recognition & Decision Playbook
+## 43. Pattern-Recognition & Decision Playbook
 
 ### Theory
 
@@ -14762,9 +15173,9 @@ When you encounter a new problem, scan this numbered decision playbook from top 
 
 ---
 
-<a id="43-where-to-go-next"></a>
+<a id="44-where-to-go-next"></a>
 
-## 43. Where to Go Next
+## 44. Where to Go Next
 
 ### Theory
 

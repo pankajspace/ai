@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (173 widgets)
+   TechToday - Recursion Course Interactive Animations (186 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -4936,6 +4936,150 @@
                 { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c, j) => ({ text: c, cls: j === 0 ? "is-done" : j === 1 ? "is-cmp" : "" })) }, { title: "BUG CAUGHT!", items: [{ text: "res.append(path) stores LIVE reference!", cls: "is-cmp" }, { text: "After path.pop() -> res becomes [[], [], []]!", cls: "is-cmp" }] }]), note: "<b>Check 2 catches a classic bug!</b> Appending live <code>path</code> without copying causes later <code>pop()</code> calls to wipe out every saved answer!" },
                 { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c, j) => ({ text: c, cls: j <= 2 ? "is-done" : "" })) }, { title: "Fixed & Verified", items: [{ text: "Fixed: res.append(path[:]) (snapshot copy!)", cls: "is-done" }, { text: "Every append paired with pop()!", cls: "is-done" }] }]), note: "<b>Check 2 &amp; 3 Fixed:</b> Snapshot with <code>path[:]</code> / <code>[...path]</code> and verify symmetric <code>pop()</code>." },
                 { stage: panesHTML([{ title: "4-Point Audit", items: checks.map((c) => ({ text: c, cls: "is-done" })) }, { title: "Ready to Submit!", items: [{ text: "Time: O(N * 2^N)", cls: "is-done" }, { text: "Stack Space: O(N)", cls: "is-done" }] }]), note: "<b>Conclusion.</b> A 30-second Step 5 audit catches infinite loops, reference bugs, and hidden TLEs before you ever hit Submit!" },
+            ];
+        },
+    };
+
+    /* ======================================================================
+       NEW EASY WARMUPS (Topics 1, 3, 4) & TOPIC 15 MULTI-CONTRACT PUZZLES
+       ====================================================================== */
+
+    /* q-power-simple */
+    VIZ["q-power-simple"] = {
+        title: "power(2, 4): Linear Multiplication Winding & Unwinding",
+        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned product"]],
+        build() {
+            const frames = [];
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-act" }], "Returned Values", []), note: "Push <code>power(2, 4)</code>. Needs <code>power(2, 3)</code> first." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-act" }], "Returned Values", []), note: "Push <code>power(2, 3)</code>. Needs <code>power(2, 2)</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-cmp" }, { text: "power(2, 2): 2 * ?", cls: "is-act" }], "Returned Values", []), note: "Push <code>power(2, 2)</code>. Needs <code>power(2, 1)</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-cmp" }, { text: "power(2, 2): 2 * ?", cls: "is-cmp" }, { text: "power(2, 1): 2 * ?", cls: "is-act" }], "Returned Values", []), note: "Push <code>power(2, 1)</code>. Needs base case <code>power(2, 0)</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-cmp" }, { text: "power(2, 2): 2 * ?", cls: "is-cmp" }, { text: "power(2, 1): 2 * ?", cls: "is-cmp" }, { text: "power(2, 0) -> base 1", cls: "is-done" }], "Returned Values", [{ text: "2^0 = 1", cls: "is-done" }]), note: "Base case <code>n == 0</code>! Any number to the 0th power returns <code>1</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-cmp" }, { text: "power(2, 2): 2 * ?", cls: "is-cmp" }, { text: "power(2, 1): 2 * 1 = 2", cls: "is-done" }], "Returned Values", [{ text: "2^1 = 2", cls: "is-done" }]), note: "Unwind: <code>2 * 1 = 2</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * ?", cls: "is-cmp" }, { text: "power(2, 2): 2 * 2 = 4", cls: "is-done" }], "Returned Values", [{ text: "2^2 = 4", cls: "is-done" }]), note: "Unwind: <code>2 * 2 = 4</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * ?", cls: "is-cmp" }, { text: "power(2, 3): 2 * 4 = 8", cls: "is-done" }], "Returned Values", [{ text: "2^3 = 8", cls: "is-done" }]), note: "Unwind: <code>2 * 4 = 8</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "power(2, 4): 2 * 8 = 16", cls: "is-done" }], "Returned Values", [{ text: "2^4 = 16", cls: "is-done" }]), note: "<b>Conclusion.</b> Peeling off one factor of <code>x</code> per call computes <code>2^4 = 16</code> in <code>O(N)</code> time and <code>O(N)</code> stack depth." });
+            return frames;
+        },
+    };
+
+    /* q-count-digits */
+    VIZ["q-count-digits"] = {
+        title: "count_digits(4729): Peeling One Digit Per Call",
+        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned count"]],
+        build() {
+            const frames = [];
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-act" }], "Remaining Number", ["4729 -> 472"]), note: "<code>4729 &gt;= 10</code>: peel last digit with <code>4729 // 10 = 472</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-cmp" }, { text: "count(472): 1 + ?", cls: "is-act" }], "Remaining Number", ["472 -> 47"]), note: "<code>472 &gt;= 10</code>: peel last digit -> <code>47</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-cmp" }, { text: "count(472): 1 + ?", cls: "is-cmp" }, { text: "count(47): 1 + ?", cls: "is-act" }], "Remaining Number", ["47 -> 4"]), note: "<code>47 &gt;= 10</code>: peel last digit -> <code>4</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-cmp" }, { text: "count(472): 1 + ?", cls: "is-cmp" }, { text: "count(47): 1 + ?", cls: "is-cmp" }, { text: "count(4) -> base 1", cls: "is-done" }], "Return Count", [{ text: "1 digit", cls: "is-done" }]), note: "Base case <code>4 &lt; 10</code>! Single-digit integer returns <code>1</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-cmp" }, { text: "count(472): 1 + ?", cls: "is-cmp" }, { text: "count(47): 1 + 1 = 2", cls: "is-done" }], "Return Count", [{ text: "2 digits", cls: "is-done" }]), note: "Unwind <code>count(47)</code>: <code>1 + 1 = 2</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + ?", cls: "is-cmp" }, { text: "count(472): 1 + 2 = 3", cls: "is-done" }], "Return Count", [{ text: "3 digits", cls: "is-done" }]), note: "Unwind <code>count(472)</code>: <code>1 + 2 = 3</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "count(4729): 1 + 3 = 4", cls: "is-done" }], "Return Count", [{ text: "4 digits", cls: "is-done" }]), note: "<b>Conclusion.</b> Each frame adds <code>1</code> on unwind, returning <code>4</code> in <code>O(log10 N)</code> time and space." });
+            return frames;
+        },
+    };
+
+    /* q-sum-first-n-stack */
+    VIZ["q-sum-first-n-stack"] = {
+        title: "sum_first_n([4, 2, 7, 1], 4): Watching Paused Stack Frames",
+        legend: [["lg-act", "active frame"], ["lg-cmp", "paused frame"], ["lg-done", "returned sum"]],
+        build() {
+            const arr = [4, 2, 7, 1];
+            const frames = [];
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 3: "is-act" }), makeStackPanes([{ text: "n=4: ? + arr[3](1)", cls: "is-act" }], "Unwind Sum", [])), note: "Push <code>n=4</code>. Pauses waiting for <code>sum_first_n(arr, 3)</code> before adding <code>arr[3] = 1</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 2: "is-act" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + arr[2](7)", cls: "is-act" }], "Unwind Sum", [])), note: "Push <code>n=3</code>. Pauses waiting for <code>n=2</code> before adding <code>7</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 1: "is-act" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + 7", cls: "is-cmp" }, { text: "n=2: ? + arr[1](2)", cls: "is-act" }], "Unwind Sum", [])), note: "Push <code>n=2</code>. Pauses waiting for <code>n=1</code> before adding <code>2</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 0: "is-act" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + 7", cls: "is-cmp" }, { text: "n=2: ? + 2", cls: "is-cmp" }, { text: "n=1: ? + arr[0](4)", cls: "is-act" }], "Unwind Sum", [])), note: "Push <code>n=1</code>. Calls base case <code>n=0</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, {}), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + 7", cls: "is-cmp" }, { text: "n=2: ? + 2", cls: "is-cmp" }, { text: "n=1: ? + 4", cls: "is-cmp" }, { text: "n=0 -> base 0", cls: "is-done" }], "Unwind Sum", [{ text: "0", cls: "is-done" }])), note: "Base case <code>n == 0</code>! Empty prefix sums to <code>0</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 0: "is-done" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + 7", cls: "is-cmp" }, { text: "n=2: ? + 2", cls: "is-cmp" }, { text: "n=1: 0 + 4 = 4", cls: "is-done" }], "Unwind Sum", [{ text: "4", cls: "is-done" }])), note: "Pop <code>n=1</code>: <code>0 + 4 = 4</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: ? + 7", cls: "is-cmp" }, { text: "n=2: 4 + 2 = 6", cls: "is-done" }], "Unwind Sum", [{ text: "6", cls: "is-done" }])), note: "Pop <code>n=2</code>: <code>4 + 2 = 6</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" }), makeStackPanes([{ text: "n=4: ? + 1", cls: "is-cmp" }, { text: "n=3: 6 + 7 = 13", cls: "is-done" }], "Unwind Sum", [{ text: "13", cls: "is-done" }])), note: "Pop <code>n=3</code>: <code>6 + 7 = 13</code>." });
+            frames.push({ stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }), makeStackPanes([{ text: "n=4: 13 + 1 = 14", cls: "is-done" }], "Unwind Sum", [{ text: "14", cls: "is-done" }])), note: "<b>Conclusion.</b> Every paused frame remembered its own <code>n</code> and added <code>arr[n - 1]</code> on unwind to produce <code>14</code>." });
+            return frames;
+        },
+    };
+
+    /* q-star-triangle-stack */
+    VIZ["q-star-triangle-stack"] = {
+        title: "Star Triangle (n = 3): Post-Call Growing vs Pre-Call Shrinking",
+        legend: [["lg-act", "push / pre-work"], ["lg-cmp", "base case"], ["lg-done", "pop / post-work"]],
+        options: [
+            { value: "grow", label: "Growing: Post-Call (Unwinding)" },
+            { value: "shrink", label: "Shrinking: Pre-Call (Winding)" },
+        ],
+        build(opt = "grow") {
+            const frames = [];
+            if (opt === "shrink") {
+                frames.push({ stage: makeStackPanes([{ text: "f(3): emit '***'", cls: "is-act" }], "Rows Built", [{ text: "***", cls: "is-act" }]), note: "Pre-call work runs on frame push: append <code>'***'</code> first, then call <code>f(2)</code>." });
+                frames.push({ stage: makeStackPanes([{ text: "f(3): paused", cls: "is-cmp" }, { text: "f(2): emit '**'", cls: "is-act" }], "Rows Built", [{ text: "***" }, { text: "**", cls: "is-act" }]), note: "Enter <code>f(2)</code>: append <code>'**'</code> before calling <code>f(1)</code>." });
+                frames.push({ stage: makeStackPanes([{ text: "f(3): paused", cls: "is-cmp" }, { text: "f(2): paused", cls: "is-cmp" }, { text: "f(1): emit '*'", cls: "is-act" }], "Rows Built", [{ text: "***" }, { text: "**" }, { text: "*", cls: "is-act" }]), note: "Enter <code>f(1)</code>: append <code>'*'</code> before calling <code>f(0)</code>." });
+                frames.push({ stage: makeStackPanes([{ text: "f(0): base return", cls: "is-done" }], "Rows Built", [{ text: "***", cls: "is-done" }, { text: "**", cls: "is-done" }, { text: "*", cls: "is-done" }]), note: "<b>Conclusion.</b> Appending BEFORE recursing produces <code>['***', '**', '*']</code> during winding." });
+                return frames;
+            }
+            frames.push({ stage: makeStackPanes([{ text: "f(3): recurse first", cls: "is-act" }], "Rows Built", []), note: "Enter <code>f(3)</code>: calls <code>f(2)</code> immediately without appending yet." });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): wait", cls: "is-cmp" }, { text: "f(2): recurse first", cls: "is-act" }], "Rows Built", []), note: "Enter <code>f(2)</code>: calls <code>f(1)</code> immediately." });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): wait", cls: "is-cmp" }, { text: "f(2): wait", cls: "is-cmp" }, { text: "f(1): recurse first", cls: "is-act" }], "Rows Built", []), note: "Enter <code>f(1)</code>: calls base case <code>f(0)</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): wait", cls: "is-cmp" }, { text: "f(2): wait", cls: "is-cmp" }, { text: "f(1): wait", cls: "is-cmp" }, { text: "f(0) -> base", cls: "is-done" }], "Rows Built", []), note: "Hit base case <code>n == 0</code>! Now frames unwind in LIFO order." });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): wait", cls: "is-cmp" }, { text: "f(2): wait", cls: "is-cmp" }, { text: "f(1): emit '*'", cls: "is-done" }], "Rows Built", [{ text: "*", cls: "is-done" }]), note: "Unwind <code>f(1)</code>: appends <code>'*'</code> first!" });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): wait", cls: "is-cmp" }, { text: "f(2): emit '**'", cls: "is-done" }], "Rows Built", [{ text: "*", cls: "is-done" }, { text: "**", cls: "is-done" }]), note: "Unwind <code>f(2)</code>: appends <code>'**'</code>." });
+            frames.push({ stage: makeStackPanes([{ text: "f(3): emit '***'", cls: "is-done" }], "Rows Built", [{ text: "*", cls: "is-done" }, { text: "**", cls: "is-done" }, { text: "***", cls: "is-done" }]), note: "<b>Conclusion.</b> Moving ONE line after the recursive call flips the output to <code>['*', '**', '***']</code>." });
+            return frames;
+        },
+    };
+
+    /* q-is-sorted-leap */
+    VIZ["q-is-sorted-leap"] = {
+        title: "Leap of Faith: is_sorted([1, 3, 5, 8]) One Layer at a Time",
+        legend: [["lg-act", "current pair check"], ["lg-cmp", "trusted black box"], ["lg-done", "verified"]],
+        build() {
+            const arr = [1, 3, 5, 8];
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-act", 1: "is-act" }), panesHTML([{ title: "1-Layer Check", items: [{ text: "Compare arr[0]=1 <= arr[1]=3 (OK!)", cls: "is-act" }] }, { title: "Black-Box Trust", items: [{ text: "Trust is_sorted(i=1) for [3, 5, 8]", cls: "is-cmp" }] }])), note: "At <code>i = 0</code>: check ONLY <code>1 &lt;= 3</code>, then trust <code>is_sorted(arr, 1)</code> on the rest." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-act", 2: "is-act" }), panesHTML([{ title: "1-Layer Check", items: [{ text: "Compare arr[1]=3 <= arr[2]=5 (OK!)", cls: "is-act" }] }, { title: "Black-Box Trust", items: [{ text: "Trust is_sorted(i=2) for [5, 8]", cls: "is-cmp" }] }])), note: "At <code>i = 1</code>: check ONLY <code>3 &lt;= 5</code>, then delegate to <code>i = 2</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-act", 3: "is-act" }), panesHTML([{ title: "1-Layer Check", items: [{ text: "Compare arr[2]=5 <= arr[3]=8 (OK!)", cls: "is-act" }] }, { title: "Black-Box Trust", items: [{ text: "Trust is_sorted(i=3) -> base True", cls: "is-cmp" }] }])), note: "At <code>i = 2</code>: check ONLY <code>5 &lt;= 8</code>, then delegate to base case <code>i = 3</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }), panesHTML([{ title: "Base Case", items: [{ text: "i == len(arr) - 1 -> True", cls: "is-done" }] }, { title: "Final Answer", items: [{ text: "returns True!", cls: "is-done" }] }])), note: "<b>Conclusion.</b> A 1-element suffix is trivially sorted -> returns <code>True</code> all the way back up!" },
+            ];
+        },
+    };
+
+    /* q-count-target-leap */
+    VIZ["q-count-target-leap"] = {
+        title: "Leap of Faith: count_target([2, 5, 2, 8, 2], target = 2)",
+        legend: [["lg-act", "peel arr[i]"], ["lg-cmp", "trusted rest"], ["lg-done", "combined count"]],
+        build() {
+            const arr = [2, 5, 2, 8, 2];
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-act", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }), panesHTML([{ title: "Current Element", items: [{ text: "arr[0] == 2 -> match = 1", cls: "is-act" }] }, { title: "Trusted Black Box", items: [{ text: "count_target(i=1) promises -> 2", cls: "is-cmp" }] }])), note: "<b>Design view (1 layer!):</b> Peel <code>arr[0] = 2</code> (<code>match = 1</code>) and trust <code>count_target(i = 1)</code> to return <code>2</code> for <code>[5, 2, 8, 2]</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-act", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }), panesHTML([{ title: "Current Element", items: [{ text: "arr[1] == 5 != 2 -> match = 0", cls: "is-act" }] }, { title: "Trusted Black Box", items: [{ text: "count_target(i=2) promises -> 2", cls: "is-cmp" }] }])), note: "Same contract at <code>i = 1</code>: <code>match = 0</code> + trusted <code>2</code> = <code>2</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }), panesHTML([{ title: "1-Layer Bridge", items: [{ text: "1 + 2 = 3", cls: "is-done" }] }, { title: "Base Case", items: [{ text: "i == len(arr) -> 0", cls: "is-done" }] }])), note: "<b>Conclusion.</b> Base case <code>i == len(arr)</code> returns <code>0</code>; every layer adds <code>1</code> or <code>0</code> to the trusted suffix count -> returns <code>3</code>." },
+            ];
+        },
+    };
+
+    /* q-sum-evens-leap */
+    VIZ["q-sum-evens-leap"] = {
+        title: "Leap of Faith: sum_evens([3, 4, 7, 2, 6])",
+        legend: [["lg-act", "check arr[i]"], ["lg-cmp", "trusted rest"], ["lg-done", "returned sum"]],
+        build() {
+            const arr = [3, 4, 7, 2, 6];
+            return [
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-act", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }), panesHTML([{ title: "Current Element", items: [{ text: "arr[0]=3 (odd) -> add = 0", cls: "is-act" }] }, { title: "Trusted Black Box", items: [{ text: "sum_evens(i=1) promises -> 12", cls: "is-cmp" }] }])), note: "At <code>i = 0</code>: <code>3</code> is odd (<code>add = 0</code>). Trust <code>sum_evens(i = 1)</code> to return <code>4 + 2 + 6 = 12</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-act", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }), panesHTML([{ title: "Current Element", items: [{ text: "arr[1]=4 (even) -> add = 4", cls: "is-act" }] }, { title: "Trusted Black Box", items: [{ text: "sum_evens(i=2) promises -> 8", cls: "is-cmp" }] }])), note: "At <code>i = 1</code>: <code>4</code> is even (<code>add = 4</code>) + trusted <code>sum_evens(i = 2) = 8</code> -> <code>12</code>." },
+                { stage: stackHTML(cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }), panesHTML([{ title: "1-Layer Bridge", items: [{ text: "0 + 4 + 0 + 2 + 6 = 12", cls: "is-done" }] }, { title: "Base Case", items: [{ text: "i == len(arr) -> 0", cls: "is-done" }] }])), note: "<b>Conclusion.</b> Empty suffix returns <code>0</code>; each frame bridges only <code>arr[i]</code> with the trusted suffix sum -> <code>12</code>." },
+            ];
+        },
+    };
+
+    /* rec-multi-contract-puzzles */
+    VIZ["rec-multi-contract-puzzles"] = {
+        title: "Multi-Contract Recursion: Composing Two Trusted Black Boxes",
+        legend: [["lg-act", "outer contract"], ["lg-cmp", "helper contract"], ["lg-done", "combined result"]],
+        build() {
+            return [
+                { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Input: [3, 1, 4, 2] (top = 2)", cls: "is-act" }, { text: "Pop top = 2", cls: "is-act" }] }, { title: "Inner Contract: insert_sorted(s, val)", items: [{ text: "Waiting...", cls: "" }] }]), note: "<b>Step 1 (Outer):</b> Pop <code>top = 2</code> to shrink the stack from size 4 to size 3." },
+                { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Trust sort_stack([3, 1, 4])", cls: "is-cmp" }, { text: "Returns: [1, 3, 4] (sorted!)", cls: "is-done" }] }, { title: "Inner Contract: insert_sorted(s, val)", items: [{ text: "Ready to insert 2 into [1, 3, 4]", cls: "is-act" }] }]), note: "<b>Step 2 (Leap of Faith #1):</b> Trust <code>sort_stack</code> to sort the remaining 3 elements into <code>[1, 3, 4]</code>." },
+                { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Delegates insertion to helper!", cls: "is-done" }] }, { title: "Inner Contract: insert_sorted(s, 2)", items: [{ text: "Pop 4, pop 3 -> push 2 -> push 3, 4", cls: "is-act" }, { text: "Result: [1, 2, 3, 4]!", cls: "is-done" }] }]), note: "<b>Conclusion.</b> <b>Leap of Faith #2:</b> Trust a second recursive helper (<code>insert_sorted</code>) to place <code>2</code> in sorted order. Two simple 5-line contracts solve a tricky puzzle cleanly!" },
             ];
         },
     };
