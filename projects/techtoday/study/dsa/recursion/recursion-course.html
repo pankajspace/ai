@@ -150,14 +150,7 @@
 <li><strong>Iterative vs Recursive Mindset:</strong> Iteration asks <em>&quot;how do I mutate state step by step inside a loop?&quot;</em> Recursion asks <em>&quot;if I already knew the answer for a smaller input, how would I build the answer for this input?&quot;</em></li>
 </ol>
 <h4 id="1-what-is-recursion-and-self-similarity-the-two-required-pieces-of-every-recursive-function" class="theory-subheading">The Two Required Pieces of Every Recursive Function<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-the-two-required-pieces-of-every-recursive-function" title="Permanent link">#</a></h4>
-<div class="ascii">Example 1: Factorial n! = n * (n - 1)!
-  fact(4)
-  = 4 * fact(3)
-  = 4 * (3 * fact(2))
-  = 4 * (3 * (2 * fact(1)))
-  = 4 * (3 * (2 * (1 * fact(0))))   &lt;-- base case reached: fact(0) = 1
-  = 4 * (3 * (2 * (1 * 1)))
-  = 24</div>
+<div class="cs-diagram" data-cs-diagram="d01-fact-unroll"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Russian nesting dolls (Matryoshka)</b><p>Suppose you want to count how many dolls are inside a closed Matryoshka doll. You open the outer doll: if it is solid (the <strong>base case</strong>), the answer is <code>1</code>. Otherwise, the answer is <code>1 + count(inner_doll)</code> (the <strong>recursive step</strong>). You never need to know how deep the nesting goes in advance.</p></div>
@@ -1675,14 +1668,7 @@ console.log(reverseStrIndex("recursion")); // noisrucer
 <li><strong>Why Stack Overflow Happens:</strong> The call stack has a fixed maximum size (around 1,000 frames by default in Python; ~10,000–15,000 frames in V8/Node depending on frame size). Infinite or overly deep recursion exhausts this limit and throws <code>RecursionError</code> (Python) or <code>RangeError: Maximum call stack size exceeded</code> (JavaScript).</li>
 </ol>
 <h4 id="3-the-call-stack-and-stack-frames-anatomy-of-stack-frames-during-fact-3" class="theory-subheading">Anatomy of Stack Frames During <code>fact(3)</code><a class="headerlink" href="#3-the-call-stack-and-stack-frames-anatomy-of-stack-frames-during-fact-3" title="Permanent link">#</a></h4>
-<div class="ascii">Winding (Pushing frames)           Unwinding (Returning &amp; popping)
-+------------------------+         +------------------------+
-| fact(1): ret 1         |  ---&gt;   returns 1 (popped)
-+------------------------+         +------------------------+
-| fact(2): 2 * [waiting] |  ---&gt;   2 * 1 = 2 (popped)
-+------------------------+         +------------------------+
-| fact(3): 3 * [waiting] |  ---&gt;   3 * 2 = 6 (popped)
-+------------------------+         +------------------------+</div>
+<div class="cs-diagram" data-cs-diagram="d02-winding-unwinding"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — A stack of sticky notes on your desk</b><p>You are working on task #3, realize you need task #2 first, write task #3&#x27;s paused status on a sticky note, and place task #2&#x27;s note directly on top. You only ever work on the <strong>top</strong> note. When the top note finishes, you peel it off, hand its answer to the note underneath, and resume where you left off.</p></div>
@@ -2006,14 +1992,7 @@ console.log(shrinkingTriangle(3));  // [ &#x27;***&#x27;, &#x27;**&#x27;, &#x27;
 <li><strong>Pillar 4 — Anchor the Base Case (Why It Is Not Circular):</strong> Because the base case returns directly without recursing and every call strictly shrinks the problem toward it, <strong>Strong Mathematical Induction</strong> guarantees correctness for every size <code>N</code>.</li>
 </ol>
 <h4 id="4-the-leap-of-faith-mental-model-one-layer-black-box-design-in-action" class="theory-subheading">One-Layer Black-Box Design in Action<a class="headerlink" href="#4-the-leap-of-faith-mental-model-one-layer-black-box-design-in-action" title="Permanent link">#</a></h4>
-<div class="ascii">Unrolling Trap vs 1-Layer Black-Box Trust on array_sum([4, 2, 7, 1]):
-
-  UNROLLING TRAP (Brain Overload)            BLACK-BOX TRUST (1-Layer Clarity!)
-  sum([4, 2, 7, 1])                          Input: [4, 2, 7, 1]  (i = 0)
-   |- 4 + sum([2, 7, 1])                       |--&gt; Peel current: arr[0] = 4
-       |- 2 + sum([7, 1])                      |--&gt; [ BLACK BOX: sum(i = 1) ] ==&gt; 10
-           |- 7 + sum([1])                     |
-               |- 1 + sum([])                  +--&gt; 1-Layer Bridge: 4 + 10 = 14!</div>
+<div class="cs-diagram" data-cs-diagram="d03-unrolling-vs-blackbox"></div>
 <div class="viz" data-viz="rec-leap-of-faith"></div>
 <div class="viz" data-viz="rec-lof-induction"></div>
 <h4 id="4-the-leap-of-faith-mental-model-design-vs-debug-loop-and-common-traps" class="theory-subheading">Design vs Debug Loop &amp; 4 Ways People Break It<a class="headerlink" href="#4-the-leap-of-faith-mental-model-design-vs-debug-loop-and-common-traps" title="Permanent link">#</a></h4>
@@ -2248,17 +2227,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
 <li><strong>Shared Collector + Path</strong> (<code>dfs(i, path, res) -&gt; None</code>): best for enumerating all subsets, combinations, or permutations.</li>
 </ul></li>
 </ol>
-<div class="ascii">Step 1 Comparison — Bloated State vs Minimal State:
-
-  BAD (Bloated / Expensive)                    GOOD (Minimal / O(1) Transition / DP-Ready)
-  ------------------------------------------   -----------------------------------------------
-  is_sorted(arr[1:])                           is_sorted(arr, i)
-    -&gt; Copies N-1 elements every call!           -&gt; Passes 1 integer index -&gt; O(N) total!
-    -&gt; Total Time becomes O(N^2)!
-
-  subsets(nums, cur_sum, count, path, idx)     count_subset_sum(i, rem)
-    -&gt; Redundant variables bloat state space!    -&gt; Just 2 integers (i, rem) uniquely define
-                                                    &quot;ways using nums[i:] to reach rem&quot;!</div>
+<div class="cs-diagram" data-cs-diagram="d04-step1-state-compare"></div>
 <div class="viz" data-viz="rec-bp-step1-state"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-step-2-deep-dive-pick-the-visual-lens-sketch-n-2-or-n-3" class="theory-subheading">Step 2 Deep Dive — Pick the Visual Lens &amp; Sketch <code>N = 2</code> or <code>N = 3</code><a class="headerlink" href="#5-how-to-approach-any-recursion-problem-step-2-deep-dive-pick-the-visual-lens-sketch-n-2-or-n-3" title="Permanent link">#</a></h4>
 <p>Never guess a recurrence in your head. Spending 20 seconds sketching the <strong>smallest non-trivial example</strong> exposes every detail before you touch the keyboard.</p>
@@ -2273,19 +2242,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
 <li><strong>Read the Code Directly Off Your Sketch:</strong> Count how many arrows leave the root (that&#x27;s your number of recursive calls or loop choices), read how the label changes across an arrow (that&#x27;s your next-state argument), and circle every terminal leaf (those are your base cases!).</li>
 <li><strong>Test One &quot;Negative / Tricky&quot; Case on Paper:</strong> Sketch one failing input too (like <code>[2, 8, 7]</code> for <code>is_sorted</code>, or <code>rem &lt; 0</code> for subset sum) so you don&#x27;t miss early-exit or failure base cases.</li>
 </ol>
-<div class="ascii">Step 2 Example — Sketching N = 3 for Two Different Problems:
-
-  A. Linear Check: is_sorted([2, 5, 7])          B. Branching Count: ways([2, 3], rem=5)
-     (Lens 4: Box Reduction)                        (Lens 2: Recursion Tree)
-
-     [ 2 | 5, 7 ]                                        f(i=0, rem=5) --&gt; returns 1 + 0 = 1
-       |     |                                          /             \
-     2&lt;=5?  trust is_sorted([5, 7]) -&gt; True     take 2 /               \ skip 2
-       \     /                                   f(1, rem=3)         f(1, rem=5)
-        v   v                                     /       \           /       \
-       True AND True = True                 take 3/   skip 3\   take 3/   skip 3\
-                                           f(2,0)=1   f(2,3)=0  f(2,2)=0   f(2,5)=0
-                                           [GOAL!]    [OOB!]    [OOB!]     [OOB!]</div>
+<div class="cs-diagram" data-cs-diagram="d05-step2-sketch-n3"></div>
 <div class="viz" data-viz="rec-bp-step2-sketch"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-step-3-deep-dive-catch-every-base-case" class="theory-subheading">Step 3 Deep Dive — Catch Every Base Case (Valid + Invalid + Early-Exit)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-step-3-deep-dive-catch-every-base-case" title="Permanent link">#</a></h4>
 <p>Most recursion bugs — <code>IndexError</code>, <code>NoneType</code> crashes, off-by-one answers, and stack overflows — come from missing a base case or writing two base cases in the <strong>wrong order</strong>.</p>
@@ -2299,15 +2256,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
 <li>Put <strong>Null / Bounds Guards (<code>node is None</code>, <code>i &gt;= len(arr) - 1</code>) BEFORE Dereferencing (<code>node.val</code>, <code>arr[i + 1]</code>)!</strong></li>
 </ul></li>
 </ol>
-<div class="ascii">Step 3 Guard Ordering Trap — Spot the Subtle Bug!
-
-  BUGGY ORDER (drops last-element solutions!):     CORRECT ORDER (goal wins at leaf!):
-  if i == len(nums): return 0  &lt;-- RUNS FIRST!     if rem == 0: return 1   &lt;-- GOAL CHECKED FIRST!
-  if rem == 0:       return 1  &lt;-- NEVER HIT!      if rem &lt; 0 or i == len(nums): return 0
-
-  Trace on nums = [3], target = 3:
-    take 3 -&gt; calls f(i=1, rem=0)
-    Buggy order returns 0 (WRONG!)   vs   Correct order returns 1 (RIGHT!)</div>
+<div class="cs-diagram" data-cs-diagram="d06-step3-guard-order"></div>
 <div class="viz" data-viz="rec-bp-step3-base"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-step-4-deep-dive-write-the-recurrence" class="theory-subheading">Step 4 Deep Dive — Write the Recurrence (Pre-Work → Recurse → Post-Work)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-step-4-deep-dive-write-the-recurrence" title="Permanent link">#</a></h4>
 <p>Every recursive function body is simply <strong>three ordered slots</strong> around the recursive call(s). Knowing which slot owns which line removes all guesswork.</p>
@@ -2321,19 +2270,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
 <li><strong>Top-Down / Backtracking (Push via args/path):</strong> Work happens in <strong>Slot A</strong> before recursing, and <strong>Slot C</strong> restores state (<code>subsets</code>, <code>path_sum</code>, <code>n_queens</code>).</li>
 </ul></li>
 </ol>
-<div class="ascii">Step 4 Anatomy — The 3-Slot Recurrence Template:
-
-  BOTTOM-UP RETURN (e.g. count_subset_sum)         BACKTRACKING (e.g. subsets)
-  --------------------------------------------     --------------------------------------------
-  def f(i, rem):                                   def dfs(i, path, res):
-      [Base Cases]                                     if i == len(nums): res.append(path[:]); return
-      # Slot A (Pre-Work): (none / prune)              # Slot A (Pre-Work): Choose nums[i]
-      # Slot B (Recurse):                              path.append(nums[i])
-      take = f(i + 1, rem - nums[i])                   # Slot B (Recurse): Explore
-      skip = f(i + 1, rem)                             dfs(i + 1, path, res)
-      # Slot C (Post-Work): Combine returns!           # Slot C (Post-Work): Unchoose (Undo!)
-      return take + skip                               path.pop()
-                                                       dfs(i + 1, path, res)  # Skip branch</div>
+<div class="cs-diagram" data-cs-diagram="d07-step4-three-slots"></div>
 <div class="viz" data-viz="rec-bp-step4-recurrence"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-step-5-deep-dive-verify-termination-shared-mutation-complexity" class="theory-subheading">Step 5 Deep Dive — Verify Termination, Shared Mutation &amp; Complexity<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-step-5-deep-dive-verify-termination-shared-mutation-complexity" title="Permanent link">#</a></h4>
 <p>Before you declare your solution done (or hit Submit in an interview), run this <strong>4-point engineering audit</strong> in 30 seconds.</p>
@@ -2347,12 +2284,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
 <li><strong>Audit 3 — Time Complexity (<code>#Nodes × Work/Node</code>):</strong> Read total nodes from your Step 2 tree (<code>O(N)</code> for linear, <code>O(2^N)</code> for binary choices, <code>O(N!)</code> for permutations) and multiply by work inside one frame (<code>O(1)</code> vs <code>O(N)</code> copy/slice!).</li>
 <li><strong>Audit 4 — Space Complexity &amp; Optimization Trigger:</strong> Stack space = <strong>maximum recursion depth</strong> (tree height). If depth exceeds <code>~10^4</code> -&gt; consider iterative stack or binary halving; if your Step 2 tree shows <strong>duplicate <code>(i, rem)</code> nodes</strong> -&gt; add Memoization (<code>@lru_cache</code> / DP)!</li>
 </ol>
-<div class="ascii">Step 5 Pre-Submit Audit Checklist (4 Questions in 30 Seconds):
-
-  [1] Termination?  Does a metric strictly decrease on EVERY branch? (Watch: 0-weight / cycles!)
-  [2] Mutation?     Did I snapshot `path[:]` at leaves AND `pop()` after EVERY recurse?
-  [3] Time?         (# calls in tree) x (local work per call) -&gt; Fits N constraints?
-  [4] Space / Opt?  Max depth &lt;= 1000? Duplicate states in tree -&gt; Add Memoization!</div>
+<div class="cs-diagram" data-cs-diagram="d08-step5-audit-checklist"></div>
 <div class="viz" data-viz="rec-bp-step5-verify"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-the-complete-5-step-blueprint-pipeline" class="theory-subheading">The Complete 5-Step Blueprint Pipeline (From Blank Editor to Verified Code)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-the-complete-5-step-blueprint-pipeline" title="Permanent link">#</a></h4>
 <p>Follow this exact pipeline on every recursion problem — including the optimization feedback loop at Step 5:</p>
@@ -2364,21 +2296,7 @@ console.log(sumEvens([1, 3, 5]));        // 0
     S5 --&gt;|Duplicate States| M[&quot;Add Memoization / DP&lt;br/&gt;(Cache f(state))&quot;]:::hl
     S5 --&gt;|Depth Too Deep| I[&quot;Convert to Iterative Stack&lt;br/&gt;or Halve Input O(log N)&quot;]:::hl
     S5 --&gt;|All Checks Pass| OK[&quot;Clean, Verified&lt;br/&gt;Recursive Solution!&quot;]:::good</pre>
-<div class="ascii">Full 5-Step Blueprint Side-by-Side on Two Different Archetypes:
-
-  ARCHETYPE 1: Linear Check — is_sorted(arr, i)
-    Step 1 (Contract):   is_sorted(arr, i) returns True iff arr[i:] is non-decreasing.
-    Step 2 (Sketch N=3): [2, 5, 7] -&gt; check (2 &lt;= 5) AND trust is_sorted([5, 7]).
-    Step 3 (Base cases): i &gt;= len(arr) - 1 -&gt; True (0 or 1 item); arr[i] &gt; arr[i+1] -&gt; False.
-    Step 4 (Recurrence): Pre: check pair; Recurse: return is_sorted(arr, i + 1); Post: none.
-    Step 5 (Audit):      i increases +1 to len-1; no shared mutation; T = O(N), S = O(N).
-
-  ARCHETYPE 2: Branching Count — count_subset_sum(nums, i, rem)
-    Step 1 (Contract):   returns # of subsets of nums[i:] that sum to rem.
-    Step 2 (Sketch N=2): nums=[2,3], rem=5 -&gt; branch take(i+1, rem-2) + skip(i+1, rem).
-    Step 3 (Base cases): rem == 0 -&gt; 1 (FIRST!); rem &lt; 0 or i == len(nums) -&gt; 0.
-    Step 4 (Recurrence): Recurse: take + skip; Post: return take + skip.
-    Step 5 (Audit):      i increases +1 each call; pure returns; T = O(2^N) -&gt; Memoize to O(N*rem)!</div>
+<div class="cs-diagram" data-cs-diagram="d09-five-step-archetypes"></div>
 <h4 id="5-how-to-approach-any-recursion-problem-5-blueprint-mistakes-that-cause-90-percent-of-recursion-bugs" class="theory-subheading">5 Blueprint Mistakes That Cause 90% of Recursion Bugs (and Instant Fixes)<a class="headerlink" href="#5-how-to-approach-any-recursion-problem-5-blueprint-mistakes-that-cause-90-percent-of-recursion-bugs" title="Permanent link">#</a></h4>
 <ol class="theory-ordered-list">
 <li><strong>Symptom: Code runs in <code>O(N^2)</code> and hits Time Limit Exceeded -&gt; Broken Step 1.</strong> You sliced <code>arr[1:]</code> or <code>s[1:]</code> in recursive calls instead of passing an integer index <code>i</code>. <strong>Fix:</strong> Replace slices with index pointers (<code>i</code>, <code>left, right</code>).</li>
@@ -2642,13 +2560,7 @@ console.log(countZeros(456));    // 0
 <li><strong>Why This Mental Shift Matters:</strong> Whenever you need to process elements from <strong>right to left</strong> or <strong>bottom to top</strong> (like reversing a linked list or computing tree height), let recursion dive to the end first and put your real work in the <strong>Post-Work</strong> slot.</li>
 </ol>
 <h4 id="6-linear-recursion-pre-vs-post-work-same-function-one-line-moved" class="theory-subheading">Same Function, One Line Moved<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-same-function-one-line-moved" title="Permanent link">#</a></h4>
-<div class="ascii">Pre-Work (Tail-positioned)                Post-Work (Head recursion)
-def down(n):                              def up(n):
-    if n == 0: return                         if n == 0: return
-    print(n)        # &lt;-- runs FIRST          up(n - 1)       # &lt;-- dives FIRST
-    down(n - 1)                               print(n)        # &lt;-- runs on UNWIND
-
-down(3) -&gt; 3, 2, 1                        up(3) -&gt; 1, 2, 3</div>
+<div class="cs-diagram" data-cs-diagram="d10-pre-vs-post-work"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Walking down a hallway turning on lights</b><p><strong>Pre-work</strong> is flipping each switch as you walk <em>into</em> the hallway (rooms 1, 2, 3). <strong>Post-work</strong> is walking silently all the way to the dead end, turning around, and flipping switches on your way <em>back out</em> (rooms 3, 2, 1).</p></div>
@@ -3136,13 +3048,7 @@ console.log(multiply(7, 0));  // 0
 <li><strong>When Parameterized Style Shines:</strong> Backtracking (carrying the current <code>path</code> list down to leaves), Tree root-to-leaf path problems (passing <code>running_sum</code> or <code>depth</code> downward), and transforming recursion into <strong>Tail Recursion</strong>.</li>
 </ol>
 <h4 id="7-accumulators-and-parameterized-vs-functional-recursion-side-by-side-comparison-sum-1-n" class="theory-subheading">Side-by-Side Comparison: Sum <code>1..N</code><a class="headerlink" href="#7-accumulators-and-parameterized-vs-functional-recursion-side-by-side-comparison-sum-1-n" title="Permanent link">#</a></h4>
-<div class="ascii">1. Parameterized (Top-Down)               2. Functional (Bottom-Up)
-   sum_param(3, acc=0)                       sum_func(3)
-     -&gt; sum_param(2, acc=3)                    = 3 + sum_func(2)
-       -&gt; sum_param(1, acc=5)                  = 3 + (2 + sum_func(1))
-         -&gt; sum_param(0, acc=6) -&gt; 6           = 3 + (2 + (1 + 0)) = 6
-
-   Answer flows DOWN in `acc`.               Answer flows UP via `return`.</div>
+<div class="cs-diagram" data-cs-diagram="d11-param-vs-func"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Passing a clipboard down vs collecting reports up</b><p><strong>Parameterized</strong> is handing a single clipboard down a line of workers: each worker adds their number to the running total on the clipboard, and the last worker holds the final sum. <strong>Functional</strong> is asking each manager to report back the total of their subtree; each manager sums their team&#x27;s reports and sends one number upward.</p></div>
@@ -3475,11 +3381,7 @@ console.log(minCostStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])); // 6
 <li><strong>Immutable Strings vs Mutable Lists:</strong> In Python and JavaScript, strings are immutable. When recursively building a modified string, collect characters into a list/array and <code>&quot;&quot;.join(...)</code> once at the end, or return a built list — avoid repeated <code>s = s + ch</code> inside deep chains.</li>
 </ol>
 <h4 id="8-recursion-on-arrays-and-strings-the-hidden-o-n-2-slicing-trap-vs-index-pointers" class="theory-subheading">The Hidden <code>O(N^2)</code> Slicing Trap vs Index Pointers<a class="headerlink" href="#8-recursion-on-arrays-and-strings-the-hidden-o-n-2-slicing-trap-vs-index-pointers" title="Permanent link">#</a></h4>
-<div class="ascii">BAD: Slicing copies every call             GOOD: Passing index `i` (zero copies)
-sum_slice([1,2,3,4])   copies 3 elems      sum_idx(arr, 0)   passes integer 0
-  sum_slice([2,3,4])   copies 2 elems        sum_idx(arr, 1) passes integer 1
-    sum_slice([3,4])   copies 1 elem           sum_idx(arr, 2) passes integer 2
-Total copied: N(N-1)/2 = O(N^2)!           Total work: N * O(1) = O(N)!</div>
+<div class="cs-diagram" data-cs-diagram="d12-slice-vs-index"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Reading a book with two bookmarks</b><p>If you want to check whether a chapter reads the same forwards and backwards, you do not photocopy the entire chapter minus the first and last page on every step (<code>s[1:-1]</code>). You move two bookmarks (<code>left</code> and <code>right</code>) inward on the <strong>same</strong> book.</p></div>
@@ -3890,14 +3792,7 @@ console.log(strLength(&quot;&quot;));       // 0
 <li><strong>Spotting Overlapping Subproblems Visually:</strong> Drawing just 4 levels of <code>fib(5)</code> immediately reveals <code>fib(3)</code> computed twice and <code>fib(2)</code> computed three times — the visual trigger for Memoization (Topic 30).</li>
 </ol>
 <h4 id="9-binary-branching-and-recursion-trees-depth-first-execution-order-vs-simultaneous-stack-memory-on-fib-4" class="theory-subheading">Depth-First Execution Order vs Simultaneous Stack Memory on <code>fib(4)</code><a class="headerlink" href="#9-binary-branching-and-recursion-trees-depth-first-execution-order-vs-simultaneous-stack-memory-on-fib-4" title="Permanent link">#</a></h4>
-<div class="ascii">Recursion Tree (9 total calls = Time)      Max Stack Alive at Once (height = 4 = Space)
-              fib(4)                       1. [fib(4), fib(3), fib(2), fib(1)] -&gt; depth 4
-             /      \                      2. fib(1) pops, fib(0) pushes -&gt; depth 4
-         fib(3)     fib(2)                 3. left side of fib(4) ALL POPPED!
-         /    \     /    \                 4. Now [fib(4), fib(2), fib(1)] -&gt; depth 3
-      fib(2) fib(1) f(1) f(0)              Notice: fib(3)&#x27;s frames are GONE when fib(2) runs!
-      /    \
-    f(1)  f(0)</div>
+<div class="cs-diagram" data-cs-diagram="d13-time-vs-space-fib4"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Exploring a branching maze with one ball of string</b><p>The <strong>total distance you walk</strong> exploring every corridor is <strong>Time (<code>O(2^N)</code>)</strong>. The <strong>longest piece of string</strong> ever unrolled at one moment is <strong>Space (<code>O(N)</code>)</strong>, because you rewind the string back to every junction before walking down the next branch.</p></div>
@@ -4202,18 +4097,7 @@ console.log(tribonacciMemo(25));  // 1389537
 <li><strong>Watch Out for Hidden Per-Node Work:</strong> Copying a <code>path</code> of length <code>N</code> at every leaf of a subset tree multiplies <code>2^N</code> leaves by <code>O(N)</code> copy work → <code>O(N · 2^N)</code> time! Always check whether the work happens at <strong>every node</strong> or <strong>only at the leaves</strong>.</li>
 </ol>
 <h4 id="10-time-and-space-complexity-of-recursion-reading-time-space-straight-off-a-recursion-tree" class="theory-subheading">Reading Time &amp; Space Straight Off a Recursion Tree<a class="headerlink" href="#10-time-and-space-complexity-of-recursion-reading-time-space-straight-off-a-recursion-tree" title="Permanent link">#</a></h4>
-<div class="ascii">Merge Sort: T(N) = 2*T(N/2) + O(N)
-Level 0:            [   N   ]                  -&gt; work = N
-                   /         \
-Level 1:       [ N/2 ]     [ N/2 ]             -&gt; work = N/2 + N/2 = N
-               /    \       /    \
-Level 2:    [N/4]  [N/4] [N/4]  [N/4]          -&gt; work = 4 * N/4 = N
-   ...
-Level logN: [1] [1] ... [1] (N leaves)         -&gt; work = N
-
-Number of levels = log2(N) + 1
-Work per level   = N
-Total Time       = N * log2(N) = O(N log N)!</div>
+<div class="cs-diagram" data-cs-diagram="d14-mergesort-tree-work"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Paying a company of contractors</b><p><strong>Time Complexity</strong> is the company&#x27;s total payroll across every contractor who ever worked (every node in the org chart). <strong>Space Complexity</strong> is the number of chairs needed along the deepest chain of command currently on a phone call at the same instant.</p></div>
@@ -4483,10 +4367,7 @@ for (const size of [3, 4, 5]) {
 <li><strong>Watch the Stack Limit:</strong> Linked lists are linear chains, so recursion depth is <code>O(N)</code>. Fine for <code>N &lt;= 1000</code> (or interviews), but switch to iterative two-pointer loops for production lists with <code>100,000+</code> nodes.</li>
 </ol>
 <h4 id="11-linked-list-recursion-pointer-rewiring-on-unwind-reversing-1-2-3" class="theory-subheading">Pointer Rewiring on Unwind: Reversing <code>1 -&gt; 2 -&gt; 3</code><a class="headerlink" href="#11-linked-list-recursion-pointer-rewiring-on-unwind-reversing-1-2-3" title="Permanent link">#</a></h4>
-<div class="ascii">1. Dive to tail:  reverse(1) -&gt; reverse(2) -&gt; reverse(3) returns new_head = 3
-2. Unwind at 2:   2.next is 3. Set 3.next = 2, and 2.next = None.  Now: 3 -&gt; 2 -&gt; None
-3. Unwind at 1:   1.next is 2. Set 2.next = 1, and 1.next = None.  Now: 3 -&gt; 2 -&gt; 1 -&gt; None
-4. Return new_head = 3 all the way up!</div>
+<div class="cs-diagram" data-cs-diagram="d15-reverse-ll-unwind"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Turning around a conga line</b><p>Everyone has their hands on the shoulders of the person ahead. Instead of shuffling seats, you tap the person in front until the message reaches the leader at the end. Then, one by one walking backward, each person tells the person ahead of them: <em>&quot;Turn around and grab MY shoulders, and I&#x27;ll let go of yours.&quot;</em></p></div>
@@ -4890,11 +4771,7 @@ console.log(out);  // [ 1, 3 ]
 <li><strong>Bottom-Up Mental Model:</strong> <em>&quot;If my left subtree tells me X and my right subtree tells me Y, how do I compute my own answer?&quot;</em> Example: <code>height(node) = 1 + max(height(left), height(right))</code>.</li>
 </ol>
 <h4 id="12-binary-tree-recursion-pre-order-vs-in-order-vs-post-order-on-one-tree" class="theory-subheading">Pre-Order vs In-Order vs Post-Order on One Tree<a class="headerlink" href="#12-binary-tree-recursion-pre-order-vs-in-order-vs-post-order-on-one-tree" title="Permanent link">#</a></h4>
-<div class="ascii">        4
-       / \          Pre-order  (Root, L, R): 4, 2, 1, 3, 6
-      2   6         In-order   (L, Root, R): 1, 2, 3, 4, 6  (sorted for BST!)
-     / \            Post-order (L, R, Root): 1, 3, 2, 6, 4  (children before parent)
-    1   3</div>
+<div class="cs-diagram" data-cs-diagram="d16-tree-traversals"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — A corporate hierarchy report</b><p><strong>Top-down</strong> is the CEO emailing a budget limit down to VPs who forward adjusted limits to managers. <strong>Bottom-up</strong> is asking <em>&quot;How many total engineers are under you?&quot;</em> — every manager asks their two leads, adds <code>1</code> for themselves, and sends one integer upward.</p></div>
@@ -5331,12 +5208,7 @@ console.log(isValidBST(tricky));  // false
 <li><strong>D&amp;C vs Dynamic Programming:</strong> D&amp;C subproblems are <strong>independent/disjoint</strong> (left half of an array never shares elements with the right half). DP subproblems <strong>overlap</strong> (like <code>fib(n-1)</code> and <code>fib(n-2)</code> both needing <code>fib(n-3)</code>).</li>
 </ol>
 <h4 id="13-divide-and-conquer-fundamentals-divide-conquer-architecture-merge-sort-on-38-27-43-10" class="theory-subheading">Divide &amp; Conquer Architecture: Merge Sort on <code>[38, 27, 43, 10]</code><a class="headerlink" href="#13-divide-and-conquer-fundamentals-divide-conquer-architecture-merge-sort-on-38-27-43-10" title="Permanent link">#</a></h4>
-<div class="ascii">Divide (split at mid)             Conquer (base = len 1)        Combine (merge sorted)
-[38, 27, 43, 10]                                                [10, 27, 38, 43]
-   /         \                                                     /         \
-[38, 27]   [43, 10]                                          [27, 38]      [10, 43]
- /    \     /    \                                            /    \        /    \
-[38]  [27] [43]  [10]  -------&gt;  each is sorted  ---------&gt; [38]  [27]    [43]  [10]</div>
+<div class="cs-diagram" data-cs-diagram="d17-divide-conquer-combine"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Counting votes across a country</b><p>You do not ship every paper ballot to one desk. Each precinct counts its own ballots in parallel (Divide &amp; Conquer), reports a single regional total up to the state, and the state simply adds the regional totals (Combine).</p></div>
@@ -5744,11 +5616,7 @@ console.log(fastPow(2, -2));  // 0.25
 <li><strong>Bug 6 — The Indented Trace Logger Technique:</strong> Add a <code>depth=0</code> parameter and print <code>&quot;  &quot; * depth + f&quot;-&gt; f({state})&quot;</code> on entry and <code>&quot;  &quot; * depth + f&quot;&lt;- {ans}&quot;</code> before returning. In 3 seconds, your terminal draws the exact call stack and return flow!</li>
 </ol>
 <h4 id="14-common-recursion-bugs-and-debugging-tips-the-60-second-recursion-debugging-checklist" class="theory-subheading">The 60-Second Recursion Debugging Checklist<a class="headerlink" href="#14-common-recursion-bugs-and-debugging-tips-the-60-second-recursion-debugging-checklist" title="Permanent link">#</a></h4>
-<div class="ascii">When a recursive function breaks, check in this exact order:
-  1. Does it crash with RecursionError?  -&gt; Check base case (&lt;= vs ==) &amp; strict shrinking.
-  2. Does it return None / undefined?    -&gt; Check missing `return` keyword before recursive call.
-  3. Are collected lists all empty []?   -&gt; Check missing copy: path[:] or [...path].
-  4. Wrong answer on small N = 2 or 3?   -&gt; Add 2 indented print lines (entry &amp; exit) and run N = 3.</div>
+<div class="cs-diagram" data-cs-diagram="d18-debug-triage-order"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Putting a tiny GPS tracker on one parcel</b><p>Never try to debug recursion on an input of size 50. Shrink the input to <code>N = 2</code> or <code>N = 3</code>, print every entry and exit indented by <code>depth</code>, and the exact frame where reality diverges from your contract jumps straight off the screen.</p></div>
@@ -6066,14 +5934,7 @@ console.log(collectEvensSafe([3, 6]));     // [ 6 ]
 <li><strong>Non-Linear Progress Measures:</strong> Strict progress does not have to be <code>n - 1</code>. In Euclidean GCD, <code>(a, b) -&gt; (b, a % b)</code> strictly shrinks the second argument because <code>0 &lt;= a % b &lt; b</code>, reaching the base case in <code>O(log min(a, b))</code> calls.</li>
 </ol>
 <h4 id="15-classic-recursive-puzzles-and-multi-contract-challenges-how-two-recursive-contracts-compose" class="theory-subheading">How Two Recursive Contracts Compose<a class="headerlink" href="#15-classic-recursive-puzzles-and-multi-contract-challenges-how-two-recursive-contracts-compose" title="Permanent link">#</a></h4>
-<div class="ascii">Multi-Contract Blueprint (Sort a Stack Without Loops):
-  Outer Contract:  sort_stack(s)        -&gt; sorts all elements in s in place.
-  Helper Contract: insert_sorted(s, x)  -&gt; inserts x into an ALREADY-SORTED stack s.
-
-  1-Layer Bridge for sort_stack(s):
-    1. top = s.pop()            (shrink stack from N to N - 1)
-    2. sort_stack(s)            (Black Box #1: trust remaining N - 1 are sorted)
-    3. insert_sorted(s, top)    (Black Box #2: trust helper places top in order)</div>
+<div class="cs-diagram" data-cs-diagram="d19-multi-contract-stack"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Two specialist teams on an assembly line</b><p>Team A knows how to sort a stack of trays by removing the top tray and handing the rest back to Team A. Once the smaller stack returns sorted, Team A hands the single leftover tray to Team B (the insertion specialist) to slide it into the right slot. Neither team needs to know how the other works internally.</p></div>
@@ -6462,12 +6323,7 @@ console.log(josephus(7, 3));  // 3
 </ul></li>
 </ol>
 <h4 id="17-the-backtracking-mental-model-state-space-tree-vs-call-stack-during-backtracking" class="theory-subheading">State-Space Tree vs Call Stack During Backtracking<a class="headerlink" href="#17-the-backtracking-mental-model-state-space-tree-vs-call-stack-during-backtracking" title="Permanent link">#</a></h4>
-<div class="ascii">Choose -&gt; Explore -&gt; Unchoose on choices [A, B] of length 2:
-              []                     Call stack only holds ONE active branch at a time:
-           /      \                  1. push A -&gt; [A]
-        [A]        [B]               2. push A -&gt; [A, A] (record!) -&gt; pop A -&gt; [A]
-       /   \      /   \              3. push B -&gt; [A, B] (record!) -&gt; pop B -&gt; [A]
-    [A,A] [A,B] [B,A] [B,B]          4. pop A  -&gt; []  (clean slate for [B] branch!)</div>
+<div class="cs-diagram" data-cs-diagram="d20-backtrack-choose-unchoose"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Trying keys on a locked corridor of doors</b><p>You walk through door #1 leaving a chalk mark (<code>Choose</code>), explore rooms behind it (<code>Explore</code>), and when you hit a dead end you walk back out and <strong>erase the chalk mark</strong> (<code>Unchoose</code>) before trying door #2 so the hallway looks untouched.</p></div>
@@ -6868,14 +6724,7 @@ console.log(letterCasePermutation(&quot;a1b&quot;));  // [ &#x27;a1b&#x27;, &#x2
 </ul></li>
 </ol>
 <h4 id="18-subsets-and-power-set-patterns-comparing-both-subset-trees-on-1-2" class="theory-subheading">Comparing Both Subset Trees on <code>[1, 2]</code><a class="headerlink" href="#18-subsets-and-power-set-patterns-comparing-both-subset-trees-on-1-2" title="Permanent link">#</a></h4>
-<div class="ascii">Model A: Pick / Skip (answers at leaves)      Model B: Start-Index Loop (answers at ALL nodes)
-                i=0, []                                        []
-              /         \                                    /    \
-       pick 1            skip 1                           [1]      [2]
-         [1]               []                              |
-       /     \           /    \                         [1, 2]
-   pick 2  skip 2    pick 2  skip 2
-   [1, 2]   [1]       [2]     []              Notice: Only 4 nodes total vs 7 in Model A!</div>
+<div class="cs-diagram" data-cs-diagram="d21-subsets-model-a-vs-b"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Building a pizza topping order</b><p><strong>Model A (Pick/Skip)</strong> walks down the menu asking <em>&quot;Yes or No?&quot;</em> for each topping one by one. <strong>Model B (Start-Index)</strong> says <em>&quot;Here is a valid pizza as-is; optionally add one more topping listed </em>after<em> your last chosen topping so you never build <code>{pepperoni, mushroom}</code> and <code>{mushroom, pepperoni}</code> twice.&quot;</em></p></div>
@@ -7220,10 +7069,7 @@ console.log(kSizeTargetSubsets([1, 2, 3, 4, 5], 3, 9));  // [ [ 1, 3, 5 ], [ 2, 
 </ul></li>
 </ol>
 <h4 id="19-combinations-and-target-sum-patterns-the-3-combination-dial-settings-at-a-glance" class="theory-subheading">The 3 Combination Dial Settings at a Glance<a class="headerlink" href="#19-combinations-and-target-sum-patterns-the-3-combination-dial-settings-at-a-glance" title="Permanent link">#</a></h4>
-<div class="ascii">Problem Variant               Next Index   Duplicate Guard?             Early Prune
-1. Choose k from 1..n         j + 1        No                           j &lt;= n - (k - len(path)) + 1
-2. Unlimited target sum       j            No (distinct candidates)     sort + break if val &gt; rem
-3. Single-use target sum      j + 1        Yes (sort + j &gt; start)       sort + break if val &gt; rem</div>
+<div class="cs-diagram" data-cs-diagram="d22-combination-variants"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Making exact change from sorted coin trays</b><p>You inspect coin trays from smallest to largest (<code>start</code> moves right, never left). For unlimited coins, you can keep dipping into the current tray (<code>j</code>). The instant a tray&#x27;s coin value exceeds your remaining change (<code>coin &gt; rem</code>), you stop looking at all larger trays immediately (<code>break</code>).</p></div>
@@ -7586,13 +7432,7 @@ console.log(combinationSum3(3, 7));  // [ [ 1, 2, 4 ] ]
 </ul></li>
 </ol>
 <h4 id="20-permutations-and-swapping-trees-permutations-decision-tree-on-1-2-3" class="theory-subheading">Permutations Decision Tree on <code>[1, 2, 3]</code><a class="headerlink" href="#20-permutations-and-swapping-trees-permutations-decision-tree-on-1-2-3" title="Permanent link">#</a></h4>
-<div class="ascii">Slot 0 (3 choices):        [ ]
-                      /     |     \
-                    [1]    [2]    [3]
-Slot 1 (2 choices): / \    / \    / \
-                 [1,2][1,3][2,1][2,3][3,1][3,2]
-Slot 2 (1 choice): |    |    |    |    |    |
-                [123][132][213][231][312][321]   (3! = 6 leaves)</div>
+<div class="cs-diagram" data-cs-diagram="d23-permutations-slots"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Assigning 3 runners to Lanes 1, 2, and 3</b><p>For Lane 1, pick any of the 3 runners (<code>used[r] = True</code>). For Lane 2, pick any runner <em>not yet standing in a lane</em>. Once Lane 3 is filled, take a photo, then tell runners to step out of their lanes (<code>used[r] = False</code>) so you can try the next assignment.</p></div>
@@ -7972,13 +7812,7 @@ console.log(kPermutations([1, 2, 3], 2));
 <li><strong>Why Partitioning Has <code>2^(N - 1)</code> Possible Cuts:</strong> Between <code>N</code> characters sit <code>N - 1</code> gaps; each gap either gets a cut or does not. Pruning invalid prefixes early (for example, IP octets longer than 3 chars or with leading zeros) collapses that exponential tree dramatically.</li>
 </ol>
 <h4 id="21-string-partitioning-and-generation-prefix-cut-partitioning-tree-on-aab" class="theory-subheading">Prefix-Cut Partitioning Tree on <code>&quot;aab&quot;</code><a class="headerlink" href="#21-string-partitioning-and-generation-prefix-cut-partitioning-tree-on-aab" title="Permanent link">#</a></h4>
-<div class="ascii">start = 0:
-  cut &quot;a&quot; (pal!) -&gt; start = 1:
-                      cut &quot;a&quot; (pal!) -&gt; start = 2: cut &quot;b&quot; (pal!) -&gt; [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;]
-                      cut &quot;ab&quot; (NOT pal -&gt; PRUNE!)
-  cut &quot;aa&quot; (pal!) -&gt; start = 2:
-                      cut &quot;b&quot; (pal!) -&gt; [&quot;aa&quot;, &quot;b&quot;]
-  cut &quot;aab&quot; (NOT pal -&gt; PRUNE!)</div>
+<div class="cs-diagram" data-cs-diagram="d24-palindrome-partition"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Cutting a ribbon into valid badges</b><p>Hold scissors at position <code>start</code>. Try cutting a 1-inch, 2-inch, or 3-inch piece (<code>end</code>). If the cut piece fails inspection, throw the cut away and slide the scissors wider; if it passes, pin it to your board and cut the rest of the ribbon from <code>end + 1</code>.</p></div>
@@ -8317,13 +8151,7 @@ console.log(restoreIpAddresses(&quot;0000&quot;));         // [ &#x27;0.0.0.0&#x
 <li><strong>Fail-First Heuristic (Minimum Remaining Values — MRV):</strong> In hard CSPs like Sudoku, always pick the empty cell with the <strong>fewest legal candidates</strong> next. Failing early at depth 3 prunes millions of branches compared to failing at depth 40!</li>
 </ol>
 <h4 id="22-constraint-satisfaction-backtracking-o-1-queen-attack-invariants-on-a-4x4-board" class="theory-subheading">O(1) Queen Attack Invariants on a <code>4x4</code> Board<a class="headerlink" href="#22-constraint-satisfaction-backtracking-o-1-queen-attack-invariants-on-a-4x4-board" title="Permanent link">#</a></h4>
-<div class="ascii">Main Diagonal (r - c)          Anti-Diagonal (r + c)
-  0  -1  -2  -3                  0   1   2   3
-  1   0  -1  -2                  1   2   3   4
-  2   1   0  -1                  2   3   4   5
-  3   2   1   0                  3   4   5   6
-
-Placing a queen at (r, c) simply adds `c`, `r - c`, and `r + c` to 3 sets (and removes on Unchoose)!</div>
+<div class="cs-diagram" data-cs-diagram="d25-nqueens-diagonals"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Laser tripwires across a chessboard</b><p>Instead of walking down every row and diagonal to see if another queen can see you, placing a queen flips three switches (<code>col[c]</code>, <code>diag1[r-c]</code>, <code>diag2[r+c]</code>). Checking safety is just glancing at three indicator lights in <code>O(1)</code> time.</p></div>
@@ -8688,9 +8516,7 @@ console.log(graphMColoring(g, 2));  // null
 <li><strong>In-Place Sentinel Trick:</strong> Instead of allocating a separate <code>R x C</code> <code>visited</code> matrix, temporarily overwrite <code>saved = grid[r][c]; grid[r][c] = &quot;#&quot;</code> before recursing, then restore <code>grid[r][c] = saved</code> on unwind — zero extra visited memory!</li>
 </ol>
 <h4 id="23-grid-and-matrix-dfs-recursion-permanent-mark-vs-temporary-mark-decision-rule" class="theory-subheading">Permanent Mark vs Temporary Mark Decision Rule<a class="headerlink" href="#23-grid-and-matrix-dfs-recursion-permanent-mark-vs-temporary-mark-decision-rule" title="Permanent link">#</a></h4>
-<div class="ascii">Ask: &quot;Can a DIFFERENT path legitimately reuse this cell?&quot;
-  - NO  (Number of Islands, Flood Fill, Max Area of Island) -&gt; Mark PERMANENTLY -&gt; O(R * C) time!
-  - YES (Word Search, Rat in a Maze, Unique Paths III)      -&gt; Mark &amp; UNMARK    -&gt; Backtracking!</div>
+<div class="cs-diagram" data-cs-diagram="d26-grid-visited-rule"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Spray paint vs breadcrumbs in a floor maze</b><p>Counting islands is like <strong>spray-painting</strong> every connected room green so you never recount it (permanent). Word Search is like <strong>standing on tiles</strong> while spelling a word — when you step backward off a tile, another route can still step onto that tile (temporary + undo).</p></div>
@@ -9047,10 +8873,7 @@ console.log(ratInMaze(m));  // [ &#x27;DRDR&#x27;, &#x27;RDDR&#x27; ]
 <li><strong>Lowest Common Ancestor (LCA) Mental Model:</strong> Define <code>lca(node, p, q)</code> to return <code>p</code> if found, <code>q</code> if found, the LCA if <em>both</em> were found in opposite subtrees, or <code>None</code> otherwise. If both <code>left</code> and <code>right</code> are non-null, <code>node</code> is the exact split point!</li>
 </ol>
 <h4 id="24-tree-dp-and-multi-value-returns-splitting-global-bent-path-vs-single-return-arm" class="theory-subheading">Splitting Global Bent Path vs Single Return Arm<a class="headerlink" href="#24-tree-dp-and-multi-value-returns-splitting-global-bent-path-vs-single-return-arm" title="Permanent link">#</a></h4>
-<div class="ascii">         10
-        /  \        At node 10:
-       20   30      - Bent path THROUGH 10:  20 + 10 + 30 = 60 (update global best!)
-                    - Value RETURNED to parent of 10: 10 + max(20, 30) = 40 (only ONE arm!)</div>
+<div class="cs-diagram" data-cs-diagram="d27-tree-dp-bent-vs-arm"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Shipping a 2-number summary slip instead of re-auditing</b><p>Instead of an executive repeatedly walking down to every department to re-measure its size (<code>O(N^2)</code>), every department sends one index card upward containing <strong>both</strong> numbers its boss needs (<code>(with_me, without_me)</code>), finishing the entire company audit in one single sweep (<code>O(N)</code>).</p></div>
@@ -9432,11 +9255,7 @@ console.log(maxPathSum(t));  // 42
 <li><strong>Topological Sort via Post-Order Unwind:</strong> In a Directed Acyclic Graph (DAG), appending <code>node</code> to <code>order</code> in <strong>Post-Work</strong> (after all outgoing dependencies finish!) guarantees every dependency appears <em>before</em> its dependents — reversing <code>order</code> gives a valid topological order!</li>
 </ol>
 <h4 id="25-graph-dfs-cycles-and-topological-sort-3-color-dfs-distinguishing-a-diamond-dag-from-a-true-cycle" class="theory-subheading">3-Color DFS Distinguishing a Diamond DAG from a True Cycle<a class="headerlink" href="#25-graph-dfs-cycles-and-topological-sort-3-color-dfs-distinguishing-a-diamond-dag-from-a-true-cycle" title="Permanent link">#</a></h4>
-<div class="ascii">Diamond DAG (NO cycle)               True Directed Cycle
-    A -&gt; B -&gt; D                          A -&gt; B -&gt; C
-    \         ^                               ^    |
-     --&gt; C ---/                               |____|
-When C sees D, state[D] == 2 (DONE). When C sees B, state[B] == 1 (ON STACK) -&gt; CYCLE!</div>
+<div class="cs-diagram" data-cs-diagram="d28-dag-vs-cycle"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Checking circular course prerequisites</b><p><strong>White</strong> = course not checked yet. <strong>Gray</strong> = course currently sitting open on your desk while you trace its prerequisites. <strong>Black</strong> = course verified safe and filed away. If tracing prerequisites leads you back to a course <strong>still open on your desk (Gray)</strong>, you found an impossible circular dependency!</p></div>
@@ -9767,13 +9586,7 @@ console.log(findCourseOrder(2, [[1, 0], [0, 1]]));                  // []
 <li><strong>Prune-and-Search (QuickSelect):</strong> To find the <code>k</code>-th smallest element without sorting the whole array, partition around a pivot (Pre-Work). If the pivot lands at index <code>p == k</code>, return immediately; otherwise recurse <strong>only</strong> into the side containing <code>k</code>! Because work halves (<code>N + N/2 + N/4 + ... = 2N</code>), expected time drops from <code>O(N log N)</code> to <strong><code>O(N)</code></strong>!</li>
 </ol>
 <h4 id="26-divide-and-conquer-advanced-counting-cross-boundary-inversions-in-o-1-during-merge" class="theory-subheading">Counting Cross-Boundary Inversions in <code>O(1)</code> During Merge<a class="headerlink" href="#26-divide-and-conquer-advanced-counting-cross-boundary-inversions-in-o-1-during-merge" title="Permanent link">#</a></h4>
-<div class="ascii">Left (sorted):  [2, 5, 8]      Right (sorted): [1, 6]
-                 ^                              ^
-                 i=0                            j=0
-
-Since right[0] = 1 &lt; left[0] = 2:
-  1 is smaller than 2, AND therefore smaller than 5 and 8 too!
-  Inversions added in O(1): len(left) - i = 3 - 0 = 3 pairs: (2,1), (5,1), (8,1)!</div>
+<div class="cs-diagram" data-cs-diagram="d29-count-inversions"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Counting line-cutters across two sorted queues</b><p>If two lines of people are already sorted by ticket number and someone from the back line steps ahead of person #<code>i</code> in the front line, you don&#x27;t need to interview everyone behind person #<code>i</code> — you immediately know they jumped ahead of all <code>len(front) - i</code> people in one subtraction!</p></div>
@@ -10147,10 +9960,7 @@ console.log(maxSubarrayDnc([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // 6
 <li><strong>Decoding Nested Bracket Strings (<code>3[a2[c]] -&gt; &quot;accaccacc&quot;</code>):</strong> Whenever you see <code>&#x27;[&#x27;</code>, make a recursive call to decode everything inside until the matching <code>&#x27;]&#x27;</code>, return the inner string, multiply it by the pending repeat count, and keep going!</li>
 </ol>
 <h4 id="27-expression-parsing-and-recursive-descent-grammar-to-function-mapping-for-arithmetic-expressions" class="theory-subheading">Grammar-to-Function Mapping for Arithmetic Expressions<a class="headerlink" href="#27-expression-parsing-and-recursive-descent-grammar-to-function-mapping-for-arithmetic-expressions" title="Permanent link">#</a></h4>
-<div class="ascii">Grammar Rule                                 Function
-expr   -&gt; term ( (&#x27;+&#x27; | &#x27;-&#x27;) term )*         def parse_expr():  calls parse_term()
-term   -&gt; factor ( (&#x27;*&#x27; | &#x27;/&#x27;) factor )*     def parse_term():  calls parse_factor()
-factor -&gt; NUMBER | &#x27;(&#x27; expr &#x27;)&#x27;              def parse_factor(): calls parse_expr() on &#x27;(&#x27;!</div>
+<div class="cs-diagram" data-cs-diagram="d30-recursive-descent-grammar"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Reading nested shipping manifests</b><p>Whenever a manifest line says <em>&quot;3 × [Open Inner Crate]&quot;</em>, you pause reading the outer sheet, open the inner crate and read its sheet until <code>&quot;End Crate&quot;</code>, multiply its contents by 3, and resume the outer sheet at the very next character.</p></div>
@@ -10560,10 +10370,7 @@ console.log(evalBoolExpr(&quot;&amp;(t,|(f,!(t)))&quot;));    // false
 <li><strong>Preventing Infinite Cycles in Structural Walkers:</strong> If real-world object graphs can contain <strong>circular references</strong> (e.g., <code>obj[&quot;self&quot;] = obj</code>), pass a <code>seen_ids</code> set tracking <code>id(obj)</code> (Python) or a <code>WeakSet</code> (JavaScript) before descending.</li>
 </ol>
 <h4 id="28-indirect-mutual-and-structural-recursion-structural-recursion-dispatch-on-arbitrary-nested-json" class="theory-subheading">Structural Recursion Dispatch on Arbitrary Nested JSON<a class="headerlink" href="#28-indirect-mutual-and-structural-recursion-structural-recursion-dispatch-on-arbitrary-nested-json" title="Permanent link">#</a></h4>
-<div class="ascii">flatten_json(value):
-  ├── dict  -&gt; for k, v in value.items(): recurse on v with prefix f&quot;{path}.{k}&quot;
-  ├── list  -&gt; for idx, v in enumerate(value): recurse on v with prefix f&quot;{path}[{idx}]&quot;
-  └── primitive (int/str/bool/None) -&gt; BASE CASE: emit (path, value)</div>
+<div class="cs-diagram" data-cs-diagram="d31-flatten-json-dispatch"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Passing a relay baton between two specialists</b><p>In <strong>mutual recursion</strong>, a &quot;List Inspector&quot; and an &quot;Object Inspector&quot; sit side by side. Whenever the Object Inspector opens a field containing a list, it hands it to the List Inspector; whenever the List Inspector sees an object inside the list, it hands it back — always going one level deeper until only plain values remain.</p></div>
@@ -10924,10 +10731,7 @@ console.log(maxNestingDepth([1, [2, [3]], 4]));  // 3
 </ul></li>
 </ol>
 <h4 id="29-master-theorem-and-recurrence-solving-the-tug-of-war-cheat-sheet-for-t-n-a-t-n-b-o-n-d" class="theory-subheading">The Tug-of-War Cheat Sheet for <code>T(n) = a*T(n/b) + O(n^d)</code><a class="headerlink" href="#29-master-theorem-and-recurrence-solving-the-tug-of-war-cheat-sheet-for-t-n-a-t-n-b-o-n-d" title="Permanent link">#</a></h4>
-<div class="ascii">Compare root work exponent `d` vs leaf exponent `log_b(a)`:
-  1. d &lt; log_b(a)  (Leaves win)  -&gt;  O(n^(log_b a))   e.g. Karatsuba: 3T(n/2) + O(n) -&gt; O(n^1.585)
-  2. d == log_b(a) (Tie!)        -&gt;  O(n^d * log n)   e.g. MergeSort: 2T(n/2) + O(n) -&gt; O(n log n)
-  3. d &gt; log_b(a)  (Root wins)   -&gt;  O(n^d)           e.g. QuickSelect: T(n/2) + O(n) -&gt; O(n)</div>
+<div class="cs-diagram" data-cs-diagram="d32-master-theorem-cases"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Pyramid payroll: CEO vs Workers</b><p><strong>Case 3 (Root wins)</strong> is a company where the CEO makes more than all employees combined — total payroll ≈ CEO&#x27;s salary (<code>O(n^d)</code>). <strong>Case 1 (Leaves win)</strong> is a massive factory where the bottom-floor workers dominate payroll (<code>O(n^(log_b a))</code>). <strong>Case 2 (Tie)</strong> is a company where every management tier costs the exact same total — payroll = <code>(tier cost) × (number of tiers)</code> (<code>O(n^d log n)</code>).</p></div>
@@ -11204,14 +11008,7 @@ for (const size of [27, 81, 243]) {
 </ul></li>
 </ol>
 <h4 id="30-overlapping-subproblems-and-memoization-collapsing-a-tree-into-a-dag" class="theory-subheading">Collapsing a Tree Into a DAG<a class="headerlink" href="#30-overlapping-subproblems-and-memoization-collapsing-a-tree-into-a-dag" title="Permanent link">#</a></h4>
-<div class="ascii">Pure Recursion Tree (exponential calls)      Memoized DAG (each state solved ONCE!)
-            f(4)                                  f(4)
-           /    \                                /  |
-        f(3)    f(2) &lt;--- duplicate!          f(3)  |
-        /  \    /  \                          /  \  |
-      f(2) f(1) f(1) f(0)                  f(2)   \ |
-      /  \                                 /  \    \|
-    f(1) f(0)                           f(1)  f(0)  (cached hit = O(1)!)</div>
+<div class="cs-diagram" data-cs-diagram="d33-pure-tree-vs-memo-dag"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Writing answers on a whiteboard the first time you solve them</b><p>If ten coworkers walk up to your desk asking <em>&quot;What is 37 × 84?&quot;</em>, pure recursion multiplies it from scratch ten times. Memoization writes <code>37 × 84 = 3108</code> on a sticky note the first time and points to the note in <code>O(1)</code> for the next nine people.</p></div>
@@ -11512,9 +11309,7 @@ console.log(uniquePathsObstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
 <li><strong>Bitmask State Compression (When <code>N &lt;= 20</code>):</strong> When a function needs to remember <em>&quot;which subset of elements has been visited so far&quot;</em> (like Traveling Salesperson or Can I Win), passing a Python <code>list</code> is unhashable and slow. Pack the boolean array into a <strong>single integer bitmask</strong> (<code>mask | (1 &lt;&lt; j)</code> to mark <code>j</code>, <code>(mask &gt;&gt; j) &amp; 1</code> to test <code>j</code>) — <code>O(1)</code> hashable integer key!</li>
 </ol>
 <h4 id="31-designing-minimal-recursive-state-shrinking-a-bloated-3d-state-to-2d" class="theory-subheading">Shrinking a Bloated 3D State to 2D<a class="headerlink" href="#31-designing-minimal-recursive-state-shrinking-a-bloated-3d-state-to-2d" title="Permanent link">#</a></h4>
-<div class="ascii">Problem: Given two strings s1, s2, find Longest Common Subsequence length.
-BLOATED: dfs(i, j, matched_so_far) -&gt; O(M * N * min(M,N)) states! (matched_so_far is history!)
-MINIMAL: dfs(i, j) -&gt; returns LCS length of s1[i:] and s2[j:] -&gt; ONLY O(M * N) states!</div>
+<div class="cs-diagram" data-cs-diagram="d34-lcs-bloated-vs-minimal"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Packing a carry-on bag</b><p>Every extra parameter you put in <code>dfs(...)</code> multiplies the size of your memo table (<code>N</code> → <code>N^2</code> → <code>N^3</code>). Ask of every single argument: <em>&quot;If two paths arrive here with different values of this argument, could their <strong>future</strong> optimal answers differ?&quot;</em> If NO, throw that argument out!</p></div>
@@ -11820,11 +11615,7 @@ console.log(countTargetSumWays([1], 1));              // 1
 </ul></li>
 </ol>
 <h4 id="32-partition-interval-and-knapsack-recursion-comparing-knapsack-vs-interval-recursion-shapes" class="theory-subheading">Comparing Knapsack vs Interval Recursion Shapes<a class="headerlink" href="#32-partition-interval-and-knapsack-recursion-comparing-knapsack-vs-interval-recursion-shapes" title="Permanent link">#</a></h4>
-<div class="ascii">1. Knapsack (index + budget)                2. Interval Split (subrange [l..r])
-   dfs(i, cap):                                dfs(l, r):
-     skip = dfs(i + 1, cap)                      for k in range(l, r):
-     take = val[i] + dfs(i + 1, cap - wt[i])       cost = dfs(l, k) + dfs(k + 1, r) + merge_cost(l, k, r)
-     return max(skip, take)                      return min(cost)</div>
+<div class="cs-diagram" data-cs-diagram="d35-knapsack-vs-interval"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Packing a backpack vs cutting a wooden plank</b><p><strong>Knapsack</strong> walks down a shelf of items deciding <em>in or out</em> with a shrinking weight budget (<code>dfs(i, cap)</code>). <strong>Interval Recursion</strong> holds a wooden plank spanning <code>[l..r]</code> and tries making the <strong>last</strong> (or first) saw cut at every notch <code>k</code> (<code>dfs(l, k)</code> + <code>dfs(k+1, r)</code>).</p></div>
@@ -12177,11 +11968,7 @@ console.log(maxBurstCoins([1, 5]));        // 10
 <li><strong>Alpha-Beta Pruning:</strong> In classic Minimax (<code>max</code> player vs <code>min</code> player), pass <code>(alpha, beta)</code> bounds — the best score <code>max</code> is already guaranteed (<code>alpha</code>) and the best score <code>min</code> is already guaranteed (<code>beta</code>). The moment <strong><code>alpha &gt;= beta</code></strong>, the opponent would never allow play to reach this branch, so <strong>prune the rest of the sibling moves immediately</strong>! In ideal move ordering, Alpha-Beta reduces <code>O(b^d)</code> search to <strong><code>O(b^(d/2))</code></strong> (doubling searchable game depth!).</li>
 </ol>
 <h4 id="33-game-theory-and-minimax-recursion-why-negating-score-difference-simplifies-game-recursion" class="theory-subheading">Why Negating Score Difference Simplifies Game Recursion<a class="headerlink" href="#33-game-theory-and-minimax-recursion-why-negating-score-difference-simplifies-game-recursion" title="Permanent link">#</a></h4>
-<div class="ascii">Array of stones: [1, 5, 2] — players take from either end, maximize score.
-diff(0, 2) = max(
-    1 - diff(1, 2),   # take left (1), opponent plays optimally on [5, 2] -&gt; gets 5 - 2 = 3 -&gt; 1 - 3 = -2
-    2 - diff(0, 1),   # take right (2), opponent plays optimally on [1, 5] -&gt; gets 5 - 1 = 4 -&gt; 2 - 4 = -2
-) = -2  ==&gt; Player 1 loses by 2 even with optimal play!</div>
+<div class="cs-diagram" data-cs-diagram="d36-minimax-stones"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Looking two moves ahead in chess</b><p>You don&#x27;t pick a move hoping your opponent makes a blunder. You ask <em>&quot;If I play Move A, what is the single nastiest reply my opponent has?&quot;</em> And with <strong>Alpha-Beta pruning</strong>, the instant you spot one refutation to Move B that is already worse than Move A&#x27;s guaranteed outcome, you stop analyzing Move B completely!</p></div>
@@ -12517,16 +12304,7 @@ console.log(predictWinner([1, 5, 233, 7]));   // true
 <li><strong>Step 4 — Copy the Recurrence Body Verbatim &amp; Optionally Compress Space:</strong> Replace every <code>dfs(x, y)</code> call with <code>dp[x][y]</code>. Finally, check if row <code>i</code> only reads row <code>i + 1</code> — if so, replace the whole 2D <code>O(M * N)</code> table with two 1D rows (<code>O(N)</code> space) or two scalar variables (<code>O(1)</code> space)!</li>
 </ol>
 <h4 id="34-converting-memoized-recursion-to-bottom-up-dp-1-to-1-mechanical-translation-edit-distance" class="theory-subheading">1-to-1 Mechanical Translation: Edit Distance<a class="headerlink" href="#34-converting-memoized-recursion-to-bottom-up-dp-1-to-1-mechanical-translation-edit-distance" title="Permanent link">#</a></h4>
-<div class="ascii">Top-Down Memoized Recursion                     Bottom-Up DP Table
-------------------------------------------      ------------------------------------------
-dfs(i, j):                                      for i in range(m - 1, -1, -1):
-  if i == m: return n - j   (base)                for j in range(n - 1, -1, -1):
-  if j == n: return m - i   (base)                  if a[i] == b[j]:
-  if a[i] == b[j]: return dfs(i+1, j+1)               dp[i][j] = dp[i + 1][j + 1]
-  return 1 + min(dfs(i+1, j),                       else:
-                 dfs(i, j+1),                         dp[i][j] = 1 + min(dp[i+1][j],
-                 dfs(i+1, j+1))                                          dp[i][j+1],
-                                                                         dp[i+1][j+1])</div>
+<div class="cs-diagram" data-cs-diagram="d37-topdown-vs-bottomup-dp"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Building a Lego castle from the foundation up</b><p>Top-down memoization starts at the roof flag and asks <em>&quot;What bricks support me?&quot;</em> recursively down to the ground. Bottom-up DP simply looks at the blueprint you already drew and lays the ground bricks first, then row 2, then row 3 — and once row 3 is built, you can even throw away row 1 (rolling array space optimization)!</p></div>
@@ -12902,14 +12680,7 @@ console.log(coinChangeDP([2], 3));        // -1
 <li><strong>Converting Any Linear Recursion to Tail Form via Accumulator-Passing:</strong> Move the pending post-work operator into an extra <code>acc</code> parameter initialized to the operator&#x27;s identity (<code>0</code> for <code>+</code>, <code>1</code> for <code>*</code>, <code>[]</code> for list building), and compute the updated <code>acc</code> <em>before</em> making the tail call!</li>
 </ol>
 <h4 id="35-tail-recursion-and-tco-internals-stack-frame-reuse-regular-call-vs-tco-frame-overwrite" class="theory-subheading">Stack Frame Reuse: Regular Call vs TCO Frame Overwrite<a class="headerlink" href="#35-tail-recursion-and-tco-internals-stack-frame-reuse-regular-call-vs-tco-frame-overwrite" title="Permanent link">#</a></h4>
-<div class="ascii">Regular Recursion: return n * f(n - 1)          TCO Tail Recursion: return f(n - 1, acc * n)
-+-------------------------+                     +-----------------------------+
-| f(1) -&gt; 1               |                     | ONE frame reused in place:  |
-+-------------------------+                     | (n=3, acc=1) -&gt; (2, 3)      |
-| f(2): waiting for 2 * ? |                     | -&gt; (1, 6) -&gt; returns 6!     |
-+-------------------------+                     +-----------------------------+
-| f(3): waiting for 3 * ? |                     Stack depth stays strictly O(1)!
-+-------------------------+</div>
+<div class="cs-diagram" data-cs-diagram="d38-regular-vs-tco-stack"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Forwarding a phone call vs staying on hold</b><p><strong>Non-tail recursion</strong> is calling a colleague and staying on hold so you can add your signature when they answer back. <strong>Tail recursion</strong> is transferring the caller directly to your colleague and hanging up your own line (<code>O(1)</code> open lines at any instant).</p></div>
@@ -13204,13 +12975,7 @@ console.log(reverseStrLoop(&quot;recursion&quot;));  // noisrucer
 <li><strong>Combining CPS + Trampoline:</strong> Wrap every tail call inside a thunk returned to the trampoline. Now <strong>even deeply nested binary trees or mutual recursion</strong> execute with <strong><code>O(1)</code> hardware call-stack depth</strong> (allocating continuation closures on the heap instead, so total memory is still <code>O(depth)</code> on the heap, never crashing the 1,000-frame stack limit)!</li>
 </ol>
 <h4 id="36-continuation-passing-style-and-trampolines-how-a-trampoline-bounces-thunks-without-growing-the-stack" class="theory-subheading">How a Trampoline Bounces Thunks Without Growing the Stack<a class="headerlink" href="#36-continuation-passing-style-and-trampolines-how-a-trampoline-bounces-thunks-without-growing-the-stack" title="Permanent link">#</a></h4>
-<div class="ascii">Direct Recursion (stack grows to 50,000 -&gt; CRASH!):
-  f(50000) -&gt; f(49999) -&gt; f(49998) -&gt; ... RecursionError!
-
-Trampoline (stack depth stays = 2 forever!):
-  trampoline() calls thunk() -&gt; returns next thunk (stack pops back to depth 1!)
-  trampoline() calls thunk() -&gt; returns next thunk (stack pops back to depth 1!)
-  ... repeats 50,000 times -&gt; returns final value!</div>
+<div class="cs-diagram" data-cs-diagram="d39-direct-vs-trampoline"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Bouncing on a trampoline instead of building a tower</b><p>Normal recursion stacks boxes higher and higher until they hit the ceiling (stack overflow). A trampoline jumps up one step, hands back a ticket describing the next jump, lands back on the ground (<code>depth = 1</code>), and bounces again — never hitting the ceiling no matter how many steps you take!</p></div>
@@ -13480,10 +13245,7 @@ console.log(trampoline(treeSumCPS(root, (ans) =&gt; ans)));  // 3126250
 </ul></li>
 </ol>
 <h4 id="37-converting-recursion-to-iteration-one-universal-node-expanded-stack-handles-pre-in-and-post-order" class="theory-subheading">One Universal <code>(node, expanded)</code> Stack Handles Pre, In, AND Post-Order!<a class="headerlink" href="#37-converting-recursion-to-iteration-one-universal-node-expanded-stack-handles-pre-in-and-post-order" title="Permanent link">#</a></h4>
-<div class="ascii">Push children &amp; (node, True) in REVERSE of desired execution order:
-  - Pre-order  (Node, L, R): push (R, F), (L, F), (Node, T)
-  - In-order   (L, Node, R): push (R, F), (Node, T), (L, F)
-  - Post-order (L, R, Node): push (Node, T), (R, F), (L, F)</div>
+<div class="cs-diagram" data-cs-diagram="d40-explicit-stack-orders"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Replacing an automated conveyor with your own tray stack</b><p>Instead of letting Python/JS manage the sticky-note stack invisibly inside the CPU, you create <code>stack = []</code> on your desk and write each paused frame&#x27;s <code>(data, phase)</code> on an index card yourself. Same exact order of work, zero recursion-depth limit!</p></div>
@@ -13874,10 +13636,7 @@ console.log(hanoiIterative(3));
 </ul></li>
 </ol>
 <h4 id="38-stack-limits-memory-overhead-and-performance-stack-limit-comparison-across-runtimes" class="theory-subheading">Stack Limit Comparison Across Runtimes<a class="headerlink" href="#38-stack-limits-memory-overhead-and-performance-stack-limit-comparison-across-runtimes" title="Permanent link">#</a></h4>
-<div class="ascii">1. Python (CPython)   : Soft limit = 1,000 frames (sys.getrecursionlimit()); hard C-stack crash if raised too high!
-2. Node.js / V8       : ~1 MB stack -&gt; ~8,000–13,000 small frames (RangeError: Maximum call stack size exceeded).
-3. JVM / Java         : Default -Xss512k..1m -&gt; ~5,000–10,000 frames (StackOverflowError).
-4. C / C++ / Rust     : OS stack (~8 MB Linux, 1 MB Windows) -&gt; ~100,000+ tiny frames; crashes with SIGSEGV if exceeded.</div>
+<div class="cs-diagram" data-cs-diagram="d41-runtime-stack-limits"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Raising a bridge&#x27;s weight-limit sign without strengthening the steel</b><p>Calling <code>sys.setrecursionlimit(100000)</code> in Python is like crossing out <em>&quot;Max 5 Tons&quot;</em> on a bridge sign and painting <em>&quot;Max 500 Tons&quot;</em>. The sign stops warning you, but the bridge (OS stack) still collapses cleanly into a Segmentation Fault!</p></div>
@@ -14204,8 +13963,7 @@ try {
 <li><strong>The Fixed-Point (Z / Y) Combinator Intuition:</strong> Can an anonymous lambda call itself if it has no name? Yes! Pass the function <em>to itself</em> as an argument (<code>self(self, n - 1)</code>), and abstract that self-application pattern into a helper <code>Z(maker)</code> (the strict-language <strong>Z-combinator</strong>). It proves mathematically that recursion is not even a primitive requirement of computation — anonymous functions alone are Turing-complete!</li>
 </ol>
 <h4 id="39-functional-recursion-patterns-fold-vs-unfold-duality" class="theory-subheading">Fold vs Unfold Duality<a class="headerlink" href="#39-functional-recursion-patterns-fold-vs-unfold-duality" title="Permanent link">#</a></h4>
-<div class="ascii">FOLD (Catamorphism):    [1, 2, 3, 4]  ---(combine +)---&gt;  10       (Structure -&gt; Single Value)
-UNFOLD (Anamorphism):   4             ---(step n-1)----&gt;  [4,3,2,1] (Single Seed -&gt; Structure)</div>
+<div class="cs-diagram" data-cs-diagram="d42-fold-vs-unfold"></div>
 <div class="analogy">
     <span class="analogy-icon">🎬</span>
     <div class="analogy-body"><b>Picture it — Folding an accordion vs pulling it open</b><p><strong>Fold</strong> squeezes an entire list or tree down into a single summary number (like sum, max, or depth). <strong>Unfold</strong> takes a single seed (like <code>n = 5</code> or a root directory path) and stretches it outward into a stream of values on demand.</p></div>
@@ -14477,12 +14235,7 @@ console.log(&quot;Z pow2(8):&quot;, pow2(8));  // Z pow2(8): 256
 <li><strong>Grid / Graph DFS (<code>(r, c)</code> or <code>node</code>):</strong> Draw a <strong>2D Grid / Node Graph with State Colors</strong> — decide upfront: <strong>permanent mark</strong> (Flood Fill / Islands) vs <strong>temporary mark + undo</strong> (Word Search / Maze) vs <strong>3-color White/Gray/Black</strong> (Directed Graph Cycles).</li>
 <li><strong>Memoized DP &amp; Game Theory (<code>Tree -&gt; DAG</code>):</strong> Draw a <strong>Recursion Tree</strong>, circle two identical <code>f(state)</code> nodes, merge them into <strong>one shared DAG node</strong>, and list the minimal parameter tuple that uniquely determines future moves!</li>
 </ol>
-<div class="ascii">Visual Compass — 1-Second Diagram Picker:
-  1. Single sequence shrinking?            -&gt; Call Stack Boxes / Two Bookmarks
-  2. Linked list or tree?                  -&gt; Box Reduction (Top-Down arrows vs Bottom-Up arrows)
-  3. Splitting array into disjoint halves? -&gt; Split-and-Merge Diamond (Master Theorem)
-  4. &quot;Generate all...&quot; / &quot;Can we place...&quot; -&gt; Decision Tree (Edges = Choices, Undo on Pop)
-  5. &quot;Count ways&quot; / &quot;Min/Max cost&quot;?        -&gt; Recursion Tree -&gt; Circle Duplicates -&gt; Memo DAG!</div>
+<div class="cs-diagram" data-cs-diagram="d43-visual-compass"></div>
 <div class="viz" data-viz="rec-mental-model-gallery"></div>
 <div class="callout callout-key"><p>Never stare at blank code trying to &quot;feel&quot; the recursion. Spending <strong>45 seconds</strong> sketching <code>N = 2</code> or <code>N = 3</code> with the matching diagram above cuts coding and debugging time in half.</p></div>
             </div>
@@ -14849,6 +14602,7 @@ console.log(&quot;T6:&quot;, iterativeDfsTemplate({ val: 2, left: { val: 1 }, ri
     <button type="button" class="back-to-top" aria-label="Back to top">&uarr;</button>
 
     <script src="recursion-viz.js" defer></script>
+    <script src="recursion-diagrams.js" defer></script>
     <script src="recursion-study.js" defer></script>
 </body>
 
