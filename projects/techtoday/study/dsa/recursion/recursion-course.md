@@ -245,140 +245,140 @@ console.log(factorialIterative(5));  // 120
 
 > **Interactive animation:** `q-factorial-compare`
 
-2. Sum the Digits of a Positive Integer
+2. Repeat a String n Times Recursively
 
 ```text
-Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
-Example: n = 4729 -> 4 + 7 + 2 + 9 = 22
+Given a string s and a non-negative integer n, return s repeated n times without using loops or *.
+Example: s = "ha", n = 3 -> "hahaha"; n = 0 -> ""
 ```
 
-#### 1. Peel Last Digit Recursively
+#### 1. Peel One Repetition Per Call
 
-Uses `n % 10` to peel off the rightmost digit and `n // 10` to shrink the number by one digit on every call.
+Repeating `s` zero times is the empty string `""` (base case). Otherwise, attach one copy of `s` in front of repeating `s` `n - 1` times.
 
 ```python
-# Approach: Base-10 Digit Reduction
-# Goal: Split n into last digit (n % 10) and remaining prefix (n // 10).
-def sum_digits(n):
-    # Base case: single-digit number equals its own digit sum
-    if n < 10:
-        return n
-    # Recursive step: last digit + sum of remaining digits
-    return (n % 10) + sum_digits(n // 10)
-
-
-print(sum_digits(0))     # 0
-print(sum_digits(4729))  # 22
-
-# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
-# Space Complexity: O(D) - one stack frame per digit peeled.
-```
-
-```javascript
-// Approach: Base-10 Digit Reduction
-function sumDigits(n) {
-    if (n < 10) return n;
-    return (n % 10) + sumDigits(Math.floor(n / 10));
-}
-
-console.log(sumDigits(0));     // 0
-console.log(sumDigits(4729));  // 22
-
-// Time Complexity: O(D) where D is the number of decimal digits.
-// Space Complexity: O(D) - recursion stack depth equals digit count.
-```
-
-> **Interactive animation:** `q-sum-digits`
-
-3. Compute Power x^n Recursively (Simple Linear Multiplication)
-
-```text
-Given a base number x and a non-negative integer exponent n, compute x^n using recursion.
-Example: x = 2, n = 5 -> 32; x = 3, n = 0 -> 1
-```
-
-#### 1. Peel One Multiplication Per Call
-
-Uses the self-similar identity `x^n = x * x^(n - 1)` with base case `x^0 = 1`, reducing the exponent by `1` on every call.
-
-```python
-# Approach: Linear Exponent Reduction
-# Goal: Compute x^n by reducing n -> n - 1 until n == 0.
-def power(x, n):
-    # Base case: any number raised to 0 is 1
+# Approach: Direct Linear Self-Similarity
+# Goal: Repeat s n times by shrinking n -> n - 1 until n == 0.
+def repeat_str(s, n):
+    # Base case: repeating 0 times yields empty string
     if n == 0:
-        return 1
-    # Recursive step: multiply x by x^(n - 1)
-    return x * power(x, n - 1)
+        return ""
+    # Recursive step: one copy of s + (n - 1) copies of s
+    return s + repeat_str(s, n - 1)
 
 
-print(power(2, 5))  # 32
-print(power(3, 0))  # 1
+print(repr(repeat_str("ha", 3)))  # 'hahaha'
+print(repr(repeat_str("hi", 0)))  # ''
 
-# Time Complexity: O(N) - makes N recursive calls, O(1) work per call.
-# Space Complexity: O(N) - call stack grows to depth N.
+# Time Complexity: O(N^2 * L) - string concatenation copies growing result of length up to N * L.
+# Space Complexity: O(N) - N + 1 call stack frames (excluding output string).
 ```
 
 ```javascript
-// Approach: Linear Exponent Reduction
-function power(x, n) {
-    if (n === 0) return 1;
-    return x * power(x, n - 1);
+// Approach: Direct Linear Self-Similarity
+function repeatStr(s, n) {
+    if (n === 0) return "";
+    return s + repeatStr(s, n - 1);
 }
 
-console.log(power(2, 5));  // 32
-console.log(power(3, 0));  // 1
+console.log(JSON.stringify(repeatStr("ha", 3)));  // "hahaha"
+console.log(JSON.stringify(repeatStr("hi", 0)));  // ""
 
-// Time Complexity: O(N) - N recursive calls with O(1) multiplication each.
-// Space Complexity: O(N) - call stack depth is N.
+// Time Complexity: O(N^2 * L) - repeated string concatenation across N calls.
+// Space Complexity: O(N) - call stack depth N + 1.
 ```
 
-> **Interactive animation:** `q-power-simple`
+> **Interactive animation:** `q-repeat-str`
 
-4. Count Total Digits in a Non-Negative Integer
+3. Compute the Length of a String Recursively
 
 ```text
-Given a non-negative integer n, return how many decimal digits it has without converting to a string.
-Example: n = 4729 -> 4; n = 0 -> 1
+Given a string s, return its character count recursively without using len() / .length.
+Example: s = "hello" -> 5; s = "" -> 0
 ```
 
-#### 1. Peel One Digit and Add 1
+#### 1. Peel One Character and Add 1
 
-Single-digit integers (`n < 10`) have exactly `1` digit. Otherwise, drop the rightmost digit via `n // 10` and add `1` to the recursive count.
+An empty string has length `0` (base case). Any non-empty string has length `1` (for its first character) plus the length of the remaining characters.
 
 ```python
-# Approach: Base-10 Digit Peeling
-# Goal: Count digits by dividing by 10 until a single digit remains.
-def count_digits(n):
-    # Base case: any single-digit number (0..9) has 1 digit
-    if n < 10:
-        return 1
-    # Recursive step: 1 for the peeled digit + digits in n // 10
-    return 1 + count_digits(n // 10)
+# Approach: Self-Similar String Peeling
+# Goal: Count characters by peeling one character per call until s == "".
+def str_length(s):
+    # Base case: empty string has 0 characters
+    if s == "":
+        return 0
+    # Recursive step: 1 for the first character + length of the rest
+    return 1 + str_length(s[1:])
 
 
-print(count_digits(0))     # 1
-print(count_digits(4729))  # 4
+print(str_length("hello"))  # 5
+print(str_length(""))       # 0
 
-# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
-# Space Complexity: O(D) - one stack frame per digit peeled.
+# Time Complexity: O(N^2) - slicing s[1:] copies the remaining suffix at each step.
+# Space Complexity: O(N) - call stack depth is N + 1.
 ```
 
 ```javascript
-// Approach: Base-10 Digit Peeling
-function countDigits(n) {
-    if (n < 10) return 1;
-    return 1 + countDigits(Math.floor(n / 10));
+// Approach: Self-Similar String Peeling
+function strLength(s) {
+    if (s === "") return 0;
+    return 1 + strLength(s.slice(1));
 }
 
-console.log(countDigits(0));     // 1
-console.log(countDigits(4729));  // 4
+console.log(strLength("hello"));  // 5
+console.log(strLength(""));       // 0
 
-// Time Complexity: O(D) where D is the number of decimal digits.
-// Space Complexity: O(D) - recursion stack depth equals digit count.
+// Time Complexity: O(N^2) - s.slice(1) creates a new substring on each call.
+// Space Complexity: O(N) - call stack depth N + 1.
 ```
 
-> **Interactive animation:** `q-count-digits`
+> **Interactive animation:** `q-str-length`
+
+4. Multiply Two Non-Negative Integers Using Repeated Addition
+
+```text
+Given two non-negative integers a and b, compute a * b recursively using only addition (+).
+Example: a = 4, b = 3 -> 4 + 4 + 4 = 12; a = 7, b = 0 -> 0
+```
+
+#### 1. Peel One Addition Per Call
+
+Uses the definition `a * b = a + a * (b - 1)` with base case `a * 0 = 0`, reducing `b` by `1` on every call.
+
+```python
+# Approach: Linear Repeated Addition
+# Goal: Compute a * b by adding a to multiply(a, b - 1) until b == 0.
+def multiply(a, b):
+    # Base case: any number multiplied by 0 is 0
+    if b == 0:
+        return 0
+    # Recursive step: add one copy of a + product of a and (b - 1)
+    return a + multiply(a, b - 1)
+
+
+print(multiply(4, 3))  # 12
+print(multiply(7, 0))  # 0
+
+# Time Complexity: O(B) - makes B recursive calls, O(1) addition each.
+# Space Complexity: O(B) - call stack grows to depth B + 1.
+```
+
+```javascript
+// Approach: Linear Repeated Addition
+function multiply(a, b) {
+    if (b === 0) return 0;
+    return a + multiply(a, b - 1);
+}
+
+console.log(multiply(4, 3));  // 12
+console.log(multiply(7, 0));  // 0
+
+// Time Complexity: O(B) - B recursive calls with O(1) addition each.
+// Space Complexity: O(B) - call stack depth B + 1.
+```
+
+> **Interactive animation:** `q-multiply-add`
 ---
 
 <a id="2-four-ways-to-visualize-recursion"></a>
@@ -3578,6 +3578,140 @@ console.log(readReverse(lst));  // [ 30, 20, 10 ]
 
 > **Interactive animation:** `q-read-list-reverse`
 
+5. Sum the Digits of a Positive Integer
+
+```text
+Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
+Example: n = 4729 -> 4 + 7 + 2 + 9 = 22
+```
+
+#### 1. Peel Last Digit Recursively
+
+Uses `n % 10` to peel off the rightmost digit and `n // 10` to shrink the number by one digit on every call.
+
+```python
+# Approach: Base-10 Digit Reduction
+# Goal: Split n into last digit (n % 10) and remaining prefix (n // 10).
+def sum_digits(n):
+    # Base case: single-digit number equals its own digit sum
+    if n < 10:
+        return n
+    # Recursive step: last digit + sum of remaining digits
+    return (n % 10) + sum_digits(n // 10)
+
+
+print(sum_digits(0))     # 0
+print(sum_digits(4729))  # 22
+
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
+```
+
+```javascript
+// Approach: Base-10 Digit Reduction
+function sumDigits(n) {
+    if (n < 10) return n;
+    return (n % 10) + sumDigits(Math.floor(n / 10));
+}
+
+console.log(sumDigits(0));     // 0
+console.log(sumDigits(4729));  // 22
+
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
+```
+
+> **Interactive animation:** `q-sum-digits`
+
+6. Compute Power x^n Recursively (Simple Linear Multiplication)
+
+```text
+Given a base number x and a non-negative integer exponent n, compute x^n using recursion.
+Example: x = 2, n = 5 -> 32; x = 3, n = 0 -> 1
+```
+
+#### 1. Peel One Multiplication Per Call
+
+Uses the self-similar identity `x^n = x * x^(n - 1)` with base case `x^0 = 1`, reducing the exponent by `1` on every call.
+
+```python
+# Approach: Linear Exponent Reduction
+# Goal: Compute x^n by reducing n -> n - 1 until n == 0.
+def power(x, n):
+    # Base case: any number raised to 0 is 1
+    if n == 0:
+        return 1
+    # Recursive step: multiply x by x^(n - 1)
+    return x * power(x, n - 1)
+
+
+print(power(2, 5))  # 32
+print(power(3, 0))  # 1
+
+# Time Complexity: O(N) - makes N recursive calls, O(1) work per call.
+# Space Complexity: O(N) - call stack grows to depth N.
+```
+
+```javascript
+// Approach: Linear Exponent Reduction
+function power(x, n) {
+    if (n === 0) return 1;
+    return x * power(x, n - 1);
+}
+
+console.log(power(2, 5));  // 32
+console.log(power(3, 0));  // 1
+
+// Time Complexity: O(N) - N recursive calls with O(1) multiplication each.
+// Space Complexity: O(N) - call stack depth is N.
+```
+
+> **Interactive animation:** `q-power-simple`
+
+7. Count Total Digits in a Non-Negative Integer
+
+```text
+Given a non-negative integer n, return how many decimal digits it has without converting to a string.
+Example: n = 4729 -> 4; n = 0 -> 1
+```
+
+#### 1. Peel One Digit and Add 1
+
+Single-digit integers (`n < 10`) have exactly `1` digit. Otherwise, drop the rightmost digit via `n // 10` and add `1` to the recursive count.
+
+```python
+# Approach: Base-10 Digit Peeling
+# Goal: Count digits by dividing by 10 until a single digit remains.
+def count_digits(n):
+    # Base case: any single-digit number (0..9) has 1 digit
+    if n < 10:
+        return 1
+    # Recursive step: 1 for the peeled digit + digits in n // 10
+    return 1 + count_digits(n // 10)
+
+
+print(count_digits(0))     # 1
+print(count_digits(4729))  # 4
+
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
+```
+
+```javascript
+// Approach: Base-10 Digit Peeling
+function countDigits(n) {
+    if (n < 10) return 1;
+    return 1 + countDigits(Math.floor(n / 10));
+}
+
+console.log(countDigits(0));     // 1
+console.log(countDigits(4729));  // 4
+
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
+```
+
+> **Interactive animation:** `q-count-digits`
 ---
 
 <a id="7-accumulators-and-parameterized-vs-functional-recursion"></a>

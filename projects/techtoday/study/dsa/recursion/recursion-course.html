@@ -89,7 +89,7 @@
                     <span class="dot">&bull;</span>
                     <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 28 Topics</a>
                     <span class="dot">&bull;</span>
-                    <span>134 Concept Questions, 186 Interactive Animations &amp; Runnable Python + JS Code</span>
+                    <span>137 Concept Questions, 189 Interactive Animations &amp; Runnable Python + JS Code</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -282,126 +282,126 @@ console.log(factorialIterative(5));  // 120
 </div>
 <div class="worked">
     <b>Q2</b>
-    <p class="worked-q">Sum the Digits of a Positive Integer</p>
-<div class="ascii">Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
-Example: n = 4729 -&gt; 4 + 7 + 2 + 9 = 22</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" class="theory-subheading">1. Peel Last Digit Recursively<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q2-1-peel-last-digit-recursively" title="Permanent link">#</a></h4>
-<p>Uses <code>n % 10</code> to peel off the rightmost digit and <code>n // 10</code> to shrink the number by one digit on every call.</p>
+    <p class="worked-q">Repeat a String n Times Recursively</p>
+<div class="ascii">Given a string s and a non-negative integer n, return s repeated n times without using loops or *.
+Example: s = &quot;ha&quot;, n = 3 -&gt; &quot;hahaha&quot;; n = 0 -&gt; &quot;&quot;</div>
+<h4 id="1-what-is-recursion-and-self-similarity-q2-1-peel-one-repetition-per-call" class="theory-subheading">1. Peel One Repetition Per Call<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q2-1-peel-one-repetition-per-call" title="Permanent link">#</a></h4>
+<p>Repeating <code>s</code> zero times is the empty string <code>&quot;&quot;</code> (base case). Otherwise, attach one copy of <code>s</code> in front of repeating <code>s</code> <code>n - 1</code> times.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Base-10 Digit Reduction
-# Goal: Split n into last digit (n % 10) and remaining prefix (n // 10).
-def sum_digits(n):
-    # Base case: single-digit number equals its own digit sum
-    if n &lt; 10:
-        return n
-    # Recursive step: last digit + sum of remaining digits
-    return (n % 10) + sum_digits(n // 10)
+# Approach: Direct Linear Self-Similarity
+# Goal: Repeat s n times by shrinking n -&gt; n - 1 until n == 0.
+def repeat_str(s, n):
+    # Base case: repeating 0 times yields empty string
+    if n == 0:
+        return &quot;&quot;
+    # Recursive step: one copy of s + (n - 1) copies of s
+    return s + repeat_str(s, n - 1)
 
 
-print(sum_digits(0))     # 0
-print(sum_digits(4729))  # 22
+print(repr(repeat_str(&quot;ha&quot;, 3)))  # &#x27;hahaha&#x27;
+print(repr(repeat_str(&quot;hi&quot;, 0)))  # &#x27;&#x27;
 
-# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
-# Space Complexity: O(D) - one stack frame per digit peeled.
+# Time Complexity: O(N^2 * L) - string concatenation copies growing result of length up to N * L.
+# Space Complexity: O(N) - N + 1 call stack frames (excluding output string).
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Base-10 Digit Reduction
-function sumDigits(n) {
-    if (n &lt; 10) return n;
-    return (n % 10) + sumDigits(Math.floor(n / 10));
+// Approach: Direct Linear Self-Similarity
+function repeatStr(s, n) {
+    if (n === 0) return &quot;&quot;;
+    return s + repeatStr(s, n - 1);
 }
 
-console.log(sumDigits(0));     // 0
-console.log(sumDigits(4729));  // 22
+console.log(JSON.stringify(repeatStr(&quot;ha&quot;, 3)));  // &quot;hahaha&quot;
+console.log(JSON.stringify(repeatStr(&quot;hi&quot;, 0)));  // &quot;&quot;
 
-// Time Complexity: O(D) where D is the number of decimal digits.
-// Space Complexity: O(D) - recursion stack depth equals digit count.
+// Time Complexity: O(N^2 * L) - repeated string concatenation across N calls.
+// Space Complexity: O(N) - call stack depth N + 1.
 </code></pre></div>
 </div>
-<div class="viz" data-viz="q-sum-digits"></div>
+<div class="viz" data-viz="q-repeat-str"></div>
 </div>
 <div class="worked">
     <b>Q3</b>
-    <p class="worked-q">Compute Power x^n Recursively (Simple Linear Multiplication)</p>
-<div class="ascii">Given a base number x and a non-negative integer exponent n, compute x^n using recursion.
-Example: x = 2, n = 5 -&gt; 32; x = 3, n = 0 -&gt; 1</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q3-1-peel-one-multiplication-per-call" class="theory-subheading">1. Peel One Multiplication Per Call<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q3-1-peel-one-multiplication-per-call" title="Permanent link">#</a></h4>
-<p>Uses the self-similar identity <code>x^n = x * x^(n - 1)</code> with base case <code>x^0 = 1</code>, reducing the exponent by <code>1</code> on every call.</p>
+    <p class="worked-q">Compute the Length of a String Recursively</p>
+<div class="ascii">Given a string s, return its character count recursively without using len() / .length.
+Example: s = &quot;hello&quot; -&gt; 5; s = &quot;&quot; -&gt; 0</div>
+<h4 id="1-what-is-recursion-and-self-similarity-q3-1-peel-one-character-and-add-one" class="theory-subheading">1. Peel One Character and Add 1<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q3-1-peel-one-character-and-add-one" title="Permanent link">#</a></h4>
+<p>An empty string has length <code>0</code> (base case). Any non-empty string has length <code>1</code> (for its first character) plus the length of the remaining characters.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Linear Exponent Reduction
-# Goal: Compute x^n by reducing n -&gt; n - 1 until n == 0.
-def power(x, n):
-    # Base case: any number raised to 0 is 1
-    if n == 0:
-        return 1
-    # Recursive step: multiply x by x^(n - 1)
-    return x * power(x, n - 1)
+# Approach: Self-Similar String Peeling
+# Goal: Count characters by peeling one character per call until s == &quot;&quot;.
+def str_length(s):
+    # Base case: empty string has 0 characters
+    if s == &quot;&quot;:
+        return 0
+    # Recursive step: 1 for the first character + length of the rest
+    return 1 + str_length(s[1:])
 
 
-print(power(2, 5))  # 32
-print(power(3, 0))  # 1
+print(str_length(&quot;hello&quot;))  # 5
+print(str_length(&quot;&quot;))       # 0
 
-# Time Complexity: O(N) - makes N recursive calls, O(1) work per call.
-# Space Complexity: O(N) - call stack grows to depth N.
+# Time Complexity: O(N^2) - slicing s[1:] copies the remaining suffix at each step.
+# Space Complexity: O(N) - call stack depth is N + 1.
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Linear Exponent Reduction
-function power(x, n) {
-    if (n === 0) return 1;
-    return x * power(x, n - 1);
+// Approach: Self-Similar String Peeling
+function strLength(s) {
+    if (s === &quot;&quot;) return 0;
+    return 1 + strLength(s.slice(1));
 }
 
-console.log(power(2, 5));  // 32
-console.log(power(3, 0));  // 1
+console.log(strLength(&quot;hello&quot;));  // 5
+console.log(strLength(&quot;&quot;));       // 0
 
-// Time Complexity: O(N) - N recursive calls with O(1) multiplication each.
-// Space Complexity: O(N) - call stack depth is N.
+// Time Complexity: O(N^2) - s.slice(1) creates a new substring on each call.
+// Space Complexity: O(N) - call stack depth N + 1.
 </code></pre></div>
 </div>
-<div class="viz" data-viz="q-power-simple"></div>
+<div class="viz" data-viz="q-str-length"></div>
 </div>
 <div class="worked">
     <b>Q4</b>
-    <p class="worked-q">Count Total Digits in a Non-Negative Integer</p>
-<div class="ascii">Given a non-negative integer n, return how many decimal digits it has without converting to a string.
-Example: n = 4729 -&gt; 4; n = 0 -&gt; 1</div>
-<h4 id="1-what-is-recursion-and-self-similarity-q4-1-peel-one-digit-and-add-one" class="theory-subheading">1. Peel One Digit and Add 1<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q4-1-peel-one-digit-and-add-one" title="Permanent link">#</a></h4>
-<p>Single-digit integers (<code>n &lt; 10</code>) have exactly <code>1</code> digit. Otherwise, drop the rightmost digit via <code>n // 10</code> and add <code>1</code> to the recursive count.</p>
+    <p class="worked-q">Multiply Two Non-Negative Integers Using Repeated Addition</p>
+<div class="ascii">Given two non-negative integers a and b, compute a * b recursively using only addition (+).
+Example: a = 4, b = 3 -&gt; 4 + 4 + 4 = 12; a = 7, b = 0 -&gt; 0</div>
+<h4 id="1-what-is-recursion-and-self-similarity-q4-1-peel-one-addition-per-call" class="theory-subheading">1. Peel One Addition Per Call<a class="headerlink" href="#1-what-is-recursion-and-self-similarity-q4-1-peel-one-addition-per-call" title="Permanent link">#</a></h4>
+<p>Uses the definition <code>a * b = a + a * (b - 1)</code> with base case <code>a * 0 = 0</code>, reducing <code>b</code> by <code>1</code> on every call.</p>
 <div class="code-tabs">
 <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: Base-10 Digit Peeling
-# Goal: Count digits by dividing by 10 until a single digit remains.
-def count_digits(n):
-    # Base case: any single-digit number (0..9) has 1 digit
-    if n &lt; 10:
-        return 1
-    # Recursive step: 1 for the peeled digit + digits in n // 10
-    return 1 + count_digits(n // 10)
+# Approach: Linear Repeated Addition
+# Goal: Compute a * b by adding a to multiply(a, b - 1) until b == 0.
+def multiply(a, b):
+    # Base case: any number multiplied by 0 is 0
+    if b == 0:
+        return 0
+    # Recursive step: add one copy of a + product of a and (b - 1)
+    return a + multiply(a, b - 1)
 
 
-print(count_digits(0))     # 1
-print(count_digits(4729))  # 4
+print(multiply(4, 3))  # 12
+print(multiply(7, 0))  # 0
 
-# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
-# Space Complexity: O(D) - one stack frame per digit peeled.
+# Time Complexity: O(B) - makes B recursive calls, O(1) addition each.
+# Space Complexity: O(B) - call stack grows to depth B + 1.
 </code></pre></div>
 <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: Base-10 Digit Peeling
-function countDigits(n) {
-    if (n &lt; 10) return 1;
-    return 1 + countDigits(Math.floor(n / 10));
+// Approach: Linear Repeated Addition
+function multiply(a, b) {
+    if (b === 0) return 0;
+    return a + multiply(a, b - 1);
 }
 
-console.log(countDigits(0));     // 1
-console.log(countDigits(4729));  // 4
+console.log(multiply(4, 3));  // 12
+console.log(multiply(7, 0));  // 0
 
-// Time Complexity: O(D) where D is the number of decimal digits.
-// Space Complexity: O(D) - recursion stack depth equals digit count.
+// Time Complexity: O(B) - B recursive calls with O(1) addition each.
+// Space Complexity: O(B) - call stack depth B + 1.
 </code></pre></div>
 </div>
-<div class="viz" data-viz="q-count-digits"></div>
+<div class="viz" data-viz="q-multiply-add"></div>
 </div>
             </div>
         </div>
@@ -3076,7 +3076,7 @@ console.log(&quot;Post-work (up): &quot;, b);  // Post-work (up):  [ 1, 2, 3, 4 
         <div class="part-section is-collapsed" id="6-linear-recursion-pre-vs-post-work-questions">
             <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-6-linear-recursion-pre-vs-post-work-questions">
                 <div class="part-header-left"><span class="part-indicator ind-questions"></span><h3 class="part-heading">Questions<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-questions" title="Permanent link">#</a></h3></div>
-                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+                <div class="part-header-right"><span class="part-counter">7</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-6-linear-recursion-pre-vs-post-work-questions">
 <div class="worked">
@@ -3308,6 +3308,129 @@ console.log(readReverse(lst));  // [ 30, 20, 10 ]
 </code></pre></div>
 </div>
 <div class="viz" data-viz="q-read-list-reverse"></div>
+</div>
+<div class="worked">
+    <b>Q5</b>
+    <p class="worked-q">Sum the Digits of a Positive Integer</p>
+<div class="ascii">Given a non-negative integer n, return the sum of its base-10 digits without converting to a string.
+Example: n = 4729 -&gt; 4 + 7 + 2 + 9 = 22</div>
+<h4 id="6-linear-recursion-pre-vs-post-work-q5-1-peel-last-digit-recursively" class="theory-subheading">1. Peel Last Digit Recursively<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q5-1-peel-last-digit-recursively" title="Permanent link">#</a></h4>
+<p>Uses <code>n % 10</code> to peel off the rightmost digit and <code>n // 10</code> to shrink the number by one digit on every call.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Base-10 Digit Reduction
+# Goal: Split n into last digit (n % 10) and remaining prefix (n // 10).
+def sum_digits(n):
+    # Base case: single-digit number equals its own digit sum
+    if n &lt; 10:
+        return n
+    # Recursive step: last digit + sum of remaining digits
+    return (n % 10) + sum_digits(n // 10)
+
+
+print(sum_digits(0))     # 0
+print(sum_digits(4729))  # 22
+
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Base-10 Digit Reduction
+function sumDigits(n) {
+    if (n &lt; 10) return n;
+    return (n % 10) + sumDigits(Math.floor(n / 10));
+}
+
+console.log(sumDigits(0));     // 0
+console.log(sumDigits(4729));  // 22
+
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
+</code></pre></div>
+</div>
+<div class="viz" data-viz="q-sum-digits"></div>
+</div>
+<div class="worked">
+    <b>Q6</b>
+    <p class="worked-q">Compute Power x^n Recursively (Simple Linear Multiplication)</p>
+<div class="ascii">Given a base number x and a non-negative integer exponent n, compute x^n using recursion.
+Example: x = 2, n = 5 -&gt; 32; x = 3, n = 0 -&gt; 1</div>
+<h4 id="6-linear-recursion-pre-vs-post-work-q6-1-peel-one-multiplication-per-call" class="theory-subheading">1. Peel One Multiplication Per Call<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q6-1-peel-one-multiplication-per-call" title="Permanent link">#</a></h4>
+<p>Uses the self-similar identity <code>x^n = x * x^(n - 1)</code> with base case <code>x^0 = 1</code>, reducing the exponent by <code>1</code> on every call.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Linear Exponent Reduction
+# Goal: Compute x^n by reducing n -&gt; n - 1 until n == 0.
+def power(x, n):
+    # Base case: any number raised to 0 is 1
+    if n == 0:
+        return 1
+    # Recursive step: multiply x by x^(n - 1)
+    return x * power(x, n - 1)
+
+
+print(power(2, 5))  # 32
+print(power(3, 0))  # 1
+
+# Time Complexity: O(N) - makes N recursive calls, O(1) work per call.
+# Space Complexity: O(N) - call stack grows to depth N.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Linear Exponent Reduction
+function power(x, n) {
+    if (n === 0) return 1;
+    return x * power(x, n - 1);
+}
+
+console.log(power(2, 5));  // 32
+console.log(power(3, 0));  // 1
+
+// Time Complexity: O(N) - N recursive calls with O(1) multiplication each.
+// Space Complexity: O(N) - call stack depth is N.
+</code></pre></div>
+</div>
+<div class="viz" data-viz="q-power-simple"></div>
+</div>
+<div class="worked">
+    <b>Q7</b>
+    <p class="worked-q">Count Total Digits in a Non-Negative Integer</p>
+<div class="ascii">Given a non-negative integer n, return how many decimal digits it has without converting to a string.
+Example: n = 4729 -&gt; 4; n = 0 -&gt; 1</div>
+<h4 id="6-linear-recursion-pre-vs-post-work-q7-1-peel-one-digit-and-add-one" class="theory-subheading">1. Peel One Digit and Add 1<a class="headerlink" href="#6-linear-recursion-pre-vs-post-work-q7-1-peel-one-digit-and-add-one" title="Permanent link">#</a></h4>
+<p>Single-digit integers (<code>n &lt; 10</code>) have exactly <code>1</code> digit. Otherwise, drop the rightmost digit via <code>n // 10</code> and add <code>1</code> to the recursive count.</p>
+<div class="code-tabs">
+<div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Base-10 Digit Peeling
+# Goal: Count digits by dividing by 10 until a single digit remains.
+def count_digits(n):
+    # Base case: any single-digit number (0..9) has 1 digit
+    if n &lt; 10:
+        return 1
+    # Recursive step: 1 for the peeled digit + digits in n // 10
+    return 1 + count_digits(n // 10)
+
+
+print(count_digits(0))     # 1
+print(count_digits(4729))  # 4
+
+# Time Complexity: O(D) where D = floor(log10(N)) + 1 is the number of digits.
+# Space Complexity: O(D) - one stack frame per digit peeled.
+</code></pre></div>
+<div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Base-10 Digit Peeling
+function countDigits(n) {
+    if (n &lt; 10) return 1;
+    return 1 + countDigits(Math.floor(n / 10));
+}
+
+console.log(countDigits(0));     // 1
+console.log(countDigits(4729));  // 4
+
+// Time Complexity: O(D) where D is the number of decimal digits.
+// Space Complexity: O(D) - recursion stack depth equals digit count.
+</code></pre></div>
+</div>
+<div class="viz" data-viz="q-count-digits"></div>
 </div>
             </div>
         </div>

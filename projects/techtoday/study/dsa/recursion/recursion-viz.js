@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - Recursion Course Interactive Animations (186 widgets)
+   TechToday - Recursion Course Interactive Animations (189 widgets)
    Registered via window.COURSE_VIZ_PLUGINS before recursion-study.js mounts.
    ========================================================================== */
 
@@ -5080,6 +5080,57 @@
                 { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Input: [3, 1, 4, 2] (top = 2)", cls: "is-act" }, { text: "Pop top = 2", cls: "is-act" }] }, { title: "Inner Contract: insert_sorted(s, val)", items: [{ text: "Waiting...", cls: "" }] }]), note: "<b>Step 1 (Outer):</b> Pop <code>top = 2</code> to shrink the stack from size 4 to size 3." },
                 { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Trust sort_stack([3, 1, 4])", cls: "is-cmp" }, { text: "Returns: [1, 3, 4] (sorted!)", cls: "is-done" }] }, { title: "Inner Contract: insert_sorted(s, val)", items: [{ text: "Ready to insert 2 into [1, 3, 4]", cls: "is-act" }] }]), note: "<b>Step 2 (Leap of Faith #1):</b> Trust <code>sort_stack</code> to sort the remaining 3 elements into <code>[1, 3, 4]</code>." },
                 { stage: panesHTML([{ title: "Outer Contract: sort_stack(s)", items: [{ text: "Delegates insertion to helper!", cls: "is-done" }] }, { title: "Inner Contract: insert_sorted(s, 2)", items: [{ text: "Pop 4, pop 3 -> push 2 -> push 3, 4", cls: "is-act" }, { text: "Result: [1, 2, 3, 4]!", cls: "is-done" }] }]), note: "<b>Conclusion.</b> <b>Leap of Faith #2:</b> Trust a second recursive helper (<code>insert_sorted</code>) to place <code>2</code> in sorted order. Two simple 5-line contracts solve a tricky puzzle cleanly!" },
+            ];
+        },
+    };
+
+    /* q-repeat-str */
+    VIZ["q-repeat-str"] = {
+        title: 'repeat_str("ha", 3): Building a Repeated String Recursively',
+        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned string"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-act" }], "Returned String", []), note: 'Push <code>n = 3</code>. Needs <code>repeat("ha", 2)</code> first.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 2): "ha" + ?', cls: "is-act" }], "Returned String", []), note: 'Push <code>n = 2</code>. Needs <code>repeat("ha", 1)</code>.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 2): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 1): "ha" + ?', cls: "is-act" }], "Returned String", []), note: 'Push <code>n = 1</code>. Calls base case <code>n = 0</code>.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 2): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 1): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 0) -> ""', cls: "is-done" }], "Returned String", [{ text: '""', cls: "is-done" }]), note: 'Base case <code>n == 0</code>! Repeating anything 0 times returns <code>""</code>.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 2): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 1): "ha" + ""', cls: "is-done" }], "Returned String", [{ text: '"ha"', cls: "is-done" }]), note: 'Unwind <code>n = 1</code>: returns <code>"ha"</code>.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + ?', cls: "is-cmp" }, { text: 'repeat("ha", 2): "ha" + "ha"', cls: "is-done" }], "Returned String", [{ text: '"haha"', cls: "is-done" }]), note: 'Unwind <code>n = 2</code>: returns <code>"haha"</code>.' },
+                { stage: makeStackPanes([{ text: 'repeat("ha", 3): "ha" + "haha"', cls: "is-done" }], "Returned String", [{ text: '"hahaha"', cls: "is-done" }]), note: '<b>Conclusion.</b> Peeling off 1 repetition per call returns <code>"hahaha"</code>.' },
+            ];
+        },
+    };
+
+    /* q-str-length */
+    VIZ["q-str-length"] = {
+        title: 'str_length("cat"): Peeling One Character Per Call',
+        legend: [["lg-act", "peeled char"], ["lg-cmp", "waiting frame"], ["lg-done", "returned length"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + len("at")', cls: "is-act" }], "Remaining String", ['"cat"']), note: 'Not empty: count <code>1</code> for <code>"c"</code> and recurse on <code>"at"</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + ?', cls: "is-cmp" }, { text: 'len("at"): 1 + len("t")', cls: "is-act" }], "Remaining String", ['"at"']), note: 'Not empty: count <code>1</code> for <code>"a"</code> and recurse on <code>"t"</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + ?', cls: "is-cmp" }, { text: 'len("at"): 1 + ?', cls: "is-cmp" }, { text: 'len("t"): 1 + len("")', cls: "is-act" }], "Remaining String", ['"t"']), note: 'Not empty: count <code>1</code> for <code>"t"</code> and recurse on <code>""</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + ?', cls: "is-cmp" }, { text: 'len("at"): 1 + ?', cls: "is-cmp" }, { text: 'len("t"): 1 + ?', cls: "is-cmp" }, { text: 'len("") -> base 0', cls: "is-done" }], "Return Count", [{ text: "0", cls: "is-done" }]), note: 'Base case <code>s == ""</code>! Empty string has length <code>0</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + ?', cls: "is-cmp" }, { text: 'len("at"): 1 + ?', cls: "is-cmp" }, { text: 'len("t"): 1 + 0 = 1', cls: "is-done" }], "Return Count", [{ text: "1", cls: "is-done" }]), note: 'Unwind <code>len("t")</code>: <code>1 + 0 = 1</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + ?', cls: "is-cmp" }, { text: 'len("at"): 1 + 1 = 2', cls: "is-done" }], "Return Count", [{ text: "2", cls: "is-done" }]), note: 'Unwind <code>len("at")</code>: <code>1 + 1 = 2</code>.' },
+                { stage: makeStackPanes([{ text: 'len("cat"): 1 + 2 = 3', cls: "is-done" }], "Return Count", [{ text: "3", cls: "is-done" }]), note: '<b>Conclusion.</b> Peeling 1 character per call computes length <code>3</code>.' },
+            ];
+        },
+    };
+
+    /* q-multiply-add */
+    VIZ["q-multiply-add"] = {
+        title: "multiply(4, 3): Repeated Addition via b -> b - 1",
+        legend: [["lg-act", "active frame"], ["lg-cmp", "waiting frame"], ["lg-done", "returned sum"]],
+        build() {
+            return [
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-act" }], "Running Sum", []), note: "Push <code>mul(4, 3)</code>: 4 added 3 times = <code>4 + mul(4, 2)</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + ?", cls: "is-act" }], "Running Sum", []), note: "Push <code>mul(4, 2)</code>: <code>4 + mul(4, 1)</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 1): 4 + ?", cls: "is-act" }], "Running Sum", []), note: "Push <code>mul(4, 1)</code>: calls base case <code>mul(4, 0)</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 1): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 0) -> base 0", cls: "is-done" }], "Running Sum", [{ text: "0", cls: "is-done" }]), note: "Base case <code>b == 0</code>! Any number times 0 is <code>0</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 1): 4 + 0 = 4", cls: "is-done" }], "Running Sum", [{ text: "4", cls: "is-done" }]), note: "Unwind <code>b = 1</code>: <code>4 + 0 = 4</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + ?", cls: "is-cmp" }, { text: "mul(4, 2): 4 + 4 = 8", cls: "is-done" }], "Running Sum", [{ text: "8", cls: "is-done" }]), note: "Unwind <code>b = 2</code>: <code>4 + 4 = 8</code>." },
+                { stage: makeStackPanes([{ text: "mul(4, 3): 4 + 8 = 12", cls: "is-done" }], "Running Sum", [{ text: "12", cls: "is-done" }]), note: "<b>Conclusion.</b> Unwinding adds <code>4</code> three times to return <code>12</code>." },
             ];
         },
     };
