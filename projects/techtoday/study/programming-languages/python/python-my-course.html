@@ -1372,6 +1372,7 @@ print("Find first negative passed!")  # Find first negative passed!
                                 <li><b>Search &amp; Inspection</b> <code
                                         class="big-o o-good">.replace(), .startswith(), in</code></li>
                                 <li><b>Format Specifiers</b> <code class="big-o o-good">f"{x:,.2f} {r:.1%} {s:&lt;10}"</code></li>
+                                <li><b>String &harr; List</b> <code class="big-o o-great">list(s), .split(), .join()</code></li>
                             </ul>
                             <p>Strings are one of the most commonly used data types in Python. Python strings are
                                 immutable (they cannot be changed in place; operations return a new string). Formatted
@@ -1502,6 +1503,65 @@ print(build_prompt("What is RAG?").splitlines())
 # ['You are a helpful assistant.', 'Question: What is RAG?']
 </code></pre>
                             </div>
+                            <h3>String &harr; List Conversion Methods</h3>
+                            <p>Converting between strings and lists is one of the most frequent operations in parsing, formatting, and text processing.</p>
+                            <p><strong>String &rarr; List:</strong></p>
+                            <ol>
+                                <li><code>list(s)</code> or <code>[*s]</code>: Splits a string into a list of individual characters (<code>list("Python")</code> &rarr; <code>['P', 'y', 't', 'h', 'o', 'n']</code>).</li>
+                                <li><code>s.split()</code> (no arguments): Splits on any run of whitespace (spaces, tabs, newlines) and strips leading/trailing whitespace. Contrast with <code>s.split(" ")</code>, which splits on every single space and keeps empty strings <code>""</code>.</li>
+                                <li><code>s.split(sep, maxsplit=n)</code> &amp; <code>s.rsplit(sep, maxsplit=n)</code>: Splits by a delimiter from the left or right, capping the number of splits (e.g. <code>"role=admin=super".split("=", 1)</code> &rarr; <code>['role', 'admin=super']</code>).</li>
+                                <li><code>s.splitlines()</code>: Splits multi-line text across <code>\n</code>, <code>\r\n</code>, and <code>\r</code> without leaving a trailing empty string for a final newline.</li>
+                                <li><code>s.partition(sep)</code> / <code>s.rpartition(sep)</code>: Splits once into a 3-tuple <code>(before, sep, after)</code> &mdash; safe even if <code>sep</code> is absent (wrap in <code>list(...)</code> if a list is needed).</li>
+                                <li><code>re.split(pattern, s)</code>: Splits on multiple delimiters or regex patterns (e.g. <code>re.split(r"[,;\s]+", text)</code>).</li>
+                                <li><code>json.loads(s)</code> / <code>ast.literal_eval(s)</code>: Parses a serialized list string like <code>'["rag", "evals"]'</code> or <code>"[1, 2, 3]"</code> back into a real Python <code>list</code> (never use <code>eval()</code> on untrusted input).</li>
+                            </ol>
+                            <p><strong>List &rarr; String:</strong></p>
+                            <ol>
+                                <li><code>sep.join(list_of_strings)</code>: The standard, O(n) way to join a list of strings (<code>"".join(chars)</code>, <code>", ".join(tags)</code>, <code>"\n".join(lines)</code>).</li>
+                                <li><strong>Non-string elements</strong> (<code>sep.join(map(str, items))</code> or <code>sep.join(str(x) for x in items)</code>): <code>.join()</code> raises <code>TypeError</code> if any element is not a <code>str</code> (like <code>int</code>, <code>float</code>, or <code>None</code>), so convert items to <code>str</code> first.</li>
+                                <li><code>str(items)</code> vs <code>json.dumps(items)</code>: <code>str([10, 20, 30])</code> returns the Python literal <code>"[10, 20, 30]"</code> (handy for debugging); <code>json.dumps(items)</code> produces valid JSON <code>'["rag", "evals"]'</code> for APIs and storage.</li>
+                                <li><strong>Loop performance rule:</strong> Avoid building strings with <code>out += piece</code> inside a loop; collect pieces in a <code>list</code> and call <code>"".join(parts)</code> once at the end.</li>
+                            </ol>
+                            <div class="highlight">
+                                <pre><code data-lang="python">import ast
+import json
+import re
+
+# 1. String -&gt; List
+word = "Python"
+print(list(word))                              # ['P', 'y', 't', 'h', 'o', 'n']
+print([*word])                                 # ['P', 'y', 't', 'h', 'o', 'n']
+
+messy = "  alpha   beta\tgamma\n "
+print(messy.split())                           # ['alpha', 'beta', 'gamma']
+print("a  b".split(" "))                       # ['a', '', 'b'] (keeps empty strings!)
+
+print("role=admin=super".split("=", 1))        # ['role', 'admin=super']
+print("src/utils/parser.py".rsplit("/", 1))    # ['src/utils', 'parser.py']
+
+multiline = "line1\nline2\r\nline3\n"
+print(multiline.splitlines())                  # ['line1', 'line2', 'line3']
+
+print(list("host:8080".partition(":")))        # ['host', ':', '8080']
+print(re.split(r"[,;\s]+", "a, b; c   d"))     # ['a', 'b', 'c', 'd']
+
+raw_json = '["rag", "agents", "evals"]'
+print(json.loads(raw_json))                    # ['rag', 'agents', 'evals']
+print(ast.literal_eval("[1, 2, 3]"))           # [1, 2, 3]
+
+# 2. List -&gt; String
+chars = ["P", "y", "t", "h", "o", "n"]
+print("".join(chars))                          # Python
+print(", ".join(["red", "green", "blue"]))     # red, green, blue
+
+nums = [10, 20, 30]
+print(" - ".join(map(str, nums)))              # 10 - 20 - 30
+print(" - ".join(str(n) for n in nums))        # 10 - 20 - 30
+
+print(str(nums))                               # [10, 20, 30]
+print(json.dumps(["rag", "evals"]))            # ["rag", "evals"]
+</code></pre>
+                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean F-strings &amp; Native Operators:</b> F-strings
                                     and operators like <code>in</code>, <code>+</code>, and <code>*</code> make text
@@ -1532,7 +1592,7 @@ print(build_prompt("What is RAG?").splitlines())
                                         href="#6-everyday-string-operations-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">1</span>
+                                <span class="part-counter">2</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1571,6 +1631,36 @@ print(normalize_name("john"))                # John
 print(repr(normalize_name("   ")))           # ''
 print(repr(normalize_name(None)))            # ''
 print("Normalize name passed!")  # Normalize name passed!
+</code></pre>
+                                    </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Q2</b>
+                                <p class="worked-q">Write a function <code>parse_and_format_ids(raw)</code> that takes a messy comma-, semicolon-, or whitespace-separated string of integer IDs (e.g. <code>" 30, 10; 20  10 , 30 "</code>), extracts them into unique integers in ascending order, and returns them as a <code>" | "</code>-joined string.</p>
+                                <div class="worked-solution">
+                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
+                                        <span class="solution-title-text">Answer — Parse and Format IDs (String &harr; List)</span>
+                                    </div>
+                                    <div class="solution-body">
+                                        <div class="solution-explanation">
+                                        <p>Split on any run of commas, semicolons, or whitespace with <code>re.split(r"[,;\s]+", ...)</code>, filter out empty tokens, convert to <code>int</code> inside a set comprehension to deduplicate, sort ascending, and join with <code>map(str, ...)</code>.</p>
+                                        </div>
+                                        <div class="code-tabs">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">import re
+
+def parse_and_format_ids(raw: str) -&gt; str:
+    tokens = [t for t in re.split(r"[,;\s]+", raw.strip()) if t]
+    unique_ids = sorted({int(t) for t in tokens})
+    return " | ".join(map(str, unique_ids))
+
+# Test cases
+print(parse_and_format_ids(" 30, 10; 20  10 , 30 "))  # 10 | 20 | 30
+print(repr(parse_and_format_ids("   ")))               # ''
+print("Parse and format IDs passed!")  # Parse and format IDs passed!
 </code></pre>
                                     </div>
                                         </div>
@@ -2900,6 +2990,7 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
                                 <li><b>Variable Keyword</b> <code class="big-o o-great">**kwargs (dict)</code></li>
                                 <li><b>Unpacking</b> <code class="big-o o-good">fn(*items, **opts)</code></li>
                                 <li><b>Keyword-Only &amp; Closures</b> <code class="big-o o-good">def fn(q, *, top_k=5), nonlocal</code></li>
+                                <li><b>Functional Tools</b> <code class="big-o o-good">map, filter, reduce, partial</code></li>
                             </ul>
                             <p>Functions let you package code into reusable, modular blocks. Functions accept arguments,
                                 execute logic, and return values using the <code>return</code> statement (or
@@ -3060,6 +3151,62 @@ add_good("a")
 print(add_good("b"))  # ['b']
 </code></pre>
                             </div>
+                            <h3>Functional Tools: <code>map()</code>, <code>filter()</code>, <code>reduce()</code> &amp; Similar Helpers</h3>
+                            <p>Because Python functions are first-class objects, you can pass any callable (built-in, <code>def</code>, or <code>lambda</code>) into higher-order helpers that transform, select, pair, or fold iterables:</p>
+                            <ol>
+                                <li><code>map(fn, iterable, ...)</code>: Lazily applies <code>fn</code> to every element and returns a single-use iterator (wrap in <code>list(...)</code> to materialize). Accepts multiple iterables in parallel (<code>map(pow, bases, exps)</code> stops at the shortest). Shines when passing an existing callable directly without a <code>lambda</code>, e.g. <code>list(map(int, tokens))</code> or <code>list(map(str.strip, lines))</code>.</li>
+                                <li><code>filter(predicate, iterable)</code>: Lazily yields only items where <code>predicate(item)</code> is truthy. Passing <code>None</code> as the predicate (<code>filter(None, items)</code>) strips all falsy values (<code>""</code>, <code>0</code>, <code>None</code>, <code>[]</code>).</li>
+                                <li><code>functools.reduce(fn, iterable[, initial])</code>: Folds an iterable left-to-right into a single value by repeatedly calling <code>fn(accumulator, item)</code>. Always supply <code>initial</code> when the iterable may be empty (otherwise <code>reduce</code> raises <code>TypeError</code>). For standard aggregations, prefer clearer built-ins: <code>sum()</code>, <code>math.prod()</code>, <code>min()</code>, <code>max()</code>, <code>any()</code>, or <code>all()</code>.</li>
+                                <li><code>itertools.accumulate(iterable, fn=operator.add)</code>: Like <code>reduce()</code>, but yields every intermediate running value (prefix sums, running max, running product) instead of only the final result.</li>
+                                <li><strong>Short-circuit &amp; aggregate helpers</strong> (<code>any</code>, <code>all</code>, <code>sum</code>, <code>math.prod</code>, <code>min</code>, <code>max</code>): Faster, C-level replacements for common <code>reduce</code> patterns; <code>any()</code> and <code>all()</code> short-circuit on the first decisive element.</li>
+                                <li><strong>Pairing &amp; filtering helpers</strong> (<code>zip</code>, <code>enumerate</code>, <code>itertools.starmap</code>, <code>itertools.filterfalse</code>): <code>zip(..., strict=True)</code> pairs iterables and catches length mismatches (Python 3.10+); <code>starmap(fn, tuples)</code> unpacks each tuple as <code>fn(*t)</code>; <code>filterfalse(pred, it)</code> is the inverse of <code>filter()</code>.</li>
+                                <li><code>functools.partial(fn, *args, **kwargs)</code> &amp; <code>operator</code> module: <code>partial</code> freezes arguments to create a specialized callable without a <code>lambda</code> (<code>parse_hex = partial(int, base=16)</code>). Pair with <code>operator.add</code>, <code>operator.mul</code>, <code>operator.itemgetter</code>, or <code>operator.attrgetter</code> for fast, readable pipelines.</li>
+                                <li><strong>Comprehensions vs <code>map</code>/<code>filter</code>:</strong> Prefer a list comprehension or generator expression whenever <code>map</code>/<code>filter</code> would require a <code>lambda</code> (<code>[n * 2 for n in nums if n % 2 == 0]</code>). Reach for <code>map</code>/<code>filter</code> when passing an existing function directly (<code>map(str.strip, lines)</code>) or building a lazy iterator pipeline.</li>
+                            </ol>
+                            <div class="highlight">
+                                <pre><code data-lang="python">from functools import partial, reduce
+from itertools import accumulate, filterfalse, starmap
+import math
+import operator
+
+# 1. map(): lazy element-wise transform (single or multiple iterables)
+raw_nums = ["10", "20", "30"]
+print(list(map(int, raw_nums)))                       # [10, 20, 30]
+print(list(map(str.strip, [" a ", " b\n"])))          # ['a', 'b']
+print(list(map(pow, [2, 3, 4], [3, 2, 2])))           # [8, 9, 16]
+
+# 2. filter(): lazy selection; filter(None, ...) strips falsy items
+scores = [95, 42, 78, 61, 88]
+print(list(filter(lambda s: s &gt;= 70, scores)))        # [95, 78, 88]
+print(list(filter(None, ["ok", "", None, 0, "go"])))  # ['ok', 'go']
+
+# 3. functools.reduce(): fold an iterable into a single value
+nums = [2, 3, 4, 5]
+print(reduce(operator.mul, nums))                     # 120
+print(reduce(operator.add, [], 0))                    # 0 (safe with initial)
+# Built-in equivalents are clearer for standard aggregations:
+print(sum(nums), math.prod(nums))                     # 14 120
+
+# 4. itertools.accumulate(): running fold (keeps every intermediate step)
+print(list(accumulate([1, 2, 3, 4])))                 # [1, 3, 6, 10]
+print(list(accumulate([3, 1, 5, 2], max)))            # [3, 3, 5, 5]
+
+# 5. Short-circuit &amp; pairing helpers: any, all, zip, starmap, filterfalse
+print(any(s &gt; 90 for s in scores))                    # True
+print(all(s &gt;= 50 for s in scores))                   # False
+print(list(zip(["a", "b"], [1, 2], strict=True)))     # [('a', 1), ('b', 2)]
+print(list(starmap(pow, [(2, 3), (3, 2)])))           # [8, 9]
+print(list(filterfalse(lambda n: n % 2 == 0, [1, 2, 3, 4])))  # [1, 3]
+
+# 6. functools.partial(): freeze arguments to build specialised callables
+parse_hex = partial(int, base=16)
+print(list(map(parse_hex, ["ff", "10", "a"])))        # [255, 16, 10]
+
+# 7. Comprehension vs map/filter (prefer comprehension when lambda is needed)
+doubled_evens = [n * 2 for n in nums if n % 2 == 0]
+print(doubled_evens)                                  # [4, 8]
+</code></pre>
+                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Maximum API Flexibility:</b> <code>*args</code> and
                                     <code>**kwargs</code> let you create wrappers, middleware, and flexible helper
@@ -3089,7 +3236,7 @@ print(add_good("b"))  # ['b']
                                         href="#13-functions-and-arguments-questions" title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">2</span>
+                                <span class="part-counter">3</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3167,6 +3314,49 @@ print(build_query_url("https://api.example.com", status="active"))
 print(build_query_url("https://api.example.com/", "health"))
 # https://api.example.com/health
 print("Build query URL passed!")  # Build query URL passed!
+</code></pre>
+                                    </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="worked">
+                                <b>Q3</b>
+                                <p class="worked-q">Given a list of raw order records <code>[{"item": "pen", "price": "2.50", "qty": "4", "cancelled": False}, ...]</code>, compute the total revenue of non-cancelled orders using a functional pipeline (<code>filter</code> + <code>map</code> + <code>reduce</code>), and show the equivalent Pythonic generator + <code>sum()</code> version.</p>
+                                <div class="worked-solution">
+                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
+                                        <span class="solution-title-text">Answer — Order Revenue with filter, map, and reduce</span>
+                                    </div>
+                                    <div class="solution-body">
+                                        <div class="solution-explanation">
+                                        <p>Filter out cancelled records with <code>filter</code>, map each remaining order to <code>float(price) * int(qty)</code>, and fold with <code>reduce(operator.add, ..., 0.0)</code> (passing <code>0.0</code> as the initial value so empty input returns <code>0.0</code> instead of raising <code>TypeError</code>). Compare with the single-pass <code>sum(...)</code> generator expression.</p>
+                                        </div>
+                                        <div class="code-tabs">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">from functools import reduce
+import operator
+
+def total_revenue_functional(orders: list[dict]) -&gt; float:
+    active = filter(lambda o: not o["cancelled"], orders)
+    line_totals = map(lambda o: float(o["price"]) * int(o["qty"]), active)
+    return round(reduce(operator.add, line_totals, 0.0), 2)
+
+def total_revenue_pythonic(orders: list[dict]) -&gt; float:
+    return round(
+        sum(float(o["price"]) * int(o["qty"]) for o in orders if not o["cancelled"]),
+        2,
+    )
+
+# Test cases
+sample_orders = [
+    {"item": "pen", "price": "2.50", "qty": "4", "cancelled": False},
+    {"item": "book", "price": "15.00", "qty": "2", "cancelled": True},
+    {"item": "mug", "price": "9.99", "qty": "1", "cancelled": False},
+]
+print(total_revenue_functional(sample_orders))  # 19.99
+print(total_revenue_pythonic(sample_orders))    # 19.99
+print(total_revenue_functional([]))             # 0.0
+print("Total revenue passed!")  # Total revenue passed!
 </code></pre>
                                     </div>
                                         </div>

@@ -764,6 +764,7 @@ print("Find first negative passed!")  # Find first negative passed!
 - **Whitespace & Cleaning** `.strip(), .split(), .join()` <!-- great -->
 - **Search & Inspection** `.replace(), .startswith(), in` <!-- good -->
 - **Format Specifiers** `f"{x:,.2f} {r:.1%} {s:<10}"` <!-- good -->
+- **String ↔ List** `list(s), .split(), .join()` <!-- great -->
 
 Strings are one of the most commonly used data types in Python. Python strings are immutable (they cannot be changed in place; operations return a new string). Formatted string literals (f-strings) are the modern, standard way to embed variables and expressions inside text. Python also provides native string operators like `+` for concatenation, `*` for repetition, and the membership operators `in` and `not in` to test for substrings.
 
@@ -876,6 +877,65 @@ print(build_prompt("What is RAG?").splitlines())
 # ['You are a helpful assistant.', 'Question: What is RAG?']
 ```
 
+### String ↔ List Conversion Methods
+
+Converting between strings and lists is one of the most frequent operations in parsing, formatting, and text processing.
+
+**String → List:**
+1. `list(s)` or `[*s]`: Splits a string into a list of individual characters (`list("Python")` → `['P', 'y', 't', 'h', 'o', 'n']`).
+2. `s.split()` (no arguments): Splits on any run of whitespace (spaces, tabs, newlines) and strips leading/trailing whitespace. Contrast with `s.split(" ")`, which splits on every single space and keeps empty strings `""`.
+3. `s.split(sep, maxsplit=n)` & `s.rsplit(sep, maxsplit=n)`: Splits by a delimiter from the left or right, capping the number of splits (e.g. `"role=admin=super".split("=", 1)` → `['role', 'admin=super']`).
+4. `s.splitlines()`: Splits multi-line text across `\n`, `\r\n`, and `\r` without leaving a trailing empty string for a final newline.
+5. `s.partition(sep)` / `s.rpartition(sep)`: Splits once into a 3-tuple `(before, sep, after)` — safe even if `sep` is absent (wrap in `list(...)` if a list is needed).
+6. `re.split(pattern, s)`: Splits on multiple delimiters or regex patterns (e.g. `re.split(r"[,;\s]+", text)`).
+7. `json.loads(s)` / `ast.literal_eval(s)`: Parses a serialized list string like `'["rag", "evals"]'` or `"[1, 2, 3]"` back into a real Python `list` (never use `eval()` on untrusted input).
+
+**List → String:**
+1. `sep.join(list_of_strings)`: The standard, $O(n)$ way to join a list of strings (`"".join(chars)`, `", ".join(tags)`, `"\n".join(lines)`).
+2. Non-string elements (`sep.join(map(str, items))` or `sep.join(str(x) for x in items)`): `.join()` raises `TypeError` if any element is not a `str` (like `int`, `float`, or `None`), so convert items to `str` first.
+3. `str(items)` vs `json.dumps(items)`: `str([10, 20, 30])` returns the Python literal `"[10, 20, 30]"` (handy for debugging); `json.dumps(items)` produces valid JSON `'["rag", "evals"]'` for APIs and storage.
+4. Loop performance rule: Avoid building strings with `out += piece` inside a loop; collect pieces in a `list` and call `"".join(parts)` once at the end.
+
+```python
+import ast
+import json
+import re
+
+# 1. String -> List
+word = "Python"
+print(list(word))                              # ['P', 'y', 't', 'h', 'o', 'n']
+print([*word])                                 # ['P', 'y', 't', 'h', 'o', 'n']
+
+messy = "  alpha   beta\tgamma\n "
+print(messy.split())                           # ['alpha', 'beta', 'gamma']
+print("a  b".split(" "))                       # ['a', '', 'b'] (keeps empty strings!)
+
+print("role=admin=super".split("=", 1))        # ['role', 'admin=super']
+print("src/utils/parser.py".rsplit("/", 1))    # ['src/utils', 'parser.py']
+
+multiline = "line1\nline2\r\nline3\n"
+print(multiline.splitlines())                  # ['line1', 'line2', 'line3']
+
+print(list("host:8080".partition(":")))        # ['host', ':', '8080']
+print(re.split(r"[,;\s]+", "a, b; c   d"))     # ['a', 'b', 'c', 'd']
+
+raw_json = '["rag", "agents", "evals"]'
+print(json.loads(raw_json))                    # ['rag', 'agents', 'evals']
+print(ast.literal_eval("[1, 2, 3]"))           # [1, 2, 3]
+
+# 2. List -> String
+chars = ["P", "y", "t", "h", "o", "n"]
+print("".join(chars))                          # Python
+print(", ".join(["red", "green", "blue"]))     # red, green, blue
+
+nums = [10, 20, 30]
+print(" - ".join(map(str, nums)))              # 10 - 20 - 30
+print(" - ".join(str(n) for n in nums))        # 10 - 20 - 30
+
+print(str(nums))                               # [10, 20, 30]
+print(json.dumps(["rag", "evals"]))            # ["rag", "evals"]
+```
+
 - **Strength — Clean F-strings & Native Operators** F-strings and operators like `in`, `+`, and `*` make text formatting, substring search, and visual dividers clean and readable without helper functions.
 - **Weakness — Passing None to String Methods** Calling `.strip()` or `.lower()` on a variable that happens to be `None` throws an `AttributeError`. Always check `if val is not None:` first.
 
@@ -901,6 +961,31 @@ print(normalize_name("john"))                # John
 print(repr(normalize_name("   ")))           # ''
 print(repr(normalize_name(None)))            # ''
 print("Normalize name passed!")  # Normalize name passed!
+```
+
+</details>
+
+**Interview question**
+
+*Write a function `parse_and_format_ids(raw)` that takes a messy comma-, semicolon-, or whitespace-separated string of integer IDs (e.g. `" 30, 10; 20  10 , 30 "`), extracts them into unique integers in ascending order, and returns them as a `" | "`-joined string.*
+
+<details>
+<summary><strong>Answer — Parse and Format IDs (String ↔ List)</strong></summary>
+
+<small>Split on any run of commas, semicolons, or whitespace with `re.split(r"[,;\s]+", ...)`, filter out empty tokens, convert to `int` inside a set comprehension to deduplicate, sort ascending, and join with `map(str, ...)`.</small>
+
+```python
+import re
+
+def parse_and_format_ids(raw: str) -> str:
+    tokens = [t for t in re.split(r"[,;\s]+", raw.strip()) if t]
+    unique_ids = sorted({int(t) for t in tokens})
+    return " | ".join(map(str, unique_ids))
+
+# Test cases
+print(parse_and_format_ids(" 30, 10; 20  10 , 30 "))  # 10 | 20 | 30
+print(repr(parse_and_format_ids("   ")))               # ''
+print("Parse and format IDs passed!")  # Parse and format IDs passed!
 ```
 
 </details>
@@ -1718,6 +1803,7 @@ Writing clean reusable functions with flexible arguments, and handling failures 
 - **Variable Keyword** `**kwargs (packed as dict)` <!-- great -->
 - **Unpacking Calls** `fn(*items, **options)` <!-- good -->
 - **Keyword-Only & Closures** `def fn(q, *, top_k=5), nonlocal` <!-- good -->
+- **Functional Tools** `map, filter, reduce, partial` <!-- good -->
 
 Functions let you package code into reusable, modular blocks. Functions accept arguments, execute logic, and return values using the `return` statement (or `None` if omitted).
 
@@ -1845,6 +1931,63 @@ add_good("a")
 print(add_good("b"))  # ['b']
 ```
 
+### Functional Tools: `map()`, `filter()`, `reduce()` & Similar Helpers
+
+Because Python functions are first-class objects, you can pass any callable (built-in, `def`, or `lambda`) into higher-order helpers that transform, select, pair, or fold iterables:
+
+1. `map(fn, iterable, ...)`: Lazily applies `fn` to every element and returns a single-use iterator (wrap in `list(...)` to materialize). Accepts multiple iterables in parallel (`map(pow, bases, exps)` stops at the shortest). Shines when passing an existing callable directly without a `lambda`, e.g. `list(map(int, tokens))` or `list(map(str.strip, lines))`.
+2. `filter(predicate, iterable)`: Lazily yields only items where `predicate(item)` is truthy. Passing `None` as the predicate (`filter(None, items)`) strips all falsy values (`""`, `0`, `None`, `[]`).
+3. `functools.reduce(fn, iterable[, initial])`: Folds an iterable left-to-right into a single value by repeatedly calling `fn(accumulator, item)`. Always supply `initial` when the iterable may be empty (otherwise `reduce` raises `TypeError`). For standard aggregations, prefer clearer built-ins: `sum()`, `math.prod()`, `min()`, `max()`, `any()`, or `all()`.
+4. `itertools.accumulate(iterable, fn=operator.add)`: Like `reduce()`, but yields every intermediate running value (prefix sums, running max, running product) instead of only the final result.
+5. Short-circuit & aggregate helpers (`any`, `all`, `sum`, `math.prod`, `min`, `max`): Faster, C-level replacements for common `reduce` patterns; `any()` and `all()` short-circuit on the first decisive element.
+6. Pairing & filtering helpers (`zip`, `enumerate`, `itertools.starmap`, `itertools.filterfalse`): `zip(..., strict=True)` pairs iterables and catches length mismatches (Python 3.10+); `starmap(fn, tuples)` unpacks each tuple as `fn(*t)`; `filterfalse(pred, it)` is the inverse of `filter()`.
+7. `functools.partial(fn, *args, **kwargs)` & `operator` module: `partial` freezes arguments to create a specialized callable without a `lambda` (`parse_hex = partial(int, base=16)`). Pair with `operator.add`, `operator.mul`, `operator.itemgetter`, or `operator.attrgetter` for fast, readable pipelines.
+8. Comprehensions vs `map`/`filter`: Prefer a list comprehension or generator expression whenever `map`/`filter` would require a `lambda` (`[n * 2 for n in nums if n % 2 == 0]`). Reach for `map`/`filter` when passing an existing function directly (`map(str.strip, lines)`) or building a lazy iterator pipeline.
+
+```python
+from functools import partial, reduce
+from itertools import accumulate, filterfalse, starmap
+import math
+import operator
+
+# 1. map(): lazy element-wise transform (single or multiple iterables)
+raw_nums = ["10", "20", "30"]
+print(list(map(int, raw_nums)))                       # [10, 20, 30]
+print(list(map(str.strip, [" a ", " b\n"])))          # ['a', 'b']
+print(list(map(pow, [2, 3, 4], [3, 2, 2])))           # [8, 9, 16]
+
+# 2. filter(): lazy selection; filter(None, ...) strips falsy items
+scores = [95, 42, 78, 61, 88]
+print(list(filter(lambda s: s >= 70, scores)))        # [95, 78, 88]
+print(list(filter(None, ["ok", "", None, 0, "go"])))  # ['ok', 'go']
+
+# 3. functools.reduce(): fold an iterable into a single value
+nums = [2, 3, 4, 5]
+print(reduce(operator.mul, nums))                     # 120
+print(reduce(operator.add, [], 0))                    # 0 (safe with initial)
+# Built-in equivalents are clearer for standard aggregations:
+print(sum(nums), math.prod(nums))                     # 14 120
+
+# 4. itertools.accumulate(): running fold (keeps every intermediate step)
+print(list(accumulate([1, 2, 3, 4])))                 # [1, 3, 6, 10]
+print(list(accumulate([3, 1, 5, 2], max)))            # [3, 3, 5, 5]
+
+# 5. Short-circuit & pairing helpers: any, all, zip, starmap, filterfalse
+print(any(s > 90 for s in scores))                    # True
+print(all(s >= 50 for s in scores))                   # False
+print(list(zip(["a", "b"], [1, 2], strict=True)))     # [('a', 1), ('b', 2)]
+print(list(starmap(pow, [(2, 3), (3, 2)])))           # [8, 9]
+print(list(filterfalse(lambda n: n % 2 == 0, [1, 2, 3, 4])))  # [1, 3]
+
+# 6. functools.partial(): freeze arguments to build specialised callables
+parse_hex = partial(int, base=16)
+print(list(map(parse_hex, ["ff", "10", "a"])))        # [255, 16, 10]
+
+# 7. Comprehension vs map/filter (prefer comprehension when lambda is needed)
+doubled_evens = [n * 2 for n in nums if n % 2 == 0]
+print(doubled_evens)                                  # [4, 8]
+```
+
 - **Strength — Maximum API Flexibility** `*args` and `**kwargs` let you create wrappers, middleware, and flexible helper utilities that pass arguments forward without needing to redefine every parameter.
 - **Weakness — Reduced Self-Documentation When Overused** If a function signature only declares `def process(*args, **kwargs):`, callers lose IDE autocomplete, type checking, and clear documentation on what parameters are actually expected.
 
@@ -1899,6 +2042,44 @@ print(build_query_url("https://api.example.com", status="active"))
 print(build_query_url("https://api.example.com/", "health"))
 # https://api.example.com/health
 print("Build query URL passed!")  # Build query URL passed!
+```
+
+</details>
+
+**Interview question**
+
+*Given a list of raw order records `[{"item": "pen", "price": "2.50", "qty": "4", "cancelled": False}, ...]`, compute the total revenue of non-cancelled orders using a functional pipeline (`filter` + `map` + `reduce`), and show the equivalent Pythonic generator + `sum()` version.*
+
+<details>
+<summary><strong>Answer — Order Revenue with filter, map, and reduce</strong></summary>
+
+<small>Filter out cancelled records with `filter`, map each remaining order to `float(price) * int(qty)`, and fold with `reduce(operator.add, ..., 0.0)` (passing `0.0` as the initial value so empty input returns `0.0` instead of raising `TypeError`). Compare with the single-pass `sum(...)` generator expression.</small>
+
+```python
+from functools import reduce
+import operator
+
+def total_revenue_functional(orders: list[dict]) -> float:
+    active = filter(lambda o: not o["cancelled"], orders)
+    line_totals = map(lambda o: float(o["price"]) * int(o["qty"]), active)
+    return round(reduce(operator.add, line_totals, 0.0), 2)
+
+def total_revenue_pythonic(orders: list[dict]) -> float:
+    return round(
+        sum(float(o["price"]) * int(o["qty"]) for o in orders if not o["cancelled"]),
+        2,
+    )
+
+# Test cases
+sample_orders = [
+    {"item": "pen", "price": "2.50", "qty": "4", "cancelled": False},
+    {"item": "book", "price": "15.00", "qty": "2", "cancelled": True},
+    {"item": "mug", "price": "9.99", "qty": "1", "cancelled": False},
+]
+print(total_revenue_functional(sample_orders))  # 19.99
+print(total_revenue_pythonic(sample_orders))    # 19.99
+print(total_revenue_functional([]))             # 0.0
+print("Total revenue passed!")  # Total revenue passed!
 ```
 
 </details>
@@ -4688,14 +4869,14 @@ A quick checklist of the most common daily syntax:
 3. **Keywords:** Only 35 reserved words in Python (`keyword.kwlist`). Check with `keyword.iskeyword()`. Never name variables after keywords.
 4. **Conditionals & Operators:** Use `/` for float division, `//` for floor division, `%` for modulo, and `divmod()` for both. Use `is` and `is not` for identity (`val is None`), `==` and `!=` for values. Chain comparisons: `18 <= age < 65`.
 5. **Loops:** Iterate cleanly with `for item in items:` or `for i, item in enumerate(items):`. Use `zip()` for parallel iteration, and `break` / `continue` for control flow.
-6. **Strings:** Format with `f"Hello {name}"`. Clean with `.strip()`, split into lists with `.split()`, join with `", ".join(list)`, and test substrings with `in` and `not in`. Format numbers with specifiers: `{x:,.2f}`, `{ratio:.1%}`, `{name:<10}`, and debug with `{value=}`.
+6. **Strings:** Format with `f"Hello {name}"`. Clean with `.strip()`, test substrings with `in`/`not in`, and format numbers with `{x:,.2f}`, `{ratio:.1%}`, `{name:<10}`, `{value=}`. Convert string → list with `list(s)`, `.split()`/`.rsplit(sep, maxsplit)`, `.splitlines()`, `re.split()`, or `json.loads()`; convert list → string with `sep.join(map(str, items))` or `json.dumps()`.
 7. **Lists:** Access with `items[0]` and `items[-1]`. Append with `.append()`, remove with `.pop()`. Slice with `seq[start:stop:step]` and reverse with `[::-1]`.
 8. **Dictionaries:** Use `.get(key, default)` for safe lookups that never crash with `KeyError`. Iterate over `items()` for `(key, value)` pairs. Count with `Counter(items).most_common(n)`, group with `defaultdict(list)`, and merge with `defaults | overrides`.
 9. **Tuples & Sets:** Use immutable tuples for fixed records and instant hash keys. Use `set(items)` to strip duplicates with $O(1)$ membership checks, union (`|`), and intersection (`&`).
 10. **Unpacking & Destructuring:** Multiple assignment (`a, b = b, a`), capture leftovers with `*` (`head, *tail = items`), ignore values (`first, *_ = items`), and merge dictionaries with `{**defaults, **custom}`.
 11. **Comprehensions:** Transform and filter concisely: `[x.lower() for x in names if x]`. Use dictionary comprehensions `{k: v for ...}` and set comprehensions similarly. Flatten with `[x for row in rows for x in row]`, and drop the brackets for lazy generator expressions inside `sum()`, `any()`, and `max()`.
 12. **Sorting:** Sort in-place with `list.sort()` or create a new sorted list with `sorted(iterable)`. Pass `reverse=True` for descending order. Works on lists, tuples, sets, strings, and dictionaries. Supply `key=func` for $O(n)$ single-element keys, or use `from functools import cmp_to_key` with `key=cmp_to_key(compare_func)` for custom two-argument pairwise comparators (-1, 0, 1).
-13. **Functions & Arguments:** Define with `def fn(a, b=default, *args, **kwargs):`. `*args` captures extra positional arguments into a tuple, while `**kwargs` captures keyword arguments into a dictionary. Force named arguments with a bare `*` (`def search(q, *, top_k=5)`), use `lambda` for `key=` callbacks, and never use mutable defaults like `items=[]`.
+13. **Functions & Arguments:** Define with `def fn(a, b=default, *args, **kwargs):`. Force named arguments with a bare `*` (`def search(q, *, top_k=5)`), use `lambda` for `key=` callbacks, and never use mutable defaults like `items=[]`. Use `map()`, `filter()`, `functools.reduce()`, `itertools.accumulate()`, `any()`/`all()`, `zip(..., strict=True)`, `starmap()`, and `functools.partial()` for functional pipelines — or prefer comprehensions whenever a `lambda` would be needed.
 14. **Error Handling:** Catch expected issues with `try / except SpecificError:`. Use `else` for code that runs only when no exception occurs, and `finally` for cleanup. Never write bare `except: pass`. Define domain exceptions by subclassing `Exception`, and translate low-level errors with `raise AppError(...) from err`.
 15. **Classes & OOP:** Define classes with `class Item:`, initialize attributes inside `def __init__(self, ...):`, and provide `__str__` or `__repr__` for clean display. For single or multiple inheritance (the diamond problem), resolve ancestors safely using cooperative `super().__init__(**kwargs)` and C3 Linearization MRO (`ClassName.__mro__`) rather than calling base classes directly. Expose computed attributes with `@property`, write alternative constructors with `@classmethod`, and define interfaces with base methods that raise `NotImplementedError`.
 16. **Modules & Imports:** Organize code into `.py` files. Use `from module import func` or `import module as alias`. Guard scripts with `if __name__ == "__main__":` and avoid `from module import *`. Inside packages, use relative imports (`from .config import settings`) and run modules from the project root with `python -m package.module`.
