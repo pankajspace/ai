@@ -355,7 +355,7 @@
 
     /* Helper: Backtracking (Choose -> Explore -> Unchoose) 8-node tree animation for Q6 ("abc") & Q7 ([1,2,3]) */
     const buildBacktrackingTreeFrames = (cfg) => {
-        const { items, fmtNode, fmtPath, kind } = cfg;
+        const { items, fmtNode, fmtPath, kind, codeLines } = cfg;
         const [a, b, c] = items;
         const nodes = {
             r:   { x: 310, y: 26,  label: fmtNode([]) },
@@ -399,14 +399,18 @@
         const doneE = {};
         const res = [];
 
-        const push = (actId, pathN, pathE, pathArr, action, actionCls, note) => {
+        const push = (actId, pathN, pathE, pathArr, action, actionCls, marks, note) => {
             const ns = { ...doneN };
             pathN.forEach((id) => { ns[id] = "n-cmp"; });
             if (actId) ns[actId] = "n-act";
             const es = { ...doneE };
             pathE.forEach((k) => { es[k] = "e-act"; });
             frames.push({
-                stage: stackHTML(treeSVG(620, 256, nodes, edges, ns, es, subs, 19), pane(pathArr, action, actionCls, res)),
+                stage: stackHTML(
+                    codeHTML(codeLines, marks),
+                    treeSVG(620, 256, nodes, edges, ns, es, subs, 19),
+                    pane(pathArr, action, actionCls, res)
+                ),
                 note,
             });
         };
@@ -414,53 +418,53 @@
         // 1. Root "" / []
         res.push(fmtNode([]));
         doneN.r = "n-done";
-        push("r", [], [], [], `RECORD ${fmtNode([])}`, "is-done",
+        push("r", [], [], [], `RECORD ${fmtNode([])}`, "is-done", { 1: "is-cmp" },
             `<b>Enter <code>dfs(0)</code>:</b> Snapshot current <code>path = ${fmtPath([])}</code> immediately → collected #1 <code>${fmtNode([])}</code>. Every node in a backtracking tree is a valid answer!`);
 
         // 2. Choose a -> [a]
         res.push(fmtNode([a]));
         doneN.na = "n-done"; doneE["r>na"] = "e-done";
-        push("na", ["r"], ["r>na"], [a], `CHOOSE: append(${a})`, "is-act",
-            `<b>Choose <code>${a}</code> (i = 0):</b> Append <code>${a}</code> → <code>path = ${fmtPath([a])}</code>, record #2 <code>${fmtNode([a])}</code>, then explore <code>dfs(1)</code>.`);
+        push("na", ["r"], ["r>na"], [a], `CHOOSE: path.push(${a})`, "is-act", { 3: "is-act", 4: "is-act", 1: "is-cmp" },
+            `<b>Choose <code>${a}</code> (i = 0):</b> <code>path.push(${a})</code> → <code>path = ${fmtPath([a])}</code>, record #2 <code>${fmtNode([a])}</code>, then explore <code>dfs(1)</code>.`);
 
         // 3. Choose b -> [a, b]
         res.push(fmtNode([a, b]));
         doneN.nab = "n-done"; doneE["na>nab"] = "e-done";
-        push("nab", ["r", "na"], ["r>na", "na>nab"], [a, b], `CHOOSE: append(${b})`, "is-act",
-            `<b>Choose <code>${b}</code> (i = 1):</b> Append <code>${b}</code> → <code>path = ${fmtPath([a, b])}</code>, record #3 <code>${fmtNode([a, b])}</code>, explore <code>dfs(2)</code>.`);
+        push("nab", ["r", "na"], ["r>na", "na>nab"], [a, b], `CHOOSE: path.push(${b})`, "is-act", { 3: "is-act", 4: "is-act", 1: "is-cmp" },
+            `<b>Choose <code>${b}</code> (i = 1):</b> <code>path.push(${b})</code> → <code>path = ${fmtPath([a, b])}</code>, record #3 <code>${fmtNode([a, b])}</code>, explore <code>dfs(2)</code>.`);
 
         // 4. Choose c -> [a, b, c]
         res.push(fmtNode([a, b, c]));
         doneN.nabc = "n-done"; doneE["nab>nabc"] = "e-done";
-        push("nabc", ["r", "na", "nab"], ["r>na", "na>nab", "nab>nabc"], [a, b, c], `CHOOSE: append(${c})`, "is-act",
-            `<b>Choose <code>${c}</code> (i = 2):</b> Append <code>${c}</code> → <code>path = ${fmtPath([a, b, c])}</code>, record #4 <code>${fmtNode([a, b, c])}</code>! Loop ends at <code>start = 3</code>.`);
+        push("nabc", ["r", "na", "nab"], ["r>na", "na>nab", "nab>nabc"], [a, b, c], `CHOOSE: path.push(${c})`, "is-act", { 3: "is-act", 4: "is-act", 1: "is-cmp" },
+            `<b>Choose <code>${c}</code> (i = 2):</b> <code>path.push(${c})</code> → <code>path = ${fmtPath([a, b, c])}</code>, record #4 <code>${fmtNode([a, b, c])}</code>! Loop ends at <code>start = 3</code>.`);
 
         // 5. Unchoose c & b -> back to [a], then choose c -> [a, c]
-        push("na", ["r"], ["r>na"], [a], `UNCHOOSE: pop ${c}, ${b}`, "is-out",
+        push("na", ["r"], ["r>na"], [a], `UNCHOOSE: path.pop() (${c}, ${b})`, "is-out", { 5: "is-out" },
             `<b>Backtrack (Unchoose):</b> <code>path.pop()</code> removes <code>${c}</code>, then <code>path.pop()</code> removes <code>${b}</code> → <code>path</code> is cleanly restored to <code>${fmtPath([a])}</code>!`);
 
         res.push(fmtNode([a, c]));
         doneN.nac = "n-done"; doneE["na>nac"] = "e-done";
-        push("nac", ["r", "na"], ["r>na", "na>nac"], [a, c], `CHOOSE: append(${c})`, "is-act",
-            `<b>Choose <code>${c}</code> (i = 2):</b> From <code>${fmtPath([a])}</code>, append <code>${c}</code> → record #5 <code>${fmtNode([a, c])}</code>, then <code>pop(${c})</code> and <code>pop(${a})</code>.`);
+        push("nac", ["r", "na"], ["r>na", "na>nac"], [a, c], `CHOOSE: path.push(${c})`, "is-act", { 3: "is-act", 4: "is-act", 1: "is-cmp" },
+            `<b>Choose <code>${c}</code> (i = 2):</b> From <code>${fmtPath([a])}</code>, <code>path.push(${c})</code> → record #5 <code>${fmtNode([a, c])}</code>, then <code>path.pop()</code> for <code>${c}</code> and <code>${a}</code>.`);
 
         // 6. Unchoose back to root, choose b -> [b]
         res.push(fmtNode([b]));
         doneN.nb = "n-done"; doneE["r>nb"] = "e-done";
-        push("nb", ["r"], ["r>nb"], [b], `pop ${a} → CHOOSE ${b}`, "is-act",
-            `<b>Back at root <code>${fmtPath([])}</code>:</b> Loop advances to <code>i = 1</code>, appends <code>${b}</code> → record #6 <code>${fmtNode([b])}</code>, explore <code>dfs(2)</code>.`);
+        push("nb", ["r"], ["r>nb"], [b], `pop ${a} → path.push(${b})`, "is-act", { 5: "is-out", 3: "is-act", 1: "is-cmp" },
+            `<b>Back at root <code>${fmtPath([])}</code>:</b> Loop advances to <code>i = 1</code>, <code>path.push(${b})</code> → record #6 <code>${fmtNode([b])}</code>, explore <code>dfs(2)</code>.`);
 
         // 7. Choose c -> [b, c]
         res.push(fmtNode([b, c]));
         doneN.nbc = "n-done"; doneE["nb>nbc"] = "e-done";
-        push("nbc", ["r", "nb"], ["r>nb", "nb>nbc"], [b, c], `CHOOSE: append(${c})`, "is-act",
-            `<b>Choose <code>${c}</code> (i = 2):</b> Append <code>${c}</code> → record #7 <code>${fmtNode([b, c])}</code>, then <code>pop(${c})</code> and <code>pop(${b})</code> back to root.`);
+        push("nbc", ["r", "nb"], ["r>nb", "nb>nbc"], [b, c], `CHOOSE: path.push(${c})`, "is-act", { 3: "is-act", 4: "is-act", 1: "is-cmp" },
+            `<b>Choose <code>${c}</code> (i = 2):</b> <code>path.push(${c})</code> → record #7 <code>${fmtNode([b, c])}</code>, then <code>path.pop()</code> back to root.`);
 
         // 8. Choose c -> [c] & final conclusion
         res.push(fmtNode([c]));
         doneN.nc = "n-done"; doneE["r>nc"] = "e-done";
-        push(null, [], [], [], `DONE (8/8) — restored`, "is-done",
-            `<b>Conclusion.</b> Choose <code>${c}</code> → record #8 <code>${fmtNode([c])}</code>, then <code>pop(${c})</code>! One shared mutable <code>path</code> generated all <code>2³ = 8</code> ${kind.toLowerCase()} in <code>O(N)</code> stack space without slicing copies.`);
+        push(null, [], [], [], `DONE (8/8) — restored`, "is-done", { 1: "is-cmp", 5: "is-cmp" },
+            `<b>Conclusion.</b> Choose <code>${c}</code> → record #8 <code>${fmtNode([c])}</code>, then <code>path.pop()</code>! One shared mutable <code>path</code> generated all <code>2³ = 8</code> ${kind.toLowerCase()} in <code>O(N)</code> stack space without slicing copies.`);
         return frames;
     };
 
@@ -479,8 +483,25 @@
                     fmtNode: (arr) => `"${arr.join("")}"`,
                     fmtPath: (arr) => `[${arr.map((x) => `'${x}'`).join(", ")}]`,
                     kind: "Subsequences",
+                    codeLines: [
+                        'function dfs(start, path, res) { // s = "abc"',
+                        '  res.push(path.join(""));       // record node',
+                        "  for (let i = start; i < s.length; i++) {",
+                        "    path.push(s[i]);             // 1. Choose",
+                        "    dfs(i + 1, path, res);       // 2. Explore",
+                        "    path.pop();                  // 3. Unchoose",
+                        "  }",
+                        "}",
+                    ],
                 });
             }
+            const ioSrc = [
+                'function solve(inp, out, res) { // s = "abc"',
+                "  if (inp.length === 0) { res.push(out); return; }",
+                "  solve(inp.slice(1), out, res);          // exclude",
+                "  solve(inp.slice(1), out + inp[0], res); // include",
+                "}",
+            ];
             const nodes = {
                 r:   { x: 310, y: 24,  label: '""' },
                 n0:  { x: 155, y: 80,  label: '""' },
@@ -517,31 +538,35 @@
             const doneE = {};
             const res = [];
 
-            const pushFrame = (actId, pathN, pathE, inp, out, note) => {
+            const pushFrame = (actId, pathN, pathE, inp, out, marks, note) => {
                 const ns = { ...doneN };
                 pathN.forEach((id) => { ns[id] = "n-cmp"; });
                 if (actId) ns[actId] = "n-act";
                 const es = { ...doneE };
                 pathE.forEach((k) => { es[k] = "e-act"; });
                 frames.push({
-                    stage: stackHTML(treeSVG(620, 240, nodes, edges, ns, es, subs, 17), pane(inp, out, res)),
+                    stage: stackHTML(
+                        codeHTML(ioSrc, marks),
+                        treeSVG(620, 240, nodes, edges, ns, es, subs, 17),
+                        pane(inp, out, res)
+                    ),
                     note,
                 });
             };
 
-            pushFrame("r", [], [], "abc", "", 'Root <code>solve("abc", "")</code>: left edge <b>excludes</b> <code>inp[0]</code>, right edge <b>includes</b> <code>inp[0]</code> → <code>2³ = 8</code> leaves!');
-            pushFrame("n0", ["r"], ["r>n0"], "bc", "", 'Branch 1 (Exclude <code>\'a\'</code>): move left to <code>solve("bc", "")</code>.');
-            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "c", "", 'Exclude <code>\'b\'</code>: move left to <code>solve("c", "")</code>.');
+            pushFrame("r", [], [], "abc", "", { 0: "is-act" }, 'Root <code>solve("abc", "")</code>: left edge <b>excludes</b> <code>inp[0]</code>, right edge <b>includes</b> <code>inp[0]</code> → <code>2³ = 8</code> leaves!');
+            pushFrame("n0", ["r"], ["r>n0"], "bc", "", { 2: "is-act" }, 'Branch 1 (Exclude <code>\'a\'</code>): move left to <code>solve("bc", "")</code>.');
+            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "c", "", { 2: "is-act" }, 'Exclude <code>\'b\'</code>: move left to <code>solve("c", "")</code>.');
 
             const leaves = [
-                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "", desc: 'Exclude <code>\'c\'</code> → leaf #1 <code>""</code>!' },
-                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "c", desc: 'Include <code>\'c\'</code> → leaf #2 <code>"c"</code>! Subtree <code>("c","")</code> done.' },
-                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "b", desc: 'Include <code>\'b\'</code> then exclude <code>\'c\'</code> → leaf #3 <code>"b"</code>!' },
-                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "bc", desc: 'Include <code>\'b\'</code> and <code>\'c\'</code> → leaf #4 <code>"bc"</code>! Entire left half (without <code>\'a\'</code>) complete.' },
-                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "a", desc: 'Right half (Include <code>\'a\'</code>): exclude <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #5 <code>"a"</code>!' },
-                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "ac", desc: 'Include <code>\'a\'</code>, exclude <code>\'b\'</code>, include <code>\'c\'</code> → leaf #6 <code>"ac"</code>!' },
-                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "ab", desc: 'Include <code>\'a\'</code> and <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #7 <code>"ab"</code>!' },
-                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "abc", desc: '<b>Conclusion.</b> Include <code>\'a\'</code>, <code>\'b\'</code>, and <code>\'c\'</code> → leaf #8 <code>"abc"</code>! Every root-to-leaf path in this Decision Tree encodes one of the <code>2³ = 8</code> subsequences.' },
+                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "", m: { 2: "is-act", 1: "is-cmp" }, desc: 'Exclude <code>\'c\'</code> → leaf #1 <code>""</code>!' },
+                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "c", m: { 3: "is-act", 1: "is-cmp" }, desc: 'Include <code>\'c\'</code> → leaf #2 <code>"c"</code>! Subtree <code>("c","")</code> done.' },
+                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "b", m: { 2: "is-act", 1: "is-cmp" }, desc: 'Include <code>\'b\'</code> then exclude <code>\'c\'</code> → leaf #3 <code>"b"</code>!' },
+                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "bc", m: { 3: "is-act", 1: "is-cmp" }, desc: 'Include <code>\'b\'</code> and <code>\'c\'</code> → leaf #4 <code>"bc"</code>! Entire left half (without <code>\'a\'</code>) complete.' },
+                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "a", m: { 2: "is-act", 1: "is-cmp" }, desc: 'Right half (Include <code>\'a\'</code>): exclude <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #5 <code>"a"</code>!' },
+                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "ac", m: { 3: "is-act", 1: "is-cmp" }, desc: 'Include <code>\'a\'</code>, exclude <code>\'b\'</code>, include <code>\'c\'</code> → leaf #6 <code>"ac"</code>!' },
+                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "ab", m: { 2: "is-act", 1: "is-cmp" }, desc: 'Include <code>\'a\'</code> and <code>\'b\'</code>, exclude <code>\'c\'</code> → leaf #7 <code>"ab"</code>!' },
+                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "abc", m: { 1: "is-cmp" }, desc: '<b>Conclusion.</b> Include <code>\'a\'</code>, <code>\'b\'</code>, and <code>\'c\'</code> → leaf #8 <code>"abc"</code>! Every root-to-leaf path in this Decision Tree encodes one of the <code>2³ = 8</code> subsequences.' },
             ];
             leaves.forEach((lf, idx) => {
                 res.push(lf.val);
@@ -551,7 +576,7 @@
                 if (idx === 3) { doneN.n01 = "n-done"; doneN.n0 = "n-done"; doneE["n0>n01"] = "e-done"; doneE["r>n0"] = "e-done"; }
                 if (idx === 5) { doneN.n10 = "n-done"; doneE["n1>n10"] = "e-done"; }
                 if (idx === 7) { doneN.n11 = "n-done"; doneN.n1 = "n-done"; doneN.r = "n-done"; doneE["n1>n11"] = "e-done"; doneE["r>n1"] = "e-done"; }
-                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.desc);
+                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.m, lf.desc);
             });
             return frames;
         },
@@ -572,8 +597,25 @@
                     fmtNode: (arr) => `[${arr.join(",")}]`,
                     fmtPath: (arr) => `[${arr.join(", ")}]`,
                     kind: "Subsets",
+                    codeLines: [
+                        "function dfs(start, path, res) { // nums = [1,2,3]",
+                        "  res.push([...path]);           // snapshot node",
+                        "  for (let i = start; i < nums.length; i++) {",
+                        "    path.push(nums[i]);          // 1. Choose",
+                        "    dfs(i + 1, path, res);       // 2. Explore",
+                        "    path.pop();                  // 3. Unchoose",
+                        "  }",
+                        "}",
+                    ],
                 });
             }
+            const ioSrc = [
+                "function solve(inp, out, res) { // nums = [1,2,3]",
+                "  if (inp.length === 0) { res.push(out); return; }",
+                "  solve(inp.slice(1), out, res);              // exclude",
+                "  solve(inp.slice(1), [...out, inp[0]], res); // include",
+                "}",
+            ];
             const nodes = {
                 r:   { x: 310, y: 24,  label: "[]" },
                 n0:  { x: 155, y: 80,  label: "[]" },
@@ -610,31 +652,35 @@
             const doneE = {};
             const res = [];
 
-            const pushFrame = (actId, pathN, pathE, inp, out, note) => {
+            const pushFrame = (actId, pathN, pathE, inp, out, marks, note) => {
                 const ns = { ...doneN };
                 pathN.forEach((id) => { ns[id] = "n-cmp"; });
                 if (actId) ns[actId] = "n-act";
                 const es = { ...doneE };
                 pathE.forEach((k) => { es[k] = "e-act"; });
                 frames.push({
-                    stage: stackHTML(treeSVG(620, 240, nodes, edges, ns, es, subs, 17), pane(inp, out, res)),
+                    stage: stackHTML(
+                        codeHTML(ioSrc, marks),
+                        treeSVG(620, 240, nodes, edges, ns, es, subs, 17),
+                        pane(inp, out, res)
+                    ),
                     note,
                 });
             };
 
-            pushFrame("r", [], [], "1,2,3", "[]", "Root <code>solve([1,2,3], [])</code>: left branch <b>excludes</b> <code>inp[0]</code>, right branch <b>includes</b> <code>inp[0]</code>.");
-            pushFrame("n0", ["r"], ["r>n0"], "2,3", "[]", "Exclude <code>1</code> → <code>solve([2,3], [])</code>.");
-            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "3", "[]", "Exclude <code>2</code> → <code>solve([3], [])</code>.");
+            pushFrame("r", [], [], "1,2,3", "[]", { 0: "is-act" }, "Root <code>solve([1,2,3], [])</code>: left branch <b>excludes</b> <code>inp[0]</code>, right branch <b>includes</b> <code>inp[0]</code>.");
+            pushFrame("n0", ["r"], ["r>n0"], "2,3", "[]", { 2: "is-act" }, "Exclude <code>1</code> → <code>solve([2,3], [])</code>.");
+            pushFrame("n00", ["r", "n0"], ["r>n0", "n0>n00"], "3", "[]", { 2: "is-act" }, "Exclude <code>2</code> → <code>solve([3], [])</code>.");
 
             const leaves = [
-                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "[]", desc: "Exclude <code>3</code> → leaf #1 <code>[]</code>!" },
-                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "[3]", desc: "Include <code>3</code> → leaf #2 <code>[3]</code>!" },
-                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "[2]", desc: "Include <code>2</code>, exclude <code>3</code> → leaf #3 <code>[2]</code>!" },
-                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "[2,3]", desc: "Include <code>2</code> and <code>3</code> → leaf #4 <code>[2,3]</code>! Left half (without <code>1</code>) done." },
-                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "[1]", desc: "Right half (Include <code>1</code>): exclude <code>2</code>, exclude <code>3</code> → leaf #5 <code>[1]</code>!" },
-                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "[1,3]", desc: "Include <code>1</code>, exclude <code>2</code>, include <code>3</code> → leaf #6 <code>[1,3]</code>!" },
-                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "[1,2]", desc: "Include <code>1</code> and <code>2</code>, exclude <code>3</code> → leaf #7 <code>[1,2]</code>!" },
-                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "[1,2,3]", desc: "<b>Conclusion.</b> Include <code>1, 2, 3</code> → leaf #8 <code>[1,2,3]</code>! All <code>2³ = 8</code> subsets appear cleanly as the 8 leaves of this binary Decision Tree." },
+                { id: "l0", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l0"], val: "[]", m: { 2: "is-act", 1: "is-cmp" }, desc: "Exclude <code>3</code> → leaf #1 <code>[]</code>!" },
+                { id: "l1", p: ["r", "n0", "n00"], e: ["r>n0", "n0>n00", "n00>l1"], val: "[3]", m: { 3: "is-act", 1: "is-cmp" }, desc: "Include <code>3</code> → leaf #2 <code>[3]</code>!" },
+                { id: "l2", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l2"], val: "[2]", m: { 2: "is-act", 1: "is-cmp" }, desc: "Include <code>2</code>, exclude <code>3</code> → leaf #3 <code>[2]</code>!" },
+                { id: "l3", p: ["r", "n0", "n01"], e: ["r>n0", "n0>n01", "n01>l3"], val: "[2,3]", m: { 3: "is-act", 1: "is-cmp" }, desc: "Include <code>2</code> and <code>3</code> → leaf #4 <code>[2,3]</code>! Left half (without <code>1</code>) done." },
+                { id: "l4", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l4"], val: "[1]", m: { 2: "is-act", 1: "is-cmp" }, desc: "Right half (Include <code>1</code>): exclude <code>2</code>, exclude <code>3</code> → leaf #5 <code>[1]</code>!" },
+                { id: "l5", p: ["r", "n1", "n10"], e: ["r>n1", "n1>n10", "n10>l5"], val: "[1,3]", m: { 3: "is-act", 1: "is-cmp" }, desc: "Include <code>1</code>, exclude <code>2</code>, include <code>3</code> → leaf #6 <code>[1,3]</code>!" },
+                { id: "l6", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l6"], val: "[1,2]", m: { 2: "is-act", 1: "is-cmp" }, desc: "Include <code>1</code> and <code>2</code>, exclude <code>3</code> → leaf #7 <code>[1,2]</code>!" },
+                { id: "l7", p: ["r", "n1", "n11"], e: ["r>n1", "n1>n11", "n11>l7"], val: "[1,2,3]", m: { 1: "is-cmp" }, desc: "<b>Conclusion.</b> Include <code>1, 2, 3</code> → leaf #8 <code>[1,2,3]</code>! All <code>2³ = 8</code> subsets appear cleanly as the 8 leaves of this binary Decision Tree." },
             ];
             leaves.forEach((lf, idx) => {
                 res.push(lf.val);
@@ -644,13 +690,13 @@
                 if (idx === 3) { doneN.n01 = "n-done"; doneN.n0 = "n-done"; doneE["n0>n01"] = "e-done"; doneE["r>n0"] = "e-done"; }
                 if (idx === 5) { doneN.n10 = "n-done"; doneE["n1>n10"] = "e-done"; }
                 if (idx === 7) { doneN.n11 = "n-done"; doneN.n1 = "n-done"; doneN.r = "n-done"; doneE["n1>n11"] = "e-done"; doneE["r>n1"] = "e-done"; }
-                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.desc);
+                pushFrame(idx === 7 ? null : lf.id, idx === 7 ? [] : lf.p, idx === 7 ? [] : lf.e, "", lf.val, lf.m, lf.desc);
             });
             return frames;
         },
     };
 
-    /* 12. q-climb-stairs (Q3: n = 5 -> 8 ways, Pure 15 calls vs Memoized 9 calls) */
+    /* 12. q-climb-stairs (Q4: n = 5 -> 8 ways, Pure 15 calls vs Memoized 9 calls) */
     VIZ["q-climb-stairs"] = {
         title: "Climbing Stairs (n = 5 -> 8 Ways): Pure Tree (15 Calls) vs Memoized (9 Calls)",
         legend: [["lg-act", "computing"], ["lg-cmp", "cache hit / ancestor"], ["lg-done", "solved"], ["lg-out", "duplicate recomputation"]],
@@ -660,6 +706,14 @@
         ],
         build(opt = "pure") {
             if (opt === "memo") {
+                const memoSrc = [
+                    "function climbMemo(n, memo = {}) {",
+                    "  if (n <= 1) return 1;",
+                    "  if (n in memo) return memo[n]; // O(1) cache hit",
+                    "  memo[n] = climbMemo(n - 1, memo) + climbMemo(n - 2, memo);",
+                    "  return memo[n];",
+                    "}",
+                ];
                 const nodes = {
                     n5: { x: 260, y: 22, label: "w(5)" },
                     n4: { x: 165, y: 68, label: "w(4)" },
@@ -680,17 +734,23 @@
                     },
                 ]);
                 return [
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act" }), memoPane([])), note: "Start <code>ways(5)</code> with empty <code>memo = {}</code>. Notice how memoization will prune <b>both</b> <code>w(2)</code> and <code>w(3)</code> on the right!" },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-act" }, { "n5>n4": "e-act", "n4>n3l": "e-act", "n3l>n2l": "e-act" }), memoPane([])), note: "Left spine descends all the way down: <code>w(5) → w(4) → w(3) → w(2)</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done" }, { n3l: "=3", n2l: "=2" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = w(2) + w(1) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2a: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3l": "e-done", "n4>n2a": "e-act" }, { n4: "=5", n3l: "=3", n2a: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 2)), note: "<b>CACHE HIT #1!</b> Right child of <code>w(4)</code> asks for <code>w(2)</code> → returns <code>memo[2] = 2</code> in <code>O(1)</code>! So <code>w(4) = 3 + 2 = 5</code> → store <code>memo[4] = 5</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3r: "n-cmp", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-act" }, { n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5]], 3)), note: "<b>CACHE HIT #2!</b> Right child of <code>w(5)</code> asks for <code>w(3)</code> → returns <code>memo[3] = 3</code> in <code>O(1)</code>! The entire 5-node <code>w(3)</code> subtree vanishes!" },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3r: "n-done", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5], [5, 8]], 5)), note: "<b>Conclusion.</b> <code>w(5) = 5 + 3 = 8</code> in just <b>9 total calls</b> (2 cache hits, 0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-act" }), memoPane([])), note: "Start <code>climbMemo(5)</code> with empty <code>memo = {}</code>. Notice how memoization will prune <b>both</b> <code>w(2)</code> and <code>w(3)</code> on the right!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-act" }, { "n5>n4": "e-act", "n4>n3l": "e-act", "n3l>n2l": "e-act" }), memoPane([])), note: "Left spine descends all the way down: <code>w(5) → w(4) → w(3) → w(2)</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-cmp", n2l: "n-done", n1b: "n-done", n0b: "n-done" }, { "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n2l: "=2" }), memoPane([[2, 2]], 2)), note: "<code>w(2) = w(1) + w(0) = 1 + 1 = 2</code> → store <code>memo[2] = 2</code>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done" }, { n3l: "=3", n2l: "=2" }), memoPane([[2, 2], [3, 3]], 3)), note: "<code>w(3) = w(2) + w(1) = 2 + 1 = 3</code> → store <code>memo[3] = 3</code>!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2a: "n-cmp", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n4>n3l": "e-done", "n4>n2a": "e-act" }, { n4: "=5", n3l: "=3", n2a: "HIT=2" }), memoPane([[2, 2], [3, 3], [4, 5]], 2)), note: "<b>CACHE HIT #1!</b> Right child of <code>w(4)</code> asks for <code>w(2)</code> → returns <code>memo[2] = 2</code> in <code>O(1)</code>! So <code>w(4) = 3 + 2 = 5</code> → store <code>memo[4] = 5</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3r: "n-cmp", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-act" }, { n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5]], 3)), note: "<b>CACHE HIT #2!</b> Right child of <code>w(5)</code> asks for <code>w(3)</code> → returns <code>memo[3] = 3</code> in <code>O(1)</code>! The entire 5-node <code>w(3)</code> subtree vanishes!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3r: "n-done", n3l: "n-done", n2a: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "HIT=3" }), memoPane([[2, 2], [3, 3], [4, 5], [5, 8]], 5)), note: "<b>Conclusion.</b> <code>w(5) = 5 + 3 = 8</code> in just <b>9 total calls</b> (2 cache hits, 0 duplicate subtrees) → <code>O(N)</code> time and <code>O(N)</code> space!" },
                 ];
             }
 
             // Pure Tree for n = 5 (full 15-node unpruned tree!)
+            const pureSrc = [
+                "function climbPure(n) {",
+                "  if (n <= 1) return 1;",
+                "  return climbPure(n - 1) + climbPure(n - 2);",
+                "}",
+            ];
             const nodes = {
                 n5: { x: 260, y: 20, label: "w(5)" },
                 n4: { x: 145, y: 64, label: "w(4)" },
@@ -727,16 +787,16 @@
                 },
             ]);
             return [
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act" }), statPane(1, 0)), note: "Start <code>ways(5)</code> with <b>no cache</b> — watch how duplicate subtrees explode to <b>15 calls</b>!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done", "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n3l: "=3", n2l: "=2" }), statPane(7, 0)), note: "Left subtree solves <code>w(2) = 2</code> and <code>w(3) = 3</code> (7 calls so far), then forgets both!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out" }, { "n4>n3l": "e-done", "n4>n2a": "e-act", "n2a>n1c": "e-act", "n2a>n0c": "e-act" }, { n4: "=5", n2a: "DUP #1!" }), statPane(10, 3)), note: "<b>Duplicate Subtree #1!</b> Right child of <code>w(4)</code> recomputes <code>w(2) → w(1), w(0)</code> from scratch (+3 wasted calls)!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n3r": "e-act", "n3r>n2r": "e-act", "n3r>n1r": "e-act", "n2r>n1d": "e-act", "n2r>n0d": "e-act" }, { n3r: "DUP #2!", n2r: "3rd w(2)!" }), statPane(15, 8)), note: "<b>Duplicate Subtree #2!</b> Right child of <code>w(5)</code> recomputes the ENTIRE 5-node <code>w(3)</code> subtree (including a <b>3rd</b> copy of <code>w(2)</code>)!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "=3 (dup)" }), statPane(15, 8)), note: "<b>Conclusion.</b> Pure recursion returns <code>8</code> in <b>15 calls</b> (8 red duplicate calls!). Switch to <b>2. Memoized Cache O(N)</b> to see all red nodes disappear." },
+                { stage: stackHTML(codeHTML(pureSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-act" }), statPane(1, 0)), note: "Start <code>climbPure(5)</code> with <b>no cache</b> — watch how duplicate subtrees explode to <b>15 calls</b>!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 1: "is-cmp", 2: "is-act" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-cmp", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done" }, { "n3l>n2l": "e-done", "n3l>n1a": "e-done", "n2l>n1b": "e-done", "n2l>n0b": "e-done" }, { n3l: "=3", n2l: "=2" }), statPane(7, 0)), note: "Left subtree solves <code>w(2) = 2</code> and <code>w(3) = 3</code> (7 calls so far), then forgets both!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 2: "is-out" }), treeSVG(520, 232, nodes, edges, { n5: "n-cmp", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out" }, { "n4>n3l": "e-done", "n4>n2a": "e-act", "n2a>n1c": "e-act", "n2a>n0c": "e-act" }, { n4: "=5", n2a: "DUP #1!" }), statPane(10, 3)), note: "<b>Duplicate Subtree #1!</b> Right child of <code>w(4)</code> recomputes <code>w(2) → w(1), w(0)</code> from scratch (+3 wasted calls)!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 2: "is-out" }), treeSVG(520, 232, nodes, edges, { n5: "n-act", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n3r": "e-act", "n3r>n2r": "e-act", "n3r>n1r": "e-act", "n2r>n1d": "e-act", "n2r>n0d": "e-act" }, { n3r: "DUP #2!", n2r: "3rd w(2)!" }), statPane(15, 8)), note: "<b>Duplicate Subtree #2!</b> Right child of <code>w(5)</code> recomputes the ENTIRE 5-node <code>w(3)</code> subtree (including a <b>3rd</b> copy of <code>w(2)</code>)!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 2: "is-cmp" }), treeSVG(520, 232, nodes, edges, { n5: "n-done", n4: "n-done", n3l: "n-done", n2l: "n-done", n1a: "n-done", n1b: "n-done", n0b: "n-done", n2a: "n-out", n1c: "n-out", n0c: "n-out", n3r: "n-out", n2r: "n-out", n1r: "n-out", n1d: "n-out", n0d: "n-out" }, { "n5>n4": "e-done", "n5>n3r": "e-done" }, { n5: "=8", n4: "=5", n3r: "=3 (dup)" }), statPane(15, 8)), note: "<b>Conclusion.</b> Pure recursion returns <code>8</code> in <b>15 calls</b> (8 red duplicate calls!). Switch to <b>2. Memoized Cache O(N)</b> to see all red nodes disappear." },
             ];
         },
     };
 
-    /* 12b. q-fib-recursion-tree (Q4: fib(5) -> 5, Pure 15 calls vs Memoized 9 calls) */
+    /* 12b. q-fib-recursion-tree (Q5: fib(5) -> 5, Pure 15 calls vs Memoized 9 calls) */
     VIZ["q-fib-recursion-tree"] = {
         title: "Fibonacci fib(5) -> 5: Pure Tree (15 Calls) vs Memoized Cache (9 Calls)",
         legend: [["lg-act", "computing"], ["lg-cmp", "cache hit / ancestor"], ["lg-done", "solved"], ["lg-out", "duplicate recomputation"]],
@@ -746,6 +806,14 @@
         ],
         build(opt = "pure") {
             if (opt === "memo") {
+                const memoSrc = [
+                    "function fibMemo(n, memo = {}) {",
+                    "  if (n <= 1) return n;",
+                    "  if (n in memo) return memo[n]; // O(1) cache hit",
+                    "  memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);",
+                    "  return memo[n];",
+                    "}",
+                ];
                 const nodes = {
                     f5: { x: 260, y: 22, label: "F(5)" },
                     f4: { x: 165, y: 68, label: "F(4)" },
@@ -766,14 +834,20 @@
                     },
                 ]);
                 return [
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-act" }), memoPane([])), note: "Compute <code>F(5)</code> with <code>memo = {}</code>. Base cases: <code>F(0)=0, F(1)=1</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-cmp", f2l: "n-done", f1b: "n-done", f0b: "n-done" }, { "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f2l: "=1" }), memoPane([[2, 1]], 2)), note: "<code>F(2) = F(1) + F(0) = 1 + 0 = 1</code> → cache <code>memo[2] = 1</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done" }, { f3l: "=2", f2l: "=1" }), memoPane([[2, 1], [3, 2]], 3)), note: "<code>F(3) = 1 + 1 = 2</code> → cache <code>memo[3] = 2</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2a: "n-cmp", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f4>f3l": "e-done", "f4>f2a": "e-act" }, { f4: "=3", f2a: "HIT=1" }), memoPane([[2, 1], [3, 2], [4, 3]], 2)), note: "<b>CACHE HIT #1:</b> <code>F(2)</code> returns <code>memo[2] = 1</code> in <code>O(1)</code> → <code>F(4) = 2 + 1 = 3</code>." },
-                    { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3r: "n-done", f3l: "n-done", f2a: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f5>f4": "e-done", "f5>f3r": "e-done" }, { f5: "=5", f4: "=3", f3r: "HIT=2" }), memoPane([[2, 1], [3, 2], [4, 3], [5, 5]], 3)), note: "<b>Conclusion.</b> <b>CACHE HIT #2</b> on <code>F(3) = 2</code> gives <code>F(5) = 3 + 2 = 5</code> in just <b>9 calls</b> → <code>O(N)</code> time!" },
+                    { stage: stackHTML(codeHTML(memoSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-act" }), memoPane([])), note: "Compute <code>fibMemo(5)</code> with <code>memo = {}</code>. Base cases: <code>F(0)=0, F(1)=1</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 1: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-cmp", f2l: "n-done", f1b: "n-done", f0b: "n-done" }, { "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f2l: "=1" }), memoPane([[2, 1]], 2)), note: "<code>F(2) = F(1) + F(0) = 1 + 0 = 1</code> → cache <code>memo[2] = 1</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 3: "is-act", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done" }, { f3l: "=2", f2l: "=1" }), memoPane([[2, 1], [3, 2]], 3)), note: "<code>F(3) = 1 + 1 = 2</code> → cache <code>memo[3] = 2</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 3: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2a: "n-cmp", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f4>f3l": "e-done", "f4>f2a": "e-act" }, { f4: "=3", f2a: "HIT=1" }), memoPane([[2, 1], [3, 2], [4, 3]], 2)), note: "<b>CACHE HIT #1:</b> <code>F(2)</code> returns <code>memo[2] = 1</code> in <code>O(1)</code> → <code>F(4) = 2 + 1 = 3</code>." },
+                    { stage: stackHTML(codeHTML(memoSrc, { 2: "is-cmp", 4: "is-cmp" }), treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3r: "n-done", f3l: "n-done", f2a: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f5>f4": "e-done", "f5>f3r": "e-done" }, { f5: "=5", f4: "=3", f3r: "HIT=2" }), memoPane([[2, 1], [3, 2], [4, 3], [5, 5]], 3)), note: "<b>Conclusion.</b> <b>CACHE HIT #2</b> on <code>F(3) = 2</code> gives <code>F(5) = 3 + 2 = 5</code> in just <b>9 calls</b> → <code>O(N)</code> time!" },
                 ];
             }
 
+            const pureSrc = [
+                "function fibPure(n) {",
+                "  if (n <= 1) return n;",
+                "  return fibPure(n - 1) + fibPure(n - 2);",
+                "}",
+            ];
             const nodes = {
                 f5: { x: 260, y: 20, label: "F(5)" },
                 f4: { x: 145, y: 64, label: "F(4)" },
@@ -810,10 +884,10 @@
                 },
             ]);
             return [
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-act" }), statPane(1, 0)), note: "Pure <code>fib(5)</code> with <b>no cache</b>: watch <code>F(3)</code> run 2× and <code>F(2)</code> run 3×!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done", "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f3l: "=2", f2l: "=1" }), statPane(7, 0)), note: "Left spine finishes <code>F(2) = 1</code> and <code>F(3) = 2</code> (7 calls)." },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out" }, { "f4>f2a": "e-act", "f2a>f1c": "e-act", "f2a>f0c": "e-act" }, { f4: "=3", f2a: "DUP!" }), statPane(10, 3)), note: "<b>Duplicate #1:</b> <code>F(4)</code>'s right child recomputes <code>F(2)</code> from scratch!" },
-                { stage: stackHTML(treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out", f3r: "n-out", f2r: "n-out", f1r: "n-out", f1d: "n-out", f0d: "n-out" }, { "f5>f4": "e-done", "f5>f3r": "e-done", "f3r>f2r": "e-done", "f3r>f1r": "e-done", "f2r>f1d": "e-done", "f2r>f0d": "e-done" }, { f5: "=5", f4: "=3", f3r: "DUP=2" }), statPane(15, 8)), note: "<b>Conclusion.</b> <code>F(5)</code>'s right child recomputes the entire <code>F(3)</code> subtree (15 total calls, 8 wasted!). That's why the Recursion Tree immediately tells you to add memoization." },
+                { stage: stackHTML(codeHTML(pureSrc, { 0: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-act" }), statPane(1, 0)), note: "Pure <code>fibPure(5)</code> with <b>no cache</b>: watch <code>F(3)</code> run 2× and <code>F(2)</code> run 3×!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 1: "is-cmp", 2: "is-act" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-cmp", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done" }, { "f3l>f2l": "e-done", "f3l>f1a": "e-done", "f2l>f1b": "e-done", "f2l>f0b": "e-done" }, { f3l: "=2", f2l: "=1" }), statPane(7, 0)), note: "Left spine finishes <code>F(2) = 1</code> and <code>F(3) = 2</code> (7 calls)." },
+                { stage: stackHTML(codeHTML(pureSrc, { 2: "is-out" }), treeSVG(520, 232, nodes, edges, { f5: "n-cmp", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out" }, { "f4>f2a": "e-act", "f2a>f1c": "e-act", "f2a>f0c": "e-act" }, { f4: "=3", f2a: "DUP!" }), statPane(10, 3)), note: "<b>Duplicate #1:</b> <code>F(4)</code>'s right child recomputes <code>F(2)</code> from scratch!" },
+                { stage: stackHTML(codeHTML(pureSrc, { 2: "is-out" }), treeSVG(520, 232, nodes, edges, { f5: "n-done", f4: "n-done", f3l: "n-done", f2l: "n-done", f1a: "n-done", f1b: "n-done", f0b: "n-done", f2a: "n-out", f1c: "n-out", f0c: "n-out", f3r: "n-out", f2r: "n-out", f1r: "n-out", f1d: "n-out", f0d: "n-out" }, { "f5>f4": "e-done", "f5>f3r": "e-done", "f3r>f2r": "e-done", "f3r>f1r": "e-done", "f2r>f1d": "e-done", "f2r>f0d": "e-done" }, { f5: "=5", f4: "=3", f3r: "DUP=2" }), statPane(15, 8)), note: "<b>Conclusion.</b> <code>F(5)</code>'s right child recomputes the entire <code>F(3)</code> subtree (15 total calls, 8 wasted!). That's why the Recursion Tree immediately tells you to add memoization." },
             ];
         },
     };
@@ -2697,7 +2771,7 @@
         // ---- Left side: 3-step code card ----
         const codeY = Math.max(24, Math.round((H - 252) / 2));
         s += `<rect x="14" y="${codeY}" width="256" height="248" rx="10" fill="#0d1116" stroke="#28303a" stroke-width="1.5"/>`;
-        s += `<text x="28" y="${codeY + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">3-STEP RECURSIVE TRACE</text>`;
+        s += `<text x="28" y="${codeY + 20}" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">3-STEP RECURSIVE TRACE (JS)</text>`;
         codeLines.forEach((ln, idx) => {
             const ly = codeY + 42 + idx * 20;
             const isAct = activeStep !== null && ln.step === activeStep;
@@ -2820,17 +2894,16 @@
                 callColor: "#e0af68",
                 dividerColor: "#e0af68",
                 codeLines: [
-                    { text: "int sum(int n) {", color: "#8cc8ff" },
-                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "function sum(n) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n === 0) {", step: 1 },
                     { text: "      return 0;", step: 1, color: "#73c991" },
                     { text: "  }", step: 1 },
-                    { badge: "2.", text: "int val = sum(n - 1);", step: 2 },
+                    { badge: "2.", text: "const val = sum(n - 1);", step: 2 },
                     { badge: "3.", text: "return val + n;", step: 3 },
                     { text: "}", color: "#8cc8ff" },
                     { text: "" },
-                    { text: "main() {", color: "#c586c0", step: "main" },
-                    { text: "  print(sum(5));  // 15", step: "main", color: "#f2c98a" },
-                    { text: "}", color: "#c586c0", step: "main" },
+                    { text: "// caller (main)", color: "#6d7986", step: "main" },
+                    { text: "console.log(sum(5)); // 15", step: "main", color: "#f2c98a" },
                 ],
             };
             const frames = [];
@@ -2890,17 +2963,16 @@
                 callColor: "#4ec9b0",
                 dividerColor: "#4ec9b0",
                 codeLines: [
-                    { text: "int fact(int n) {", color: "#8cc8ff" },
-                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "function fact(n) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n === 0) {", step: 1 },
                     { text: "      return 1;", step: 1, color: "#73c991" },
                     { text: "  }", step: 1 },
-                    { badge: "2.", text: "int a = fact(n - 1);", step: 2 },
+                    { badge: "2.", text: "const a = fact(n - 1);", step: 2 },
                     { badge: "3.", text: "return a * n;", step: 3 },
                     { text: "}", color: "#8cc8ff" },
                     { text: "" },
-                    { text: "main() {", color: "#c586c0", step: "main" },
-                    { text: "  print(fact(4)); // 24", step: "main", color: "#f2c98a" },
-                    { text: "}", color: "#c586c0", step: "main" },
+                    { text: "// caller (main)", color: "#6d7986", step: "main" },
+                    { text: "console.log(fact(4)); // 24", step: "main", color: "#f2c98a" },
                 ],
             };
             const frames = [];
@@ -3093,12 +3165,12 @@
                 } else if (mode === "dec") {
                     s += `<text x="${stackX + 12}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.2" font-weight="700">n = ${n}</text>`;
                     if (didEmit) {
-                        s += `<text x="${stackX + 76}" y="${y + 20}" fill="${emitColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2" font-weight="700">out.add(${n}) ✓</text>`;
+                        s += `<text x="${stackX + 76}" y="${y + 20}" fill="${emitColor}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2" font-weight="700">out.push(${n}) ✓</text>`;
                     }
                     let stepStr = "";
                     let stepCol = "#8cc8ff";
                     if (steps === 2) {
-                        stepStr = `1. ✓  2. add(${n}) ✓ → dec(${n - 1})`;
+                        stepStr = `1. ✓  2. push(${n}) ✓ → dec(${n - 1})`;
                         stepCol = "#f2c98a";
                     } else if (steps === 3) {
                         stepStr = `1. ✓  2. ✓  3. dec(${n - 1})…`;
@@ -3113,13 +3185,13 @@
                 } else {
                     s += `<text x="${stackX + 12}" y="${y + 20}" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12.2" font-weight="700">n = ${n}</text>`;
                     if (didEmit) {
-                        s += `<text x="${stackX + 76}" y="${y + 20}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2" font-weight="700">out.add(${n}) ✓</text>`;
+                        s += `<text x="${stackX + 76}" y="${y + 20}" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11.2" font-weight="700">out.push(${n}) ✓</text>`;
                     } else if (steps >= 2) {
                         s += `<text x="${stackX + 76}" y="${y + 20}" fill="#8cc8ff" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.8">paused @ 2.</text>`;
                     }
                     let stepStr = "";
                     if (steps >= 1) stepStr += "1. ✓  ";
-                    if (steps >= 2) stepStr += steps >= 3 ? `2. ✓  3. add(${n}) ✓` : `2. inc(${n - 1})…  3. wait`;
+                    if (steps >= 2) stepStr += steps >= 3 ? `2. ✓  3. push(${n}) ✓` : `2. inc(${n - 1})…  3. wait`;
                     if (stepStr) {
                         s += `<text x="${stackX + 12}" y="${y + 42}" fill="${steps >= 3 ? "#73c991" : "#8cc8ff"}" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.6">${esc(stepStr)}</text>`;
                     }
@@ -3195,34 +3267,33 @@
                     dividerColor: "#4ec9b0",
                     emitColor: "#73c991",
                     codeLines: [
-                        { text: "void inc(int n, List out) {", color: "#8cc8ff" },
-                        { badge: "1.", text: "if (n == 0) {", step: 1 },
+                        { text: "function inc(n, out) {", color: "#8cc8ff" },
+                        { badge: "1.", text: "if (n === 0) {", step: 1 },
                         { text: "      return;", step: 1, color: "#73c991" },
                         { text: "  }", step: 1 },
                         { badge: "2.", text: "inc(n - 1, out); // call", step: 2 },
-                        { badge: "3.", text: "out.add(n);      // post", step: 3 },
+                        { badge: "3.", text: "out.push(n);     // post", step: 3 },
                         { text: "}", color: "#8cc8ff" },
                         { text: "" },
-                        { text: "main() {", color: "#c586c0", step: "main" },
-                        { text: "  List out = [];", step: "main", color: "#dce4ec" },
-                        { text: "  inc(5, out); // [1..5]", step: "main", color: "#73c991" },
-                        { text: "}", color: "#c586c0", step: "main" },
+                        { text: "// caller (main)", color: "#6d7986", step: "main" },
+                        { text: "const out = [];", step: "main", color: "#dce4ec" },
+                        { text: "inc(5, out); // [1..5]", step: "main", color: "#73c991" },
                     ],
                 };
                 const snap = (state, note) => frames.push({ stage: orderCallStackSVG(cfg, state), note });
-                snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [], phase: "start", phaseText: "START: inc(5, out) — out.add(n) is AFTER the recursive call (Post-Work)" },
-                    "<b>Start in <code>main()</code>:</b> Initializes <code>out = []</code> and calls <code>inc(5, out)</code>. Watch: nothing is added to <code>out</code> while pushing!");
+                snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [], phase: "start", phaseText: "START: inc(5, out) — out.push(n) is AFTER the recursive call (Post-Work)" },
+                    "<b>Start in <code>main</code>:</b> Initializes <code>const out = []</code> and calls <code>inc(5, out)</code>. Watch: nothing is pushed to <code>out</code> while winding!");
 
                 const cs = {};
                 for (let n = 5; n >= 1; n--) {
                     cs[n] = 2;
                     snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs }, out: [], phase: "wind_wait", phaseText: `↑ PHASE 1 (PUSHING n = ${n}): Recursing first — out is STILL EMPTY [ ]!` },
-                        `<b>Push <code>inc(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> calls <code>inc(${n - 1})</code> <b>before</b> Step <code>3. out.add(${n})</code> — frame pauses and <code>out</code> stays <code>[]</code>!`);
+                        `<b>Push <code>inc(${n})</code>:</b> Step <code>1.</code> checks <code>${n} === 0</code> (No ✓). Step <code>2.</code> calls <code>inc(${n - 1})</code> <b>before</b> Step <code>3. out.push(${n})</code> — frame pauses and <code>out</code> stays <code>[]</code>!`);
                 }
 
                 cs[0] = 1;
                 snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, out: [], phase: "base", phaseText: "◆ BASE CASE (n = 0): Peak depth reached — out is STILL [ ]! Now unwind ↓" },
-                    "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Notice <code>out</code> is <b>still empty <code>[]</code></b>. Now LIFO unwinding begins!");
+                    "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n === 0)</code> → <b>Yes</b>! Notice <code>out</code> is <b>still empty <code>[]</code></b>. Now LIFO unwinding begins!");
 
                 const wiped = { 0: true };
                 const emitted = {};
@@ -3231,12 +3302,12 @@
                     cs[n] = 3;
                     emitted[n] = true;
                     out.push(n);
-                    snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), lastAdded: n, phase: "unwind_work", phaseText: `↓ PHASE 2 (POPPING n = ${n}): Resumes Step 3 → out.add(${n}) (#${n} emitted on RIGHT!)` },
-                        `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Resumes after Step <code>2.</code> and runs Step <code>3. out.add(${n})</code> → <code>out = [${out.join(", ")}]</code>!`);
+                    snap({ activeStep: 3, pushedUpTo: 0, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), lastAdded: n, phase: "unwind_work", phaseText: `↓ PHASE 2 (POPPING n = ${n}): Resumes Step 3 → out.push(${n}) (#${n} emitted on RIGHT!)` },
+                        `<b>Unwind <code>n = ${n}</code> (<code>n = ${n - 1}</code> wiped out):</b> Resumes after Step <code>2.</code> and runs Step <code>3. out.push(${n})</code> → <code>out = [${out.join(", ")}]</code>!`);
                     wiped[n] = true;
                 }
 
-                snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true, phase: "done", phaseText: "✓ DONE (POST-WORK): All 5 items appended on the RIGHT while POPPING ↓ → [1, 2, 3, 4, 5]" },
+                snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true, phase: "done", phaseText: "✓ DONE (POST-WORK): All 5 items pushed on the RIGHT while POPPING ↓ → [1, 2, 3, 4, 5]" },
                     "<b>Conclusion.</b> Work ran on the <b>RIGHT (Pop/Unwind)</b> side in LIFO order: <code>#1:+1 ↓ #2:+2 ↓ #3:+3 ↓ #4:+4 ↓ #5:+5</code> → <b><code>out = [1, 2, 3, 4, 5]</code></b>!");
                 return frames;
             }
@@ -3250,41 +3321,40 @@
                 dividerColor: "#e0af68",
                 emitColor: "#e0af68",
                 codeLines: [
-                    { text: "void dec(int n, List out) {", color: "#8cc8ff" },
-                    { badge: "1.", text: "if (n == 0) {", step: 1 },
+                    { text: "function dec(n, out) {", color: "#8cc8ff" },
+                    { badge: "1.", text: "if (n === 0) {", step: 1 },
                     { text: "      return;", step: 1, color: "#73c991" },
                     { text: "  }", step: 1 },
-                    { badge: "2.", text: "out.add(n);      // pre", step: 2 },
+                    { badge: "2.", text: "out.push(n);     // pre", step: 2 },
                     { badge: "3.", text: "dec(n - 1, out); // call", step: 3 },
                     { text: "} // return (no post-work)", color: "#8cc8ff", step: "ret" },
                     { text: "" },
-                    { text: "main() {", color: "#c586c0", step: "main" },
-                    { text: "  List out = [];", step: "main", color: "#dce4ec" },
-                    { text: "  dec(5, out); // [5..1]", step: "main", color: "#f2c98a" },
-                    { text: "}", color: "#c586c0", step: "main" },
+                    { text: "// caller (main)", color: "#6d7986", step: "main" },
+                    { text: "const out = [];", step: "main", color: "#dce4ec" },
+                    { text: "dec(5, out); // [5..1]", step: "main", color: "#f2c98a" },
                 ],
             };
             const snap = (state, note) => frames.push({ stage: orderCallStackSVG(cfg, state), note });
-            snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [], phase: "start", phaseText: "START: dec(5, out) — out.add(n) is BEFORE the recursive call (Pre-Work)" },
-                "<b>Start in <code>main()</code>:</b> Initializes <code>out = []</code> and calls <code>dec(5, out)</code>. Watch: every value is added to <code>out</code> immediately while pushing!");
+            snap({ activeStep: "main", pushedUpTo: null, activeFrame: "main", out: [], phase: "start", phaseText: "START: dec(5, out) — out.push(n) is BEFORE the recursive call (Pre-Work)" },
+                "<b>Start in <code>main</code>:</b> Initializes <code>const out = []</code> and calls <code>dec(5, out)</code>. Watch: every value is pushed to <code>out</code> immediately while winding!");
 
             const cs = {};
             const emitted = {};
             const out = [];
             for (let n = 5; n >= 1; n--) {
                 if (n < 5) cs[n + 1] = 3; // previous frame is now paused at Step 3 waiting for dec(n)
-                cs[n] = 2; // current frame is executing Step 2 out.add(n) right now
+                cs[n] = 2; // current frame is executing Step 2 out.push(n) right now
                 emitted[n] = true;
                 out.push(n);
                 const ord = 5 - n + 1;
-                snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, out: out.slice(), lastAdded: n, phase: "wind_work", phaseText: `↑ PHASE 1 (PUSHING n = ${n}): Runs Step 2 → out.add(${n}) (#${ord} emitted on LEFT!)` },
-                    `<b>Push <code>dec(${n})</code>:</b> Step <code>1.</code> checks <code>${n} == 0</code> (No ✓). Step <code>2.</code> <b>immediately</b> runs <code>out.add(${n})</code> → <code>out = [${out.join(", ")}]</code>, before calling Step <code>3. dec(${n - 1})</code>.`);
+                snap({ activeStep: 2, pushedUpTo: n, activeFrame: n, completedSteps: { ...cs }, emitted: { ...emitted }, out: out.slice(), lastAdded: n, phase: "wind_work", phaseText: `↑ PHASE 1 (PUSHING n = ${n}): Runs Step 2 → out.push(${n}) (#${ord} emitted on LEFT!)` },
+                    `<b>Push <code>dec(${n})</code>:</b> Step <code>1.</code> checks <code>${n} === 0</code> (No ✓). Step <code>2.</code> <b>immediately</b> runs <code>out.push(${n})</code> → <code>out = [${out.join(", ")}]</code>, before calling Step <code>3. dec(${n - 1})</code>.`);
             }
 
             cs[1] = 3;
             cs[0] = 1;
             snap({ activeStep: 1, pushedUpTo: 0, activeFrame: 0, completedSteps: { ...cs }, emitted: { ...emitted }, out: out.slice(), phase: "base", phaseText: "◆ BASE CASE (n = 0): out = [5,4,3,2,1] ALREADY COMPLETE before unwinding starts!" },
-                "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n == 0)</code> → <b>Yes</b>! Notice <code>out = [5, 4, 3, 2, 1]</code> is <b>already finished</b> before a single frame pops!");
+                "<b>Peak Depth (6 frames) — Base Case!</b> Frame <code>n = 0</code> hits Step <code>1. if (n === 0)</code> → <b>Yes</b>! Notice <code>out = [5, 4, 3, 2, 1]</code> is <b>already finished</b> before a single frame pops!");
 
             const wiped = { 0: true };
             for (let n = 1; n <= 5; n++) {
@@ -3294,7 +3364,7 @@
                 wiped[n] = true;
             }
 
-            snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true, phase: "done", phaseText: "✓ DONE (PRE-WORK): All 5 items appended on the LEFT while PUSHING ↑ → [5, 4, 3, 2, 1]" },
+            snap({ activeStep: "main", pushedUpTo: 0, activeFrame: "main", completedSteps: { ...cs }, emitted: { ...emitted }, wiped: { ...wiped }, out: out.slice(), mainDone: true, phase: "done", phaseText: "✓ DONE (PRE-WORK): All 5 items pushed on the LEFT while PUSHING ↑ → [5, 4, 3, 2, 1]" },
                 "<b>Conclusion.</b> Work ran on the <b>LEFT (Push/Wind)</b> side: <code>#1:+5 ↑ #2:+4 ↑ #3:+3 ↑ #4:+2 ↑ #5:+1</code> → <b><code>out = [5, 4, 3, 2, 1]</code></b>! Switch the dropdown to <b>2. Increasing 1 to N</b> to see work shift to the RIGHT (Pop/Unwind) side.");
             return frames;
         },
@@ -3400,44 +3470,61 @@
         hydrateStaticCallStackDiagrams();
     }
 
-    /* N7. q-box-reduction-max (Q7: [3, 9, 2, 7, 5] -> 9) */
+    /* N7. q-box-reduction-max (Q8: [3, 9, 2, 7, 5] -> 9) */
     VIZ["q-box-reduction-max"] = {
         title: "Box Reduction (IBH): Find Maximum of [3, 9, 2, 7, 5] -> 9",
         legend: [["lg-act", "peeled head element"], ["lg-cmp", "trusted smaller box"], ["lg-done", "bubbled maximum"]],
         build() {
+            const src = [
+                "function findMax(arr, idx = 0) {",
+                "  if (idx === arr.length - 1) return arr[idx]; // Base (B)",
+                "  const restMax = findMax(arr, idx + 1);       // Hypothesis (H)",
+                "  return Math.max(arr[idx], restMax);          // Induction (I)",
+                "}",
+            ];
             return [
-                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 0: "head=3", 2: "trust suffix box" }), note: "<b>Hypothesis:</b> Peel head <code>3</code>; trust <code>find_max([9, 2, 7, 5])</code> to return <code>9</code>." },
-                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-active", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 1: "head=9", 3: "smaller box" }), note: "Shrink box: peel <code>9</code>; recurse on <code>[2, 7, 5]</code>." },
-                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-active", 3: "is-cmp", 4: "is-cmp" }, { 2: "head=2", 4: "smaller box" }), note: "Shrink box: peel <code>2</code>; recurse on <code>[7, 5]</code>." },
-                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 4: "is-done" }, { 4: "BASE -> 5" }), note: "<b>Base Case (B):</b> 1-element box <code>[5]</code> at <code>idx == 4</code> returns <code>5</code> immediately!" },
-                { stage: cellsHTML(["3", "9", "2", "7", "5"], { 3: "is-done", 4: "is-done" }, { 3: "max(7,5)=7" }), note: "<b>Induction (I):</b> Unwind <code>idx = 3</code> → <code>max(7, 5) = 7</code>." },
-                { stage: cellsHTML(["3", "9", "7", "7", "5"], { 2: "is-done", 3: "is-done", 4: "is-done" }, { 2: "max(2,7)=7" }), note: "Unwind <code>idx = 2</code> → <code>max(2, 7) = 7</code>." },
-                { stage: cellsHTML(["3", "9", "7", "7", "5"], { 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 1: "max(9,7)=9" }), note: "Unwind <code>idx = 1</code> → <code>max(9, 7) = 9</code>." },
-                { stage: cellsHTML(["9", "9", "7", "7", "5"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "max(3,9)=9" }), note: "<b>Conclusion.</b> Root combines <code>max(3, 9) = 9</code>! Box-Reduction solves array max in <code>O(N)</code> time and <code>O(N)</code> stack depth." },
+                { stage: stackHTML(codeHTML(src, { 2: "is-act" }), cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-active", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 0: "head=3", 2: "trust suffix box" })), note: "<b>Hypothesis:</b> Peel head <code>3</code>; trust <code>findMax(arr, 1)</code> on <code>[9, 2, 7, 5]</code> to return <code>9</code>." },
+                { stage: stackHTML(codeHTML(src, { 2: "is-act" }), cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-active", 2: "is-cmp", 3: "is-cmp", 4: "is-cmp" }, { 1: "head=9", 3: "smaller box" })), note: "Shrink box: peel <code>9</code>; recurse <code>findMax(arr, 2)</code> on <code>[2, 7, 5]</code>." },
+                { stage: stackHTML(codeHTML(src, { 2: "is-act" }), cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-active", 3: "is-cmp", 4: "is-cmp" }, { 2: "head=2", 4: "smaller box" })), note: "Shrink box: peel <code>2</code>; recurse <code>findMax(arr, 3)</code> on <code>[7, 5]</code>." },
+                { stage: stackHTML(codeHTML(src, { 1: "is-cmp" }), cellsHTML(["3", "9", "2", "7", "5"], { 0: "is-dim", 1: "is-dim", 2: "is-dim", 3: "is-dim", 4: "is-done" }, { 4: "BASE -> 5" })), note: "<b>Base Case (B):</b> 1-element box <code>[5]</code> at <code>idx === 4</code> returns <code>5</code> immediately!" },
+                { stage: stackHTML(codeHTML(src, { 3: "is-cmp" }), cellsHTML(["3", "9", "2", "7", "5"], { 3: "is-done", 4: "is-done" }, { 3: "max(7,5)=7" })), note: "<b>Induction (I):</b> Unwind <code>idx = 3</code> → <code>Math.max(7, 5) = 7</code>." },
+                { stage: stackHTML(codeHTML(src, { 3: "is-cmp" }), cellsHTML(["3", "9", "7", "7", "5"], { 2: "is-done", 3: "is-done", 4: "is-done" }, { 2: "max(2,7)=7" })), note: "Unwind <code>idx = 2</code> → <code>Math.max(2, 7) = 7</code>." },
+                { stage: stackHTML(codeHTML(src, { 3: "is-cmp" }), cellsHTML(["3", "9", "7", "7", "5"], { 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 1: "max(9,7)=9" })), note: "Unwind <code>idx = 1</code> → <code>Math.max(9, 7) = 9</code>." },
+                { stage: stackHTML(codeHTML(src, { 3: "is-cmp" }), cellsHTML(["9", "9", "7", "7", "5"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "max(3,9)=9" })), note: "<b>Conclusion.</b> Root combines <code>Math.max(3, 9) = 9</code>! Box-Reduction solves array max in <code>O(N)</code> time and <code>O(N)</code> stack depth." },
             ];
         },
     };
 
-    /* N7b. q-box-reduction-reverse (Q8: "hello" -> "olleh") */
+    /* N7b. q-box-reduction-reverse (Q9: "hello" -> "olleh") */
     VIZ["q-box-reduction-reverse"] = {
         title: 'Box Reduction (IBH): Reverse "hello" -> "olleh"',
         legend: [["lg-act", "peeled first char"], ["lg-cmp", "smaller suffix box"], ["lg-done", "reversed result"]],
         build() {
-            const view = (boxStr, head, resStr) => panesHTML([
-                { title: "Current Box", items: [{ text: `"${boxStr}"`, cls: boxStr.length <= 1 ? "is-done" : "is-cmp" }] },
-                { title: "Peeled Head", empty: "—", items: head ? [{ text: `'${head}'`, cls: "is-act" }] : [] },
-                { title: "Returned Reverse", empty: "waiting...", items: resStr ? [{ text: `"${resStr}"`, cls: "is-done" }] : [] },
-            ]);
+            const src = [
+                "function reverseStrIBH(s) {",
+                "  if (s.length <= 1) return s;               // Base (B)",
+                "  const restRev = reverseStrIBH(s.slice(1)); // Hypothesis (H)",
+                "  return restRev + s[0];                     // Induction (I)",
+                "}",
+            ];
+            const view = (boxStr, head, resStr, marks) => stackHTML(
+                codeHTML(src, marks),
+                panesHTML([
+                    { title: "Current Box", items: [{ text: `"${boxStr}"`, cls: boxStr.length <= 1 ? "is-done" : "is-cmp" }] },
+                    { title: "Peeled Head", empty: "—", items: head ? [{ text: `'${head}'`, cls: "is-act" }] : [] },
+                    { title: "Returned Reverse", empty: "waiting...", items: resStr ? [{ text: `"${resStr}"`, cls: "is-done" }] : [] },
+                ])
+            );
             return [
-                { stage: view("hello", "h", ""), note: '<b>Hypothesis:</b> Peel <code>\'h\'</code> from <code>"hello"</code>; trust <code>reverse("ello")</code> to return <code>"olle"</code>.' },
-                { stage: view("ello", "e", ""), note: 'Shrink box: peel <code>\'e\'</code> from <code>"ello"</code>; recurse on <code>"llo"</code>.' },
-                { stage: view("llo", "l", ""), note: 'Shrink box: peel <code>\'l\'</code> from <code>"llo"</code>; recurse on <code>"lo"</code>.' },
-                { stage: view("lo", "l", ""), note: 'Shrink box: peel <code>\'l\'</code> from <code>"lo"</code>; recurse on <code>"o"</code>.' },
-                { stage: view("o", "", "o"), note: '<b>Base Case (B):</b> 1-char box <code>"o"</code> is already reversed → returns <code>"o"</code>!' },
-                { stage: view("lo", "l", "ol"), note: '<b>Induction (I):</b> Glue peeled <code>\'l\'</code> to back of <code>"o"</code> → <code>"ol"</code>.' },
-                { stage: view("llo", "l", "oll"), note: 'Glue peeled <code>\'l\'</code> to back of <code>"ol"</code> → <code>"oll"</code>.' },
-                { stage: view("ello", "e", "olle"), note: 'Glue peeled <code>\'e\'</code> to back of <code>"oll"</code> → <code>"olle"</code>.' },
-                { stage: view("hello", "h", "olleh"), note: '<b>Conclusion.</b> Root glues <code>\'h\'</code> onto <code>"olle"</code> → <code>"olleh"</code>! Use Solution 2 (index pointer + list join) to avoid <code>O(N²)</code> string slicing.' },
+                { stage: view("hello", "h", "", { 2: "is-act" }), note: '<b>Hypothesis:</b> Peel <code>\'h\'</code> from <code>"hello"</code>; trust <code>reverseStrIBH("ello")</code> to return <code>"olle"</code>.' },
+                { stage: view("ello", "e", "", { 2: "is-act" }), note: 'Shrink box: peel <code>\'e\'</code> from <code>"ello"</code>; recurse on <code>"llo"</code>.' },
+                { stage: view("llo", "l", "", { 2: "is-act" }), note: 'Shrink box: peel <code>\'l\'</code> from <code>"llo"</code>; recurse on <code>"lo"</code>.' },
+                { stage: view("lo", "l", "", { 2: "is-act" }), note: 'Shrink box: peel <code>\'l\'</code> from <code>"lo"</code>; recurse on <code>"o"</code>.' },
+                { stage: view("o", "", "o", { 1: "is-cmp" }), note: '<b>Base Case (B):</b> 1-char box <code>"o"</code> is already reversed → returns <code>"o"</code>!' },
+                { stage: view("lo", "l", "ol", { 3: "is-cmp" }), note: '<b>Induction (I):</b> Glue peeled <code>\'l\'</code> to back of <code>"o"</code> → <code>"ol"</code>.' },
+                { stage: view("llo", "l", "oll", { 3: "is-cmp" }), note: 'Glue peeled <code>\'l\'</code> to back of <code>"ol"</code> → <code>"oll"</code>.' },
+                { stage: view("ello", "e", "olle", { 3: "is-cmp" }), note: 'Glue peeled <code>\'e\'</code> to back of <code>"oll"</code> → <code>"olle"</code>.' },
+                { stage: view("hello", "h", "olleh", { 3: "is-cmp" }), note: '<b>Conclusion.</b> Root glues <code>\'h\'</code> onto <code>"olle"</code> → <code>"olleh"</code>! Use Solution 2 (index pointer + array join) to avoid <code>O(N²)</code> string slicing.' },
             ];
         },
     };
