@@ -21004,9 +21004,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             }
             if (opt === "exclude_first") {
                 const nodes = [
-                    { v: "[]", x: 260, y: 24, l: 1, r: 2, sub: "idx=0 (1?)" },
-                    { v: "[]", x: 140, y: 92, l: 3, r: 4, sub: "skip 1" },
-                    { v: "[1]", x: 380, y: 92, l: 5, r: 6, sub: "pick 1" },
+                    { v: "[]", x: 260, y: 24, l: 1, r: 2, sub: "idx=0" },
+                    { v: "[]", x: 140, y: 92, l: 3, r: 4, sub: "skip 1 (idx=1)" },
+                    { v: "[1]", x: 380, y: 92, l: 5, r: 6, sub: "pick 1 (idx=1)" },
                     { v: "[]", x: 80, y: 168, l: null, r: null, sub: "skip 2" },
                     { v: "[2]", x: 200, y: 168, l: null, r: null, sub: "pick 2" },
                     { v: "[1]", x: 320, y: 168, l: null, r: null, sub: "skip 2" },
@@ -21015,22 +21015,29 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 const code = [
                     "def dfs(idx, current):",
                     "    if idx == len(nums): result.append(current[:]); return",
-                    "    dfs(idx + 1, current)              # 1. EXCLUDE nums[idx]",
-                    "    current.append(nums[idx])          # 2. INCLUDE nums[idx]",
-                    "    dfs(idx + 1, current); current.pop()",
+                    "    dfs(idx + 1, current)       # 1. EXCLUDE nums[idx]",
+                    "    current.append(nums[idx])   # 2. INCLUDE nums[idx]",
+                    "    dfs(idx + 1, current)       #    explore included branch",
+                    "    current.pop()               # 3. BACKTRACK (undo)",
                 ];
                 const steps = [
-                    { st: { 0: "n-act" }, res: [], cm: { 0: "is-act" }, note: `<b>Exclude-Before-Include on <code>nums = [1, 2]</code>:</b> At every index <code>idx</code>, branch <b>Exclude</b> first and <b>Include</b> second; subsets are emitted only at leaves (<code>idx == len(nums)</code>).` },
-                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done" }, res: ["[]"], cm: { 1: "is-done", 2: "is-cmp" }, note: `Exclude <code>1</code> → Exclude <code>2</code> reaches leaf <code>idx == 2</code> → emit <code>[]</code> first!` },
-                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done", 4: "n-done" }, res: ["[]", "[2]"], cm: { 3: "is-act", 4: "is-cmp", 1: "is-done" }, note: `Backtrack to <code>idx = 1</code>, now <b>Include</b> <code>2</code> → leaf emits <code>[2]</code>, then <code>current.pop()</code>.` },
-                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-act" }, res: ["[]", "[2]"], cm: { 3: "is-act", 4: "is-cmp" }, note: `Back at root <code>idx = 0</code>: take the right branch — <b>Include</b> <code>1</code> (<code>current = [1]</code>) and recurse to <code>idx = 1</code>.` },
-                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-cmp", 5: "n-done" }, res: ["[]", "[2]", "[1]"], cm: { 2: "is-act", 1: "is-done" }, note: `At <code>idx = 1</code> with <code>[1]</code>, <b>Exclude</b> <code>2</code> first → leaf emits <code>[1]</code>.` },
-                    { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done" }, res: ["[]", "[2]", "[1]", "[1,2]"], cm: { 1: "is-done", 3: "is-done" }, note: `<b>Conclusion.</b> Finally <b>Include</b> <code>2</code> → leaf emits <code>[1, 2]</code>! Calling Exclude before Include produces all <code>2^N</code> subsets in binary-counter order (reversed vs include-first) in <code>O(N · 2^N)</code> time and <code>O(N)</code> stack space.` },
+                    { st: { 0: "n-act" }, idx: 0, cur: "[]", res: [], fresh: false, cm: { 0: "is-act" }, note: `<b>Exclude-Before-Include on <code>nums = [1, 2]</code>:</b> Call <code>dfs(0, [])</code>. At every index <code>idx</code>, branch <b>Exclude</b> first and <b>Include</b> second; subsets are emitted only at leaves (<code>idx == len(nums)</code>).` },
+                    { st: { 0: "n-cmp", 1: "n-act" }, idx: 1, cur: "[]", res: [], fresh: false, cm: { 2: "is-act" }, note: `<b>Branch 1 (Exclude <code>nums[0] = 1</code>):</b> Leave <code>current = []</code> unchanged and recurse <code>dfs(1, [])</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-act" }, idx: 2, cur: "[]", res: ["[]"], fresh: true, cm: { 1: "is-done" }, note: `<b>Branch 1 (Exclude <code>nums[1] = 2</code>):</b> <code>dfs(2, [])</code> hits base case <code>idx == 2</code> → copy and emit <code>[]</code>, then return to <code>idx = 1</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-cmp", 3: "n-done", 4: "n-act" }, idx: 2, cur: "[2]", res: ["[]", "[2]"], fresh: true, cm: { 3: "is-cmp", 4: "is-cmp", 1: "is-done" }, note: `<b>Branch 2 (Include <code>nums[1] = 2</code>):</b> Append <code>2</code> → <code>current = [2]</code>; <code>dfs(2, [2])</code> hits base case <code>idx == 2</code> → copy and emit <code>[2]</code>!` },
+                    { st: { 0: "n-act", 1: "n-done", 3: "n-done", 4: "n-done" }, idx: 0, cur: "[]", res: ["[]", "[2]"], fresh: false, cm: { 5: "is-act" }, note: `<b>Backtrack:</b> Pop <code>2</code> restoring <code>current = []</code>. The <code>skip 1</code> subtree is complete, returning control to root <code>idx = 0</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-act" }, idx: 1, cur: "[1]", res: ["[]", "[2]"], fresh: false, cm: { 3: "is-cmp", 4: "is-act" }, note: `<b>Branch 2 (Include <code>nums[0] = 1</code>):</b> Append <code>1</code> → <code>current = [1]</code> and recurse <code>dfs(1, [1])</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-cmp", 5: "n-act" }, idx: 2, cur: "[1]", res: ["[]", "[2]", "[1]"], fresh: true, cm: { 2: "is-cmp", 1: "is-done" }, note: `<b>Branch 1 (Exclude <code>nums[1] = 2</code>):</b> Keep <code>current = [1]</code> and call <code>dfs(2, [1])</code> → base case copies and emits <code>[1]</code>.` },
+                    { st: { 0: "n-cmp", 1: "n-done", 3: "n-done", 4: "n-done", 2: "n-cmp", 5: "n-done", 6: "n-act" }, idx: 2, cur: "[1, 2]", res: ["[]", "[2]", "[1]", "[1,2]"], fresh: true, cm: { 3: "is-cmp", 4: "is-cmp", 1: "is-done" }, note: `<b>Branch 2 (Include <code>nums[1] = 2</code>):</b> Append <code>2</code> → <code>current = [1, 2]</code>; <code>dfs(2, [1, 2])</code> hits base case → copy and emit <code>[1, 2]</code>!` },
+                    { st: { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done" }, idx: 0, cur: "[]", res: ["[]", "[2]", "[1]", "[1,2]"], fresh: false, cm: { 5: "is-done" }, note: `<b>Conclusion.</b> Backtrack pops <code>2</code> (leaving <code>[1]</code>) and then pops <code>1</code> (restoring <code>current = []</code> at root). Calling Exclude before Include produces all <code>2^N = 4</code> subsets in binary-counter order in <code>O(N · 2^N)</code> time and <code>O(N)</code> auxiliary space.` },
                 ];
                 return steps.map((s) => ({
                     stage: stackHTML(
                         treeSVG(nodes, { w: 520, h: 204, states: s.st, radius: 18 }),
-                        rowHTML("subsets", chipsHTML(s.res, Object.fromEntries(s.res.map((_, i) => [i, i === s.res.length - 1 ? "is-act" : "is-done"])))),
+                        panesHTML([
+                            { title: "Active Frame (idx, current)", items: [{ text: `idx = ${s.idx}`, cls: "is-act" }, { text: `current = ${s.cur}`, cls: "is-cmp" }] },
+                            { title: "Subsets", empty: "[]", items: s.res.map((r, i) => ({ text: r, cls: s.fresh && i === s.res.length - 1 ? "is-act" : "is-done" })) },
+                        ]),
                         codeHTML(code, s.cm)
                     ),
                     note: s.note,
