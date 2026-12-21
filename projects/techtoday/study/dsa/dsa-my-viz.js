@@ -21213,25 +21213,130 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
-    /* ---- my-t40-q03: Unique Permutations with Duplicates ("AAB") ---- */
+    /* ---- my-t40-q03: Unique Permutations ("ABC" & "AAB") with Decision Trees ---- */
     VIZ["my-t40-q03"] = {
-        title: "Unique Permutations with Duplicates for 'AAB'",
+        title: "Permutations Decision Tree — Unique ('ABC') & Duplicates ('AAB')",
         legend: [
-            ["lg-act", "chosen / swapped"],
-            ["lg-cmp", "used / fixed prefix"],
+            ["lg-act", "current / chosen"],
+            ["lg-cmp", "active DFS path"],
             ["lg-done", "unique permutation"],
-            ["lg-out", "duplicate skipped"],
+            ["lg-out", "duplicate pruned"],
         ],
         options: [
-            { value: "io", label: "1. Recursion — Input / Output (Per-Level Dedup)" },
-            { value: "visited", label: "2. Backtracking + Visited Array (Sorted Skip)" },
-            { value: "seen_set", label: "3. Backtracking + Seen Hash Set (Index + Level)" },
-            { value: "swap", label: "4. Backtracking + In-Place Swapping (Level Set)" },
+            { value: "io_abc", label: "1a. Input / Output — Unique 'ABC'" },
+            { value: "io_aab", label: "1b. Input / Output — Duplicates 'AAB'" },
+            { value: "visited_abc", label: "2a. Visited Array — Unique 'ABC'" },
+            { value: "visited_aab", label: "2b. Visited Array — Duplicates 'AAB'" },
+            { value: "seen_set_abc", label: "3a. Seen Hash Set — Unique 'ABC'" },
+            { value: "seen_set_aab", label: "3b. Seen Hash Set — Duplicates 'AAB'" },
+            { value: "swap_abc", label: "4a. In-Place Swapping — Unique 'ABC'" },
+            { value: "swap_aab", label: "4b. In-Place Swapping — Duplicates 'AAB'" },
         ],
-        build(opt = "io") {
+        build(opt = "io_abc") {
+            const isDup = opt.endsWith("_aab");
+            const mode = opt.replace(/_(abc|aab)$/, "");
+            const word = isDup ? "AAB" : "ABC";
+            const totalPerms = isDup ? 3 : 6;
+            const totalFormula = isDup ? "3! / 2! = 3" : "3! = 6";
             const frames = [];
 
-            if (opt === "io") {
+            const treeDef = isDup
+                ? {
+                    w: 640,
+                    h: 268,
+                    nodes: [
+                        { id: "", label: "∅", x: 320, y: 24, sub: "AAB" },
+                        { id: "A", label: "A", x: 150, y: 88, sub: "rem: AB" },
+                        { id: "A_dup", label: "A×", x: 340, y: 88, sub: "dup skip" },
+                        { id: "B", label: "B", x: 510, y: 88, sub: "rem: AA" },
+                        { id: "AA", label: "AA", x: 80, y: 156, sub: "rem: B" },
+                        { id: "AB", label: "AB", x: 220, y: 156, sub: "rem: A" },
+                        { id: "BA", label: "BA", x: 445, y: 156, sub: "rem: A" },
+                        { id: "BA_dup", label: "BA×", x: 575, y: 156, sub: "dup skip" },
+                        { id: "AAB", label: "AAB", x: 80, y: 226 },
+                        { id: "ABA", label: "ABA", x: 220, y: 226 },
+                        { id: "BAA", label: "BAA", x: 445, y: 226 },
+                    ],
+                    edges: [
+                        ["", "A"], ["", "A_dup"], ["", "B"],
+                        ["A", "AA"], ["A", "AB"],
+                        ["B", "BA"], ["B", "BA_dup"],
+                        ["AA", "AAB"], ["AB", "ABA"], ["BA", "BAA"],
+                    ],
+                }
+                : {
+                    w: 640,
+                    h: 268,
+                    nodes: [
+                        { id: "", label: "∅", x: 320, y: 24, sub: "ABC" },
+                        { id: "A", label: "A", x: 107, y: 88, sub: "rem: BC" },
+                        { id: "B", label: "B", x: 320, y: 88, sub: "rem: AC" },
+                        { id: "C", label: "C", x: 533, y: 88, sub: "rem: AB" },
+                        { id: "AB", label: "AB", x: 54, y: 156 },
+                        { id: "AC", label: "AC", x: 160, y: 156 },
+                        { id: "BA", label: "BA", x: 267, y: 156 },
+                        { id: "BC", label: "BC", x: 373, y: 156 },
+                        { id: "CA", label: "CA", x: 480, y: 156 },
+                        { id: "CB", label: "CB", x: 586, y: 156 },
+                        { id: "ABC", label: "ABC", x: 54, y: 226 },
+                        { id: "ACB", label: "ACB", x: 160, y: 226 },
+                        { id: "BAC", label: "BAC", x: 267, y: 226 },
+                        { id: "BCA", label: "BCA", x: 373, y: 226 },
+                        { id: "CAB", label: "CAB", x: 480, y: 226 },
+                        { id: "CBA", label: "CBA", x: 586, y: 226 },
+                    ],
+                    edges: [
+                        ["", "A"], ["", "B"], ["", "C"],
+                        ["A", "AB"], ["A", "AC"],
+                        ["B", "BA"], ["B", "BC"],
+                        ["C", "CA"], ["C", "CB"],
+                        ["AB", "ABC"], ["AC", "ACB"],
+                        ["BA", "BAC"], ["BC", "BCA"],
+                        ["CA", "CAB"], ["CB", "CBA"],
+                    ],
+                };
+
+            const doneNodes = new Set();
+            const prunedNodes = new Set();
+            const ancestorsOf = (key) => {
+                const base = key.replace(/_dup$/, "");
+                const list = [];
+                for (let k = 0; k < base.length; k += 1) {
+                    list.push(base.slice(0, k));
+                }
+                return list;
+            };
+            const permTreeSVG = (actKey, skipKey = null) => {
+                const states = {};
+                doneNodes.forEach((id) => { states[id] = "n-done"; });
+                prunedNodes.forEach((id) => { states[id] = "n-out"; });
+                if (actKey !== null) {
+                    ancestorsOf(actKey).forEach((anc) => { states[anc] = "n-cmp"; });
+                    states[actKey] = "n-act";
+                }
+                if (skipKey !== null) {
+                    ancestorsOf(skipKey).forEach((anc) => { states[anc] = "n-cmp"; });
+                    states[skipKey] = "n-out";
+                }
+                const edgeStates = {};
+                treeDef.edges.forEach(([u, v]) => {
+                    if (v === actKey || v === skipKey) {
+                        edgeStates[`${u}-${v}`] = "e-act";
+                    } else if (states[u] && states[u] !== "n-idle" && states[v] && states[v] !== "n-idle" && states[v] !== "n-out") {
+                        edgeStates[`${u}-${v}`] = "e-done";
+                    }
+                });
+                return graphSVG(treeDef.nodes, treeDef.edges, {
+                    w: treeDef.w,
+                    h: treeDef.h,
+                    directed: true,
+                    states,
+                    edgeStates,
+                    radius: 17,
+                });
+            };
+
+            if (mode === "io") {
                 const code = [
                     "def solve(inp, out):",
                     "    if len(inp) == 0: print(out); return",
@@ -21242,9 +21347,8 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     "        solve(inp[:i] + inp[i+1:], out + inp[i])",
                 ];
                 const res = [];
-                const callStack = [];
 
-                const snapIO = (inp, out, pickIdx, skipIdx, levelSeen, cm, note) => {
+                const snapIO = (actKey, skipKey, inp, out, pickIdx, skipIdx, levelSeen, fresh, cm, note) => {
                     const chars = inp.split("");
                     const iMarks = {};
                     const iLabels = {};
@@ -21258,11 +21362,12 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     }
                     frames.push({
                         stage: stackHTML(
+                            permTreeSVG(actKey, skipKey),
                             rowHTML("inp (remaining)", chars.length ? cellsHTML(chars, iMarks, iLabels) : chipsHTML(["∅ (empty)"], { 0: "is-done" })),
                             panesHTML([
                                 { title: "out (built prefix)", empty: '""', items: out ? [{ text: `"${out}"`, cls: inp.length === 0 ? "is-done" : "is-act" }] : [] },
                                 { title: "level_seen (this call)", empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
-                                { title: "unique perms", empty: "[]", items: res.map((w, idx) => ({ text: w, cls: idx === res.length - 1 ? "is-act" : "is-done" })) },
+                                { title: "unique perms", empty: "[]", items: res.map((w, idx) => ({ text: w, cls: fresh && idx === res.length - 1 ? "is-act" : "is-done" })) },
                             ]),
                             codeHTML(code, cm)
                         ),
@@ -21270,40 +21375,42 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     });
                 };
 
-                callStack.push('solve("AAB", "")');
-                snapIO("AAB", "", null, null, [], { 0: "is-act" }, `<b>Input / Output Recursion on <code>"AAB"</code>:</b> Start with <code>inp = "AAB"</code> and <code>out = ""</code>. Each call keeps a local <code>level_seen</code> set to skip duplicate letters at the same slot — no sorting and no backtracking undo needed!`);
+                snapIO("", null, word, "", null, null, [], false, { 0: "is-act" }, `<b>Input / Output Recursion on <code>"${word}"</code>:</b> Start at root <code>solve("${word}", "")</code>. Each branch slices <code>inp</code> and builds a fresh <code>out</code> — no mutation or backtracking undo needed!${isDup ? " Local <code>level_seen</code> prunes duplicate sibling branches." : ""}`);
 
                 const run = (inp, out) => {
                     if (inp.length === 0) {
                         res.push(out);
-                        snapIO("", out, null, null, [], { 1: "is-done" }, `Base case <code>len(inp) == 0</code>: record unique permutation <code>"${out}"</code> (#${res.length} of 3)!`);
+                        snapIO(out, null, "", out, null, null, [], true, { 1: "is-done" }, `Base case <code>len(inp) == 0</code>: record permutation <code>"${out}"</code> (#${res.length} of ${totalPerms})!`);
+                        doneNodes.add(out);
                         return;
                     }
                     const levelSeen = [];
                     for (let i = 0; i < inp.length; i += 1) {
                         const ch = inp[i];
                         if (levelSeen.includes(ch)) {
-                            snapIO(inp, out, null, i, levelSeen, { 4: "is-out" }, `At <code>solve("${inp}", "${out}")</code>, <code>inp[${i}] = '${ch}'</code> is already in <code>level_seen = {${levelSeen.map((x) => `'${x}'`).join(", ")}}</code> → <b>skip duplicate branch!</b>`);
+                            const dupKey = `${out + ch}_dup`;
+                            prunedNodes.add(dupKey);
+                            snapIO(null, dupKey, inp, out, null, i, levelSeen, false, { 4: "is-out" }, `At <code>solve("${inp}", "${out}")</code>, <code>inp[${i}] = '${ch}'</code> is already in <code>level_seen = {${levelSeen.map((x) => `'${x}'`).join(", ")}}</code> → <b>prune duplicate branch <code>"${out + ch}×"</code>!</b>`);
                             continue;
                         }
                         levelSeen.push(ch);
                         const nextInp = inp.slice(0, i) + inp.slice(i + 1);
                         const nextOut = out + ch;
-                        snapIO(inp, out, i, null, levelSeen, { 5: "is-cmp", 6: "is-act" }, `Pick <code>inp[${i}] = '${ch}'</code>: add to <code>level_seen</code> and recurse <code>solve("${nextInp}", "${nextOut}")</code>.`);
-                        callStack.push(`solve("${nextInp}", "${nextOut}")`);
+                        if (nextOut.length <= 2) {
+                            snapIO(nextOut, null, inp, out, i, null, levelSeen, false, { 5: "is-cmp", 6: "is-act" }, `Pick <code>inp[${i}] = '${ch}'</code>: add to <code>level_seen</code> and recurse <code>solve("${nextInp}", "${nextOut}")</code>.`);
+                        }
                         run(nextInp, nextOut);
-                        callStack.pop();
                     }
+                    doneNodes.add(out);
                 };
-                run("AAB", "");
-                callStack.pop();
+                run(word, "");
 
-                snapIO("", "", null, null, [], { 1: "is-done" }, `<b>Conclusion.</b> All <code>3! / 2! = 3</code> unique permutations (<code>"AAB"</code>, <code>"ABA"</code>, <code>"BAA"</code>) generated with zero duplicates! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code>.`);
+                snapIO(null, null, "", "", null, null, [], false, { 1: "is-done" }, `<b>Conclusion.</b> All <code>${totalFormula}</code> unique permutations of <code>"${word}"</code> generated via <code>(inp, out)</code>${isDup ? " with duplicate subtrees pruned in red" : ""}! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code>.`);
                 return frames;
             }
 
-            if (opt === "seen_set") {
-                const chars = ["A", "A", "B"];
+            if (mode === "seen_set") {
+                const chars = word.split("");
                 const usedIdx = [];
                 const path = [];
                 const res = [];
@@ -21317,7 +21424,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     "        backtrack()",
                     "        path.pop(); used_indices.remove(i)  # un-choose",
                 ];
-                const snapSet = (actIdx, skipIdx, levelSeen, cm, note) => {
+                const snapSet = (actKey, skipKey, actIdx, skipIdx, levelSeen, fresh, cm, note) => {
                     const nMarks = {};
                     const nLabels = {};
                     chars.forEach((v, idx) => {
@@ -21327,11 +21434,12 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     });
                     frames.push({
                         stage: stackHTML(
+                            permTreeSVG(actKey, skipKey),
                             rowHTML("s (indices 0,1,2)", cellsHTML(chars, nMarks, nLabels)),
                             panesHTML([
                                 { title: "used_indices (path)", empty: "∅", items: usedIdx.map((i) => ({ text: `${i}('${chars[i]}')`, cls: i === actIdx ? "is-act" : "is-cmp" })) },
                                 { title: "level_seen (this slot)", empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
-                                { title: "unique perms", empty: "[]", items: res.map((r, k) => ({ text: r, cls: k === res.length - 1 ? "is-act" : "is-done" })) },
+                                { title: "unique perms", empty: "[]", items: res.map((r, k) => ({ text: r, cls: fresh && k === res.length - 1 ? "is-act" : "is-done" })) },
                             ]),
                             codeHTML(code, cm)
                         ),
@@ -21339,13 +21447,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     });
                 };
 
-                snapSet(null, null, [], { 0: "is-act" }, `<b>Backtracking + Seen Hash Set on <code>"AAB"</code>:</b> Track active positions in <code>used_indices</code> (so both <code>'A'</code>s at index <code>0</code> and <code>1</code> can appear in <code>"AAB"</code>) and deduplicate sibling branches with local <code>level_seen</code>!`);
+                snapSet("", null, null, null, [], false, { 0: "is-act" }, `<b>Backtracking + Seen Hash Set on <code>"${word}"</code>:</b> Track chosen positions in <code>used_indices</code> and deduplicate sibling choices with local <code>level_seen</code>!`);
 
                 const run = () => {
+                    const pref = path.join("");
                     if (path.length === 3) {
-                        const w = path.join("");
-                        res.push(w);
-                        snapSet(null, null, [], { 1: "is-done" }, `<code>len(path) == 3</code>: record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`);
+                        res.push(pref);
+                        snapSet(pref, null, null, null, [], true, { 1: "is-done" }, `<code>len(path) == 3</code>: record permutation <code>"${pref}"</code> (#${res.length} of ${totalPerms})!`);
+                        doneNodes.add(pref);
                         return;
                     }
                     const levelSeen = [];
@@ -21353,27 +21462,31 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         const ch = chars[i];
                         if (usedIdx.includes(i)) continue;
                         if (levelSeen.includes(ch)) {
-                            snapSet(null, i, levelSeen, { 4: "is-out" }, `At <code>path = "${path.join("")}"</code>, <code>s[${i}] = '${ch}'</code> is already in <code>level_seen</code> → <b>skip duplicate branch!</b>`);
+                            const dupKey = `${pref + ch}_dup`;
+                            prunedNodes.add(dupKey);
+                            snapSet(null, dupKey, null, i, levelSeen, false, { 4: "is-out" }, `At <code>path = "${pref}"</code>, <code>s[${i}] = '${ch}'</code> is already in <code>level_seen</code> → <b>prune duplicate branch <code>"${pref + ch}×"</code>!</b>`);
                             continue;
                         }
                         levelSeen.push(ch);
                         usedIdx.push(i);
                         path.push(ch);
+                        const nextPref = path.join("");
                         if (path.length <= 2) {
-                            snapSet(i, null, levelSeen, { 5: "is-act", 6: "is-cmp" }, `Choose <code>i = ${i} ('${ch}')</code>: add to <code>level_seen</code> &amp; <code>used_indices</code>, <code>path = "${path.join("")}"</code>, recurse.`);
+                            snapSet(nextPref, null, i, null, levelSeen, false, { 5: "is-act", 6: "is-cmp" }, `Choose <code>i = ${i} ('${ch}')</code>: add to <code>level_seen</code> &amp; <code>used_indices</code>, <code>path = "${nextPref}"</code>, recurse.`);
                         }
                         run();
                         path.pop();
                         usedIdx.splice(usedIdx.indexOf(i), 1);
                     }
+                    doneNodes.add(pref);
                 };
                 run();
 
-                snapSet(null, null, [], { 1: "is-done" }, `<b>Conclusion.</b> All <code>3</code> unique permutations generated in <code>O(1)</code> hash-set lookups with zero sorting! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`);
+                snapSet(null, null, null, null, [], false, { 1: "is-done" }, `<b>Conclusion.</b> All <code>${totalFormula}</code> unique permutations of <code>"${word}"</code> generated in <code>O(1)</code> hash-set lookups with zero sorting! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`);
                 return frames;
             }
 
-            if (opt === "swap") {
+            if (mode === "swap") {
                 const code = [
                     "def backtrack(start=0):",
                     "    if start == n: print(''.join(chars)); return",
@@ -21385,10 +21498,11 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     "        backtrack(start + 1)",
                     "        chars[start], chars[i] = chars[i], chars[start]",
                 ];
-                const arr = ["A", "A", "B"];
+                const arr = word.split("");
                 const res = [];
                 frames.push({
                     stage: stackHTML(
+                        permTreeSVG(""),
                         rowHTML("chars", cellsHTML(arr)),
                         panesHTML([
                             { title: "level_seen (at start)", empty: "∅", items: [] },
@@ -21396,15 +21510,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         ]),
                         codeHTML(code, { 0: "is-act" })
                     ),
-                    note: `<b>In-Place Swapping on <code>["A", "A", "B"]</code>:</b> Partition at <code>start</code> and keep a local <code>level_seen</code> set so we never swap the same character value into slot <code>start</code> twice!`,
+                    note: `<b>In-Place Swapping on <code>[${arr.map((c) => `"${c}"`).join(", ")}]</code>:</b> Fix slot <code>start</code> by swapping each candidate <code>chars[i]</code> into position <code>start</code>${isDup ? ", skipping any value already in <code>level_seen</code>" : ""}.`,
                 });
 
                 const bt = (start) => {
+                    const pref = arr.slice(0, start).join("");
                     if (start === 3) {
                         const w = arr.join("");
                         res.push(w);
                         frames.push({
                             stage: stackHTML(
+                                permTreeSVG(w),
                                 rowHTML("chars", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" }, { 0: "fixed", 1: "fixed", 2: "fixed" })),
                                 panesHTML([
                                     { title: "level_seen (at start)", empty: "∅", items: [] },
@@ -21412,18 +21528,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                                 ]),
                                 codeHTML(code, { 1: "is-done" })
                             ),
-                            note: `<code>start == 3</code>: all slots fixed → record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`,
+                            note: `<code>start == 3</code>: all slots fixed → record permutation <code>"${w}"</code> (#${res.length} of ${totalPerms})!`,
                         });
+                        doneNodes.add(w);
                         return;
                     }
                     const levelSeen = [];
                     for (let i = start; i < 3; i += 1) {
                         if (levelSeen.includes(arr[i])) {
+                            const dupKey = `${pref + arr[i]}_dup`;
+                            prunedNodes.add(dupKey);
                             const marks = {};
                             for (let p = 0; p < start; p += 1) marks[p] = "is-cmp";
                             marks[i] = "is-out";
                             frames.push({
                                 stage: stackHTML(
+                                    permTreeSVG(null, dupKey),
                                     rowHTML("chars", cellsHTML(arr, marks, { [start]: `start=${start}`, [i]: `dup skip` })),
                                     panesHTML([
                                         { title: `level_seen (start=${start})`, empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
@@ -21431,12 +21551,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                                     ]),
                                     codeHTML(code, { 4: "is-out" })
                                 ),
-                                note: `At <code>start = ${start}</code>, candidate <code>chars[${i}] = '${arr[i]}'</code> is already in <code>level_seen</code> → <b>skip duplicate swap!</b>`,
+                                note: `At <code>start = ${start}</code>, candidate <code>chars[${i}] = '${arr[i]}'</code> is already in <code>level_seen</code> → <b>prune duplicate swap <code>"${pref + arr[i]}×"</code>!</b>`,
                             });
                             continue;
                         }
                         levelSeen.push(arr[i]);
                         [arr[start], arr[i]] = [arr[i], arr[start]];
+                        const nextPref = arr.slice(0, start + 1).join("");
                         if (start <= 1) {
                             const marks = {};
                             for (let p = 0; p < start; p += 1) marks[p] = "is-cmp";
@@ -21444,6 +21565,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                             if (i !== start) marks[i] = "is-active";
                             frames.push({
                                 stage: stackHTML(
+                                    permTreeSVG(nextPref),
                                     rowHTML("chars", cellsHTML(arr, marks, i === start ? { [start]: `s=${start}` } : { [start]: `s=${start}`, [i]: `i=${i}` })),
                                     panesHTML([
                                         { title: `level_seen (start=${start})`, empty: "∅", items: levelSeen.map((c) => ({ text: `'${c}'`, cls: "is-cmp" })) },
@@ -21452,18 +21574,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                                     codeHTML(code, { 5: "is-cmp", 6: "is-act", 7: "is-cmp" })
                                 ),
                                 note: i === start
-                                    ? `Depth <code>start = ${start}</code>: keep <code>'${arr[start]}'</code> at slot <code>${start}</code>, add to <code>level_seen</code>, and recurse.`
-                                    : `Depth <code>start = ${start}</code>: swap <code>chars[${start}] ↔ chars[${i}]</code> to place <code>'${arr[start]}'</code> at slot <code>${start}</code>, then recurse.`,
+                                    ? `Depth <code>start = ${start}</code>: keep <code>'${arr[start]}'</code> at slot <code>${start}</code> (prefix <code>"${nextPref}"</code>) and recurse.`
+                                    : `Depth <code>start = ${start}</code>: swap <code>chars[${start}] ↔ chars[${i}]</code> to place <code>'${arr[start]}'</code> at slot <code>${start}</code> (prefix <code>"${nextPref}"</code>), then recurse.`,
                             });
                         }
                         bt(start + 1);
                         [arr[start], arr[i]] = [arr[i], arr[start]];
                     }
+                    doneNodes.add(pref);
                 };
                 bt(0);
 
                 frames.push({
                     stage: stackHTML(
+                        permTreeSVG(null),
                         rowHTML("chars", cellsHTML(arr, { 0: "is-done", 1: "is-done", 2: "is-done" })),
                         panesHTML([
                             { title: "level_seen", empty: "∅", items: [] },
@@ -21471,13 +21595,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                         ]),
                         codeHTML(code, { 1: "is-done" })
                     ),
-                    note: `<b>Conclusion.</b> All <code>3</code> unique permutations generated via in-place swapping + per-level <code>level_seen</code> without sorting! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`,
+                    note: `<b>Conclusion.</b> All <code>${totalFormula}</code> unique permutations of <code>"${word}"</code> generated via in-place swapping${isDup ? " + per-level <code>level_seen</code> without sorting" : ""}! Time: <code>O(N · U)</code>, Space: <code>O(N²)</code> worst-case.`,
                 });
                 return frames;
             }
 
-            // Default: Visited Array DFS (Sorted + Duplicate Skip)
-            const acts = ["A", "A", "B"];
+            // Visited Array DFS (Sorted + Duplicate Skip)
+            const acts = word.split("");
             const visited = [false, false, false];
             const curr = [];
             const res = [];
@@ -21491,7 +21615,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 "        visited[i] = True; backtrack(current + chars[i]); visited[i] = False",
             ];
 
-            const renderVisited = (actIdx, skipIdx, codeMarks, note) => {
+            const renderVisited = (actKey, skipKey, actIdx, skipIdx, fresh, codeMarks, note) => {
                 const aMarks = {};
                 const vMarks = {};
                 const aLabels = {};
@@ -21510,57 +21634,55 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     }
                 });
                 const rMarks = {};
-                res.forEach((_, i) => { rMarks[i] = i === res.length - 1 ? "is-act" : "is-done"; });
+                res.forEach((_, i) => { rMarks[i] = fresh && i === res.length - 1 ? "is-act" : "is-done"; });
                 frames.push({
                     stage: stackHTML(
+                        permTreeSVG(actKey, skipKey),
                         rowHTML("chars (sorted)", cellsHTML(acts, aMarks, aLabels)),
                         rowHTML("visited", cellsHTML(visited.map((v) => (v ? "T" : "F")), vMarks)),
-                        rowHTML("current", chipsHTML(curr.length ? [curr.join("")] : ['""'], { 0: curr.length === 3 ? "is-done" : "is-act" })),
-                        rowHTML("unique perms", chipsHTML(res, rMarks)),
+                        panesHTML([
+                            { title: "current", empty: '""', items: curr.length ? [{ text: `"${curr.join("")}"`, cls: curr.length === 3 ? "is-done" : "is-act" }] : [] },
+                            { title: "unique perms", empty: "[]", items: res.map((w, i) => ({ text: w, cls: rMarks[i] })) },
+                        ]),
                         codeHTML(code, codeMarks)
                     ),
                     note,
                 });
             };
 
-            renderVisited(null, null, { 0: "is-act" }, `<b>Visited Array DFS on sorted <code>["A", "A", "B"]</code>:</b> Sorting puts identical letters next to each other so <code>chars[i] == chars[i - 1] and not visited[i - 1]</code> cleanly skips duplicate sibling branches!`);
+            renderVisited("", null, null, null, false, { 0: "is-act" }, `<b>Visited Array DFS on sorted <code>[${acts.map((c) => `"${c}"`).join(", ")}]</code>:</b> Track chosen indices in <code>visited[]</code>.${isDup ? " Sorting places identical letters adjacent so <code>chars[i] == chars[i - 1] and not visited[i - 1]</code> cleanly prunes duplicate sibling branches!" : " With all distinct characters, every branch produces a unique permutation."}`);
 
             const dfs = () => {
+                const pref = curr.join("");
                 if (curr.length === 3) {
-                    const w = curr.join("");
-                    res.push(w);
-                    renderVisited(null, null, { 2: "is-done" }, `<code>len(current) == 3</code>: record unique permutation <code>"${w}"</code> (#${res.length} of 3)!`);
+                    res.push(pref);
+                    renderVisited(pref, null, null, null, true, { 2: "is-done" }, `<code>len(current) == 3</code>: record permutation <code>"${pref}"</code> (#${res.length} of ${totalPerms})!`);
+                    doneNodes.add(pref);
                     return;
                 }
                 for (let i = 0; i < 3; i += 1) {
                     if (visited[i]) continue;
                     if (i > 0 && acts[i] === acts[i - 1] && !visited[i - 1]) {
-                        renderVisited(null, i, { 5: "is-out" }, `At <code>current = "${curr.join("")}"</code>, <code>chars[${i}] == chars[${i - 1}] == 'A'</code> and <code>visited[${i - 1}] == False</code> → earlier <code>'A'</code> already explored this slot, <b>skip!</b>`);
+                        const dupKey = `${pref + acts[i]}_dup`;
+                        prunedNodes.add(dupKey);
+                        renderVisited(null, dupKey, null, i, false, { 5: "is-out" }, `At <code>current = "${pref}"</code>, <code>chars[${i}] == chars[${i - 1}] == '${acts[i]}'</code> and <code>visited[${i - 1}] == False</code> → earlier <code>'${acts[i]}'</code> already explored this slot, <b>prune <code>"${pref + acts[i]}×"</code>!</b>`);
                         continue;
                     }
                     visited[i] = true;
                     curr.push(acts[i]);
+                    const nextPref = curr.join("");
                     if (curr.length <= 2) {
-                        renderVisited(i, null, { 6: "is-act" }, `Choose <code>chars[${i}] = '${acts[i]}'</code>: set <code>visited[${i}] = True</code>, <code>current = "${curr.join("")}"</code>, and recurse.`);
+                        renderVisited(nextPref, null, i, null, false, { 6: "is-act" }, `Choose <code>chars[${i}] = '${acts[i]}'</code>: set <code>visited[${i}] = True</code>, <code>current = "${nextPref}"</code>, and recurse.`);
                     }
                     dfs();
                     curr.pop();
                     visited[i] = false;
                 }
+                doneNodes.add(pref);
             };
             dfs();
 
-            const allDone = {};
-            res.forEach((_, i) => { allDone[i] = "is-done"; });
-            frames.push({
-                stage: stackHTML(
-                    rowHTML("chars (sorted)", cellsHTML(acts, { 0: "is-done", 1: "is-done", 2: "is-done" })),
-                    rowHTML("visited", cellsHTML(["F", "F", "F"])),
-                    rowHTML("unique perms", chipsHTML(res, allDone)),
-                    codeHTML(code, { 2: "is-done" })
-                ),
-                note: `<b>Conclusion.</b> Generated all <code>3! / 2! = 3</code> unique permutations in sorted order (<code>"AAB"</code>, <code>"ABA"</code>, <code>"BAA"</code>)! Time: <code>O(N log N + N · U)</code>, Space: <code>O(N)</code> auxiliary (with mutable buffer).`,
-            });
+            renderVisited(null, null, null, null, false, { 2: "is-done" }, `<b>Conclusion.</b> Generated all <code>${totalFormula}</code> unique permutations of <code>"${word}"</code> in sorted order! Time: <code>O(N log N + N · U)</code>, Space: <code>O(N)</code> auxiliary.`);
             return frames;
         },
     };
